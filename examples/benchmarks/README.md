@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 17.1 / 13.0 | 19.6 / 24 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 89 instances, 2064 of 2205 rows (93.6%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2077 of 2216 rows (93.7%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -153,7 +153,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | SRA06 | 1 | 1 | 0.839 | 21/24 bit-exact, 2 property | - | 71.46 | 71.46 (CORA) | 85.2 |
 | SRA07 | 1 | 1 | 1.18 | 34/37 bit-exact, 2 property | - | 120 | 120 (CORA) | 102 |
 | SRA08 | 1 | 1 | 4.74 | 34/37 bit-exact, 2 property | - | 239 | 239 (CORA) | 50.4 |
-| SRU01 | 0 | 0 | 0.393 | 22/26 bit-exact, 3 property | - | 25.86 | 11.79 (JuliaReach) | 30.0 |
+| SRU01 | 0 | 0 | 0.393 | 23/26 bit-exact, 2 property | - | 25.86 | 11.79 (JuliaReach) | 30.0 |
 | SRU02 | 0 | 0 | 4.81 | 34/37 bit-exact, 2 property | - | 244 | 20 (JuliaReach) | 4.15 |
 | DTN01 | 1 | 1 | 0.412 | 8/11 bit-exact, 2 property | - | 9.69 | 9.69 (CORA) [a] | 23.5 |
 | DTN02 | 1 | 1 | 0.416 | 8/11 bit-exact, 2 property | - | 10.43 | 10.43 (CORA) [a] | 25.1 |
@@ -170,7 +170,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | GRBX02 | 1 | 1 | 0.00852 [b] | 16/19 bit-exact, 2 property | - | 2.44 | 2.44 (CORA) | 286 |
 | BRKDC01 | 1 | 1 | 0.295 | 14/15 bit-exact, 1 property | - | 22.66 | 0.1 (JuliaReach) | 0.339 |
 | BRKNC01 | 1 | 1 | 2.31 | 16/19 bit-exact, 2 property | - | 32.07 | 0.17 (JuliaReach) | 0.0737 |
-| BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.00239 | 34/39 bit-exact, 3 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
+| BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.00239 | 34/38 bit-exact, 3 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
 | BRKNC01-sampled | 1 | 1 | 0.183 | 15/16 bit-exact, 1 property | 16.4 | 32.07 | 0.17 (JuliaReach) | 0.927 |
 | BRKNP01-sampled | 1 (script: 0) | 1 | 15.7 | 29/30 bit-exact, 1 property | - | 52.2 | 16.99 (JuliaReach) | 1.08 |
 
@@ -398,12 +398,12 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | ROBE25 (1) | 1 | 1 | 20.6 | 19/20 bit-exact, 1 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.21 |
 | ROBE25 (2) | 1 | 1 | 19.0 | 19/20 bit-exact, 1 property | 225.7 | 239 | 92 (JuliaReach) [b] | 4.83 |
 | ROBE25 (3) | 1 | 1 | 13.9 | 19/20 bit-exact, 1 property | 338.7 | 310 | 217 (JuliaReach) [b] | 15.6 |
-| CVDP23 | 1 | 1 | 4.33 | 63/67 bit-exact, 3 property | 461.7 | 571 | 0.4 (JuliaReach) [g] | 0.0924 |
+| CVDP23 | 1 | 1 | 4.33 | 67/71 bit-exact, 3 property | 461.7 | 571 | 0.4 (JuliaReach) [g] | 0.0924 |
 | LALO20 W001 | 1 | 1 | 1.77 | 19/20 bit-exact, 1 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.25 |
 | LALO20 W005 | 1 | 1 | 9.98 | 19/20 bit-exact, 1 property | 21.9 | 17 | 17 (CORA) [c] | 1.70 |
 | LALO20 W01 | 1 | 1 | 229 | 29/30 bit-exact, 1 property | 208 | 248 | 248 (CORA) [c] | 1.08 |
 | TSPS25 | 1 | 1 | 42.0 | 26/30 bit-exact, 4 property | 312 | 299 | 299 (CORA) | 7.12 |
-| LOVO25 | 1 | 1 [e] | 4.02 | 61/64 bit-exact, 2 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.39 |
+| LOVO25 | 1 | 1 [e] | 4.02 | 65/68 bit-exact, 2 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.39 |
 
 [a] TRAF22: JuliaReach's ARCH-COMP 2026 repeatability code (32 s, `vehicle.jl`) holds the disturbances w constant (w' = 0), where the problem lets them vary arbitrarily over time, as the report states (p. 58).
 
@@ -877,7 +877,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | BRKDC01 | 14/15 | 1 | 28 |
 | BRKNC01 | 16/19 | 3 | 41 |
 | BRKNC01-sampled | 15/16 | 1 | 29 |
-| BRKNP01 | 34/39 | 5 | 40 |
+| BRKNP01 | 34/38 | 4 | 40 |
 | BRKNP01-sampled | 29/30 | 1 | 30 |
 | CBC01 | 6/7 | 1 | 27 |
 | CBC02 | 6/7 | 1 | 27 |
@@ -885,7 +885,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | CBF01 | 6/7 | 1 | 27 |
 | CBF02 | 6/7 | 1 | 27 |
 | CBF03 | 6/7 | 1 | 27 |
-| CVDP23 | 63/67 | 4 | 41 |
+| CVDP23 | 67/71 | 4 | 41 |
 | CartPole-reach | 49/50 | 1 | 44 |
 | CartPole-reach-report | 56/57 | 1 | 44 |
 | DTN01 | 8/11 | 3 | 33 |
@@ -912,8 +912,8 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | LALO20_W001 | 19/20 | 1 | 30 |
 | LALO20_W005 | 19/20 | 1 | 30 |
 | LALO20_W01 | 29/30 | 1 | 30 |
-| LOVO25 | 61/64 | 3 | 46 |
-| LOVO25-script | 77/80 | 3 | 50 |
+| LOVO25 | 65/68 | 3 | 46 |
+| LOVO25-script | 81/84 | 3 | 50 |
 | NAV-robust | 44/45 | 1 | 47 |
 | NAV-standard | 50/51 | 1 | 47 |
 | PLAA01_BND42 | 28/29 | 1 | 30 |
@@ -943,7 +943,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | SRA07 | 34/37 | 3 | 41 |
 | SRA08 | 34/37 | 3 | 41 |
 | SRNA01 | 12/15 | 3 | 35 |
-| SRU01 | 22/26 | 4 | 39 |
+| SRU01 | 23/26 | 3 | 39 |
 | SRU02 | 34/37 | 3 | 41 |
 | Single_Pendulum-reach | 46/47 | 1 | 44 |
 | TORA-reach-sigmoid | 47/48 | 1 | 44 |

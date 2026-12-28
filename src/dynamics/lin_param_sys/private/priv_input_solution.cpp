@@ -31,7 +31,6 @@
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linParamSys/private/priv_inputSolution.m
 // CORA: contDynamics/@linParamSys/private/priv_inputTie.m
-// CORA: contDynamics/@linParamSys/errorSolution.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
