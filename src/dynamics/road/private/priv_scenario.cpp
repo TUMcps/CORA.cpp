@@ -400,13 +400,13 @@ void priv_planning(const XmlNode &root, const std::vector<Lane> &lanes, const st
         return;
     }
     // 3. its start
-    const XmlNode &start = priv_first(*problems.front(), {"initialState"});
-    const XmlNode &point = priv_first(start, {"position", "point"});
+    const XmlNode *start = &priv_first(*problems.front(), {"initialState"});
+    const XmlNode *point = &priv_first(*start, {"position", "point"});
     // 4. as numbers
-    scenario.initial_state = InitialState{priv_number(point, {"x"}), priv_number(point, {"y"}),
-                                          priv_range(priv_first(start, {"time"})),
-                                          priv_number(start, {"velocity", "exact"}),
-                                          priv_number(start, {"orientation", "exact"})};
+    scenario.initial_state = InitialState{priv_number(*point, {"x"}), priv_number(*point, {"y"}),
+                                          priv_range(priv_first(*start, {"time"})),
+                                          priv_number(*start, {"velocity", "exact"}),
+                                          priv_number(*start, {"orientation", "exact"})};
     // 5. its goals
     for (const XmlNode *goal : priv_all(*problems.front(), "goalState")) {
         scenario.goals.push_back({aux_goal_area(*goal, lanes, name),
