@@ -3825,6 +3825,11 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinearSys/initReach_adaptive",
+    "",
+    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive",
+    "")
+PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachAdaptivePass nonlinearSys."
