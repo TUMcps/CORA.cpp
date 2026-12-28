@@ -121,8 +121,9 @@ class Falsify(unittest.TestCase):
         hit = (x2 > 11).globally(window(0.0, 0.2)).finally_(window(0.0, 0.8))
         miss = (x2 > 11).globally(window(0.0, 0.08)).finally_(window(0.0, 0.9))
         until = (x2 > 4).until(x1 < -6.2, window(0.5, 1.0))
+        never = ~(x1 > -6).until(x2 < 3.9, window(0.5, 1.0))
         for algorithm in ["single_opt", "multi_opt"]:
-            for phi, expected in [(hit, True), (until, True), (miss, False)]:
+            for phi, expected in [(hit, True), (until, True), (miss, False), (never, False)]:
                 r = self.falsify(phi, algorithm=algorithm)
                 self.assertEqual(r.falsified, expected, (algorithm, str(phi), r.robustness))
 
