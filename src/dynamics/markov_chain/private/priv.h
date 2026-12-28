@@ -24,6 +24,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/partition/partition.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
@@ -32,6 +33,10 @@ namespace cora::dynamics {
 
 /// The weights 1 / ((i - j)^2 + gamma), every column of the sum 1.
 Tensor priv_input_change(int64_t m, double gamma);
+
+/// Raises unless the segments of the first dimension have one width and `cell` is in the first.
+void priv_check_road(const Partition &field, int64_t cell);
+
 
 } // namespace cora::dynamics
 

@@ -6511,6 +6511,9 @@ PROOF_FILE(
     "include/cora/dynamics/power_system/power_system.h",
     "others/powerSystem2cora/loadPowerSystemCase others/powerSystem2cora/powerSystem2cora")
 PROOF_FILE(
+    "include/cora/dynamics/road/car_model.h",
+    "others/ProbOccupancyPrediction/initBicycle others/ProbOccupancyPrediction/initCar")
+PROOF_FILE(
     "include/cora/dynamics/road/intersection_database.h",
     "others/ProbOccupancyPrediction/intersectionDatabase others/road/intersection_database")
 PROOF_FILE("include/cora/dynamics/road/occupancy.h", "others/ProbOccupancyPrediction/Car")
@@ -7453,6 +7456,11 @@ PROOF_FILE("src/dynamics/markov_chain/basic.cpp", "others/markovchain/get")
 PROOF_FILE(
     "src/dynamics/markov_chain/build.cpp",
     "others/markovchain/build others/markovchain/priv_transitionProbability")
+PROOF_FILE("src/dynamics/markov_chain/build4road.cpp", "others/markovchain/build4road")
+PROOF_FILE(
+    "src/dynamics/markov_chain/build4road_reach.cpp",
+    "others/markovchain/build4road_reach others/markovchain/priv_roadTransitionCopying others/"
+    "markovchain/priv_transitionFraction")
 PROOF_FILE(
     "src/dynamics/markov_chain/build_reach.cpp",
     "others/markovchain/build_reach others/markovchain/priv_transitionFraction others/"
@@ -7839,6 +7847,13 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/road/basic.cpp",
     "others/ProbOccupancyPrediction/Rectangle others/road/road")
+PROOF_FILE(
+    "src/dynamics/road/car_reach.cpp",
+    "others/ProbOccupancyPrediction/carReach others/ProbOccupancyPrediction/start_carReach")
+PROOF_FILE(
+    "src/dynamics/road/car_reach_reach.cpp",
+    "others/ProbOccupancyPrediction/carReach_reach others/ProbOccupancyPrediction/start_"
+    "carReach_reach")
 PROOF_FILE("src/dynamics/road/commonocean2cora.cpp", "others/commonocean2cora/commonocean2cora")
 PROOF_FILE("src/dynamics/road/commonroad2cora.cpp", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE(
@@ -7856,12 +7871,15 @@ PROOF_FILE(
     "others/ProbOccupancyPrediction/getSegmentsForManeuver")
 PROOF_FILE("src/dynamics/road/deviation_probability.cpp", "others/road/deviationProbability")
 PROOF_FILE("src/dynamics/road/display.cpp", "others/road/display")
+PROOF_FILE("src/dynamics/road/init_car.cpp", "others/ProbOccupancyPrediction/initCar")
 PROOF_FILE("src/dynamics/road/interaction.cpp", "others/ProbOccupancyPrediction/interaction")
 PROOF_FILE(
     "src/dynamics/road/intersection_database.cpp",
     "others/ProbOccupancyPrediction/intersectionDatabase")
 PROOF_FILE("src/dynamics/road/intersection_probability.cpp", "others/road/intersection")
 PROOF_FILE("src/dynamics/road/is_intersecting.cpp", "others/ProbOccupancyPrediction/Rectangle")
+PROOF_FILE("src/dynamics/road/private/priv_car.cpp", "others/ProbOccupancyPrediction/carReach")
+PROOF_FILE("src/dynamics/road/private/priv_car.h", "others/ProbOccupancyPrediction/carReach")
 PROOF_FILE("src/dynamics/road/private/priv_scenario.cpp", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE("src/dynamics/road/private/priv_scenario.h", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE("src/dynamics/road/probability.cpp", "others/road/intersection_database")

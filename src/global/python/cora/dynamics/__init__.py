@@ -32,6 +32,9 @@ from .._cora import (
     AffineSolution,
     CanonicalForm,
     Car,
+    CarAbstraction,
+    CarModel,
+    CarParameters,
     CellShares,
     ConformCheck,
     ConformResult,
@@ -96,6 +99,8 @@ from .._cora import (
     Transition,
     VerifyLoop,
     VerifyResult,
+    car_reach,
+    car_reach_reach,
     commonocean2cora,
     commonroad2cora,
     conf_synth_gray,
@@ -105,6 +110,7 @@ from .._cora import (
     crash_probability,
     create_test_suite,
     falsify,
+    init_car,
     interaction,
     intersection_database,
     krylov_subspace,
@@ -113,6 +119,8 @@ from .._cora import (
     power_system2cora,
     rot2d,
     spaceex2cora,
+    start_car_reach,
+    start_car_reach_reach,
     vehicle_body_distribution,
 )
 from .._home import adopt
@@ -132,6 +140,14 @@ from .options import (
 
 
 __all__ = [
+    "CarAbstraction",
+    "CarModel",
+    "CarParameters",
+    "car_reach",
+    "car_reach_reach",
+    "init_car",
+    "start_car_reach",
+    "start_car_reach_reach",
     "power_system2cora",
     "load_power_system_case",
     "conf_synth_gray",
