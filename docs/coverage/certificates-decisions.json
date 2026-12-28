@@ -44,6 +44,26 @@
   }
  },
  "overrides": {
+  "zonotope.reduceUnderApproxSum": {
+   "status": "reals",
+   "reason": "the generators summed with the signs of their first entries: at the reals the result lies in the input",
+   "lean": [
+    "Float.Zonotope.reduceUnderApproxSumCora"
+   ],
+   "theorems": [
+    "Float.Zonotope.reduceUnderApproxSumCora_inner"
+   ]
+  },
+  "neuralNetwork.verifyPgd": {
+   "status": "reals",
+   "reason": "every counterexample found passed the confirm check: at the reals it lies in an input box, its output is the network's and meets a row system of that case",
+   "lean": [
+    "Float.SetBasedNet.verifyPgd"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.verifyPgd_sound"
+   ]
+  },
   "matZonotope.expmIndMixedSum": {
    "status": "proven",
    "reason": "CORA.cpp's split series of a matrix zonotope: the exponential lies in the sum of the matrix zonotope part and the interval tail",
@@ -3738,6 +3758,8 @@
   ]
  },
  "row_limits": {
+  "contSet/zonotope/reduceUnderApprox": "the method 'sum', the only one CORA.cpp's proven path runs",
+  "nn/neuralNetwork/computePGDAttack": "a counterexample found is one; finding none proves nothing",
   "contSet/zonotope/priv_reducePCA": "order 1 (the default); a higher order keeps the generators that CORA.cpp selects beside the certified box of the others, and their sum is not compared",
   "coracpp/neuralNetwork/verify_relu_bab": "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or with a slot for every neuron: the oracle does not take these steps with fewer slots",
   "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
