@@ -173,6 +173,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `others/spaceex2cora/replaceImagVarnames` | MATLAB reads the names i and j as the imaginary unit; the formula parser of CORA.cpp has no complex numbers, so a variable may have these names |
 | `others/spaceex2cora/printDynamicsFile` | writes a MATLAB file with a nonlinear function: spaceex2cora returns the finished system and generates no file |
 | `others/spaceex2cora/printMatrixConverter` | prints a matrix as MATLAB code for the generated file: spaceex2cora generates no file |
+| `others/road/intersectionAlexander` | cannot run: reads `fArray.table` and `fArray.disc`, which no function of CORA produces (MATLAB R2024b with the database of `intersectionDatabase`: `Unrecognized field name "table"`) |
+| `others/ProbOccupancyPrediction/plotIntersectionCombinations` | cannot run: an illustration without inputs or outputs that calls a function CORA does not have (`Undefined function 'relativeGridPoints'`) |
+| `others/ProbOccupancyPrediction/start_intersectionDatabase` | a script that sets fixed parameters, calls `intersectionDatabase` and opens a save dialog; its parameters are the defaults of `IntersectionParameters` |
 
 ## Not comparable with CORALean
 
