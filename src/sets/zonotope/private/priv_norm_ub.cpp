@@ -7,12 +7,14 @@
 //
 // Syntax:
 //           double r = priv_norm_ub(G);
+//           std::vector<double> d = priv_norm_ub_dual(G);
 //
 // Inputs:
 //           G - generators (m, n) of a zonotope of center 0, one per row
 //
 // Outputs:
 //           r - at least the norm of every point of the zonotope
+//           d - the safe d of the bound (m)
 //
 // See also: Zonotope::norm, Ellipsoid::contains, priv_norm_exact
 //
@@ -24,7 +26,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Adrian Kulmburg
@@ -39,19 +41,22 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <numeric>
+#include <vector>
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
-double priv_norm_ub(const Tensor &G) {
+std::vector<double> priv_norm_ub_dual(const Tensor &G) {
     // 1. the number of generators
     const int64_t m = G.shape()[0];
     // 2. nothing to add: the origin
     if (G.numel() == 0 || G.abs().max().item() == 0.0) {
-        return 0.0;
+        return std::vector<double>(std::size_t(m), 0.0);
     }
     // 3. the variables, one per generator
     const Tensor products = G.matmul(G.matrix_transpose());
@@ -63,8 +68,15 @@ double priv_norm_ub(const Tensor &G) {
     // 5. made safe by the most negative eigenvalue
     const Tensor best = SemidefVariables::value(d, r);
     const double below = (best.multiply(I) - products).eigh().first.min().item();
-    // 6. the bound
-    return std::sqrt(best.sum().item() + double(m) * std::max(0.0, -below));
+    // 6. on every entry
+    return (best + std::max(0.0, -below)).data();
+}
+
+double priv_norm_ub(const Tensor &G) {
+    // 1. the dual solution
+    const std::vector<double> d = priv_norm_ub_dual(G);
+    // 2. the bound
+    return std::sqrt(std::accumulate(d.begin(), d.end(), 0.0));
 }
 
 } // namespace cora::sets

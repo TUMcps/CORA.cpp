@@ -4,8 +4,8 @@
 // one meets nothing, and if one is a point (up to tol) the other must contain it. Two proper
 // ellipsoids meet if the distance of the one to the other is at most the tolerance of E: that
 // distance is the ellipsoid measure (x - q)' Q^-1 (x - q) - 1, dimensionless, so tol is no length
-// there. Not a batch.
-// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
+// there, and while the programs are checked (linprog_checked) false is proved if both have an
+// interior (priv_exact_meets). Not a batch. Data that is not finite is refused.
 //
 // A zonotope, an interval, a constrained zonotope, a zonotope bundle or a polynomial zonotope S has
 // no exact test (Error::no_exact_alg for "exact"). "approx" bounds the quadratic form
@@ -49,9 +49,9 @@
 //
 // See also: contains, distance, quad_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       06-November-2026
-// Last update:   26-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -60,6 +60,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -75,6 +76,7 @@
 #include "global/format.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
+#include "sets/ellipsoid/private/priv_exact_shape.h"
 
 #include <array>
 #include <cstdint>
@@ -213,6 +215,11 @@ bool aux_meets(const Ellipsoid &E, const Ellipsoid &S, double tol) {
     }
     if (is_point(S)) {
         return E.contains(S.q(), "exact", tol).all();
+    }
+    // checked: apart only with a proof
+    if (linprog_checked() && priv_is_full_dim_tolerance(E, E.tol()) &&
+        priv_is_full_dim_tolerance(S, S.tol())) {
+        return priv_exact_meets(E, S, E.tol());
     }
     const double value = E.distance(S);
     return value < E.tol() || within_tol(value, E.tol(), E.tol());

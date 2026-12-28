@@ -22,13 +22,13 @@
 //
 // See also: linprog, exact_time
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       21-December-2026
-// Last update:   22-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's ℚ and ToRat, part of the checks of linprog
-// CORALean: Global/Float/RatUp.lean
+// CORALean: Global/Float/RatUp.lean, Global/LinProg/Certify/Operations/NegativeDirection.lean
 // CORA.cpp: coracpp/global/linprog_certify
 
 #pragma once
@@ -673,6 +673,60 @@ class ExactRational {
 
 
 // Linear systems ----------------------------------------------------------------------------------
+
+/// A direction v with v' M v < 0 of a symmetric matrix, none if it is positive semi-definite, by
+/// symmetric elimination: a negative pivot, or a pivot zero in a row that is not. The
+/// first such pivot from the top decides.
+inline std::optional<std::vector<ExactRational>>
+exact_negative_direction(std::vector<std::vector<ExactRational>> M) {
+    using Q = ExactRational;
+    const std::size_t n = M.size();
+    std::vector<Q> v(n);
+    std::size_t k = 0;
+    bool found = false;
+    for (; k < n && !found; ++k) {
+        const Q &a = M[k][k];
+        if (a.sign() < 0) {
+            v[k] = Q(1);
+            found = true;
+        } else if (a.is_zero()) {
+            // an entry beside a pivot zero: far along the pivot the form is negative
+            for (std::size_t j = k + 1; j < n && !found; ++j) {
+                if (!M[k][j].is_zero()) {
+                    v[k] = -(M[j][j] + Q(1)) / (Q(2) * M[k][j]);
+                    v[j] = Q(1);
+                    found = true;
+                }
+            }
+        } else {
+            // the complement of the pivot
+            for (std::size_t i = k + 1; i < n; ++i) {
+                if (M[k][i].is_zero()) {
+                    continue;
+                }
+                const Q f = M[k][i] / a;
+                for (std::size_t j = k + 1; j < n; ++j) {
+                    M[i][j] = M[i][j] - f * M[k][j];
+                }
+            }
+        }
+    }
+    if (!found) {
+        return std::nullopt;
+    }
+    // the direction lifted through the pivots before
+    for (std::size_t i = k - 1; i-- > 0;) {
+        if (M[i][i].is_zero()) {
+            continue;
+        }
+        Q sum;
+        for (std::size_t j = i + 1; j < n; ++j) {
+            sum = sum + M[i][j] * v[j];
+        }
+        v[i] = -sum / M[i][i];
+    }
+    return v;
+}
 
 /// A solution of M d = t over the rationals (M by rows, cols unknowns), the free unknowns 0; none
 /// if the system has none. Gauss-Jordan elimination; a caller that relies on it checks d.
