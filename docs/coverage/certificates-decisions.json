@@ -3668,6 +3668,16 @@
     "NonlinearSys.simulateRk4Float_linear"
    ]
   },
+  "neurNetContrSys.simulateRk4": {
+   "status": "reals",
+   "reason": "the controller read at the start of every period, the plant by the classical Runge-Kutta method: for a linear plant one step is the series of the period's solution to the fourth order. A simulation approximates the trajectories and encloses nothing",
+   "lean": [
+    "NeurNetContrSys.simulateRk4Float"
+   ],
+   "theorems": [
+    "NeurNetContrSys.simulateRk4Float_linear"
+   ]
+  },
   "nonlinearSysDT.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",

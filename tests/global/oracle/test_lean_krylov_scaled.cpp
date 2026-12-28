@@ -2,7 +2,7 @@
 //
 // Where priv_krylov_scale moves a system, its matrix, start vectors and rows are the ones of
 // linearSys.scaledSystem (Krylov.scaledSystemFloat) at the same exponents, entry by entry, and the
-// run of the oracle says that they are exact: then they are S^-1 A S, S^-1 v and C S of the reals
+// run of the oracle says that they are exact: then they are S^-1 A S, S^-1 v and C S without rounding
 // and C' e^{tA'} v' = C e^{tA} v (Krylov.scaledSystemFloat_exact).
 
 // Authors:       Claude Sonnet 5.6

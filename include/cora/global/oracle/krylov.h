@@ -160,8 +160,8 @@ struct ScaledSystem {
 };
 
 /// S^-1 A S, the start vectors S^-1 v and the rows C S (`linearSys.scaledSystem`,
-/// `Krylov.scaledSystemFloat`), empty where an entry is not exact. What is returned equals the
-/// matrices of the reals (`Krylov.scaledSystemFloat_exact`): C' e^{tA'} v' = C e^{tA} v.
+/// `Krylov.scaledSystemFloat`), empty where an entry is not exact. What is returned carries no
+/// rounding (`Krylov.scaledSystemFloat_exact`): C' e^{tA'} v' = C e^{tA} v.
 std::optional<ScaledSystem> scaled_system(const cora::Tensor &A, const cora::Tensor &vectors,
                                           const cora::Tensor &C,
                                           const std::vector<int64_t> &exponents);

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("00f4d1fac44fe188dc0c04414196e4918b60ddfa")
+PROOF_COMMIT("6cbdb064398d74215765856f46f8b3d199a4f08c")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1913,6 +1913,15 @@ PROOF_OP(
     "is the sum of the step sizes of a period; dynamics of +, -, *, /, integer powers, sqrt, "
     "exp, log, sin, cos, tan and atan (no other real powers, inverse sine and cosine or "
     "hyperbolic functions)")
+PROOF_OP(
+    "neurNetContrSys.simulateRk4",
+    conditional,
+    "a certificate of the kind `reals` only: the controller read at the start of every period, "
+    "the plant by the classical Runge-Kutta method: for a linear plant one step is the series "
+    "of the period's solution to the fourth order. A simulation approximates the trajectories "
+    "and encloses nothing",
+    "",
+    "")
 PROOF_OP(
     "neurNetContrSys.verify",
     unproven,
@@ -4253,6 +4262,7 @@ PROOF_ROW(
     "neurNetContrSys.reach neurNetContrSys.reachPoly neurNetContrSys.verifyReach "
     "neurNetContrSys.verifyReachPoly",
     "")
+PROOF_ROW("contDynamics/neurNetContrSys/simulate", "", "neurNetContrSys.simulateRk4", "")
 PROOF_ROW(
     "contDynamics/neurNetContrSys/verify",
     "",
