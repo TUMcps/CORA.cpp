@@ -1,5 +1,5 @@
 {
- "coralean_commit": "326791edbbf7bfc7b27ad11a7e0de14ccfa69a67",
+ "coralean_commit": "02be7a4d22ee972a7452b31b85a0f29da2ecc762",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -12443,6 +12443,30 @@
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
   },
+  "nonlinDASys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
+   ]
+  },
   "nonlinDASys.checkDecomposition": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinDASysOps.lean: handleNonlinDASysOp",
    "lean": [
@@ -12503,6 +12527,54 @@
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
     "coracpp/nonlinDASys/reach"
+   ]
+  },
+  "nonlinParamSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
+   ]
+  },
+  "nonlinearARX.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
    ]
   },
   "nonlinearARX.computeGO": {
@@ -12608,6 +12680,30 @@
     "contDynamics/linearSysDT/simulate",
     "contDynamics/nonlinearARX/simulate",
     "contDynamics/nonlinearSysDT/simulate"
+   ]
+  },
+  "nonlinearReset.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
    ]
   },
   "nonlinearReset.evaluateBox": {
@@ -13094,6 +13190,30 @@
    "rows": [
     "coracpp/nonlinearSys/derivative_rules",
     "coracpp/nonlinearSys/third_order_enclosure"
+   ]
+  },
+  "nonlinearSysDT.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
    ]
   },
   "nonlinearSysDT.computeGO": {
@@ -23651,6 +23771,73 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_constructor_functions.cpp": {
+   "ops": [
+    "nonlinDASys.build",
+    "nonlinParamSys.build",
+    "nonlinearARX.build",
+    "nonlinearReset.build",
+    "nonlinearSysDT.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinDASys/nonlinDASys": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/nonlinParamSys/nonlinParamSys": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/nonlinearARX/nonlinearARX": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/nonlinearSysDT/nonlinearSysDT": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/nonlinearReset/nonlinearReset": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
     }
    }
   },

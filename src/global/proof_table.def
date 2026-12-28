@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("326791edbbf7bfc7b27ad11a7e0de14ccfa69a67")
+PROOF_COMMIT("02be7a4d22ee972a7452b31b85a0f29da2ecc762")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2134,6 +2134,14 @@ PROOF_OP(
 PROOF_OP("nnLayer.softmaxSumBounds", proven, "", "CORALean.softmaxSumBounds_encloses", "")
 PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
+    "nonlinDASys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
+PROOF_OP(
     "nonlinDASys.checkDecomposition",
     proven,
     "",
@@ -2146,6 +2154,22 @@ PROOF_OP(
     "CORALean.NonlinDASys.dynModelFloat_reachLoopFloat_outer;CORALean.NonlinDASys."
     "reachFloatChecked_eq_some;CORALean.NonlinDASys.reachFloat_outer;CORALean.NonlinDASys."
     "reachLoopFloat_outer",
+    "")
+PROOF_OP(
+    "nonlinParamSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
+PROOF_OP(
+    "nonlinearARX.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
     "")
 PROOF_OP(
     "nonlinearARX.computeGO",
@@ -2166,6 +2190,14 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSysDT.computeGOFloat_outer_of_enclosesAt;CORALean.NonlinearSysDT.mem_"
     "simulateDynExpr;CORALean.NonlinearSysDT.simulate_mem_simulateBoxFloat",
+    "")
+PROOF_OP(
+    "nonlinearReset.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
     "")
 PROOF_OP(
     "nonlinearReset.evaluateBox",
@@ -2282,6 +2314,14 @@ PROOF_OP(
     "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
     "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP("nonlinearSys.thirdOrder", proven, "", "CORALean.DynExpr.thirdEncloseFloat_mem", "")
+PROOF_OP(
+    "nonlinearSysDT.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
 PROOF_OP(
     "nonlinearSysDT.computeGO",
     proven,
@@ -4031,6 +4071,12 @@ PROOF_ROW(
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW(
     "contDynamics/nonlinDASys/post",
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
@@ -4046,11 +4092,23 @@ PROOF_ROW(
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
+PROOF_ROW(
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearSysDT",
     "",
@@ -4130,6 +4188,12 @@ PROOF_ROW(
     "",
     "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
     "the step of reach, for the same sets and fields")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/post",
     "",
@@ -5921,6 +5985,12 @@ PROOF_ROW(
     "nonlinearReset.liftBox",
     "its values at points, for expressions of sums, differences, products and quotients by a "
     "constant")
+PROOF_ROW(
+    "hybridDynamics/nonlinearReset/nonlinearReset",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/resolve",
     "",

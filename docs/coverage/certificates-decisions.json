@@ -3452,6 +3452,56 @@
    "theorems": [
     "MarkovChain.convertFloat_eq"
    ]
+  },
+  "nonlinearSysDT.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinearARX.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinDASys.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinParamSys.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinearReset.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
   }
  },
  "trivial": {
@@ -3848,7 +3898,12 @@
   "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given",
   "contSet/zonoBundle/contains_": "zonotope and box operands, without a tolerance",
   "others/markovchain/markovchain": "a chain of given transition matrices",
-  "others/markovchain/stretch": "chains whose states all have transitions"
+  "others/markovchain/stretch": "chains whose states all have transitions",
+  "contDynamics/nonlinearSysDT/nonlinearSysDT": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinearARX/nonlinearARX": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinDASys/nonlinDASys": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinParamSys/nonlinParamSys": "functions given as expressions: the sizes and the values at a point",
+  "hybridDynamics/nonlinearReset/nonlinearReset": "functions given as expressions: the sizes and the values at a point"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
