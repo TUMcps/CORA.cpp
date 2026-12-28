@@ -44,6 +44,16 @@
   }
  },
  "overrides": {
+  "matZonotope.expmIndMixedSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's split series of a matrix zonotope: the exponential lies in the sum of the matrix zonotope part and the interval tail",
+   "lean": [
+    "Float.MatExp.expMatZonoIndependentMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expMatZonoIndependentMixed_outer"
+   ]
+  },
   "intervalMatrix.expmDependent": {
    "status": "proven",
    "reason": "CORA.cpp's series with the dependent second-order terms",
