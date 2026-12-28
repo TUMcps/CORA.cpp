@@ -58,7 +58,7 @@
   },
   "include/cora/dynamics/hybrid_automaton/hybrid_automaton.h": {
    "sha256": "b6496ef958155f69917d2519cb945ae6bd7709a433ec11450de0c19d8ca9a5bc",
-   "lines": [ 99, 155 ],
+   "lines": [ 100, 196 ],
    "functions": []
   },
   "include/cora/dynamics/hybrid_automaton/input_bind.h": {
@@ -683,7 +683,7 @@
   },
   "include/cora/specification/stl.h": {
    "sha256": "3a7b7fdd90184b463868fe8d943fed21eae1b6a31855907246b164bfe4adf948",
-   "lines": [ 182, 312 ],
+   "lines": [ 183, 327 ],
    "functions": []
   },
   "include/cora/specification/stl_interval.h": {
