@@ -1,7 +1,7 @@
 """test_nonlinear_verify - the verifier hands a nonlinear property to its branch and bound
 
 An instance with a real NonlinearProperty object, but without a reference parser and without onnx: the
-session and the branch and bound are replaced, so that the test runs everywhere. It checks that the
+session and the branch and bound are replaced, so that the test needs torch alone. It checks that the
 counterexample writer gets the property's query and that the verdict comes back. """
 
 # Authors:       Claude Opus 5.6
@@ -18,8 +18,9 @@ from unittest import mock
 
 try:
     import numpy  # noqa: F401
+    import torch  # noqa: F401  cora.nn.verify imports it
 except ImportError:
-    raise unittest.SkipTest("needs numpy") from None
+    raise unittest.SkipTest("needs numpy and torch") from None
 
 from cora.nn import counterexample, nonlinear_property, verify
 
