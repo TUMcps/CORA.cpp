@@ -36,9 +36,16 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("68010eb551248084ffb224c8a9cbbff19d1368e8")
+PROOF_COMMIT("eddd9ad6ef4c34f36ea28afac4dc723fe65b5016")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
+PROOF_OP(
+    "atomicProposition.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `AtomicProposition`: set, "
+    "dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
+    "",
+    "")
 PROOF_OP(
     "atomicProposition.canBeFalse",
     proven,
@@ -859,6 +866,12 @@ PROOF_OP(
     "quotient at round-to-nearest are not covered",
     "",
     "")
+PROOF_OP(
+    "hybridAutomaton.build",
+    conditional,
+    "a certificate of the kind `constructor` only: every location as in `location.build`",
+    "",
+    "")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
 PROOF_OP(
     "hybridAutomaton.reachSound",
@@ -958,6 +971,13 @@ PROOF_OP("interval.enclose", proven, "", "CORALean.Float.Interval.linComb_outer"
 PROOF_OP("interval.enclosePoints", proven, "", "CORALean.Float.Interval.enclosePoints_outer", "")
 PROOF_OP("interval.enlarge", proven, "", "CORALean.Float.Interval.enlarge_outer", "")
 PROOF_OP("interval.exp", proven, "", "CORALean.Float.Interval.exp_outer", "")
+PROOF_OP(
+    "interval.gridPoints",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's grid, generic in the scalar and run on "
+    "floats; at the reals every point lies in the box",
+    "",
+    "")
 PROOF_OP("interval.horzcat", proven, "", "CORALean.Float.Interval.horzcat_exact", "")
 PROOF_OP("interval.infimum", proven, "", "CORALean.Float.Interval.infimum_mem_toSet", "")
 PROOF_OP("interval.intervalMatrix", proven, "", "CORALean.Float.Interval.ofCenterRadius_outer", "")
@@ -1328,6 +1348,13 @@ PROOF_OP(
     "CORALean.Float.LevelSet.tightenDomainFloat_outer",
     "")
 PROOF_OP(
+    "linParamSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the matrix zonotope, `B` and `c` of the raw "
+    "fields, and the interval matrix, which is proven",
+    "",
+    "")
+PROOF_OP(
     "linParamSys.inputSeries",
     proven,
     "",
@@ -1354,6 +1381,13 @@ PROOF_OP(
     "outer;CORALean.LinParamSys.reachZonoUnboundedFloat_outer",
     "")
 PROOF_OP(
+    "linProbSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the three matrices as CORALean's noisy "
+    "system takes them, and the image of a set under `A` by the proven jump",
+    "",
+    "")
+PROOF_OP(
     "linearARX.build",
     conditional,
     "a certificate of the kind `constructor` only: the structure `LinearARX`: the reply is the "
@@ -1363,6 +1397,14 @@ PROOF_OP(
 PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFloat_outer", "")
 PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
+PROOF_OP(
+    "linearReset.isequal",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's comparison of the stored fields, "
+    "generic in the scalar and run on floats; at the reals it answers whether every field "
+    "agrees within the tolerance",
+    "",
+    "")
 PROOF_OP(
     "linearReset.lift",
     proven,
@@ -1449,6 +1491,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.LinearSys.isCanonicalFormFloat_sound",
+    "")
+PROOF_OP(
+    "linearSys.isequal",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's comparison of the stored fields, "
+    "generic in the scalar and run on floats; at the reals it answers whether every field "
+    "agrees within the tolerance",
+    "",
     "")
 PROOF_OP(
     "linearSys.nonlinearSys",
@@ -1644,6 +1694,13 @@ PROOF_OP(
 PROOF_OP("linearSysDT.reach", proven, "", "CORALean.LinearSysDT.reach_one_outer", "")
 PROOF_OP("linearSysDT.simulate", proven, "", "CORALean.LinearSysDT.mem_simulateFloat", "")
 PROOF_OP(
+    "location.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Location` of the raw fields, "
+    "field by field, and its flow and resets at a point set by the proven jump",
+    "",
+    "")
+PROOF_OP(
     "location.calcBasis",
     proven,
     "",
@@ -1682,6 +1739,51 @@ PROOF_OP(
     "")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
+    "markovChain.build",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.sharesFloat`, CORA.cpp's counts "
+    "generic in the scalar; at the reals it is the share of the points (the quotient rounds in "
+    "the run)",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.convertTransitionMatrix",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.convertFloat`, CORA.cpp's weights "
+    "and blocks generic in the scalar; at the reals the exact matrices",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.marginal",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's sums, generic in the scalar and run on "
+    "floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.markovchain",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.columnsFloat`: the stored columns "
+    "give the matrix back, stated at the reals",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.simulate",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's step of the driven chain, generic in "
+    "the scalar and run on floats; at the reals the states move by the chain of their input "
+    "and the change of the inputs keeps the probability of every state, its weights being "
+    "`Gamma`",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.stretch",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.stretchFloat`, CORA.cpp's sums "
+    "generic in the scalar; at the reals the power and the mean",
+    "",
+    "")
+PROOF_OP(
     "matPolytope.build",
     conditional,
     "a certificate of the kind `constructor` only: the structure `VPolytope` of matrices: the "
@@ -1705,6 +1807,14 @@ PROOF_OP(
     "matZonotope.center",
     proven,
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "matZonotope.dependentTerms",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's terms, generic in the scalar and run "
+    "on floats; at the reals the two matrix zonotopes hold the square and the second order sum "
+    "of every member",
     "",
     "")
 PROOF_OP(
@@ -2160,6 +2270,14 @@ PROOF_OP(
 PROOF_OP("nnLayer.softmaxSumBounds", proven, "", "CORALean.softmaxSumBounds_encloses", "")
 PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
+    "nonlinDASys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
+PROOF_OP(
     "nonlinDASys.checkDecomposition",
     proven,
     "",
@@ -2172,6 +2290,22 @@ PROOF_OP(
     "CORALean.NonlinDASys.dynModelFloat_reachLoopFloat_outer;CORALean.NonlinDASys."
     "reachFloatChecked_eq_some;CORALean.NonlinDASys.reachFloat_outer;CORALean.NonlinDASys."
     "reachLoopFloat_outer",
+    "")
+PROOF_OP(
+    "nonlinParamSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
+PROOF_OP(
+    "nonlinearARX.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
     "")
 PROOF_OP(
     "nonlinearARX.computeGO",
@@ -2192,6 +2326,14 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSysDT.computeGOFloat_outer_of_enclosesAt;CORALean.NonlinearSysDT.mem_"
     "simulateDynExpr;CORALean.NonlinearSysDT.simulate_mem_simulateBoxFloat",
+    "")
+PROOF_OP(
+    "nonlinearReset.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
     "")
 PROOF_OP(
     "nonlinearReset.evaluateBox",
@@ -2309,6 +2451,14 @@ PROOF_OP(
     "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP("nonlinearSys.thirdOrder", proven, "", "CORALean.DynExpr.thirdEncloseFloat_mem", "")
 PROOF_OP(
+    "nonlinearSysDT.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
+    "the object has them; the reply gives the values of the trees at a point by "
+    "`NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
+PROOF_OP(
     "nonlinearSysDT.computeGO",
     proven,
     "",
@@ -2408,6 +2558,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.GridPartition.cellZonotopes_contains",
+    "")
+PROOF_OP(
+    "partition.intersectingCells",
+    conditional,
+    "a certificate of the kind `reals` only: `Float.GridPartition.intersectingCells`, CORA."
+    "cpp's comparisons generic in the scalar; the theorem is at the reals, where the "
+    "comparisons with the widened box are exact",
+    "",
     "")
 PROOF_OP("partition.nrOfCells", proven, "", "CORALean.Float.GridPartition.nrOfCells_nominal", "")
 PROOF_OP(
@@ -2957,6 +3115,13 @@ PROOF_OP(
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
+PROOF_OP(
+    "spectraShadow.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `SpectraShadow`: the reply is "
+    "the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
+    "",
+    "")
 PROOF_OP("spectraShadow.cartProd", proven, "", "CORALean.Float.SpectraShadow.cartProd_outer", "")
 PROOF_OP(
     "spectraShadow.convHull",
@@ -3276,6 +3441,13 @@ PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", ""
 PROOF_OP("taylm.affine", proven, "", "CORALean.Float.Taylm.affine_contains", "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
+PROOF_OP(
+    "taylm.build",
+    conditional,
+    "a certificate of the kind `constructor` only: `Float.Interval.taylm`: the models as "
+    "CORALean stores them, field by field, and the range of each",
+    "",
+    "")
 PROOF_OP("taylm.conPolyZono", proven, "", "CORALean.Float.PolyZonotope.conPolyZono_contains", "")
 PROOF_OP("taylm.constant", proven, "", "CORALean.Float.Taylm.constSparse_outer", "")
 PROOF_OP("taylm.cos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
@@ -3776,6 +3948,11 @@ PROOF_ROW(
     "linParamSys.reachZono nonlinDASys.reach nonlinearSys.reach nonlinearSys.reachAdaptive",
     "")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
+PROOF_ROW(
+    "contDynamics/linParamSys/linParamSys",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "matrix zonotope, B and c, all given")
 PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputSolution",
@@ -3799,6 +3976,11 @@ PROOF_ROW(
     "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
     "taylor_terms")
 PROOF_ROW(
+    "contDynamics/linProbSys/linProbSys",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "A, B and C, all given")
+PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
@@ -3820,6 +4002,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linearSys/affineSolution", "", "linearSys.stepSolutions", "")
 PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm", "")
+PROOF_ROW("contDynamics/linearSys/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/errorSolution_adaptive",
     "only a radius that the tuning reads is compared",
@@ -3834,11 +4017,13 @@ PROOF_ROW(
     "and the wrapping-free algorithm; one system without disturbance")
 PROOF_ROW("contDynamics/linearSys/initReach_adaptive", "", "nonlinearSys.polyWindow", "")
 PROOF_ROW("contDynamics/linearSys/isCanonicalForm", "", "linearSys.isCanonicalForm", "")
+PROOF_ROW("contDynamics/linearSys/isequal", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/linearSys",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
+PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
     "",
@@ -4035,6 +4220,12 @@ PROOF_ROW(
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW(
     "contDynamics/nonlinDASys/post",
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
@@ -4050,11 +4241,23 @@ PROOF_ROW(
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
+PROOF_ROW(
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearSysDT",
     "",
@@ -4134,6 +4337,12 @@ PROOF_ROW(
     "",
     "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
     "the step of reach, for the same sets and fields")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/post",
     "",
@@ -4818,6 +5027,7 @@ PROOF_ROW("contSet/interval/enclose", "", "interval.enclose", "")
 PROOF_ROW("contSet/interval/enclosePoints", "", "interval.enclosePoints", "")
 PROOF_ROW("contSet/interval/enlarge", "", "interval.enlarge", "")
 PROOF_ROW("contSet/interval/exp", "", "interval.exp", "")
+PROOF_ROW("contSet/interval/gridPoints", "", "interval.gridPoints", "")
 PROOF_ROW("contSet/interval/horzcat", "", "interval.horzcat", "")
 PROOF_ROW("contSet/interval/infimum", "", "interval.infimum", "")
 PROOF_ROW(
@@ -5173,6 +5383,11 @@ PROOF_ROW(
     "spectraShadow.plus",
     "of two shadows; the sum with a vector is not compared")
 PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
+PROOF_ROW(
+    "contSet/spectraShadow/spectraShadow",
+    "",
+    "atomicProposition.build spectraShadow.build taylm.build",
+    "matrices with a center and generators, all given")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -5217,6 +5432,11 @@ PROOF_ROW("contSet/taylm/sum", "", "taylm.sum", "")
 PROOF_ROW("contSet/taylm/supportFunc_", "", "taylm.supportFunc", "")
 PROOF_ROW("contSet/taylm/tan", "", "taylm.tan", "")
 PROOF_ROW("contSet/taylm/tanh", "", "taylm.tanh", "")
+PROOF_ROW(
+    "contSet/taylm/taylm",
+    "",
+    "atomicProposition.build spectraShadow.build taylm.build",
+    "the models of an interval")
 PROOF_ROW("contSet/taylm/times", "", "taylm.times", "")
 PROOF_ROW("contSet/taylm/trace", "", "taylm.trace", "")
 PROOF_ROW("contSet/taylm/uminus", "", "taylm.uminus", "")
@@ -5233,7 +5453,11 @@ PROOF_ROW(
     "reduceCombined zonoBundle.representsa zonoBundle.shrink zonoBundle.split",
     "")
 PROOF_ROW("contSet/zonoBundle/conZonotope", "", "zonoBundle.conZonotope", "")
-PROOF_ROW("contSet/zonoBundle/contains_", "", "zonotope.containsFacets", "")
+PROOF_ROW(
+    "contSet/zonoBundle/contains_",
+    "",
+    "zonotope.containsFacets",
+    "zonotope and box operands, without a tolerance")
 PROOF_ROW("contSet/zonoBundle/empty", "", "zonoBundle.empty", "")
 PROOF_ROW("contSet/zonoBundle/enclose", "", "zonoBundle.encloseCora", "")
 PROOF_ROW("contSet/zonoBundle/enlarge", "", "zonoBundle.enlarge", "")
@@ -5828,6 +6052,11 @@ PROOF_ROW(
 PROOF_ROW("coracpp/zonotope/around_interval", "", "zonotope.isIntersectingExact", "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "locations as of location")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
     "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
@@ -5837,6 +6066,7 @@ PROOF_ROW(
     "polynomial zonotopes (reachSoundPoly); no automaton with an instant transition; with "
     "check_flow on, the runs that stay a positive time in a location before they jump (a jump "
     "at the moment of entry is left out); the queue loop up to one step before the horizon")
+PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
     "",
@@ -5849,12 +6079,14 @@ PROOF_ROW(
     "nonlinearReset.evaluateBox nonlinearReset.liftBox nonlinearReset.resolveBox "
     "nonlinearReset.synchronizeBox transition.synchronizeSound",
     "")
+PROOF_ROW("hybridDynamics/linearReset/isequal", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW("hybridDynamics/linearReset/lift", "", "linearReset.lift nonlinearReset.lift", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/linearReset",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "a reset without an input matrix, as the reset of a transition")
+PROOF_ROW("hybridDynamics/linearReset/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/nonlinearReset",
     "",
@@ -5906,6 +6138,11 @@ PROOF_ROW(
     "")
 PROOF_ROW("hybridDynamics/location/instantReset", "", "transition.jump", "")
 PROOF_ROW(
+    "hybridDynamics/location/location",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "linear flows without inputs, polytope invariant and guards, linear resets")
+PROOF_ROW(
     "hybridDynamics/location/potInt",
     "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
     "proven",
@@ -5930,6 +6167,12 @@ PROOF_ROW(
     "its values at points, for expressions of sums, differences, products and quotients by a "
     "constant")
 PROOF_ROW(
+    "hybridDynamics/nonlinearReset/nonlinearReset",
+    "",
+    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
+    "nonlinearSysDT.build",
+    "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW(
     "hybridDynamics/nonlinearReset/resolve",
     "",
     "linearReset.resolveSound nonlinearReset.resolveBox",
@@ -5946,26 +6189,24 @@ PROOF_ROW(
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
-    "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
-    "and a reset that reads an output equation, are not compared)")
+    "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
     "",
     "parallelHybridAutomaton.mergeFlows",
-    "linear flows without an output equation of their own (a nonlinear flow is not compared)")
+    "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "",
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
-    "polytope invariants (level sets are not compared)")
+    "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets",
     "",
     "parallelHybridAutomaton.mergeTransitionSets",
-    "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
-    "and a reset that reads an output equation, are not compared)")
+    "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
@@ -6236,6 +6477,22 @@ PROOF_ROW("others/intervalMatrix/representsa", "", "intervalMatrix.representsa",
 PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
+PROOF_ROW("others/markovchain/build", "", "markovChain.build", "")
+PROOF_ROW(
+    "others/markovchain/convertTransitionMatrix",
+    "",
+    "markovChain.convertTransitionMatrix",
+    "")
+PROOF_ROW(
+    "others/markovchain/markovchain",
+    "",
+    "markovChain.markovchain",
+    "a chain of given transition matrices")
+PROOF_ROW(
+    "others/markovchain/stretch",
+    "",
+    "markovChain.stretch",
+    "chains whose states all have transitions")
 PROOF_ROW("others/matPolytope/intervalMatrix", "", "polytope.interval", "")
 PROOF_ROW(
     "others/matPolytope/matPolytope",
@@ -6264,6 +6521,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center", "")
 PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets", "")
+PROOF_ROW("others/matZonotope/dependentTerms", "", "matZonotope.dependentTerms", "")
 PROOF_ROW("others/matZonotope/expm", "", "matZonotope.expmIndMixedSum matZonotope.expmSum", "")
 PROOF_ROW("others/matZonotope/expmInd", "", "matZonotope.expmIndMixedSum", "")
 PROOF_ROW("others/matZonotope/expmIndMixed", "", "matZonotope.expmIndMixedSum", "")
@@ -6301,12 +6559,57 @@ PROOF_ROW("others/partition/cellIntervals", "", "partition.cellIntervals", "")
 PROOF_ROW("others/partition/cellPolytopes", "", "partition.cellPolytopes", "")
 PROOF_ROW("others/partition/cellSegments", "", "partition.cellSegments", "")
 PROOF_ROW("others/partition/cellZonotopes", "", "partition.cellZonotopes", "")
+PROOF_ROW("others/partition/intersectingCells", "", "partition.intersectingCells", "")
 PROOF_ROW("others/partition/nrOfCells", "", "partition.nrOfCells", "")
 PROOF_ROW(
     "others/partition/partition",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "given dividers; the even cuts of a box are not compared with a construction of CORALean")
+PROOF_ROW("others/simulation/priv_combine", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_combineOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_driving", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_drivingOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_freeDriving", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_freeDrivingOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_gammaMatrix", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW("others/simulation/priv_inputDist", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_inputDistOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_project", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_singleStepDriving",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW(
+    "others/simulation/priv_singleStepDrivingOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/simulate", "", "markovChain.simulate", "")
+PROOF_ROW("others/simulation/simulateOptimized", "", "markovChain.simulate", "")
+PROOF_ROW("others/simulation/simulation", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "specification/atomicProposition/atomicProposition",
+    "",
+    "atomicProposition.build spectraShadow.build taylm.build",
+    "a box as the set, with given dimensions")
 PROOF_ROW(
     "specification/atomicProposition/canBeFalse",
     "",
@@ -6691,51 +6994,15 @@ PROOF_ROW("specification/stlInterval/stlInterval", "", "stlInterval.stlInterval"
 PROOF_ROW("specification/stlInterval/supremum", "", "stlInterval.supremum", "")
 PROOF_ROW("specification/stlInterval/toLeft", "", "stlInterval.toLeft", "")
 PROOF_ROW("specification/stlInterval/toRight", "", "stlInterval.toRight", "")
-PROOF_ROW(
-    "specification/syntaxTree/acos",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
-PROOF_ROW(
-    "specification/syntaxTree/acosh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
-PROOF_ROW(
-    "specification/syntaxTree/asin",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
-PROOF_ROW(
-    "specification/syntaxTree/asinh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/acos", "", "syntaxTree.contract", "")
+PROOF_ROW("specification/syntaxTree/acosh", "", "syntaxTree.contract", "")
+PROOF_ROW("specification/syntaxTree/asin", "", "syntaxTree.contract", "")
+PROOF_ROW("specification/syntaxTree/asinh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/atan", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/atanh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/atanh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/backpropagation", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/cos", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/cosh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/cosh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/exp", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/log", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/minus", "", "levelSet.tightenDomain", "")
@@ -6745,24 +7012,12 @@ PROOF_ROW("specification/syntaxTree/plus", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/power", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/prod", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/sin", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/sinh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/sinh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/sqrt", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/sum", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/syntaxTree", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/tan", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/tanh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/tanh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/times", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uminus", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uplus", "", "levelSet.tightenDomain", "")

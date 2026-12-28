@@ -1,7 +1,29 @@
 {
- "coralean_commit": "68010eb551248084ffb224c8a9cbbff19d1368e8",
+ "coralean_commit": "eddd9ad6ef4c34f36ea28afac4dc723fe65b5016",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
+  "atomicProposition.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
+   "lean": [
+    "AtomicProposition.evaluatePoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.AtomicProposition.evaluatePoint_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `AtomicProposition`: set, dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_reps.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/spectraShadow",
+    "contSet/taylm/taylm",
+    "specification/atomicProposition/atomicProposition"
+   ]
+  },
   "atomicProposition.canBeFalse": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
    "lean": [
@@ -4996,6 +5018,42 @@
     "coracpp/global/within_tol"
    ]
   },
+  "hybridAutomaton.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "every location as in `location.build`",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
+   ]
+  },
   "hybridAutomaton.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
    "lean": [
@@ -5895,6 +5953,26 @@
    ],
    "rows": [
     "contSet/interval/exp"
+   ]
+  },
+  "interval.gridPoints": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
+   "lean": [
+    "Float.Interval.gridPoints"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.gridPoints_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's grid, generic in the scalar and run on floats; at the reals every point lies in the box",
+   "tests": [
+    "tests/global/oracle/test_lean_interval_grid.cpp"
+   ],
+   "rows": [
+    "contSet/interval/gridPoints"
    ]
   },
   "interval.horzcat": {
@@ -8847,6 +8925,29 @@
     "specification/syntaxTree/uplus"
    ]
   },
+  "linParamSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.matInterval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the matrix zonotope, `B` and `c` of the raw fields, and the interval matrix, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
+   ]
+  },
   "linParamSys.inputSeries": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinParamSysOps.lean: handleLinParamSysOp",
    "lean": [
@@ -8941,6 +9042,42 @@
     "others/matZonotope/expmOneParam"
    ]
   },
+  "linProbSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the three matrices as CORALean's noisy system takes them, and the image of a set under `A` by the proven jump",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
+   ]
+  },
   "linearARX.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
    "lean": [
@@ -9028,6 +9165,31 @@
     "contDynamics/linearSysDT/simulate",
     "contDynamics/nonlinearARX/simulate",
     "contDynamics/nonlinearSysDT/simulate"
+   ]
+  },
+  "linearReset.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.isequalFloat_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "tests": [
+    "tests/global/oracle/test_lean_isequal_linear.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/eq",
+    "contDynamics/linearSys/isequal",
+    "contDynamics/linearSys/ne",
+    "hybridDynamics/linearReset/eq",
+    "hybridDynamics/linearReset/isequal",
+    "hybridDynamics/linearReset/ne"
    ]
   },
   "linearReset.lift": {
@@ -9335,6 +9497,31 @@
    ],
    "rows": [
     "contDynamics/linearSys/isCanonicalForm"
+   ]
+  },
+  "linearSys.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.isequalFloat_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "tests": [
+    "tests/global/oracle/test_lean_isequal_linear.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/eq",
+    "contDynamics/linearSys/isequal",
+    "contDynamics/linearSys/ne",
+    "hybridDynamics/linearReset/eq",
+    "hybridDynamics/linearReset/isequal",
+    "hybridDynamics/linearReset/ne"
    ]
   },
   "linearSys.nonlinearSys": {
@@ -10283,6 +10470,42 @@
     "contDynamics/nonlinearSysDT/simulate"
    ]
   },
+  "location.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Location` of the raw fields, field by field, and its flow and resets at a point set by the proven jump",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
+   ]
+  },
   "location.calcBasis": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
    "lean": [
@@ -10457,6 +10680,157 @@
     "hybridDynamics/location/potInt"
    ]
   },
+  "markovChain.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.sharesFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/build"
+   ]
+  },
+  "markovChain.convertTransitionMatrix": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.convertFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.convertFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.convertFloat`, CORA.cpp's weights and blocks generic in the scalar; at the reals the exact matrices",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/convertTransitionMatrix"
+   ]
+  },
+  "markovChain.marginal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.marginalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.marginalFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's sums, generic in the scalar and run on floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_drive.cpp"
+   ],
+   "rows": [
+    "others/simulation/priv_combine",
+    "others/simulation/priv_combineOptimized",
+    "others/simulation/priv_driving",
+    "others/simulation/priv_drivingOptimized",
+    "others/simulation/priv_freeDriving",
+    "others/simulation/priv_freeDrivingOptimized",
+    "others/simulation/priv_gammaMatrix",
+    "others/simulation/priv_inputDist",
+    "others/simulation/priv_inputDistOptimized",
+    "others/simulation/priv_project",
+    "others/simulation/priv_singleStepDriving",
+    "others/simulation/priv_singleStepDrivingOptimized",
+    "others/simulation/simulation"
+   ]
+  },
+  "markovChain.markovchain": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.columnsFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.columnsFloat_dense",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.columnsFloat`: the stored columns give the matrix back, stated at the reals",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/markovchain"
+   ]
+  },
+  "markovChain.simulate": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.driveStepFloat",
+    "MarkovChain.inputChangeFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.driveStepFloat_keeps",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.MarkovChain.inputChangeFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's step of the driven chain, generic in the scalar and run on floats; at the reals the states move by the chain of their input and the change of the inputs keeps the probability of every state, its weights being `Gamma`",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_drive.cpp"
+   ],
+   "rows": [
+    "others/simulation/priv_combine",
+    "others/simulation/priv_combineOptimized",
+    "others/simulation/priv_driving",
+    "others/simulation/priv_drivingOptimized",
+    "others/simulation/priv_freeDriving",
+    "others/simulation/priv_freeDrivingOptimized",
+    "others/simulation/priv_gammaMatrix",
+    "others/simulation/priv_inputDist",
+    "others/simulation/priv_inputDistOptimized",
+    "others/simulation/priv_project",
+    "others/simulation/priv_singleStepDriving",
+    "others/simulation/priv_singleStepDrivingOptimized",
+    "others/simulation/simulate",
+    "others/simulation/simulateOptimized",
+    "others/simulation/simulation"
+   ]
+  },
+  "markovChain.stretch": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.stretchFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.stretchFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.stretchFloat`, CORA.cpp's sums generic in the scalar; at the reals the power and the mean",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/stretch"
+   ]
+  },
   "matPolytope.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
    "lean": [
@@ -10604,6 +10978,26 @@
    ],
    "rows": [
     "others/matZonotope/center"
+   ]
+  },
+  "matZonotope.dependentTerms": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatZonotopeOps.lean: handleMatZonotopeOp",
+   "lean": [
+    "MatExp.dependentTermsMatZonoFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MatExp.dependentTermsMatZonoFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's terms, generic in the scalar and run on floats; at the reals the two matrix zonotopes hold the square and the second order sum of every member",
+   "tests": [
+    "tests/global/oracle/test_lean_dependent_terms.cpp"
+   ],
+   "rows": [
+    "others/matZonotope/dependentTerms"
    ]
   },
   "matZonotope.expmIndMixedSum": {
@@ -12701,6 +13095,30 @@
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
   },
+  "nonlinDASys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
+   ]
+  },
   "nonlinDASys.checkDecomposition": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinDASysOps.lean: handleNonlinDASysOp",
    "lean": [
@@ -12761,6 +13179,54 @@
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
     "coracpp/nonlinDASys/reach"
+   ]
+  },
+  "nonlinParamSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
+   ]
+  },
+  "nonlinearARX.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
    ]
   },
   "nonlinearARX.computeGO": {
@@ -12866,6 +13332,30 @@
     "contDynamics/linearSysDT/simulate",
     "contDynamics/nonlinearARX/simulate",
     "contDynamics/nonlinearSysDT/simulate"
+   ]
+  },
+  "nonlinearReset.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
    ]
   },
   "nonlinearReset.evaluateBox": {
@@ -13354,6 +13844,30 @@
     "coracpp/nonlinearSys/third_order_enclosure"
    ]
   },
+  "nonlinearSysDT.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.mem_simulateDynExpr",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_functions.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinDASys/nonlinDASys",
+    "contDynamics/nonlinParamSys/nonlinParamSys",
+    "contDynamics/nonlinearARX/nonlinearARX",
+    "contDynamics/nonlinearSysDT/nonlinearSysDT",
+    "hybridDynamics/nonlinearReset/nonlinearReset"
+   ]
+  },
   "nonlinearSysDT.computeGO": {
    "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
    "lean": [
@@ -13789,6 +14303,26 @@
    ],
    "rows": [
     "others/partition/cellZonotopes"
+   ]
+  },
+  "partition.intersectingCells": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.intersectingCells"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.GridPartition.intersectingCells_real",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`Float.GridPartition.intersectingCells`, CORA.cpp's comparisons generic in the scalar; the theorem is at the reals, where the comparisons with the widened box are exact",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/partition/intersectingCells"
    ]
   },
   "partition.nrOfCells": {
@@ -17421,6 +17955,28 @@
     "contSet/zonotope/spectraShadow"
    ]
   },
+  "spectraShadow.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.project"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.project_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `SpectraShadow`: the reply is the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_reps.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/spectraShadow",
+    "contSet/taylm/taylm",
+    "specification/atomicProposition/atomicProposition"
+   ]
+  },
   "spectraShadow.cartProd": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
    "lean": [
@@ -19087,6 +19643,28 @@
    ],
    "rows": [
     "contSet/taylm/atan"
+   ]
+  },
+  "taylm.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.taylm_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "`Float.Interval.taylm`: the models as CORALean stores them, field by field, and the range of each",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_reps.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/spectraShadow",
+    "contSet/taylm/taylm",
+    "specification/atomicProposition/atomicProposition"
    ]
   },
   "taylm.conPolyZono": {
@@ -23918,6 +24496,161 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_constructor_functions.cpp": {
+   "ops": [
+    "nonlinDASys.build",
+    "nonlinParamSys.build",
+    "nonlinearARX.build",
+    "nonlinearReset.build",
+    "nonlinearSysDT.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinDASys/nonlinDASys": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/nonlinParamSys/nonlinParamSys": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/nonlinearARX/nonlinearARX": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/nonlinearSysDT/nonlinearSysDT": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/nonlinearReset/nonlinearReset": {
+     "ops": [
+      "nonlinDASys.build",
+      "nonlinParamSys.build",
+      "nonlinearARX.build",
+      "nonlinearReset.build",
+      "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_constructor_objects.cpp": {
+   "ops": [
+    "hybridAutomaton.build",
+    "linParamSys.build",
+    "linProbSys.build",
+    "location.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/linParamSys": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/linProbSys/linProbSys": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/hybridAutomaton/hybridAutomaton": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/location/location": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_constructor_reps.cpp": {
+   "ops": [
+    "atomicProposition.build",
+    "spectraShadow.build",
+    "taylm.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/spectraShadow/spectraShadow": {
+     "ops": [
+      "atomicProposition.build",
+      "spectraShadow.build",
+      "taylm.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/taylm/taylm": {
+     "ops": [
+      "atomicProposition.build",
+      "spectraShadow.build",
+      "taylm.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "specification/atomicProposition/atomicProposition": {
+     "ops": [
+      "atomicProposition.build",
+      "spectraShadow.build",
+      "taylm.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_constructor_sets.cpp": {
    "ops": [
     "capsule.build",
@@ -24489,6 +25222,21 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_dependent_terms.cpp": {
+   "ops": [
+    "matZonotope.dependentTerms"
+   ],
+   "certified": true,
+   "rows": {
+    "others/matZonotope/dependentTerms": {
+     "ops": [
+      "matZonotope.dependentTerms"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -26161,6 +26909,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_interval_grid.cpp": {
+   "ops": [
+    "interval.gridPoints"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/interval/gridPoints": {
+     "ops": [
+      "interval.gridPoints"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_interval_horzcat.cpp": {
    "ops": [
     "interval.horzcat"
@@ -27385,6 +28148,63 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_isequal_linear.cpp": {
+   "ops": [
+    "linearReset.isequal",
+    "linearSys.isequal"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/eq": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contDynamics/linearSys/isequal": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contDynamics/linearSys/ne": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/linearReset/eq": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/linearReset/isequal": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/linearReset/ne": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -28890,6 +29710,180 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_markov_chain.cpp": {
+   "ops": [
+    "markovChain.build",
+    "markovChain.convertTransitionMatrix",
+    "markovChain.markovchain",
+    "markovChain.stretch",
+    "partition.intersectingCells"
+   ],
+   "certified": true,
+   "rows": {
+    "others/markovchain/build": {
+     "ops": [
+      "markovChain.build"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/convertTransitionMatrix": {
+     "ops": [
+      "markovChain.convertTransitionMatrix"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/markovchain": {
+     "ops": [
+      "markovChain.markovchain"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/stretch": {
+     "ops": [
+      "markovChain.stretch"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/partition/intersectingCells": {
+     "ops": [
+      "partition.intersectingCells"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_markov_drive.cpp": {
+   "ops": [
+    "markovChain.marginal",
+    "markovChain.simulate"
+   ],
+   "certified": true,
+   "rows": {
+    "others/simulation/priv_combine": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_combineOptimized": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_driving": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_drivingOptimized": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_freeDriving": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_freeDrivingOptimized": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_gammaMatrix": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_inputDist": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_inputDistOptimized": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_project": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_singleStepDriving": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/priv_singleStepDrivingOptimized": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/simulate": {
+     "ops": [
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/simulateOptimized": {
+     "ops": [
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/simulation/simulation": {
+     "ops": [
+      "markovChain.marginal",
+      "markovChain.simulate"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

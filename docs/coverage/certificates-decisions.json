@@ -3535,6 +3535,250 @@
    "theorems": [
     "LinearARX.reachFloat_outer"
    ]
+  },
+  "spectraShadow.build": {
+   "status": "constructor",
+   "reason": "the structure `SpectraShadow`: the reply is the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
+   "lean": [
+    "Float.SpectraShadow.project"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.project_outer"
+   ]
+  },
+  "taylm.build": {
+   "status": "constructor",
+   "reason": "`Float.Interval.taylm`: the models as CORALean stores them, field by field, and the range of each",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    "Float.Interval.taylm_contains"
+   ]
+  },
+  "atomicProposition.build": {
+   "status": "constructor",
+   "reason": "the structure `AtomicProposition`: set, dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
+   "lean": [
+    "AtomicProposition.evaluatePoint"
+   ],
+   "theorems": [
+    "AtomicProposition.evaluatePoint_sound"
+   ]
+  },
+  "partition.intersectingCells": {
+   "status": "reals",
+   "reason": "`Float.GridPartition.intersectingCells`, CORA.cpp's comparisons generic in the scalar; the theorem is at the reals, where the comparisons with the widened box are exact",
+   "lean": [
+    "Float.GridPartition.intersectingCells"
+   ],
+   "theorems": [
+    "GridPartition.intersectingCells_real"
+   ]
+  },
+  "markovChain.markovchain": {
+   "status": "reals",
+   "reason": "`MarkovChain.columnsFloat`: the stored columns give the matrix back, stated at the reals",
+   "lean": [
+    "MarkovChain.columnsFloat"
+   ],
+   "theorems": [
+    "MarkovChain.columnsFloat_dense"
+   ]
+  },
+  "markovChain.build": {
+   "status": "reals",
+   "reason": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
+   "lean": [
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    "MarkovChain.sharesFloat_eq"
+   ]
+  },
+  "markovChain.stretch": {
+   "status": "reals",
+   "reason": "`MarkovChain.stretchFloat`, CORA.cpp's sums generic in the scalar; at the reals the power and the mean",
+   "lean": [
+    "MarkovChain.stretchFloat"
+   ],
+   "theorems": [
+    "MarkovChain.stretchFloat_eq"
+   ]
+  },
+  "markovChain.convertTransitionMatrix": {
+   "status": "reals",
+   "reason": "`MarkovChain.convertFloat`, CORA.cpp's weights and blocks generic in the scalar; at the reals the exact matrices",
+   "lean": [
+    "MarkovChain.convertFloat"
+   ],
+   "theorems": [
+    "MarkovChain.convertFloat_eq"
+   ]
+  },
+  "nonlinearSysDT.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinearARX.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinDASys.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinParamSys.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinearReset.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "location.build": {
+   "status": "constructor",
+   "reason": "the structure `Location` of the raw fields, field by field, and its flow and resets at a point set by the proven jump",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "hybridAutomaton.build": {
+   "status": "constructor",
+   "reason": "every location as in `location.build`",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "linProbSys.build": {
+   "status": "constructor",
+   "reason": "the three matrices as CORALean's noisy system takes them, and the image of a set under `A` by the proven jump",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "linParamSys.build": {
+   "status": "constructor",
+   "reason": "the matrix zonotope, `B` and `c` of the raw fields, and the interval matrix, which is proven",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
+  },
+  "linearSys.isequal": {
+   "status": "reals",
+   "reason": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    "LinearSys.isequalFloat_iff"
+   ]
+  },
+  "linearReset.isequal": {
+   "status": "reals",
+   "reason": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    "LinearSys.isequalFloat_iff"
+   ]
+  },
+  "markovChain.simulate": {
+   "status": "reals",
+   "reason": "CORA.cpp's step of the driven chain, generic in the scalar and run on floats; at the reals the states move by the chain of their input and the change of the inputs keeps the probability of every state, its weights being `Gamma`",
+   "lean": [
+    "MarkovChain.driveStepFloat",
+    "MarkovChain.inputChangeFloat"
+   ],
+   "theorems": [
+    "MarkovChain.driveStepFloat_keeps",
+    "MarkovChain.inputChangeFloat_eq"
+   ]
+  },
+  "markovChain.marginal": {
+   "status": "reals",
+   "reason": "CORA.cpp's sums, generic in the scalar and run on floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+   "lean": [
+    "MarkovChain.marginalFloat"
+   ],
+   "theorems": [
+    "MarkovChain.marginalFloat_eq"
+   ]
+  },
+  "interval.gridPoints": {
+   "status": "reals",
+   "reason": "CORA.cpp's grid, generic in the scalar and run on floats; at the reals every point lies in the box",
+   "lean": [
+    "Float.Interval.gridPoints"
+   ],
+   "theorems": [
+    "Float.Interval.gridPoints_mem"
+   ]
+  },
+  "matZonotope.dependentTerms": {
+   "status": "reals",
+   "reason": "CORA.cpp's terms, generic in the scalar and run on floats; at the reals the two matrix zonotopes hold the square and the second order sum of every member",
+   "lean": [
+    "MatExp.dependentTermsMatZonoFloat"
+   ],
+   "theorems": [
+    "MatExp.dependentTermsMatZonoFloat_outer"
+   ]
   }
  },
  "trivial": {
@@ -3923,23 +4167,26 @@
   "contSet/capsule/spectraShadow": "a nonempty capsule",
   "contSet/polytope/spectraShadow": "a polytope given by its halfspaces and equalities",
   "hybridDynamics/transition/lift": "a polytope guard and a linear reset",
-  "hybridDynamics/parallelHybridAutomaton/mergeFlows": "linear flows without an output equation of their own (a nonlinear flow is not compared)",
-  "hybridDynamics/parallelHybridAutomaton/mergeInvariants": "polytope invariants (level sets are not compared)",
-  "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets": "linear resets and flows with polytope guards without error (nonlinear resets and flows, and a reset that reads an output equation, are not compared)",
-  "hybridDynamics/parallelHybridAutomaton/locationProduct": "linear resets and flows with polytope guards without error (nonlinear resets and flows, and a reset that reads an output equation, are not compared)",
-  "specification/syntaxTree/acos": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/acosh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/asin": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/asinh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/atanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/cosh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/sinh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/tanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "hybridDynamics/linearReset/linearReset": "a reset without an input matrix, as the reset of a transition",
   "contDynamics/linearSys/linearSys": "every matrix and vector given; the defaults of absent ones are not compared",
   "contDynamics/linearSysDT/linearSysDT": "every matrix and vector given; the defaults of absent ones are not compared",
   "contSet/conZonotope/conZonotope": "equality constraints A, b",
-  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean"
+  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean",
+  "contSet/taylm/taylm": "the models of an interval",
+  "specification/atomicProposition/atomicProposition": "a box as the set, with given dimensions",
+  "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given",
+  "contSet/zonoBundle/contains_": "zonotope and box operands, without a tolerance",
+  "others/markovchain/markovchain": "a chain of given transition matrices",
+  "others/markovchain/stretch": "chains whose states all have transitions",
+  "contDynamics/nonlinearSysDT/nonlinearSysDT": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinearARX/nonlinearARX": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinDASys/nonlinDASys": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinParamSys/nonlinParamSys": "functions given as expressions: the sizes and the values at a point",
+  "hybridDynamics/nonlinearReset/nonlinearReset": "functions given as expressions: the sizes and the values at a point",
+  "hybridDynamics/location/location": "linear flows without inputs, polytope invariant and guards, linear resets",
+  "hybridDynamics/hybridAutomaton/hybridAutomaton": "locations as of location",
+  "contDynamics/linParamSys/linParamSys": "matrix zonotope, B and c, all given",
+  "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
