@@ -1,5 +1,5 @@
 {
- "coralean_commit": "68e83e3622ebfc8e88f7d66ce2d41ecf02de2d8d",
+ "coralean_commit": "be6b1b69db1d12b624038a15bd38a14c369994ef",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -8425,7 +8425,8 @@
     "specification/syntaxTree/syntaxTree",
     "specification/syntaxTree/tan",
     "specification/syntaxTree/times",
-    "specification/syntaxTree/uminus"
+    "specification/syntaxTree/uminus",
+    "specification/syntaxTree/uplus"
    ]
   },
   "linParamSys.inputSeries": {
@@ -8592,10 +8593,22 @@
     "LinearReset.lift",
     "LinearReset.liftInput"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearReset.liftInput`",
-   "missing": "no theorem about `LinearReset.liftInput`",
+   "theorems": [
+    {
+     "name": "CORALean.LinearReset.lift_bind",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.LinearReset.lift_of_not_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.LinearReset.liftInput_bind",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearReset.lift` and `LinearReset.liftInput`, which read as the old reset at the bound states and inputs (injective binds)",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12264,10 +12277,14 @@
    "lean": [
     "NonlinearReset.liftCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `NonlinearReset.liftCora`",
-   "missing": "no theorem about `NonlinearReset.liftCora`",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.liftCora_bind",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearReset.liftCora`: at a bound state its expression reads as the old one (injective binds)",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -16710,6 +16727,480 @@
     "specification/specification/specification"
    ]
   },
+  "spectraShadow.and": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.inter"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.inter_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `SpectraShadow.inter`, which holds the intersection (the script reads the padding sum inside it as a second definition)",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/and_",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.cartProd": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.cartProd"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.cartProd_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/cartProd_",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.convHull": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.convHull_"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.convHull_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.SpectraShadow.setLinComb_subset_convHull",
+     "states": "encloses (subset)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/convHull_",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.empty": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.empty"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.empty_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/empty",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.enclose": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "ContSet.enclose"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ContSet.enclose_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ContSet.enclose` at the shadow's instances (`mtimes`, `plus`, `convHull_`), which holds the hull",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/enclose",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.generateESumRep": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.generateESumRep"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.generateESumRep_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/generateESumRep",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.inf": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.Inf"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.Inf_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/Inf",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.mtimes": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.mtimes"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.mtimes_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/mtimes",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofCapsule": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.Capsule.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.spectraShadow_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Capsule.spectraShadow`, whose shadow holds the set",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofConZonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.ConZonotope.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.spectraShadow_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ConZonotope.spectraShadow`, whose shadow holds the set",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofEllipsoid": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.Ellipsoid.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.spectraShadow_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Ellipsoid.spectraShadow`, the set itself",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofInterval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.Interval.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.spectraShadow_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Interval.spectraShadow`, whose shadow holds the set",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofPolytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.HPolytope.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.spectraShadow_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `HPolytope.spectraShadow`, whose shadow holds the set",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofZonoBundle": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.ZonoBundle.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ZonoBundle.spectraShadow_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ZonoBundle.spectraShadow`, whose shadow holds the set",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.ofZonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.Zonotope.spectraShadow"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.spectraShadow_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Zonotope.spectraShadow`, whose shadow holds the set",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.or": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.or"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.or_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/or",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.plus": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.plus"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.plus_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/plus",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.project": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
+   "lean": [
+    "Float.SpectraShadow.project"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.project_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/spectraShadow",
+    "contSet/conZonotope/spectraShadow",
+    "contSet/ellipsoid/spectraShadow",
+    "contSet/interval/spectraShadow",
+    "contSet/polytope/spectraShadow",
+    "contSet/spectraShadow/project",
+    "contSet/zonoBundle/spectraShadow",
+    "contSet/zonotope/spectraShadow"
+   ]
+  },
   "stl.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/StlOps.lean: handleStlOp",
    "lean": [],
@@ -18122,7 +18613,8 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm.cpp",
-    "tests/global/oracle/test_lean_taylm_bounds.cpp"
+    "tests/global/oracle/test_lean_taylm_bounds.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
     "contSet/taylm/interval",
@@ -18130,7 +18622,11 @@
     "contSet/taylm/mtimes",
     "contSet/taylm/optBernstein",
     "contSet/taylm/optBnb",
-    "contSet/taylm/optBnbAdv"
+    "contSet/taylm/optBnbAdv",
+    "contSet/zoo/interval",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/priv_combineZooObjects"
    ]
   },
   "taylm.log": {
@@ -18166,12 +18662,17 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
     "contSet/taylm/minus",
     "contSet/taylm/mpower",
-    "contSet/taylm/mtimes"
+    "contSet/taylm/mtimes",
+    "contSet/zoo/minus",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/priv_combineZooObjects"
    ]
   },
   "taylm.mrdivide": {
@@ -18231,12 +18732,17 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/plus"
+    "contSet/taylm/plus",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/plus",
+    "contSet/zoo/priv_combineZooObjects"
    ]
   },
   "taylm.polyZonotope": {
@@ -18313,10 +18819,15 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm_functions.cpp"
+    "tests/global/oracle/test_lean_taylm_functions.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
-    "contSet/taylm/rdivide"
+    "contSet/taylm/rdivide",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/priv_combineZooObjects",
+    "contSet/zoo/rdivide"
    ]
   },
   "taylm.reexpand": {
@@ -18549,12 +19060,17 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_taylm.cpp",
-    "tests/global/oracle/test_lean_taylm_evaluate.cpp"
+    "tests/global/oracle/test_lean_taylm_evaluate.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
     "contSet/taylm/times",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/priv_combineZooObjects",
+    "contSet/zoo/times",
     "coracpp/taylm/evaluate"
    ]
   },
@@ -18590,12 +19106,17 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/uminus"
+    "contSet/taylm/uminus",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/priv_combineZooObjects",
+    "contSet/zoo/uminus"
    ]
   },
   "taylm.uplus": {
@@ -18611,12 +19132,17 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_taylm.cpp"
+    "tests/global/oracle/test_lean_taylm.cpp",
+    "tests/global/oracle/test_lean_zoo.cpp"
    ],
    "rows": [
     "contSet/taylm/mpower",
     "contSet/taylm/mtimes",
-    "contSet/taylm/uplus"
+    "contSet/taylm/uplus",
+    "contSet/zoo/mrdivide",
+    "contSet/zoo/mtimes",
+    "contSet/zoo/priv_combineZooObjects",
+    "contSet/zoo/uplus"
    ]
   },
   "tentativeKleeneSignal.emptySignal": {
@@ -25472,6 +25998,12 @@
       "levelSet.tightenDomain"
      ],
      "certified": true
+    },
+    "specification/syntaxTree/uplus": {
+     "ops": [
+      "levelSet.tightenDomain"
+     ],
+     "certified": true
     }
    }
   },
@@ -28898,7 +29430,7 @@
       "linearReset.lift",
       "nonlinearReset.lift"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/parallelHybridAutomaton/locationProduct": {
      "ops": [
@@ -28951,7 +29483,7 @@
       "linearReset.lift",
       "nonlinearReset.lift"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -31646,6 +32178,258 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_spectra_shadow.cpp": {
+   "ops": [
+    "spectraShadow.and",
+    "spectraShadow.cartProd",
+    "spectraShadow.convHull",
+    "spectraShadow.empty",
+    "spectraShadow.enclose",
+    "spectraShadow.generateESumRep",
+    "spectraShadow.inf",
+    "spectraShadow.mtimes",
+    "spectraShadow.ofCapsule",
+    "spectraShadow.ofConZonotope",
+    "spectraShadow.ofEllipsoid",
+    "spectraShadow.ofInterval",
+    "spectraShadow.ofPolytope",
+    "spectraShadow.ofZonoBundle",
+    "spectraShadow.ofZonotope",
+    "spectraShadow.or",
+    "spectraShadow.plus",
+    "spectraShadow.project"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/conZonotope/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/ellipsoid/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/interval/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/polytope/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/Inf": {
+     "ops": [
+      "spectraShadow.inf"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/and_": {
+     "ops": [
+      "spectraShadow.and"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/cartProd_": {
+     "ops": [
+      "spectraShadow.cartProd"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/convHull_": {
+     "ops": [
+      "spectraShadow.convHull"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/empty": {
+     "ops": [
+      "spectraShadow.empty"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/enclose": {
+     "ops": [
+      "spectraShadow.enclose"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/generateESumRep": {
+     "ops": [
+      "spectraShadow.generateESumRep"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/mtimes": {
+     "ops": [
+      "spectraShadow.mtimes"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/or": {
+     "ops": [
+      "spectraShadow.or"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/plus": {
+     "ops": [
+      "spectraShadow.plus"
+     ],
+     "certified": true
+    },
+    "contSet/spectraShadow/project": {
+     "ops": [
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/zonoBundle/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    },
+    "contSet/zonotope/spectraShadow": {
+     "ops": [
+      "spectraShadow.and",
+      "spectraShadow.cartProd",
+      "spectraShadow.convHull",
+      "spectraShadow.empty",
+      "spectraShadow.enclose",
+      "spectraShadow.generateESumRep",
+      "spectraShadow.inf",
+      "spectraShadow.mtimes",
+      "spectraShadow.ofCapsule",
+      "spectraShadow.ofConZonotope",
+      "spectraShadow.ofEllipsoid",
+      "spectraShadow.ofInterval",
+      "spectraShadow.ofPolytope",
+      "spectraShadow.ofZonoBundle",
+      "spectraShadow.ofZonotope",
+      "spectraShadow.or",
+      "spectraShadow.plus",
+      "spectraShadow.project"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_standard_stepper.cpp": {
    "ops": [
     "linearSys.standardSteps"
@@ -33144,6 +33928,98 @@
     "contSet/zonotope/zonotopeNorm": {
      "ops": [
       "global.linprog"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_zoo.cpp": {
+   "ops": [
+    "taylm.interval",
+    "taylm.minus",
+    "taylm.plus",
+    "taylm.rdivide",
+    "taylm.times",
+    "taylm.uminus",
+    "taylm.uplus"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zoo/interval": {
+     "ops": [
+      "taylm.interval"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/minus": {
+     "ops": [
+      "taylm.minus"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/mrdivide": {
+     "ops": [
+      "taylm.interval",
+      "taylm.minus",
+      "taylm.plus",
+      "taylm.rdivide",
+      "taylm.times",
+      "taylm.uminus",
+      "taylm.uplus"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/mtimes": {
+     "ops": [
+      "taylm.interval",
+      "taylm.minus",
+      "taylm.plus",
+      "taylm.rdivide",
+      "taylm.times",
+      "taylm.uminus",
+      "taylm.uplus"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/plus": {
+     "ops": [
+      "taylm.plus"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/priv_combineZooObjects": {
+     "ops": [
+      "taylm.interval",
+      "taylm.minus",
+      "taylm.plus",
+      "taylm.rdivide",
+      "taylm.times",
+      "taylm.uminus",
+      "taylm.uplus"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/rdivide": {
+     "ops": [
+      "taylm.rdivide"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/times": {
+     "ops": [
+      "taylm.times"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/uminus": {
+     "ops": [
+      "taylm.uminus"
+     ],
+     "certified": true
+    },
+    "contSet/zoo/uplus": {
+     "ops": [
+      "taylm.uplus"
      ],
      "certified": true
     }

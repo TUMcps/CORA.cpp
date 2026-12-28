@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("68e83e3622ebfc8e88f7d66ce2d41ecf02de2d8d")
+PROOF_COMMIT("be6b1b69db1d12b624038a15bd38a14c369994ef")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1265,7 +1265,13 @@ PROOF_OP(
 PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFloat_outer", "")
 PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
-PROOF_OP("linearReset.lift", unproven, "no theorem about `LinearReset.liftInput`", "", "")
+PROOF_OP(
+    "linearReset.lift",
+    proven,
+    "",
+    "CORALean.LinearReset.lift_bind;CORALean.LinearReset.lift_of_not_mem;CORALean.LinearReset."
+    "liftInput_bind",
+    "")
 PROOF_OP(
     "linearReset.nonlinearResetBox",
     proven,
@@ -2060,7 +2066,7 @@ PROOF_OP(
     "",
     "CORALean.NonlinearReset.FloatModel.ofDynExpr_encloses",
     "")
-PROOF_OP("nonlinearReset.lift", unproven, "no theorem about `NonlinearReset.liftCora`", "", "")
+PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
     proven,
@@ -2801,6 +2807,65 @@ PROOF_OP(
     "CORALean.SparseMatrixData.augmentColumnFloat_row",
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
+PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
+PROOF_OP("spectraShadow.cartProd", proven, "", "CORALean.Float.SpectraShadow.cartProd_outer", "")
+PROOF_OP(
+    "spectraShadow.convHull",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.convHull_outer;CORALean.Float.SpectraShadow.setLinComb_"
+    "subset_convHull",
+    "")
+PROOF_OP("spectraShadow.empty", proven, "", "CORALean.Float.SpectraShadow.empty_exact", "")
+PROOF_OP("spectraShadow.enclose", proven, "", "CORALean.ContSet.enclose_outer", "")
+PROOF_OP(
+    "spectraShadow.generateESumRep",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.generateESumRep_exact",
+    "")
+PROOF_OP("spectraShadow.inf", proven, "", "CORALean.Float.SpectraShadow.Inf_exact", "")
+PROOF_OP("spectraShadow.mtimes", proven, "", "CORALean.Float.SpectraShadow.mtimes_outer", "")
+PROOF_OP("spectraShadow.ofCapsule", proven, "", "CORALean.Float.Capsule.spectraShadow_contains", "")
+PROOF_OP(
+    "spectraShadow.ofConZonotope",
+    proven,
+    "",
+    "CORALean.Float.ConZonotope.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofEllipsoid",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.spectraShadow_exact",
+    "")
+PROOF_OP(
+    "spectraShadow.ofInterval",
+    proven,
+    "",
+    "CORALean.Float.Interval.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofPolytope",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofZonoBundle",
+    proven,
+    "",
+    "CORALean.Float.ZonoBundle.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofZonotope",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.spectraShadow_contains",
+    "")
+PROOF_OP("spectraShadow.or", proven, "", "CORALean.Float.SpectraShadow.or_outer", "")
+PROOF_OP("spectraShadow.plus", proven, "", "CORALean.Float.SpectraShadow.plus_outer", "")
+PROOF_OP("spectraShadow.project", proven, "", "CORALean.Float.SpectraShadow.project_outer", "")
 PROOF_OP(
     "stl.and",
     proven,
@@ -3935,6 +4000,15 @@ PROOF_ROW("contSet/capsule/project", "", "capsule.project", "")
 PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
 PROOF_ROW("contSet/capsule/reduce", "", "capsule.reduce", "")
 PROOF_ROW("contSet/capsule/representsa_", "", "capsule.representsa", "")
+PROOF_ROW(
+    "contSet/capsule/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a nonempty capsule")
 PROOF_ROW("contSet/capsule/supportFunc_", "", "capsule.supportFunc", "")
 PROOF_ROW("contSet/capsule/volume_", "", "capsule.volume", "")
 PROOF_ROW("contSet/capsule/zonotope", "", "capsule.zonotope", "")
@@ -4103,6 +4177,15 @@ PROOF_ROW("contSet/conZonotope/project", "", "conZonotope.project", "")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
+PROOF_ROW(
+    "contSet/conZonotope/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "")
 PROOF_ROW("contSet/conZonotope/split", "", "conZonotope.split", "")
 PROOF_ROW(
     "contSet/conZonotope/supportFunc_",
@@ -4403,6 +4486,15 @@ PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
 PROOF_ROW("contSet/ellipsoid/representsa_", "", "ellipsoid.representsa", "")
+PROOF_ROW(
+    "contSet/ellipsoid/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a nonempty ellipsoid")
 PROOF_ROW("contSet/ellipsoid/supportFunc_", "", "ellipsoid.supportFunc", "")
 PROOF_ROW(
     "contSet/ellipsoid/vertices_",
@@ -4552,6 +4644,15 @@ PROOF_ROW("contSet/interval/representsa_", "", "interval.representsa", "")
 PROOF_ROW("contSet/interval/round", "", "interval.round", "")
 PROOF_ROW("contSet/interval/sign", "", "interval.signCora", "")
 PROOF_ROW("contSet/interval/sinh", "", "interval.sinh", "")
+PROOF_ROW(
+    "contSet/interval/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a bounded, nonempty interval (through its zonotope); an unbounded one is not compared")
 PROOF_ROW("contSet/interval/split", "", "interval.split", "")
 PROOF_ROW("contSet/interval/sqrt", "", "interval.sqrtCora", "")
 PROOF_ROW("contSet/interval/stlInterval", "", "stlInterval.stlInterval", "")
@@ -4806,6 +4907,15 @@ PROOF_ROW(
     "'emptySet' and 'fullspace'; the other types are structural tests without a proof "
     "('conHyperplane' answers as the proven test for one equality row and exactly opposite "
     "rows, and also accepts rows within tol)")
+PROOF_ROW(
+    "contSet/polytope/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a polytope given by its halfspaces and equalities")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc", "")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs", "")
 PROOF_ROW(
@@ -4823,6 +4933,21 @@ PROOF_ROW("contSet/probZonotope/project", "", "probZonotope.project", "")
 PROOF_ROW("contSet/probZonotope/reduce", "", "probZonotope.reduce", "")
 PROOF_ROW("contSet/probZonotope/representsa_", "", "probZonotope.representsa", "")
 PROOF_ROW("contSet/probZonotope/sigma", "", "probZonotope.sigma", "")
+PROOF_ROW("contSet/spectraShadow/Inf", "", "spectraShadow.inf", "")
+PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
+PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
+PROOF_ROW("contSet/spectraShadow/convHull_", "", "spectraShadow.convHull", "")
+PROOF_ROW("contSet/spectraShadow/empty", "", "spectraShadow.empty", "")
+PROOF_ROW("contSet/spectraShadow/enclose", "", "spectraShadow.enclose", "")
+PROOF_ROW("contSet/spectraShadow/generateESumRep", "", "spectraShadow.generateESumRep", "")
+PROOF_ROW("contSet/spectraShadow/mtimes", "", "spectraShadow.mtimes", "")
+PROOF_ROW("contSet/spectraShadow/or", "", "spectraShadow.or", "")
+PROOF_ROW(
+    "contSet/spectraShadow/plus",
+    "",
+    "spectraShadow.plus",
+    "of two shadows; the sum with a vector is not compared")
+PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -4912,6 +5037,15 @@ PROOF_ROW("contSet/zonoBundle/reduceCombined", "", "zonoBundle.reduceCombined", 
 PROOF_ROW("contSet/zonoBundle/replace", "", "zonoBundle.replace", "")
 PROOF_ROW("contSet/zonoBundle/representsa_", "", "zonoBundle.representsa", "the type emptySet")
 PROOF_ROW("contSet/zonoBundle/shrink", "", "zonoBundle.shrink", "")
+PROOF_ROW(
+    "contSet/zonoBundle/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "")
 PROOF_ROW("contSet/zonoBundle/split", "", "zonoBundle.split", "")
 PROOF_ROW(
     "contSet/zonoBundle/supportFunc_",
@@ -5013,6 +5147,15 @@ PROOF_ROW("contSet/zonotope/representsa_", "", "zonotope.representsa", "")
 PROOF_ROW("contSet/zonotope/rotate", "", "zonotope.rotate", "")
 PROOF_ROW("contSet/zonotope/simplex", "", "zonotope.simplex", "")
 PROOF_ROW(
+    "contSet/zonotope/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "")
+PROOF_ROW(
     "contSet/zonotope/split",
     "",
     "zonotope.split zonotope.splitFirstGen zonotope.splitLongestGen",
@@ -5045,6 +5188,65 @@ PROOF_ROW(
     "global.linprog",
     "the value, a lower bound proved where the linear programs are checked (backend lean or "
     "the check switched on); not the minimizer")
+PROOF_ROW(
+    "contSet/zoo/interval",
+    "",
+    "taylm.interval",
+    "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not "
+    "compared")
+PROOF_ROW(
+    "contSet/zoo/minus",
+    "",
+    "taylm.minus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/mrdivide",
+    "",
+    "taylm.interval taylm.minus taylm.plus taylm.rdivide taylm.times taylm.uminus taylm.uplus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/mtimes",
+    "",
+    "taylm.interval taylm.minus taylm.plus taylm.rdivide taylm.times taylm.uminus taylm.uplus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/plus",
+    "",
+    "taylm.plus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/priv_combineZooObjects",
+    "",
+    "taylm.interval taylm.minus taylm.plus taylm.rdivide taylm.times taylm.uminus taylm.uplus",
+    "")
+PROOF_ROW(
+    "contSet/zoo/rdivide",
+    "",
+    "taylm.rdivide",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/times",
+    "",
+    "taylm.times",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/uminus",
+    "",
+    "taylm.uminus",
+    "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not "
+    "compared")
+PROOF_ROW(
+    "contSet/zoo/uplus",
+    "",
+    "taylm.uplus",
+    "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not "
+    "compared")
 PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut", "")
 PROOF_ROW(
     "coracpp/conZonotope/factor_programs",
@@ -5514,7 +5716,11 @@ PROOF_ROW(
     "parallelHybridAutomaton.mergeTransitionSets",
     "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
-PROOF_ROW("hybridDynamics/transition/lift", "", "linearReset.lift nonlinearReset.lift", "")
+PROOF_ROW(
+    "hybridDynamics/transition/lift",
+    "",
+    "linearReset.lift nonlinearReset.lift",
+    "a polytope guard and a linear reset")
 PROOF_ROW(
     "hybridDynamics/transition/synchronize",
     "",
@@ -6178,6 +6384,7 @@ PROOF_ROW("specification/syntaxTree/syntaxTree", "", "levelSet.tightenDomain", "
 PROOF_ROW("specification/syntaxTree/tan", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/times", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uminus", "", "levelSet.tightenDomain", "")
+PROOF_ROW("specification/syntaxTree/uplus", "", "levelSet.tightenDomain", "")
 PROOF_ROW(
     "specification/tentativeKleeneSignal/emptySignal",
     "",
