@@ -15,6 +15,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
+#include "cora/dynamics/power_system/power_system.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "global/python/bindings/bindings.h"
@@ -108,6 +109,37 @@ auto aux_nonlin_da_sys_constraints(const NonlinDASys &sys, const py::object &x, 
         sys.constraints(states, point_of(y, "the algebraic variables"), aux_inputs(u, states)));
 }
 
+/// The class PowerSystemCase with its fields, G and B as matrices.
+void aux_bind_power_system_case(py::module_ &m) {
+    py::class_<GeneratorParameters>(m, "GeneratorParameters", docs::GeneratorParameters)
+        .def(py::init<>())
+        .def_readwrite("omega_s", &GeneratorParameters::omega_s)
+        .def_readwrite("D", &GeneratorParameters::D)
+        .def_readwrite("M", &GeneratorParameters::M)
+        .def_readwrite("R_d", &GeneratorParameters::R_d)
+        .def_readwrite("T_sv", &GeneratorParameters::T_sv)
+        .def_readwrite("Y_m", &GeneratorParameters::Y_m)
+        .def_readwrite("Psi_g", &GeneratorParameters::Psi_g);
+    py::class_<PowerSystemCase>(m, "PowerSystemCase", docs::PowerSystemCase)
+        .def(py::init<>())
+        .def_readwrite("name", &PowerSystemCase::name)
+        .def_readwrite("generator", &PowerSystemCase::generator)
+        .def_readwrite("load", &PowerSystemCase::load)
+        .def_readwrite("input", &PowerSystemCase::input)
+        .def_readwrite("slack", &PowerSystemCase::slack)
+        .def_readwrite("fault", &PowerSystemCase::fault)
+        .def_property(
+            "G", [](const PowerSystemCase &c) { return values(c.G); },
+            [](PowerSystemCase &c, const py::object &G) { c.G = matrix_of(G, "G"); })
+        .def_property(
+            "B", [](const PowerSystemCase &c) { return values(c.B); },
+            [](PowerSystemCase &c, const py::object &B) { c.B = matrix_of(B, "B"); })
+        .def_readwrite("Pd", &PowerSystemCase::Pd)
+        .def_readwrite("Qd", &PowerSystemCase::Qd)
+        .def_readwrite("VM", &PowerSystemCase::VM)
+        .def_readwrite("parameters", &PowerSystemCase::parameters);
+}
+
 } // namespace
 
 
@@ -136,6 +168,14 @@ void bind_nonlin_das_sys(py::module_ &m) {
              py::arg("t_final"), py::arg("time_step"), py::arg("u") = py::list(),
              py::arg("max_step") = 1e-3,
              docs::NonlinDASys_simulate_Tensor_Tensor_Tensor_double_NonlinearSimulate);
+
+
+    // Power Systems -------------------------------------------------------------------------------
+
+    aux_bind_power_system_case(m);
+    m.def("load_power_system_case", &load_power_system_case, py::arg("file"), py::arg("name") = "",
+          docs::load_power_system_case);
+    m.def("power_system2cora", &power_system2cora, py::arg("grid"), docs::power_system2cora);
 }
 
 // NOLINTEND(backend,clones)

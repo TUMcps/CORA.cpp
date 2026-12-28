@@ -8,8 +8,8 @@ identification.
 The built-in algorithms are the classes of `alg`; one written in Python is registered with
 `register_algorithm`, its options typed as in `options` (`Option`, `TimeStep`, ...). `mat_exp` is
 the matrix exponential of the linear systems. `spaceex2cora` reads the models of SpaceEx,
-`cora2spaceex` writes them. `conf_synth_gray` is grey-box
-conformance.
+`cora2spaceex` writes them. `load_power_system_case` and
+`power_system2cora` build the system of a power grid, `conf_synth_gray` is grey-box conformance.
 
     from cora.dynamics import LinearSys, ReachProblem, alg
     from cora.sets import Zonotope
@@ -42,6 +42,7 @@ from .._cora import (
     FalsifyResult,
     FalsifyRun,
     GeneralOutputModel,
+    GeneratorParameters,
     HomogeneousSolution,
     HybridAutomaton,
     HybridReachSet,
@@ -64,6 +65,7 @@ from .._cora import (
     OneStep,
     ParallelHybridAutomaton,
     Partition,
+    PowerSystemCase,
     ReachProblem,
     ReachProblemPolytope,
     ReachProblemPolyZonotope,
@@ -83,7 +85,9 @@ from .._cora import (
     cora2spaceex,
     create_test_suite,
     krylov_subspace,
+    load_power_system_case,
     mat_exp,
+    power_system2cora,
     spaceex2cora,
 )
 from .._home import adopt
@@ -103,7 +107,11 @@ from .options import (
 
 
 __all__ = [
+    "power_system2cora",
+    "load_power_system_case",
     "conf_synth_gray",
+    "PowerSystemCase",
+    "GeneratorParameters",
     "AffineSolution",
     "Algorithm",
     "ErrorOrder",

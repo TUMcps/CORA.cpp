@@ -323,6 +323,10 @@ system.
 - `examples/cpp/example_spaceex_reach_01_bouncing_ball.cpp` loads a model and computes its reachable
   set, `examples/python/example_spaceex_reach_01_bouncing_ball.py` does the same in Python.
 
+**Power grids are built as systems.** `load_power_system_case` (`dynamics/power_system/`) reads a
+MATPOWER case file and `power_system2cora` returns the `NonlinDASys` of the grid in memory, where
+CORA writes MATLAB files. PSS/E files and case files that change `mpc` by code are refused.
+
 **Sampled systems are falsified by one method.** `falsify` of a `LinearSysDT`, `NonlinearSysDT` or
 `NonlinearSys` linearizes along a run and solves one linear program per step
 (`dynamics/dynamics/falsify`); it shares the confirmation of a violation and the refinement
