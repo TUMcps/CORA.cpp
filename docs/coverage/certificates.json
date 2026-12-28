@@ -1,5 +1,5 @@
 {
- "coralean_commit": "be6b1b69db1d12b624038a15bd38a14c369994ef",
+ "coralean_commit": "c5b03112d01201b464e87d433913c4657f63de3e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -8666,10 +8666,14 @@
    "lean": [
     "LinearReset.synchronizeCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `LinearReset.synchronizeCora`",
-   "missing": "no theorem about `LinearReset.synchronizeCora`",
+   "theorems": [
+    {
+     "name": "CORALean.LinearReset.synchronizeCora_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12321,10 +12325,14 @@
    "lean": [
     "NonlinearReset.resolveCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `NonlinearReset.resolveCora`",
-   "missing": "no theorem about `NonlinearReset.resolveCora`",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.resolveCora_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12978,10 +12986,14 @@
    "lean": [
     "ParallelHybridAutomaton.mergeFlowsLinearCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `ParallelHybridAutomaton.mergeFlowsLinearCora`",
-   "missing": "no theorem about `ParallelHybridAutomaton.mergeFlowsLinearCora`",
+   "theorems": [
+    {
+     "name": "CORALean.ParallelHybridAutomaton.mergeFlowsLinearCora_bind",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12996,10 +13008,14 @@
    "lean": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `ParallelHybridAutomaton.mergeTransitionSetsCora`",
-   "missing": "no theorem about `ParallelHybridAutomaton.mergeTransitionSetsCora`",
+   "theorems": [
+    {
+     "name": "CORALean.ParallelHybridAutomaton.mergeTransitionSetsCora_bind",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -18300,6 +18316,32 @@
    ],
    "rows": [
     "specification/stlInterval/toRight"
+   ]
+  },
+  "syntaxTree.contract": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SyntaxTreeOps.lean: handleSyntaxTreeOp",
+   "lean": [
+    "SyntaxTree.contractFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.SyntaxTree.contractFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_level_set_syntax_tree.cpp"
+   ],
+   "rows": [
+    "specification/syntaxTree/acos",
+    "specification/syntaxTree/acosh",
+    "specification/syntaxTree/asin",
+    "specification/syntaxTree/asinh",
+    "specification/syntaxTree/atanh",
+    "specification/syntaxTree/cosh",
+    "specification/syntaxTree/sinh",
+    "specification/syntaxTree/tanh"
    ]
   },
   "taylm.acos": {
@@ -25867,6 +25909,62 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_level_set_syntax_tree.cpp": {
+   "ops": [
+    "syntaxTree.contract"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/syntaxTree/acos": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/acosh": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/asin": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/asinh": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/atanh": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/cosh": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/sinh": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    },
+    "specification/syntaxTree/tanh": {
+     "ops": [
+      "syntaxTree.contract"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_level_set_tighten_domain.cpp": {
    "ops": [
     "levelSet.tightenDomain"
@@ -29423,7 +29521,7 @@
     "parallelHybridAutomaton.mergeTransitionSets",
     "transition.jump"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "hybridDynamics/linearReset/lift": {
      "ops": [
@@ -29444,13 +29542,13 @@
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/parallelHybridAutomaton/mergeFlows": {
      "ops": [
       "parallelHybridAutomaton.mergeFlows"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants": {
      "ops": [
@@ -29464,13 +29562,13 @@
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets": {
      "ops": [
       "parallelHybridAutomaton.mergeTransitionSets"
      ],
-     "certified": false
+     "certified": true
     },
     "hybridDynamics/parallelHybridAutomaton/reach": {
      "ops": [

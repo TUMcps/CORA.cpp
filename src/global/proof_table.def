@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("be6b1b69db1d12b624038a15bd38a14c369994ef")
+PROOF_COMMIT("c5b03112d01201b464e87d433913c4657f63de3e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1279,12 +1279,7 @@ PROOF_OP(
     "CORALean.Transition.toNonlinearResetFloat_encloses",
     "")
 PROOF_OP("linearReset.resolveSound", proven, "", "CORALean.LinearReset.resolveFloat_outer", "")
-PROOF_OP(
-    "linearReset.synchronize",
-    unproven,
-    "no theorem about `LinearReset.synchronizeCora`",
-    "",
-    "")
+PROOF_OP("linearReset.synchronize", proven, "", "CORALean.LinearReset.synchronizeCora_apply", "")
 PROOF_OP(
     "linearReset.synchronizeSound",
     proven,
@@ -2073,12 +2068,7 @@ PROOF_OP(
     "",
     "CORALean.NonlinearReset.FloatModel.Encloses.lift",
     "")
-PROOF_OP(
-    "nonlinearReset.resolve",
-    unproven,
-    "no theorem about `NonlinearReset.resolveCora`",
-    "",
-    "")
+PROOF_OP("nonlinearReset.resolve", proven, "", "CORALean.NonlinearReset.resolveCora_apply", "")
 PROOF_OP(
     "nonlinearReset.resolveBox",
     proven,
@@ -2218,15 +2208,15 @@ PROOF_OP(
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
-    unproven,
-    "no theorem about `ParallelHybridAutomaton.mergeFlowsLinearCora`",
+    proven,
     "",
+    "CORALean.ParallelHybridAutomaton.mergeFlowsLinearCora_bind",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeTransitionSets",
-    unproven,
-    "no theorem about `ParallelHybridAutomaton.mergeTransitionSetsCora`",
+    proven,
     "",
+    "CORALean.ParallelHybridAutomaton.mergeTransitionSetsCora_bind",
     "")
 PROOF_OP("partition.cellCenter", proven, "", "CORALean.Float.GridPartition.cellCenter_mem", "")
 PROOF_OP(
@@ -3122,6 +3112,7 @@ PROOF_OP("stlInterval.stlInterval", proven, "", "CORALean.STLInterval.set_stlInt
 PROOF_OP("stlInterval.supremum", proven, "", "CORALean.STLInterval.supremum_value", "")
 PROOF_OP("stlInterval.toLeft", proven, "", "CORALean.STLInterval.set_toLeft", "")
 PROOF_OP("stlInterval.toRight", proven, "", "CORALean.STLInterval.set_toRight", "")
+PROOF_OP("syntaxTree.contract", proven, "", "CORALean.SyntaxTree.contractFloat_sound", "")
 PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.affine", proven, "", "CORALean.Float.Taylm.affine_contains", "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
@@ -5697,24 +5688,27 @@ PROOF_ROW(
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
-    "")
+    "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
+    "and a reset that reads an output equation, are not compared); theorem at the reals")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
     "",
     "parallelHybridAutomaton.mergeFlows",
-    "")
+    "linear flows without an output equation of their own (a nonlinear flow is not compared); "
+    "theorem at the reals")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "",
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
-    "")
+    "polytope invariants (level sets are not compared)")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets",
     "",
     "parallelHybridAutomaton.mergeTransitionSets",
-    "")
+    "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
+    "and a reset that reads an output equation, are not compared); theorem at the reals")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
@@ -6366,9 +6360,51 @@ PROOF_ROW("specification/stlInterval/stlInterval", "", "stlInterval.stlInterval"
 PROOF_ROW("specification/stlInterval/supremum", "", "stlInterval.supremum", "")
 PROOF_ROW("specification/stlInterval/toLeft", "", "stlInterval.toLeft", "")
 PROOF_ROW("specification/stlInterval/toRight", "", "stlInterval.toRight", "")
+PROOF_ROW(
+    "specification/syntaxTree/acos",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
+PROOF_ROW(
+    "specification/syntaxTree/acosh",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
+PROOF_ROW(
+    "specification/syntaxTree/asin",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
+PROOF_ROW(
+    "specification/syntaxTree/asinh",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
 PROOF_ROW("specification/syntaxTree/atan", "", "levelSet.tightenDomain", "")
+PROOF_ROW(
+    "specification/syntaxTree/atanh",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
 PROOF_ROW("specification/syntaxTree/backpropagation", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/cos", "", "levelSet.tightenDomain", "")
+PROOF_ROW(
+    "specification/syntaxTree/cosh",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
 PROOF_ROW("specification/syntaxTree/exp", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/log", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/minus", "", "levelSet.tightenDomain", "")
@@ -6378,10 +6414,24 @@ PROOF_ROW("specification/syntaxTree/plus", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/power", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/prod", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/sin", "", "levelSet.tightenDomain", "")
+PROOF_ROW(
+    "specification/syntaxTree/sinh",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
 PROOF_ROW("specification/syntaxTree/sqrt", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/sum", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/syntaxTree", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/tan", "", "levelSet.tightenDomain", "")
+PROOF_ROW(
+    "specification/syntaxTree/tanh",
+    "",
+    "syntaxTree.contract",
+    "a finite box on which every node is inside its domain and below the bound of the series, "
+    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
+    "compared")
 PROOF_ROW("specification/syntaxTree/times", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uminus", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uplus", "", "levelSet.tightenDomain", "")
@@ -9164,11 +9214,15 @@ PROOF_FILE(
 PROOF_FILE("src/sets/level_set/private/priv_tighten_float.h", "coracpp/levelSet/functions")
 PROOF_FILE(
     "src/sets/level_set/private/priv_tighten_other.cpp",
+    "coracpp/levelSet/functions specification/syntaxTree/uplus")
+PROOF_FILE("src/sets/level_set/private/priv_tighten_other.h", "coracpp/levelSet/functions")
+PROOF_FILE(
+    "src/sets/level_set/private/priv_tighten_tree.cpp",
     "coracpp/levelSet/functions specification/syntaxTree/acos specification/syntaxTree/acosh "
     "specification/syntaxTree/asin specification/syntaxTree/asinh specification/syntaxTree/"
     "atanh specification/syntaxTree/cosh specification/syntaxTree/sinh specification/"
-    "syntaxTree/tanh specification/syntaxTree/uplus")
-PROOF_FILE("src/sets/level_set/private/priv_tighten_other.h", "coracpp/levelSet/functions")
+    "syntaxTree/tanh")
+PROOF_FILE("src/sets/level_set/private/priv_tighten_tree.h", "coracpp/levelSet/functions")
 PROOF_FILE("src/sets/level_set/representsa.cpp", "contSet/levelSet/representsa_")
 PROOF_FILE("src/sets/level_set/split_equality.cpp", "contSet/levelSet/splitEquality")
 PROOF_FILE("src/sets/level_set/tighten_domain.cpp", "contSet/levelSet/tightenDomain")
