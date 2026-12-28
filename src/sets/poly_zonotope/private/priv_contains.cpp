@@ -281,11 +281,11 @@ Mask aux_contains_points(const PolyMap &f, int64_t n, const Tensor &p, const std
 
 /// The disproof by contraction, then the proof by halving.
 std::pair<bool, bool> aux_contains_set(const PolyMap &f, int64_t n, const ContSet &S, Tol tol) {
-    // 1. the empty set is in every set, the full space in none
+    // 1. the empty set is in every set, an unbounded one in none
     if (S.representsa("emptySet", tol)) {
         return {true, true};
     }
-    if (S.representsa("fullspace", tol) || !S.is_bounded()) {
+    if (!S.is_bounded()) {
         return {false, true};
     }
     // 2. a polynomial zonotope that holds S
