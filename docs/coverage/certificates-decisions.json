@@ -3636,6 +3636,16 @@
     "NonlinearSysDT.mem_simulateDynExpr"
    ]
   },
+  "polyZonotope.isItsZonotope": {
+   "status": "proven",
+   "reason": "whether every dependent generator is one factor of its own to the power one, on the exponent matrix alone: then the polynomial zonotope is its zonotope",
+   "lean": [
+    "PolyZonotope.isZonotopeExponents"
+   ],
+   "theorems": [
+    "Real.PolyZonotope.toSet_of_isZonotopeExponents"
+   ]
+  },
   "nonlinearSysDT.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",

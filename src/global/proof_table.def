@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("133797afe3fb79796d37e1c41ac8add90dfa32f0")
+PROOF_COMMIT("5fcc3cae35c45a69d6c3798a73dd7d9af5889c3e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2730,6 +2730,12 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.PolyZonotope.isIntersectingHPolytope_sound",
+    "")
+PROOF_OP(
+    "polyZonotope.isItsZonotope",
+    proven,
+    "",
+    "CORALean.Real.PolyZonotope.toSet_of_isZonotopeExponents",
     "")
 PROOF_OP("polyZonotope.isequal", proven, "", "CORALean.Float.PolyZonotope.isequal_sound", "")
 PROOF_OP("polyZonotope.jacobian", proven, "", "CORALean.Float.PolyZonotope.jacobian_outer", "")
@@ -5889,6 +5895,11 @@ PROOF_ROW(
     "linParamSys.reachZono matZonotope.expmOneParamSeries",
     "")
 PROOF_ROW("coracpp/neurNetContrSys/falsify", "", "neurNetContrSys.falsifyReach", "")
+PROOF_ROW(
+    "coracpp/neurNetContrSys/falsify_runs",
+    "",
+    "polyZonotope.isItsZonotope zonotope.containsFacets",
+    "")
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(

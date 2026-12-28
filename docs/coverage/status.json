@@ -2111,7 +2111,7 @@
   "coracpp/location/pin_crossing": "property",
   "coracpp/matZonotope/expm_one_param_terms": "oracle",
   "coracpp/neurNetContrSys/falsify": "oracle",
-  "coracpp/neurNetContrSys/falsify_runs": "property",
+  "coracpp/neurNetContrSys/falsify_runs": "oracle",
   "coracpp/neurNetContrSys/reach_poly": "oracle",
   "coracpp/neurNetContrSys/split_rule": "property",
   "coracpp/neurNetContrSys/time_grid": "oracle",

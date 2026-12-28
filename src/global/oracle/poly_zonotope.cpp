@@ -401,6 +401,18 @@ PolyZonotope PolyZonotope::from_json(const std::string &dtype, const Json &j) {
             std::move(id)};
 }
 
+bool PolyZonotope::is_its_zonotope(int64_t factors,
+                                   const std::vector<std::vector<int>> &exponents) {
+    std::vector<std::vector<int64_t>> columns;
+    columns.reserve(exponents.size());
+    for (const std::vector<int> &column : exponents) {
+        columns.emplace_back(column.begin(), column.end());
+    }
+    return ask("polyZonotope.isItsZonotope",
+               {{"factors", factors}, {"exponents", Wire(columns)}})
+        .get<bool>("value");
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

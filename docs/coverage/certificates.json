@@ -1,5 +1,5 @@
 {
- "coralean_commit": "133797afe3fb79796d37e1c41ac8add90dfa32f0",
+ "coralean_commit": "5fcc3cae35c45a69d6c3798a73dd7d9af5889c3e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -15334,6 +15334,26 @@
     "contSet/polyZonotope/isIntersecting_"
    ]
   },
+  "polyZonotope.isItsZonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
+   "lean": [
+    "PolyZonotope.isZonotopeExponents"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Real.PolyZonotope.toSet_of_isZonotopeExponents",
+     "states": "states the set of the result"
+    }
+   ],
+   "status": "proven",
+   "note": "whether every dependent generator is one factor of its own to the power one, on the exponent matrix alone: then the polynomial zonotope is its zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_nncs_starts.cpp"
+   ],
+   "rows": [
+    "coracpp/neurNetContrSys/falsify_runs"
+   ]
+  },
   "polyZonotope.isequal": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
    "lean": [
@@ -21653,12 +21673,14 @@
    "status": "proven",
    "note": "the handler runs `Zonotope.containsZonotopeFacets`: true means the zonotope holds the set, decided exactly by its facet normals",
    "tests": [
+    "tests/global/oracle/test_lean_nncs_starts.cpp",
     "tests/global/oracle/test_lean_zono_bundle_contains.cpp",
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
     "contSet/zonoBundle/contains_",
     "contSet/zonotope/contains_",
+    "coracpp/neurNetContrSys/falsify_runs",
     "others/matZonotope/contains"
    ]
   },
@@ -31963,6 +31985,23 @@
     "contDynamics/neurNetContrSys/reach": {
      "ops": [
       "neurNetContrSys.reachPoly"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nncs_starts.cpp": {
+   "ops": [
+    "polyZonotope.isItsZonotope",
+    "zonotope.containsFacets"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neurNetContrSys/falsify_runs": {
+     "ops": [
+      "polyZonotope.isItsZonotope",
+      "zonotope.containsFacets"
      ],
      "certified": true,
      "kind": "rounded"
