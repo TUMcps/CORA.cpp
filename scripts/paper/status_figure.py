@@ -115,7 +115,8 @@ def load():
     (and VNN-COMP) the executed source lines by the status of their file."""
     inventory = cov.load_json(REPO / cov.FOLDER / "cora-inventory.json")
     groups = inventory["groups"]
-    status = cov.load_json(REPO / cov.FOLDER / "status.json")["rows"]
+    data = cov.load_json(REPO / cov.FOLDER / "status.json")
+    status = data["rows"]
     lean = cov.load_json(REPO / cov.FOLDER / "coralean-status.json").get("rows", {})
     apart, _ = cov.ledger_of(REPO, groups, cov.APART)
     # panel (a) and the appendix count the public functions of CORA; its private ones count in panel (b)
@@ -126,7 +127,7 @@ def load():
     totals = {g: count([cov.cora_rows.key_of(g, c, m) for c, ms in public[g].items() for m in ms], status)
               for g in cov.GROUP_ORDER}
     measured = dict(sorted(cov.load_json(REPO / cov.FOLDER / "benchmarks.json")["instances"].items()))
-    rows = {c: tally(v) for c, v in bm.lines_by_category(REPO, measured, status, groups, lean, apart).items()}
+    rows = {c: tally(v) for c, v in bm.lines_by_category(REPO, measured, cov.strict_status(data), groups, lean, apart).items()}
     return {"classes": classes, "totals": totals, "arch": rows}
 
 

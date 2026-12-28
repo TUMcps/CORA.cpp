@@ -2,7 +2,8 @@
 
 The coverage build (GCC --coverage) runs every instance of the label `benchmark` on its own, and
 gcov says which lines of which library files (src/, include/) it executed. The `// CORA: <path>.m[:method]`
-tags of such a file name its rows; their status comes from docs/coverage/status.json, never re-derived.
+tags of such a file name its rows; their status comes from docs/coverage/status.json, never re-derived; a row certified by an extended kind of
+certificate only (its key `extended`) counts with the status it has without it.
 `oracle` is bit-exact on the inputs of the row's test, not on this benchmark's path.
 The README table counts rows per instance (file-level). `line_counts` counts the executed source lines of a
 set of instances (the union, keyed by file and line number) by the status of their file: certified lines
@@ -96,7 +97,8 @@ def main():
     # in the order of the committed file, not of ctest, so that the files do not depend on it
     measured = dict(sorted(measured.items()))
     inventory = cov.load_json(root / cov.FOLDER / "cora-inventory.json")
-    status = cov.load_json(root / cov.FOLDER / "status.json").get("rows", {})
+    # the kind `rounded` alone: extended certificates count for the overview of CORA's functions only
+    status = cov.strict_status(cov.load_json(root / cov.FOLDER / "status.json"))
     lean = cov.load_json(root / cov.FOLDER / "coralean-status.json").get("rows", {})
     apart, _ = cov.ledger_of(root, inventory["groups"], cov.APART)
     summary = summarize(measured, status, inventory["groups"], root, lean, apart)

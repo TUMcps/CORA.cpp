@@ -116,6 +116,25 @@ class Strict(unittest.TestCase):
         _, problems = self.run_on(decisions={"trivial": {"zonotope.center": "an accessor"}})
         self.assert_problem("`trivial` names `zonotope.center`, which no test calls", problems)
 
+    # the extended kinds: named theorems as for `proven`, the kind with the row, not with the test
+    def test_an_extended_certificate_is_a_kind_of_its_own(self):
+        for status in ("reals", "one-sided", "constructor"):
+            decisions = self.override(status=status)
+            decisions["row_limits"] = {"contSet/zonotope/plus": "true is proven"}
+            op, problems = self.run_on(decisions=decisions)
+            self.assertEqual((op["status"], problems), (status, []))
+            data, _ = cert.generate(self.lean, self.repo)
+            test = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]
+            row = test["rows"]["contSet/zonotope/plus"]
+            self.assertEqual((test["certified"], row["certified"], row["kind"]), (False, True, status))
+        # without the theorem it certifies nothing
+        op, problems = self.run_on(decisions=self.override(status="reals", theorems=[]))
+        self.assertEqual(op["status"], "unproven")
+        self.assert_problem("without a named theorem", problems)
+        # a one-sided verdict says which answer is proven
+        _, problems = self.run_on(decisions=self.override(status="one-sided"))
+        self.assert_problem("say in `row_limits`", problems)
+
     # a row whose parameters a handler computes without a theorem
     def test_a_row_the_decisions_exclude_is_not_certified(self):
         self.plant(decisions={"rows": {"contSet/zonotope/plus": "the handler folds inline"}})

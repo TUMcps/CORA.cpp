@@ -324,6 +324,21 @@ class Checker(unittest.TestCase):
         self.assertEqual(rows["contSet/zonotope/plus"], "oracle")
         self.assertIn("zonotope.plus", (self.root / "docs/coverage/certificates.md").read_text())
 
+    def test_an_extended_certificate_counts_for_the_overview_only(self):
+        certify(self.root, "proven")
+        data = json.loads((self.root / "docs/coverage/certificates.json").read_text())
+        data["operations"]["zonotope.plus"]["status"] = "reals"
+        row = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]["rows"]["contSet/zonotope/plus"]
+        row["kind"] = "reals"
+        write(self.root, "docs/coverage/certificates.json", json.dumps(data))
+        self.assertEqual(cov.run(self.root, check=False)[0], [])
+        status = json.loads((self.root / "docs/coverage/status.json").read_text())
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
+        self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "reals", "strict": "ported"}})
+        self.assertEqual(cov.strict_status(status)["contSet/zonotope/plus"], "ported")
+        self.assertEqual(cov.certified_share(status), (1, 0, 2))
+        self.assertIn("## Kind `reals`", (self.root / "docs/coverage/certificates.md").read_text())
+
     def test_an_oracle_test_the_certificates_do_not_list_is_not_certified(self):
         certify(self.root, "proven", test="tests/global/oracle/test_lean_other.cpp")
         problems, warnings = self.check()
