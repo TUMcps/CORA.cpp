@@ -23,6 +23,7 @@
 
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/adaptive.h"
 #include "cora/dynamics/linear_sys/algorithms/decomposition.h"
 #include "cora/dynamics/linear_sys/algorithms/from_start.h"
 #include "cora/dynamics/linear_sys/algorithms/inner.h"
@@ -54,6 +55,8 @@ void register_linear_sys_reach() {
     register_algorithm<alg::Krylov>(&LinearSys::reach, "krylov");
     // 6. inner
     register_algorithm<alg::Inner>(&LinearSys::reach, "inner");
+    // 7. adaptive
+    register_algorithm<alg::Adaptive>(&LinearSys::reach, "adaptive");
 }
 
 } // namespace cora::dynamics::detail

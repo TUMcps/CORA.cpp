@@ -77,6 +77,7 @@ from .._cora import (
     Taylm,
     Trajectory,
 )
+from .._cora import plot_transitions as _plot_transitions
 
 
 def core_figure(ax):
@@ -182,6 +183,32 @@ def plot(obj, dims=(0, 1), ax=None, label=None, **style):
     figure = core_figure(ax)
     figure.plot(data, [int(d) for d in dims], **options)
     return _show(ax, figure, style)
+
+
+def plot_density(obj, dims=(0, 1), m=2.5, ax=None, label=None, **style):
+    """Shades the largest density of the reachable laws of a LinProbSys over two dimensions, within
+    their `m`-sigma sets: the darker, the likelier."""
+    ax = _axes(ax, False)
+    options = _core_options(label, style)
+    figure = core_figure(ax)
+    figure.plot_density(obj, [int(d) for d in dims], float(m), **options)
+    return _show(ax, figure, style)
+
+
+def plot_probability(obj, p, dims=(0, 1), ax=None, label=None, **style):
+    """Shades the cells of a MarkovChain by their probability `p`, of the states or of the pairs of
+    state and input, over two dimensions: the darker, the likelier."""
+    ax = _axes(ax, False)
+    options = _core_options(label, style)
+    figure = core_figure(ax)
+    figure.plot_probability(obj, p, [int(d) for d in dims], **options)
+    return _show(ax, figure, style)
+
+
+def plot_transitions(chain, input, cell, runs=(), R=()):
+    """What a MarkovChain says of one cell, a grid of three axes with `tikz` and `save_tikz`: the
+    cell, its runs and reachable sets, then the probabilities at the end of a step and over it."""
+    return _plot_transitions(chain, input, cell, list(runs), list(R))
 
 
 def plot_over_time(obj, dim=0, ax=None, label=None, **style):

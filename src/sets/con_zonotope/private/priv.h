@@ -136,6 +136,10 @@ struct HostConZonotope {
 /// The values of a single (unbatched) constrained zonotope on the host.
 HostConZonotope priv_host_con_zonotope(const ConZonotope &cz);
 
+/// N points (N, n) of the uniform walk of that type from the point start of the set, not empty.
+Tensor priv_walk_points(const ConZonotope &cz, const Tensor &start, const std::string &type,
+                        int64_t N, Rng &rng);
+
 /// Proved bounds of the least and the largest value of d'(c + G x) over the factors x with
 /// |x|_inf <= 1 and A x = b, a program each, rounded once, outward (+-Inf where none is proved);
 /// none if there is proved to be no such x.
@@ -143,17 +147,17 @@ std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
                                                     const std::vector<double> &d);
 
 /// A proved bound of the largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and
-/// A x = b, rounded once, outward (+Inf where none is proved), and the point c + G x of the
-/// maximizer; none if there is proved to be no such x.
+/// A x = b, rounded once, outward (+Inf where none is proved), the point c + G x of the
+/// maximizer and the factors x; none if there is proved to be no such x.
 struct PrivSupport {
     double value;
-    std::vector<double> point;
+    std::vector<double> point, factors;
 };
 std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vector<double> &d);
 
-/// The point c + G x of the maximizer of a certificate (priv_maximizer), summed in doubles; not
-/// certified.
-std::vector<double> priv_maximizer_point(const HostConZonotope &H, LinProgResult best);
+/// A support value with the maximizer of its certificate (priv_maximizer), the point c + G x
+/// summed in doubles and the factors x; neither is certified.
+PrivSupport priv_with_maximizer(const HostConZonotope &H, double value, LinProgResult best);
 
 /// Whether no x has |x|_inf <= 1 and A x = b.
 bool priv_is_empty(const HostConZonotope &H);

@@ -155,9 +155,9 @@ class TestRead(unittest.TestCase):
                 encoding="utf-8",
             )
             system = D.spaceex2cora(str(file)).system
-        self.assertIsInstance(system, D.HybridAutomaton)
+        self.assertIsInstance(system, D.LinearSys)
         R = system.reach(S.Zonotope([0.05], [[0.05]]), t_final=2.0, time_step=0.1)
-        sets = R.branches[0].time_interval
+        sets = R.time_interval
         self.assertEqual(len(sets), 20)
         for k, Z in enumerate(sets):
             for x0 in (0.0, 0.1):

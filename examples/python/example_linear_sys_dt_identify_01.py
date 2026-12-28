@@ -58,7 +58,7 @@ data = Trajectory(u=u, x=x, t=run.t)
 
 dmd = LinearSysDT.identify(data, alg="dmd")
 opt = LinearSysDT.identify(data, alg="opt")
-cont, c = LinearSys.identify(data, alg="opt")
+cont = LinearSys.identify(data, alg="opt")
 
 
 # Evaluation ---------------------------------------------------------------------------------

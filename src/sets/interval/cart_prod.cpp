@@ -1,8 +1,9 @@
 // cart_prod - the Cartesian product of an interval with an interval or a point
 //
 // Two intervals give the interval of their coordinates joined, the first one first. Two
-// interval matrices that both have one row give the matrix of the two rows side by side. An empty
-// operand returns the other operand. A point p is the degenerate interval [p, p].
+// interval matrices that both have one row give the matrix of the two rows side by side. The
+// product with an empty operand is empty, of dimension n + m. A point p is the degenerate interval
+// [p, p].
 //
 // Syntax:
 //           P = I.cart_prod(I2);
@@ -67,10 +68,6 @@ std::string aux_point_message(const Tensor &p) {
 
 /// Raises if the inputs of Interval::cart_prod are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    // an empty operand is neutral
-    if (self.is_empty() || I2.is_empty()) {
-        return;
-    }
     if (!(aux_join_dim(self, I2) != 0)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the intervals must both be vectors or both rows of one batch shape, "
@@ -98,15 +95,7 @@ Interval Interval::cart_prod(const Interval &I2) const {
         aux_check_inputs(*this, I2);
     }
 
-    // 1. an empty operand is neutral
-    if (is_empty()) {
-        return I2;
-    }
-    // 2. nothing to join
-    if (I2.is_empty()) {
-        return *this;
-    }
-    // 3. the joined interval, along the join dimension
+    // 1. the joined interval, along the join dimension; empty where an operand is
     return priv_join({*this, I2}, aux_join_dim(*this, I2));
 }
 

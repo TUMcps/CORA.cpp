@@ -17,7 +17,8 @@
 //           num_samples - the number of points, optional (default 1)
 //           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
 //             seed makes the points repeatable
-//           type - the kind of the points, optional:
+//           type - the kind of the points, optional ("uniform": the same as "standard",
+//             "gaussian": rand_point_gaussian of a single interval):
 //             "standard" (default)   points of the whole interval
 //             "extreme"              vertices, then points of the facets
 //
@@ -173,7 +174,7 @@ Tensor aux_extreme(const Interval &I, int64_t num_samples, Rng &rng) {
 
 /// Raises if the inputs of Interval::rand_point with a type are wrong.
 void aux_check_inputs(int64_t num_samples, const std::string &type) {
-    priv_check_rand_point(num_samples, type);
+    priv_check_rand_point(num_samples, type, {"uniform", "gaussian"});
 }
 
 } // namespace
@@ -192,9 +193,13 @@ Tensor Interval::rand_point(int64_t num_samples, const std::string &type, Rng &r
     if (type == "extreme" && elem_rank_ == 1) {
         return aux_extreme(*this, num_samples, rng);
     }
-    // 2. points between the bounds
+    // 2. normal draws, those outside drawn again
+    if (type == "gaussian") {
+        return rand_point_gaussian(num_samples, 0.7, rng);
+    }
+    // 3. points between the bounds
     const Tensor points = rand_point_impl(num_samples, rng);
-    // 3. an extreme matrix: every entry at the bound of its half
+    // 4. an extreme matrix: every entry at the bound of its half
     return type == "extreme" ? aux_corners(points, inf_, sup_) : points;
 }
 

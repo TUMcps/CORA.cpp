@@ -19,9 +19,9 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ## Rules
 
-1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 43 exact, 121 outer, 1 inner.
+1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 60 exact, 142 outer, 1 inner.
    **A guarantee is not a proof.** It is the docstring's claim; the `proof` field of a page says what is proven: its `status` (`proven`, `conditional`, `unproven`, `none`), the reason, the `limits` of a proven result (outside them nothing is proven), the CORALean theorems and commit, per row and per variant (algorithm, `method` or `type` value). `cora.proofs("proven", "Zonotope", "outer")` (C++: `cora::proofs`) lists operations by status, class and guarantee, as does the MCP tool `search` with `proof`. What the statuses mean: `help_json()["proof"]`. A reach set says for its own run: `R.proven`; a warning names the reason if not.
-2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.reach_backward`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.isconform`, `LinearSysDT.observe`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
+2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinProbSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.reach_backward`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.isconform`, `LinearSysDT.observe`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinParamSys.reach`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
 
    ```cpp
    ReachSet<> R = sys.reach(problem, alg);
@@ -43,6 +43,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ### Sets (`cora.sets`, `cora::sets`)
 
+- `AdaptiveReduction`: What Zonotope::reduce_adaptive did (reduce_adaptive_report).
 - `Capsule`: The capsule {c + t g + r b | |t| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 - `ConPolyZono`: The constrained polynomial zonotope {c + G x^E + GI y | A x^R = b}: a polynomial zonotope cut by polynomial equalities.
 - `ConZonotope`: The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear equalities.
@@ -57,14 +58,17 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Polygon`: The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 - `Polytope`: The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
 - `ProbZonotope`: A probabilistic zonotope: the Gaussian laws N(mu, Sigma) of a covariance Sigma, one for every mean mu of a zonotope.
+- `SpectraShadow`: A spectrahedral shadow: the image of the solutions beta of a linear matrix inequality.
+- `SupportVector`: The point where a linear function d'x is largest (or least) over a set (support_vector).
 - `Taylm`: A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
 - `ZonoBundle`: The zonotope bundle: the intersection of several zonotopes.
 - `Zonotope`: The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
+- `Zoo`: One scalar value held by several enclosures at once; its range is their intersection.
 
 ### Dynamics: continuous (`cora.dynamics`, `cora::dynamics`)
 
 - `LinParamSys`: The linear system x' = A x + B u + c with A in a matrix set.
-- `LinearSys`: The linear system x' = A x + B u, y = C x.
+- `LinearSys`: The linear system x' = A x + B u + c + E w, y = C x + D u + k + F v.
 - `NonlinDASys`: The differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u).
 - `NonlinearSys`: The nonlinear system x' = f(x, u).
 
@@ -89,12 +93,14 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ### Algorithms (`cora.dynamics.alg`, `cora::dynamics::alg`)
 
+- `Adaptive`: The linear algorithm "adaptive": the steps and the reduction are tuned to an error bound.
 - `BackwardAe`: The backward algorithm "backward_ae": the states that cannot avoid the target: for every input some disturbance reaches it, outer or inner, at the end time or per step.
 - `BackwardEa`: The backward algorithm "backward_ea": the states from which some input reaches the target against every disturbance, outer or inner, at the end time or per step.
 - `ConformWhite`: The conformance algorithm "white" [3]: the generators of the uncertain sets are scaled by factors alpha in [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in the reachable output set (task "reg") or its class wins (task "class").
 - `CznA`: CZN-A [2]: the exact intersection of the constrained zonotope with the measurement set.
 - `CznB`: CZN-B [2]: all strips at once by the Kalman-like gain of the generators of the prediction.
 - `DaeLinearization`: The algorithm "lin" of a differential-algebraic system [Althoff, Krogh, TAC 2014]: each step takes the proven step of the nonlinear reach on x' = f - M g with what is left of y, bounded by Krawczyk's operator, as an input.
+- `DaeLinearizationAdaptive`: The linearization of a differential-algebraic system with a step size tuned per step.
 - `Decomposition`: The linear algorithm "decomp": as fromStart, but the state is split into the blocks of `partition` (0-based [first, last] pairs that cover 0..n-1 in order), and each block is propagated on its own.
 - `DiscreteLinearization`: The algorithm "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step linearizes at the center of the set and bounds the linearization error by the Lagrange remainder of tensor_order; the step is the system's sampling time.
 - `DiscreteStandard`: The linear discrete-time algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced to zonotope_order * n generators (Girard) after every step.
@@ -126,8 +132,10 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `PRadC`: PRad-C [1]: all strips at once by the gain (n, p).
 - `PRadD`: PRad-D [1]: all strips at once by the gain (n, p).
 - `PRadE`: PRad-E [1]: the Luenberger recursion of the zonotope with the gain L (n, p).
+- `ParamLinearization`: The linearization of a nonlinear system over all its parameters: each step is one of a linear system whose matrix lies in a matrix zonotope with one generator per parameter.
 - `Polynomialization`: The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: the static linearization error (the Hessian at the expansion point) stays a polynomial in the factors of the start set, the dynamic error is enclosed.
 - `PolynomializationAdaptive`: The algorithm "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes: step size and horizon are tuned from the abstraction error, the tensor order is 3.
+- `ProbStandard`: The steps of a linear system with white noise: those of the means and the covariance.
 - `RandomGaussian`: The trajectories from normal draws inside the initial and the input set.
 - `RandomRrt`: The trajectories of a rapidly-exploring random tree in the reachable set.
 - `RandomStandard`: The trajectories from extreme and inner start points and piecewise-constant inputs.
@@ -198,6 +206,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `StlInterval`: A time interval of open or closed ends.
 - `TentativeKleeneSignal`: The observations of a Kleene value: where it can be true and where it can be false.
 - `TrajectoryAnalyzer`: Evaluates atomic propositions along a simulated trajectory.
+- `Violation`: Where a list of specifications is violated first (first_violation).
 
 ### Settings (`cora`, `cora`)
 
@@ -268,6 +277,7 @@ ok = spec.check(R);
 ok = spec.check(R, {t0, t1});
 ok = spec.check(reach_set);
 ok = spec.check(reach_set, tol);
+ok = spec.check(trajectory);
 ok = spec.check_points(points);
 ok = spec.check_points(points, times);
 ```
@@ -277,6 +287,7 @@ ok = spec.check(R)
 ok = spec.check(R, {t0, t1})
 ok = spec.check(reach_set)
 ok = spec.check(reach_set, tol)
+ok = spec.check(trajectory)
 ok = spec.check_points(points)
 ok = spec.check_points(points, times)
 ```

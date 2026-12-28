@@ -12,12 +12,15 @@
 //           values = robustness(spec, points);
 //           val = robustness(spec, points, times);
 //           val = robustness(specs, points, times);
+//           val = robustness(specs, trajectory);
 //
 // Inputs:
 //           spec - a specification with a set
 //           specs - a list of specifications with sets
 //           points - the points (N, n), one per row
 //           times - the time of each point, one per point; optional
+//           trajectory - trajectories: the least value over them, of the outputs y or, without
+//             outputs, of the states x
 //
 // Outputs:
 //           values - the robustness of each point (N), the least over the list for a list
@@ -35,6 +38,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -43,6 +47,7 @@
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
 #include "specification/private/priv_project_polytope.h"
+#include "specification/private/priv_runs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -230,6 +235,13 @@ std::vector<double> aux_least_values(const std::vector<Specification> &specs, co
 /// Raises if the inputs of robustness are wrong.
 void aux_check_inputs() { check_tol(std::nullopt); }
 
+/// Raises if a trajectory has no values.
+void aux_check_inputs(const dynamics::Trajectory &trajectory) {
+    if (!trajectory.y() && !trajectory.x()) {
+        CORA_FAIL(Error::wrong_value, "the trajectory has neither outputs y nor states x");
+    }
+}
+
 /// Raises if the inputs of robustness are wrong.
 void aux_check_inputs(const std::vector<double> &times, const Tensor &points) {
     check_tol(std::nullopt);
@@ -311,6 +323,24 @@ double robustness(const std::vector<Specification> &specs, const Tensor &points,
         }
     }
     // 4. the robustness of the trajectory
+    return val;
+}
+
+double robustness(const std::vector<Specification> &specs, const dynamics::Trajectory &trajectory) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(trajectory);
+    }
+
+    // 1. the least value starts at infinity
+    double val = std::numeric_limits<double>::infinity();
+    // 2. the least value over the runs of the outputs, or of the states without outputs
+    for (const Run &run :
+         priv_runs(trajectory.y() ? *trajectory.y() : *trajectory.x(), trajectory.t())) {
+        val = aux_min(val, robustness(specs, run.points, run.times));
+    }
+    // 3. the robustness of the trajectories
     return val;
 }
 

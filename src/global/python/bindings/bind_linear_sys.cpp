@@ -61,10 +61,13 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
 
     py::class_<CanonicalForm> canonical(m, "CanonicalForm",
                                         "A system in canonical form with its input.");
-    canonical.def_readonly("U", &CanonicalForm::U, "The centered input set in the state space")
+    canonical.def_readonly("U", &CanonicalForm::U, docs::CanonicalForm_U)
         .def_property_readonly(
-            "u", [](const CanonicalForm &c) { return matrix(c.u); },
-            "The constant input per step (n, steps)");
+            "u", [](const CanonicalForm &c) { return matrix(c.u); }, docs::CanonicalForm_u)
+        .def_readonly("V", &CanonicalForm::V, docs::CanonicalForm_V)
+        .def_property_readonly(
+            "v", [](const CanonicalForm &c) { return optional_values(c.v); },
+            docs::CanonicalForm_v);
 
 
     // HomogeneousSolution -------------------------------------------------------------------------
@@ -147,7 +150,8 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
 
 /// A LinearSys from Python arguments.
 auto aux_from_matrices(const Array &A, const py::object &B, const py::object &C,
-                       bool custom_backward) {
+                       bool custom_backward, const py::object &c, const py::object &D,
+                       const py::object &k, const py::object &E, const py::object &F) {
     // custom_backward: hand-written backward pass of the matrix exponential (torch)
     const auto t = [&](const py::object &o, const char *what) {
 #ifdef CORACPP_PYTHON_TORCH
@@ -158,29 +162,18 @@ auto aux_from_matrices(const Array &A, const py::object &B, const py::object &C,
             CORA_FAIL(Error::install, "custom_backward needs the torch build");
         return matrix_of(o, what);
     };
-    if (B.is_none()) {
-        return LinearSys(t(A, "A"));
-    }
-    // the output matrix is optional
-    return LinearSys(t(A, "A"), t(B, "B"),
-                     C.is_none() ? std::nullopt : std::optional<Tensor>(t(C, "C")));
+    // every term is optional; an offset is a vector
+    const auto term = [&](const py::object &o, const char *what) {
+        return o.is_none() ? std::nullopt : std::optional<Tensor>(t(o, what));
+    };
+    return LinearSys(t(A, "A"), term(B, "B"), optional_array(c, "c"), term(C, "C"), term(D, "D"),
+                     optional_array(k, "k"), term(E, "E"), term(F, "F"));
 }
 
-/// LinearSys `B` for Python.
-std::optional<Array> aux_B(const LinearSys &sys) {
-    if (!sys.B()) {
-        return std::nullopt;
-    }
-    return matrix(*sys.B());
-}
-
-/// LinearSys `C` for Python.
-std::optional<Array> aux_C(const LinearSys &sys) {
-    // the output matrix is optional
-    if (!sys.C()) {
-        return std::nullopt;
-    }
-    return matrix(*sys.C());
+/// The property of an optional matrix or offset of a LinearSys.
+template <const std::optional<Tensor> &(LinearSys::*Term)() const noexcept>
+py::object aux_term(const LinearSys &sys) {
+    return optional_values((sys.*Term)());
 }
 
 /// LinearSys `__eq__` for Python.
@@ -229,9 +222,21 @@ auto aux_affine_solution(const LinearSys &sys, const Zonotope &X, const py::obje
 }
 
 /// LinearSys `canonical_form` for Python.
-auto aux_canonical_form(const LinearSys &sys, const Zonotope &U, const py::object &u_vec) {
-    return sys.canonical_form(
-        U, u_vec.is_none() ? std::nullopt : std::optional<Tensor>(matrix_of(u_vec, "u_vec")));
+auto aux_canonical_form(const LinearSys &sys, const Zonotope &U, const py::object &u_vec,
+                        const std::optional<Zonotope> &W, const std::optional<Zonotope> &V,
+                        const py::object &v_vec) {
+    return sys.canonical_form(U, optional_array(u_vec, "u_vec"), W, V,
+                              optional_array(v_vec, "v_vec"));
+}
+
+/// LinearSys `output_set` for Python.
+auto aux_output_set(const LinearSys &sys, const ReachSet<> &R,
+                    const std::optional<Zonotope> &input_set,
+                    const std::optional<Zonotope> &noise_set) {
+    // without the sets a system with D or F refuses
+    return !input_set && !noise_set
+               ? sys.output_set(R)
+               : sys.output_set(R, {.input_set = input_set, .noise_set = noise_set});
 }
 
 /// LinearSys `error_solution_adaptive` for Python.
@@ -351,9 +356,7 @@ auto aux_identify(const Trajectory &trajectories, const std::string &alg,
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    const LinearFit fit =
-        LinearSys::identify(trajectories, step_algorithm<alg::LinearIdentify>(alg, options));
-    return py::make_tuple(fit.sys, values(fit.c));
+    return LinearSys::identify(trajectories, step_algorithm<alg::LinearIdentify>(alg, options));
 }
 
 } // namespace
@@ -382,17 +385,29 @@ void bind_linear_sys(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init(&aux_from_matrices), py::arg("A"), py::arg("B") = py::none(),
-            py::arg("C") = py::none(), py::arg("custom_backward") = false,
-            docs::LinearSys_LinearSys_Tensor_Tensor_optionalTensor);
+    cls.def(
+        py::init(&aux_from_matrices), py::arg("A"), py::arg("B") = py::none(),
+        py::arg("C") = py::none(), py::arg("custom_backward") = false, py::arg("c") = py::none(),
+        py::arg("D") = py::none(), py::arg("k") = py::none(), py::arg("E") = py::none(),
+        py::arg("F") = py::none(),
+        docs::
+            LinearSys_LinearSys_Tensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
     cls.def_property_readonly(
            "A", [](const LinearSys &sys) { return matrix(sys.A()); }, docs::LinearSys_A)
-        .def_property_readonly("B", &aux_B, docs::LinearSys_B)
-        .def_property_readonly("C", &aux_C, docs::LinearSys_C);
+        .def_property_readonly("B", &aux_term<&LinearSys::B>, docs::LinearSys_B)
+        .def_property_readonly("c", &aux_term<&LinearSys::c>, docs::LinearSys_c)
+        .def_property_readonly("C", &aux_term<&LinearSys::C>, docs::LinearSys_C)
+        .def_property_readonly("D", &aux_term<&LinearSys::D>, docs::LinearSys_D)
+        .def_property_readonly("k", &aux_term<&LinearSys::k>, docs::LinearSys_k)
+        .def_property_readonly("E", &aux_term<&LinearSys::E>, docs::LinearSys_E)
+        .def_property_readonly("F", &aux_term<&LinearSys::F>, docs::LinearSys_F)
+        .def_property_readonly("disturbance_dim", &LinearSys::disturbance_dim,
+                               docs::LinearSys_disturbance_dim)
+        .def_property_readonly("noise_dim", &LinearSys::noise_dim, docs::LinearSys_noise_dim);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -428,6 +443,7 @@ void bind_linear_sys(py::module_ &m) {
     cls.def("affine_solution", &aux_affine_solution, py::arg("X"), py::arg("u"),
             py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_affine_solution)
         .def("canonical_form", &aux_canonical_form, py::arg("U"), py::arg("u_vec") = py::none(),
+             py::arg("W") = py::none(), py::arg("V") = py::none(), py::arg("v_vec") = py::none(),
              docs::LinearSys_canonical_form)
         .def("correction_matrix_input", &LinearSys::correction_matrix_input, py::arg("time_step"),
              py::arg("taylor_terms"), docs::LinearSys_correction_matrix_input)
@@ -445,7 +461,8 @@ void bind_linear_sys(py::module_ &m) {
              docs::LinearSys_init_reach)
         .def("one_step", &aux_one_step, py::arg("X"), py::arg("U"), py::arg("u"),
              py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_one_step)
-        .def("output_set", &LinearSys::output_set, py::arg("R"), docs::LinearSys_output_set)
+        .def("output_set", &aux_output_set, py::arg("R"), py::arg("input_set") = py::none(),
+             py::arg("noise_set") = py::none(), docs::LinearSys_output_set_ReachSet_ReachProblem)
         .def("particular_solution_constant", &LinearSys::particular_solution_constant, py::arg("U"),
              py::arg("time_step"), py::arg("taylor_terms"),
              docs::LinearSys_particular_solution_constant)

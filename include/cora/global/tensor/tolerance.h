@@ -191,6 +191,9 @@ inline constexpr double kInnerRadius = 0.01;  ///< inner_approx: the least radiu
 inline constexpr double kShrunk = 1e-8;       ///< a factor domain smaller by more has shrunk
 /// Nonlinear adaptive: a horizon this close to the step counts as equal.
 inline constexpr double kHorizonMatch = 1e-3;
+inline constexpr double kSymmetricMatrix = 1e-12; ///< relative asymmetry of a symmetric matrix
+inline constexpr double kProbabilitySum = 1e-9;   ///< probabilities sum to 1 up to this
+inline constexpr double kNoProbability = 1e-12;   ///< a share of a volume below this is rounding
 inline constexpr double kZeroWidth = 1e-8; ///< nonlinear adaptive: a width below this is zero
 /// Nonlinear adaptive: the bisection of the gain ends below this residual.
 inline constexpr double kGainResidual = 1e-9;

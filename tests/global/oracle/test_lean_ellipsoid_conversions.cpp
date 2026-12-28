@@ -1,13 +1,14 @@
 // test_lean_ellipsoid_conversions - an ellipsoid as a polynomial zonotope against CORALean
 //
-// con_poly_zono and poly_zonotope scale the left singular vectors of Q by the roots of its singular
-// values; con_poly_zono puts one generator on each factor with the constraint of the sphere,
-// poly_zonotope maps the Taylor models of the unit ball in spherical coordinates. CORALean's
-// conPolyZonoCora and polyZonotopeCora run the same operations in the same order. The singular
-// value decomposition of Q (the tensor backends' svd) is an input of both sides; every other
-// operation is compared bit for bit at nearest, the identifiers of the polynomial zonotope up to a
-// renaming. poly_zonotope is tried in one and two dimensions: the order-10 products of three
-// variables take the oracle minutes.
+// con_poly_zono puts a column of a certified factor of Q on each factor, with the constraint of the
+// sphere (CORALean's Ellipsoid.conPolyZono, whose set holds the ellipsoid): full-dimensional
+// ellipsoids, flat ones, points, and shape matrices whose factor is not certified, which give the
+// set of the box. poly_zonotope scales the left singular vectors of Q by the roots of its singular
+// values and maps the Taylor models of the unit ball in spherical coordinates; the decomposition of
+// Q (the tensor backends' svd) is an input of both sides (polyZonotopeCora). Every other operation
+// is compared bit for bit at nearest, the identifiers of the polynomial zonotope up to a renaming.
+// poly_zonotope is tried in one and two dimensions: the order-10 products of three variables take
+// the oracle minutes.
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
@@ -32,6 +33,7 @@
 #include "testing.h"
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 
 using namespace cora;
@@ -71,7 +73,25 @@ int main() {
         for (const int64_t n : {1, 2, 3, 5}) {
             const Ellipsoid E = aux_ellipsoid(rnd, n);
             oracle::check(E.con_poly_zono(), lean::ConPolyZono::from_ellipsoid(E));
+            // a flat one, of rank 1, and a point
+            const Tensor a = rnd.matrix(n, 1), Q = a.matmul(a.matrix_transpose());
+            for (const Tensor &flat : {Q, Q * 0.0}) {
+                const Ellipsoid F(rnd.point(n), flat);
+                oracle::check(F.con_poly_zono(), lean::ConPolyZono::from_ellipsoid(F));
+            }
         }
+    });
+    // a flat ellipsoid with axes of very different lengths: the factor is not certified
+    oracle::run("ellipsoid.conPolyZono", [](oracle::Random &rnd) {
+        // a a' of a = (0.45570, 3.8884e-9), rounded
+        const double off = std::ldexp(8568616374231522.0, -82);
+        const Tensor Q = Tensor::from_data(
+            {std::ldexp(7481637232812393.0, -55), off, off, std::ldexp(4906759328475827.0, -108)},
+            {2, 2});
+        const Ellipsoid E(rnd.point(2), Q);
+        const ConPolyZono box = E.con_poly_zono();
+        test::check(box.A().shape()[0] == 0, "the box has no constraint");
+        oracle::check(box, lean::ConPolyZono::from_ellipsoid(E));
     });
     // the Taylor models of the unit ball mapped by the generators, in one and two dimensions
     oracle::run("ellipsoid.polyZonotope", [](oracle::Random &rnd) {

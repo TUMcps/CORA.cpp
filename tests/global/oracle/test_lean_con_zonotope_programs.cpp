@@ -11,25 +11,32 @@
 //
 // ConZonotope.interval: with constraints the certified range of every axis over the compacted set
 // (the same programs), without constraints the interval of the zonotope.
+//
+// The support function of ConZonotope is the certified largest value along d, that of ZonoBundle
+// the same for the oracle's constrained zonotope of the bundle.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/conZonotope/factor_programs
 // ORACLE: coracpp/global/linprog
 // ORACLE: contSet/@conZonotope/interval.m
+// ORACLE: contSet/@conZonotope/supportFunc_.m
+// ORACLE: contSet/@zonoBundle/supportFunc_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/con_zonotope_programs.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "sets/con_zonotope/private/priv.h"
@@ -145,6 +152,26 @@ void aux_interval(const ConZonotope &cz) {
     }
 }
 
+/// The support function `mine` against the certified one of the oracle's set cz along d.
+void aux_support(const Tensor &mine, const ConZonotope &cz, const Tensor &d) {
+    // 1. without constraints the oracle's zonotope
+    if (cz.A().size(-2) == 0) {
+        const lean::Zonotope Z = Zonotope(cz.c(), cz.generators());
+        check(mine.item(), Z.support_function(d));
+        return;
+    }
+    // 2. with constraints the program, -Inf where the set is proved empty
+    const HostConZonotope H = priv_host_con_zonotope(cz);
+    const lean::ConZonotopeData Z{H.n, H.m, H.c, aux_rows(H.G, H.m), aux_rows(H.A(), H.m), H.b()};
+    const auto support =
+        lean::con_zonotope_programs(Z, {d.data()}, true).directions.front().support;
+    if (support) {
+        aux_bound(mine.item(), support->first, true, "a support function");
+    } else {
+        check(mine.item(), -kInf);
+    }
+}
+
 } // namespace
 
 
@@ -165,12 +192,26 @@ int main() {
                 aux_agree(rnd, ConZonotope(rnd.point(n), rnd.matrix(n, m).matrix_transpose()));
                 aux_interval(rnd.con_zonotope(n, m, 1));
                 aux_interval(ConZonotope(rnd.point(n), rnd.matrix(n, m).matrix_transpose()));
+                // the support functions, of a bundle of one member and of three
+                const Tensor d = rnd.direction(n);
+                for (const ConZonotope &cz :
+                     {rnd.con_zonotope(n, m, 2),
+                      ConZonotope(rnd.point(n), rnd.matrix(n, m).matrix_transpose())}) {
+                    aux_support(cz.support_function(d), cz, d);
+                }
+                for (const int64_t members : {1, 3}) {
+                    const ZonoBundle B = rnd.zono_bundle(n, members, m);
+                    aux_support(B.support_function(d), lean::ZonoBundle(B).con_zonotope().nominal(),
+                                d);
+                }
             }
         }
         // 2. empty: the constraint x_1 = 5 has no factor vector in the unit box
-        aux_agree(rnd, ConZonotope(rnd.point(2), rnd.matrix(2, 3).matrix_transpose(),
-                                   Tensor::from_data({1.0, 0.0, 0.0}, {1, 3}),
-                                   Tensor::from_data({5.0}, {1})));
+        const ConZonotope empty(rnd.point(2), rnd.matrix(2, 3).matrix_transpose(),
+                                Tensor::from_data({1.0, 0.0, 0.0}, {1, 3}),
+                                Tensor::from_data({5.0}, {1}));
+        aux_agree(rnd, empty);
+        aux_support(empty.support_function(test::vec({1.0, 2.0})), empty, test::vec({1.0, 2.0}));
         // 3. no factors, one constraint 0 = 5: the set is empty
         const ConZonotope none(rnd.point(2), Tensor::zeros({0, 2}), Tensor::zeros({1, 0}),
                                Tensor::from_data({5.0}, {1}));

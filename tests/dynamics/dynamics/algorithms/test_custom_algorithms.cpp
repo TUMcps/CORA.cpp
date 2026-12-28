@@ -284,7 +284,7 @@ struct LinearVerify : Options {
 
 // the algorithm of one's own for the operations of LinearIdentify
 struct LinearIdentify : Options {
-    LinearFit run(const Trajectory &trajectories) const {
+    LinearSys run(const Trajectory &trajectories) const {
         return LinearSys::identify(trajectories, alg::Dmd{});
     }
 };

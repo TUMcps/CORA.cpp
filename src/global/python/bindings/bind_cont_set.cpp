@@ -232,6 +232,16 @@ auto aux_cont_set_support_function_range(const ContSet &S, const py::object &d) 
     return S.support_function_range(point_of(d, "the direction"));
 }
 
+/// ContSet `support_vector` for Python.
+auto aux_cont_set_support_vector(const ContSet &S, const py::object &d, const std::string &type) {
+    return S.support_vector(point_of(d, "the direction"), type);
+}
+
+/// SupportVector `factors` for Python.
+py::object aux_support_vector_factors(const SupportVector &best) {
+    return best.factors ? py::object(values(*best.factors)) : py::none();
+}
+
 /// ContSet `rand_point` for Python: a number of points, or "all" extreme ones.
 auto aux_cont_set_rand_point(const ContSet &S,
                              const std::variant<int64_t, std::string> &num_samples,
@@ -243,6 +253,13 @@ auto aux_cont_set_rand_point(const ContSet &S,
     cora::Rng fresh(kSeed);
     return values(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
                                rng ? rng->get() : fresh));
+}
+
+/// ContSet `rand_point_gaussian` for Python.
+auto aux_cont_set_rand_point_gaussian(const ContSet &S, int64_t num_samples, double probability,
+                                      std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    return values(rng ? S.rand_point_gaussian(num_samples, probability, rng->get())
+                      : S.rand_point_gaussian(num_samples, probability));
 }
 
 /// ContSet `representsa_as` for Python: None if the set is not of the kind.
@@ -426,10 +443,21 @@ void bind_cont_set(py::module_ &m) {
           docs::generate_random);
 
 
+    // SupportVector -------------------------------------------------------------------------------
+
+    py::class_<SupportVector>(m, "SupportVector", docs::SupportVector)
+        .def_property_readonly(
+            "value", [](const SupportVector &s) { return values(s.value); },
+            docs::SupportVector_value)
+        .def_property_readonly(
+            "x", [](const SupportVector &s) { return values(s.x); }, docs::SupportVector_x)
+        .def_property_readonly("factors", &aux_support_vector_factors, docs::SupportVector_factors);
+
+
     // ContSet -------------------------------------------------------------------------------------
 
-    py::class_<ContSet, PyContSet> cont_set(m, "ContSet", docs::ContSet);
-    cont_set.def(py::init<>())
+    py::class_<ContSet, PyContSet> cls(m, "ContSet", docs::ContSet);
+    cls.def(py::init<>())
         .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
             "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
@@ -438,10 +466,15 @@ void bind_cont_set(py::module_ &m) {
              py::arg("type") = "upper", docs::ContSet_support_function)
         .def("support_function_range", &aux_cont_set_support_function_range, py::arg("d"),
              docs::ContSet_support_function_range)
+        .def("support_vector", &aux_cont_set_support_vector, py::arg("d"),
+             py::arg("type") = "upper", docs::ContSet_support_vector)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = py::none(), py::arg("rng") = py::none(),
              docs::ContSet_rand_point_int64t_string_Rng)
+        .def("rand_point_gaussian", &aux_cont_set_rand_point_gaussian, py::arg("num_samples") = 1,
+             py::arg("probability") = 0.7, py::arg("rng") = py::none(),
+             docs::ContSet_rand_point_gaussian_int64t_double_Rng)
         .def("project", &aux_cont_set_project, py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices", [](const ContSet &S) { return values(S.vertices()); },
@@ -493,7 +526,7 @@ void bind_cont_set(py::module_ &m) {
         .def("__contains__", &aux_cont_set_contains)
         .def("__le__", &aux_cont_set_le)
         .def("__ge__", &aux_cont_set_ge);
-    def_display(cont_set);
+    def_display(cls);
     bind_registry(m);
 }
 

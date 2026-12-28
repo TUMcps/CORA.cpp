@@ -32,6 +32,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
@@ -308,6 +309,9 @@ void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
     if (const auto *nondet = std::get_if<alg::NondetGuard>(&method)) {
         name = "nondetGuard";
         boxed(nondet->box, nondet->fm_passes);
+    } else if (const auto *whole = std::get_if<alg::PolytopeGuard>(&method)) {
+        // the cut without a reduction
+        return guard_method_fields(whole->cut(), fields);
     } else if (const auto *cut = std::get_if<alg::ConZonotopeGuard>(&method)) {
         name = "conZonotope";
         fields.push_back({"guardOrder", cut->guard_order});
@@ -318,11 +322,16 @@ void guard_method_fields(const cora::dynamics::alg::GuardIntersect &method,
     Json enclose = Json::array();
     std::visit(
         [&](const auto &m) {
-            for (const alg::Enclose e : m.enclose) {
-                if (e == alg::Enclose::flow) {
-                    CORA_FAIL(Error::not_supported, "the guard bases are box and pca");
+            if constexpr (!requires { m.enclose; }) {
+                CORA_FAIL(Error::not_supported,
+                          std::string("the oracle has no guard intersection ") + m.name);
+            } else {
+                for (const alg::Enclose e : m.enclose) {
+                    if (e == alg::Enclose::flow) {
+                        CORA_FAIL(Error::not_supported, "the guard bases are box and pca");
+                    }
+                    enclose.push(Json(e == alg::Enclose::box ? "box" : "pca"));
                 }
-                enclose.push(Json(e == alg::Enclose::box ? "box" : "pca"));
             }
         },
         method);

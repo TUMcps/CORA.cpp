@@ -37,7 +37,6 @@
 #include "cora/sets/taylm/taylm.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -52,15 +51,26 @@ namespace {
 
 using Terms = std::map<Taylm::Monomial, double>;
 
-/// The terms of (m + r b_i)^e times the terms `in`: the binomial expansion in the variable i.
+/// The powers x^0, ..., x^e, each the one before times x.
+std::vector<double> aux_powers(double x, int e) {
+    std::vector<double> out(std::size_t(e) + 1, 1.0);
+    for (std::size_t j = 1; j < out.size(); ++j) {
+        out[j] = out[j - 1] * x;
+    }
+    return out;
+}
+
+/// The terms of (m + r b_i)^e times the terms `in`: the binomial expansion in the variable i,
+/// each coefficient times (C(e, j) m^(e-j)) r^j.
 Terms aux_expand(const Terms &in, std::size_t i, int e, double m, double r) {
+    const std::vector<double> pm = aux_powers(m, e), pr = aux_powers(r, e);
     Terms out;
     for (const auto &[mono, c] : in) {
         double binom = 1.0;
         for (int j = 0; j <= e; ++j) {
             Taylm::Monomial next = mono;
             next[i] += j;
-            out[next] += c * binom * std::pow(m, e - j) * std::pow(r, j);
+            out[next] += c * (binom * pm[std::size_t(e - j)] * pr[std::size_t(j)]);
             binom = binom * double(e - j) / double(j + 1);
         }
     }

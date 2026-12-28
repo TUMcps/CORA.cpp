@@ -3,7 +3,8 @@
 // I holds the ordinates y and I2 the abscissae x. Where the rectangle y in I, x in I2 does not meet
 // the branch cut (x < 0, y = 0) of atan2, that is where x > 0 everywhere, or y > 0 everywhere, or y
 // < 0 everywhere, the result is the hull of atan2(y, x) at the four corners. Otherwise the result
-// is [-pi, pi], with pi rounded up.
+// is [-pi, pi], with pi rounded up. As in CORALean, a corner is atan(y / x) for x > 0, else pi / 2
+// - atan(x / y) for y > 0 and -pi / 2 - atan(x / y) for y < 0.
 //
 // Syntax:
 //           R = I.atan2(I2);
@@ -18,13 +19,14 @@
 //
 // See also: atan, Tensor::atan2
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Sebastian Mair
 // CORA: contSet/@interval/atan2.m
+// CORALean: ContSet/Interval/Float/Operations/Atan2.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -41,6 +43,20 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// atan2(y, x) off the branch cut, by the half-plane that holds the point; 0 on the cut.
+Tensor aux_angle(const Tensor &y, const Tensor &x) {
+    const Tensor zero = x.zeros_like(), one = x.ones_like(), half_pi = zero.acos();
+    const Tensor right = x.greater(zero), upper = y.greater(zero), lower = y.less(zero);
+    // the divisors, 1 where another case is taken
+    const Tensor by_x = y.divide(Tensor::where(right, x, one)).atan();
+    const Tensor by_y = x.divide(Tensor::where(upper, y, Tensor::where(lower, y, one))).atan();
+    return Tensor::where(
+        right, by_x,
+        Tensor::where(upper, half_pi - by_y, Tensor::where(lower, -half_pi - by_y, zero)));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::atan2 are wrong.
@@ -65,9 +81,9 @@ Interval Interval::atan2(const Interval &I2) const {
     }
 
     // 1. the angles at two corners
-    const Tensor r1 = inf_.atan2(I2.inf()), r2 = inf_.atan2(I2.sup());
+    const Tensor r1 = aux_angle(inf_, I2.inf()), r2 = aux_angle(inf_, I2.sup());
     // 2. and at the other two
-    const Tensor r3 = sup_.atan2(I2.inf()), r4 = sup_.atan2(I2.sup());
+    const Tensor r3 = aux_angle(sup_, I2.inf()), r4 = aux_angle(sup_, I2.sup());
     // 3. the corner hull is an enclosure only where the interval misses the branch cut
     const Tensor zero = inf_.zeros_like();
     // 4. where the interval misses the cut

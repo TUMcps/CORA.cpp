@@ -1,8 +1,9 @@
-// simulate_random - the exact trajectories of x' = A x + B u from random points of a set
+// simulate_random - the exact trajectories of x' = A x + B u + c + E w from random points of a set
 //
 // With alg::Exact, num_samples points are drawn from the initial set; if the problem has an input
 // set, as many inputs are drawn from it and held constant along the trajectories, and simulate
-// computes the trajectories from them. Without an input set there is no input. alg::RandomStandard,
+// computes the trajectories from them. Without an input set there is no input. The
+// disturbance is drawn from its set as the input is. alg::RandomStandard,
 // RandomGaussian and RandomRrt sample otherwise (extreme points and piecewise-constant inputs,
 // normal draws, a random tree in the reachable set); they run the pieces with alg::Exact. The
 // problem is the one reach takes, so one problem serves both; fields that a simulation does not use
@@ -26,6 +27,7 @@
 //               (required)
 //             input_set - the zonotope the constant inputs are drawn from, of dimension m (needs
 //               B), or none
+//             disturbance_set - the zonotope of the disturbances, of dimension r (needs E), or none
 //             t_final - the time horizon, positive and finite
 //           alg - alg::Exact with its time_step, the sampling step; default: 0, which is every
 //             max_step (dense output, smooth in a plot); or alg::RandomStandard,
@@ -45,7 +47,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   10-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -71,6 +73,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "dynamics/dynamics/private/priv_simulate_random.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 
 #include <cstdint>
 #include <optional>
@@ -110,7 +113,8 @@ Trajectory aux_default_seeded(const LinearSys &sys, const ReachProblem<sets::Set
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::simulate_random are wrong.
-void aux_check_inputs(const ReachProblem<sets::Set> &problem, int64_t num_samples) {
+void aux_check_inputs(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
+                      int64_t num_samples) {
     if (!(problem.initial_set.has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
     }
@@ -118,14 +122,16 @@ void aux_check_inputs(const ReachProblem<sets::Set> &problem, int64_t num_sample
         CORA_FAIL(Error::wrong_value,
                   "needs at least one sample, got " + std::to_string(num_samples));
     }
-    // a field that a simulation does not use would be ignored without a word
-    reject_unused(problem, Uses::nothing);
+    // the trajectories are those of the states, which the noise does not reach: it is refused
+    reject_unused(problem, Uses::disturbance_set);
+    priv_check_uncertain_sets(sys, problem.disturbance_set, std::nullopt);
 }
 
 /// Raises if the inputs of LinearSys::simulate_random with an algorithm of one's own are wrong.
-void aux_check_inputs(const ReachProblem<sets::Set> &problem, int64_t num_samples,
+void aux_check_inputs(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
+                      int64_t num_samples,
                       const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg) {
-    aux_check_inputs(problem, num_samples);
+    aux_check_inputs(sys, problem, num_samples);
     validate_options(alg);
 }
 
@@ -192,13 +198,16 @@ Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(problem, num_samples);
+        aux_check_inputs(*this, problem, num_samples);
         validate_options(alg);
     }
 
-    // 1. the trajectories of the algorithm: exact from uniform draws, or a sampling
-    return std::visit([&](const auto &a) { return aux_run(*this, problem, a, num_samples, rng); },
-                      alg);
+    // 1. the disturbance and the offset as inputs, which the samplings draw together
+    const auto canonical = priv_canonical_problem(*this, problem);
+    const LinearSys &sys = canonical ? canonical->sys : *this;
+    const ReachProblem<sets::Set> &drawn = canonical ? canonical->problem : problem;
+    // 2. the trajectories of the algorithm: exact from uniform draws, or a sampling
+    return std::visit([&](const auto &a) { return aux_run(sys, drawn, a, num_samples, rng); }, alg);
 }
 
 Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
@@ -230,13 +239,16 @@ LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(problem, num_samples, alg);
+        aux_check_inputs(*this, problem, num_samples, alg);
     }
 
-    // 1. the simulation from random points of the sets
-    const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, rng);
-    // 2. the trajectories, computed by the algorithm of the user
-    return simulate(sampled, alg);
+    // 1. the disturbance and the offset as inputs
+    const auto canonical = priv_canonical_problem(*this, problem);
+    // 2. the simulation from random points of the sets
+    const SimulationProblem sampled =
+        aux_sampled_problem(canonical ? canonical->problem : problem, num_samples, rng);
+    // 3. the trajectories, computed by the algorithm of the user
+    return (canonical ? canonical->sys : *this).simulate(sampled, alg);
 }
 
 Trajectory

@@ -70,7 +70,7 @@ void rand_point_uniform(const std::string &b) {
 void checks_and_their_switch() {
     Rng rng(3);
     const Ellipsoid E(Tensor::eye(2));
-    check(test::raises([&] { E.rand_point(3, "gaussian", rng); }, Error::no_specific_alg),
+    check(test::raises([&] { E.rand_point(3, "corner", rng); }, Error::no_specific_alg),
           "rand_point: type");
     check(test::raises([&] { E.rand_point(-1, rng); }, Error::wrong_value), "rand_point: N");
     check(test::raises([&] { Ellipsoid::empty(2).rand_point(1, rng); }, Error::empty_set),

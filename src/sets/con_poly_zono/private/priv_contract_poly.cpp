@@ -1,6 +1,6 @@
 // priv_contract_poly - the factor domain of a constrained polynomial zonotope, contracted
 //
-// The domain [-1, 1]^p of the factors is cut to the points that can solve the rows
+// The domain of the factors, [-1, 1]^p unless given, is cut to the points that can solve the rows
 // -b + A x^EC = 0, in one pass. The methods are "forwardBackward" (the forward-backward contractor
 // of LevelSet::tighten_domain), "linearize" (the rows in mean-value form as parallel planes, one
 // linear program per bound, a bound kept only where linprog proves it), "interval" (the
@@ -12,7 +12,8 @@
 // "linearize" cuts by the solver's optima, within its tolerance.
 //
 // Syntax:
-//           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
+//           std::optional<Interval> cut = priv_contract_poly(A, b, EC, p, method);
+//           std::optional<Interval> cut = priv_contract_poly(A, b, EC, p, method, dom);
 //
 // Inputs:
 //           A - the coefficients of the monomials, one row per constraint (m, q)
@@ -25,9 +26,10 @@
 //             "interval"          the same planes, solved for one factor at a time
 //             "polynomial"        box consistency with the extremal functions of each factor
 //             "all"               the four in turn
+//           dom - the domain to cut (p), optional: [-1, 1]^p
 //
 // Outputs:
-//           dom - the contracted domain (p); none if no point of it solves the rows
+//           cut - the contracted domain (p); none if no point of it solves the rows
 //
 // See also: priv.h, zonotope.cpp
 //
@@ -555,15 +557,16 @@ Rows aux_make_rows(const Tensor &A, const Tensor &b, const Exponents &EC, int64_
     return R;
 }
 
-/// The domain [-1, 1]^p after the contractors of the method, in turn, until one finds it empty.
-MaybeBox aux_contract(const Rows &R, const Tensor &like, const std::string &method) {
+/// The box dom after the contractors of the method, in turn, until one finds it empty.
+MaybeBox aux_contract(const Rows &R, const Tensor &like, const std::string &method,
+                      const Box &dom) {
     const std::vector<std::string> known = {"forwardBackward", "linearize", "interval",
                                             "polynomial", "all"};
     if (std::find(known.begin(), known.end(), method) == known.end()) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     const bool all = method == "all";
-    MaybeBox cur = Box(std::size_t(R.p), Iv{-1, 1});
+    MaybeBox cur = dom;
     if (all || method == "forwardBackward") {
         cur = aux_forward_backward(R, like, *cur);
     }
@@ -585,11 +588,13 @@ MaybeBox aux_contract(const Rows &R, const Tensor &like, const std::string &meth
 // ===========================================  MAIN  =========================================== //
 
 std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, const Exponents &EC,
-                                           int64_t p, const std::string &method) {
+                                           int64_t p, const std::string &method,
+                                           const std::optional<Interval> &dom) {
     // 1. the rows -b + A x^EC
     const Rows R = aux_make_rows(A, b, EC, p);
     // 2. the domain of the factors after the contractors
-    const MaybeBox cur = aux_contract(R, A, method);
+    const MaybeBox cur =
+        aux_contract(R, A, method, dom ? aux_box(*dom) : Box(std::size_t(p), Iv{-1, 1}));
     // 3. nothing is left of it
     if (!cur) {
         return std::nullopt;

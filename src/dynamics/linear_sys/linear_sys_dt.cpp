@@ -1,12 +1,12 @@
 // linear_sys_dt - the linear system sampled with a time step, the input held over each step
 //
-//           x(k+1) = e^{A dt} x(k) + (integral_0^dt e^{A s} ds) B u(k),   y(k) = C x(k)
+//           x(k+1) = e^{A dt} x(k) + T (B u(k) + c + E w(k)),   T = integral_0^dt e^{A s} ds
 //
-// The two matrices come from one matrix exponential, e^{[A B; 0 0] dt} = [e^{A dt} T B; 0 I], T the
-// integral above (Van Loan). C is kept; the discrete-time system has no offsets, disturbances or
-// noise. Without B only e^{A dt} is formed. A single system, not a batch of matrices A. Raises
-// Error::not_supported if A is a batch of matrices, Error::wrong_value if time_step is not positive
-// and finite.
+// The matrices come from one matrix exponential, e^{[A M; 0 0] dt} = [e^{A dt} T M; 0 I] with
+// M = [B c E] (Van Loan); the disturbance is held over a step as the input is. The terms C, D, k
+// and F of the output are kept. Without B, c and E only e^{A dt} is formed. A single system, not a
+// batch of matrices A. Raises Error::not_supported if A is a batch of matrices, Error::wrong_value
+// if time_step is not positive and finite.
 //
 // Syntax:
 //           LinearSysDT sys_dt = sys.linear_sys_dt(time_step);
@@ -16,8 +16,8 @@
 //           time_step - the sampling time dt, positive and finite
 //
 // Outputs:
-//           sys_dt - the discrete-time system with A_d = e^{A dt} (n, n), B_d = T B (n, m) and the
-//             same C, sampled with time_step
+//           sys_dt - the discrete-time system of e^{A dt} (n, n), T B (n, m), T c and T E, with the
+//             same C, D, k and F
 //
 // See also: LinearSysDT::LinearSysDT, identify
 //
@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -39,6 +39,8 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
 
 #include <cmath>
 #include <cstdint>
@@ -50,6 +52,15 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The first rows (n, n + q) of e^{[A M; 0 0] dt} for the matrix [A M] (n, n + q).
+Tensor aux_first_rows(const Tensor &top, double time_step) {
+    const int64_t n = top.shape()[0], size = top.shape()[1];
+    const Tensor M = Tensor::concat({top, top.zeros_like(Shape{size - n, size})}, 0);
+    return (M * time_step).expm().slice(0, 0, n);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::linear_sys_dt are wrong.
@@ -74,26 +85,16 @@ LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
         aux_check_inputs(*this, time_step);
     }
 
-    // 1. the system matrix
-    const Tensor &A = this->A();
-    // 2. the number of states
-    const int64_t n = A.shape()[0];
-    // 3. without inputs: only the matrix exponential
-    if (!B_) {
-        return LinearSysDT((A * time_step).expm(), std::nullopt, std::nullopt, C_, std::nullopt,
-                           std::nullopt, std::nullopt, std::nullopt, time_step);
-    }
-    // 4. the number of inputs
-    const int64_t m = B_->shape()[1];
-    // 5. the matrix of the system and the inputs
-    const Tensor top = Tensor::concat({A, *B_}, 1);
-    // 6. the extended matrix
-    const Tensor M = Tensor::concat({top, A.zeros_like(Shape{m, n + m})}, 0);
-    // 7. the first rows of its matrix exponential
-    const Tensor E = (M * time_step).expm().slice(0, 0, n);
-    // 8. the discrete-time system
-    return LinearSysDT(E.slice(1, 0, n), E.slice(1, n, n + m), std::nullopt, C_, std::nullopt,
-                       std::nullopt, std::nullopt, std::nullopt, time_step);
+    // 1. the terms of the state [A B c E], which the integral maps
+    const LinearTerms terms{B_, c_, C_, D_, k_, E_, F_};
+    const Tensor top = priv_state_matrix(A(), terms);
+    // 2. the matrix exponential of [A M; 0 0]: only its first rows are of use
+    const bool only_A = top.shape()[1] == dim();
+    const Tensor S = only_A ? (top * time_step).expm() : aux_first_rows(top, time_step);
+    // 3. the sampled terms
+    const StateTerms sampled = priv_split_state_matrix(S, terms);
+    // 4. the discrete-time system
+    return LinearSysDT(sampled.A, sampled.B, sampled.c, C_, D_, k_, sampled.E, F_, time_step);
 }
 
 } // namespace cora::dynamics

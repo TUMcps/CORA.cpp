@@ -116,7 +116,7 @@ std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vec
     // 4. the proved bound, +Inf where none is
     const double value = -best.lower;
     // 5. with it the point c + G x of the maximizer (priv_solver_programs: not certified)
-    return PrivSupport{value, priv_maximizer_point(H, std::move(best))};
+    return priv_with_maximizer(H, value, std::move(best));
 }
 
 

@@ -163,6 +163,19 @@ std::array<double, 2> Taylm::bounds() const {
     const auto [lo, hi] = I.gather();
     return {lo.data()[0], hi.data()[0]};
 }
+std::array<double, 2> Taylm::bounds(const std::string &method, double eps) const {
+    // the oracle takes a tolerance of the branch and bound only, and refuses an unknown method
+    std::vector<Operand> operands{{"T", aux_wire(*this)}, {"method", method}};
+    if (method.rfind("bnb", 0) == 0) {
+        operands.push_back({"eps", eps});
+    }
+    const Interval I = ask("taylm.interval", operands).get<Interval>("I");
+    const auto [lo, hi] = I.gather();
+    return {lo.data()[0], hi.data()[0]};
+}
+Taylm Taylm::reexpand(const Tensor &m, const Tensor &r) const {
+    return from_reply(ask("taylm.reexpand", {{"T", aux_wire(*this)}, {"m", m}, {"r", r}}));
+}
 
 
 // The functions ------------------------------------------------------------------------------

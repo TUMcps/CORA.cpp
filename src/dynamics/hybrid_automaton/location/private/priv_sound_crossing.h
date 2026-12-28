@@ -103,6 +103,10 @@ std::optional<FloatBundle> priv_sound_cut(const std::vector<FloatBundle> &sets,
 /// The bases that the method encloses in.
 const std::vector<alg::Enclose> &priv_enclose_of(const alg::GuardIntersect &method);
 
+/// Why the proven reach does not cover the guard intersection or intersect_invariant; "" if it
+/// does.
+std::string priv_sound_method_refusal(const alg::HybridStandard &a);
+
 /// The jumps from the windows of a stay from X0.
 std::vector<SoundJump> priv_sound_jumps(const SoundLocation &loc, const FloatBundle &X0,
                                         const std::vector<FloatWindow> &windows,

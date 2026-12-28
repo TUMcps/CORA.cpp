@@ -31,7 +31,8 @@
 //             location; final_locations the locations where the analysis stops
 //           alg - alg::HybridStandard (default): reads time_step (one, or one per location), flow
 //             (the algorithm of the flows: none for the default of each class, one, or one per
-//             location), guard_intersect, check_flow and time_point_swap
+//             location), guard_intersect, check_flow, time_point_swap and
+//             intersect_invariant
 //           specs - the specifications, each with the locations where it holds (none listed:
 //             everywhere); optional, default: none
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks

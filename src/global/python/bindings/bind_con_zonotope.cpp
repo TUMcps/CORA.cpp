@@ -18,6 +18,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -242,8 +243,16 @@ auto aux_quad_map(const ConZonotope &Z, const ConZonotope &Z2, const py::list &Q
 }
 
 /// ConZonotope `reduce` for Python.
-auto aux_reduce(const ConZonotope &Z, int order, const std::string &method) {
+auto aux_reduce(const ConZonotope &Z, double order, const std::string &method) {
     return Z.reduce(order, method);
+}
+
+/// ConZonotope `linear_map` for Python.
+auto aux_linear_map(const ConZonotope &Z, const py::object &M) {
+    if (py::isinstance<Interval>(M)) {
+        return Z.linear_map(py::cast<Interval>(M));
+    }
+    return Z.linear_map(tensor_of(M, "the matrix"));
 }
 
 /// ConZonotope `unite` for Python.
@@ -303,6 +312,7 @@ void bind_con_zonotope(py::module_ &m) {
     cls.def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
         .def("poly_zonotope", &ConZonotope::poly_zonotope, docs::ConZonotope_poly_zonotope)
         .def("polytope", &ConZonotope::polytope, docs::ConZonotope_polytope)
+        .def("spectra_shadow", &ConZonotope::spectra_shadow, docs::ConZonotope_spectra_shadow)
         .def("zono_bundle", &ConZonotope::zono_bundle, docs::ConZonotope_zono_bundle)
         .def("zonotope", &ConZonotope::zonotope, py::arg("method") = "nullSpace",
              docs::ConZonotope_zonotope);
@@ -361,6 +371,7 @@ void bind_con_zonotope(py::module_ &m) {
             py::arg("Q"), docs::ConZonotope_quad_map_vectorTensor)
         .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"),
              docs::ConZonotope_quad_map_ConZonotope_vectorTensor)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConZonotope_linear_map_Tensor)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ConZonotope_reduce)
         .def("representsa", &ConZonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),

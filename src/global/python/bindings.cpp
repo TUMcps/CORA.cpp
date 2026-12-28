@@ -72,6 +72,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_capsule(m);
     bind_poly_zonotope(m);
     bind_con_poly_zono(m);
+    bind_spectra_shadow(m);
     bind_mat_exp(m);
     bind_mat_zonotope(m);
     // the operators, the problems and the systems
@@ -87,9 +88,12 @@ PYBIND11_MODULE(_cora, m) {
     bind_identification(m);
     bind_level_set(m);
     bind_taylm(m);
+    bind_zoo(m);
     bind_prob_zonotope(m);
     bind_nonlin_das_sys(m);
     bind_lin_param_sys(m);
+    bind_lin_prob_sys(m);
+    bind_nonlin_param_sys(m);
     bind_neural_network(m);
     bind_train(m);
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning needs torch tensors
@@ -107,6 +111,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_hybrid(m);
     bind_partition(m);
     bind_road(m);
+    bind_markov_chain(m);
     bind_spaceex(m);
     // the oracle and the other modules
     bind_lean(m);

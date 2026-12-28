@@ -85,6 +85,8 @@ class ConZonotope;
 class Ellipsoid;
 class ZonoBundle;
 class PolyZonotope;
+class SpectraShadow;
+struct AdaptiveReduction;
 
 /// The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
 class Zonotope : public ContSet {
@@ -200,9 +202,13 @@ class Zonotope : public ContSet {
     /// exponents and the factors 1, ..., h; no independent generators.
     PolyZonotope poly_zonotope() const;
 
-    /// The same set in halfspace form: the facets [C; -C] x <= [d; d'] of the cross products of its
-    /// generators, in a fixed order and arithmetic. Not a batch.
-    Polytope polytope() const;
+    /// The facets [C; -C] x <= [d; d'] by the cross products of its generators ("exact"), or a set
+    /// around it with few: the box and the box in the principal axes intersected ("outer:tight") or
+    /// the one of less volume ("outer:volume"). Not a batch.
+    Polytope polytope(const std::string &method = "exact") const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -320,6 +326,11 @@ class Zonotope : public ContSet {
     /// The Minkowski sum in which the first min(m, m2, k) generators are added pairwise (the
     /// sums of points with the same coefficients on them), a subset of the plus; k defaults to all.
     Zonotope exact_plus(const Zonotope &Z2, std::optional<int64_t> k = std::nullopt) const;
+
+    /// The generators behind the halfspaces of polytope(): entry i holds the indices (0-based) of
+    /// the n - 1 generators that span the facets of row i and of row i + k, k = P.b().numel() / 2;
+    /// empty for a flat zonotope or a line. Not a batch.
+    std::vector<std::vector<int64_t>> facet_generators() const;
 
     /// The indices (0-based) of the zonotopes of a list without those that another kept one
     /// contains.
@@ -483,9 +494,9 @@ class Zonotope : public ContSet {
 
     using ContSet::rand_point;
 
-    /// num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type
-    /// "standard", b from the corners {-1, 1}^m for "extreme", which may give inner points. Those
-    /// of a matrix zonotope are matrices (..., num_samples, r, c).
+    /// num_samples random points (..., num_samples, n) of a type (rand_point.cpp): "standard",
+    /// "extreme" (corners of the factors, which may give inner points); not of a batch "boundary",
+    /// "radius", "gaussian" and the uniform walks.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
@@ -498,10 +509,10 @@ class Zonotope : public ContSet {
     /// Girard's method: the longest generators stay, the others become a box. Not a batch.
     Zonotope reduce(int order = 1) const;
 
-    /// The reduction by the method of that name (girard, pca, combastel, methA, methB, methC,
-    /// methF, redistribute, cluster, scott, valero, scale; "approxdep_" is ignored), see
-    /// reduce_<name>. Not a batch.
-    Zonotope reduce(const std::string &method, int order = 1,
+    /// The reduction by the method of that name (girard, pca, methA, scott, ..., see reduce_<name>
+    /// and reduce.cpp; "approxdep_" is ignored) to `order` generators per dimension; for "adaptive"
+    /// the order is the share diag_percent. Not a batch.
+    Zonotope reduce(const std::string &method, double order = 1,
                     std::optional<int> filter_length1 = std::nullopt,
                     std::optional<int> filter_length2 = std::nullopt, int option = 1) const;
 
@@ -509,6 +520,10 @@ class Zonotope : public ContSet {
     /// while the box's distance stays within diag_percent of ||box(Z)||; the others stay in
     /// order, then n box generators. Not a batch.
     Zonotope reduce_adaptive(double diag_percent) const;
+
+    /// What reduce_adaptive did: the zonotope, the bound of the Hausdorff distance to this one, and
+    /// which generators became the box.
+    AdaptiveReduction reduce_adaptive_report(double diag_percent) const;
 
     /// The picked generators clustered by direction (option 1: k-means), boxed in the cluster
     /// directions. Not a batch.
@@ -611,6 +626,10 @@ class Zonotope : public ContSet {
     /// As above for the direction aux_dir with the part along orig_dir removed.
     std::pair<Zonotope, Zonotope> split(const Tensor &orig_dir, const Tensor &aux_dir) const;
 
+    /// The two halves by the plane through the zonotope normal to dir as bundles of the zonotope
+    /// and a half of a box around it along dir: tighter than split(dir). Not a batch.
+    std::pair<ZonoBundle, ZonoBundle> split_bundle(const Tensor &dir) const;
+
     /// The pieces on the two sides of the plane a'x = d: both halves of the direction split at that
     /// plane, or the zonotope alone if the plane misses it. Not a batch.
     std::vector<Zonotope> split(const Tensor &a, double d) const;
@@ -697,6 +716,8 @@ class Zonotope : public ContSet {
     int64_t dim_impl() const override;
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    // the point as well
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
@@ -739,6 +760,16 @@ class Zonotope : public ContSet {
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);
+};
+
+/// What Zonotope::reduce_adaptive did (reduce_adaptive_report).
+struct AdaptiveReduction {
+    /// The reduced zonotope.
+    Zonotope zonotope;
+    /// A bound of the Hausdorff distance between the zonotope and the reduced one.
+    double error = 0;
+    /// The indices (0-based, ascending) of the generators that became the box.
+    std::vector<int64_t> reduced;
 };
 
 

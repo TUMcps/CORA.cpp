@@ -59,9 +59,10 @@ changed, and the reasons are listed below.
 - **Constructors and factories:** `empty(n)`, `inf(n)` and `origin(n)` take the dimension, with no
   default; `Interval::unbounded(n)` is the unbounded interval (`inf` is its lower bound), and
   `generate_random(rng, dimension, center, ...)` takes the center third on every class.
-- **`reduce`:** `reduce(order, method)` takes CORA's method strings; the zonotope's
-  `reduce_adaptive`, `reduce_pca` and `reduce_under_approx` stay separate names because their
-  arguments are not a method of one signature (CORA's `reduce(Z, 'adaptive', ...)`).
+- **`reduce`:** `reduce(order, method)` of the constrained zonotope and the bundle, and
+  `reduce(method, order)` of the zonotope, take CORA's method strings; for 'adaptive' the order is the
+  share of the box. `reduce_idx`, `reduce_meth_e` and `reduce_under_approx` have other arguments or
+  results and are functions only.
 - **`norm`:** `norm(Tensor::Norm type, method)` on every class; Python takes 1, 2, inf or 'fro'.
 - **Python-only names:** `Interval.power_of`, `rdivide_of` and `Taylm.rdivide_of` (the static
   forms of `power` and `rdivide` with the operand first) and `Polytope.center_by` (C++ `center(method)`, as `center` is a property)
@@ -113,7 +114,8 @@ changed, and the reasons are listed below.
 | `dim(S)` | `S.dim()` | `S.dim` |
 | `I.inf`, `I.sup`, `rad(I)`, `radius(I)` | `I.inf()`, `I.sup()`, `I.half_width()`, `I.ball_radius()` | `I.inf`, `I.sup`, `I.half_width`, `I.ball_radius()` |
 | `supportFunc(S, d, type)` | `S.support_function(d, type)` with 'upper' (default) or 'lower', `S.support_function_range(d)`; `S.support_function(d, type, method, splits)` of the polynomial zonotopes | the same |
-| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)`; `S.rand_point("all")` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()`, `S.rand_point("all")` |
+| `[val, x, fac] = supportFunc(S, d, type)` | `S.support_vector(d, type)` with the fields `value`, `x` and `factors`; no polynomial zonotope | the same |
+| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)`; `S.rand_point("all")`; `randPoint(S, N, 'gaussian', pr)` is `S.rand_point_gaussian(num_samples, pr, rng)` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()`, `S.rand_point("all")`, `S.rand_point_gaussian(num_samples, pr)` |
 | `[res, S2] = representsa(S, type, tol)` | `S.representsa(type, tol)`; `S.representsa_as(type, tol)` is `S2`, none where `res` is false | the same |
 | `interval(S)` | `S.interval()` | `S.interval()` |
 | `project(S, dims)` | `S.project(dims)` | `S.project(dims)` |
@@ -184,6 +186,10 @@ changed, and the reasons are listed below.
 | `capsule.empty(n)`, `capsule.origin(n)`, `capsule.enclosePoints(P)` | `Capsule::empty(n)`, `Capsule::origin(n)`, `Capsule::enclose_points(P)` | `cora.sets.Capsule.empty(n)`, `.origin(n)`, `.enclose_points(P)` |
 | `contains_(C, S)`, `isIntersecting_(C, S)`, `convHull_(C, S)`, `isequal(C, S)` | `C.contains(S, tol)`, `C.is_intersecting(S, tol)`, `C.convex_hull(S)`, `C.isequal(S, tol)` | the same, `p in C`, `C == S` |
 | `mtimes(M, C)`, `lift_(C, N, proj)` | `C.linear_map(M)`, `M * C`, `C.lift(N, dims)` | `M @ C`, `C.linear_map(M)`, `C.lift(N, dims)` |
+| `spectraShadow(A)`, `spectraShadow(A, c, G)` (`A = [A0, A1, ...]`, generators as columns) | `SpectraShadow(A)`, `SpectraShadow(A, c, G.T)` with the matrices stacked, `(m + 1, k, k)` | `cora.sets.SpectraShadow(A, c, G.T)` |
+| `spectraShadow({B, C})`, `generateESumRep(S)` | `SpectraShadow::from_existential(B, C)`, `S.existential()` | `cora.sets.SpectraShadow.from_existential(B, C)`, `S.existential()` |
+| `spectraShadow(S)` (interval, zonotope, conZonotope, zonoBundle, polytope, ellipsoid, capsule) | `SpectraShadow(S)`, `S.spectra_shadow()` | the same |
+| `spectraShadow.Inf(n)`, `spectraShadow.empty(n)`, `S1 & S2`, `S1 \| S2`, `cartProd_`, `convHull_`, `M * S` | `SpectraShadow::inf(n)`, `::empty(n)`, `S1.intersect(S2)`, `S1.unite(S2)`, `S1.cart_prod(S2)`, `S1.convex_hull(S2)`, `S.linear_map(M)` | the same |
 | `probZonotope(Z, G, gamma)` (generators as columns) | `ProbZonotope(Z, G.T, gamma)`, `ProbZonotope::from_covariance(Z, Sigma, gamma)` | `cora.sets.ProbZonotope(Z, G.T, gamma)`, `.from_covariance(Z, Sigma, gamma)` |
 | `mean(pZ)`, `sigma(pZ)`, `center(pZ)`, `generators(pZ)` | `P.mean()`, `P.sigma()`, `P.center()`, `P.generators()` | `P.mean`, `P.sigma`, `P.center`, `P.generators` |
 | `sup(pZ, m)`, `max(pZ, m)`, `mtimes(M, pZ)` | `P.sup_norm(m)`, `P.max_density(m)`, `P.linear_map(M)`, `M * P` | `P.sup_norm(m)`, `P.max_density(m)`, `M @ P` |
@@ -226,6 +232,12 @@ changed, and the reasons are listed below.
 | `quadMap(Z, Q)`, `quadMap(Z, Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` | `Z.quad_map(Q)`, `Z.quad_map(Z2, Q)` |
 | `quadMap(I, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` | `I.quad_map(Q)`, `I.quad_map(I2, Q)` |
 | `split(Z)`, `split(Z, N)`, `split(Z, N, maxOrder)`, `split(Z, dir)`, `split(Z, hs)` | `Z.split()`, `Z.split(N)`, `Z.split(N, max_order)`, `Z.split(dir)`, `Z.split(a, d)` | the same |
+| `split(Z, dir, 'bundle')` | `Z.split_bundle(dir)` | the same |
+| `[P, comb] = polytope(Z)`, `polytope(Z, 'outer:tight')` | `Z.polytope()` and `Z.facet_generators()` for `comb`, `Z.polytope("outer:tight")` | the same |
+| `[Z, dHerror, gredIdx] = reduce(Z, 'adaptive', pct)` | `Z.reduce_adaptive_report(pct)` with the fields `zonotope`, `error` and `reduced` | the same |
+| `[pZ1, pZ2, factor] = splitLongestGen(pZ)` | `pZ.split_longest_gen()`, `pZ.longest_gen_factor()` | the same |
+| `representsa_(cPZ, 'emptySet', tol, method, iter, splits)` | `cPZ.is_empty_by_contraction(method, iterations, splits)` | the same |
+| `[res, indSpec, indObj] = check(spec, S)` | `first_violation(specs, S)` with the fields `specification`, `step`, `trajectory` and `sample` | `Specification.first_violation_of(specs, S)` |
 | `splitFirstGen(Z)`, `splitLongestGen(Z)` | `Z.split_first_gen()`, `Z.split_longest_gen()` | the same |
 | `reduceUnderApprox(Z, method, order)` | `Z.reduce_under_approx(method, order)` | `Z.reduce_under_approx(method, order)` |
 | `or(Z, S, alg, order)` | `Z.unite(S, method, order)` | `Z.unite(S, method, order)`, `Z \| S` |
@@ -235,9 +247,21 @@ changed, and the reasons are listed below.
 | `projectHighDim_(E, N, proj)`, `generateRandom('Dimension', n)` | `E.project_high_dim(N, proj)`, `EmptySet::generate_random(rng, n)` | `E.project_high_dim(N, proj)`, `cora.sets.EmptySet.generate_random(rng, n=None)` |
 | `intervalMatrix(I)` | `I.interval_matrix()` | `I.interval_matrix()` |
 | `boundaryPoint(I, dir, start)` | `I.boundary_point(dir, start)` | `I.boundary_point(dir, start)` |
-| `linearSys(A, B, c, C)` | `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C)` |
+| `linearSys(A, B, c, C, D, k, E, F)` | `LinearSys(A, B, c, C, D, k, E, F)`; three arguments are `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C, c=c, D=D, k=k, E=E, F=F)` |
 | `nonlinearSys(f)` | `NonlinearSys(f, n)` | `cora.dynamics.NonlinearSys(f, n)` |
 | `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.dynamics.LinParamSys(A, B, c, type="constant")`, `"varying"` |
+| `initReach_inputDependence(sys, Rinit, params, options)`, `errorSolution(sys, options, V)` (linParamSys) | `sys.init_reach_input_dependence(R_init, U, u_const, alg)`, `sys.error_solution(V, alg)` | `sys.init_reach_input_dependence(R_init, U, u_const, time_step=h, ...)`, `sys.error_solution(V, time_step=h, ...)` |
+| `getfcn(sys, params)` with `params.p` or a sampled matrix | `sys.at(p)` (`LinParamSys`: a `LinearSys`; `NonlinParamSys`: a `NonlinearSys`) | `sys.at(p)` |
+| `linProbSys(A, B, C)` | `LinProbSys(A, B, C)` | `cora.dynamics.LinProbSys(A, B, C)` |
+| `reach(sys, params, options)` with `options.gamma` (linProbSys), `simulateRandom`, `plot(R, dims, 'm', m)` | `sys.reach(problem, alg::ProbStandard{})` with the `gamma` of the initial `ProbZonotope`, `sys.simulate_random(problem, N)`, `plotting::plot_density(fig, R, dims, {}, m)` | `sys.reach(...)`, `sys.simulate_random(...)`, `plot_density(R, dims, m)` |
+| `markovchain(field)`, `build(MC, finalStates, iInput, iState)` | `MarkovChain(field)`, `chain.build(ends, during, input, cell)` (numbers from 0) | `cora.dynamics.MarkovChain(field)`, `chain.build(...)` |
+| `convertTransitionMatrix(MC, gamma)` | `chain.joint(gamma)` | `chain.joint(gamma)` |
+| `simulation(options, spec)`, `simulate(sim)` (freeDriving, autonomousDriving) | `chain.simulate({.initial_probability = p, ...})`, `chain.follow(points, radius, inputs)` | `chain.simulate(...)`, `chain.follow(...)` |
+| `plotP(MC, p, color)`, `plot(MC, traj, options, cell)`, `plot_reach` | `plotting::plot_probability(fig, chain, p)`, `plotting::plot_transitions(chain, input, cell, runs, R)` | `plot_probability(chain, p)` |
+| `nonlinParamSys(f)`, `params.paramInt`, `params.p` | `NonlinParamSys(f, n, m, q)`, `ReachProblem::parameter_set`, `SimulationProblem::parameter` | `cora.dynamics.NonlinParamSys(f, dim=n, params=q, inputs=m)`, `parameter_set`, `parameter` |
+| `options.alg = 'lin'`, `'linRem'` (nonlinParamSys) | `alg::ParamLinearization{}`, `{.linear_remainder = true}` | `alg="param_linearization"`, `linear_remainder=True` |
+| `estimateParameter(sys, traj, options)` | `sys.estimate_parameter(trajectories, alg::ParameterFit{})` | `sys.estimate_parameter(trajectories, multi_step=False)` |
+| `nonlinDASys(f, g, h)`, `outputSet(sys, R, R_y, params, options)` | `NonlinDASys(f, g, n, m, p, h, r)`, `sys.output_set(R, problem, alg)` | `cora.dynamics.NonlinDASys(f, g, ..., h=h, outputs=r)`, `sys.output_set(R, ...)` |
 | `initReach(sys, Rinit, params, options)`, `post(sys, R, params, options)` (linParamSys) | `sys.init_reach(R_init, U, u_trans, alg)`, `sys.post(R, alg)` (`LinParamStep`) | — |
 | `options.intermediateTerms`, `options.compTimePoint` | `alg::LinParamStandard::intermediate_terms`, `comp_time_point` | `intermediate_terms`, `comp_time_point` |
 | `neuralNetwork` | `NeuralNetwork` | `cora.nn.NeuralNetwork` |
@@ -283,6 +307,7 @@ changed, and the reasons are listed below.
 | `options.linAlg = 'wrapping-free'` | `alg::WrappingFree{...}` | `alg="wrapping_free"` |
 | `options.linAlg = 'fromStart'` | `alg::FromStart{...}` | `alg="from_start"` |
 | `options.linAlg = 'decomp'`, `options.partition` | `alg::Decomposition{...}`, `partition` (0-based blocks) | `alg="decomposition"`, `partition=[[0, 1], [2, 2]]` |
+| `options.linAlg = 'adaptive'` (linearSys), `options.error` | `alg::Adaptive{.error = ...}` | `alg="adaptive"`, `error` |
 | `options.verifyAlg = 'reachavoid:supportFunc'` | `alg::ReachAvoidSupportFunction{}`: `steps`, `shrink` (CORA's 100 and 0.2 are fixed) | `alg="reach_avoid_support_function"`, the same names |
 | `options.verifyAlg = 'reachavoid:zonotope'` | `alg::ReachAvoidZonotope{}` | `alg="reach_avoid_zonotope"` |
 | `options.verifyAlg = 'reachavoid:krylovSuppFunc'` (the ARCH26 competition's copy of CORA; its scripts call `reachSuppFuncsKrylov`) | `alg::ReachAvoidKrylov{...}`: `time_step` (`options.timeStep`, 0: `t_final / 1000`), `min_time_step`, `taylor_terms`, `krylov_error` (`krylovError`), `krylov_step` (`krylovStep`) | `alg="reach_avoid_krylov"`, the same names |
@@ -318,11 +343,13 @@ changed, and the reasons are listed below.
 | `getCoef(tay)`, `getRem(tay)`, `getSyms(tay)` | `t.get_coef()` (the coefficient of every monomial), `t.remainder()`, `t.get_syms()` (an `Expr` of the variables) | `t.get_coef()` (a dict), `t.remainder` (a pair), `t.get_syms()` |
 | `sum(T)`, `prod(T)`, `det(T)`, `trace(T)` of an array of `taylm` | `Taylm::sum(list)`, `Taylm::prod(list)`, `Taylm::det(rows)`, `Taylm::trace(rows)` | the same, with lists |
 | `affine(lb, ub)` | `Taylm::affine(I)` (the models of order 1) | `cora.sets.Taylm.affine(I)` |
+| `zoo(I, methods, names, max_order, eps, tol)`, `interval(z)` | `Zoo::from_interval(I, methods, max_order, eps)` (one scalar `Zoo` per coordinate; the variables are positions), `z.interval()`, `Zoo::evaluate(f, x)` | `cora.sets.Zoo.from_interval(I, methods, max_order, eps)`, `z.interval()` |
 | `funHan(x)`, `ls.der.grad` | `ls.fun_han(x)`, `ls.gradient(i, j)` | - |
 | `location(name, inv, trans, sys)` (sys with c) | `Location(name, inv, trans, flow, c)` | `cora.dynamics.Location(name, inv, trans, flow, c)` |
 | `hybridAutomaton(name, loc)`, `reach(HA, params, options, spec)` | `HybridAutomaton(name, locs)`, `HA.reach(problem, alg, specs)` | `cora.dynamics.HybridAutomaton`, `HA.reach(X0, t_final=..., ...)` |
 | `params.startLoc`, `params.finalLoc`, `params.tStart` | `HybridReachProblem::start_location`, `final_locations`, `t_start` | the same keywords |
-| `options.guardIntersect`, `options.enclose`, `options.guardOrder` | `alg::ZonoGirard`, `alg::NondetGuard`, `alg::ConZonotopeGuard{enclose, guard_order}` | `guard_intersect="zono_girard"`, `enclose=["box"]`, `guard_order` |
+| `options.guardIntersect`, `options.enclose`, `options.guardOrder` | `alg::ZonoGirard`, `alg::NondetGuard`, `alg::ConZonotopeGuard{enclose, guard_order}`, `alg::PolytopeGuard`, `alg::HyperplaneMap`, `alg::Pancake` | `guard_intersect="zono_girard"`, `enclose=["box"]`, `guard_order`, `guard_options={"steps": 100}` |
+| `options.intersectInvariant` | `alg::HybridStandard{.intersect_invariant = true}` | `intersect_invariant=True` |
 | `CORAerror('CORA:wrongValue', ...)` | `cora::Error`, id `Error::wrong_value` | `cora.errors.WrongValue` (a `ValueError`) |
 | `CORAwarning('CORA:...', ...)` | `cora::warn(Warning::approximation, message)` (kinds of `warnings.def`) | `cora.CORAWarning`, one subclass per kind (`cora.errors.ApproximationWarning`) |
 | `CHECKS_ENABLED` | `ChecksScope`, `set_checks_enabled`, CMake `CORACPP_CHECKS` | `with cora.checks(False):` |

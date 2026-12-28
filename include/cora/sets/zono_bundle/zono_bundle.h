@@ -67,6 +67,7 @@ class ConPolyZono;
 class ConZonotope;
 class PolyZonotope;
 class Polytope;
+class SpectraShadow;
 
 /// The zonotope bundle: the intersection of several zonotopes.
 class ZonoBundle : public ContSet {
@@ -115,6 +116,9 @@ class ZonoBundle : public ContSet {
 
     /// The halfspace form: the intersection of the polytopes of the members.
     Polytope polytope() const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// The member of least volume, the product of the sums of |G| per row: an enclosure of the
     /// bundle. Not a batch.
@@ -238,6 +242,9 @@ class ZonoBundle : public ContSet {
     /// M * bundle for a matrix M (..., k, n): every member mapped, an enclosure.
     ZonoBundle linear_map(const Tensor &M) const;
 
+    /// [M] * bundle for an interval matrix ((k, n) bounds): every member mapped, an enclosure.
+    ZonoBundle linear_map(const Interval &M) const;
+
     /// The origin {0} in n >= 1 dimensions: one member without generators.
     static ZonoBundle origin(int64_t n);
 
@@ -265,8 +272,9 @@ class ZonoBundle : public ContSet {
     /// The same from a fresh Rng(kSeed).
     Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
-    /// Every member reduced to at most order * n generators, method "girard".
-    ZonoBundle reduce(int order = 1, const std::string &method = "girard") const;
+    /// Every member reduced by the method of that name (Zonotope::reduce, default "girard") to at
+    /// most order * n generators; for "adaptive" order is the share diag_percent.
+    ZonoBundle reduce(double order = 1, const std::string &method = "girard") const;
 
     /// One zonotope with n generators around the bundle: the parallelotope in the directions of the
     /// n longest generators of all members (method "methC"). Not a batch.
@@ -310,6 +318,7 @@ class ZonoBundle : public ContSet {
     int64_t dim_impl() const override { return Z_.front().dim(); }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Set reduce_impl(int order) const override;

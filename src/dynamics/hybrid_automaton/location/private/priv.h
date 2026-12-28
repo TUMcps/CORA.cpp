@@ -212,6 +212,36 @@ std::optional<sets::Set> priv_guard_intersect_con_zonotope(const std::vector<set
                                                            int guard_order, alg::CutBox box,
                                                            int fm_passes, bool dense = false);
 
+/// A crossing of a hyperplane as the methods without an intersection see it: the set before it,
+/// the sets over its steps, the step size and the number of steps.
+struct HyperplaneCrossing {
+    sets::Zonotope start;
+    sets::Interval over;
+    double time_step;
+    int steps;
+};
+
+/// The start set of the crossing mapped onto the guard along the flow.
+sets::Set priv_guard_intersect_hyperplane_map(const Location &loc, const HyperplaneCrossing &K,
+                                              const sets::Polytope &guard,
+                                              const sets::Zonotope &U_state,
+                                              const alg::HyperplaneMap &method);
+
+/// The start set of the crossing flattened in front of the guard, taken across in one step.
+sets::Set priv_guard_intersect_pancake(const Location &loc, const HyperplaneCrossing &K,
+                                       const sets::Polytope &guard, const sets::Zonotope &U_state,
+                                       const alg::Pancake &method);
+
+/// Whether the method maps the set before the crossing, instead of cutting the sets over it.
+bool priv_maps_start(const alg::GuardIntersect &method);
+
+/// The sets of the location cut by its invariant where they may leave it; a last set over a step
+/// that misses the invariant is dropped.
+void priv_cut_by_invariant(const Location &loc, ReachSet<sets::Set> &R);
+
+/// The zonotope projected orthogonally onto the hyperplane of the guard.
+sets::Zonotope priv_onto_guard(const sets::Zonotope &Z, const sets::Polytope &guard);
+
 /// The enclosure of a level set guard crossing; none if empty.
 std::optional<sets::Set> priv_guard_intersect_level_set(const std::vector<sets::Set> &R,
                                                         const sets::LevelSet &guard);

@@ -64,7 +64,7 @@ class Plumbing(unittest.TestCase):
         states = nl.simulate(initial_state=x, t_final=0.5, time_step=0.01)
         np.testing.assert_allclose(states.points_at(states.num_steps - 1), x @ expm(A * 0.5).T, rtol=1e-6)
         with self.assertRaises(cora.errors.CORAError):
-            cora.dynamics.LinearSys(A, np.eye(3)).nonlinear_sys()
+            cora.dynamics.LinearSys(A, np.eye(3), 2 * np.eye(3)).nonlinear_sys()
 
     def test_from_start_and_decomposition_enclose_the_simulations(self):
         # simulations every half step: the even samples are time points, the odd ones inside a step

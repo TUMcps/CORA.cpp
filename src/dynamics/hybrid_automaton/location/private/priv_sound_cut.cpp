@@ -41,7 +41,9 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/global/error.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -55,6 +57,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -295,6 +298,20 @@ std::optional<FloatZono> aux_part(const alg::ConZonotopeGuard &method, const Cut
     return box ? std::optional(aux_member(B, cut, *box)) : std::nullopt;
 }
 
+/// The polytopes: each set cut as it is.
+std::optional<FloatZono> aux_part(const alg::PolytopeGuard &method, const Cut &cut,
+                                  const HostVec &B) {
+    return aux_part(method.cut(), cut, B);
+}
+
+/// The methods that map the start set have no cut (priv_sound_method_refusal).
+template <class Method>
+std::optional<FloatZono> aux_part(const Method & /*method*/, const Cut & /*cut*/,
+                                  const HostVec & /*B*/) {
+    CORA_FAIL(Error::not_supported,
+              std::string("the proven cut has no guard intersection ") + Method::name);
+}
+
 /// The box of all sets.
 Box aux_hull(const std::vector<FloatBundle> &sets) {
     Box hull = priv_float_bundle_box(sets.front());
@@ -310,9 +327,26 @@ Box aux_hull(const std::vector<FloatBundle> &sets) {
 // ===========================================  MAIN  =========================================== //
 
 const std::vector<alg::Enclose> &priv_enclose_of(const alg::GuardIntersect &method) {
-    // 1. the option of the method
-    return std::visit([](const auto &m) -> const std::vector<alg::Enclose> & { return m.enclose; },
-                      method);
+    // 1. the option of the method; the methods that map the start set have none
+    static const std::vector<alg::Enclose> none;
+    return std::visit(
+        [](const auto &m) -> const std::vector<alg::Enclose> & {
+            if constexpr (requires { m.enclose; }) {
+                return m.enclose;
+            } else {
+                return none;
+            }
+        },
+        method);
+}
+
+std::string priv_sound_method_refusal(const alg::HybridStandard &a) {
+    // 1. the methods and the option that the theorems do not cover
+    if (priv_maps_start(a.guard_intersect)) {
+        return "guard_intersect maps the start set (hyperplane_map or pancake)";
+    }
+    // 2. the option that cuts the sets
+    return a.intersect_invariant ? "intersect_invariant is on" : "";
 }
 
 std::optional<FloatBundle> priv_sound_cut(const std::vector<FloatBundle> &sets,

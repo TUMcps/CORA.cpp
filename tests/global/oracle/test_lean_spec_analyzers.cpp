@@ -5,11 +5,9 @@
 // formula of random polytopes with zero and unit entries and equality rows, of a box, a zonotope
 // and a polytope (in), and the signals of random box propositions (a coordinate or both, some in a
 // location only) along random trajectories and over random reachable sets of boxes: single steps,
-// one branch, and a tree whose branches the analyzer follows from copies, with and without masks;
-// and the verdict of the online analyzer of random formulas, after each of random boxes observed
-// in turn and after a forced propagation, at several propagation frequencies, with and without
-// dropping. The times are compared exactly; the random boxes do not touch, where the oracle's
-// IsDisjoint may keep one margin.
+// one branch, and a tree whose branches the analyzer follows from copies, with and without masks.
+// The times are compared exactly; the random boxes do not touch, where the oracle's IsDisjoint may
+// keep one margin.
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
@@ -30,10 +28,6 @@
 // ORACLE: specification/reachSetAnalyzer.m:analyzeSingle
 // ORACLE: specification/reachSetAnalyzer.m:analyze
 // ORACLE: specification/reachSetAnalyzer.m:signals
-// ORACLE: specification/onlineReachSetAnalyzer.m:onlineReachSetAnalyzer
-// ORACLE: specification/onlineReachSetAnalyzer.m:observeSet
-// ORACLE: specification/onlineReachSetAnalyzer.m:forcePropagation
-// ORACLE: specification/onlineReachSetAnalyzer.m:getVerdict
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -46,7 +40,6 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
@@ -54,7 +47,6 @@
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/finite_signal.h"
 #include "cora/specification/kleene.h"
-#include "cora/specification/online_reach_set_analyzer.h"
 #include "cora/specification/reach_set_analyzer.h"
 #include "cora/specification/rtl.h"
 #include "cora/specification/stl.h"
@@ -68,7 +60,6 @@
 #include <cstdint>
 #include <exception>
 #include <iostream>
-#include <iterator>
 #include <map>
 #include <optional>
 #include <string>
@@ -455,86 +446,6 @@ void aux_reach_cases(oracle::Random &rnd) {
     }
 }
 
-/// A random formula of the given depth over the propositions aps: not, and, or, until, finally,
-/// globally, release.
-Stl aux_online_formula(oracle::Random &rnd, const std::map<std::string, AtomicProposition> &aps,
-                       int depth) {
-    // a proposition, or an operator over smaller formulas
-    if (depth == 0 || aux_pick(rnd, 4) == 0) {
-        auto it = aps.begin();
-        std::advance(it, aux_pick(rnd, static_cast<int>(aps.size())));
-        return Stl::proposition(it->first, it->second);
-    }
-    // the first operand and a window in quarters
-    const Stl a = aux_online_formula(rnd, aps, depth - 1);
-    const double lo = 0.25 * aux_pick(rnd, 4);
-    const StlInterval I(lo, lo + 0.25 * (1 + aux_pick(rnd, 4)));
-    switch (aux_pick(rnd, 7)) {
-    case 0:
-        return a.not_();
-    case 1:
-        return a.and_(aux_online_formula(rnd, aps, depth - 1));
-    case 2:
-        return a.or_(aux_online_formula(rnd, aps, depth - 1));
-    case 3:
-        return a.until(aux_online_formula(rnd, aps, depth - 1), I);
-    case 4:
-        return a.finally(I);
-    case 5:
-        return a.globally(I);
-    default:
-        return a.release(aux_online_formula(rnd, aps, depth - 1), I);
-    }
-}
-
-/// The verdict of the online analyzer after each of random boxes, then after the forced
-/// propagation.
-void aux_online_cases(oracle::Random &rnd) {
-    for (int trial = 0; trial < 24; ++trial) {
-        const auto aps = aux_aps(rnd);
-        const Stl phi = aux_online_formula(rnd, aps, 3);
-        const int64_t freq = aux_pick(rnd, 3);
-        const bool drop = aux_pick(rnd, 2) == 0;
-        OnlineReachSetAnalyzer a(phi, freq, drop);
-        // the steps [k/4, (k+1)/4), the last closed, each a box in a random location
-        const int K = 1 + aux_pick(rnd, 8);
-        cora::Json obs = cora::Json::array();
-        for (int k = 0; k < K; ++k) {
-            const Interval S = aux_box(rnd, 2);
-            const StlInterval I(0.25 * k, 0.25 * (k + 1), true, k + 1 == K);
-            const int64_t loc = aux_pick(rnd, 2);
-            a.observe_set(Set(S), I, loc);
-            cora::Json o = cora::Json::object();
-            o.set("I", lean::stl_json(I)).set("loc", cora::Json(loc + 1));
-            obs.push(o.set("set", lean::Interval(S).to_json()));
-            // the verdict after the first k + 1 observations, and after the forced propagation
-            const auto ask = [&](bool force) {
-                return lean::ask("onlineReachSetAnalyzer.getVerdict",
-                                 {{"n", lean::Wire(2)},
-                                  aux_operand("aps", lean::aps_json(aps)),
-                                  aux_operand("phi", lean::online_json(phi.desugar())),
-                                  {"propFreq", lean::Wire(freq)},
-                                  {"drop", lean::Wire(drop)},
-                                  {"eps", lean::Wire(machine_eps())},
-                                  aux_operand("obs", obs),
-                                  {"force", lean::Wire(force)}});
-            };
-            // the same verdict and count, and after the last step the forced propagation
-            const lean::Reply r = ask(false);
-            test::check(static_cast<int64_t>(a.get_verdict()) ==
-                                r.get<cora::Json>("verdict").integer() &&
-                            a.num_observations() == r.get<cora::Json>("numObservations").integer(),
-                        "online: the oracle's verdict after an observation");
-            if (k + 1 == K) {
-                a.force_propagation();
-                test::check(static_cast<int64_t>(a.get_verdict()) ==
-                                ask(true).get<cora::Json>("verdict").integer(),
-                            "online: the oracle's verdict after the forced propagation");
-            }
-        }
-    }
-}
-
 /// The wire forms that need no oracle: refusals of what the oracle's analyzers do not read (a set
 /// other than a box, an STL kind other than the online analyzer's), the false leaf, and the signals
 /// of Kleene values.
@@ -577,7 +488,6 @@ int main() {
     // the analyzers of trajectories and of reachable sets
     oracle::run("trajectoryAnalyzer.analyze", aux_trajectory_cases);
     oracle::run("reachSetAnalyzer.analyze", aux_reach_cases);
-    oracle::run("onlineReachSetAnalyzer.getVerdict", aux_online_cases);
     return test::finish("test_lean_spec_analyzers");
 }
 

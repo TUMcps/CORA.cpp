@@ -24,6 +24,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/tensor/derived.h"
@@ -39,6 +40,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Parts of a set ----------------------------------------------------------------------------------
 
 /// Whether S is no polytope in halfspace form, or its matrices are finite.
 bool aux_finite_matrices(const ContSet &S) {
@@ -48,6 +50,9 @@ bool aux_finite_matrices(const ContSet &S) {
     const Polytope &P = static_cast<const Polytope &>(S);
     return !P.is_h_rep() || (priv_all_finite(P.A()) && priv_all_finite(P.Ae()));
 }
+
+
+// The place of a set ------------------------------------------------------------------------------
 
 /// A tensor of the set, which says where its numbers lie; nothing for a set without one.
 std::optional<Tensor> aux_tensor(const ContSet &S) {
@@ -65,6 +70,8 @@ std::optional<Tensor> aux_tensor(const ContSet &S) {
         return static_cast<const ConZonotope &>(S).c();
     case ClassId::con_poly_zono:
         return static_cast<const ConPolyZono &>(S).c();
+    case ClassId::spectra_shadow:
+        return static_cast<const SpectraShadow &>(S).c();
     case ClassId::capsule:
         return static_cast<const Capsule &>(S).c();
     case ClassId::ellipsoid:

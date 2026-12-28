@@ -1,9 +1,10 @@
 // rand_point - random points of a polytope
 //
 // Type "standard" takes a random convex combination of n + 1 extreme points, "extreme" an extreme
-// point in a random direction (for an unbounded set along a random row), "uniform:hitAndRun" the
-// walk of hit and run from a "standard" point, for full-dimensional sets. R^n gets Gaussian points,
-// the empty set none (0, n). The points are drawn from rng. Not a batch.
+// point in a random direction (for an unbounded set along a random row). The "uniform" types are
+// walks from a "standard" point (priv_uniform_walk), for bounded sets; a set without an interior is
+// walked in its affine hull. "gaussian" is rand_point_gaussian. R^n gets Gaussian points, the empty
+// set none (0, n). The points are drawn from rng. Not a batch.
 //
 // Syntax:
 //           p = P.rand_point();
@@ -18,10 +19,13 @@
 //           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
 //             seed makes the points repeatable
 //           type - which points are drawn:
-//             "standard" (default)   a random convex combination of extreme points
-//             "extreme"              an extreme point in a random direction
-//             "uniform:hitAndRun"    a hit-and-run walk, uniform in the set
-//             any other "uniform:..." walk   Error::not_supported
+//             "standard" (default)     a random convex combination of extreme points
+//             "extreme"                an extreme point in a random direction
+//             "uniform"                a billiard walk
+//             "uniform:hitAndRun"      uniform on chords of random directions
+//             "uniform:billiardWalk"   paths that the boundary reflects
+//             "uniform:ballWalk"       small random steps
+//             "gaussian"               normally distributed (rand_point_gaussian)
 //
 // Outputs:
 //           p - the points (N, n), N = num_samples
@@ -42,7 +46,9 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_uniform_walk.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>
@@ -51,6 +57,7 @@
 #include <cstdint>
 #include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -130,50 +137,52 @@ Row aux_standard(const Host &host, bool bounded, Rng &rng) {
     return point;
 }
 
-/// num_samples points of hit and run: a random direction, a uniform point on the chord through the
-/// current point.
-Rows aux_hit_and_run(const Host &host, int64_t num_samples, Rng &rng) {
-    const HostH &H = host.H;
-    const std::size_t n = std::size_t(H.n);
-    Row current = aux_standard(host, true, rng);
-    Rows points;
-    for (int64_t k = 0; k < num_samples; ++k) {
-        Row direction(n);
-        rng.normal(direction.data(), n, 1.0);
-        const double norm = priv_norm(direction);
-        for (double &x : direction) {
-            x /= norm;
-        }
-        // the chord: the rows bound the step from above (A d > 0) and from below (A d < 0)
-        double upper = kInf, lower = -kInf;
-        for (std::size_t i = 0; i < H.A.size(); ++i) {
-            const double slope = priv_dot(H.A[i], direction);
-            const double step = (H.b[i] - priv_dot(H.A[i], current)) / slope;
-            if (slope > 0) {
-                upper = std::min(upper, step);
-            }
-            if (slope < 0) {
-                lower = std::max(lower, step);
+/// The way from x along d to the first row in the way, and that row. Along a flat set the rows that
+/// hold it with equality have a slope of rounding only and are not in the way.
+BoundaryHit aux_first_row(const HostH &H, bool flat, const Row &x, const Row &d) {
+    double step = kInf;
+    std::size_t first = 0;
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        const double slope = priv_dot(H.A[i], d);
+        const double least =
+            flat ? numerics::kDegenerateZonotope * priv_norm(H.A[i]) * priv_norm(d) : 0.0;
+        if (slope > least) {
+            const double way = (H.b[i] - priv_dot(H.A[i], x)) / slope;
+            if (way < step) {
+                step = way;
+                first = i;
             }
         }
-        if (!std::isfinite(upper) || !std::isfinite(lower)) {
-            CORA_FAIL(Error::special_error,
-                      "The polytope is either empty or unbounded, therefore one cannot sample it "
-                      "uniformly using the hit-and-run algorithm.");
-        }
-        if (upper < lower) {
-            upper = lower = 0.0;
-        }
-        // a uniform point on the chord
-        double fraction = 0.0;
-        rng.uniform(&fraction, 1, 0.0, 1.0);
-        const double step = lower + fraction * (upper - lower);
-        for (std::size_t i = 0; i < n; ++i) {
-            current[i] += step * direction[i];
-        }
-        points.push_back(current);
     }
-    return points;
+    return {step, H.A.empty() ? Row(x.size(), 0.0) : H.A[first]};
+}
+
+/// The polytope as a walk sees it, from a "standard" point.
+WalkBody aux_walk_body(const Polytope &P, const Host &host, Rng &rng) {
+    WalkBody body;
+    body.start = aux_standard(host, true, rng);
+    const bool full = priv_polytope_full_dim_tolerance(P);
+    const std::size_t n = body.start.size();
+    // the directions as columns: the axes, or a basis of the affine hull
+    const Tensor &like = P.is_h_rep() ? P.A() : P.V();
+    const Tensor X = full ? like.eye_like(int64_t(n)) : P.is_full_dim_subspace().second;
+    const std::vector<double> x = X.data();
+    const std::size_t k = n == 0 ? 0 : x.size() / n;
+    for (std::size_t j = 0; j < k; ++j) {
+        Row direction(n), opposite(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            direction[i] = x[i * k + j];
+            opposite[i] = -direction[i];
+        }
+        const double width = priv_dot(direction, aux_support_point(host, direction)) +
+                             priv_dot(opposite, aux_support_point(host, opposite));
+        body.half_widths.push_back(width / 2);
+        body.basis.push_back(std::move(direction));
+    }
+    body.boundary = [&H = host.H, full](const Row &at, const Row &d) {
+        return aux_first_row(H, !full, at, d);
+    };
+    return body;
 }
 
 /// The (num_samples, n) tensor of the points, on the backend of `like`.
@@ -184,11 +193,10 @@ Tensor aux_matrix(const Tensor &like, int64_t n, const Rows &points) {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// Fails if the hit-and-run walk has no bounded polytope with an interior.
-void aux_require_walkable(bool full_dim, bool bounded) {
-    if (!(full_dim && bounded)) {
-        CORA_FAIL(Error::special_error,
-                  std::string("The hit-and-run walk needs a bounded polytope with an interior."));
+/// Fails if the polytope is unbounded: there is no uniform distribution on it.
+void aux_require_bounded(bool bounded) {
+    if (!bounded) {
+        CORA_FAIL(Error::special_error, "The uniform walks need a bounded polytope.");
     }
 }
 
@@ -221,10 +229,15 @@ Rows aux_samples(const Host &host, const std::string &type, bool bounded, int64_
     return points;
 }
 
-/// num_samples points of the hit-and-run walk; the polytope must be bounded with an interior.
-Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t num_samples, Rng &rng) {
-    aux_require_walkable(priv_polytope_full_dim_tolerance(P), bounded);
-    return aux_hit_and_run(host, num_samples, rng);
+/// num_samples points of the walk of that type; "uniform" is the billiard walk.
+Tensor aux_walk(const Polytope &P, const Host &host, const std::string &type, bool bounded,
+                int64_t num_samples, Rng &rng) {
+    aux_require_bounded(bounded);
+    const std::string walk = type == "uniform" ? "uniform:billiardWalk" : type;
+    const Tensor &like = P.is_h_rep() ? P.A() : P.V();
+    return Tensor::like(like,
+                        priv_uniform_walk(aux_walk_body(P, host, rng), walk, num_samples, rng),
+                        {num_samples, P.dim()});
 }
 
 
@@ -239,12 +252,9 @@ void aux_check_inputs(int64_t num_samples, const std::string &type, const Tensor
                                           std::to_string(num_samples));
     }
     if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun" ||
-          type == "uniform" || type == "uniform:billiardWalk" || type == "uniform:ballWalk")) {
+          type == "uniform" || type == "uniform:billiardWalk" || type == "uniform:ballWalk" ||
+          type == "gaussian")) {
         CORA_FAIL(Error::no_specific_alg, "no algorithm '" + type + "' for a polytope");
-    }
-    if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun")) {
-        CORA_FAIL(Error::not_supported,
-                  "the walk '" + type + "' is not ported; use uniform:hitAndRun");
     }
     if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
@@ -278,16 +288,17 @@ Tensor Polytope::rand_point(int64_t num_samples, const std::string &type, Rng &r
     if (priv_polytope_is_empty(*this)) {
         return like.zeros_like({0, dim()});
     }
-    // 4. the set on the host
-    const Host host = aux_host(*this);
-    // 5. whether it is bounded
-    const bool bounded = priv_polytope_solver_bounded(*this);
-    // 6. the walk of hit and run
-    if (type == "uniform:hitAndRun") {
-        return aux_matrix(like, dim(), aux_walk(*this, host, bounded, num_samples, rng));
+    // 4. normal draws, those outside the set drawn again
+    if (type == "gaussian") {
+        return rand_point_gaussian(num_samples, 0.7, rng);
     }
-    // 7. else a sampler call per point
-    return aux_matrix(like, dim(), aux_samples(host, type, bounded, num_samples, rng));
+    // 5. the set on the host, and whether it is bounded
+    const Host host = aux_host(*this);
+    const bool bounded = priv_polytope_solver_bounded(*this);
+    // 6. a walk, or a sampler call per point
+    return type.starts_with("uniform")
+               ? aux_walk(*this, host, type, bounded, num_samples, rng)
+               : aux_matrix(like, dim(), aux_samples(host, type, bounded, num_samples, rng));
 }
 
 Tensor Polytope::rand_point(int64_t num_samples, const std::string &type) const {

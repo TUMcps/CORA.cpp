@@ -1,13 +1,13 @@
 // priv_sound_reach - the hybrid reach that is proven to hold every run
 //
 // Every branch is a stay in a location from a bundle and an uncertain start time to the horizon or
-// out of the invariant, with the jumps through the guards its sets meet. All rounding errors are in
-// the sets. It covers automata of LinearSys or of NonlinearSys flows with polytope regions; the
-// reason why a problem is not one of them is given as text. The carried errors of a linear flow
-// need a Lyapunov weight of its matrix, or of the matrix less its growth where the flow does not
-// decay: without one they grow like the norm of the matrix. A specification is checked on the set
-// over each step whose times meet its window exactly, an unsafe set of halfspaces by one row at a
-// time; a set of another kind keeps the check of Specification.
+// out of the invariant, with the jumps through the guards its sets meet. The proof
+// takes sums rounded outward. It covers automata of LinearSys or of NonlinearSys flows with
+// polytope regions; the reason why a problem is not one of them is given as text. The carried
+// errors of a linear flow need a Lyapunov weight of its matrix, or of the matrix less its growth
+// where the flow does not decay: without one they grow like the norm of the matrix. A specification
+// is checked on the set over each step whose times meet its window exactly, an unsafe set of
+// halfspaces by one row at a time; a set of another kind keeps the check of Specification.
 //
 // Syntax:
 //           std::string why = priv_sound_refusal(locations, problem, a);
@@ -165,7 +165,7 @@ std::string aux_refused(const HybridReachProblem &problem, const alg::HybridStan
     if (std::count(enclose.begin(), enclose.end(), alg::Enclose::flow) > 0) {
         return "enclose has the basis flow";
     }
-    return a.time_point_swap ? "" : "time_point_swap is off";
+    return a.time_point_swap ? priv_sound_method_refusal(a) : "time_point_swap is off";
 }
 
 /// Why a location, its transitions or its steps are not covered; empty if they are.

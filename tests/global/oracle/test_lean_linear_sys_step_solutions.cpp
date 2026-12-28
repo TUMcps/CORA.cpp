@@ -47,7 +47,7 @@ namespace {
 std::vector<double> aux_nonzero(const Zonotope &Z) {
     std::vector<double> out = Z.center().data();
     const Tensor &G = Z.generators();
-    const std::vector<double> data = G.matrix_transpose().data();
+    const std::vector<double> data = G.data();
     const std::size_t n = out.size();
     for (std::size_t j = 0; n > 0 && j + n <= data.size(); j += n) {
         bool zero = true;

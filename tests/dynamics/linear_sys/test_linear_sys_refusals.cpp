@@ -124,7 +124,8 @@ void problem_fields() {
     const std::vector<std::string> backward = {"target_set", "input_set", "disturbance_set",
                                                "t_final"};
     check(field_names<BackwardProblem>() == backward, "the fields of BackwardProblem");
-    const std::vector<std::string> simulation = {"initial_state", "input", "t_final"};
+    const std::vector<std::string> simulation = {
+        "initial_state", "input", "t_final", "with_output", "disturbance", "noise", "parameter"};
     check(field_names<SimulationProblem>() == simulation, "the fields of SimulationProblem");
 }
 

@@ -72,6 +72,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
+#include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
 #include <algorithm>
@@ -486,6 +487,15 @@ FalsifyResult aux_optimize(const FalsifyPrograms &s, const FalsifyProblem &p,
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// Raises for a disturbance or a noise, which have no set here.
+void aux_check_noise(const std::optional<Tensor> &E, const std::optional<Tensor> &F) {
+    if (!priv_zero_term(E) || !priv_zero_term(F)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("falsify has no set of a disturbance or a noise; make them inputs, "
+                              "with the matrices [B E] and [D F]"));
+    }
+}
+
 /// Raises if the problem, the options or the sizes of the sets do not fit the system.
 void aux_check_inputs(int64_t n, int64_t m, const FalsifyProblem &p, const FalsifyOptions &o) {
     if (!p.initial_set) {
@@ -610,14 +620,37 @@ void aux_check_step(const FalsifyOptions &o) {
     }
 }
 
-/// The linear continuous-time system with the step dt, discretized exactly; y = C x.
+/// The linear continuous-time system with the step dt, discretized exactly: x+ = A x + B u + c,
+/// y = C x + D u + k.
 Sampled aux_sampled(const LinearSys &sys, double dt) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
-    const int64_t q = sys.C() ? sys.C()->shape()[0] : n;
-    // the flow of one step
+    const int64_t n = sys.dim(), m = sys.input_dim(), q = sys.output_dim();
+    // the inputs of the flow: u, then 1 for the offset c; an input of D alone moves no state
+    std::vector<Tensor> columns;
+    if (m > 0) {
+        columns.push_back(
+            sys.B() ? *sys.B()
+                    : Tensor::like(sys.A(), std::vector<double>(std::size_t(n * m), 0.0), {n, m}));
+    }
+    if (sys.c()) {
+        columns.push_back(sys.c()->expand_dims(-1));
+    }
+    const int64_t wide = m + (sys.c() ? 1 : 0);
     Step d;
-    aux_discretize({sys.A(), m > 0 ? *sys.B() : Tensor(), Tensor()}, dt, n, m, d);
-    FalsifyMat C(q, n);
+    aux_discretize({sys.A(), wide > 0 ? Tensor::concat(columns, 1) : Tensor(), Tensor()}, dt, n,
+                   wide, d);
+    // the step is affine: its inputs and its offset
+    const FalsifyMat A = d.A;
+    FalsifyMat B(n, m);
+    std::vector<double> c(std::size_t(sys.c() ? n : 0));
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < m; ++j) {
+            B.at(i, j) = d.B.at(i, j);
+        }
+        if (sys.c()) {
+            c[std::size_t(i)] = d.B.at(i, m);
+        }
+    }
+    FalsifyMat C(q, n), D(q, m);
     if (sys.C()) {
         C = aux_mat(*sys.C(), q, n);
     } else {
@@ -625,13 +658,16 @@ Sampled aux_sampled(const LinearSys &sys, double dt) {
             C.at(i, i) = 1.0;
         }
     }
+    if (sys.D()) {
+        D = aux_mat(*sys.D(), q, m);
+    }
+    const std::vector<double> k = sys.k() ? sys.k()->data() : std::vector<double>();
     Sampled s{n, m, q, dt, true, {}, {}};
-    const FalsifyMat A = d.A, B = d.B;
     s.step = [=](int64_t, const std::vector<double> &x, const std::vector<double> &u, bool) {
-        return Step{aux_times(B, u, aux_times(A, x)), A, B};
+        return Step{aux_times(B, u, aux_times(A, x, c)), A, B};
     };
-    s.output = [=](const std::vector<double> &x, const std::vector<double> &, bool) {
-        return Output{aux_times(C, x), C, FalsifyMat(q, m)};
+    s.output = [=](const std::vector<double> &x, const std::vector<double> &u, bool) {
+        return Output{aux_times(D, u, aux_times(C, x, k)), C, D};
     };
     return s;
 }
@@ -642,7 +678,8 @@ Sampled aux_sampled(const LinearSys &sys, double dt) {
 /// The system of one location with the step dt.
 Sampled aux_flow(const Location &location, double dt, const Tensor &like) {
     if (const auto *linear = std::get_if<LinearSys>(&location.flow())) {
-        if (linear->C()) {
+        aux_check_noise(linear->E(), linear->F());
+        if (linear->C() || !priv_zero_term(linear->D()) || !priv_zero_term(linear->k())) {
             CORA_FAIL(Error::not_supported,
                       std::string("falsify reads the states, not an output of a location"));
         }
@@ -935,6 +972,7 @@ FalsifyResult falsify(const LinearSysDT &sys, const FalsifyProblem &problem,
     if (checks.on()) {
         aux_check_inputs(sys.dim(), sys.input_dim(), problem, options);
         aux_check_step(options);
+        aux_check_noise(sys.E(), sys.F());
     }
     // 1. the steps of the system, and the grids of input intervals
     return aux_falsify(aux_sampled(sys), problem, specs, options, sys.A());

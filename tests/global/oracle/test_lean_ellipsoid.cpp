@@ -9,9 +9,9 @@
 // oracle op: ellipsoid-ellipsoid cartProd, contains, and, enclose, enclosePoints, generators,
 // intersectStrip, ellipsoidNorm, isBadDir.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   21-November-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@ellipsoid/center.m
@@ -26,6 +26,8 @@
 // ORACLE: contSet/@ellipsoid/isequal.m
 // ORACLE: contSet/@ellipsoid/interval.m
 // ORACLE: contSet/@ellipsoid/mtimes.m
+// ORACLE: contSet/@ellipsoid/plus.m
+// ORACLE: contSet/@ellipsoid/vertices_.m
 // ORACLE: contSet/@contSet/cartProd.m
 // ORACLE: contSet/@contSet/cartProd_.m
 // ORACLE: contSet/@contSet/isequal.m
@@ -36,20 +38,24 @@
 
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/ellipsoid.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "oracle_testing.h"
+#include "sets/ellipsoid/private/priv.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;
 namespace oracle = test::oracle;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-#include <cmath>
 
 namespace {
 
@@ -92,6 +98,37 @@ int main() {
             const Ellipsoid mine = E.linear_map(M);
             oracle::check("mtimes.Q", mine.Q(), theirs.Q());
             oracle::check("mtimes.q", mine.q(), theirs.q());
+        }
+    });
+    // the sum: two sets with Halder's weight, a point on either side, one dimension
+    oracle::run("ellipsoid.plus", [](oracle::Random &rnd) {
+        const auto compare = [](const std::string &what, const Ellipsoid &A, const Ellipsoid &B,
+                                double beta) {
+            const Ellipsoid theirs = lean::Ellipsoid(A).plus(lean::Ellipsoid(B), beta).nominal();
+            const Ellipsoid mine = A.plus(B);
+            oracle::check(what + ".Q", mine.Q(), theirs.Q());
+            oracle::check(what + ".q", mine.q(), theirs.q());
+        };
+        for (const int64_t n : {2, 3, 5, 8}) {
+            const Ellipsoid A = aux_ellipsoid(rnd, n), B = aux_ellipsoid(rnd, n, 0.125);
+            const Ellipsoid point(rnd.vector(n).squeeze(-1), cora::Tensor::zeros({n, n}));
+            compare("sum", A, B,
+                    cora::sets::priv_halder_weight(A.Q(), B.Q(), std::min(A.tol(), B.tol())));
+            compare("a point second", A, point, 1.0);
+            compare("a point first", point, A, 1.0);
+        }
+        // the radii of two intervals
+        for (int k = 0; k < 8; ++k) {
+            compare("one dimension", aux_ellipsoid(rnd, 1), aux_ellipsoid(rnd, 1, 3.0), 1.0);
+        }
+    });
+    // the two ends of an ellipsoid of one dimension, the only one CORA has vertices for
+    oracle::run("ellipsoid.vertices", [](oracle::Random &rnd) {
+        for (int k = 0; k < 6; ++k) {
+            const Ellipsoid E = aux_ellipsoid(rnd, 1);
+            const lean::Reply r =
+                lean::ask("ellipsoid.vertices", {{"E", lean::Ellipsoid(E)}, {"k", 60}});
+            oracle::check(E.vertices().matrix_transpose(), r.get<lean::Tensor>("V"));
         }
     });
     // the center, the product with a point and the predicates next

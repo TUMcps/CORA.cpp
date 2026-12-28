@@ -1,9 +1,8 @@
 // priv_formalize - the system of the sorted components
 //
-// One location without transitions is a LinearSys or a NonlinearSys, or with an offset c a
-// HybridAutomaton whose Location holds c; else one component is a HybridAutomaton, several a
-// ParallelHybridAutomaton whose inputs are bound by their names. A flow or a reset is linear if
-// every term is affine as written.
+// One location without transitions is a LinearSys, with its affine outputs, or a NonlinearSys; else
+// one component is a HybridAutomaton, several a ParallelHybridAutomaton whose inputs are bound by
+// their names. A flow or a reset is linear if every term is affine as written.
 //
 // Without an invariant a run may stay in the location, as in SpaceEx: the whole space. With
 // urgent, as in CORA, the jumps happen: the invariant is the complement of the guards, where each
@@ -303,6 +302,17 @@ std::vector<Expr> aux_outputs(const Component &c, std::size_t l, const Names &na
     return out;
 }
 
+/// x' = A x + B u + c with the affine outputs y = C x + D u + k, if there are any.
+LinearSys aux_linear(const Matrices &F, const std::optional<Matrices> &Y, const Space &s) {
+    const auto matrix = [&](bool used, const Tensor &M) {
+        return used ? std::optional<Tensor>(M) : std::nullopt;
+    };
+    return LinearSys(F.A, matrix(s.m > 0, F.B), matrix(F.has_offset, F.c),
+                     Y ? std::optional(Y->A) : std::nullopt,
+                     Y ? matrix(Y->has_input, Y->B) : std::nullopt,
+                     Y ? matrix(Y->has_offset, Y->c) : std::nullopt);
+}
+
 /// The location l of a component.
 Location aux_location(const Component &c, std::size_t l, const Space &s, const Names &names,
                       Jumps how, const std::function<bool(int)> &read) {
@@ -329,17 +339,15 @@ Location aux_location(const Component &c, std::size_t l, const Space &s, const N
     // the flow and the outputs, both linear or not
     const std::vector<Expr> f = aux_flow(c, mode, names), y = aux_outputs(c, l, names, read);
     const std::optional<Matrices> F = aux_matrices(f, s), Y = aux_matrices(y, s);
-    const bool plain = y.empty() || (Y && !Y->has_input && !Y->has_offset);
     if (!F) {
         const Location loc(mode.name, std::move(region), std::move(jumps),
                            aux_nonlinear(aux_local(f, s), s));
         return y.empty() ? loc : loc.with_output(aux_local(y, s));
     }
-    const std::optional<Tensor> C =
-        plain && !y.empty() ? std::optional<Tensor>(Y->A) : std::nullopt;
-    const LinearSys flow = s.m == 0 && !C ? LinearSys(F->A) : LinearSys(F->A, F->B, C);
-    const Location loc(mode.name, std::move(region), std::move(jumps), flow, F->c);
-    return plain ? loc : loc.with_output(aux_local(y, s));
+    const Location loc(mode.name, std::move(region), std::move(jumps),
+                       aux_linear(*F, y.empty() ? std::nullopt : Y, s));
+    // a linear flow holds outputs that are affine
+    return y.empty() || Y ? loc : loc.with_output(aux_local(y, s));
 }
 
 
@@ -384,26 +392,20 @@ SpaceExModel aux_continuous(const Component &c, const Names &names, const std::s
                   "the condition '" + condition.source.text +
                       "' of the only location is ignored: a continuous system has no invariant");
     }
-    // the outputs stand beside the system: verify would read the forbidden states on y = C x
-    const std::optional<Matrices> F = aux_matrices(f, s);
+    // the linear system computes affine outputs; all of them stand beside the system too
+    const std::optional<Matrices> F = aux_matrices(f, s), Y = aux_matrices(y, s);
     SpaceExModel out{.name = name,
-                     .system = !F         ? SpaceExSystem(aux_nonlinear(aux_local(f, s), s))
-                               : s.m == 0 ? SpaceExSystem(LinearSys(F->A))
-                                          : SpaceExSystem(LinearSys(F->A, F->B))};
+                     .system = F ? SpaceExSystem(aux_linear(*F, y.empty() ? std::nullopt : Y, s))
+                                 : SpaceExSystem(aux_nonlinear(aux_local(f, s), s))};
     out.output = aux_local(y, s);
     return out;
 }
 
-/// Whether the component is a LinearSys or a NonlinearSys: one location without jumps, no note that
-/// calls it an automaton, and no offset of a linear flow, which only a Location holds.
-bool aux_is_continuous(const Component &c, const Names &names) {
+/// Whether the component is a LinearSys or a NonlinearSys: one location without jumps, and no note
+/// that calls it an automaton.
+bool aux_is_continuous(const Component &c) {
     const std::vector<Mode> &modes = c.automaton.modes;
-    if (modes.size() != 1 || !modes.front().jumps.empty() || c.automaton.hybrid) {
-        return false;
-    }
-    const std::optional<Matrices> F =
-        aux_matrices(aux_assigned(modes.front().flow, c, false), aux_space(c, names.names.size()));
-    return !F || !F->has_offset;
+    return modes.size() == 1 && modes.front().jumps.empty() && !c.automaton.hybrid;
 }
 
 /// The automaton of a component.
@@ -476,7 +478,7 @@ SpaceExModel aux_single(const Component &c, const Names &names, const std::strin
                         bool urgent) {
     const auto unread = [](int) { return false; };
     SpaceExModel out =
-        aux_is_continuous(c, names)
+        aux_is_continuous(c)
             ? aux_continuous(c, names, name)
             : SpaceExModel{.name = name,
                            .system = aux_automaton(c, names, {false, urgent}, unread, name)};

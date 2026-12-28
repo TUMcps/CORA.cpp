@@ -144,12 +144,14 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
 // The problem of every system ---------------------------------------------------------------------
 
 Trajectory NeurNetContrSys::simulate_impl(const SimulationProblem &problem) const {
-    // 1. the discrete-time fields have no meaning for a plant in continuous time
+    // 1. the fields that no plant in continuous time has
+    reject_unused(problem);
+    // 2. the signal and the outputs are for discrete-time systems
     if (problem.input_signal || problem.with_output) {
         CORA_FAIL(Error::not_supported,
                   std::string("input_signal and with_output are for discrete-time systems"));
     }
-    // 2. the runs, sampled every control period
+    // 3. the runs, sampled every control period
     return simulate(problem.initial_state, problem.input, problem.t_final, dt_);
 }
 

@@ -13,7 +13,7 @@
 // Outputs:
 //           q - the quantile, a number
 //
-// See also: priv_gaussian_points
+// See also: ContSet::rand_point_gaussian
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
@@ -24,14 +24,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "sets/cont_set/private/priv_chi2_quantile.h"
 #include "cora/global/tensor/tolerance.h"
-#include "dynamics/dynamics/private/priv_simulate_random.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 
-namespace cora::dynamics::priv {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -107,6 +107,6 @@ double priv_chi2_quantile(double p, int64_t k) {
     return aux_bisect(a, p, hi);
 }
 
-} // namespace cora::dynamics::priv
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

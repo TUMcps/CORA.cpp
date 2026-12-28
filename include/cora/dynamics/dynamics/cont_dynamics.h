@@ -31,6 +31,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -79,8 +80,8 @@ struct ReachSet {
     std::vector<sets::Zonotope> error = {};
     /// The algebraic variables over each step (differential-algebraic systems), as time_interval.
     std::vector<sets::Zonotope> algebraic = {};
-    /// Whether the sets are proven to hold every state with their rounding errors; false for an
-    /// algorithm without a proof, or for data that its proven steps cannot read.
+    /// Whether the steps are proven to hold every state, up to the run's rounding to nearest (about
+    /// 1e-12 of the set); false without a proof, or for data that the proven steps cannot read.
     bool proven = false;
     /// Whether the run reached the horizon (a run of a network's closed loop may stop early).
     bool completed = true;
@@ -114,7 +115,12 @@ struct ReachSet {
         std::vector<Record> out;
         out.reserve(sets.size());
         for (const S &set : sets) {
-            out.push_back(static_cast<const sets::ContSet &>(set).record());
+            // a probabilistic zonotope is no ContSet, and has a record of its own
+            if constexpr (std::is_convertible_v<const S &, const sets::ContSet &>) {
+                out.push_back(static_cast<const sets::ContSet &>(set).record());
+            } else {
+                out.push_back(set.record());
+            }
         }
         return out;
     }
@@ -163,6 +169,8 @@ struct ReachProblem {
     std::optional<Tensor> input = std::nullopt;
     std::optional<Tensor> y0_guess = std::nullopt; ///< the guess of the algebraic variables (p)
     double t_start = 0; ///< the start time of a differential-algebraic system
+    /// The set of the parameters p of a parametric system: an interval (q), or one per step (K, q).
+    std::optional<sets::Interval> parameter_set = std::nullopt;
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -171,7 +179,8 @@ struct ReachProblem {
             field("input_set", &ReachProblem::input_set), field("t_final", &ReachProblem::t_final),
             field("disturbance_set", &ReachProblem::disturbance_set),
             field("noise_set", &ReachProblem::noise_set), field("input", &ReachProblem::input),
-            field("y0_guess", &ReachProblem::y0_guess), field("t_start", &ReachProblem::t_start));
+            field("y0_guess", &ReachProblem::y0_guess), field("t_start", &ReachProblem::t_start),
+            field("parameter_set", &ReachProblem::parameter_set));
     }
 
     /// The same problem with the initial set held as a Set of any class, as simulate_random takes
@@ -187,9 +196,13 @@ struct ReachProblem {
                                .noise_set = noise_set,
                                .input = input,
                                .y0_guess = y0_guess,
-                               .t_start = t_start};
+                               .t_start = t_start,
+                               .parameter_set = parameter_set};
     }
 };
+
+
+// The fields a system uses ------------------------------------------------------------------------
 
 /// The fields of a ReachProblem a system uses, besides initial_set, input_set and t_final.
 enum class Uses : unsigned {
@@ -204,7 +217,9 @@ enum class Uses : unsigned {
     /// The guess of the algebraic variables.
     y0_guess = 8,
     /// The start time.
-    t_start = 16
+    t_start = 16,
+    /// The set of the parameters.
+    parameter_set = 32
 };
 
 /// The union of two sets of used fields.
@@ -227,6 +242,7 @@ void reject_unused(const ReachProblem<S> &p, Uses uses) {
     reject(p.input.has_value(), Uses::input, "input");
     reject(p.y0_guess.has_value(), Uses::y0_guess, "y0_guess");
     reject(p.t_start != 0, Uses::t_start, "t_start");
+    reject(p.parameter_set.has_value(), Uses::parameter_set, "parameter_set");
 }
 
 /// What simulate is asked.
@@ -238,15 +254,42 @@ struct SimulationProblem {
     /// The input of each step: input_signal[k] (N, m) or (m) at step k; a
     /// discrete-time system takes it instead of `input`.
     std::optional<std::vector<Tensor>> input_signal = std::nullopt;
-    bool with_output = false; ///< also the outputs y(k) of a system that has them
+    bool with_output = false; ///< also the outputs y of a system that has them
+    /// The disturbance w of a linear system with E, constant: one vector (r) or a row per run.
+    std::optional<Tensor> disturbance = std::nullopt;
+    /// The noise v of a linear system with F on its outputs, constant: (s) or a row per run.
+    std::optional<Tensor> noise = std::nullopt;
+    /// The parameters p of a parametric system, constant: one vector (q) or a row per run (N, q).
+    std::optional<Tensor> parameter = std::nullopt;
 
     /// The fields Python fills by keyword; the signal is given through the simulate of each system.
     static constexpr auto fields() {
         return std::make_tuple(field("initial_state", &SimulationProblem::initial_state),
                                field("input", &SimulationProblem::input),
-                               field("t_final", &SimulationProblem::t_final));
+                               field("t_final", &SimulationProblem::t_final),
+                               field("with_output", &SimulationProblem::with_output),
+                               field("disturbance", &SimulationProblem::disturbance),
+                               field("noise", &SimulationProblem::noise),
+                               field("parameter", &SimulationProblem::parameter));
     }
 };
+
+/// Fails if the problem sets a parameter, which only a parametric system has.
+inline void reject_parameter(const SimulationProblem &p) {
+    if (p.parameter) {
+        CORA_FAIL(Error::not_supported, std::string("the system does not use the field parameter"));
+    }
+}
+
+/// Fails if the problem sets a disturbance or a noise, which only a linear system has, or a
+/// parameter.
+inline void reject_unused(const SimulationProblem &p) {
+    if (p.disturbance || p.noise) {
+        CORA_FAIL(Error::not_supported, std::string("the system does not use the field ") +
+                                            (p.disturbance ? "disturbance" : "noise"));
+    }
+    reject_parameter(p);
+}
 
 } // namespace cora::dynamics
 

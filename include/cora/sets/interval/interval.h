@@ -77,6 +77,7 @@ class Capsule;
 class ConPolyZono;
 class Ellipsoid;
 class Polytope;
+class SpectraShadow;
 class Zonotope;
 
 /// The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an interval
@@ -143,6 +144,9 @@ class Interval : public ContSet {
     /// offset; the empty interval gives the empty polytope. An interval matrix is
     /// Error::wrong_value.
     Polytope polytope() const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
     /// from c; the generators of zero radius are dropped (those of zero radius in every member of
@@ -502,8 +506,8 @@ class Interval : public ContSet {
     using ContSet::rand_point;
 
     /// num_samples random points (..., num_samples, n) or matrices (..., num_samples, r, c):
-    /// "standard" uniform between the bounds; "extreme" different vertices, and once all are drawn
-    /// points of the boundary; of a matrix every entry at a bound.
+    /// "standard" or "uniform" between the bounds; "extreme" different vertices, then points of the
+    /// boundary, of a matrix every entry at a bound; "gaussian" of a single vector interval.
     Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
 
     /// The entrywise quotient: an interval over numbers, numbers over an interval, or an interval
@@ -622,6 +626,7 @@ class Interval : public ContSet {
     int64_t dim_impl() const override { return inf_.size(-elem_rank_); }
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override { return *this; }
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
@@ -664,6 +669,7 @@ class Interval : public ContSet {
 
     // the empty interval and the operators build results of the private parts
     friend Interval priv_empty(const Interval &like);
+    friend Interval priv_join(const std::vector<Interval> &Is, int dim);
     friend Interval operator+(const Interval &I, const Tensor &v);
     friend Interval operator+(const Interval &I, double s);
     friend Interval operator*(double s, const Interval &I);

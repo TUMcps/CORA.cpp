@@ -7,6 +7,7 @@
 //
 // Syntax:
 //           LinParamInput in = priv_input_solution(sys, series, U, u_trans, r, eta, order);
+//           Zonotope R = priv_error_solution(series, V, r);
 //
 // Inputs:
 //           sys - the system
@@ -30,6 +31,7 @@
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linParamSys/private/priv_inputSolution.m
 // CORA: contDynamics/@linParamSys/private/priv_inputTie.m
+// CORA: contDynamics/@linParamSys/errorSolution.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -172,6 +174,15 @@ Zonotope aux_constant_part(const Interval &integral, const Tensor &v_trans) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+Zonotope priv_error_solution(const LinParamSeries &series, const Zonotope &V, double r) {
+    // 1. the series: the matrix-zonotope powers, then the interval powers
+    SeriesSets sets = aux_series(series, V, V.center(), V.dim(), r);
+    // 2. the remainder times the box of V
+    aux_remainder(series, V, r, sets);
+    // 3. the input solution without zero generators
+    return sets.input_set.compact("zeros", 0.0);
+}
 
 LinParamInput priv_input_solution(const LinParamSys &sys, const LinParamSeries &series,
                                   const Zonotope &U, const Tensor &u_trans, double r,

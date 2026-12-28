@@ -308,7 +308,7 @@ class ConZonotope(unittest.TestCase):
         np.testing.assert_array_equal(r.A, [[0.0, 3.0]])
         np.testing.assert_array_equal(many.reduce(1, "girard").generators, r.generators)
         with self.assertRaises(cora.errors.NotSupported):
-            many.reduce(1, "pca")
+            many.reduce(1, "sadraddini")
         with self.assertRaises(cora.errors.WrongValue):
             many.reduce(0)
         # reduce keeps the dimension

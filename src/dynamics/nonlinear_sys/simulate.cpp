@@ -102,6 +102,7 @@ std::vector<Tensor> aux_runge_kutta_rows(const Slope &slope, const Tensor &x0,
 /// Raises if the inputs of NonlinearSys::simulate are wrong.
 template <class Alg>
 void aux_check_inputs(const SimulationProblem &problem, int64_t n, int64_t m, const Alg &alg) {
+    reject_unused(problem);
     // the other discrete-time fields have no meaning for a flow
     if (!(!problem.input_signal && !problem.with_output)) {
         CORA_FAIL(Error::not_supported,

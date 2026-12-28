@@ -64,17 +64,20 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/zonotope/sparse` | converts the center and generators of the object to sparse matrices: CORA.cpp keeps dense tensors (a sparse generator matrix is `SparseMatrix`, which no zonotope uses) |
 | `contSet/zonotope/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Zonotope` always has a center of its dimension, and the empty set is `EmptySet` |
 | `contSet/zonotope/quadMap_parallel` | the `parfor` form of quadMap for the MATLAB Parallel Computing Toolbox: `quad_map` is the one implementation, parallelism is the backend's job |
-| `contSet/zonotope/spectraShadow` | CORA.cpp has no spectrahedral shadow class (the registry's `spectra_shadow` is not implemented); its constructor from a constrained zonotope would be the conversion |
 | `contSet/zonotope/deleteAligned` | deprecated in CORA: replaced by compact(Z,'aligned') |
 | `contSet/ellipsoid/copy` | MATLAB plumbing for dynamic dispatch on handle objects: an `Ellipsoid` is a value, so the copy constructor copies it |
 | `contSet/ellipsoid/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: an `Ellipsoid` always has a center and a shape matrix of its dimension, and the empty set is asked with `is_empty()` |
-| `contSet/ellipsoid/spectraShadow` | CORA.cpp has no `SpectraShadow` class (a set given by a linear matrix inequality, which needs a semidefinite solver to decide anything); the ellipsoid is already a quadratic set of its own |
 | `contSet/taylm/isemptyobject` | MATLAB plumbing of the `taylm` object array: a Taylm is one scalar model, never an empty object |
 | `contSet/taylm/set` | sets the MATLAB properties `max_order`, `opt_method`, `eps` and `tolerance` of the object: a Taylm keeps only its order, fixed at construction, and the bounding method and its precision are arguments of `interval` |
 | `contSet/taylm/setName` | names the variable of a model: the variables of a Taylm are positions (`Expr::var(i)` in `get_syms`), not names |
 | `contSet/taylm/subsasgn` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
 | `contSet/taylm/subsref` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
+| `contDynamics/linParamSys/preReach` | dead code: it calls `priv_mappingMatrix` without its third argument and always fails, and nothing calls it; `init_reach` computes the mappings of the step |
+| `contDynamics/linParamSys/postReach` | dead code: it reads what `preReach` stores, which always fails, and nothing calls it; `post` is the step |
+| `contSet/zoo/subsasgn` | MATLAB indexing into the `zoo` object array: a vector of zoos is a `std::vector<Zoo>` (a Python list) |
+| `contSet/zoo/subsref` | MATLAB indexing into the `zoo` object array: a vector of zoos is a `std::vector<Zoo>` (a Python list) |
 | `contSet/contSet/probZonotope` | the base class's conversion only raises `CORA:noops`: no set class converts to a probabilistic zonotope, and CORA.cpp's `ProbZonotope` is built from a zonotope and generators or a covariance |
+| `contSet/spectraShadow/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `SpectraShadow` always has its matrices, center and generators, and `SpectraShadow::empty` is the empty set |
 | `contSet/probZonotope/isemptyobject` | a probabilistic zonotope is a family of laws, not a set of points, and has no empty object: its means are a zonotope of dimension n >= 1 (the constructor refuses others), so the MATLAB emptiness test of the fields has nothing to ask |
 | `contSet/probZonotope/probReduce` | reduces CORA's stored probabilistic generators g to n of them through the covariance; CORA.cpp stores the covariance itself and derives its n generators (`ProbZonotope::generators`), so the reduction is the identity, as CORALean's float definition `ProbZonotope.probReduce` |
 | `nn/layers/instantiateFromString` | MATLAB string-to-layer dispatch for the legacy constructors; CORA.cpp builds the layer classes directly (and the Python front end lowers networks through `cora.OnnxNetwork.load`) |

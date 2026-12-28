@@ -11,6 +11,10 @@
 # CORA: contDynamics/@linParamSys/initReach.m
 # CORA: contDynamics/@linParamSys/post.m
 # CORA: contDynamics/@contDynamics/reach.m
+# CORA: contDynamics/@linParamSys/errorSolution.m
+# CORA: contDynamics/@linParamSys/getfcn.m
+# CORA: contDynamics/@linParamSys/initReach_inputDependence.m
+# CORA: contDynamics/@linParamSys/simulate.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -32,6 +36,24 @@ class LinParamSys(unittest.TestCase):
             self.assertEqual(len(R.time_interval), 20)
             for k in range(1, 21):
                 self.assertTrue(R.time_point[k].contains(nominal(0.05 * k)), k)
+
+    def test_members_and_steps(self):
+        # one matrix of the set, and runs of random ones inside the reachable set
+        sys = oscillator()
+        np.testing.assert_allclose(sys.at([1.0]).A, [[-0.9, 2.0], [-2.0, -0.9]])
+        T = sys.simulate(initial_state=np.array([[1.0, 0.5]]), input=np.array([0.05]),
+                         parameter=np.array([0.0]), t_final=1.0)
+        np.testing.assert_allclose(T.x[0, 0, -1], nominal(1.0), atol=1e-9)
+        R = sys.reach(initial_set=X0, input_set=U, t_final=1.0, time_step=0.05)
+        S = sys.simulate_random(initial_set=X0, input_set=U, t_final=1.0, num_samples=5)
+        for x in np.asarray(S.x)[:, 0, -1]:
+            self.assertTrue(R.time_point[-1].contains(x))
+        # what an input set adds in a step, and a constant input tied to the matrix
+        V = cora.sets.Zonotope(np.zeros(2), 0.1 * np.eye(2))
+        self.assertTrue(sys.error_solution(V, time_step=0.1).contains([0.0095, 0.0]))
+        u = cora.sets.Zonotope(np.zeros(2), np.array([[0.1, 0.0]]))
+        over, end = sys.init_reach_input_dependence(X0, U, u, time_step=0.1)
+        self.assertEqual((over.dim, end.dim), (2, 2))
 
     def test_wrong_input_is_refused(self):
         with self.assertRaises(cora.errors.WrongValue):

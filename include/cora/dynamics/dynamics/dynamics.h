@@ -124,11 +124,9 @@ class ContDynamics : public Dynamics {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The state after the time tau from x (n) under the constant input u (m) and the constant
-    /// offset of the vector field (n; undefined: none): exact for a linear system, else one step
-    /// of the classical Runge-Kutta method.
-    Tensor flow(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                const Tensor &offset = Tensor()) const;
+    /// The state after the time tau from x (n) under the constant input u (m): exact for a linear
+    /// system, else one step of the classical Runge-Kutta method.
+    Tensor flow(const Tensor &x, const std::optional<Tensor> &u, double tau) const;
 
   protected:
     // Implementation of ContDynamics --------------------------------------------------------------
@@ -137,9 +135,8 @@ class ContDynamics : public Dynamics {
 
     virtual Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const = 0;
 
-    /// One Runge-Kutta step of x' = f(x, u) + offset, which a class with a closed form overrides.
-    virtual Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
-                             const Tensor &offset) const;
+    /// One Runge-Kutta step of x' = f(x, u), which a class with a closed form overrides.
+    virtual Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau) const;
 };
 
 

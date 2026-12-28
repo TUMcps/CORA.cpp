@@ -2,12 +2,13 @@
 //
 //           X(t) = e^{A t} X0 + (integral_0^t e^{A s} ds) u
 //
-// The set at the end of the step is e^{A dt} X plus the solution of the constant input u (taken as
-// a point of the state space, see particular_solution_constant). The set over the step is the
-// enclosure of X and the set at the end, enlarged by the curvature of the state and of the input. A
-// single system, not a batch of matrices A. Raises Error::dimension_mismatch if X or u is not of
-// dimension n, Error::wrong_value if time_step <= 0 or taylor_terms < 1, Error::not_supported if A
-// is a batch of matrices.
+// The offset c of the system joins u. The set at the end of the step is e^{A dt} X plus the
+// solution of the constant input u (taken as a point of the state space, see
+// particular_solution_constant). The set over the step is the enclosure of X and the set at the
+// end, enlarged by the curvature of the state and of the input. A single system, not a batch of
+// matrices A. Raises Error::dimension_mismatch if X or u is not of dimension n, Error::wrong_value
+// if time_step <= 0 or taylor_terms < 1, Error::not_supported if A is a batch of matrices or the
+// system has a disturbance matrix E.
 //
 // Syntax:
 //           AffineSolution S = sys.affine_solution(X, u, time_step, taylor_terms);
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -45,6 +46,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "global/format.h"
@@ -87,6 +89,7 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, X, u, time_step, taylor_terms);
+        priv_require_no_disturbance(*this);
     }
 
     // 1. the powers of A
@@ -95,8 +98,8 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
     const Blocks blocks = priv_one_block(dim());
     // 3. the start set as one block
     const BlockSets Xb{X};
-    // 4. the constant input is a point of the state space
-    const Zonotope point = Zonotope(u, u.zeros_like({0, dim()}));
+    // 4. the constant input with the offset c is a point of the state space
+    const Zonotope point = Zonotope(c_ ? u + *c_ : u, u.zeros_like({0, dim()}));
     // 5. the solution of the constant input
     BlockConstant Pu =
         priv_particular_constant(*this, taylor, blocks, point, time_step, taylor_terms);

@@ -58,7 +58,7 @@ void aux_check_inputs(const PolyZonotope &self) {
 
 // ===========================================  MAIN  =========================================== //
 
-std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
+int64_t PolyZonotope::longest_gen_factor() const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -83,8 +83,19 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
     const std::vector<int> &e = E_[longest];
     // 7. its factor
     const auto row = std::size_t(std::max_element(e.begin(), e.end()) - e.begin());
-    // 8. split along it
-    return split_dep_factor(id_[row]);
+    // 8. its identifier
+    return id_[row];
+}
+
+std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
+
+    // 1. split along the factor of the longest generator
+    return split_dep_factor(longest_gen_factor());
 }
 
 } // namespace cora::sets

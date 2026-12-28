@@ -72,6 +72,7 @@ class ConPolyZono;
 class PolyZonotope;
 class Ellipsoid;
 class Polytope;
+class SpectraShadow;
 
 /// The capsule {c + t g + r b | |t| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 class Capsule : public ContSet {
@@ -141,6 +142,9 @@ class Capsule : public ContSet {
     /// "outer" encloses it by the interval enclosure in the basis of the generator ("exact":
     /// Error::no_exact_alg, "inner": Error::not_supported).
     Polytope polytope(const std::string &method = "exact") const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// A zonotope that contains the capsule: the segment plus the interval enclosure of the ball,
     /// with n axis generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).
@@ -302,6 +306,7 @@ class Capsule : public ContSet {
     Set reduce_impl(int order) const override;
     Set translate_impl(const Tensor &v) const override;
     Tensor support_function_impl(const Tensor &d) const override;
+    SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     // the random points and the projection
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;

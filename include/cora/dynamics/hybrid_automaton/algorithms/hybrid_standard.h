@@ -77,6 +77,7 @@ struct HybridStandard {
     bool check_flow = true;      ///< drop the sets whose flow cannot cross a guard
     bool time_point_swap = true; ///< a guard crossed at a step is read there (if proved)
     int guard_split = 5; ///< the depth of the splitting of a set in the level set guard tests
+    bool intersect_invariant = false; ///< cut the sets that leave the invariant by it
 
     // the fields as Python sees them, and their checks
     static constexpr const char *name = "standard";
@@ -97,7 +98,8 @@ struct HybridStandard {
             // the filter of the jumps
             field("check_flow", &HybridStandard::check_flow),
             field("time_point_swap", &HybridStandard::time_point_swap),
-            field("guard_split", &HybridStandard::guard_split, options::nonnegative()));
+            field("guard_split", &HybridStandard::guard_split, options::nonnegative()),
+            field("intersect_invariant", &HybridStandard::intersect_invariant));
     }
 
     /// Refuses the rules across options only; the limits of each option are checked by

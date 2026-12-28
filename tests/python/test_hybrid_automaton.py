@@ -15,10 +15,14 @@
 # CORA: hybridDynamics/@hybridAutomaton/reach.m
 # CORA: hybridDynamics/@location/reach.m
 # CORA: hybridDynamics/@location/potInt.m
+# CORA: hybridDynamics/@location/potOut.m
 # CORA: hybridDynamics/@location/guardIntersect.m
 # CORA: hybridDynamics/@location/guardIntersect_zonoGirard.m
 # CORA: hybridDynamics/@location/guardIntersect_nondetGuard.m
 # CORA: hybridDynamics/@location/guardIntersect_conZonotope.m
+# CORA: hybridDynamics/@location/guardIntersect_hyperplaneMap.m
+# CORA: hybridDynamics/@location/guardIntersect_pancake.m
+# CORA: hybridDynamics/@location/guardIntersect_polytope.m
 # CORA: hybridDynamics/@location/calcBasis.m
 # CORA: hybridDynamics/@location/checkFlow.m
 # CORA: contSet/@polytope/and_.m
@@ -48,7 +52,9 @@ class HybridAutomaton(unittest.TestCase):
         HA = ball()
         # each method lets the ball bounce, the first jump between the fastest and slowest drop
         for method, enclose, order in [("zono_girard", ["box"], 0), ("nondet_guard", ["pca"], 0),
-                                       ("con_zonotope", ["box", "pca"], 5)]:
+                                       ("con_zonotope", ["box", "pca"], 5),
+                                       ("polytope", ["box"], 0), ("hyperplane_map", ["box"], 0),
+                                       ("pancake", ["box"], 0)]:
             R = HA.reach(DROP, t_final=1.5, time_step=0.01, flow=STANDARD,
                          guard_intersect=method, enclose=enclose, guard_order=order)
             self.assertTrue(R.verified)
@@ -57,6 +63,22 @@ class HybridAutomaton(unittest.TestCase):
             lo, hi = R.branches[1].time_point_times[0]
             self.assertLessEqual(lo, math.sqrt(2 / G))
             self.assertGreaterEqual(hi, math.sqrt(2 * 1.2 / G))
+
+    def test_the_options_of_the_maps_and_the_cut_by_the_invariant(self):
+        HA = ball()
+        options = {"t_final": 0.6, "time_step": 0.01, "flow": STANDARD}
+        R = HA.reach(DROP, guard_intersect="hyperplane_map", guard_options={"guard_order": 3},
+                     intersect_invariant=True, **options)
+        # the falling speed at the floor, sqrt(2 g h), and 0.75 of it upwards
+        box = R.branches[1].time_point[0].interval()
+        self.assertLessEqual(box.inf[1], 0.75 * math.sqrt(2 * G))
+        self.assertGreaterEqual(box.sup[1], 0.75 * math.sqrt(2 * 1.2 * G))
+        # the sets of the first fall end at the floor, without the cut they go below it
+        self.assertGreaterEqual(R.branches[0].time_interval[-1].interval().inf[0], -1e-9)
+        whole = HA.reach(DROP, guard_intersect="hyperplane_map", **options)
+        self.assertLess(whole.branches[0].time_interval[-1].interval().inf[0], -1e-3)
+        with self.assertRaises(cora.errors.RedundantNameValuePair):
+            HA.reach(DROP, guard_intersect="pancake", guard_options={"order": 3}, **options)
 
     def test_the_cuts_are_boxed_by_passes_or_by_certificates(self):
         HA = ball()

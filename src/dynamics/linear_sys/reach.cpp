@@ -45,6 +45,9 @@
 //             alg::Krylov         the output sets from Krylov subspaces of the vectors of X0 and U
 //                                 (time_step, taylor_terms, zonotope_order, krylov_error,
 //                                 krylov_step)
+//             alg::Adaptive       the output sets, each at most `error` from the exact one: the
+//             steps
+//                                 and the reduction are tuned to it (error)
 //           on_time_interval - called with the time-interval set of each step of alg::Krylov, which
 //             then keeps no set
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
@@ -98,6 +101,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_canonical_problem.h"
 
 #include <functional>
 #include <utility>
@@ -119,6 +123,15 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<S> &problem,
     alg.check(self, problem);
 }
 
+/// The sets of the algorithm for the canonical system and problem, which are the given ones if the
+/// system has none of the terms c, D, k, E and F.
+template <class S>
+ReachSet<S> aux_run(const LinearSys &sys, const ReachProblem<S> &problem,
+                    const alg::ReachOf<LinearSys, S> &alg) {
+    const auto canonical = priv_canonical_problem(sys, problem);
+    return canonical ? alg.run(canonical->sys, canonical->problem) : alg.run(sys, problem);
+}
+
 } // namespace
 
 
@@ -133,7 +146,7 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
     }
 
     // 1. the reachable sets, computed by the algorithm
-    return alg.run(*this, problem);
+    return aux_run(*this, problem, alg);
 }
 
 template <>
@@ -146,7 +159,7 @@ ReachSet<PolyZonotope> LinearSys::reach(const ReachProblem<PolyZonotope> &proble
     }
 
     // 1. the reachable polynomial zonotopes, computed by the algorithm
-    return alg.run(*this, problem);
+    return aux_run(*this, problem, alg);
 }
 
 ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg,
@@ -157,14 +170,17 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::ReachOf<Li
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the steps of the algorithm, and the step size that the result records
-    alg::Steps<> steps = alg.start(*this, problem);
+    // 1. the canonical system and problem, as for the call above; the steps refer to them
+    const auto canonical = priv_canonical_problem(*this, problem);
+    // 2. the steps of the algorithm, and the step size that the result records
+    alg::Steps<> steps =
+        canonical ? alg.start(canonical->sys, canonical->problem) : alg.start(*this, problem);
     ReachSet<> R;
     R.time_step = steps.time_step();
-    // 2. each set over a step handed on, none stored
+    // 3. each set over a step handed on, none stored
     alg::for_each_step(std::move(steps),
                        [&](const alg::Step<> &step) { on_time_interval(*step.time_interval); });
-    // 3. the step size only
+    // 4. the step size only
     return R;
 }
 
