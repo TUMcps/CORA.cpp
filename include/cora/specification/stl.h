@@ -90,6 +90,7 @@
 // CORA: specification/@stl/isequal.m
 // CORA: specification/@stl/modelCheckTrace.m
 // CORA: specification/@stl/robustness.m
+// CORA: specification/@stl/gradientRobustness.m
 // CORALean: Specification/STL/STL.lean
 
 #pragma once
@@ -519,6 +520,11 @@ class Stl {
     /// formula, negative if not, the distance of the predicates' states to the boundary
     /// at best; a trace not uniformly sampled is interpolated linearly.
     double robustness(const Tensor &x, const std::vector<double> &t) const;
+
+    /// The smooth robustness of the trace x at the times t and its gradient (m, n) with respect
+    /// to the states: least and greatest values are replaced by softmin and softmax.
+    std::pair<double, Tensor> gradient_robustness(const Tensor &x,
+                                                  const std::vector<double> &t) const;
 
     /// The sampled-time formula of step dt: windows scaled to steps and rewritten (Roehm et al.,
     /// Lemma 4 and Table 1) to next and windows [0, 1]; predicates that the tables decide become

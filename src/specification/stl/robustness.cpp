@@ -37,26 +37,25 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/polytope/polytope.h"
 #include "cora/specification/stl.h"
 #include "specification/private/priv_project_polytope.h"
+#include "specification/stl/private/priv_regions.h"
 #include "specification/stl/private/priv_trace.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <string>
 #include <vector>
-
-using namespace cora::sets;
 
 namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+constexpr double kInf = std::numeric_limits<double>::infinity();
 
 /// std::max, and NaN if either is NaN (std::max drops a NaN in its second argument).
 double aux_max(double a, double b) { return std::isnan(b) ? b : std::max(a, b); }
@@ -65,176 +64,15 @@ double aux_max(double a, double b) { return std::isnan(b) ? b : std::max(a, b); 
 double aux_min(double a, double b) { return std::isnan(b) ? b : std::min(a, b); }
 
 
-// The regions of a predicate ----------------------------------------------------------------------
-
-constexpr double kInf = std::numeric_limits<double>::infinity();
-
-/// One constraint g(x) <= 0 of a region: linear c x - d, or sign * (e1 - e2) of a nonlinear one.
-struct Row {
-    bool linear = true;
-    std::vector<double> c;
-    double d = 0;
-    StlExpr e1, e2;
-    double sign = 1;
-};
-
-/// An unsafe region: the points where all rows hold; polytope regions use the distance to the set.
-struct Region {
-    std::vector<Row> rows;
-    bool level = false; ///< a level set, valued by its largest row
-};
-
-/// The linear form c x + d of an expression over the columns names.
-void aux_linear(const StlExpr &e, const std::vector<std::string> &names, std::vector<double> &c,
-                double &d) {
-    c.assign(names.size(), 0.0);
-    d = 0;
-    const StlExprKind k = e.kind();
-    if (k == StlExprKind::number) {
-        d = e.value();
-    } else if (k == StlExprKind::variable) {
-        c[static_cast<std::size_t>(std::find(names.begin(), names.end(), e.name()) -
-                                   names.begin())] = 1;
-    } else if (k == StlExprKind::add || k == StlExprKind::sub) {
-        std::vector<double> c2;
-        double d2 = 0;
-        aux_linear(e.left(), names, c, d);
-        aux_linear(e.right(), names, c2, d2);
-        const double s = k == StlExprKind::add ? 1 : -1;
-        for (std::size_t i = 0; i < c.size(); ++i) {
-            c[i] += s * c2[i];
-        }
-        d += s * d2;
-    } else if (k == StlExprKind::mul) {
-        // the numeric factor scales the other
-        const bool left_number = e.left().kind() == StlExprKind::number;
-        const double a = (left_number ? e.left() : e.right()).value();
-        aux_linear(left_number ? e.right() : e.left(), names, c, d);
-        for (double &v : c) {
-            v *= a;
-        }
-        d *= a;
-    } else {
-        CORA_FAIL(Error::not_supported, "the comparison is not linear");
-    }
-}
-
-/// The comparisons of a conjunction.
-void aux_cube(const Stl &clause, std::vector<Stl> &comps) {
-    if (clause.kind() == StlKind::comparison) {
-        comps.push_back(clause);
-    } else if (clause.kind() == StlKind::and_) {
-        aux_cube(clause.lhs(), comps);
-        aux_cube(clause.rhs(), comps);
-    } else {
-        CORA_FAIL(Error::not_supported, "conversion to a set is not supported");
-    }
-}
-
-/// The safe set of a clause as one region of rows: c x <= d, or the level set.
-Region aux_safe_set(const Stl &clause, const std::vector<std::string> &names) {
-    std::vector<Stl> comps;
-    aux_cube(clause, comps);
-    Region R;
-    R.level = !clause.is_linear_predicate();
-    for (const Stl &s : comps) {
-        const bool less = s.cmp() == StlCmp::lt || s.cmp() == StlCmp::le;
-        Row row;
-        row.linear = !R.level;
-        if (R.level) {
-            row.e1 = s.expr_lhs(), row.e2 = s.expr_rhs(), row.sign = less ? 1 : -1;
-        } else {
-            std::vector<double> c2;
-            double d1 = 0, d2 = 0;
-            aux_linear(s.expr_lhs(), names, row.c, d1);
-            aux_linear(s.expr_rhs(), names, c2, d2);
-            for (std::size_t i = 0; i < c2.size(); ++i) {
-                row.c[i] -= c2[i];
-            }
-            row.d = d2 - d1;
-            // a greater-than reads -c x <= -d
-            if (!less) {
-                for (double &v : row.c) {
-                    v = -v;
-                }
-                row.d = -row.d;
-            }
-        }
-        R.rows.push_back(row);
-    }
-    return R;
-}
-
-/// The regions of the reversed constraints of a safe set.
-std::vector<Region> aux_reverse(const Region &S) {
-    std::vector<Region> out;
-    for (const Row &row : S.rows) {
-        Row r = row;
-        if (row.linear) {
-            // ~polytope(A, b) is polytope(-A, -b - eps)
-            for (double &v : r.c) {
-                v = -v;
-            }
-            r.d = -row.d - machine_eps();
-        } else {
-            r.sign = -row.sign;
-        }
-        out.push_back({{r}, S.level});
-    }
-    return out;
-}
-
-/// The rows of a region as a polytope.
-CORA_FROM_NUMBERS Polytope aux_polytope(const Region &R, std::size_t n) {
-    std::vector<double> A, b;
-    for (const Row &row : R.rows) {
-        A.insert(A.end(), row.c.begin(), row.c.end());
-        b.push_back(row.d);
-    }
-    const int64_t m = static_cast<int64_t>(b.size());
-    return Polytope(Tensor::from_data(A, {m, static_cast<int64_t>(n)}), Tensor::from_data(b, {m}));
-}
-
-/// The unsafe regions of a predicate: the complement of its safe regions.
-std::vector<Region> aux_unsafe(const Stl &pred, const std::vector<std::string> &names) {
-    const std::vector<Stl> clauses = pred.disjunctive_normal_form().get_clauses("dnf");
-    if (clauses.size() == 1) {
-        return aux_reverse(aux_safe_set(clauses[0], names));
-    }
-    // a union of safe sets: all combinations of one reversed constraint of each
-    std::vector<Region> list = aux_reverse(aux_safe_set(clauses[0], names));
-    for (std::size_t i = 1; i < clauses.size(); ++i) {
-        const std::vector<Region> next = aux_reverse(aux_safe_set(clauses[i], names));
-        std::vector<Region> joined;
-        for (const Region &b : next) {
-            for (const Region &a : list) {
-                Region both = a;
-                both.rows.insert(both.rows.end(), b.rows.begin(), b.rows.end());
-                both.level = a.level || b.level;
-                // two polytopes that do not meet are dropped
-                if (!both.level && !aux_polytope(a, names.size())
-                                        .is_intersecting(aux_polytope(b, names.size()), "exact",
-                                                         numerics::kStlPolytopeMeet)) {
-                    continue;
-                }
-                joined.push_back(both);
-            }
-        }
-        list = joined;
-    }
-    return list;
-}
-
-
 // The robustness of a point -----------------------------------------------------------------------
 
 /// The robustness of a point for one unsafe region.
-double aux_point(const Region &R, const std::vector<std::string> &names, const double *p) {
+double aux_point(const StlRegion &R, const std::vector<std::string> &names, const double *p) {
     const std::size_t n = names.size();
     // a level set: the largest value of its rows
     if (R.level) {
         double val = -kInf;
-        for (const Row &row : R.rows) {
+        for (const StlRow &row : R.rows) {
             double g = 0;
             if (row.linear) {
                 for (std::size_t i = 0; i < n; ++i) {
@@ -285,7 +123,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
     }
     // else the Euclidean distance to the polytope
     std::vector<double> A, b, q, pt(p, p + n);
-    for (const Row &row : R.rows) {
+    for (const StlRow &row : R.rows) {
         A.insert(A.end(), row.c.begin(), row.c.end()), b.push_back(row.d);
     }
     if (!priv_project_polytope(A, b, n, pt, q)) {
@@ -460,10 +298,10 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
     // 2. negation normal form, predicates numbered
     const auto [phi, preds] = negation_normal_form().assign_identifiers();
     // 3. the unsafe regions of each predicate
-    std::vector<std::vector<Region>> sets;
+    std::vector<std::vector<StlRegion>> sets;
     // 4. the regions of each predicate
     for (const Stl &pred : preds) {
-        sets.push_back(aux_unsafe(pred, tr0.names));
+        sets.push_back(priv_unsafe_regions(pred, tr0.names));
     }
     // 5. resample the trace
     const StlTrace tr = aux_resample(tr0);
@@ -473,7 +311,7 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
     for (std::size_t j = 0; j < preds.size(); ++j) {
         for (std::size_t i = 0; i < tr.m; ++i) {
             double val = kInf;
-            for (const Region &R : sets[j]) {
+            for (const StlRegion &R : sets[j]) {
                 val = aux_min(val, aux_point(R, tr.names, tr.row(i)));
             }
             r[j][i] = val;
