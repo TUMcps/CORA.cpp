@@ -27,6 +27,7 @@
 // ORACLE: contSet/@ellipsoid/interval.m
 // ORACLE: contSet/@ellipsoid/mtimes.m
 // ORACLE: contSet/@ellipsoid/plus.m
+// ORACLE: contSet/@ellipsoid/private/priv_plusEllipsoid.m
 // ORACLE: contSet/@ellipsoid/vertices_.m
 // ORACLE: contSet/@contSet/cartProd.m
 // ORACLE: contSet/@contSet/cartProd_.m

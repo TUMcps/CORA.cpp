@@ -11,6 +11,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@polyZonotope/compact_.m
+// ORACLE: contSet/@polyZonotope/private/priv_removeZeroExponents.m
 // ORACLE: contSet/@contSet/compact.m
 // ORACLE: contSet/@contSet/compact_.m
 
