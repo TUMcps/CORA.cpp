@@ -36,9 +36,16 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("312d68604ccb5b7630ee1fd73440c625d0c6943f")
+PROOF_COMMIT("3d8fe51c1436c3f550ff1a3a5e1adafcd1c012e8")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
+PROOF_OP(
+    "atomicProposition.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `AtomicProposition`: set, "
+    "dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
+    "",
+    "")
 PROOF_OP(
     "atomicProposition.canBeFalse",
     proven,
@@ -2895,6 +2902,13 @@ PROOF_OP(
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
+PROOF_OP(
+    "spectraShadow.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `SpectraShadow`: the reply is "
+    "the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
+    "",
+    "")
 PROOF_OP("spectraShadow.cartProd", proven, "", "CORALean.Float.SpectraShadow.cartProd_outer", "")
 PROOF_OP(
     "spectraShadow.convHull",
@@ -3214,6 +3228,13 @@ PROOF_OP("taylm.acos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", ""
 PROOF_OP("taylm.affine", proven, "", "CORALean.Float.Taylm.affine_contains", "")
 PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
+PROOF_OP(
+    "taylm.build",
+    conditional,
+    "a certificate of the kind `constructor` only: `Float.Interval.taylm`: the models as "
+    "CORALean stores them, field by field, and the range of each",
+    "",
+    "")
 PROOF_OP("taylm.conPolyZono", proven, "", "CORALean.Float.PolyZonotope.conPolyZono_contains", "")
 PROOF_OP("taylm.constant", proven, "", "CORALean.Float.Taylm.constSparse_outer", "")
 PROOF_OP("taylm.cos", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
@@ -5099,6 +5120,11 @@ PROOF_ROW(
     "spectraShadow.plus",
     "of two shadows; the sum with a vector is not compared")
 PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
+PROOF_ROW(
+    "contSet/spectraShadow/spectraShadow",
+    "",
+    "atomicProposition.build spectraShadow.build taylm.build",
+    "matrices with a center and generators, all given")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -5143,6 +5169,11 @@ PROOF_ROW("contSet/taylm/sum", "", "taylm.sum", "")
 PROOF_ROW("contSet/taylm/supportFunc_", "", "taylm.supportFunc", "")
 PROOF_ROW("contSet/taylm/tan", "", "taylm.tan", "")
 PROOF_ROW("contSet/taylm/tanh", "", "taylm.tanh", "")
+PROOF_ROW(
+    "contSet/taylm/taylm",
+    "",
+    "atomicProposition.build spectraShadow.build taylm.build",
+    "the models of an interval")
 PROOF_ROW("contSet/taylm/times", "", "taylm.times", "")
 PROOF_ROW("contSet/taylm/trace", "", "taylm.trace", "")
 PROOF_ROW("contSet/taylm/uminus", "", "taylm.uminus", "")
@@ -6175,6 +6206,11 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "given dividers; the even cuts of a box are not compared with a construction of CORALean")
+PROOF_ROW(
+    "specification/atomicProposition/atomicProposition",
+    "",
+    "atomicProposition.build spectraShadow.build taylm.build",
+    "a box as the set, with given dimensions")
 PROOF_ROW(
     "specification/atomicProposition/canBeFalse",
     "",

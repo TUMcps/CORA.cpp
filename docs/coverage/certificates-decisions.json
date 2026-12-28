@@ -3372,6 +3372,36 @@
    "theorems": [
     "LinearARX.reachFloat_outer"
    ]
+  },
+  "spectraShadow.build": {
+   "status": "constructor",
+   "reason": "the structure `SpectraShadow`: the reply is the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
+   "lean": [
+    "Float.SpectraShadow.project"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.project_outer"
+   ]
+  },
+  "taylm.build": {
+   "status": "constructor",
+   "reason": "`Float.Interval.taylm`: the models as CORALean stores them, field by field, and the range of each",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    "Float.Interval.taylm_contains"
+   ]
+  },
+  "atomicProposition.build": {
+   "status": "constructor",
+   "reason": "the structure `AtomicProposition`: set, dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
+   "lean": [
+    "AtomicProposition.evaluatePoint"
+   ],
+   "theorems": [
+    "AtomicProposition.evaluatePoint_sound"
+   ]
   }
  },
  "trivial": {
@@ -3774,7 +3804,10 @@
   "contDynamics/linearSys/linearSys": "every matrix and vector given; the defaults of absent ones are not compared",
   "contDynamics/linearSysDT/linearSysDT": "every matrix and vector given; the defaults of absent ones are not compared",
   "contSet/conZonotope/conZonotope": "equality constraints A, b",
-  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean"
+  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean",
+  "contSet/taylm/taylm": "the models of an interval",
+  "specification/atomicProposition/atomicProposition": "a box as the set, with given dimensions",
+  "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

@@ -97,7 +97,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | LALO20_W005 | 51 | 38 | 10 | 2 | 1 | 0 | 0 | 24 | 6 | 20/21 |
 | LALO20_W01 | 60 | 47 | 10 | 2 | 1 | 0 | 0 | 24 | 6 | 29/30 |
 | LOVO25 | 114 | 90 | 16 | 7 | 1 | 0 | 0 | 32 | 14 | 65/68 |
-| LOVO25-script | 134 | 107 | 17 | 9 | 1 | 0 | 0 | 34 | 16 | 81/84 |
+| LOVO25-script | 134 | 108 | 17 | 8 | 1 | 0 | 0 | 34 | 16 | 81/84 |
 | NAV-robust | 92 | 69 | 17 | 4 | 2 | 0 | 0 | 36 | 11 | 44/45 |
 | NAV-standard | 98 | 75 | 17 | 4 | 2 | 0 | 0 | 36 | 11 | 50/51 |
 | PLAA01_BND42 | 59 | 45 | 10 | 3 | 1 | 0 | 0 | 24 | 6 | 28/29 |
@@ -760,7 +760,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>LOVO25-script: 81/84</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (property), `contSet/conZonotope/generators` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (property), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/levelSet/dim` (property), `contSet/levelSet/levelSet` (ported), `contSet/polytope/dim` (property), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (property), `contSet/taylm/getRem` (property), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (property), `contSet/zonotope/generators` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (property), `others/matPolytope/size` (property), `others/matZonotope/numgens` (property)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (property), `contSet/conZonotope/generators` (ported), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (property), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/levelSet/dim` (property), `contSet/levelSet/levelSet` (ported), `contSet/polytope/dim` (property), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (property), `contSet/taylm/getRem` (property), `contSet/zonotope/dim` (property), `contSet/zonotope/generators` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (property), `others/matPolytope/size` (property), `others/matZonotope/numgens` (property)
 
 </details>
 
