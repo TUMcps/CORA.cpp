@@ -55,16 +55,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
-#include "cora/sets/mask.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
 #include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
-#include <chrono>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -81,15 +77,18 @@ namespace {
 
 /// Raises if the problem or the options do not fit the system.
 void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const FalsifyOptions &o) {
+    // the sets, the horizon and the options, then the sizes
     if (!p.initial_set) {
         CORA_FAIL(Error::wrong_value, "the problem needs an initial set");
     }
     if (!(p.t_final > p.t_start) || !std::isfinite(p.t_final)) {
         CORA_FAIL(Error::wrong_value, "t_final must be finite and after t_start");
     }
-    if (o.algorithm != "single_opt") {
+    // the algorithm, then the sizes of the sets and the input
+    priv_falsify_check_algorithm(o);
+    if (o.time_step) {
         CORA_FAIL(Error::not_supported,
-                  "the algorithm '" + o.algorithm + "' is not supported; only 'single_opt'");
+                  "time_step is not read: the grid of a linear system follows its intervals");
     }
     if (!(o.max_time >= 0) || (o.n_const_inp && *o.n_const_inp < 1)) {
         CORA_FAIL(Error::wrong_value, "max_time must be >= 0 and n_const_inp >= 1");
@@ -119,6 +118,9 @@ void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const Fals
 void aux_check_inputs(const LinearSys &sys, const FalsifyProblem &p,
                       const std::vector<Specification> &specs, const FalsifyOptions &o) {
     aux_check_problem(sys, p, o);
+    if (priv_falsify_is_random(o)) {
+        return; // the random algorithms also take temporal-logic specifications
+    }
     const int64_t q = sys.output_dim();
     for (const Specification &s : specs) {
         if (int64_t(priv_falsify_spec(s, p.t_start, p.t_final).rows.front().a.size()) != q) {
@@ -150,135 +152,23 @@ std::vector<double> aux_extra_times(const LinearSys &sys, const FalsifyProblem &
     return extra;
 }
 
-/// The run that the programs of one grid suggest, and what its simulation shows.
-struct Candidate {
-    /// Whether a program has a solution.
-    bool found = false;
-    /// Whether the run is admissible and violates a specification.
-    bool violates = false;
-    /// The least robustness of the simulated run at the grid points.
-    double robustness = std::numeric_limits<double>::infinity();
-    /// The initial state and the input.
-    FalsifyRun run;
-};
-
-
-// The admissible counterexample -------------------------------------------------------------------
-
-/// Whether the initial state and the deviations of the input in z lie in their sets, without a
-/// tolerance; with a nominal input also the deviations as the run has them, (u + w) - u.
-CORA_FROM_NUMBERS bool aux_admissible(const LinearSys &sys, const FalsifyProblem &p,
-                                      const std::vector<double> &z, int64_t N) {
-    const int64_t n = sys.dim(), m = sys.input_dim();
-    const auto inside = [](const sets::Set &S, const std::vector<double> &x, int64_t cols) {
-        const Shape shape{int64_t(x.size()) / cols, cols};
-        return S->contains(Tensor::from_data(x, shape), "exact", Tol(0.0)).all();
-    };
-    if (!inside(*p.initial_set, {z.begin(), z.begin() + n}, n)) {
-        return false;
-    }
-    if (m == 0 || !p.input_set) {
-        return true;
-    }
-    std::vector<double> w(z.begin() + n, z.begin() + n + N * m);
-    const std::vector<double> nominal = p.input ? p.input->data() : std::vector<double>();
-    for (std::size_t k = 0; k < nominal.size(); k += std::size_t(m)) {
-        for (std::size_t i = 0; i < std::size_t(N * m); ++i) {
-            const double base = nominal[k + i % std::size_t(m)];
-            const double sum = base + z[std::size_t(n) + i];
-            w.push_back(sum - base);
-        }
-    }
-    return inside(*p.input_set, w, m);
-}
-
-/// The unknowns z with the initial state and the deviations moved by the factor s of their way to
-/// the centers of their sets: a program's optimum lies on their boundaries.
-CORA_FROM_NUMBERS std::vector<double> aux_moved_in(const LinearSys &sys, const FalsifyProblem &p,
-                                                   std::vector<double> z, int64_t N, double s) {
-    const int64_t n = sys.dim(), m = sys.input_dim();
-    const std::vector<double> x = (*p.initial_set)->center().data();
-    for (int64_t i = 0; i < n; ++i) {
-        z[std::size_t(i)] += s * (x[std::size_t(i)] - z[std::size_t(i)]);
-    }
-    if (m == 0 || !p.input_set) {
-        return z;
-    }
-    const std::vector<double> u = (*p.input_set)->center().data();
-    for (int64_t i = 0; i < N * m; ++i) {
-        double &w = z[std::size_t(n + i)];
-        w += s * (u[std::size_t(i % m)] - w);
-    }
-    return z;
-}
-
-/// The candidate with a violation that counts: the run of z, or of z moved into the sets by the
-/// least of the factors, violates and has its initial state and inputs in them exactly. Without one
-/// the candidate is returned as it is, not violating.
-Candidate aux_confirm(const LinearSys &sys, const FalsifyProblem &p,
-                      const std::vector<FalsifySpec> &specs, const FalsifyGrid &grid,
-                      const std::vector<double> &z, int64_t N, Candidate out) {
-    for (const double s : {0.0, 0x1p-40, 0x1p-30, 0x1p-20}) {
-        const std::vector<double> inner = s == 0 ? z : aux_moved_in(sys, p, z, N, s);
-        if (!aux_admissible(sys, p, inner, N)) {
-            continue;
-        }
-        const FalsifyRun run = priv_falsify_run(sys, p, inner, N);
-        const double robustness = priv_falsify_replay(sys, p, run, specs, grid);
-        if (robustness < 0) {
-            return {true, true, robustness, run};
-        }
-    }
-    return out;
-}
 
 /// The candidate of the grid of N input intervals: one solve, then the simulation of its run.
-Candidate aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
-                         const std::vector<FalsifySpec> &specs, int64_t N) {
+FalsifyCandidate aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
+                                const std::vector<FalsifySpec> &specs, int64_t N) {
     // 1. the programs suggest the unknowns
+    const int64_t n = sys.dim(), m = sys.input_dim();
     const FalsifyGrid grid = priv_falsify_grid(sys, p, N, aux_extra_times(sys, p, specs, N));
-    const FalsifySolution s = priv_falsify_solve(sys, p, grid, specs, N);
-    Candidate out;
+    const FalsifySolution s = priv_falsify_solve(n, m, priv_time_tol(sys, p), p, grid, specs, N);
     if (!s.found) {
-        return out;
+        return {};
     }
     // 2. the run, simulated and evaluated without them
-    out.found = true;
-    out.run = priv_falsify_run(sys, p, s.z, N);
-    out.robustness = priv_falsify_replay(sys, p, out.run, specs, grid);
-    return out.robustness < 0 ? aux_confirm(sys, p, specs, grid, s.z, N, out) : out;
-}
-
-/// The candidate of the finest grid and the number of its input intervals.
-struct Refined {
-    Candidate best;
-    int64_t intervals = 0;
-};
-
-/// The grids of 5, 10, 20, ... input intervals (or the one given) until a violation is found, the
-/// optimum has converged, or the time is up.
-Refined aux_refine(const LinearSys &sys, const FalsifyProblem &p,
-                   const std::vector<FalsifySpec> &specs, const FalsifyOptions &o) {
-    Refined out{{}, o.n_const_inp.value_or(5)};
-    std::vector<double> optima;
-    double spent = 0;
-    while (true) {
-        // 1. the optimum on this grid
-        const auto start = std::chrono::steady_clock::now();
-        out.best = aux_solve_grid(sys, p, specs, out.intervals);
-        optima.push_back(out.best.robustness);
-        // 2. a violation, no program, a single grid, or the optimum converged ends it
-        if (!out.best.found || out.best.violates || o.n_const_inp ||
-            priv_check_convergence(optima)) {
-            return out;
-        }
-        // 3. the time is up, or the grid doubles
-        spent += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-        if (spent > o.max_time) {
-            return out;
-        }
-        out.intervals *= 2;
-    }
+    const FalsifyModel model{
+        n, m,
+        [&](const std::vector<double> &z, int64_t M) { return priv_falsify_run(sys, p, z, M); },
+        [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, grid); }};
+    return priv_falsify_candidate(model, p, s.z, N);
 }
 
 /// The halfspaces and windows of the specifications.
@@ -290,6 +180,27 @@ std::vector<FalsifySpec> aux_specs(const std::vector<Specification> &specs,
         out.push_back(priv_falsify_spec(s, p.t_start, p.t_final));
     }
     return out;
+}
+
+/// multi_opt: the programs of the grids, one per specification and time.
+FalsifyResult aux_multi(const LinearSys &sys, const FalsifyProblem &p,
+                        const std::vector<FalsifySpec> &specs, const FalsifyOptions &o) {
+    const int64_t n = sys.dim(), m = sys.input_dim();
+    // the outputs of a linear system need no linearization point
+    const auto grid = [&](int64_t N, const std::vector<double> &, int64_t) {
+        return priv_falsify_grid(sys, p, N, aux_extra_times(sys, p, specs, N));
+    };
+    const auto candidate = [&](const std::vector<double> &z, int64_t N) {
+        const FalsifyGrid g = grid(N, z, N);
+        const FalsifyModel model{
+            n, m,
+            [&](const std::vector<double> &v, int64_t M) { return priv_falsify_run(sys, p, v, M); },
+            [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, g); }};
+        return priv_falsify_candidate(model, p, z, N);
+    };
+    const FalsifyPrograms programs{
+        n, m, true, std::numeric_limits<int64_t>::max(), priv_time_tol(sys, p), grid, candidate};
+    return priv_falsify_multi(programs, p, specs, o);
 }
 
 } // namespace
@@ -305,12 +216,23 @@ FalsifyResult falsify(const LinearSys &sys, const FalsifyProblem &problem,
         aux_check_inputs(sys, problem, specs, options);
     }
 
-    // 1. the halfspaces and windows of the specifications
+    // 1. the random algorithms simulate the system
+    if (priv_falsify_is_random(options)) {
+        return priv_falsify_linear_random(sys, problem, specs, options);
+    }
+    // 2. the halfspaces and windows of the specifications
     const std::vector<FalsifySpec> sets = aux_specs(specs, problem);
-    // 2. the grids of input intervals, refined until the optimum has converged
-    const Refined found = aux_refine(sys, problem, sets, options);
-    // 3. the result: the run of the last grid with what its simulation shows
-    return {found.best.violates, found.best.robustness, found.intervals, found.best.run};
+    // 3. multi_opt solves every specification and time on its own
+    if (options.algorithm == "multi_opt") {
+        return aux_multi(sys, problem, sets, options);
+    }
+    // 4. the grids of input intervals, refined until the optimum has converged
+    return priv_falsify_refine(
+        [&](int64_t N) {
+            return aux_solve_grid(sys, problem, sets,
+                                  options.n_const_inp ? *options.n_const_inp : N);
+        },
+        options, std::numeric_limits<int64_t>::max());
 }
 
 } // namespace cora::dynamics

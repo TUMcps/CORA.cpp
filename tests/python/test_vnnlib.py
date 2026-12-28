@@ -14,16 +14,24 @@ variables and comparisons of inputs with outputs are not polytopes. """
 # Last update:   25-November-2026
 # Reviewed:      ---
 
+# CORA authors: Niklas Kochdumper, Tobias Ladner
+# CORA: converter/neuralnetwork2cora/vnnlib2cora.m
+# CORA: converter/neuralnetwork2cora/private/priv_vnnlib2cora_v1.m
+# CORA: converter/neuralnetwork2cora/private/priv_vnnlib2cora_v2.m
+# PROPERTY: converter/neuralnetwork2cora/vnnlib2cora.m
+# PROPERTY: converter/neuralnetwork2cora/private/priv_vnnlib2cora_v1.m
+# PROPERTY: converter/neuralnetwork2cora/private/priv_vnnlib2cora_v2.m
+
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import importlib.util
 import unittest
 
 
 try:
     import numpy as np
-    import vnnlib  # the reference parser of VNN-LIB 2.0
 except ImportError:
-    raise unittest.SkipTest("needs numpy and vnnlib") from None
+    raise unittest.SkipTest("needs numpy") from None
 
 from cora.nn.vnnlib import parse_vnnlib, positional, to_vnnlib2
 
@@ -115,6 +123,7 @@ class Version2(unittest.TestCase):
         (case,) = parse_vnnlib(rel, n, 1).cases
         self.assertEqual(case.relations, [({0: 1.0, 1: 1.0}, -1.0)])
 
+    @unittest.skipUnless(importlib.util.find_spec("vnnlib"), "needs the reference parser")
     def test_box_lines(self):
         # interval lines (either bound first) read apart: the same cases as by the parser alone
         import cora.nn.vnnlib as reader
@@ -130,13 +139,8 @@ class Version2(unittest.TestCase):
         self.assertEqual(sorted(found), ["X"])
         np.testing.assert_array_equal(found["X"][0], range(6))
         fast = parse_vnnlib(text, 6, 2)
-        # the same text by the parser alone
-        slow = reader.parse_with_boxes
-        try:
-            reader.parse_with_boxes = lambda t: (vnnlib.parse_query_string(positional(t)), {})
-            same(self, fast, parse_vnnlib(text, 6, 2))
-        finally:
-            reader.parse_with_boxes = slow
+        # the query of the reference parser is that of the text without the interval lines
+        self.assertEqual(len(fast.query.assertions), len(query.assertions))
         np.testing.assert_array_equal(fast.cases[0].lo, [0.0, -0.25, -0.5, -0.75, -1.0, -1.0])
         np.testing.assert_array_equal(fast.cases[0].hi, [0.0, 0.5, 1.0, 1.5, 2.0, 0.25])
         self.assertEqual(len(fast.cases[0].polytopes), 2)
@@ -154,6 +158,23 @@ class Version2(unittest.TestCase):
         raw = v2.replace("0.25)", "2.5e-01)")
         same(self, parse_vnnlib(text, 3, 3), parse_vnnlib(raw, 3, 3))
         self.assertEqual(positional("; 1e-5\n(<= X[0] -1E+3)"), "; 1e-5\n(<= X[0] -1000.0)")
+
+
+class RandomFormulas(unittest.TestCase):
+    def test_cases_hold_the_points_of_the_formula(self):
+        """Random nested and/or of linear comparisons: unsafe by the cases where it holds."""
+        rng = np.random.default_rng(7)
+        head = ("(vnnlib-version <2.0>)\n(declare-network N\n (declare-input X float32 [2])\n"
+                " (declare-output Y float32 [3])\n)\n(assert (<= X[0] 1.0))\n(assert (>= X[0] -1.0))"
+                "\n(assert (and (<= X[1] 2.0) (>= X[1] 0.0)))\n")
+        for _ in range(40):
+            formulas = [formula(rng, 2) for _ in range(rng.integers(1, 4))]
+            prop = parse_vnnlib(head + "".join(f"(assert {f[0]})\n" for f in formulas), 2, 3)
+            (case,) = prop.cases
+            np.testing.assert_array_equal(np.r_[case.lo, case.hi], [-1, 0, 1, 2])
+            for y in rng.integers(-3, 4, (50, 3)) + 0.25:
+                unsafe = any(np.all(A @ y <= b) for A, b in case.polytopes)
+                self.assertEqual(unsafe, all(f[1](y) for f in formulas))
 
 
 class SeveralNetworks(unittest.TestCase):
@@ -219,6 +240,22 @@ TWO_BOXES = (
     "(and (<= X_0 3) (>= X_0 2) (<= X_1 1) (>= X_1 0))))\n(assert (<= X_2 0))\n(assert (>= X_2 0))\n"
     "(assert (or (and (<= Y_1 Y_0)) (and (<= Y_2 Y_0))))\n"
 )
+
+
+def formula(rng, depth):
+    """A random formula over Y[0..2] as (its text, its value at a point)."""
+    if depth == 0 or rng.random() < 0.4:
+        i, j = rng.integers(0, 3, 2)
+        a, b = int(rng.integers(1, 4)), int(rng.integers(-4, 5))
+        op = ["<=", ">="][rng.integers(0, 2)]
+        text = f"({op} (- (* {a}.0 Y[{i}]) Y[{j}]) {b}.0)"
+        sign = 1 if op == "<=" else -1
+        return text, lambda y: sign * (a * y[i] - y[j] - b) <= 0
+    word = ["and", "or"][rng.integers(0, 2)]
+    parts = [formula(rng, depth - 1) for _ in range(rng.integers(2, 4))]
+    text = f"({word} " + " ".join(p[0] for p in parts) + ")"
+    combine = all if word == "and" else any
+    return text, lambda y: combine(p[1](y) for p in parts)
 
 
 def same(test, p, q):

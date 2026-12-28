@@ -1,13 +1,14 @@
 """example_set_spectra_shadow - spectrahedral shadows and what is computed with them
 
 The solutions of a linear matrix inequality: an ellipse cut by a polytope, the hull with a segment
-and an image of it are again such sets, and exact. A solution shows that a point is in the set.
+and an image of it are again such sets, and exact. Whether a point is in the set and how far it
+reaches are semidefinite programs.
 
 Syntax:
           PYTHONPATH=build python examples/python/example_set_spectra_shadow.py
 
 Outputs:
-          the sizes of the sets and whether two points solve the inequality
+          the sizes of the sets, whether two points are in the set, its box
 
 See also: example_linear_prob_01
 """
@@ -36,12 +37,15 @@ segment = Zonotope(np.array([3.0, 2.0]), np.array([[0.5, 0.0]]))
 
 # Operations --------------------------------------------------------------------------------
 
-# the ellipse cut by the halfspace x1 + x2 <= 1; the variables are the point three times
+# the ellipse cut by the halfspace x1 + x2 <= 1
 cut = SpectraShadow(E).intersect(SpectraShadow(P))
 print("the cut:", cut.num_generators, "variables, matrices of size", cut.A.shape[1])
 for x in ([-1.0, 0.0], [1.5, 0.5]):
-    M = cut.A[0] + np.tensordot(x + x + x, cut.A[1:], axes=1)
-    print(x, "is in it:", bool(np.linalg.eigvalsh(M).min() >= -1e-9))
+    print(x, "is in it:", bool(cut.contains(np.array(x))))
+# the bounds are programs over the variables
+box = cut.interval()
+print("its box:", box.inf, "to", box.sup)
+print("a zonotope around it:", cut.zonotope().nr_generators, "generators")
 
 # the hull with a segment, and its image on a line
 hull = cut.convex_hull(SpectraShadow(segment))

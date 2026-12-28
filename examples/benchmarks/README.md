@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 17.1 / 13.0 | 19.6 / 24 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 89 instances, 2077 of 2216 rows (93.7%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2082 of 2221 rows (93.7%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -395,12 +395,12 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TRAF22 | 1 | 1 | 1.44 | 28/29 bit-exact, 1 property | 138 | 152 | 152 (CORA) [a] | 105 |
 | SPRE22 | 1 | 1 | 1.91 | 25/28 bit-exact, 2 property | 34.3 | 37 | 37 (CORA) | 19.3 |
-| ROBE25 (1) | 1 | 1 | 20.6 | 19/20 bit-exact, 1 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.21 |
-| ROBE25 (2) | 1 | 1 | 19.0 | 19/20 bit-exact, 1 property | 225.7 | 239 | 92 (JuliaReach) [b] | 4.83 |
-| ROBE25 (3) | 1 | 1 | 13.9 | 19/20 bit-exact, 1 property | 338.7 | 310 | 217 (JuliaReach) [b] | 15.6 |
+| ROBE25 (1) | 1 | 1 | 20.6 | 20/21 bit-exact, 1 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.21 |
+| ROBE25 (2) | 1 | 1 | 19.0 | 20/21 bit-exact, 1 property | 225.7 | 239 | 92 (JuliaReach) [b] | 4.83 |
+| ROBE25 (3) | 1 | 1 | 13.9 | 20/21 bit-exact, 1 property | 338.7 | 310 | 217 (JuliaReach) [b] | 15.6 |
 | CVDP23 | 1 | 1 | 4.33 | 67/71 bit-exact, 3 property | 461.7 | 571 | 0.4 (JuliaReach) [g] | 0.0924 |
-| LALO20 W001 | 1 | 1 | 1.77 | 19/20 bit-exact, 1 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.25 |
-| LALO20 W005 | 1 | 1 | 9.98 | 19/20 bit-exact, 1 property | 21.9 | 17 | 17 (CORA) [c] | 1.70 |
+| LALO20 W001 | 1 | 1 | 1.77 | 20/21 bit-exact, 1 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.25 |
+| LALO20 W005 | 1 | 1 | 9.98 | 20/21 bit-exact, 1 property | 21.9 | 17 | 17 (CORA) [c] | 1.70 |
 | LALO20 W01 | 1 | 1 | 229 | 29/30 bit-exact, 1 property | 208 | 248 | 248 (CORA) [c] | 1.08 |
 | TSPS25 | 1 | 1 | 42.0 | 26/30 bit-exact, 4 property | 312 | 299 | 299 (CORA) | 7.12 |
 | LOVO25 | 1 | 1 [e] | 4.02 | 65/68 bit-exact, 2 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.39 |
@@ -909,8 +909,8 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | ISSC01_ISU02 | 7/8 | 1 | 27 |
 | ISSF01_ISS01 | 6/7 | 1 | 27 |
 | ISSF01_ISU01 | 7/8 | 1 | 27 |
-| LALO20_W001 | 19/20 | 1 | 30 |
-| LALO20_W005 | 19/20 | 1 | 30 |
+| LALO20_W001 | 20/21 | 1 | 30 |
+| LALO20_W005 | 20/21 | 1 | 30 |
 | LALO20_W01 | 29/30 | 1 | 30 |
 | LOVO25 | 65/68 | 3 | 46 |
 | LOVO25-script | 81/84 | 3 | 50 |
@@ -930,9 +930,9 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | RND04 | 9/10 | 1 | 27 |
 | RND05 | 8/9 | 1 | 27 |
 | RND06 | 8/9 | 1 | 27 |
-| ROBE25_1 | 19/20 | 1 | 30 |
-| ROBE25_2 | 19/20 | 1 | 30 |
-| ROBE25_3 | 19/20 | 1 | 30 |
+| ROBE25_1 | 20/21 | 1 | 30 |
+| ROBE25_2 | 20/21 | 1 | 30 |
+| ROBE25_3 | 20/21 | 1 | 30 |
 | SPRE22 | 25/28 | 3 | 40 |
 | SRA01 | 19/22 | 3 | 39 |
 | SRA02 | 21/24 | 3 | 39 |

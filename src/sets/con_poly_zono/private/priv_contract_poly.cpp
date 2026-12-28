@@ -99,21 +99,11 @@ struct Rows {
     double g(int64_t j, std::size_t i) const { return G[std::size_t(j) * q() + i]; }
 };
 
-/// x^e of an interval for an integer e >= 0; an even power of an interval around 0 starts at 0.
-Iv aux_pow(const Iv &x, int e) {
-    const double a = std::pow(x.lo, e), b = std::pow(x.hi, e);
-    Iv r = {std::min(a, b), std::max(a, b)};
-    if (e % 2 == 0 && e != 0 && x.lo < 0 && x.hi > 0) {
-        r.lo = 0;
-    }
-    return r;
-}
-
 /// The product of the powers x_k^e_k, the exponent of variable skip lowered by one.
 Iv aux_monomial(const Box &x, const std::vector<int> &e, int64_t skip) {
     Iv r = {1, 1};
     for (std::size_t k = 0; k < e.size(); ++k) {
-        const Iv f = aux_pow(x[k], e[k] - (int64_t(k) == skip ? 1 : 0));
+        const Iv f = cora::detail::power(x[k], e[k] - (int64_t(k) == skip ? 1 : 0));
         r = k == 0 ? f : cora::detail::times(r, f);
     }
     return r;

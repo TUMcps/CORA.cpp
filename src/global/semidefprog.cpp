@@ -172,7 +172,11 @@ Reduced aux_reduce(const Host &h) {
     double far = 1.0;
     Eigen::Index row = 0;
     for (const detail::SemidefCoreBlock &b : h.core.blocks) {
-        const Matrix F = b.F * N;
+        Matrix F = b.F * N;
+        // a block that is constant on the equalities keeps no rounding, which the scale would grow
+        if (F.norm() <= numerics::kSemidefRank * b.F.norm()) {
+            F.setZero();
+        }
         const Vector F0 = b.F0.reshaped() + b.F * r.origin;
         const double size = F.norm() > 0.0 ? F.norm() : std::max(1.0, F0.norm());
         r.scale.push_back(1.0 / size);

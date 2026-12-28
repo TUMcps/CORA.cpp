@@ -72,9 +72,9 @@ SpectraShadow SpectraShadow::intersect(const SpectraShadow &S) const {
     const Tensor R2 =
         Tensor::concat({c_.zeros_like({n, m1}), S.G_.matrix_transpose(), E * -1.0}, 1);
     // 3. both inequalities and the rows
-    const Tensor A =
-        priv_blocks({priv_with_variables(A_, 0, m2 + n), priv_with_variables(S.A_, m1, n),
-                     priv_equalities(c_ * -1.0, R1), priv_equalities(S.c_ * -1.0, R2)});
+    const Tensor A = priv_blocks(
+        {priv_with_variables(A_, 0, m2 + n), priv_with_variables(S.A_, m1, n),
+         priv_equalities(priv_negated(c_), R1), priv_equalities(priv_negated(S.c_), R2)});
     // 4. the point z
     return SpectraShadow(A, c_.zeros_like(), Tensor::concat({c_.zeros_like({m1 + m2, n}), E}, 0));
 }

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("68e83e3622ebfc8e88f7d66ce2d41ecf02de2d8d")
+PROOF_COMMIT("cd02bd8fbf903d2c49743f6a6ab144be91497bc6")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1265,7 +1265,13 @@ PROOF_OP(
 PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFloat_outer", "")
 PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
-PROOF_OP("linearReset.lift", unproven, "no theorem about `LinearReset.liftInput`", "", "")
+PROOF_OP(
+    "linearReset.lift",
+    proven,
+    "",
+    "CORALean.LinearReset.lift_bind;CORALean.LinearReset.lift_of_not_mem;CORALean.LinearReset."
+    "liftInput_bind",
+    "")
 PROOF_OP(
     "linearReset.nonlinearResetBox",
     proven,
@@ -2060,7 +2066,7 @@ PROOF_OP(
     "",
     "CORALean.NonlinearReset.FloatModel.ofDynExpr_encloses",
     "")
-PROOF_OP("nonlinearReset.lift", unproven, "no theorem about `NonlinearReset.liftCora`", "", "")
+PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
     proven,
@@ -2801,6 +2807,65 @@ PROOF_OP(
     "CORALean.SparseMatrixData.augmentColumnFloat_row",
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
+PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
+PROOF_OP("spectraShadow.cartProd", proven, "", "CORALean.Float.SpectraShadow.cartProd_outer", "")
+PROOF_OP(
+    "spectraShadow.convHull",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.convHull_outer;CORALean.Float.SpectraShadow.setLinComb_"
+    "subset_convHull",
+    "")
+PROOF_OP("spectraShadow.empty", proven, "", "CORALean.Float.SpectraShadow.empty_exact", "")
+PROOF_OP("spectraShadow.enclose", proven, "", "CORALean.ContSet.enclose_outer", "")
+PROOF_OP(
+    "spectraShadow.generateESumRep",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.generateESumRep_exact",
+    "")
+PROOF_OP("spectraShadow.inf", proven, "", "CORALean.Float.SpectraShadow.Inf_exact", "")
+PROOF_OP("spectraShadow.mtimes", proven, "", "CORALean.Float.SpectraShadow.mtimes_outer", "")
+PROOF_OP("spectraShadow.ofCapsule", proven, "", "CORALean.Float.Capsule.spectraShadow_contains", "")
+PROOF_OP(
+    "spectraShadow.ofConZonotope",
+    proven,
+    "",
+    "CORALean.Float.ConZonotope.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofEllipsoid",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.spectraShadow_exact",
+    "")
+PROOF_OP(
+    "spectraShadow.ofInterval",
+    proven,
+    "",
+    "CORALean.Float.Interval.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofPolytope",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofZonoBundle",
+    proven,
+    "",
+    "CORALean.Float.ZonoBundle.spectraShadow_contains",
+    "")
+PROOF_OP(
+    "spectraShadow.ofZonotope",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.spectraShadow_contains",
+    "")
+PROOF_OP("spectraShadow.or", proven, "", "CORALean.Float.SpectraShadow.or_outer", "")
+PROOF_OP("spectraShadow.plus", proven, "", "CORALean.Float.SpectraShadow.plus_outer", "")
+PROOF_OP("spectraShadow.project", proven, "", "CORALean.Float.SpectraShadow.project_outer", "")
 PROOF_OP(
     "stl.and",
     proven,
@@ -3825,6 +3890,11 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinearSys/initReach_adaptive",
+    "",
+    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive",
+    "")
+PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachAdaptivePass nonlinearSys."
@@ -3930,6 +4000,15 @@ PROOF_ROW("contSet/capsule/project", "", "capsule.project", "")
 PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
 PROOF_ROW("contSet/capsule/reduce", "", "capsule.reduce", "")
 PROOF_ROW("contSet/capsule/representsa_", "", "capsule.representsa", "")
+PROOF_ROW(
+    "contSet/capsule/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a nonempty capsule")
 PROOF_ROW("contSet/capsule/supportFunc_", "", "capsule.supportFunc", "")
 PROOF_ROW("contSet/capsule/volume_", "", "capsule.volume", "")
 PROOF_ROW("contSet/capsule/zonotope", "", "capsule.zonotope", "")
@@ -4098,6 +4177,15 @@ PROOF_ROW("contSet/conZonotope/project", "", "conZonotope.project", "")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
+PROOF_ROW(
+    "contSet/conZonotope/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "")
 PROOF_ROW("contSet/conZonotope/split", "", "conZonotope.split", "")
 PROOF_ROW(
     "contSet/conZonotope/supportFunc_",
@@ -4398,6 +4486,15 @@ PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
 PROOF_ROW("contSet/ellipsoid/representsa_", "", "ellipsoid.representsa", "")
+PROOF_ROW(
+    "contSet/ellipsoid/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a nonempty ellipsoid")
 PROOF_ROW("contSet/ellipsoid/supportFunc_", "", "ellipsoid.supportFunc", "")
 PROOF_ROW(
     "contSet/ellipsoid/vertices_",
@@ -4547,6 +4644,15 @@ PROOF_ROW("contSet/interval/representsa_", "", "interval.representsa", "")
 PROOF_ROW("contSet/interval/round", "", "interval.round", "")
 PROOF_ROW("contSet/interval/sign", "", "interval.signCora", "")
 PROOF_ROW("contSet/interval/sinh", "", "interval.sinh", "")
+PROOF_ROW(
+    "contSet/interval/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a bounded, nonempty interval (through its zonotope); an unbounded one is not compared")
 PROOF_ROW("contSet/interval/split", "", "interval.split", "")
 PROOF_ROW("contSet/interval/sqrt", "", "interval.sqrtCora", "")
 PROOF_ROW("contSet/interval/stlInterval", "", "stlInterval.stlInterval", "")
@@ -4801,6 +4907,15 @@ PROOF_ROW(
     "'emptySet' and 'fullspace'; the other types are structural tests without a proof "
     "('conHyperplane' answers as the proven test for one equality row and exactly opposite "
     "rows, and also accepts rows within tol)")
+PROOF_ROW(
+    "contSet/polytope/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "a polytope given by its halfspaces and equalities")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc", "")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs", "")
 PROOF_ROW(
@@ -4818,6 +4933,21 @@ PROOF_ROW("contSet/probZonotope/project", "", "probZonotope.project", "")
 PROOF_ROW("contSet/probZonotope/reduce", "", "probZonotope.reduce", "")
 PROOF_ROW("contSet/probZonotope/representsa_", "", "probZonotope.representsa", "")
 PROOF_ROW("contSet/probZonotope/sigma", "", "probZonotope.sigma", "")
+PROOF_ROW("contSet/spectraShadow/Inf", "", "spectraShadow.inf", "")
+PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
+PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
+PROOF_ROW("contSet/spectraShadow/convHull_", "", "spectraShadow.convHull", "")
+PROOF_ROW("contSet/spectraShadow/empty", "", "spectraShadow.empty", "")
+PROOF_ROW("contSet/spectraShadow/enclose", "", "spectraShadow.enclose", "")
+PROOF_ROW("contSet/spectraShadow/generateESumRep", "", "spectraShadow.generateESumRep", "")
+PROOF_ROW("contSet/spectraShadow/mtimes", "", "spectraShadow.mtimes", "")
+PROOF_ROW("contSet/spectraShadow/or", "", "spectraShadow.or", "")
+PROOF_ROW(
+    "contSet/spectraShadow/plus",
+    "",
+    "spectraShadow.plus",
+    "of two shadows; the sum with a vector is not compared")
+PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -4907,6 +5037,15 @@ PROOF_ROW("contSet/zonoBundle/reduceCombined", "", "zonoBundle.reduceCombined", 
 PROOF_ROW("contSet/zonoBundle/replace", "", "zonoBundle.replace", "")
 PROOF_ROW("contSet/zonoBundle/representsa_", "", "zonoBundle.representsa", "the type emptySet")
 PROOF_ROW("contSet/zonoBundle/shrink", "", "zonoBundle.shrink", "")
+PROOF_ROW(
+    "contSet/zonoBundle/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "")
 PROOF_ROW("contSet/zonoBundle/split", "", "zonoBundle.split", "")
 PROOF_ROW(
     "contSet/zonoBundle/supportFunc_",
@@ -5008,6 +5147,15 @@ PROOF_ROW("contSet/zonotope/representsa_", "", "zonotope.representsa", "")
 PROOF_ROW("contSet/zonotope/rotate", "", "zonotope.rotate", "")
 PROOF_ROW("contSet/zonotope/simplex", "", "zonotope.simplex", "")
 PROOF_ROW(
+    "contSet/zonotope/spectraShadow",
+    "",
+    "spectraShadow.and spectraShadow.cartProd spectraShadow.convHull spectraShadow.empty "
+    "spectraShadow.enclose spectraShadow.generateESumRep spectraShadow.inf spectraShadow."
+    "mtimes spectraShadow.ofCapsule spectraShadow.ofConZonotope spectraShadow.ofEllipsoid "
+    "spectraShadow.ofInterval spectraShadow.ofPolytope spectraShadow.ofZonoBundle "
+    "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
+    "")
+PROOF_ROW(
     "contSet/zonotope/split",
     "",
     "zonotope.split zonotope.splitFirstGen zonotope.splitLongestGen",
@@ -5040,6 +5188,65 @@ PROOF_ROW(
     "global.linprog",
     "the value, a lower bound proved where the linear programs are checked (backend lean or "
     "the check switched on); not the minimizer")
+PROOF_ROW(
+    "contSet/zoo/interval",
+    "",
+    "taylm.interval",
+    "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not "
+    "compared")
+PROOF_ROW(
+    "contSet/zoo/minus",
+    "",
+    "taylm.minus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/mrdivide",
+    "",
+    "taylm.interval taylm.minus taylm.plus taylm.rdivide taylm.times taylm.uminus taylm.uplus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/mtimes",
+    "",
+    "taylm.interval taylm.minus taylm.plus taylm.rdivide taylm.times taylm.uminus taylm.uplus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/plus",
+    "",
+    "taylm.plus",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/priv_combineZooObjects",
+    "",
+    "taylm.interval taylm.minus taylm.plus taylm.rdivide taylm.times taylm.uminus taylm.uplus",
+    "")
+PROOF_ROW(
+    "contSet/zoo/rdivide",
+    "",
+    "taylm.rdivide",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/times",
+    "",
+    "taylm.times",
+    "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the "
+    "other six methods and an operand that is a number or an interval are not compared")
+PROOF_ROW(
+    "contSet/zoo/uminus",
+    "",
+    "taylm.uminus",
+    "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not "
+    "compared")
+PROOF_ROW(
+    "contSet/zoo/uplus",
+    "",
+    "taylm.uplus",
+    "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not "
+    "compared")
 PROOF_ROW("coracpp/conZonotope/cut", "", "conZonotope.cut", "")
 PROOF_ROW(
     "coracpp/conZonotope/factor_programs",
@@ -5509,7 +5716,11 @@ PROOF_ROW(
     "parallelHybridAutomaton.mergeTransitionSets",
     "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
-PROOF_ROW("hybridDynamics/transition/lift", "", "linearReset.lift nonlinearReset.lift", "")
+PROOF_ROW(
+    "hybridDynamics/transition/lift",
+    "",
+    "linearReset.lift nonlinearReset.lift",
+    "a polytope guard and a linear reset")
 PROOF_ROW(
     "hybridDynamics/transition/synchronize",
     "",
@@ -6173,6 +6384,7 @@ PROOF_ROW("specification/syntaxTree/syntaxTree", "", "levelSet.tightenDomain", "
 PROOF_ROW("specification/syntaxTree/tan", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/times", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uminus", "", "levelSet.tightenDomain", "")
+PROOF_ROW("specification/syntaxTree/uplus", "", "levelSet.tightenDomain", "")
 PROOF_ROW(
     "specification/tentativeKleeneSignal/emptySignal",
     "",
@@ -6280,6 +6492,10 @@ PROOF_FILE(
     "include/cora/dynamics/dynamics/cont_dynamics.h",
     "contDynamics/contDynamics/contDynamics")
 PROOF_FILE("include/cora/dynamics/dynamics/dynamics.h", "contDynamics/contDynamics/contDynamics")
+PROOF_FILE(
+    "include/cora/dynamics/dynamics/falsify.h",
+    "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
+    "nonlinearSysDT/falsify hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
     "include/cora/dynamics/dynamics/test_suite.h",
     "contDynamics/contDynamics/createTestSuite")
@@ -6446,9 +6662,15 @@ PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h",
     "contDynamics/linearSysDT/priv_observe_volMinB")
 PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/conf_synth_gray.h",
+    "contDynamics/linearSysDT/confSynth_gray")
+PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/linear_sys_dt.h",
     "contDynamics/linearSysDT/linearSysDT")
 PROOF_FILE("include/cora/dynamics/markov_chain/markov_chain.h", "others/markovchain/markovchain")
+PROOF_FILE(
+    "include/cora/dynamics/markov_chain/traffic.h",
+    "others/simulation/simulate others/simulation/simulateOptimized")
 PROOF_FILE(
     "include/cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h",
     "contDynamics/neurNetContrSys/neurNetContrSys")
@@ -6505,6 +6727,18 @@ PROOF_FILE(
     "include/cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h",
     "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton")
 PROOF_FILE("include/cora/dynamics/partition/partition.h", "others/partition/partition")
+PROOF_FILE(
+    "include/cora/dynamics/power_system/power_system.h",
+    "others/powerSystem2cora/loadPowerSystemCase others/powerSystem2cora/powerSystem2cora")
+PROOF_FILE(
+    "include/cora/dynamics/road/car_model.h",
+    "others/ProbOccupancyPrediction/initBicycle others/ProbOccupancyPrediction/initCar")
+PROOF_FILE(
+    "include/cora/dynamics/road/intersection_database.h",
+    "others/ProbOccupancyPrediction/intersectionDatabase others/road/intersection_database")
+PROOF_FILE("include/cora/dynamics/road/occupancy.h", "others/ProbOccupancyPrediction/Car")
+PROOF_FILE("include/cora/dynamics/road/road.h", "others/road/road")
+PROOF_FILE("include/cora/dynamics/road/scenario.h", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE("include/cora/dynamics/spaceex/spaceex.h", "others/spaceex2cora/spaceex2cora")
 PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/trajectory")
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
@@ -6517,6 +6751,7 @@ PROOF_FILE(
     "include/cora/global/plot/plot.h",
     "contSet/contSet/plot contSet/contSet/plot1D contSet/contSet/plot2D contSet/contSet/plot3D "
     "contSet/contSet/plotRandPoint contSet/contSet/projVertices")
+PROOF_FILE("include/cora/global/plot/road.h", "others/road/plot")
 PROOF_FILE("include/cora/global/semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("include/cora/global/sparse_matrix.h", "coracpp/global/sparse_matrix")
 PROOF_FILE("include/cora/global/within_tol.h", "coracpp/global/within_tol")
@@ -6601,6 +6836,7 @@ PROOF_FILE(
     "nnOptimizer/print nn/nnSGDOptimizer/nnSGDOptimizer nn/nnSGDOptimizer/print")
 PROOF_FILE("include/cora/nn/train/train.h", "nn/neuralNetwork/train")
 PROOF_FILE("include/cora/nn/train/trainer.h", "nn/neuralNetwork/train")
+PROOF_FILE("include/cora/nn/vnnlib/vnnlib.h", "others/neuralnetwork2cora/vnnlib2cora")
 PROOF_FILE(
     "include/cora/sets/capsule/capsule.h",
     "contSet/capsule/capsule contSet/capsule/dim contSet/capsule/isnan")
@@ -6702,11 +6938,11 @@ PROOF_FILE(
     "specification/specification/specification")
 PROOF_FILE(
     "include/cora/specification/stl.h",
-    "specification/stl/and specification/stl/ge specification/stl/gt specification/stl/implies "
-    "specification/stl/isequal specification/stl/le specification/stl/lt specification/stl/"
-    "minus specification/stl/modelCheckTrace specification/stl/not specification/stl/or "
-    "specification/stl/plus specification/stl/robustness specification/stl/stl specification/"
-    "stl/times")
+    "specification/stl/and specification/stl/ge specification/stl/gradientRobustness "
+    "specification/stl/gt specification/stl/implies specification/stl/isequal specification/"
+    "stl/le specification/stl/lt specification/stl/minus specification/stl/modelCheckTrace "
+    "specification/stl/not specification/stl/or specification/stl/plus specification/stl/"
+    "robustness specification/stl/stl specification/stl/times")
 PROOF_FILE(
     "include/cora/specification/stl_interval.h",
     "specification/stlInterval/dim specification/stlInterval/isemptyobject specification/"
@@ -6724,6 +6960,10 @@ PROOF_FILE(
     "src/dynamics/dynamics/display.cpp",
     "contDynamics/contDynamics/display contDynamics/contDynamics/getPrintSystemInfo "
     "contDynamics/contDynamics/printSystem")
+PROOF_FILE(
+    "src/dynamics/dynamics/falsify.cpp",
+    "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
+    "nonlinearSysDT/falsify hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
@@ -6931,6 +7171,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/transition/transition.cpp",
     "hybridDynamics/transition/transition")
+PROOF_FILE("src/dynamics/hybrid_automaton/verify.cpp", "hybridDynamics/hybridDynamics/verify")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/algorithms/lin_param_standard.cpp",
     "contDynamics/linParamSys/initReach contDynamics/linParamSys/post")
@@ -7053,6 +7294,12 @@ PROOF_FILE(
     "contDynamics/linearSys/falsify")
 PROOF_FILE(
     "src/dynamics/linear_sys/falsify/private/priv_falsify_grid.cpp",
+    "contDynamics/linearSys/falsify")
+PROOF_FILE(
+    "src/dynamics/linear_sys/falsify/private/priv_falsify_multi.cpp",
+    "contDynamics/linearSys/falsify")
+PROOF_FILE(
+    "src/dynamics/linear_sys/falsify/private/priv_falsify_refine.cpp",
     "contDynamics/linearSys/falsify")
 PROOF_FILE("src/dynamics/linear_sys/generate_random.cpp", "contDynamics/linearSys/generateRandom")
 PROOF_FILE(
@@ -7348,6 +7595,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/algorithms/discrete_standard.cpp",
     "contDynamics/linearSysDT/post contDynamics/linearSysDT/reach")
+PROOF_FILE(
+    "src/dynamics/linear_sys_dt/conf_synth_gray.cpp",
+    "contDynamics/linearSysDT/confSynth_gray")
 PROOF_FILE("src/dynamics/linear_sys_dt/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/display.cpp",
@@ -7426,29 +7676,52 @@ PROOF_FILE("src/dynamics/markov_chain/basic.cpp", "others/markovchain/get")
 PROOF_FILE(
     "src/dynamics/markov_chain/build.cpp",
     "others/markovchain/build others/markovchain/priv_transitionProbability")
+PROOF_FILE("src/dynamics/markov_chain/build4road.cpp", "others/markovchain/build4road")
+PROOF_FILE(
+    "src/dynamics/markov_chain/build4road_reach.cpp",
+    "others/markovchain/build4road_reach others/markovchain/priv_roadTransitionCopying others/"
+    "markovchain/priv_transitionFraction")
 PROOF_FILE(
     "src/dynamics/markov_chain/build_reach.cpp",
     "others/markovchain/build_reach others/markovchain/priv_transitionFraction others/"
     "markovchain/priv_transitionProbability_reach")
 PROOF_FILE(
     "src/dynamics/markov_chain/follow.cpp",
-    "others/simulation/priv_autonomousDriving others/simulation/priv_autonomousDrivingOptimized")
+    "others/simulation/priv_autonomousDriving others/simulation/priv_"
+    "autonomousDrivingOptimized others/simulation/priv_autonomousDrivingOptimizedPosOnly")
 PROOF_FILE(
     "src/dynamics/markov_chain/initial_probability.cpp",
     "others/simulation/initialProbability")
+PROOF_FILE(
+    "src/dynamics/markov_chain/interaction_limits.cpp",
+    "others/simulation/priv_vehicleFollowing others/simulation/priv_vehicleFollowingOptimized")
 PROOF_FILE("src/dynamics/markov_chain/joint.cpp", "others/markovchain/convertTransitionMatrix")
+PROOF_FILE(
+    "src/dynamics/markov_chain/lane_change.cpp",
+    "others/simulation/priv_laneChangeEvolution others/simulation/priv_laneChangeProbability "
+    "others/simulation/priv_laneChangeProbabilityOptimized others/simulation/priv_laneChanging "
+    "others/simulation/priv_laneChangingOptimized others/simulation/priv_motivation others/"
+    "simulation/priv_motivationOptimized others/simulation/priv_singleStepDriving others/"
+    "simulation/priv_singleStepDrivingOptimized")
 PROOF_FILE("src/dynamics/markov_chain/marginal.cpp", "others/simulation/priv_project")
 PROOF_FILE("src/dynamics/markov_chain/markov_chain.cpp", "others/markovchain/markovchain")
 PROOF_FILE("src/dynamics/markov_chain/mean_along.cpp", "others/simulation/priv_avgVelocityOnPath")
 PROOF_FILE("src/dynamics/markov_chain/private/priv.cpp", "others/simulation/priv_gammaMatrix")
 PROOF_FILE("src/dynamics/markov_chain/private/priv.h", "others/simulation/priv_gammaMatrix")
 PROOF_FILE(
+    "src/dynamics/markov_chain/road_crossing.cpp",
+    "others/simulation/priv_roadCrossing others/simulation/priv_roadCrossingOptimized")
+PROOF_FILE(
     "src/dynamics/markov_chain/simulate.cpp",
     "others/simulation/get others/simulation/priv_combine others/simulation/priv_"
     "combineOptimized others/simulation/priv_driving others/simulation/priv_drivingOptimized "
     "others/simulation/priv_freeDriving others/simulation/priv_freeDrivingOptimized others/"
-    "simulation/priv_normalize others/simulation/priv_singleStepDriving others/simulation/priv_"
-    "singleStepDrivingOptimized others/simulation/set others/simulation/simulation")
+    "simulation/priv_inputDist others/simulation/priv_inputDistOptimized others/simulation/"
+    "priv_singleStepDriving others/simulation/priv_singleStepDrivingOptimized others/"
+    "simulation/set others/simulation/simulation")
+PROOF_FILE(
+    "src/dynamics/markov_chain/speed_restriction.cpp",
+    "others/simulation/priv_speedRestriction others/simulation/priv_speedRestrictionOptimized")
 PROOF_FILE("src/dynamics/markov_chain/stretch.cpp", "others/markovchain/stretch")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp",
@@ -7586,7 +7859,7 @@ PROOF_FILE(
     "nonlinearSys/post")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/linearization_adaptive.cpp",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/polynomialization.cpp",
     "contDynamics/nonlinearSys/initReach contDynamics/nonlinearSys/post")
@@ -7723,6 +7996,13 @@ PROOF_FILE("src/dynamics/nonlinear_sys_dt/identify.cpp", "contDynamics/nonlinear
 PROOF_FILE(
     "src/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.cpp",
     "contDynamics/nonlinearSysDT/nonlinearSysDT")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys_dt/observe.cpp",
+    "contDynamics/contDynamics/observe contDynamics/nonlinearSysDT/executeObserver "
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA contDynamics/nonlinearSysDT/priv_observe_"
+    "FRadB contDynamics/nonlinearSysDT/priv_observe_FRadC contDynamics/nonlinearSysDT/priv_"
+    "observe_intersectionFreeAdaptive contDynamics/nonlinearSysDT/priv_observe_volMinA "
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB")
 PROOF_FILE("src/dynamics/nonlinear_sys_dt/output_set.cpp", "contDynamics/contDynamics/outputSet")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys_dt/private/priv_general_output.cpp",
@@ -7778,6 +8058,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/simulate_random.cpp",
     "hybridDynamics/parallelHybridAutomaton/simulateRandom")
+PROOF_FILE(
+    "src/dynamics/parallel_hybrid_automaton/verify.cpp",
+    "hybridDynamics/hybridDynamics/verify")
 PROOF_FILE("src/dynamics/partition/cell_center.cpp", "others/partition/cellCenter")
 PROOF_FILE("src/dynamics/partition/cell_indices.cpp", "others/partition/cellIndices")
 PROOF_FILE("src/dynamics/partition/cell_intervals.cpp", "others/partition/cellIntervals")
@@ -7791,6 +8074,67 @@ PROOF_FILE(
 PROOF_FILE("src/dynamics/partition/intersecting_cells.cpp", "others/partition/intersectingCells")
 PROOF_FILE("src/dynamics/partition/nr_of_cells.cpp", "others/partition/nrOfCells")
 PROOF_FILE("src/dynamics/partition/partition.cpp", "others/partition/partition")
+PROOF_FILE(
+    "src/dynamics/power_system/load_power_system_case.cpp",
+    "others/powerSystem2cora/loadPowerSystemCase")
+PROOF_FILE(
+    "src/dynamics/power_system/power_system2cora.cpp",
+    "others/powerSystem2cora/powerSystem2cora others/powerSystem2cora/priv_"
+    "generateConstraintEquations others/powerSystem2cora/priv_generateDynamicEquations others/"
+    "powerSystem2cora/priv_reorderBuses others/powerSystem2cora/priv_symPowerVariables")
+PROOF_FILE(
+    "src/dynamics/road/basic.cpp",
+    "others/ProbOccupancyPrediction/Rectangle others/road/road")
+PROOF_FILE(
+    "src/dynamics/road/car_reach.cpp",
+    "others/ProbOccupancyPrediction/carReach others/ProbOccupancyPrediction/start_carReach")
+PROOF_FILE(
+    "src/dynamics/road/car_reach_reach.cpp",
+    "others/ProbOccupancyPrediction/carReach_reach others/ProbOccupancyPrediction/start_"
+    "carReach_reach")
+PROOF_FILE("src/dynamics/road/commonocean2cora.cpp", "others/commonocean2cora/commonocean2cora")
+PROOF_FILE("src/dynamics/road/commonroad2cora.cpp", "others/commonroad2cora/commonroad2cora")
+PROOF_FILE(
+    "src/dynamics/road/convert_interaction_matrix.cpp",
+    "others/ProbOccupancyPrediction/convertInteractionMatrix")
+PROOF_FILE("src/dynamics/road/crash_check.cpp", "others/ProbOccupancyPrediction/crashCheck")
+PROOF_FILE(
+    "src/dynamics/road/crash_probability.cpp",
+    "others/ProbOccupancyPrediction/calculateCrashProbability")
+PROOF_FILE(
+    "src/dynamics/road/create_path.cpp",
+    "others/ProbOccupancyPrediction/getSegmentsForPath others/road/createPath")
+PROOF_FILE(
+    "src/dynamics/road/create_path_along.cpp",
+    "others/ProbOccupancyPrediction/getSegmentsForManeuver")
+PROOF_FILE("src/dynamics/road/deviation_probability.cpp", "others/road/deviationProbability")
+PROOF_FILE("src/dynamics/road/display.cpp", "others/road/display")
+PROOF_FILE("src/dynamics/road/init_car.cpp", "others/ProbOccupancyPrediction/initCar")
+PROOF_FILE("src/dynamics/road/interaction.cpp", "others/ProbOccupancyPrediction/interaction")
+PROOF_FILE(
+    "src/dynamics/road/intersection_database.cpp",
+    "others/ProbOccupancyPrediction/intersectionDatabase")
+PROOF_FILE("src/dynamics/road/intersection_probability.cpp", "others/road/intersection")
+PROOF_FILE("src/dynamics/road/is_intersecting.cpp", "others/ProbOccupancyPrediction/Rectangle")
+PROOF_FILE("src/dynamics/road/private/priv_car.cpp", "others/ProbOccupancyPrediction/carReach")
+PROOF_FILE("src/dynamics/road/private/priv_car.h", "others/ProbOccupancyPrediction/carReach")
+PROOF_FILE("src/dynamics/road/private/priv_scenario.cpp", "others/commonroad2cora/commonroad2cora")
+PROOF_FILE("src/dynamics/road/private/priv_scenario.h", "others/commonroad2cora/commonroad2cora")
+PROOF_FILE("src/dynamics/road/probability.cpp", "others/road/intersection_database")
+PROOF_FILE("src/dynamics/road/road.cpp", "others/road/road")
+PROOF_FILE("src/dynamics/road/rot2d.cpp", "others/ProbOccupancyPrediction/rot2d")
+PROOF_FILE(
+    "src/dynamics/road/segment_centers.cpp",
+    "others/ProbOccupancyPrediction/segmentCenter others/road/segCenter")
+PROOF_FILE(
+    "src/dynamics/road/segment_polytope.cpp",
+    "others/ProbOccupancyPrediction/getPolytopeForSegment others/road/segPolytope")
+PROOF_FILE(
+    "src/dynamics/road/segment_pose.cpp",
+    "others/ProbOccupancyPrediction/segmentData others/road/segData")
+PROOF_FILE(
+    "src/dynamics/road/vehicle_body_distribution.cpp",
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution")
 PROOF_FILE(
     "src/dynamics/spaceex/cora2spaceex.cpp",
     "others/cora2spaceex/cora2spaceex others/cora2spaceex/priv_assignment_cora2spaceex others/"
@@ -7829,7 +8173,6 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/spaceex/private/priv_product.cpp",
     "others/spaceex2cora/ProductMerge others/spaceex2cora/automatonProduct")
-PROOF_FILE("src/dynamics/spaceex/private/priv_read_xml.cpp", "others/spaceex2cora/xml2struct")
 PROOF_FILE("src/dynamics/spaceex/private/priv_region.cpp", "others/spaceex2cora/eq2set")
 PROOF_FILE(
     "src/dynamics/spaceex/private/priv_templates.cpp",
@@ -7911,6 +8254,9 @@ PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/density.cpp", "contDynamics/linProbSys/plot")
 PROOF_FILE("src/global/plot/halfspaces.cpp", "contSet/polytope/plotHalfspaces")
+PROOF_FILE(
+    "src/global/plot/histogram.cpp",
+    "others/ProbOccupancyPrediction/plotHisto others/ProbOccupancyPrediction/plotHistobars")
 PROOF_FILE("src/global/plot/level_set.cpp", "contSet/levelSet/plot")
 PROOF_FILE(
     "src/global/plot/markov_chain.cpp",
@@ -7922,6 +8268,10 @@ PROOF_FILE(
     "src/global/plot/probability.cpp",
     "contSet/probZonotope/plot contSet/probZonotope/singleGenPlot")
 PROOF_FILE(
+    "src/global/plot/road.cpp",
+    "others/ProbOccupancyPrediction/plotPositionDistribution others/road/plot others/road/"
+    "plot3Lanes others/road/plotCrossing others/road/plotPath others/road/plotVehSeg")
+PROOF_FILE(
     "src/global/plot/splits.cpp",
     "contSet/conPolyZono/plot3D contSet/conZonotope/plot contSet/polyZonotope/plot3D")
 PROOF_FILE("src/global/plot/zono.cpp", "contSet/conZonotope/plotZono")
@@ -7931,6 +8281,7 @@ PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simple
 PROOF_FILE("src/global/priv_linprog_trust.cpp", "coracpp/global/linprog_unchecked")
 PROOF_FILE("src/global/priv_semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/priv_semidefprog_path.cpp", "coracpp/global/semidefprog")
+PROOF_FILE("src/global/private/priv_xml.cpp", "others/spaceex2cora/xml2struct")
 PROOF_FILE("src/global/python/bindings/bind_display.cpp", "contSet/contSet/printSet")
 PROOF_FILE(
     "src/global/python/bindings/bind_rl.cpp",
@@ -8228,6 +8579,12 @@ PROOF_FILE("src/nn/train/private/priv_train.h", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/private/priv_train_unavailable.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/private/priv_trainer.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/train.cpp", "nn/neuralNetwork/train")
+PROOF_FILE(
+    "src/nn/vnnlib/parse_vnnlib.cpp",
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1 others/neuralnetwork2cora/priv_vnnlib2cora_"
+    "v2 others/neuralnetwork2cora/vnnlib2cora")
+PROOF_FILE("src/nn/vnnlib/specifications.cpp", "others/neuralnetwork2cora/vnnlib2cora")
+PROOF_FILE("src/nn/vnnlib/vnnlib2cora.cpp", "others/neuralnetwork2cora/vnnlib2cora")
 PROOF_FILE("src/sets/capsule/ball_radius.cpp", "contSet/capsule/radius")
 PROOF_FILE("src/sets/capsule/capsule.cpp", "contSet/capsule/capsule")
 PROOF_FILE("src/sets/capsule/center.cpp", "contSet/capsule/center")
@@ -8276,6 +8633,7 @@ PROOF_FILE(
     "src/sets/con_poly_zono/con_poly_zono.cpp",
     "contSet/conPolyZono/conPolyZono contSet/conPolyZono/polyZonotope")
 PROOF_FILE("src/sets/con_poly_zono/con_zonotope.cpp", "contSet/conPolyZono/conZonotope")
+PROOF_FILE("src/sets/con_poly_zono/contains.cpp", "contSet/conPolyZono/contains_")
 PROOF_FILE("src/sets/con_poly_zono/convex_hull.cpp", "contSet/conPolyZono/convHull_")
 PROOF_FILE(
     "src/sets/con_poly_zono/display.cpp",
@@ -8308,6 +8666,7 @@ PROOF_FILE(
     "src/sets/con_poly_zono/private/priv_constrained_plane_pieces.cpp",
     "contSet/conPolyZono/vertices_")
 PROOF_FILE("src/sets/con_poly_zono/quad_map.cpp", "contSet/conPolyZono/quadMap")
+PROOF_FILE("src/sets/con_poly_zono/rand_point.cpp", "contSet/conPolyZono/randPoint_")
 PROOF_FILE("src/sets/con_poly_zono/reduce.cpp", "contSet/conPolyZono/reduce")
 PROOF_FILE("src/sets/con_poly_zono/reduce_constraints.cpp", "contSet/conPolyZono/reduceConstraints")
 PROOF_FILE("src/sets/con_poly_zono/representsa.cpp", "contSet/conPolyZono/representsa_")
@@ -8826,6 +9185,7 @@ PROOF_FILE(
     "contSet/polyZonotope/compact_ contSet/polyZonotope/priv_removeZeroExponents")
 PROOF_FILE("src/sets/poly_zonotope/compact_gens.cpp", "coracpp/polyZonotope/compact_gens")
 PROOF_FILE("src/sets/poly_zonotope/con_poly_zono.cpp", "contSet/polyZonotope/conPolyZono")
+PROOF_FILE("src/sets/poly_zonotope/contains.cpp", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/contains_point_set.cpp", "contSet/polyZonotope/containsPointSet")
 PROOF_FILE("src/sets/poly_zonotope/convex_hull.cpp", "contSet/polyZonotope/convHull_")
 PROOF_FILE("src/sets/poly_zonotope/cubic_map.cpp", "contSet/polyZonotope/cubMap")
@@ -8842,6 +9202,7 @@ PROOF_FILE("src/sets/poly_zonotope/generate_random.cpp", "contSet/polyZonotope/g
 PROOF_FILE("src/sets/poly_zonotope/get_subset.cpp", "contSet/polyZonotope/getSubset")
 PROOF_FILE("src/sets/poly_zonotope/hausdorff_distance.cpp", "contSet/polyZonotope/hausdorffDist")
 PROOF_FILE("src/sets/poly_zonotope/hessian_handle.cpp", "contSet/polyZonotope/hessianHandle")
+PROOF_FILE("src/sets/poly_zonotope/inner_approx.cpp", "contSet/polyZonotope/innerApprox")
 PROOF_FILE("src/sets/poly_zonotope/interval.cpp", "contSet/polyZonotope/interval")
 PROOF_FILE("src/sets/poly_zonotope/is_bounded.cpp", "contSet/polyZonotope/isBounded")
 PROOF_FILE("src/sets/poly_zonotope/is_full_dim.cpp", "contSet/polyZonotope/isFullDim")
@@ -8869,9 +9230,16 @@ PROOF_FILE(
 PROOF_FILE("src/sets/poly_zonotope/polynomial_map.cpp", "contSet/polyZonotope/polyMap")
 PROOF_FILE("src/sets/poly_zonotope/polytope.cpp", "contSet/polyZonotope/polytope")
 PROOF_FILE(
+    "src/sets/poly_zonotope/private/priv_contains.cpp",
+    "contSet/conPolyZono/contains_ contSet/polyZonotope/contains_")
+PROOF_FILE(
     "src/sets/poly_zonotope/private/priv_exponents.cpp",
     "contSet/polyZonotope/priv_multiply coracpp/polyZonotope/exponents")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_ids.cpp", "coracpp/polyZonotope/ids")
+PROOF_FILE(
+    "src/sets/poly_zonotope/private/priv_image.cpp",
+    "contSet/polyZonotope/containsPointSet contSet/polyZonotope/contains_")
+PROOF_FILE("src/sets/poly_zonotope/private/priv_image.h", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_plane_pieces.cpp", "contSet/polyZonotope/polygon")
 PROOF_FILE("src/sets/poly_zonotope/project.cpp", "contSet/polyZonotope/project")
 PROOF_FILE("src/sets/poly_zonotope/quad_map.cpp", "contSet/polyZonotope/quadMap")
@@ -9092,6 +9460,8 @@ PROOF_FILE("src/sets/prob_zonotope/vertices.cpp", "contSet/probZonotope/vertices
 PROOF_FILE("src/sets/prob_zonotope/zonotope.cpp", "contSet/probZonotope/zonotope")
 PROOF_FILE("src/sets/registry.cpp", "contSet/contSet/reorder")
 PROOF_FILE("src/sets/spectra_shadow/cart_prod.cpp", "contSet/spectraShadow/cartProd_")
+PROOF_FILE("src/sets/spectra_shadow/center.cpp", "contSet/spectraShadow/center")
+PROOF_FILE("src/sets/spectra_shadow/contains.cpp", "contSet/spectraShadow/contains_")
 PROOF_FILE("src/sets/spectra_shadow/convex_hull.cpp", "contSet/spectraShadow/convHull_")
 PROOF_FILE(
     "src/sets/spectra_shadow/display.cpp",
@@ -9104,19 +9474,39 @@ PROOF_FILE(
     "src/sets/spectra_shadow/existential.cpp",
     "contSet/spectraShadow/generateESumRep contSet/spectraShadow/priv_mtimesIsomorphism "
     "contSet/spectraShadow/priv_translateSpectrahedron")
+PROOF_FILE("src/sets/spectra_shadow/generate_random.cpp", "contSet/spectraShadow/generateRandom")
 PROOF_FILE("src/sets/spectra_shadow/intersect.cpp", "contSet/spectraShadow/and_")
+PROOF_FILE("src/sets/spectra_shadow/interval.cpp", "contSet/spectraShadow/interval")
+PROOF_FILE("src/sets/spectra_shadow/is_bounded.cpp", "contSet/spectraShadow/isBounded")
+PROOF_FILE("src/sets/spectra_shadow/is_full_dim.cpp", "contSet/spectraShadow/isFullDim")
 PROOF_FILE(
     "src/sets/spectra_shadow/linear_map.cpp",
     "contSet/spectraShadow/mtimes contSet/spectraShadow/project")
 PROOF_FILE("src/sets/spectra_shadow/plus.cpp", "contSet/spectraShadow/plus")
+PROOF_FILE("src/sets/spectra_shadow/polytope.cpp", "contSet/spectraShadow/polytope")
 PROOF_FILE(
     "src/sets/spectra_shadow/private/priv.cpp",
     "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE("src/sets/spectra_shadow/private/priv.h", "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_program.cpp",
+    "contSet/spectraShadow/priv_findFeasiblePointSpectrahedron")
+PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_program.h",
+    "contSet/spectraShadow/priv_findFeasiblePointSpectrahedron")
+PROOF_FILE("src/sets/spectra_shadow/rand_point.cpp", "contSet/spectraShadow/randPoint_")
+PROOF_FILE("src/sets/spectra_shadow/representsa.cpp", "contSet/spectraShadow/representsa_")
+PROOF_FILE(
     "src/sets/spectra_shadow/spectra_shadow.cpp",
     "contSet/spectraShadow/copy contSet/spectraShadow/spectraShadow")
+PROOF_FILE("src/sets/spectra_shadow/support_function.cpp", "contSet/spectraShadow/supportFunc_")
+PROOF_FILE("src/sets/spectra_shadow/support_vector.cpp", "contSet/spectraShadow/supportFunc_")
 PROOF_FILE("src/sets/spectra_shadow/unite.cpp", "contSet/spectraShadow/or")
+PROOF_FILE("src/sets/spectra_shadow/vertices.cpp", "contSet/spectraShadow/plot")
+PROOF_FILE(
+    "src/sets/spectra_shadow/zonotope.cpp",
+    "contSet/spectraShadow/conPolyZono contSet/spectraShadow/conZonotope contSet/spectraShadow/"
+    "polyZonotope contSet/spectraShadow/zonoBundle contSet/spectraShadow/zonotope")
 PROOF_FILE("src/sets/taylm/acos.cpp", "contSet/taylm/acos")
 PROOF_FILE("src/sets/taylm/affine.cpp", "contSet/affine/affine")
 PROOF_FILE("src/sets/taylm/asin.cpp", "contSet/taylm/asin")
@@ -9619,6 +10009,7 @@ PROOF_FILE("src/specification/stl/get_clauses.cpp", "specification/stl/getClause
 PROOF_FILE("src/specification/stl/get_times.cpp", "specification/stl/getTimes")
 PROOF_FILE("src/specification/stl/get_variables.cpp", "specification/stl/getVariables")
 PROOF_FILE("src/specification/stl/globally.cpp", "specification/stl/globally")
+PROOF_FILE("src/specification/stl/gradient_robustness.cpp", "specification/stl/gradientRobustness")
 PROOF_FILE("src/specification/stl/in.cpp", "specification/stl/in")
 PROOF_FILE("src/specification/stl/is_linear_predicate.cpp", "specification/stl/isLinearPredicate")
 PROOF_FILE("src/specification/stl/is_predicate.cpp", "specification/stl/isPredicate")
@@ -9633,6 +10024,12 @@ PROOF_FILE("src/specification/stl/negation_normal_form.cpp", "specification/stl/
 PROOF_FILE("src/specification/stl/next.cpp", "specification/stl/next")
 PROOF_FILE("src/specification/stl/polytope2stl.cpp", "specification/stl/polytope2stl")
 PROOF_FILE("src/specification/stl/power.cpp", "specification/stl/power")
+PROOF_FILE(
+    "src/specification/stl/private/priv_regions.cpp",
+    "specification/stl/gradientRobustness specification/stl/robustness")
+PROOF_FILE(
+    "src/specification/stl/private/priv_regions.h",
+    "specification/stl/gradientRobustness specification/stl/robustness")
 PROOF_FILE("src/specification/stl/release.cpp", "specification/stl/release")
 PROOF_FILE("src/specification/stl/robustness.cpp", "specification/stl/robustness")
 PROOF_FILE("src/specification/stl/sampled_time.cpp", "specification/stl/sampledTime")
@@ -9819,7 +10216,7 @@ PROOF_ALGORITHM(
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
     "linearization_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
     "param_linearization",
@@ -9869,7 +10266,7 @@ PROOF_ALGORITHM(
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "linearization_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "polynomialization",

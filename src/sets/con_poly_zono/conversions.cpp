@@ -10,6 +10,7 @@
 //           ConPolyZono cPZ(E);
 //           ConPolyZono cPZ(I);
 //           ConPolyZono cPZ(T);
+//           ConPolyZono X(S);
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
@@ -18,6 +19,7 @@
 //           E - an ellipsoid of dimension n, not a batch
 //           I - an interval of dimension n, not empty and not an interval matrix
 //           T - the Taylor models of the n coordinates, a list (Error::wrong_value if empty)
+//           S - a spectrahedral shadow of dimension n: the set of S.zonotope(), which holds it
 //
 // Outputs:
 //           cPZ - the constrained polynomial zonotope of the set: its generators dependent on the
@@ -42,6 +44,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -67,6 +70,8 @@ ConPolyZono::ConPolyZono(const Ellipsoid &E) : ConPolyZono(E.con_poly_zono()) {}
 ConPolyZono::ConPolyZono(const Interval &I) : ConPolyZono(I.con_poly_zono()) {}
 
 ConPolyZono::ConPolyZono(const std::vector<Taylm> &T) : ConPolyZono(Taylm::con_poly_zono(T)) {}
+
+ConPolyZono::ConPolyZono(const SpectraShadow &S) : ConPolyZono(S.zonotope()) {}
 
 } // namespace cora::sets
 

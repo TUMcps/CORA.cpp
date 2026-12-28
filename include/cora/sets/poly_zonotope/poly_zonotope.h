@@ -102,6 +102,7 @@ class Expr;
 
 namespace cora::sets {
 
+class SpectraShadow;
 /// The exponent matrix E (h generators, p factors): one entry per dependent generator holding
 /// its p exponents.
 using Exponents = std::vector<std::vector<int>>;
@@ -189,6 +190,9 @@ class PolyZonotope : public ContSet {
     /// identifiers are 1, 2, ...
     explicit PolyZonotope(const Zonotope &Z);
 
+    /// The set of S.zonotope(), which holds the spectrahedral shadow.
+    explicit PolyZonotope(const SpectraShadow &S);
+
     /// The interval as a polynomial zonotope: the one of its zonotope.
     explicit PolyZonotope(const Interval &I);
 
@@ -260,6 +264,11 @@ class PolyZonotope : public ContSet {
     /// The dependent generators of equal exponents added into the one of the least index, the sum
     /// from the last to the first; no zero generator is dropped.
     PolyZonotope compact_gens() const;
+
+    /// Whether the set S is proven to lie in this set, and whether the answer is certain; method
+    /// "exact" (a zonotope holding a zonotope or interval) or "approx" (proof and disproof).
+    std::pair<bool, bool> contains_certified(const ContSet &S, const std::string &method = "approx",
+                                             Tol tol = std::nullopt) const;
 
     /// Whether every point (N, n) lies in one of the reduced zonotopes (order) of the 2^splits
     /// halvings of the set: false is certain, true says only that they lie in the enclosure.
@@ -334,6 +343,10 @@ class PolyZonotope : public ContSet {
     std::vector<std::vector<tensor::Expr>>
     hessian_handle(const std::optional<std::vector<int64_t>> &id_diff = std::nullopt,
                    const std::vector<int64_t> &id_param = {}, Tol tol = std::nullopt) const;
+
+    /// Zonotopes whose union lies in the set: boxes of the image of the dependent factors, each
+    /// proven, plus the independent generators; the factors are halved down to the radius tol.
+    std::vector<Zonotope> inner_approx(std::optional<double> tol = std::nullopt) const;
 
     /// Whether the set has a nonempty interior: true only if shown, see docs/cora-differences.md.
     /// tol (default: the repository tolerance) is checked and unused.
@@ -542,6 +555,8 @@ class PolyZonotope : public ContSet {
     Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
+    /// The points proven to lie in the set ("approx"); "exact" for a point or a zonotope only.
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
         return representsa(type, tol);
     }

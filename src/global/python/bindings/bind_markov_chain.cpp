@@ -83,6 +83,12 @@ void aux_build(MarkovChain &chain, const py::object &ends, const py::object &dur
     chain.build(matrix_of(ends, "ends"), matrix_of(during, "during"), input, cell);
 }
 
+/// MarkovChain `build4road` for Python.
+void aux_build4road(MarkovChain &chain, const py::object &ends, const py::object &during,
+                    int64_t input, int64_t cell) {
+    chain.build4road(matrix_of(ends, "ends"), matrix_of(during, "during"), input, cell);
+}
+
 /// MarkovChain `initial_probability` for Python.
 auto aux_initial_probability(const MarkovChain &chain, const sets::ContSet &S) {
     return values(chain.initial_probability(S));
@@ -175,6 +181,10 @@ void bind_markov_chain(py::module_ &m) {
             py::arg("cell"), docs::MarkovChain_build)
         .def("build_reach", &MarkovChain::build_reach, py::arg("R"), py::arg("input"),
              py::arg("cell"), py::arg("weights") = py::none(), docs::MarkovChain_build_reach)
+        .def("build4road", &aux_build4road, py::arg("ends"), py::arg("during"), py::arg("input"),
+             py::arg("cell"), docs::MarkovChain_build4road)
+        .def("build4road_reach", &MarkovChain::build4road_reach, py::arg("R"), py::arg("input"),
+             py::arg("cell"), py::arg("weights") = py::none(), docs::MarkovChain_build4road_reach)
         .def("display", &MarkovChain::display, docs::MarkovChain_display)
         .def("follow", &aux_follow, py::arg("points"), py::arg("radius"), py::arg("inputs"),
              docs::MarkovChain_follow)

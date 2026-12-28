@@ -44,8 +44,8 @@
 #include "cora/sets/mask.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/poly_zonotope/private/priv_image.h"
 
-#include <cstddef>
 #include <utility>
 #include <vector>
 
@@ -56,50 +56,13 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The halves of a piece: along the longest dependent generator, else the longest independent one.
-std::pair<PolyZonotope, PolyZonotope> aux_halves(const PolyZonotope &S) {
-    // a dependent generator is split first
-    if (S.num_dependent() > 0) {
-        return S.split_longest_gen();
-    }
-    // the longest independent generator g, halved in place, and the centers c -+ g/2
-    const auto n = std::size_t(S.dim());
-    std::vector<double> GI = S.independent_generators().data();
-    if (GI.empty()) {
-        return {S, S};
-    }
-    // the index k of the longest row
-    std::size_t k = 0;
-    double longest = -1.0;
-    for (std::size_t l = 0; l * n < GI.size(); ++l) {
-        double len = 0.0;
-        for (std::size_t i = 0; i < n; ++i) {
-            len += GI[l * n + i] * GI[l * n + i];
-        }
-        if (len > longest) {
-            longest = len;
-            k = l;
-        }
-    }
-    std::vector<double> g(GI.begin() + std::ptrdiff_t(k * n),
-                          GI.begin() + std::ptrdiff_t(k * n + n));
-    for (std::size_t i = 0; i < n; ++i) {
-        g[i] *= 0.5;
-        GI[k * n + i] = g[i];
-    }
-    const Tensor shift = Tensor::like(S.center(), g, {S.dim()});
-    const Tensor GIh = Tensor::like(S.center(), GI, S.independent_generators().shape());
-    return {PolyZonotope(S.center() + shift, S.generators(), GIh, S.exponents(), S.ids()),
-            PolyZonotope(S.center() - shift, S.generators(), GIh, S.exponents(), S.ids())};
-}
-
 /// The pieces after `splits` rounds of halving every piece.
 std::vector<PolyZonotope> aux_pieces(const PolyZonotope &S, int splits) {
     std::vector<PolyZonotope> pieces = {S};
     for (int round = 0; round < splits; ++round) {
         std::vector<PolyZonotope> next;
         for (const PolyZonotope &P : pieces) {
-            auto [P1, P2] = aux_halves(P);
+            auto [P1, P2] = priv_halves(P);
             next.push_back(std::move(P1));
             next.push_back(std::move(P2));
         }

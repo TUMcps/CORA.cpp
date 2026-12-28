@@ -57,13 +57,14 @@ namespace {
 using sets::Zonotope;
 
 /// The gain of FRad-C: A P C' (C P C' + F F')^-1 with P = G' G of the estimate.
-Tensor aux_adaptive_gain(const ObserveData &d, const Zonotope &R, const Tensor &FF) {
+Tensor aux_adaptive_gain(const ObserveData &d, const Tensor &A, const Zonotope &R,
+                         const Tensor &FF) {
     const Tensor &G = R.generators();
     const Tensor P = G.matrix_transpose().matmul(G);
     const Tensor PC = P.matmul(d.C.matrix_transpose());
     const Tensor S = d.C.matmul(PC) + FF;
     // L S = A P C', with S symmetric: L' = S^-1 (A P C')'
-    return S.solve(d.A.matmul(PC).matrix_transpose()).matrix_transpose();
+    return S.solve(A.matmul(PC).matrix_transpose()).matrix_transpose();
 }
 
 /// The zonotopes of the sets, and F F' of the noise for the adaptive gain.
@@ -80,15 +81,16 @@ Sets aux_sets(const ObserveData &d) {
             V.generators().matrix_transpose().matmul(V.generators())};
 }
 
-/// One step of the recursion: (A - L C) R + B u + c + L y(k) - L V + E W.
+/// One step of the recursion: (A - L C) R + drift + L y(k) - L V + E W (+ the error).
 Zonotope aux_step(const ObserveData &d, const Sets &s, const Zonotope &R, const Tensor &L,
-                  std::size_t k) {
+                  const ObserveStep &step, std::size_t k) {
     const int64_t n = d.A.shape()[0], p = d.C.shape()[0];
     const Tensor Ly = L.matmul(d.y[k].reshape(Shape{p, 1})).reshape(Shape{n});
-    return R.linear_map(d.A - L.matmul(d.C))
-        .plus(d.drift[k] + Ly)
-        .plus(s.V.linear_map(L * -1.0))
-        .plus(s.W);
+    const Zonotope next = R.linear_map(step.A - L.matmul(d.C))
+                              .plus(step.drift + Ly)
+                              .plus(s.V.linear_map(L * -1.0))
+                              .plus(s.W);
+    return step.error ? next.plus(*step.error) : next;
 }
 
 } // namespace
@@ -103,10 +105,11 @@ std::vector<sets::Set> priv_observe_intersection_free(const ObserveData &d,
     const Sets s = aux_sets(d);
     Zonotope R = s.X0;
     std::vector<sets::Set> out{sets::Set(R)};
-    // 2. each step: the gain, then the recursion, reduced
+    // 2. each step: the linearization, the gain, then the recursion, reduced
     for (std::size_t k = 0; k + 1 < d.y.size(); ++k) {
-        const Tensor L = gain ? *gain : aux_adaptive_gain(d, R, s.FF);
-        R = aux_step(d, s, R, L, k).reduce(zonotope_order);
+        const ObserveStep step = d.linearize ? d.linearize(R, k) : ObserveStep{d.A, d.drift[k]};
+        const Tensor L = gain ? *gain : aux_adaptive_gain(d, step.A, R, s.FF);
+        R = aux_step(d, s, R, L, step, k).reduce(zonotope_order);
         out.emplace_back(R);
     }
     // 3. the estimates, one per measurement

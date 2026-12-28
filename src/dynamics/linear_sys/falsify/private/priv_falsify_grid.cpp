@@ -315,21 +315,6 @@ std::vector<double> aux_step(const Discrete &D, const std::vector<double> &x, co
     return next;
 }
 
-/// The robustness of the output y: the largest a y - b over the rows of an unsafe set, the least
-/// b - a y over those of a safe set.
-double aux_robustness(const FalsifySpec &spec, const std::vector<double> &y) {
-    constexpr double kInf = std::numeric_limits<double>::infinity();
-    double r = spec.unsafe ? -kInf : kInf;
-    for (const FalsifyRow &row : spec.rows) {
-        double ay = 0;
-        for (size_t i = 0; i < y.size(); ++i) {
-            ay += row.a[i] * y[i];
-        }
-        r = spec.unsafe ? std::max(r, ay - row.b) : std::min(r, row.b - ay);
-    }
-    return r;
-}
-
 /// Adds M x to y, row by row.
 void aux_add_product(std::vector<double> &y, const std::optional<Tensor> &M, const double *x) {
     if (!M) {
@@ -385,18 +370,6 @@ std::vector<double> aux_simulate(const LinearSys &sys, const FalsifyRun &run, st
     return x;
 }
 
-/// The least robustness of the output y over the specifications that are active at the time t.
-double aux_least_robustness(const std::vector<FalsifySpec> &specs, double t, double eps,
-                            const std::vector<double> &y) {
-    double least = std::numeric_limits<double>::infinity();
-    for (const FalsifySpec &spec : specs) {
-        if (t >= spec.t_lo - eps && t <= spec.t_hi + eps) {
-            least = std::min(least, aux_robustness(spec, y));
-        }
-    }
-    return least;
-}
-
 } // namespace
 
 
@@ -424,8 +397,8 @@ double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
         t = std::max(t, o.t);
         // b. the output there
         least = std::min(
-            least, aux_least_robustness(specs, o.t, eps,
-                                        aux_output_of(sys, x, aux_input_at(run, o.t).data())));
+            least, priv_falsify_robustness(specs, o.t, eps,
+                                           aux_output_of(sys, x, aux_input_at(run, o.t).data())));
     }
     // 3. the least robustness
     return least;

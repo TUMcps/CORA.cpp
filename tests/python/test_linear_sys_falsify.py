@@ -20,7 +20,7 @@ import unittest
 
 import cora
 import numpy as np
-from cora.errors import NotSupported, WrongValue
+from cora.errors import WrongValue
 from cora.sets import Interval
 from cora.specification import Specification
 
@@ -103,8 +103,8 @@ class Falsify(unittest.TestCase):
         spec = Specification.unsafe_set(Interval(np.array([0.0, 0.0]), np.array([1.0, 1.0])))
         with self.assertRaises(WrongValue):
             self.sys.falsify([spec], initial_set=self.p["initial_set"], t_final=0.0)
-        with self.assertRaises(NotSupported):
-            self.sys.falsify([spec], algorithm="multi_opt", **self.p)
+        with self.assertRaises(WrongValue):
+            self.sys.falsify([spec], algorithm="bisection", **self.p)
 
 
 if __name__ == "__main__":

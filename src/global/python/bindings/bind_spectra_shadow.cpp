@@ -16,6 +16,7 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -80,6 +81,21 @@ auto aux_existential(const SpectraShadow &S) {
     return py::make_tuple(values(B), values(C));
 }
 
+/// SpectraShadow `contains` for Python: a set or points.
+py::object aux_contains(const SpectraShadow &S, const py::object &p, const std::string &method,
+                        Tol tol) {
+    if (py::isinstance<ContSet>(p)) {
+        return py::bool_(S.contains(py::cast<const ContSet &>(p), method, tol));
+    }
+    return values(S.contains(point_of(p, "the points"), method, tol));
+}
+
+/// SpectraShadow `is_full_dim_subspace` for Python: the flag and the basis.
+auto aux_subspace(const SpectraShadow &S, Tol tol) {
+    const auto [full, X] = S.is_full_dim_subspace(tol);
+    return py::make_tuple(full, matrix(X));
+}
+
 /// SpectraShadow `linear_map` for Python.
 auto aux_linear_map(const SpectraShadow &S, const py::object &M) {
     return S.linear_map(tensor_of(M, "the matrix"));
@@ -128,13 +144,19 @@ void bind_spectra_shadow(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def("polytope", &SpectraShadow::polytope, docs::SpectraShadow_polytope)
-        .def("zonotope", &SpectraShadow::zonotope, docs::SpectraShadow_zonotope);
+    cls.def("polytope", &SpectraShadow::polytope, py::arg("type") = "inner",
+            py::arg("splits") = 100, docs::SpectraShadow_polytope)
+        .def("zonotope", &SpectraShadow::zonotope, docs::SpectraShadow_zonotope)
+        .def("zono_bundle", &SpectraShadow::zono_bundle, docs::SpectraShadow_zono_bundle);
 
 
     // Operations ----------------------------------------------------------------------------------
 
     cls.def("cart_prod", &SpectraShadow::cart_prod, py::arg("S"), docs::SpectraShadow_cart_prod)
+        .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
+             py::arg("tol") = py::none(), docs::SpectraShadow_contains_Tensor_string_Tol)
+        .def("is_full_dim_subspace", &aux_subspace, py::arg("tol") = py::none(),
+             docs::SpectraShadow_is_full_dim_subspace)
         .def("convex_hull", &SpectraShadow::convex_hull, py::arg("S"),
              docs::SpectraShadow_convex_hull)
         .def_static("empty", &SpectraShadow::empty, py::arg("n"), docs::SpectraShadow_empty)

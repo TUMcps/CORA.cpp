@@ -48,6 +48,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "cora/specification/stl.h"
 
 #include <cstdint>
 #include <optional>
@@ -212,6 +213,16 @@ class HybridAutomaton {
           const alg::Algorithm<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
                                               const std::vector<HybridSpecification> &)> &alg,
           const std::vector<HybridSpecification> &specs = {}) const;
+
+
+    // Verification --------------------------------------------------------------------------------
+
+    /// Whether the formula spec is shown to hold for every run of problem: the reachable sets by
+    /// alg, model checked by `method` ("signals", and for one branch "rtl" or "incremental"),
+    /// with half the time steps at most `refinements` times while it is not shown.
+    bool verify(const HybridReachProblem &problem, const specification::Stl &spec,
+                const alg::HybridReach &alg, const std::string &method = "signals",
+                int64_t refinements = 0) const;
 
 
     // Conformance and identification --------------------------------------------------------------

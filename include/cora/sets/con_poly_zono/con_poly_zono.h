@@ -80,6 +80,7 @@
 
 namespace cora::sets {
 
+class SpectraShadow;
 class Capsule;
 class Ellipsoid;
 class Polytope;
@@ -152,6 +153,9 @@ class ConPolyZono : public ContSet {
     /// The set of a zonotope: its generators dependent on the identity exponents, no constraint.
     explicit ConPolyZono(const Zonotope &Z);
 
+    /// The set of S.zonotope(), which holds the spectrahedral shadow.
+    explicit ConPolyZono(const SpectraShadow &S);
+
     /// The set of a polynomial zonotope, without a constraint.
     explicit ConPolyZono(const PolyZonotope &poly);
 
@@ -209,6 +213,11 @@ class ConPolyZono : public ContSet {
     /// reads dropped; tol is checked and unused.
     ConPolyZono compact(const std::optional<std::string> &method = std::nullopt,
                         Tol tol = std::nullopt) const;
+
+    /// Whether the set S is proven to lie in this set, and whether the answer is certain; the one
+    /// method is "approx".
+    std::pair<bool, bool> contains_certified(const ContSet &S, const std::string &method = "approx",
+                                             Tol tol = std::nullopt) const;
 
     /// A set that holds the convex hull: n + 1 weighted copies of the linear combination, the
     /// weights summing to one; the independent generators are made dependent first.
@@ -373,9 +382,13 @@ class ConPolyZono : public ContSet {
     // the enclosures, the random points and the plot (one file each)
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
+    /// The points proven to lie in the set; there is no exact method.
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
         return representsa(type, tol);
     }

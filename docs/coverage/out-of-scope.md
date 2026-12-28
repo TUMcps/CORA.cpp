@@ -139,6 +139,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `specification/logicSignal/combine` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 | `specification/logicSignal/not` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 | `specification/logicSignal/or_` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `others/markovchain/set` | sets the property `field` of the MATLAB object: the partition of a `MarkovChain` is an argument of its constructor; CORA's one use (`carReach_reach`) sets the same partition again |
+| `others/simulation/priv_normalize` | scales a probability vector by the sum of another; no function of CORA calls it |
+| `others/simulation/priv_reachableSet` | the cells that the two extreme drivers reach, which `priv_singleStepDriving` uses to drop the others and rescale; the steps of `simulateOptimized`, which CORA.cpp follows, drop none |
 | `specification/logicSignal/set` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 | `specification/logicSignal/until` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 | `hybridDynamics/abstractReset/abstractReset` | MATLAB's abstract superclass of the resets; CORA.cpp's `Reset` is the `std::variant` of `LinearReset` and `NonlinearReset` |
@@ -163,6 +166,8 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `hybridDynamics/location/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
 | `hybridDynamics/transition/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
 | `hybridDynamics/parallelHybridAutomaton/priv_derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`); the merged flows and resets of a location product are built as such |
+| `contDynamics/nonlinearSys/taylor` | does not run in CORA: it reads `sys.nrOfDims` of an undefined `sys` (MATLAB R2024b: "Unable to resolve the name 'sys.nrOfDims'"); it would only write an M-file of the Taylor polynomials, and CORA.cpp derives its expressions in memory |
+| `others/powerSystem2cora/priv_createFileFromFunction` | writes the equations of the grid into MATLAB files: `power_system2cora` builds the system in memory |
 | `contDynamics/contDynamics/isemptyobject` | MATLAB plumbing of object arrays (a system of no states): a system of CORA.cpp always has its dimension, `dim()` |
 | `contDynamics/contDynamics/isequal` | the base method compares only the name and the numbers of states, inputs and outputs: each class of CORA.cpp compares all its fields (`LinearSys::isequal`) |
 | `contDynamics/contDynamics/symVariables` | builds the MATLAB symbolic vectors `x`, `u`, `y`, `o`, `p` of the Symbolic Math Toolbox: the variables of an `Expr` are positions (`Expr::var(i)`), with no names |
@@ -174,6 +179,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `others/spaceex2cora/replaceImagVarnames` | MATLAB reads the names i and j as the imaginary unit; the formula parser of CORA.cpp has no complex numbers, so a variable may have these names |
 | `others/spaceex2cora/printDynamicsFile` | writes a MATLAB file with a nonlinear function: spaceex2cora returns the finished system and generates no file |
 | `others/spaceex2cora/printMatrixConverter` | prints a matrix as MATLAB code for the generated file: spaceex2cora generates no file |
+| `others/road/intersectionAlexander` | cannot run: reads `fArray.table` and `fArray.disc`, which no function of CORA produces (MATLAB R2024b with the database of `intersectionDatabase`: `Unrecognized field name "table"`) |
+| `others/ProbOccupancyPrediction/plotIntersectionCombinations` | cannot run: an illustration without inputs or outputs that calls a function CORA does not have (`Undefined function 'relativeGridPoints'`) |
+| `others/ProbOccupancyPrediction/start_intersectionDatabase` | a script that sets fixed parameters, calls `intersectionDatabase` and opens a save dialog; its parameters are the defaults of `IntersectionParameters` |
 
 ## Not comparable with CORALean
 

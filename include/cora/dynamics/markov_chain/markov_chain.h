@@ -147,6 +147,14 @@ class MarkovChain {
     /// `ends` (K, n) at the end of the step, `during` (L, n) over it.
     void build(const Tensor &ends, const Tensor &during, int64_t input, int64_t cell);
 
+    /// build for a road: `cell` is in the first segment of the first dimension (the position) and
+    /// the columns of the other positions are copies shifted along; what passes the end is outside.
+    void build4road(const Tensor &ends, const Tensor &during, int64_t input, int64_t cell);
+
+    /// build_reach for a road, the columns copied along the positions as in build4road.
+    void build4road_reach(const std::vector<ReachSet<>> &R, int64_t input, int64_t cell,
+                          const std::optional<std::vector<double>> &weights = std::nullopt);
+
     /// The same from the reachable sets of the cell, one result per branch of a hybrid automaton,
     /// by their volume in the cells; `weights` are the shares of the branches.
     void build_reach(const std::vector<ReachSet<>> &R, int64_t input, int64_t cell,
@@ -191,6 +199,9 @@ class MarkovChain {
 
     /// The transitions of the input u, which are created if there are fewer inputs.
     Transitions &transitions(int64_t input);
+
+    /// Copies the columns of the cell to the cells of the same velocity further along the road.
+    void copy_along_road(int64_t input, int64_t cell);
 };
 
 /// Prints the block of the chain (display).

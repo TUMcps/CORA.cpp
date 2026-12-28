@@ -109,13 +109,20 @@ Cut aux_cut(const alg::LinearObserve &alg, const ObserveData &d, const Zonotope 
         alg);
 }
 
-/// The zonotope cut by the strips |C x - y| <= sigma.
+/// The zonotope cut by the strips |C x - y| <= sigma; k is the step the set was predicted by.
 Zonotope aux_intersect(const Zonotope &R, const ObserveData &d, const Tensor &y,
-                       const Tensor &sigma, const Cut &cut) {
+                       const Tensor &sigma, const Cut &cut, std::size_t k) {
     // all strips at once
     if (!cut.one_by_one) {
-        return cut.wang ? R.intersect_strip(d.C, sigma, y, *cut.wang)
-                        : R.intersect_strip(d.C, sigma, y, *cut.gain);
+        if (!cut.wang) {
+            return R.intersect_strip(d.C, sigma, y, *cut.gain);
+        }
+        // the observer of Wang et al. reads the state matrix, of a nonlinear system at R
+        Zonotope::StripObserver wang = *cut.wang;
+        if (d.linearize) {
+            wang.A = d.linearize(R, k).A;
+        }
+        return R.intersect_strip(d.C, sigma, y, wang);
     }
     // one strip after the other, each by the method or its column of the gain
     Zonotope out = R;
@@ -167,12 +174,14 @@ std::vector<sets::Set> priv_observe_strip(const ObserveData &d, const alg::Linea
     // 1. the zonotopes, the strips of the box of V, the cut and the order of the observer
     const Setup s = aux_setup(d, alg);
     // 2. the first estimate: X0 cut by y(0)
-    Zonotope R = aux_intersect(s.X0, d, d.y[0] - s.V.center(), s.sigma, s.cut);
+    Zonotope R = aux_intersect(s.X0, d, d.y[0] - s.V.center(), s.sigma, s.cut, 0);
     std::vector<sets::Set> out{sets::Set(R)};
     // 3. each step: the prediction, cut by the next measurement, reduced
     for (std::size_t k = 0; k + 1 < d.y.size(); ++k) {
-        const Zonotope predicted = R.linear_map(d.A).plus(d.drift[k]).plus(s.W);
-        R = aux_intersect(predicted, d, d.y[k + 1] - s.V.center(), s.sigma, s.cut).reduce(s.order);
+        const Zonotope predicted =
+            (d.predict ? d.predict(R, k) : R.linear_map(d.A).plus(d.drift[k])).plus(s.W);
+        R = aux_intersect(predicted, d, d.y[k + 1] - s.V.center(), s.sigma, s.cut, k)
+                .reduce(s.order);
         out.emplace_back(R);
     }
     // 4. the estimates, one per measurement

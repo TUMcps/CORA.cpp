@@ -293,6 +293,56 @@ constexpr Table aux_build() {
             priv_check_data(P); // its interval would hide an infinity
             return L.contains(P.interval(), tol);
         });
+    // a polynomial zonotope, constrained or not, holds a set if that is proven
+    aux_add_predicate<BinaryOp::contains, PolyZonotope, Interval>(
+        t, [](const PolyZonotope &A, const Interval &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, PolyZonotope, Zonotope>(
+        t, [](const PolyZonotope &A, const Zonotope &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, PolyZonotope, ZonoBundle>(
+        t, [](const PolyZonotope &A, const ZonoBundle &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, PolyZonotope, ConZonotope>(
+        t, [](const PolyZonotope &A, const ConZonotope &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, PolyZonotope, PolyZonotope>(
+        t, [](const PolyZonotope &A, const PolyZonotope &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, PolyZonotope, ConPolyZono>(
+        t, [](const PolyZonotope &A, const ConPolyZono &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    // the constrained set holds a set under the same proof, its constraints as further rows
+    aux_add_predicate<BinaryOp::contains, ConPolyZono, Interval>(
+        t, [](const ConPolyZono &A, const Interval &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, ConPolyZono, Zonotope>(
+        t, [](const ConPolyZono &A, const Zonotope &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, ConPolyZono, ZonoBundle>(
+        t, [](const ConPolyZono &A, const ZonoBundle &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, ConPolyZono, ConZonotope>(
+        t, [](const ConPolyZono &A, const ConZonotope &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, ConPolyZono, PolyZonotope>(
+        t, [](const ConPolyZono &A, const PolyZonotope &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
+    aux_add_predicate<BinaryOp::contains, ConPolyZono, ConPolyZono>(
+        t, [](const ConPolyZono &A, const ConPolyZono &B, Tol tol) {
+            return A.contains_certified(B, "approx", tol).first;
+        });
     // a box lies in a box exactly when its two corners do; the empty box lies in every box
     aux_add_predicate<BinaryOp::contains, Interval, Interval>(
         t, [](const Interval &I1, const Interval &I2, Tol tol) {
@@ -807,6 +857,11 @@ constexpr Table aux_build() {
     aux_add_predicates<BinaryOp::contains, ZonoBundle, Ellipsoid, Capsule, Polytope, ConZonotope>(
         t,
         [](const ZonoBundle &B, const auto &S, Tol tol) { return aux_facets_contain(B, S, tol); });
+    // a spectrahedral shadow is convex: the vertices decide
+    aux_add_predicates<BinaryOp::contains, SpectraShadow, Interval, Polytope, ConZonotope,
+                       ZonoBundle, Zonotope>(t, [](const SpectraShadow &P, const auto &S, Tol tol) {
+        return P.contains(S, "exact", tol);
+    });
     // an ellipsoid and a capsule are convex: the vertices decide
     aux_add_predicates<BinaryOp::contains, Ellipsoid, Polytope, ConZonotope, ZonoBundle>(
         t,

@@ -23,6 +23,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -249,6 +250,8 @@ void bind_poly_zonotope(py::module_ &m) {
 
     cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::PolyZonotope_PolyZonotope_Zonotope)
         .def(py::init<const Interval &>(), py::arg("I"), docs::PolyZonotope_PolyZonotope_Interval)
+        .def(py::init<const SpectraShadow &>(), py::arg("S"),
+             docs::PolyZonotope_PolyZonotope_SpectraShadow)
         .def(py::init<const ConZonotope &>(), py::arg("cz"),
              docs::PolyZonotope_PolyZonotope_ConZonotope)
         .def(py::init<const Capsule &>(), py::arg("C"), docs::PolyZonotope_PolyZonotope_Capsule)
@@ -331,6 +334,13 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("convex_hull",
              py::overload_cast<const Interval &>(&PolyZonotope::convex_hull, py::const_),
              py::arg("I"), docs::PolyZonotope_convex_hull_Interval)
+        .def("inner_approx", &PolyZonotope::inner_approx, py::arg("tol") = py::none(),
+             docs::PolyZonotope_inner_approx)
+        .def("contains", &contains_of<PolyZonotope>, py::arg("S"), py::arg("method") = "exact",
+             py::arg("tol") = py::none(), docs::ContSet_contains)
+        .def("contains_certified", &PolyZonotope::contains_certified, py::arg("S"),
+             py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::PolyZonotope_contains_certified)
         .def("contains_point_set", &aux_contains_point_set, py::arg("points"),
              py::arg("splits") = 4, py::arg("order") = 10, py::arg("tol") = py::none(),
              docs::PolyZonotope_contains_point_set)

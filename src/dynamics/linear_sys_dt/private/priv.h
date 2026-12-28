@@ -220,6 +220,12 @@ Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
 
 // The set-based observers ------------------------------------------------------------------------
 
+/// One step of a system linearized at an estimate: x+ = A x + drift + w + e with e in error.
+struct ObserveStep {
+    Tensor A, drift;
+    std::optional<sets::Zonotope> error = std::nullopt;
+};
+
 /// The data every observer reads, from the system and the problem: the measurements with the
 /// known parts of the output removed, the known part of each step, and the sets in the state and
 /// output space.
@@ -231,6 +237,10 @@ struct ObserveData {
     sets::Set X0;               ///< the initial set (n)
     std::optional<sets::Set> W; ///< E W (n); none: no disturbance
     std::optional<sets::Set> V; ///< F V (p); none: no noise
+    /// A nonlinear system: the set predicted from R at step k (without W), and its linearization
+    /// there; both empty for the linear system of A and drift.
+    std::function<sets::Zonotope(const sets::Zonotope &, std::size_t)> predict = {};
+    std::function<ObserveStep(const sets::Zonotope &, std::size_t)> linearize = {};
 };
 ObserveData priv_observe_data(const LinearSysDT &sys, const ObserveProblem &problem);
 

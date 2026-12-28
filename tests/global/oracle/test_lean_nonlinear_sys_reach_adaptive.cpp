@@ -16,6 +16,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
+// ORACLE: contDynamics/@nonlinearSys/initReach_adaptive.m
 // ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
 // ORACLE: coracpp/global/taylor_lin_sys
 

@@ -356,6 +356,15 @@ void falsification(const std::string &b) {
     const LinearSys E(Tensor({{-1.0}}), none, none, none, none, none, Tensor({{1.0}}));
     check(test::raises([&] { (void)falsify(E, p, above(1.0)); }, Error::not_supported, "[B E]"),
           b + ": a disturbance");
+    // the random algorithm on the sampled system reads the same terms
+    const FalsifyOptions random{.algorithm = "monte_carlo", .max_time = 1};
+    check(falsify(sys, p, above(0.5), random).falsified &&
+              !falsify(sys, p, above(0.7), random).falsified,
+          b + ": the offset, monte_carlo");
+    check(falsify(D, driven, above(0.9), random).falsified &&
+              !falsify(D, driven, above(1.1), random).falsified,
+          b + ": the feedthrough, monte_carlo");
+    check(falsify(k, p, above(0.9), random).falsified, b + ": k, monte_carlo");
 }
 
 } // namespace

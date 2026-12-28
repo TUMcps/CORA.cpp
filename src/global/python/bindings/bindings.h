@@ -18,10 +18,12 @@
 #include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys/krylov_subspace.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -695,6 +697,57 @@ inline py::object optional_values(const std::optional<Tensor> &t) {
     return t ? values(*t) : py::object(py::none());
 }
 
+/// The problem of observe, from keywords.
+inline dynamics::ObserveProblem observe_problem(const py::object &initial_set,
+                                                const py::object &measurements,
+                                                const py::object &disturbance_set,
+                                                const py::object &noise_set,
+                                                const py::object &input) {
+    const auto optional_set = [](const py::object &o) {
+        return o.is_none() ? std::optional<sets::Set>() : std::optional<sets::Set>(set_of(o));
+    };
+    return {optional_set(initial_set), optional_set(disturbance_set), optional_set(noise_set),
+            optional_array(measurements, "measurements"), optional_array(input, "input")};
+}
+
+/// `contains` of a set whose containment of sets is contains_certified: a set or points.
+template <class Set>
+py::object contains_of(const Set &C, const py::object &S, const std::string &method, Tol tol) {
+    if (py::isinstance<sets::ContSet>(S)) {
+        const sets::ContSet &inner = py::cast<const sets::ContSet &>(S);
+        return py::bool_(C.contains_certified(inner, method, tol).first);
+    }
+    return values(C.contains(point_of(S, "the points"), method, tol));
+}
+
+/// The problem of falsify, from keywords.
+inline dynamics::FalsifyProblem falsify_problem(const py::object &initial_set, double t_final,
+                                                const py::object &input_set, double t_start,
+                                                const py::object &input) {
+    dynamics::FalsifyProblem problem;
+    problem.initial_set = set_of(initial_set);
+    if (!input_set.is_none()) {
+        problem.input_set = set_of(input_set);
+    }
+    problem.t_start = t_start;
+    problem.t_final = t_final;
+    if (!input.is_none()) {
+        problem.input = point_of(input, "the nominal input");
+    }
+    return problem;
+}
+
+/// `falsify` of the system for Python.
+template <class Sys>
+dynamics::FalsifyResult
+falsify_of(const Sys &sys, const std::vector<specification::Specification> &specs,
+           const py::object &initial_set, double t_final, const py::object &input_set,
+           double t_start, const py::object &input, const std::string &algorithm, double max_time,
+           std::optional<int64_t> n_const_inp, std::optional<double> time_step) {
+    return dynamics::falsify(sys, falsify_problem(initial_set, t_final, input_set, t_start, input),
+                             specs, {algorithm, max_time, n_const_inp, time_step});
+}
+
 /// The problem of reach, from keywords; the initial set of the class S (default: a zonotope).
 template <class S = sets::Zonotope>
 dynamics::ReachProblem<S> reach_problem(const std::optional<std::type_identity_t<S>> &initial_set,
@@ -785,6 +838,7 @@ void bind_nonlin_das_sys(py::module_ &m);
 void bind_lin_param_sys(py::module_ &m);
 void bind_lin_prob_sys(py::module_ &m);
 void bind_nonlin_param_sys(py::module_ &m);
+void bind_vnnlib(py::module_ &m);
 void bind_neural_network(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_train(py::module_ &m);
@@ -801,7 +855,9 @@ void bind_atomic_proposition(py::module_ &m);
 void bind_analyzers(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_partition(py::module_ &m);
+void bind_road(py::module_ &m);
 void bind_markov_chain(py::module_ &m);
+void bind_traffic(py::module_ &m);
 void bind_spaceex(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);

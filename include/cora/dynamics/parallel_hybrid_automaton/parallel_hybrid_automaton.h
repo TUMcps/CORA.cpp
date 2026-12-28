@@ -203,6 +203,15 @@ class ParallelHybridAutomaton {
     /// specifications name location indices.
     HybridReachSet reach(const ParallelReachProblem &problem, const alg::HybridReach &alg,
                          const std::vector<HybridSpecification> &specs = {}) const;
+
+
+    // Verification --------------------------------------------------------------------------------
+
+    /// Whether the formula spec is shown to hold for every run of problem, as
+    /// HybridAutomaton::verify.
+    bool verify(const ParallelReachProblem &problem, const specification::Stl &spec,
+                const alg::HybridReach &alg, const std::string &method = "signals",
+                int64_t refinements = 0) const;
 };
 
 } // namespace cora::dynamics

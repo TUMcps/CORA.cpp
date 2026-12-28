@@ -358,8 +358,8 @@ void refusals(const std::string &b) {
     check(test::raises([&] { falsify(sys, flat, {spec}); }, Error::wrong_value),
           b + ": no horizon");
     FalsifyOptions multi;
-    multi.algorithm = "multi_opt";
-    check(test::raises([&] { falsify(sys, p, {spec}, multi); }, Error::not_supported),
+    multi.algorithm = "bisection";
+    check(test::raises([&] { falsify(sys, p, {spec}, multi); }, Error::wrong_value),
           b + ": another algorithm");
     check(
         test::raises(

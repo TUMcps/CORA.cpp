@@ -94,6 +94,8 @@ PYBIND11_MODULE(_cora, m) {
     bind_lin_param_sys(m);
     bind_lin_prob_sys(m);
     bind_nonlin_param_sys(m);
+    // the VNN-LIB reader and the networks
+    bind_vnnlib(m);
     bind_neural_network(m);
     bind_train(m);
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning needs torch tensors
@@ -110,7 +112,9 @@ PYBIND11_MODULE(_cora, m) {
     bind_analyzers(m);
     bind_hybrid(m);
     bind_partition(m);
+    bind_road(m);
     bind_markov_chain(m);
+    bind_traffic(m);
     bind_spaceex(m);
     // the oracle and the other modules
     bind_lean(m);

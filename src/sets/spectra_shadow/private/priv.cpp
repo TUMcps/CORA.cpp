@@ -7,7 +7,6 @@
 //           Tensor A = priv_equalities(b, R);
 //           Tensor A = priv_blocks({A1, A2});
 //           Tensor A = priv_with_variables(A1, before, after);
-//           priv_refuse(operation);
 //
 // Inputs:
 //           b - the right-hand sides (r)
@@ -16,7 +15,6 @@
 //           A2 - those of another one in the same variables
 //           before - the number of new variables before those of A1
 //           after - the number of new variables after them
-//           operation - the name of an operation that needs a semidefinite program
 //
 // Outputs:
 //           A - the matrices (m + 1, k, k)
@@ -34,17 +32,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/spectra_shadow/private/priv.h"
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-#include <string>
 #include <vector>
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
+
+Tensor priv_negated(const Tensor &A) {
+    // 1. from zero, so that a zero entry stays +0
+    return A.zeros_like() - A;
+}
 
 Tensor priv_rows(const Tensor &b, const Tensor &R) {
     // 1. without a row the matrix 1, which holds
@@ -53,13 +54,14 @@ Tensor priv_rows(const Tensor &b, const Tensor &R) {
         return Tensor::concat({one, b.zeros_like({R.size(1), 1, 1})}, 0);
     }
     // 2. b on the diagonal of A_0, minus the columns of R on those of the others
-    const Tensor rows = Tensor::concat({b.expand_dims(0), R.matrix_transpose() * -1.0}, 0);
+    const Tensor rows = Tensor::concat({b.expand_dims(0), priv_negated(R.matrix_transpose())}, 0);
     return rows.expand_dims(-1).diag();
 }
 
 Tensor priv_equalities(const Tensor &b, const Tensor &R) {
     // 1. both signs as rows
-    return priv_rows(Tensor::concat({b, b * -1.0}, 0), Tensor::concat({R, R * -1.0}, 0));
+    return priv_rows(Tensor::concat({b, priv_negated(b)}, 0),
+                     Tensor::concat({R, priv_negated(R)}, 0));
 }
 
 Tensor priv_blocks(const std::vector<Tensor> &parts) {
@@ -89,13 +91,6 @@ Tensor priv_with_variables(const Tensor &A, int64_t before, int64_t after) {
     return Tensor::concat({A.slice(0, 0, 1), A.zeros_like({before, k, k}), A.slice(0, 1, m),
                            A.zeros_like({after, k, k})},
                           0);
-}
-
-void priv_refuse(const std::string &operation) {
-    // 1. by its name
-    CORA_FAIL(Error::not_supported, "SpectraShadow." + operation +
-                                        " needs a semidefinite program, and there is no solver "
-                                        "for it");
 }
 
 } // namespace cora::sets

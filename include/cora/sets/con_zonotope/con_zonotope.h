@@ -227,6 +227,9 @@ class ConZonotope : public ContSet {
     /// The constrained zonotope of a zonotope: its center and generators, no constraints.
     explicit ConZonotope(const Zonotope &Z);
 
+    /// The set of S.zonotope(), which holds the spectrahedral shadow.
+    explicit ConZonotope(const SpectraShadow &S);
+
     /// The constrained zonotope of a polytope: method "exact:supportFunc" or "exact:vertices".
     explicit ConZonotope(const Polytope &P, const std::string &method = "exact:supportFunc",
                          const std::optional<Interval> &box = std::nullopt);

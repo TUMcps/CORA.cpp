@@ -70,6 +70,13 @@ auto aux_stl_model_check_trace(const Stl &phi, const py::object &x, const std::v
     return phi.model_check_trace(matrix_of(x, "the states"), t);
 }
 
+/// Stl `gradient_robustness` for Python.
+auto aux_stl_gradient_robustness(const Stl &phi, const py::object &x,
+                                 const std::vector<double> &t) {
+    const auto [value, grad] = phi.gradient_robustness(matrix_of(x, "the states"), t);
+    return py::make_tuple(value, values(grad));
+}
+
 /// Stl `robustness` for Python.
 auto aux_stl_robustness(const Stl &phi, const py::object &x, const std::vector<double> &t) {
     return phi.robustness(matrix_of(x, "the states"), t);
@@ -177,6 +184,8 @@ void bind_stl(py::module_ &m) {
         .def("model_check_trace", &aux_stl_model_check_trace, py::arg("x"), py::arg("t"),
              docs::Stl_model_check_trace)
         .def("robustness", &aux_stl_robustness, py::arg("x"), py::arg("t"), docs::Stl_robustness)
+        .def("gradient_robustness", &aux_stl_gradient_robustness, py::arg("x"), py::arg("t"),
+             docs::Stl_gradient_robustness)
         .def("is_predicate", &Stl::is_predicate, docs::Stl_is_predicate)
         .def("is_linear_predicate", &Stl::is_linear_predicate, docs::Stl_is_linear_predicate)
         .def_static("proposition", &Stl::proposition, py::arg("name"), py::arg("ap"),

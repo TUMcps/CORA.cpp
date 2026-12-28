@@ -3076,6 +3076,119 @@
    "flags": [
     "dtype:dops.guaranteed"
    ]
+  },
+  "spectraShadow.and": {
+   "status": "proven",
+   "reason": "the handler runs `SpectraShadow.inter`, which holds the intersection (the script reads the padding sum inside it as a second definition)",
+   "lean": [
+    "Float.SpectraShadow.inter"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.inter_outer"
+   ]
+  },
+  "spectraShadow.enclose": {
+   "status": "proven",
+   "reason": "the handler runs `ContSet.enclose` at the shadow's instances (`mtimes`, `plus`, `convHull_`), which holds the hull",
+   "lean": [
+    "ContSet.enclose"
+   ],
+   "theorems": [
+    "ContSet.enclose_outer"
+   ]
+  },
+  "spectraShadow.ofZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.Zonotope.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Zonotope.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofInterval": {
+   "status": "proven",
+   "reason": "the handler runs `Interval.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.Interval.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Interval.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofConZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `ConZonotope.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.ConZonotope.spectraShadow"
+   ],
+   "theorems": [
+    "Float.ConZonotope.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofPolytope": {
+   "status": "proven",
+   "reason": "the handler runs `HPolytope.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.HPolytope.spectraShadow"
+   ],
+   "theorems": [
+    "Float.HPolytope.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofCapsule": {
+   "status": "proven",
+   "reason": "the handler runs `Capsule.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.Capsule.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Capsule.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofZonoBundle": {
+   "status": "proven",
+   "reason": "the handler runs `ZonoBundle.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.ZonoBundle.spectraShadow"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofEllipsoid": {
+   "status": "proven",
+   "reason": "the handler runs `Ellipsoid.spectraShadow`, the set itself",
+   "lean": [
+    "Float.Ellipsoid.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.spectraShadow_exact"
+   ]
+  },
+  "linearReset.lift": {
+   "status": "proven",
+   "reason": "the handler runs `LinearReset.lift` and `LinearReset.liftInput`, which read as the old reset at the bound states and inputs (injective binds)",
+   "lean": [
+    "LinearReset.lift",
+    "LinearReset.liftInput"
+   ],
+   "theorems": [
+    "LinearReset.lift_bind",
+    "LinearReset.lift_of_not_mem",
+    "LinearReset.liftInput_bind"
+   ]
+  },
+  "nonlinearReset.lift": {
+   "status": "proven",
+   "reason": "the handler runs `NonlinearReset.liftCora`: at a bound state its expression reads as the old one (injective binds)",
+   "lean": [
+    "NonlinearReset.liftCora"
+   ],
+   "theorems": [
+    "NonlinearReset.liftCora_bind"
+   ]
   }
  },
  "trivial": {
@@ -3446,7 +3559,22 @@
   "specification/onlineReachSetAnalyzer/observeSet": "observations of nonempty, pairwise disjoint times that are final, with a propagation after every one; a verdict true or false (unknown is not claimed); propositions that are boxes",
   "specification/onlineReachSetAnalyzer/getVerdict": "as for observeSet",
   "contSet/ellipsoid/plus": "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones (a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)",
-  "contSet/conPolyZono/enclose": "two sets with the same factors, exponents and constraints; an interval as the added set is taken as its zonotope"
+  "contSet/conPolyZono/enclose": "two sets with the same factors, exponents and constraints; an interval as the added set is taken as its zonotope",
+  "contSet/zoo/plus": "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six methods and an operand that is a number or an interval are not compared",
+  "contSet/zoo/minus": "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six methods and an operand that is a number or an interval are not compared",
+  "contSet/zoo/uminus": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/times": "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six methods and an operand that is a number or an interval are not compared",
+  "contSet/zoo/mtimes": "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six methods and an operand that is a number or an interval are not compared",
+  "contSet/zoo/rdivide": "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six methods and an operand that is a number or an interval are not compared",
+  "contSet/zoo/mrdivide": "of two zoos of the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six methods and an operand that is a number or an interval are not compared",
+  "contSet/zoo/interval": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/uplus": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/spectraShadow/plus": "of two shadows; the sum with a vector is not compared",
+  "contSet/interval/spectraShadow": "a bounded, nonempty interval (through its zonotope); an unbounded one is not compared",
+  "contSet/ellipsoid/spectraShadow": "a nonempty ellipsoid",
+  "contSet/capsule/spectraShadow": "a nonempty capsule",
+  "contSet/polytope/spectraShadow": "a polytope given by its halfspaces and equalities",
+  "hybridDynamics/transition/lift": "a polytope guard and a linear reset"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

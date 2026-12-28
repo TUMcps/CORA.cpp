@@ -1,8 +1,9 @@
 // set_difference - the difference of two polygons
 //
-// The pieces of the polygon are made disjoint, then each is cut by every piece of S in turn: a step
-// leaves one convex part per edge of the subtracted hull (priv_minus_piece). The parts are disjoint
-// and convex; the result is the closure of the difference.
+// The pieces of the polygon are made disjoint, then each is cut by every piece of S that overlaps
+// it: a step leaves one convex part per edge of the subtracted hull (priv_minus_piece). Parts that
+// share an edge and have a convex union are joined, parts thinner than 1e-9 dropped (priv_merge).
+// The parts are disjoint and convex; the result is the closure of the difference.
 //
 // Syntax:
 //           R = pgon.set_difference(S);
@@ -67,7 +68,7 @@ Polygon Polygon::set_difference(const Polygon &S) const {
         parts.insert(parts.end(), mine.begin(), mine.end());
     }
     // 5. the polygon
-    return priv_polygon_of(parts, like_);
+    return priv_polygon_of(priv_merge(parts), like_);
 }
 
 } // namespace cora::sets

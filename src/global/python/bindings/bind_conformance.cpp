@@ -17,17 +17,20 @@
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/dynamics/test_suite.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/discrete_standard.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
+#include "cora/dynamics/linear_sys_dt/conf_synth_gray.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -187,6 +190,40 @@ auto aux_linear_sys_dt_conform(const LinearSysDT &s, const Trajectory &test_suit
         step_algorithm<alg::Conform>(alg, options));
 }
 
+/// `falsify` of a black box for Python: simulate(x0, u) returns a Trajectory.
+FalsifyResult aux_falsify_black_box(const py::function &simulate,
+                                    const std::vector<specification::Specification> &specs,
+                                    const py::object &initial_set, double t_final,
+                                    const py::object &input_set, double t_start,
+                                    const py::object &input, const std::string &algorithm,
+                                    double max_time, std::optional<int64_t> n_const_inp) {
+    const FalsifySimulation run = [&](const Tensor &x0, const Tensor &u) {
+        return simulate(values(x0), values(u)).cast<Trajectory>();
+    };
+    return falsify(run, falsify_problem(initial_set, t_final, input_set, t_start, input), specs,
+                   {algorithm, max_time, n_const_inp, std::nullopt});
+}
+
+/// `conf_synth_gray` for Python: sys_of_p is called with the list of all parameters.
+auto aux_conf_synth_gray(const py::function &sys_of_p, const Trajectory &test_suite,
+                         const Zonotope &initial_set, const std::vector<double> &p0,
+                         const std::vector<int64_t> &free, const std::vector<double> &lb,
+                         const std::vector<double> &ub, const std::optional<Zonotope> &input_set,
+                         const std::optional<Zonotope> &disturbance_set,
+                         const std::optional<Zonotope> &noise_set, double t_final,
+                         int max_evaluations, const std::string &alg, const py::kwargs &kwargs) {
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    const ConfSynthGray r = conf_synth_gray(
+        [&](const std::vector<double> &p) { return py::cast<LinearSysDT>(sys_of_p(p)); },
+        test_suite,
+        reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(), t_final),
+        {p0, free, lb, ub, max_evaluations}, step_algorithm<alg::Conform>(alg, options));
+    return py::make_tuple(r.p, r.sys, r.result, r.evaluations);
+}
+
 /// LinearSysDT `isconform` for Python.
 auto aux_linear_sys_dt_isconform(const LinearSysDT &s, const Trajectory &test_suite,
                                  const Zonotope &initial_set,
@@ -230,16 +267,12 @@ auto aux_linear_sys_dt_observe(const LinearSysDT &s, const py::object &initial_s
                                const py::object &noise_set, const py::object &input,
                                const std::string &alg, const py::kwargs &kwargs) {
     const cora::detail::NamedCall call("LinearSysDT.observe"); // the messages name the Python call
-    const auto optional_set = [](const py::object &o) {
-        return o.is_none() ? std::optional<Set>() : std::optional<Set>(set_of(o));
-    };
     py::dict options;
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    const ObserveProblem problem{
-        optional_set(initial_set), optional_set(disturbance_set), optional_set(noise_set),
-        optional_array(measurements, "measurements"), optional_array(input, "input")};
+    const ObserveProblem problem =
+        observe_problem(initial_set, measurements, disturbance_set, noise_set, input);
     return s.observe(problem, step_algorithm<alg::LinearObserve>(alg, options));
 }
 
@@ -436,10 +469,27 @@ void bind_conformance(py::module_ &m) {
         .def("simulate_constrained", &aux_linear_sys_dt_simulate_constrained, py::arg("x0"),
              py::arg("targets"), py::arg("input_set"), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("rng") = py::none(),
-             docs::LinearSysDT_simulate_constrained);
+             docs::LinearSysDT_simulate_constrained)
+        .def("falsify", &falsify_of<LinearSysDT>, py::arg("specs"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+             py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
+             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+             py::arg("time_step") = py::none(),
+             docs::falsify_LinearSysDT_FalsifyProblem_vectorSpecification_FalsifyOptions);
 
 
     // Test suites ---------------------------------------------------------------------------------
+
+    m.def("falsify", &aux_falsify_black_box, py::arg("simulate"), py::arg("specs"),
+          py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
+          py::arg("t_start") = 0.0, py::arg("input") = py::none(), py::arg("algorithm") = "koopman",
+          py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+          docs::falsify_FalsifySimulation_FalsifyProblem_vectorSpecification_FalsifyOptions);
+    m.def("conf_synth_gray", &aux_conf_synth_gray, py::arg("sys_of_p"), py::arg("test_suite"),
+          py::arg("initial_set"), py::arg("p0"), py::arg("free"), py::arg("lb"), py::arg("ub"),
+          py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
+          py::arg("noise_set") = py::none(), py::arg("t_final") = 0.0,
+          py::arg("max_evaluations") = 1000, py::arg("alg") = "white", docs::conf_synth_gray);
 
     m.def(
         "create_test_suite", &aux_create_test_suite, py::arg("sys"), py::arg("initial_set"),

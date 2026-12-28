@@ -75,7 +75,8 @@ SpectraShadow SpectraShadow::linear_map(const Tensor &M) const {
     // 1. the point z = c + G' beta as new variables, by two rows per dimension
     const int64_t n = dim(), m = num_generators();
     const Tensor R = Tensor::concat({G_.matrix_transpose(), c_.eye_like(n) * -1.0}, 1);
-    const Tensor A = priv_blocks({priv_with_variables(A_, 0, n), priv_equalities(c_ * -1.0, R)});
+    const Tensor A =
+        priv_blocks({priv_with_variables(A_, 0, n), priv_equalities(priv_negated(c_), R)});
     // 2. the image M z
     return SpectraShadow(A, c_.zeros_like({M.size(0)}),
                          Tensor::concat({c_.zeros_like({m, M.size(0)}), M.matrix_transpose()}, 0));

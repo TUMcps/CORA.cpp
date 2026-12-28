@@ -47,6 +47,8 @@
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/trajectory/trajectory.h"
@@ -99,6 +101,15 @@ class NonlinearSysDT : public DiscDynamics {
     Tensor next_state(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
     /// g at x and u.
     Tensor output(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The estimates of the state at the K steps of the measurements by the observer (FRadA,
+    /// FRadB, FRadC, VolMinA or VolMinB; y = g(x, u) linear), linearized with `lin`.
+    ReachSet<sets::Set> observe(const ObserveProblem &problem,
+                                const alg::LinearObserve &alg = alg::FRadA{},
+                                const alg::DiscreteLinearization &lin = {}) const;
 
 
     // Simulation ----------------------------------------------------------------------------------

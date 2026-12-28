@@ -14,6 +14,7 @@
 #include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
@@ -51,6 +52,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/stl.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
@@ -415,16 +417,11 @@ std::vector<HybridSpecification> aux_hybrid_specs(const py::list &specs) {
     return hs;
 }
 
-/// HybridAutomaton `reach` for Python.
-auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initial_set,
-                                double t_final, const py::object &time_step, int64_t start_location,
-                                double t_start, const py::object &input_set,
-                                const std::vector<int64_t> &final_locations,
-                                const std::string &algorithm, const py::object &flow,
-                                const std::string &guard_intersect,
-                                const std::vector<std::string> &enclose, int guard_order,
-                                const std::string &box, int fm_passes, const py::list &specs,
-                                bool intersect_invariant, const py::dict &guard_options) {
+/// The problem of HybridAutomaton `reach` and `verify` from the Python arguments.
+HybridReachProblem aux_hybrid_problem(const Zonotope &initial_set, double t_final,
+                                      int64_t start_location, double t_start,
+                                      const py::object &input_set,
+                                      const std::vector<int64_t> &final_locations) {
     HybridReachProblem p;
     p.initial_set = initial_set;
     p.t_final = t_final;
@@ -437,10 +434,75 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
     } else if (!input_set.is_none()) {
         p.input_set = py::cast<std::vector<Zonotope>>(input_set);
     }
+    return p;
+}
+
+/// HybridAutomaton `reach` for Python.
+auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initial_set,
+                                double t_final, const py::object &time_step, int64_t start_location,
+                                double t_start, const py::object &input_set,
+                                const std::vector<int64_t> &final_locations,
+                                const std::string &algorithm, const py::object &flow,
+                                const std::string &guard_intersect,
+                                const std::vector<std::string> &enclose, int guard_order,
+                                const std::string &box, int fm_passes, const py::list &specs,
+                                bool intersect_invariant, const py::dict &guard_options) {
+    const HybridReachProblem p = aux_hybrid_problem(initial_set, t_final, start_location, t_start,
+                                                    input_set, final_locations);
     return HA.reach(p,
                     aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
                                    guard_order, box, fm_passes, intersect_invariant, guard_options),
                     aux_hybrid_specs(specs));
+}
+
+/// HybridAutomaton `verify` for Python.
+auto aux_hybrid_verify(const HybridAutomaton &HA, const specification::Stl &spec,
+                       const Zonotope &initial_set, double t_final, const py::object &time_step,
+                       int64_t start_location, double t_start, const py::object &input_set,
+                       const std::string &method, const std::string &algorithm,
+                       const py::object &flow, const std::string &guard_intersect,
+                       const std::vector<std::string> &enclose, int guard_order,
+                       const std::string &box, int fm_passes, int64_t refinements,
+                       bool intersect_invariant, const py::dict &guard_options) {
+    const HybridReachProblem p =
+        aux_hybrid_problem(initial_set, t_final, start_location, t_start, input_set, {});
+    return HA.verify(p, spec,
+                     aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
+                                    guard_order, box, fm_passes, intersect_invariant,
+                                    guard_options),
+                     method, refinements);
+}
+
+/// ParallelHybridAutomaton `verify` for Python.
+auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification::Stl &spec,
+                         const Zonotope &initial_set, double t_final, const py::object &time_step,
+                         const std::vector<int64_t> &start_locations, double t_start,
+                         const std::optional<Zonotope> &input_set, const std::string &method,
+                         const std::string &algorithm, const py::object &flow,
+                         const std::string &guard_intersect,
+                         const std::vector<std::string> &enclose, int guard_order,
+                         const std::string &box, int fm_passes, int64_t refinements,
+                         bool intersect_invariant, const py::dict &guard_options) {
+    const ParallelReachProblem p{.initial_set = initial_set,
+                                 .start_locations = start_locations,
+                                 .t_start = t_start,
+                                 .t_final = t_final,
+                                 .input_set = input_set};
+    return PHA.verify(p, spec,
+                      aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
+                                     guard_order, box, fm_passes, intersect_invariant,
+                                     guard_options),
+                      method, refinements);
+}
+
+/// HybridAutomaton `falsify` for Python.
+dynamics::FalsifyResult aux_hybrid_falsify(
+    const HybridAutomaton &HA, const std::vector<specification::Specification> &specs,
+    const py::object &initial_set, double t_final, const py::object &input_set, double t_start,
+    const py::object &input, const std::string &algorithm, double max_time,
+    std::optional<int64_t> n_const_inp, std::optional<double> time_step, int64_t start_location) {
+    return dynamics::falsify(HA, falsify_problem(initial_set, t_final, input_set, t_start, input),
+                             specs, {algorithm, max_time, n_const_inp, time_step}, start_location);
 }
 
 /// HybridAutomaton `simulate` for Python.
@@ -724,6 +786,21 @@ void bind_hybrid(py::module_ &m) {
              py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
              py::arg("intersect_invariant") = false, py::arg("guard_options") = py::dict(),
              docs::HybridAutomaton_reach_HybridReachProblem_HybridReach_vectorHybridSpecification)
+        .def("verify", &aux_hybrid_verify, py::arg("spec"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("time_step"), py::arg("start_location") = 0,
+             py::arg("t_start") = 0.0, py::arg("input_set") = py::none(),
+             py::arg("method") = "signals", py::arg("alg") = "standard",
+             py::arg("flow") = py::none(), py::arg("guard_intersect") = "zono_girard",
+             py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
+             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("refinements") = 0,
+             py::arg("intersect_invariant") = false, py::arg("guard_options") = py::dict(),
+             docs::HybridAutomaton_verify)
+        .def("falsify", &aux_hybrid_falsify, py::arg("specs"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+             py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
+             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+             py::arg("time_step") = py::none(), py::arg("start_location") = 0,
+             docs::falsify_HybridAutomaton_FalsifyProblem_vectorSpecification_FalsifyOptions_int64t)
         .def("simulate", &aux_hybrid_automaton_simulate, py::arg("initial_state"),
              py::arg("t_final"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("time_step") = 0.01,
@@ -786,6 +863,15 @@ void bind_hybrid(py::module_ &m) {
              py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
              py::arg("intersect_invariant") = false, py::arg("guard_options") = py::dict(),
              docs::ParallelHybridAutomaton_reach)
+        .def("verify", &aux_parallel_verify, py::arg("spec"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("time_step"), py::arg("start_locations"),
+             py::arg("t_start") = 0.0, py::arg("input_set") = py::none(),
+             py::arg("method") = "signals", py::arg("alg") = "standard",
+             py::arg("flow") = py::none(), py::arg("guard_intersect") = "zono_girard",
+             py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
+             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("refinements") = 0,
+             py::arg("intersect_invariant") = false, py::arg("guard_options") = py::dict(),
+             docs::ParallelHybridAutomaton_verify)
         .def("simulate", &aux_parallel_simulate, py::arg("initial_state"), py::arg("t_final"),
              py::arg("start_locations"), py::arg("t_start") = 0.0, py::arg("input") = py::none(),
              py::arg("time_step") = 0.01, docs::ParallelHybridAutomaton_simulate)
