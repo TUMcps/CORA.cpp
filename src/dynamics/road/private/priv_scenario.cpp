@@ -178,8 +178,8 @@ Ring aux_circle(const XmlNode &circle, const Pose &pose) {
 
 /// The pose of a state: position, orientation.
 Pose aux_pose(const XmlNode &state) {
-    const XmlNode &point = priv_first(state, {"position", "point"});
-    return {priv_number(point, {"x"}), priv_number(point, {"y"}),
+    const XmlNode *point = &priv_first(state, {"position", "point"});
+    return {priv_number(*point, {"x"}), priv_number(*point, {"y"}),
             priv_number(state, {"orientation", "exact"})};
 }
 
@@ -356,21 +356,21 @@ sets::Polygon priv_lane_area(const Lane &lane) {
 
 void priv_static(const XmlNode &obstacle, Scenario &scenario) {
     // 1. the shape at the initial pose
-    const XmlNode &shape = priv_first(obstacle, {"shape"});
+    const XmlNode *shape = &priv_first(obstacle, {"shape"});
     const Pose pose = aux_pose(priv_first(obstacle, {"initialState"}));
     // 2. one obstacle per region
-    for (sets::Polygon &region : sets::Polygon(priv_shape(shape, pose)).get_regions()) {
+    for (sets::Polygon &region : sets::Polygon(priv_shape(*shape, pose)).get_regions()) {
         scenario.static_obstacles.push_back(std::move(region));
     }
 }
 
 void priv_dynamic(const XmlNode &obstacle, Scenario &scenario) {
     // 1. the shape and the start
-    const XmlNode &shape = priv_first(obstacle, {"shape"});
-    const XmlNode &start = priv_first(obstacle, {"initialState"});
+    const XmlNode *shape = &priv_first(obstacle, {"shape"});
+    const XmlNode *start = &priv_first(obstacle, {"initialState"});
     // 2. the initial place at time 0
     scenario.dynamic_obstacles.push_back(
-        {sets::Polygon(priv_shape(shape, aux_pose(start))),
+        {sets::Polygon(priv_shape(*shape, aux_pose(*start))),
          sets::Interval(aux_numbers({0.0}, {1}), aux_numbers({0.0}, {1}))});
     // 3. then the occupancies, else the states of the trajectory
     const std::vector<const XmlNode *> occupancies = priv_all(obstacle, "occupancySet");
@@ -383,7 +383,7 @@ void priv_dynamic(const XmlNode &obstacle, Scenario &scenario) {
         }
     } else if (!trajectories.empty()) {
         for (const XmlNode *state : priv_all(*trajectories.front(), "state")) {
-            aux_add(priv_shape(shape, aux_pose(*state)), priv_first(*state, {"time"}), scenario);
+            aux_add(priv_shape(*shape, aux_pose(*state)), priv_first(*state, {"time"}), scenario);
         }
     } else {
         priv_warn(Warning::ignored_input, obstacle.place,
