@@ -85,6 +85,8 @@ struct FalsifyOptions {
     double max_time = 600;
     /// Solve once for this many input intervals; none: refine from 5.
     std::optional<int64_t> n_const_inp = std::nullopt;
+    /// The step of the grid of a continuous-time nonlinear system, required there; else unread.
+    std::optional<double> time_step = std::nullopt;
 };
 
 /// The violating run: the initial state, and the input of each piece of the merged grid of the

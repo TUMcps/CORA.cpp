@@ -8,7 +8,8 @@ identification.
 The built-in algorithms are the classes of `alg`; one written in Python is registered with
 `register_algorithm`, its options typed as in `options` (`Option`, `TimeStep`, ...). `mat_exp` is
 the matrix exponential of the linear systems. `spaceex2cora` reads the models of SpaceEx,
-`cora2spaceex` writes them.
+`cora2spaceex` writes them. `conf_synth_gray` is grey-box
+conformance.
 
     from cora.dynamics import LinearSys, ReachProblem, alg
     from cora.sets import Zonotope
@@ -78,6 +79,7 @@ from .._cora import (
     Transition,
     VerifyLoop,
     VerifyResult,
+    conf_synth_gray,
     cora2spaceex,
     create_test_suite,
     krylov_subspace,
@@ -101,6 +103,7 @@ from .options import (
 
 
 __all__ = [
+    "conf_synth_gray",
     "AffineSolution",
     "Algorithm",
     "ErrorOrder",

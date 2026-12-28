@@ -279,7 +279,13 @@ void bind_nonlinear_sys(py::module_ &m) {
 
     // Verification --------------------------------------------------------------------------------
 
-    cls.def("verify", &aux_verify, docs::NonlinearSys_verify);
+    cls.def("verify", &aux_verify, docs::NonlinearSys_verify)
+        .def("falsify", &falsify_of<NonlinearSys>, py::arg("specs"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+             py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
+             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+             py::arg("time_step") = py::none(),
+             docs::falsify_NonlinearSys_FalsifyProblem_vectorSpecification_FalsifyOptions);
 }
 
 // NOLINTEND(backend,clones)

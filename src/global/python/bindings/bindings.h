@@ -18,9 +18,11 @@
 #include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys/krylov_subspace.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -665,6 +667,26 @@ inline dynamics::ObserveProblem observe_problem(const py::object &initial_set,
     };
     return {optional_set(initial_set), optional_set(disturbance_set), optional_set(noise_set),
             optional_array(measurements, "measurements"), optional_array(input, "input")};
+}
+
+/// `falsify` of the system for Python.
+template <class Sys>
+dynamics::FalsifyResult
+falsify_of(const Sys &sys, const std::vector<specification::Specification> &specs,
+           const py::object &initial_set, double t_final, const py::object &input_set,
+           double t_start, const py::object &input, const std::string &algorithm, double max_time,
+           std::optional<int64_t> n_const_inp, std::optional<double> time_step) {
+    dynamics::FalsifyProblem problem;
+    problem.initial_set = set_of(initial_set);
+    if (!input_set.is_none()) {
+        problem.input_set = set_of(input_set);
+    }
+    problem.t_start = t_start;
+    problem.t_final = t_final;
+    if (!input.is_none()) {
+        problem.input = point_of(input, "the nominal input");
+    }
+    return dynamics::falsify(sys, problem, specs, {algorithm, max_time, n_const_inp, time_step});
 }
 
 /// The problem of reach, from keywords; the initial set of the class S (default: a zonotope).

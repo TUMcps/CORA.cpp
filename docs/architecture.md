@@ -323,6 +323,12 @@ system.
 - `examples/cpp/example_spaceex_reach_01_bouncing_ball.cpp` loads a model and computes its reachable
   set, `examples/python/example_spaceex_reach_01_bouncing_ball.py` does the same in Python.
 
+**Sampled systems are falsified by one method.** `falsify` of a `LinearSysDT`, `NonlinearSysDT` or
+`NonlinearSys` linearizes along a run and solves one linear program per step
+(`dynamics/dynamics/falsify`); it shares the confirmation of a violation and the refinement
+of the grid with `falsify` of a `LinearSys`. Only `single_opt` and safe or unsafe sets; the
+hybrid automata, `multi_opt`, `koopman`, `monte_carlo` and STL formulas are refused or absent.
+
 **Sets are immutable values.**
 - An operation returns a new set, and the members are private behind accessors (`center()`,
   `generators()`), so a set cannot be changed after its checks.

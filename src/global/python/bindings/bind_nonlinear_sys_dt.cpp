@@ -189,10 +189,16 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("observe", &aux_observe, py::arg("initial_set"), py::arg("measurements"),
-            py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("input") = py::none(), py::arg("alg") = "frad_a", py::arg("tensor_order") = 2,
-            py::arg("error_order") = 1, docs::NonlinearSysDT_observe);
+    cls.def("falsify", &falsify_of<NonlinearSysDT>, py::arg("specs"), py::arg("initial_set"),
+            py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+            py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
+            py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+            py::arg("time_step") = py::none(),
+            docs::falsify_NonlinearSysDT_FalsifyProblem_vectorSpecification_FalsifyOptions)
+        .def("observe", &aux_observe, py::arg("initial_set"), py::arg("measurements"),
+             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
+             py::arg("input") = py::none(), py::arg("alg") = "frad_a", py::arg("tensor_order") = 2,
+             py::arg("error_order") = 1, docs::NonlinearSysDT_observe);
 
 
     // Simulation ----------------------------------------------------------------------------------

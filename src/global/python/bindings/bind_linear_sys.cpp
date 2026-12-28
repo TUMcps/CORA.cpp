@@ -343,24 +343,6 @@ auto aux_verify(const py::object &self, const py::args &args, const py::kwargs &
         });
 }
 
-/// LinearSys `falsify` for Python.
-auto aux_falsify(const LinearSys &sys, const std::vector<Specification> &specs,
-                 const py::object &initial_set, double t_final, const py::object &input_set,
-                 double t_start, const py::object &input, const std::string &algorithm,
-                 double max_time, std::optional<int64_t> n_const_inp) {
-    FalsifyProblem problem;
-    problem.initial_set = set_of(initial_set);
-    if (!input_set.is_none()) {
-        problem.input_set = set_of(input_set);
-    }
-    problem.t_start = t_start;
-    problem.t_final = t_final;
-    if (!input.is_none()) {
-        problem.input = point_of(input, "the nominal input");
-    }
-    return falsify(sys, problem, specs, {algorithm, max_time, n_const_inp});
-}
-
 /// LinearSys `identify` for Python.
 auto aux_identify(const Trajectory &trajectories, const std::string &alg,
                   const py::kwargs &kwargs) {
@@ -485,10 +467,12 @@ void bind_linear_sys(py::module_ &m) {
 
     cls.def("verify", &aux_verify,
             docs::LinearSys_verify_ReachProblem_vectorSpecification_LinearVerify)
-        .def("falsify", &aux_falsify, py::arg("specs"), py::arg("initial_set"), py::arg("t_final"),
-             py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+        .def("falsify", &falsify_of<LinearSys>, py::arg("specs"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
-             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(), docs::falsify);
+             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+             py::arg("time_step") = py::none(),
+             docs::falsify_LinearSys_FalsifyProblem_vectorSpecification_FalsifyOptions);
 
 
     // Conformance and identification --------------------------------------------------------------

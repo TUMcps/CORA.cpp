@@ -37,7 +37,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/falsify.h"
-#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
@@ -248,8 +247,7 @@ Affine aux_block(int64_t vars, int64_t first, int64_t count) {
 }
 
 /// The program of the initial set and the input set.
-Program aux_base(const LinearSys &sys, const FalsifyProblem &problem, int64_t vars, int64_t N) {
-    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+Program aux_base(int64_t n, int64_t m, const FalsifyProblem &problem, int64_t vars, int64_t N) {
     Program P;
     for (int64_t i = 0; i < vars; ++i) {
         P.add_var(-kInf, kInf);
@@ -360,13 +358,13 @@ FalsifySolution aux_least(const Program &base, double eps, const FalsifyGrid &gr
 
 // ===========================================  MAIN  =========================================== //
 
-FalsifySolution priv_falsify_solve(const LinearSys &sys, const FalsifyProblem &problem,
+FalsifySolution priv_falsify_solve(int64_t n, int64_t m, double eps, const FalsifyProblem &problem,
                                    const FalsifyGrid &grid, const std::vector<FalsifySpec> &specs,
                                    int64_t N) {
     // 1. the constraints of the initial state and the input deviations
-    const Program base = aux_base(sys, problem, grid.variables, N);
+    const Program base = aux_base(n, m, problem, grid.variables, N);
     // 2. the least robustness over the specifications and the grid times in their windows
-    return aux_least(base, priv_time_tol(sys, problem), grid, specs);
+    return aux_least(base, eps, grid, specs);
 }
 
 } // namespace cora::dynamics

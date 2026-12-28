@@ -33,6 +33,8 @@
 #include "cora/global/tensor/tolerance.h"
 
 #include <cstdint>
+#include <functional>
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -98,7 +100,7 @@ double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
                            const FalsifyGrid &grid);
 
 /// The least robustness over the specifications at the grid times of their windows.
-FalsifySolution priv_falsify_solve(const LinearSys &sys, const FalsifyProblem &problem,
+FalsifySolution priv_falsify_solve(int64_t n, int64_t m, double eps, const FalsifyProblem &problem,
                                    const FalsifyGrid &grid, const std::vector<FalsifySpec> &specs,
                                    int64_t N);
 
@@ -112,6 +114,38 @@ bool priv_check_convergence(const std::vector<double> &y);
 /// The run of the solution: the initial state and the input pieces.
 FalsifyRun priv_falsify_run(const LinearSys &sys, const FalsifyProblem &problem,
                             const std::vector<double> &z, int64_t N);
+
+/// The robustness of the output y: the largest a y - b over the rows of an unsafe set, the least
+/// b - a y over those of a safe set; the least over the specifications active at the time t,
+/// infinity if none is.
+double priv_falsify_robustness(const std::vector<FalsifySpec> &specs, double t, double eps,
+                               const std::vector<double> &y);
+
+/// What a system contributes to a falsification: its sizes, the run of the unknowns z of N input
+/// intervals and the least robustness of the simulation of a run.
+struct FalsifyModel {
+    int64_t n = 0, m = 0;
+    std::function<FalsifyRun(const std::vector<double> &z, int64_t N)> run;
+    std::function<double(const FalsifyRun &run)> replay;
+};
+
+/// The run that the programs of one grid suggest, and what its simulation shows.
+struct FalsifyCandidate {
+    bool found = false;    ///< whether a program has a solution
+    bool violates = false; ///< whether the run is admissible and violates a specification
+    double robustness = std::numeric_limits<double>::infinity(); ///< least, by simulation
+    FalsifyRun run; ///< the initial state and the input
+};
+
+/// The candidate of the unknowns z: its run, simulated; one that violates is kept only if it, or
+/// one moved slightly into the sets, has its initial state and inputs in them exactly.
+FalsifyCandidate priv_falsify_candidate(const FalsifyModel &model, const FalsifyProblem &problem,
+                                        const std::vector<double> &z, int64_t N);
+
+/// The result of the grids of 5, 10, 20, ... input intervals (at most max_N, or the one given),
+/// solved by solve_grid until a violation is found, the optimum has converged or the time is up.
+FalsifyResult priv_falsify_refine(const std::function<FalsifyCandidate(int64_t N)> &solve_grid,
+                                  const FalsifyOptions &options, int64_t max_N);
 
 } // namespace cora::dynamics
 
