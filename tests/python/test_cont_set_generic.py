@@ -46,6 +46,7 @@ generate_random, lift, norm, enclose and the unchecked and_, contains_ and isInt
 # CORA: contSet/@contSet/convHull_.m
 # CORA: contSet/@contSet/lift.m
 # CORA: contSet/@contSet/lift_.m
+# PROPERTY: contSet/@contSet/lift_.m
 # CORA: contSet/@contSet/norm.m
 # CORA: contSet/@contSet/norm_.m
 # CORA: contSet/@contSet/enclose.m
@@ -221,6 +222,17 @@ class Generic(unittest.TestCase):
             cora.sets.ContSet.compact(Z, "zeros", -1.0)
         with self.assertRaises(cora.errors.Noops):
             Custom().compact()
+
+    # random intervals: the lifted one holds a point exactly if its entries at the positions lie in it
+    def test_lift_random(self):
+        rng = np.random.default_rng(7)
+        for n, N in [(1, 2), (2, 4), (3, 3)]:
+            lo, hi = -rng.random(n), rng.random(n)
+            proj = [int(i) for i in rng.permutation(N)[:n]]
+            L = box(lo.tolist(), hi.tolist()).lift(N, proj)
+            for x in rng.uniform(-1.5, 1.5, (20, N)):
+                inside = bool(np.all((x[proj] >= lo) & (x[proj] <= hi)))
+                self.assertEqual(bool(np.all(L.contains(x))), inside)
 
     def test_lift(self):
         inf = float("inf")

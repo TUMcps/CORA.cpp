@@ -10,13 +10,16 @@
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/global/horizon_step
+// PROPERTY: coracpp/global/horizon_step
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -54,6 +57,33 @@ void aux_check_step(double t_final, double h, std::uint32_t n, const std::string
     check(horizon_step(up, t_final) == up, what + ": the step stays on a second call");
 }
 
+/// On random horizons, start times and steps: the N = ceil(length / h - 1e-9) steps of h' reach
+/// the horizon in exact arithmetic, h' is the least such double from h, and it exceeds h only by
+/// the rounding of the steps, so that no step is longer than asked but for that.
+void aux_check_random_steps() {
+    cora::Rng rng(11);
+    int moved = 0;
+    for (int t = 0; t < 4000; ++t) {
+        const double start = t % 2 == 0 ? 0.0 : rng.uniform(-5, 5);
+        const auto n = static_cast<std::uint32_t>(1 + t % 997);
+        const double length = rng.uniform(1e-3, 20);
+        // a step that is meant to divide the horizon, or any step
+        const double h = t % 4 < 2 ? length / n : rng.uniform(length / 1000, length);
+        const double end = start + length;
+        const ExactTime horizon = ExactTime(end) - ExactTime(start);
+        const auto count = static_cast<std::uint32_t>(std::ceil((end - start) / h - 1e-9));
+        const double up = horizon_step(h, end, start);
+        check(up >= h && !(ExactTime(up).times(count) < horizon),
+              "random: the steps reach the horizon");
+        check(up == h || ExactTime(std::nextafter(up, 0.0)).times(count) < horizon,
+              "random: the least step");
+        check(up - h <= 1e-8 * h, "random: not longer than asked but for rounding");
+        check(ExactTime(up).times(count - 1) < horizon, "random: no step too many");
+        moved += up != h;
+    }
+    check(moved > 100, "random: some steps have to move up");
+}
+
 /// Every reach of x' = -x over [0, t_final] with h runs with horizon_step and covers t_final.
 template <class Sys, class Alg>
 void aux_check_reach(const Sys &sys, const Alg &alg, const std::string &what) {
@@ -84,6 +114,14 @@ int main() {
     // 3. a start time: the horizon is t_final - t_start exactly
     const double h = horizon_step(0.1, 1.1, 1.0);
     check(!(ExactTime(h).times(1) < ExactTime(1.1) - ExactTime(1.0)), "from a start time");
+    aux_check_random_steps();
+    // the options of an algorithm: one step, or one per location, each on the horizon
+    const auto one = cora::on_horizon(alg::Standard{.time_step = 0.01}, 0.1);
+    check(one.time_step == horizon_step(0.01, 0.1) && one.time_step > 0.01, "on_horizon: a step");
+    const auto per = cora::on_horizon(alg::HybridStandard{.time_step = {0.01, 0.25}}, 0.1);
+    check(per.time_step[0] == horizon_step(0.01, 0.1) && per.time_step[0] > 0.01 &&
+              per.time_step[1] == 0.25,
+          "on_horizon: a step per location");
     // 4. the reaches of a linear and of a nonlinear system
     const LinearSys lin(Tensor::eye(2) * -1.0);
     aux_check_reach(lin, alg::Standard{.time_step = 0.01}, "standard");

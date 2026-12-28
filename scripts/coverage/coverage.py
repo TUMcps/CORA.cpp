@@ -208,6 +208,14 @@ below `property`, if what checks it is missing or not certified, or if a listed 
 suggestion. A file belongs on the list only if every caller checks its answer; when in doubt it stays in the count.
 """
 
+# every row that the instances execute is tested
+HEADER += """
+**Every executed row is property tested.** A row that a source file names which an ARCH-COMP or a VNN-COMP
+instance executes is `property`, `oracle` or out of scope, constructors and accessors too; `coverage.py --check`
+fails otherwise. Line by line, `python scripts/coverage/property_lines.py` lists the executed lines that neither a
+certificate test nor a property test runs (a build of the preset `coverage`; its docstring).
+"""
+
 # the plumbing rows of the benchmark report
 HEADER += """
 **Plumbing rows.** The benchmark report (`benchmarks.py`) counts the bit-exact rows of an instance
@@ -615,6 +623,24 @@ def classification_problems(root, groups, rows, excluded, evidence):
     return out
 
 
+def property_problems(root, groups, status, excluded):
+    """The rows below `property` that a file names which an ARCH-COMP or a VNN-COMP instance executes: every
+    line that the instances run is tested on random inputs or against CORALean."""
+    out, seen = [], set()
+    for name in executed_files(root):
+        if not (Path(root) / name).is_file() or excluded_whatever_tags(name, excluded):
+            continue
+        keys = [key for kind, path, _ in tags_of(Path(root), Path(root) / name, True) if kind == "CORA"
+                for key, error in [resolve(path, groups)] if key and not error]
+        for key in keys + file_ledger(root, name):
+            state = status.get(key, "todo")
+            if state not in ("property", "oracle", OUT) and key not in seen:
+                seen.add(key)
+                out.append(f"{key}: {state}, but an ARCH-COMP or VNN-COMP instance executes {name}: give it a "
+                           "test with `PROPERTY:` (random inputs, fixed seeds) or `ORACLE:`")
+    return out
+
+
 # -------------------------------------------------------------------------------- the suggestions
 
 def suggestions_of(root):
@@ -969,6 +995,7 @@ def run(root, check=True, accept_drop=(), accept_debt=False, cora=None):
     expected, status = generate(root, inventory, lean, evidence, ledger, python_names(root), algorithms)
     problems += suggestion_problems(root, groups, suggestions_of(root), status, evidence,
                                     load_json(root / FOLDER / CERTIFICATES))
+    problems += property_problems(root, groups, status, excluded)
     committed = load_json(root / FOLDER / "status.json")
     more, warnings = ratchet(status, committed, lean, set(accept_drop), accept_debt, set(apart))
     problems += more

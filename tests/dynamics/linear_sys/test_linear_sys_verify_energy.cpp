@@ -16,6 +16,7 @@
 
 // CORA.cpp only: no CORA counterpart.
 // CORA.cpp: coracpp/linearSys/verify_energy
+// PROPERTY: coracpp/linearSys/verify_energy
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -96,6 +97,16 @@ void aux_beam_check(const std::string &name, int64_t h, double k, double alpha, 
     const std::optional<double> kappa =
         priv_verify_energy_growth(a, priv_verify_balance_scales(a, n), n, r);
     check(kappa.has_value() && *kappa >= 1.0 && std::isfinite(*kappa), name + ": a factor >= 1");
+}
+
+/// Beams of random masses, springs, damping and inputs have their weight and factor.
+void random_beams() {
+    Rng rng(9);
+    for (int t = 0; t < 8; ++t) {
+        const int64_t h = 2 + t % 3, z = t % 3;
+        aux_beam_check("random beam " + std::to_string(t), h, rng.uniform(10.0, 1e3),
+                       rng.uniform(0.01, 1.0), rng.uniform(1e-3, 0.05), z, rng.uniform(0.1, 3.0));
+    }
 }
 
 /// A finite A whose square overflows: the zeros of the next product are 0 * Inf, NaN. The
@@ -247,6 +258,7 @@ int main() {
     check(!priv_verify_energy_weight(off, 7, 1.0).has_value(), "one ulp off: no weight");
     const std::vector<double> chain{-1, 1, 0, 1, -2, 1, 0, 1, -1};
     check(!priv_verify_energy_weight(chain, 3, 1.0).has_value(), "heat: no weight");
+    random_beams();
     overflow_refuses();
     overflow_has_no_input_solution();
     weights_bound_the_growth();

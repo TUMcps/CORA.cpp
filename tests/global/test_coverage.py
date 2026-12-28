@@ -8,8 +8,8 @@ Checks:
           passes; a tag to a nonexistent row, a stale table, an operation without a tag, a status
           drop, a row becoming oracle debt, a test of an unimplemented row, a property test without a
           seed, an oracle test without the helper, an oracle test of an enclosure and an
-          out-of-scope row that is implemented each
-          fail with a clear message.
+          out-of-scope row that is implemented and a row
+          below property that an instance executes each fail with a clear message.
 
 Exit code:
           0 if all pass.
@@ -178,6 +178,16 @@ class Checker(unittest.TestCase):
         ledger["excluded"][0]["paths"].append("src/gone/*")
         write(self.root, "docs/coverage/coracpp-algorithms.json", json.dumps(ledger))
         self.assert_fails("the pattern `src/gone/*` of `threads` matches no source file")
+
+    # a row of a file that an instance executes is tested on random inputs or against CORALean
+    def test_an_executed_row_below_property_fails(self):
+        measured = {"A": {"lines": {"src/sets/zonotope/plus.cpp": [5]}}}
+        write(self.root, "docs/coverage/vnncomp.json", json.dumps({"instances": measured}))
+        cov.run(self.root, check=False)
+        self.assertEqual(self.check(), ([], []))
+        # without the test against CORALean the row is only ported
+        (self.root / "tests/global/oracle/test_lean_plus.cpp").unlink()
+        self.assert_fails("contSet/zonotope/plus: ported, but an ARCH-COMP or VNN-COMP instance executes")
 
     def test_a_status_drop_fails_unless_accepted(self):
         # a status drop

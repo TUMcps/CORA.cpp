@@ -65,6 +65,11 @@ is needed. The lines of these files leave the count of panel (b), certified and 
 below `property`, if what checks it is missing or not certified, or if a listed file carries a row that is no
 suggestion. A file belongs on the list only if every caller checks its answer; when in doubt it stays in the count.
 
+**Every executed row is property tested.** A row that a source file names which an ARCH-COMP or a VNN-COMP
+instance executes is `property`, `oracle` or out of scope, constructors and accessors too; `coverage.py --check`
+fails otherwise. Line by line, `python scripts/coverage/property_lines.py` lists the executed lines that neither a
+certificate test nor a property test runs (a build of the preset `coverage`; its docstring).
+
 **Plumbing rows.** The benchmark report (`benchmarks.py`) counts the bit-exact rows of an instance
 against the rows that can be: a row with no operation to compare is left out of the denominator and
 of the numerator, as the rows that CORALean marks out of scope are. The rule is `is_plumbing` in the

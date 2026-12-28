@@ -242,6 +242,28 @@ void wrong_weights(const Tensor &A, const std::string &w, Rng &rng) {
     }
 }
 
+/// -A of a stable A has no weight without growth; where every proposal is refused, the last two
+/// have the growth of the spectral abscissa and the inverse of the horizon.
+void unstable_matrices_and_refused_proposals(Rng &rng) {
+    for (int rep = 0; rep < 4; ++rep) {
+        const int64_t n = 2 + rep;
+        const Tensor A = LinearSys::generate_random(rng, n, 1, 1).A();
+        const LyapunovWeight none =
+            priv_lyapunov_solve(SparseMatrix::from_dense(A * -1.0), LyapunovMethod::schur);
+        check(none.P.empty() && none.L.empty(), "an unstable matrix: no weight without growth");
+        const double horizon = rng.uniform(0.5, 5.0);
+        std::vector<double> growths;
+        priv_lyapunov_propose(SparseMatrix::from_dense(A * -1.0), horizon,
+                              [&](LyapunovMethod, double growth) {
+                                  growths.push_back(growth);
+                                  return false;
+                              });
+        check(growths.size() >= 3 && growths.front() == 0.0 &&
+                  growths.back() == growths[growths.size() - 2] && growths.back() > 1.0 / horizon,
+              "refused proposals: both precisions with the growth");
+    }
+}
+
 } // namespace
 
 
@@ -251,6 +273,7 @@ int main() {
     Rng rng(4);
     growth_fixtures_agree();
     growing_flows_have_a_weight(rng);
+    unstable_matrices_and_refused_proposals(rng);
     for (int rep = 0; rep < 6; ++rep) {
         const int64_t n = 3 + rep;
         const Tensor A = LinearSys::generate_random(rng, n, 1, 1).A();
