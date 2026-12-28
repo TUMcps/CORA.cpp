@@ -1,6 +1,6 @@
 {
  "coralean_commit": "946ed8d595e5f5a739483438970db2cf02487a8b",
- "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, not counted for the lines of the benchmarks: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
+ "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.canBeFalse": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
@@ -116,6 +116,33 @@
    ],
    "rows": [
     "specification/atomicProposition/evaluatePoint"
+   ]
+  },
+  "capsule.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
+   "lean": [
+    "Float.Capsule.interval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.interval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Capsule`: the reply is the object CORALean builds of the raw fields, and Float.Capsule.interval on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
    ]
   },
   "capsule.center": {
@@ -1385,6 +1412,37 @@
     "coracpp/zonoBundle/common_point"
    ]
   },
+  "conZonotope.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.mtimes"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.mtimes_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `ConZonotope` with its factor polytope: the reply is the object CORALean builds of the raw fields, and Float.ConZonotope.mtimes on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
+   ]
+  },
   "conZonotope.c": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [],
@@ -1989,6 +2047,33 @@
    ],
    "rows": [
     "contSet/conZonotope/split"
+   ]
+  },
+  "ellipsoid.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidOps.lean: handleEllipsoidOp",
+   "lean": [
+    "Float.Ellipsoid.interval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.interval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Ellipsoid`: the reply is the object CORALean builds of the raw fields, and Float.Ellipsoid.interval on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
    ]
   },
   "ellipsoid.cartProd": {
@@ -5194,6 +5279,45 @@
    ],
    "rows": [
     "contSet/interval/boundaryPoint"
+   ]
+  },
+  "interval.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
+   "lean": [
+    "Float.Interval.center"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.centerLo_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.Interval.center_ge",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Interval.center_mem_centerBox",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.Interval.center_mem_centerBoxMat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Interval`: the reply is the object CORALean builds of the raw fields, and Float.Interval.center on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
    ]
   },
   "interval.capsule": {
@@ -8523,6 +8647,31 @@
     "others/matZonotope/expmOneParam"
    ]
   },
+  "linearARX.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearARX.reachFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearARX.reachFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `LinearARX`: the reply is the object CORALean builds of the raw fields, and LinearARX.reachFloat on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_systems.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/linearARX",
+    "contDynamics/linearSys/linearSys",
+    "contDynamics/linearSysDT/linearSysDT",
+    "hybridDynamics/linearReset/linearReset",
+    "hybridDynamics/transition/transition",
+    "others/partition/partition"
+   ]
+  },
   "linearARX.computeGO": {
    "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
    "lean": [
@@ -8738,6 +8887,35 @@
    ],
    "rows": [
     "contDynamics/linearSys/priv_reach_standard"
+   ]
+  },
+  "linearSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.canonicalFormFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.canonicalFormFloat_output_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.canonicalFormFloat_state_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `LinearSys`: the reply is the object CORALean builds of the raw fields, and LinearSys.canonicalFormFloat on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_systems.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/linearARX",
+    "contDynamics/linearSys/linearSys",
+    "contDynamics/linearSysDT/linearSysDT",
+    "hybridDynamics/linearReset/linearReset",
+    "hybridDynamics/transition/transition",
+    "others/partition/partition"
    ]
   },
   "linearSys.canonicalForm": {
@@ -9618,6 +9796,31 @@
     "contDynamics/linearSys/priv_reach_wrappingfree"
    ]
   },
+  "linearSysDT.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
+   "lean": [
+    "LinearSysDT.reach"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.reach_one_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `LinearSysDT`: the reply is the object CORALean builds of the raw fields, and LinearSysDT.reach on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_systems.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/linearARX",
+    "contDynamics/linearSys/linearSys",
+    "contDynamics/linearSysDT/linearSysDT",
+    "hybridDynamics/linearReset/linearReset",
+    "hybridDynamics/transition/transition",
+    "others/partition/partition"
+   ]
+  },
   "linearSysDT.computeGO": {
    "handler": "src/CORALean/Examples/Oracle/Ops/OutputModelOps.lean: handleOutputModelOp",
    "lean": [
@@ -9960,6 +10163,33 @@
     "hybridDynamics/location/potInt"
    ]
   },
+  "matPolytope.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
+   "lean": [
+    "Float.VPolytope.vec"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.vec_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `VPolytope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.VPolytope.vec on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
+   ]
+  },
   "matPolytope.mpower": {
    "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
    "lean": [
@@ -10040,6 +10270,33 @@
    "rows": [
     "contSet/polytope/matPolytope",
     "others/matPolytope/polytope"
+   ]
+  },
+  "matZonotope.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatZonotopeOps.lean: handleMatZonotopeOp",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.matInterval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Zonotope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.matInterval on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
    ]
   },
   "matZonotope.center": {
@@ -10624,14 +10881,10 @@
    "lean": [
     "Float.IntervalChain.fgsmAttack"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.IntervalChain.fgsmAttack_outer",
-     "states": "encloses (outer)"
-    }
-   ],
-   "status": "reals",
-   "note": "`Float.IntervalChain.fgsmAttack` with `fgsmAttack_outer`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
+   "theorems": [],
+   "status": "conditional",
+   "note": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "missing": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
    "tests": [
     "tests/global/oracle/test_lean_nn_fgsm.cpp"
    ],
@@ -11018,14 +11271,10 @@
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.IntervalChain.getInputNeuronOrder_eq",
-     "states": "equals a proven definition"
-    }
-   ],
-   "status": "reals",
-   "note": "`Float.IntervalChain.getInputNeuronOrder` with `getInputNeuronOrder_eq`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
+   "theorems": [],
+   "status": "conditional",
+   "note": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "missing": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
    "tests": [
     "tests/global/oracle/test_lean_nn_info.cpp"
    ],
@@ -11134,14 +11383,10 @@
    "lean": [
     "Float.WeightNetwork.normalForm"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.WeightNetwork.normalForm_encloses",
-     "states": "encloses"
-    }
-   ],
-   "status": "reals",
-   "note": "`Float.WeightNetwork.normalForm` with `normalForm_encloses`, which assumes `N.Encloses N'`: for the activations that the oracle builds no lemma gives it, so it holds for the computation at the reals and not for the rounded activations",
+   "theorems": [],
+   "status": "conditional",
+   "note": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "missing": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
    "tests": [
     "tests/global/oracle/test_lean_nn_normal_form.cpp"
    ],
@@ -13035,6 +13280,35 @@
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets"
+   ]
+  },
+  "partition.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.cellIntervals"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.GridPartition.cellPolytopes_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.GridPartition.cellZonotopes_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `GridPartition` of its dividers: the reply is the object CORALean builds of the raw fields, and Float.GridPartition.cellIntervals on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_systems.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/linearARX",
+    "contDynamics/linearSys/linearSys",
+    "contDynamics/linearSysDT/linearSysDT",
+    "hybridDynamics/linearReset/linearReset",
+    "hybridDynamics/transition/transition",
+    "others/partition/partition"
    ]
   },
   "partition.cellCenter": {
@@ -19357,6 +19631,44 @@
     "specification/trajectoryAnalyzer/trajectoryAnalyzer"
    ]
   },
+  "transition.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleTransitionOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Transition` of a guard, a linear reset without input and a target: the reply is the object CORALean builds of the raw fields, and Transition.jump on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_systems.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/linearARX",
+    "contDynamics/linearSys/linearSys",
+    "contDynamics/linearSysDT/linearSysDT",
+    "hybridDynamics/linearReset/linearReset",
+    "hybridDynamics/transition/transition",
+    "others/partition/partition"
+   ]
+  },
   "transition.jump": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleTransitionOp",
    "lean": [
@@ -19444,6 +19756,42 @@
     "contSet/zonoBundle/and_",
     "contSet/zonoBundle/conPolyZono",
     "coracpp/zonoBundle/common_point"
+   ]
+  },
+  "zonoBundle.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
+   "lean": [
+    "Float.ZonoBundle.interval",
+    "Float.ZonoBundle.intervalAll"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ZonoBundle.intervalAll_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.ZonoBundle.intervalAll_contains_intervalSupportFunc",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.ZonoBundle.interval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `ZonoBundle`: the reply is the object CORALean builds of the raw fields, and Float.ZonoBundle.interval on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
    ]
   },
   "zonoBundle.cartProd": {
@@ -20056,6 +20404,33 @@
     "contSet/zonotope/interval"
    ]
   },
+  "zonotope.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.interval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.interval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Zonotope`: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_sets.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/capsule",
+    "contSet/conZonotope/conZonotope",
+    "contSet/ellipsoid/ellipsoid",
+    "contSet/interval/interval",
+    "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/zonotope",
+    "others/matPolytope/matPolytope",
+    "others/matZonotope/matZonotope"
+   ]
+  },
   "zonotope.cartProd": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -20215,9 +20590,11 @@
    "status": "proven",
    "note": "the handler runs `Zonotope.containsZonotopeFacets`: true means the zonotope holds the set, decided exactly by its facet normals",
    "tests": [
+    "tests/global/oracle/test_lean_zono_bundle_contains.cpp",
     "tests/global/oracle/test_lean_zonotope_contains_exact.cpp"
    ],
    "rows": [
+    "contSet/zonoBundle/contains_",
     "contSet/zonotope/contains_",
     "others/matZonotope/contains"
    ]
@@ -23102,6 +23479,211 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_constructor_sets.cpp": {
+   "ops": [
+    "capsule.build",
+    "conZonotope.build",
+    "ellipsoid.build",
+    "interval.build",
+    "matPolytope.build",
+    "matZonotope.build",
+    "zonoBundle.build",
+    "zonotope.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/capsule": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/conZonotope/conZonotope": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/ellipsoid/ellipsoid": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/interval/interval": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/zonoBundle/zonoBundle": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/zonotope/zonotope": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "others/matPolytope/matPolytope": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "others/matZonotope/matZonotope": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_constructor_systems.cpp": {
+   "ops": [
+    "linearARX.build",
+    "linearSys.build",
+    "linearSysDT.build",
+    "partition.build",
+    "transition.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearARX/linearARX": {
+     "ops": [
+      "linearARX.build",
+      "linearSys.build",
+      "linearSysDT.build",
+      "partition.build",
+      "transition.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/linearSys/linearSys": {
+     "ops": [
+      "linearARX.build",
+      "linearSys.build",
+      "linearSysDT.build",
+      "partition.build",
+      "transition.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/linearSysDT/linearSysDT": {
+     "ops": [
+      "linearARX.build",
+      "linearSys.build",
+      "linearSysDT.build",
+      "partition.build",
+      "transition.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/linearReset/linearReset": {
+     "ops": [
+      "linearARX.build",
+      "linearSys.build",
+      "linearSysDT.build",
+      "partition.build",
+      "transition.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/transition/transition": {
+     "ops": [
+      "linearARX.build",
+      "linearSys.build",
+      "linearSysDT.build",
+      "partition.build",
+      "transition.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "others/partition/partition": {
+     "ops": [
+      "linearARX.build",
+      "linearSys.build",
+      "linearSysDT.build",
+      "partition.build",
+      "transition.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
     }
    }
   },
@@ -28491,8 +29073,7 @@
      "ops": [
       "neuralNetwork.computeFGSMAttack"
      ],
-     "certified": true,
-     "kind": "reals"
+     "certified": false
     }
    }
   },
@@ -28651,8 +29232,7 @@
      "ops": [
       "neuralNetwork.getInputNeuronOrder"
      ],
-     "certified": true,
-     "kind": "reals"
+     "certified": false
     },
     "nn/neuralNetwork/getNumNeurons": {
      "ops": [
@@ -28811,8 +29391,7 @@
      "ops": [
       "neuralNetwork.normalForm"
      ],
-     "certified": true,
-     "kind": "reals"
+     "certified": false
     }
    }
   },
@@ -30317,7 +30896,7 @@
     "parallelHybridAutomaton.mergeTransitionSets",
     "transition.jump"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "hybridDynamics/linearReset/lift": {
      "ops": [
@@ -34440,6 +35019,21 @@
       "zonoBundle.representsa",
       "zonoBundle.shrink",
       "zonoBundle.split"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_zono_bundle_contains.cpp": {
+   "ops": [
+    "zonotope.containsFacets"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/zonoBundle/contains_": {
+     "ops": [
+      "zonotope.containsFacets"
      ],
      "certified": true,
      "kind": "rounded"

@@ -18,10 +18,10 @@
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@linearReset/lift.m
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/locationProduct.m
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeFlows.m
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeInvariants.m
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeTransitionSets.m
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/locationProduct.m [reals]
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeFlows.m [reals]
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeInvariants.m [reals]
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/mergeTransitionSets.m [reals]
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/reach.m
 // ORACLE: hybridDynamics/@transition/lift.m
 

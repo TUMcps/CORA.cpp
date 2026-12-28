@@ -77,9 +77,14 @@ def main():
         status = cora_status(load_json(REPO / FOLDER / "status.json").get("rows", {}))
         apart, _ = ledger_of(REPO, inventory["groups"], APART)
         print(summary(inventory["groups"], status, lean, set(apart)), end="")
-        every, strict, due = certified_share(load_json(REPO / FOLDER / "status.json"))
-        print(f"\nCertified public functions, all kinds: {every} of {due} ({100 * every / due:.1f} %).\n"
+        every, strict, due, waiting = certified_share(load_json(REPO / FOLDER / "status.json"))
+        print(f"\nCertified public functions, counted kinds: {every} of {due} ({100 * every / due:.1f} %).\n"
               f"Certified public functions, `rounded` alone: {strict} of {due} ({100 * strict / due:.1f} %).")
+        if waiting:
+            print(f"Would be certified with theorems at the reals: {waiting} more "
+                  f"({100 * (every + waiting) / due:.1f} %).")
+        by_kind = kind_counts(load_json(REPO / FOLDER / "status.json"))
+        print("By kind: " + ", ".join(f"`{k}` {n}" for k, n in by_kind.items()) + ".")
         return 0
     # the checks, or the generated files
     cora = inventory_file.cora_checkout()
@@ -116,7 +121,8 @@ INEXACT_TEST = re.compile(r"_(agreement|enclosure|bound)$")
 
 ORACLE_SKIP = re.compile(r"\bavailable\(\)|\bneeds_oracle\b")
 
-TAG = re.compile(r"^(?://|#) (CORA\.cpp|CORA|PROPERTY|ORACLE): (\S+)\s*$")
+# an ORACLE tag may say the kind of its certificate: `// ORACLE: <path>.m [reals]`
+TAG = re.compile(r"^(?://|#) (CORA\.cpp|CORA|PROPERTY|ORACLE): (\S+)(?:\s+\[([a-z-]+)\])?\s*$")
 
 ONLY = re.compile(r"^// CORA\.cpp only: \S")
 
@@ -126,12 +132,16 @@ SEED = re.compile(r"Rng\s+\w+\(\s*\d+\s*\)|Rng\(\s*\d+\s*\)|manual_seed\(|defaul
 # the oracle operations, the CORALean theorems behind them and the tests they certify (#641)
 CERTIFICATES = "certificates.json"
 
-# the kinds of certificates (certificates.py): only `rounded` counts for the lines of the benchmarks
+# the kinds of certificates (certificates.py): all count, the extended ones are marked
 ROUNDED = "rounded"
 EXTENDED_TITLES = {"constructor": "the object is CORALean's own construction, field by field",
                    "reals": "the theorem is about the definition at the reals, the rounding is not covered",
                    "one-sided": "a theorem proves one of the two answers of the verdict"}
 EXTENDED = tuple(EXTENDED_TITLES)
+
+# whether a certificate of the kind `reals` makes a row `oracle` (decided 28-12-2026: all kinds count); else
+# such rows keep the status they have without it and are printed as an extra number
+REALS_COUNT = True
 
 # CORA.cpp's own algorithms (rows `coracpp/<area>/<name>`) and the kinds not counted: coracpp-algorithms.json
 LEDGER_FILE = "coracpp-algorithms.json"
@@ -173,7 +183,8 @@ HEADER += """
 errors: the oracle evaluates a definition whose theorem holds for that very run, and CORA.cpp agrees with it bit for
 bit. For some functions of the overview (panel (a) of the status figure) a certificate says less; `certificates.json`
 carries the kind of each, [certificates.md](certificates.md) lists them in tables of their own with the reason, and
-`coverage.py --summary` prints the certified share with all kinds and with `rounded` alone:
+`coverage.py --summary` prints the certified share with the counted kinds, with `rounded` alone, and what `reals`
+would add:
 
 - `constructor`: the object that CORA.cpp builds is compared field by field, bit for bit, with CORALean's own
   construction of the same input by its structure or smart constructor (also where the constructor checks,
@@ -182,15 +193,21 @@ carries the kind of each, [certificates.md](certificates.md) lists them in table
   shows. An operation that only parses and prints the same text is not enough.
 - `reals`: the definition that the oracle evaluates at `nearest` is generic in the scalar, a theorem at the reals says
   that it is right (exact, outer, inner or a sound verdict), and CORA.cpp agrees bit for bit with the float run. The
-  rounding is not covered.
+  rounding is not covered. A definition that exists only at the reals, or a theorem about another definition than
+  the one that runs, never counts. (The switch `REALS_COUNT` of `coverage.py` can leave this kind out of `oracle`.)
 - `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
   and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
   empty, ...).
 
 Not certificates: a comparison with a tolerance or by containment, a value up to the accuracy of a solver, a definition
 without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed
-under `extended` in `status.json` with the status it has without them, which is what the lines of the benchmarks
-(panel (b)) count.
+under `extended` in `status.json` with the status it has without them.
+
+All kinds count, in panel (a) and in panel (b): one legend, one meaning. [benchmarks.md](benchmarks.md) prints next
+to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
+weakest kind of the operations it needs (`constructor` before `reals` before `one-sided`) and says so: in
+`certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
+of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
 
 **Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition computes;
 that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json) lists
@@ -209,8 +226,7 @@ reviewed decisions, each with its reason, are in [certificates-decisions.json](c
 # the ledger of CORA.cpp's own algorithms
 HEADER += """
 **What the certified share means.** The benchmark report and panel (b) of the status figure count the lines that a
-benchmark executes. A line is certified if it belongs to a proven algorithm: its rows are at `oracle` in the kind
-`rounded`, so the
+benchmark executes. A line is certified if it belongs to a proven algorithm: its rows are at `oracle`, so the
 computation has a theorem and is compared bit for bit with CORALean on the lean backend. The benchmarks may run on
 another backend: the share then says that the algorithm is proven, not that the run is certified, since a certificate
 holds only for the lean backend. Where another backend takes another path than lean, only the lines that really run
@@ -489,8 +505,11 @@ def certified_evidence(evidence, certificates):
         # the operations that the row's method names, or else all the test's
         have["oracle"] = [f for f in have.get("oracle", []) if f in tests and
                           tests[f].get("rows", {}).get(key, {}).get("certified", tests[f].get("certified"))]
-        have["rounded"] = [f for f in have["oracle"]
-                           if tests[f].get("rows", {}).get(key, {}).get("kind", ROUNDED) == ROUNDED]
+        kinds = {f: tests[f].get("rows", {}).get(key, {}).get("kind", ROUNDED) for f in have["oracle"]}
+        have["rounded"] = [f for f in kinds if kinds[f] == ROUNDED]
+        have["reals"] = [f for f in kinds if kinds[f] == "reals"]
+        if not REALS_COUNT:
+            have["oracle"] = [f for f in kinds if kinds[f] != "reals"]
         out[key] = have
     return out, [f"{f}: an ORACLE test that {FOLDER}/{CERTIFICATES} does not list: its rows are not certified "
                  "until the inventory names its operations" for f in sorted(unknown)]
@@ -509,8 +528,8 @@ def certificates_page(certificates):
              f"{certificates.get('rule', '')}", "",
              f"{len(ops)} operations: {tally['proven']} proven, {tally['trivial']} with nothing to prove, "
              f"{tally['conditional']} conditional on a hypothesis no proof discharges, {tally['unproven']} unproven. "
-             f"{sum(t['certified'] for t in tests.values())} of {len(tests)} ORACLE tests call only proven or "
-             "trivial operations. The operations of the extended certificates ([the rule](README.md)) stand in "
+             f"{sum(t['certified'] for t in tests.values())} of {len(tests)} ORACLE tests call only certified "
+             "operations. The operations of the extended certificates ([the rule](README.md)) stand in "
              "tables of their own below.", "",
              "| Operation | Status | CORALean definition | Theorem, or what is missing | Rows |",
              "|---|---|---|---|---|"]
@@ -537,8 +556,8 @@ def certificate_cells(e):
 
 
 def extended_rows(status, evidence, ledger):
-    """`{row: {"kind", "strict"}}` of the rows at `oracle` by extended certificates only: the kind, and the
-    status that the row has under the kind `rounded`, which alone counts for the lines of the benchmarks."""
+    """`{row: status}` of the rows at `oracle` by extended certificates only: the status that the row has under
+    the kind `rounded` alone."""
     out = {}
     for key, state in status.items():
         have = evidence.get(key, {})
@@ -547,18 +566,67 @@ def extended_rows(status, evidence, ledger):
     return out
 
 
+def waiting_rows(status, evidence):
+    """The rows that would be `oracle` if the certificates of the kind `reals` counted."""
+    return [k for k, state in status.items() if state not in ("oracle", OUT) and evidence.get(k, {}).get("reals")]
+
+
 def strict_status(data):
     """The rows of a status.json under the kind `rounded` alone."""
     return {**data.get("rows", {}), **{k: v["strict"] for k, v in data.get("extended", {}).items()}}
 
 
+def row_kinds(status, evidence, certificates):
+    """`{row: kind}` of the rows at `oracle`: `rounded` if a test certifies it so, else the strongest of the
+    extended kinds of its tests."""
+    out, tests = {}, (certificates or {}).get("tests", {})
+    for key, state in status.items():
+        if state != "oracle":
+            continue
+        kinds = {tests.get(f, {}).get("rows", {}).get(key, {}).get("kind", ROUNDED)
+                 for f in evidence.get(key, {}).get("oracle", [])}
+        out[key] = next(k for k in (ROUNDED,) + EXTENDED[::-1] if k in kinds or not kinds)
+    return out
+
+
+def mark_problems(root, groups, ledger, certificates):
+    """An extended certificate without its mark: each ORACLE test that certifies a row in an extended kind
+    says so on the row's tag line, and no tag says a kind that the test does not certify."""
+    out = []
+    for name, test in sorted((certificates or {}).get("tests", {}).items()):
+        if not (root / name).is_file():
+            continue
+        for kind, path, number in tags_of(root, root / name, False):
+            if kind != "ORACLE":
+                continue
+            key = resolve(path, groups, ledger)[0]
+            found = TAG.match(read(root / name)[number - 1]).group(3)
+            expected = test.get("rows", {}).get(key, {}).get("kind", ROUNDED)
+            if expected != ROUNDED and found != expected:
+                out.append(f"{name}:{number}: `{key}` is certified in the kind `{expected}` only: mark the tag "
+                           f"`// ORACLE: {path} [{expected}]`")
+            elif expected == ROUNDED and found not in (None, ROUNDED):
+                out.append(f"{name}:{number}: the tag says `[{found}]`, but the certificate of `{key}` is not of "
+                           "that kind: remove the mark")
+    return out
+
+
+def kind_counts(data):
+    """`{kind: rows}` of the public functions of CORA at `oracle`."""
+    public = [k for k in cora_status(data.get("rows", {})) if not cora_rows.is_private(k)
+              and data["rows"][k] == "oracle"]
+    kinds = [data.get("extended", {}).get(k, {}).get("kind", ROUNDED) for k in public]
+    return {k: kinds.count(k) for k in (ROUNDED,) + EXTENDED}
+
+
 def certified_share(data):
-    """`(all kinds, rounded alone, in scope)`: the public functions of CORA at `oracle` (panel (a) of the
-    status figure)."""
+    """`(counted, rounded alone, in scope, at the reals)`: the public functions of CORA at `oracle` (panel (a)
+    of the status figure), and those that would be with theorems at the reals."""
     def public(rows):
         return [s for k, s in cora_status(rows).items() if not cora_rows.is_private(k)]
     every, strict = public(data.get("rows", {})), public(strict_status(data))
-    return every.count("oracle"), strict.count("oracle"), len(every) - every.count(OUT)
+    waiting = sum(not cora_rows.is_private(k) for k in cora_status(dict.fromkeys(data.get("at_reals", []), 0)))
+    return every.count("oracle"), strict.count("oracle"), len(every) - every.count(OUT), waiting
 
 
 def status_of(key, evidence, ledger):
@@ -913,19 +981,19 @@ def class_tables(groups, status, lean, apart=()):
 
 
 # one page per class: its methods with their statuses
-def class_page(group, cls, groups, status, evidence, lean, names):
+def class_page(group, cls, groups, status, evidence, lean, names, kinds):
     depth = "../../../"
     lines = [f"# {group}/{cls}", "",
              f"CORA methods of `{group}/{cls}`; generated by `scripts/coverage/coverage.py`, see "
              "[the statuses](../README.md).", "",
-             "| Method | CORA.cpp | C++ | Python | CORALean |", "|---|---|---|---|---|"]
+             "| Method | CORA.cpp | C++ | Python | CORALean | Certificate |", "|---|---|---|---|---|---|"]
     for m in groups[group][cls]:
         key = cora_rows.key_of(group, cls, m)
         sources = sorted(set(evidence.get(key, {}).get("source", [])))
         cpp = ", ".join(f"[{Path(s).name}]({depth}{s})" for s in sources) or "-"
         py = sorted({n for n in (python_name(s, names) for s in sources) if n})
         lines.append(f"| `{m}` | {status[key]} | {cpp} | {', '.join(f'`{p}`' for p in py) or '-'} "
-                     f"| {lean.get(key, {}).get('status', '-')} |")
+                     f"| {lean.get(key, {}).get('status', '-')} | {kinds.get(key, '-')} |")
     return "\n".join(lines) + "\n"
 
 
@@ -936,19 +1004,19 @@ def generate(root, inventory, lean, evidence, ledger, names, algorithms=None):
     files = {}
     commit = inventory.get("cora_commit", "unknown")[:7]
     files[f"{FOLDER}/README.md"] = HEADER.replace("{commit}", f"CORA commit {commit}")
+    kinds = row_kinds(status, evidence, load_json(root / FOLDER / CERTIFICATES))
     for g in GROUP_ORDER:
         for c in groups.get(g, {}):
-            files[f"{FOLDER}/{g}/{c}.md"] = class_page(g, c, groups, status, evidence, lean, names)
+            files[f"{FOLDER}/{g}/{c}.md"] = class_page(g, c, groups, status, evidence, lean, names, kinds)
     extended = extended_rows(status, evidence, ledger)
-    kinds = extended_kinds(load_json(root / FOLDER / CERTIFICATES))
     files[f"{FOLDER}/status.json"] = status_text(
-        inventory, status, {k: {"kind": kinds[k], "strict": v} for k, v in extended.items()})
+        inventory, status, {k: {"kind": kinds[k], "strict": v} for k, v in extended.items()},
+        waiting_rows(status, evidence))
     if algorithms:
         files[f"{FOLDER}/coracpp-algorithms.md"] = algorithms_page(algorithms, status, evidence)
         # the suggestions; with a problem nothing is written, so an incomplete entry only needs to be left out
         entries = suggestions_of(root)
-        strict = {**status, **extended_rows(status, evidence, ledger)}
-        if entries and not suggestion_problems(root, groups, entries, strict, evidence,
+        if entries and not suggestion_problems(root, groups, entries, status, evidence,
                                                load_json(root / FOLDER / CERTIFICATES)):
             files[f"{FOLDER}/coracpp-algorithms.md"] += suggestions_section(entries, status)
     certificates = load_json(root / FOLDER / CERTIFICATES)
@@ -969,18 +1037,14 @@ def tagged_sources(root, groups):
     return out
 
 
-def status_text(inventory, status, extended=None):
+def status_text(inventory, status, extended=None, waiting=()):
     def entries(items):
         return ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in items.items())
     more = f',\n "extended": {{\n{entries(extended)}\n }}' if extended else ""
+    if waiting:
+        more += f',\n "at_reals": {json.dumps(list(waiting))}'
     return (f'{{\n "cora_commit": {json.dumps(inventory.get("cora_commit", "unknown"))},\n'
             f' "rows": {{\n{entries(status)}\n }}{more}\n}}\n')
-
-
-def extended_kinds(certificates):
-    """`{row: kind}` of the rows that certificates.json certifies in an extended kind."""
-    return {key: row["kind"] for test in certificates.get("tests", {}).values()
-            for key, row in test.get("rows", {}).items() if row.get("kind") in EXTENDED}
 
 
 def summary(groups, status, lean, apart=()):
@@ -1055,10 +1119,10 @@ def run(root, check=True, accept_drop=(), accept_debt=False, cora=None):
                      for key, row in sorted(algorithms.items()) for path in row.get("cora", [])
                      if not (cora / path).is_file()]
     problems += classification_problems(root, groups, algorithms, excluded, evidence)
+    problems += mark_problems(root, groups, algorithms, load_json(root / FOLDER / CERTIFICATES))
     # the generated files, and the statuses against the committed ones
     expected, status = generate(root, inventory, lean, evidence, ledger, python_names(root), algorithms)
-    strict = {**status, **extended_rows(status, evidence, ledger)}
-    problems += suggestion_problems(root, groups, suggestions_of(root), strict, evidence,
+    problems += suggestion_problems(root, groups, suggestions_of(root), status, evidence,
                                     load_json(root / FOLDER / CERTIFICATES))
     committed = load_json(root / FOLDER / "status.json")
     more, warnings = ratchet(status, committed, lean, set(accept_drop), accept_debt, set(apart))

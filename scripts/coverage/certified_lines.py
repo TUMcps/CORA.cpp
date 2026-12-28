@@ -1,8 +1,7 @@
 """certified_lines - which source lines the certificate tests run, and which functions have an open known miss
 
 A counted line is certified if
-  1. a CORALean theorem covers its function (its rows are `oracle` in status.json by certificates of the kind
-     `rounded`; the extended kinds do not count),
+  1. a CORALean theorem covers its function (its rows are `oracle` in status.json),
   2. a bit-exact certificate test on the lean backend, whose oracle operations are all proven, executes it,
   3. its function has no open known miss: a deliberate error that these tests run over without failing.
 This file measures 2 and reads 3; `benchmarks.line_counts` applies the rule to the lines of the benchmarks.

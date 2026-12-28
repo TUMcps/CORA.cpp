@@ -126,7 +126,7 @@ class Strict(unittest.TestCase):
             data, _ = cert.generate(self.lean, self.repo)
             test = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]
             row = test["rows"]["contSet/zonotope/plus"]
-            self.assertEqual((test["certified"], row["certified"], row["kind"]), (False, True, status))
+            self.assertEqual((test["certified"], row["certified"], row["kind"]), (True, True, status))
         # without the theorem it certifies nothing
         op, problems = self.run_on(decisions=self.override(status="reals", theorems=[]))
         self.assertEqual(op["status"], "unproven")

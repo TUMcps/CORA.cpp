@@ -6,8 +6,8 @@ on the path the nearest run takes. For every operation that a test names, the sc
 never guesses in favour of proven: a flagged operation is undecided until a reviewed override decides it, and
 a `proven` override names a theorem per definition and lists the `dtype:`, `probe:` and `refusal` flags it
 checked (docs/coverage/certificates-decisions.json). The overrides `reals`, `one-sided` and `constructor`
-are the certificates of the extended rule (docs/coverage/README.md): they certify a row, but not in the
-kind `rounded`, the only one that counts for the lines of the benchmarks. The flags:
+are the certificates of the extended rule (docs/coverage/README.md): they certify a row in that kind, not in
+`rounded`. The flags:
           unmatched             no definition the handler evaluates is named like the operation
           interface             no definition found, only an interface instance
           no-theorem:<def>      no named theorem mentions the definition
@@ -26,7 +26,7 @@ Reads:
 Writes:
           docs/coverage/certificates.json: the rule, the CORALean commit, per operation its status
           (proven, trivial, reals, one-sided, constructor, conditional, unproven), definitions, theorems or what is
-          missing, tests and rows; per test its operations and whether all are proven or trivial, and per row
+          missing, tests and rows; per test its operations and whether all are certified in some kind, and per row
           the operations it depends on, whether certified and in which kind
 
 Checks:
@@ -136,7 +136,8 @@ def generate(lean, repo):
             if r["certified"] and "one-sided" in statuses and key not in decisions.get("row_limits", {}):
                 problems.append(f"{DECISIONS}: `{key}` rests on a one-sided verdict: say in `row_limits` which "
                                 "answer is proven")
-        out_tests[name] = {"ops": names, "certified": all(ops[o]["status"] in CERTIFIED for o in names),
+        out_tests[name] = {"ops": names,
+                           "certified": all(ops[o]["status"] in CERTIFIED + EXTENDED for o in names),
                            "rows": rows}
     # 5. the tests and rows of each operation
     for op, e in ops.items():
@@ -169,7 +170,7 @@ RULE = ("A test certifies a row (status oracle) only if the oracle operations th
         "CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a "
         "sound verdict) that names it and covers the path the nearest run takes, or the operation computes "
         "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 "
-        "Extended certificates, not counted for the lines of the benchmarks: `reals` (the theorem is about the "
+        "Extended certificates, counted as such and marked: `reals` (the theorem is about the "
         "definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is "
         "CORALean's own construction, and what is evaluated on it is proven).")
 

@@ -901,13 +901,10 @@
    "lean": []
   },
   "neuralNetwork.computeFGSMAttack": {
-   "status": "reals",
-   "reason": "`Float.IntervalChain.fgsmAttack` with `fgsmAttack_outer`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
    "lean": [
     "Float.IntervalChain.fgsmAttack"
-   ],
-   "theorems": [
-    "Float.IntervalChain.fgsmAttack_outer"
    ]
   },
   "neuralNetwork.evaluate": {
@@ -964,13 +961,10 @@
    "lean": []
   },
   "neuralNetwork.getInputNeuronOrder": {
-   "status": "reals",
-   "reason": "`Float.IntervalChain.getInputNeuronOrder` with `getInputNeuronOrder_eq`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
-   ],
-   "theorems": [
-    "Float.IntervalChain.getInputNeuronOrder_eq"
    ]
   },
   "neuralNetwork.getNumNeurons": {
@@ -998,13 +992,10 @@
    "lean": []
   },
   "neuralNetwork.normalForm": {
-   "status": "reals",
-   "reason": "`Float.WeightNetwork.normalForm` with `normalForm_encloses`, which assumes `N.Encloses N'`: for the activations that the oracle builds no lemma gives it, so it holds for the computation at the reals and not for the rounded activations",
+   "status": "conditional",
+   "reason": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
    "lean": [
     "Float.WeightNetwork.normalForm"
-   ],
-   "theorems": [
-    "Float.WeightNetwork.normalForm_encloses"
    ]
   },
   "neuralNetwork.prepareForZonoBatchEval": {
@@ -3238,6 +3229,149 @@
    "theorems": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora_bind"
    ]
+  },
+  "capsule.build": {
+   "status": "constructor",
+   "reason": "the structure `Capsule`: the reply is the object CORALean builds of the raw fields, and Float.Capsule.interval on it, which is proven",
+   "lean": [
+    "Float.Capsule.interval"
+   ],
+   "theorems": [
+    "Float.Capsule.interval_contains"
+   ]
+  },
+  "ellipsoid.build": {
+   "status": "constructor",
+   "reason": "the structure `Ellipsoid`: the reply is the object CORALean builds of the raw fields, and Float.Ellipsoid.interval on it, which is proven",
+   "lean": [
+    "Float.Ellipsoid.interval"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.interval_contains"
+   ]
+  },
+  "interval.build": {
+   "status": "constructor",
+   "reason": "the structure `Interval`: the reply is the object CORALean builds of the raw fields, and Float.Interval.center on it, which is proven",
+   "lean": [
+    "Float.Interval.center"
+   ],
+   "theorems": [
+    "Float.Interval.centerLo_le",
+    "Float.Interval.center_ge",
+    "Float.Interval.center_mem_centerBox",
+    "Float.Interval.center_mem_centerBoxMat"
+   ]
+  },
+  "conZonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `ConZonotope` with its factor polytope: the reply is the object CORALean builds of the raw fields, and Float.ConZonotope.mtimes on it, which is proven",
+   "lean": [
+    "Float.ConZonotope.mtimes"
+   ],
+   "theorems": [
+    "Float.ConZonotope.mtimes_outer",
+    "Transition.jumpFloat_outer_conZonotope"
+   ]
+  },
+  "zonoBundle.build": {
+   "status": "constructor",
+   "reason": "the structure `ZonoBundle`: the reply is the object CORALean builds of the raw fields, and Float.ZonoBundle.interval on it, which is proven",
+   "lean": [
+    "Float.ZonoBundle.interval",
+    "Float.ZonoBundle.intervalAll"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.intervalAll_contains",
+    "Float.ZonoBundle.intervalAll_contains_intervalSupportFunc",
+    "Float.ZonoBundle.interval_contains"
+   ]
+  },
+  "matZonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `Zonotope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.matInterval on it, which is proven",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
+  },
+  "matPolytope.build": {
+   "status": "constructor",
+   "reason": "the structure `VPolytope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.VPolytope.vec on it, which is proven",
+   "lean": [
+    "Float.VPolytope.vec"
+   ],
+   "theorems": [
+    "Float.VPolytope.vec_exact"
+   ]
+  },
+  "partition.build": {
+   "status": "constructor",
+   "reason": "the structure `GridPartition` of its dividers: the reply is the object CORALean builds of the raw fields, and Float.GridPartition.cellIntervals on it, which is proven",
+   "lean": [
+    "Float.GridPartition.cellIntervals"
+   ],
+   "theorems": [
+    "Float.GridPartition.cellPolytopes_exact",
+    "Float.GridPartition.cellZonotopes_contains"
+   ]
+  },
+  "linearSys.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearSys`: the reply is the object CORALean builds of the raw fields, and LinearSys.canonicalFormFloat on it, which is proven",
+   "lean": [
+    "LinearSys.canonicalFormFloat"
+   ],
+   "theorems": [
+    "LinearSys.canonicalFormFloat_output_outer",
+    "LinearSys.canonicalFormFloat_state_outer"
+   ]
+  },
+  "transition.build": {
+   "status": "constructor",
+   "reason": "the structure `Transition` of a guard, a linear reset without input and a target: the reply is the object CORALean builds of the raw fields, and Transition.jump on it, which is proven",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "zonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `Zonotope`: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is proven",
+   "lean": [
+    "Float.Zonotope.interval"
+   ],
+   "theorems": [
+    "Float.Zonotope.interval_contains"
+   ]
+  },
+  "linearSysDT.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearSysDT`: the reply is the object CORALean builds of the raw fields, and LinearSysDT.reach on it, which is proven",
+   "lean": [
+    "LinearSysDT.reach"
+   ],
+   "theorems": [
+    "LinearSysDT.reach_one_outer"
+   ]
+  },
+  "linearARX.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearARX`: the reply is the object CORALean builds of the raw fields, and LinearARX.reachFloat on it, which is proven",
+   "lean": [
+    "LinearARX.reachFloat"
+   ],
+   "theorems": [
+    "LinearARX.reachFloat_outer"
+   ]
   }
  },
  "trivial": {
@@ -3635,7 +3769,12 @@
   "specification/syntaxTree/atanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "specification/syntaxTree/cosh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "specification/syntaxTree/sinh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/tanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared"
+  "specification/syntaxTree/tanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
+  "hybridDynamics/linearReset/linearReset": "a reset without an input matrix, as the reset of a transition",
+  "contDynamics/linearSys/linearSys": "every matrix and vector given; the defaults of absent ones are not compared",
+  "contDynamics/linearSysDT/linearSysDT": "every matrix and vector given; the defaults of absent ones are not compared",
+  "contSet/conZonotope/conZonotope": "equality constraints A, b",
+  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

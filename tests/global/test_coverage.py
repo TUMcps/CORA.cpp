@@ -26,6 +26,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
@@ -324,20 +325,42 @@ class Checker(unittest.TestCase):
         self.assertEqual(rows["contSet/zonotope/plus"], "oracle")
         self.assertIn("zonotope.plus", (self.root / "docs/coverage/certificates.md").read_text())
 
-    def test_an_extended_certificate_counts_for_the_overview_only(self):
+    def certify_extended(self, kind):
         certify(self.root, "proven")
         data = json.loads((self.root / "docs/coverage/certificates.json").read_text())
-        data["operations"]["zonotope.plus"]["status"] = "reals"
+        data["operations"]["zonotope.plus"]["status"] = kind
         row = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]["rows"]["contSet/zonotope/plus"]
-        row["kind"] = "reals"
+        row["kind"] = kind
         write(self.root, "docs/coverage/certificates.json", json.dumps(data))
-        self.assertEqual(cov.run(self.root, check=False)[0], [])
-        status = json.loads((self.root / "docs/coverage/status.json").read_text())
+        name = "tests/global/oracle/test_lean_plus.cpp"
+        tag = "// ORACLE: contSet/@zonotope/plus.m"
+        text = (self.root / name).read_text().replace(f"{tag} [reals]", tag).replace(f"{tag} [constructor]", tag)
+        # an extended certificate without its mark fails
+        write(self.root, name, text)
+        self.assert_fails("mark the tag")
+        write(self.root, name, text.replace(tag, f"{tag} [{kind}]"))
+        self.assertEqual(cov.run(self.root, check=False, accept_drop={"contSet/zonotope/plus"},
+                                 accept_debt=True)[0], [])
+        self.assertIn(f"## Kind `{kind}`", (self.root / "docs/coverage/certificates.md").read_text())
+        return json.loads((self.root / "docs/coverage/status.json").read_text())
+
+    def test_an_extended_certificate_counts_for_the_overview_only(self):
+        status = self.certify_extended("constructor")
         self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
-        self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "reals", "strict": "ported"}})
+        self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "constructor", "strict": "ported"}})
         self.assertEqual(cov.strict_status(status)["contSet/zonotope/plus"], "ported")
-        self.assertEqual(cov.certified_share(status), (1, 0, 2))
-        self.assertIn("## Kind `reals`", (self.root / "docs/coverage/certificates.md").read_text())
+        self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
+        self.assertEqual(cov.kind_counts(status), {"rounded": 0, "constructor": 1, "reals": 0, "one-sided": 0})
+
+    def test_a_certificate_at_the_reals_counts_unless_switched_off(self):
+        status = self.certify_extended("reals")
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
+        self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
+        with mock.patch.object(cov, "REALS_COUNT", False):
+            status = self.certify_extended("reals")
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "ported")
+        self.assertEqual(status["at_reals"], ["contSet/zonotope/plus"])
+        self.assertEqual(cov.certified_share(status), (0, 0, 2, 1))
 
     def test_an_oracle_test_the_certificates_do_not_list_is_not_certified(self):
         certify(self.root, "proven", test="tests/global/oracle/test_lean_other.cpp")
