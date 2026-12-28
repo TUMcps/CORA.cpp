@@ -2,12 +2,10 @@
 
 A bit-exact ORACLE test certifies a row only if CORALean proves the definition the oracle evaluates sound,
 on the path the nearest run takes. For every operation that a test names, the script finds the handler in
-`Examples/Oracle/Ops/`, the CORALean definitions it evaluates and the theorems that mention them. The script
-never guesses in favour of proven: a flagged operation is undecided until a reviewed override decides it, and
-a `proven` override names a theorem per definition and lists the `dtype:`, `probe:` and `refusal` flags it
-checked (docs/coverage/certificates-decisions.json). The overrides `reals`, `one-sided` and `constructor`
-are the certificates of the extended rule (docs/coverage/README.md): they certify a row in that kind, not in
-`rounded`. The flags:
+`Examples/Oracle/Ops/`, the definitions it evaluates and the theorems that mention them. It never guesses
+in favour of proven: a flagged operation is undecided until a reviewed override decides it, and a `proven`
+override names a theorem per definition and lists the flags it checked (certificates-decisions.json). The
+overrides `reals`, `one-sided` and `constructor` certify in that kind (docs/coverage/README.md). The flags:
           unmatched             no definition the handler evaluates is named like the operation
           interface             no definition found, only an interface instance
           no-theorem:<def>      no named theorem mentions the definition
@@ -161,8 +159,7 @@ DECISIONS = "certificates-decisions.json"
 
 CERTIFIED = ("proven", "trivial")
 
-# the kinds of a certificate: `rounded` covers the run but for its rounding errors, the extended ones less; the
-# order says which names a row whose operations are of several
+# the kinds of a certificate; a row of operations of several kinds takes the first extended one of this order
 ROUNDED = "rounded"
 EXTENDED = ("constructor", "reals", "one-sided")
 

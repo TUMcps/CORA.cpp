@@ -26,8 +26,8 @@ import json
 import sys
 import tempfile
 import unittest
-from unittest import mock
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -352,6 +352,7 @@ class Checker(unittest.TestCase):
         self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
         self.assertEqual(cov.kind_counts(status), {"rounded": 0, "constructor": 1, "reals": 0, "one-sided": 0})
 
+    # the switch of the kind `reals`
     def test_a_certificate_at_the_reals_counts_unless_switched_off(self):
         status = self.certify_extended("reals")
         self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
@@ -362,6 +363,7 @@ class Checker(unittest.TestCase):
         self.assertEqual(status["at_reals"], ["contSet/zonotope/plus"])
         self.assertEqual(cov.certified_share(status), (0, 0, 2, 1))
 
+    # an operation list that is out of date
     def test_an_oracle_test_the_certificates_do_not_list_is_not_certified(self):
         certify(self.root, "proven", test="tests/global/oracle/test_lean_other.cpp")
         problems, warnings = self.check()

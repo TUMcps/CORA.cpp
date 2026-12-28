@@ -1,5 +1,6 @@
-// test_lean_constructor_systems - the constructors of systems, transitions and partitions against
-// CORALean's structures
+// test_lean_constructor_systems - the constructors of systems, transitions and partitions
+//
+// Against CORALean's structures.
 //
 // Each request holds the raw fields, the reply the object CORALean builds of them and one proven
 // operation (`<class>.build`): CORA.cpp's object of the same raw fields holds the same numbers,
@@ -73,27 +74,27 @@ void aux_same_terms(const std::string &what, const Sys &sys, const lean::Reply &
 }
 
 void aux_linear_sys(oracle::Random &rnd) {
-    const Tensor A = rnd.matrix(3, 3), B = rnd.matrix(3, 2), c = rnd.point(3),
-                 C = rnd.matrix(2, 3), D = rnd.matrix(2, 2), k = rnd.point(2),
-                 E = rnd.matrix(3, 2), F = rnd.matrix(2, 3);
+    const Tensor A = rnd.matrix(3, 3), B = rnd.matrix(3, 2), c = rnd.point(3), C = rnd.matrix(2, 3),
+                 D = rnd.matrix(2, 2), k = rnd.point(2), E = rnd.matrix(3, 2), F = rnd.matrix(2, 3);
     const LinearSys sys(A, B, c, C, D, k, E, F);
     const Zonotope U = rnd.zonotope(2, 4), W = rnd.zonotope(2, 3), V = rnd.zonotope(3, 2);
     const Tensor u = rnd.point(2), v = rnd.point(3);
     const lean::Reply reply = lean::ask(
-        "linearSys.build",
-        {{"A", lean::Tensor(A)},
-         {"B", lean::Tensor(B)},
-         {"c", lean::Tensor(c.expand_dims(-1))},
-         {"C", lean::Tensor(C)},
-         {"D", lean::Tensor(D)},
-         {"k", lean::Tensor(k.expand_dims(-1))},
-         {"E", lean::Tensor(E)},
-         {"F", lean::Tensor(F)},
-         {"U", lean::Zonotope(U)},
-         {"uVec", lean::Tensor(u.expand_dims(-1))},
-         {"W", lean::Zonotope(W)},
-         {"V", lean::Zonotope(V)},
-         {"vVec", lean::Tensor(v.expand_dims(-1))}});
+        // the raw fields; the columns of the offsets as matrices
+        "linearSys.build", {{"A", lean::Tensor(A)},
+                            {"B", lean::Tensor(B)},
+                            {"c", lean::Tensor(c.expand_dims(-1))},
+                            {"C", lean::Tensor(C)},
+                            {"D", lean::Tensor(D)},
+                            {"k", lean::Tensor(k.expand_dims(-1))},
+                            {"E", lean::Tensor(E)},
+                            {"F", lean::Tensor(F)},
+                            {"U", lean::Zonotope(U)},
+                            {"uVec", lean::Tensor(u.expand_dims(-1))},
+                            {"W", lean::Zonotope(W)},
+                            {"V", lean::Zonotope(V)},
+                            {"vVec", lean::Tensor(v.expand_dims(-1))}});
+    // the stored matrices, then the canonical form of the object
     aux_same_terms("linearSys", sys, reply.member("built"));
     const CanonicalForm cf = sys.canonical_form(U, u.expand_dims(-1), W, V, v.expand_dims(-1));
     oracle::check(cf.U, reply.get<lean::Zonotope>("U"));
@@ -102,9 +103,8 @@ void aux_linear_sys(oracle::Random &rnd) {
 
 void aux_linear_sys_dt(oracle::Random &rnd) {
     const int steps = 3, order = 20;
-    const Tensor A = rnd.matrix(3, 3), B = rnd.matrix(3, 2), c = rnd.point(3),
-                 C = rnd.matrix(2, 3), D = rnd.matrix(2, 2), k = rnd.point(2),
-                 E = rnd.matrix(3, 2), F = rnd.matrix(2, 3);
+    const Tensor A = rnd.matrix(3, 3), B = rnd.matrix(3, 2), c = rnd.point(3), C = rnd.matrix(2, 3),
+                 D = rnd.matrix(2, 2), k = rnd.point(2), E = rnd.matrix(3, 2), F = rnd.matrix(2, 3);
     const double dt = 0.1;
     const LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
     ReachProblem<> problem;
@@ -112,20 +112,20 @@ void aux_linear_sys_dt(oracle::Random &rnd) {
     problem.t_final = dt * steps;
     // without sets of inputs and disturbances the input of every step is the offset
     const std::vector<lean::Zonotope> inputs(steps, Zonotope(c, c.zeros_like({0, 3})));
-    const lean::Reply reply = lean::ask(
-        "linearSysDT.build",
-        {{"A", lean::Tensor(A)},
-         {"B", lean::Tensor(B)},
-         {"c", lean::Tensor(c.expand_dims(-1))},
-         {"C", lean::Tensor(C)},
-         {"D", lean::Tensor(D)},
-         {"k", lean::Tensor(k.expand_dims(-1))},
-         {"E", lean::Tensor(E)},
-         {"F", lean::Tensor(F)},
-         oracle::number("dt", dt),
-         {"X0", lean::Zonotope(*problem.initial_set)},
-         {"U", inputs},
-         {"order", order}});
+    const lean::Reply reply =
+        lean::ask("linearSysDT.build", {{"A", lean::Tensor(A)},
+                                        {"B", lean::Tensor(B)},
+                                        {"c", lean::Tensor(c.expand_dims(-1))},
+                                        {"C", lean::Tensor(C)},
+                                        {"D", lean::Tensor(D)},
+                                        {"k", lean::Tensor(k.expand_dims(-1))},
+                                        {"E", lean::Tensor(E)},
+                                        {"F", lean::Tensor(F)},
+                                        oracle::number("dt", dt),
+                                        {"X0", lean::Zonotope(*problem.initial_set)},
+                                        {"U", inputs},
+                                        {"order", order}});
+    // the stored fields, then the reach sets of the object
     aux_same_terms("linearSysDT", sys, reply);
     same("linearSysDT: dt", sys.time_step(), reply, "dt");
     const ReachSet<> R = sys.reach(problem, alg::DiscreteStandard{.zonotope_order = order});
@@ -141,6 +141,7 @@ void aux_linear_arx(oracle::Random &rnd) {
     const double dt = 0.1;
     std::vector<Tensor> A, B;
     Json As = Json::array(), Bs = Json::array();
+    // the matrices of every lag
     for (int64_t i = 0; i <= p; ++i) {
         if (i < p) {
             A.push_back(rnd.matrix(q, q) * 0.4);
@@ -156,14 +157,15 @@ void aux_linear_arx(oracle::Random &rnd) {
     problem.t_final = double(K - 1) * dt;
     // no nominal input
     const lean::Tensor u(Tensor::zeros({K, m}));
-    const lean::Reply reply = lean::ask("linearARX.build",
-                                        {{"A", lean::Wire(As, oracle::dtype())},
-                                         {"B", lean::Wire(Bs, oracle::dtype())},
-                                         oracle::number("dt", dt),
-                                         {"Y0", lean::Zonotope(*problem.initial_set)},
-                                         {"U", lean::Zonotope(*problem.input_set)},
-                                         {"u", u},
-                                         {"K", K}});
+    const lean::Reply reply =
+        lean::ask("linearARX.build", {{"A", lean::Wire(As, oracle::dtype())},
+                                      {"B", lean::Wire(Bs, oracle::dtype())},
+                                      oracle::number("dt", dt),
+                                      {"Y0", lean::Zonotope(*problem.initial_set)},
+                                      {"U", lean::Zonotope(*problem.input_set)},
+                                      {"u", u},
+                                      {"K", K}});
+    // the matrices that CORALean stores
     const auto As_built = reply.get<std::vector<lean::Tensor>>("A");
     const auto Bs_built = reply.get<std::vector<lean::Tensor>>("B");
     test::check(int64_t(As_built.size()) == p && int64_t(Bs_built.size()) == p + 1,
@@ -176,6 +178,7 @@ void aux_linear_arx(oracle::Random &rnd) {
             oracle::check(sys.B_bar().slice(0, i, i + 1).squeeze(0), Bs_built[std::size_t(i)]);
         }
     }
+    // the time step, then the reach sets of the object
     same("linearARX: dt", sys.time_step(), reply, "dt");
     const ReachSet<> R = sys.reach(problem);
     const auto theirs = reply.get<std::vector<lean::Zonotope>>("Y");
@@ -185,18 +188,19 @@ void aux_linear_arx(oracle::Random &rnd) {
     }
 }
 
+/// The object of the raw fields and one operation on it.
 void aux_transition(oracle::Random &rnd) {
     const int64_t n = 3, target = 2;
     const Tensor W = rnd.matrix(n, n), w = rnd.point(n), A = rnd.matrix(4, n),
                  b = rnd.matrix(4, 1).squeeze(-1);
     const Zonotope Rg = rnd.zonotope(n, 5);
     const Transition T(Polytope(A, b), LinearReset(W, std::nullopt, w), target);
-    const lean::Reply reply = lean::ask(
-        "transition.build", {fields("guard", {{"A", wire(A)}, {"b", wire(b)}}),
-                             {"W", lean::Tensor(W)},
-                             {"w", lean::Tensor(w.expand_dims(-1))},
-                             {"target", target},
-                             {"Rg", lean::Zonotope(Rg)}});
+    const lean::Reply reply =
+        lean::ask("transition.build", {fields("guard", {{"A", wire(A)}, {"b", wire(b)}}),
+                                       {"W", lean::Tensor(W)},
+                                       {"w", lean::Tensor(w.expand_dims(-1))},
+                                       {"target", target},
+                                       {"Rg", lean::Zonotope(Rg)}});
     const Polytope guard = std::get<Polytope>(T.guard());
     same("transition: guard A", guard.A(), reply.member("guard"), "A");
     same("transition: guard b", guard.b(), reply.member("guard"), "b");
@@ -225,6 +229,7 @@ void aux_partition(oracle::Random &rnd) {
         raw.emplace_back(Tensor::from_data(d, {count + 1, 1}));
         dividers.push_back(d);
     }
+    // the object against CORALean's
     const Partition C(dividers);
     const lean::Reply reply = lean::ask("partition.build", {{"dividers", raw}});
     const auto built = reply.get<std::vector<lean::Tensor>>("dividers");

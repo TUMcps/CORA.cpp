@@ -2,8 +2,8 @@
 
 The coverage build (GCC --coverage) runs every instance of the label `benchmark` on its own, and
 gcov says which lines of which library files (src/, include/) it executed. The `// CORA: <path>.m[:method]`
-tags of such a file name its rows; their status comes from docs/coverage/status.json, never re-derived. Certificates of every kind count; the table of
-lines says beside them how many rest on the kind `rounded` alone.
+tags of such a file name its rows; their status comes from docs/coverage/status.json, never re-derived. Certificates
+of every kind count; the table of lines says beside them how many rest on the kind `rounded` alone.
 `oracle` is bit-exact on the inputs of the row's test, not on this benchmark's path.
 The README table counts rows per instance (file-level). `line_counts` counts the executed source lines of a
 set of instances (the union, keyed by file and line number) by the status of their file: certified lines
@@ -406,7 +406,8 @@ def render_lines(table):
              "of the status figure of the paper. `certified`: a theorem covers the row, in any kind of certificate "
              "([README](README.md)), a bit-exact certificate test "
              "on lean runs the line, and its function has no open known miss (`certified_lines.py`); `proven, not "
-             "run` and `open miss`: proven rows without the second or the third. `of it `rounded``: the certified lines whose rows need no extended kind. "
+             "run` and `open miss`: proven rows without the second or the third. `of it `rounded``: the certified "
+             "lines whose rows need no extended kind. "
              "`suggestions`: files whose answers "
              "other code checks, property tested and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). "
              "`left out`: files with only rows that "

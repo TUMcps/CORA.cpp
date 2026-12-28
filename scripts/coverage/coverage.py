@@ -139,8 +139,7 @@ EXTENDED_TITLES = {"constructor": "the object is CORALean's own construction, fi
                    "one-sided": "a theorem proves one of the two answers of the verdict"}
 EXTENDED = tuple(EXTENDED_TITLES)
 
-# whether a certificate of the kind `reals` makes a row `oracle` (decided 28-12-2026: all kinds count); else
-# such rows keep the status they have without it and are printed as an extra number
+# whether the kind `reals` makes a row `oracle` (decided 28-12-2026: all kinds count), else an extra number
 REALS_COUNT = True
 
 # CORA.cpp's own algorithms (rows `coracpp/<area>/<name>`) and the kinds not counted: coracpp-algorithms.json
@@ -195,7 +194,10 @@ would add:
   that it is right (exact, outer, inner or a sound verdict), and CORA.cpp agrees bit for bit with the float run. The
   rounding is not covered. A definition that exists only at the reals, or a theorem about another definition than
   the one that runs, never counts. (The switch `REALS_COUNT` of `coverage.py` can leave this kind out of `oracle`.)
-- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
+"""  # noqa: E501
+
+# the verdicts, and what never counts
+HEADER += """- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
   and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
   empty, ...).
 
@@ -209,7 +211,10 @@ weakest kind of the operations it needs (`constructor` before `reals` before `on
 `certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
 of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
 
-**Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition computes;
+"""  # noqa: E501
+
+# what an ORACLE test needs
+HEADER += """**Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition computes;
 that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json) lists
 every oracle operation that an ORACLE test calls: the definition it evaluates, the theorem that makes it sound (an
 enclosure, an exact result, an inner approximation or a sound verdict), or what is missing. An ORACLE test certifies
@@ -221,7 +226,7 @@ why it is not; rows whose parameters a handler computes without a theorem are ex
 [certificates.md](certificates.md) is the table. `python scripts/coverage/certificates.py <CORALean>` regenerates
 the inventory (`--check` compares it, and fails on an undecided operation or a decision that no longer holds); the
 reviewed decisions, each with its reason, are in [certificates-decisions.json](certificates-decisions.json).
-"""
+"""  # noqa: E501
 
 # the ledger of CORA.cpp's own algorithms
 HEADER += """
@@ -506,6 +511,7 @@ def certified_evidence(evidence, certificates):
         have["oracle"] = [f for f in have.get("oracle", []) if f in tests and
                           tests[f].get("rows", {}).get(key, {}).get("certified", tests[f].get("certified"))]
         kinds = {f: tests[f].get("rows", {}).get(key, {}).get("kind", ROUNDED) for f in have["oracle"]}
+        # the tests by the kind of their certificate
         have["rounded"] = [f for f in kinds if kinds[f] == ROUNDED]
         have["reals"] = [f for f in kinds if kinds[f] == "reals"]
         if not REALS_COUNT:
@@ -537,6 +543,7 @@ def certificates_page(certificates):
         if e["status"] not in EXTENDED:
             lean, why, rows = certificate_cells(e)
             lines.append(f"| `{op}` | {e['status']} | {lean} | {why} | {rows} |")
+    # one table per extended kind, with the reason of each operation
     for kind, title in EXTENDED_TITLES.items():
         lines += ["", f"## Kind `{kind}`: {title}", "", f"{tally[kind]} operations.", "",
                   "| Operation | CORALean definition | Theorem | Why only this kind | Rows |", "|---|---|---|---|---|"]

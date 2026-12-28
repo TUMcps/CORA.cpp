@@ -43,8 +43,7 @@ MACROS = ("PROOF_COMMIT", "PROOF_OP", "PROOF_ROW", "PROOF_VARIANT", "PROOF_RUNS"
 def render(root, certificates, decisions, sources):
     """The text of the table."""
     root, excluded = Path(root), decisions.get("rows", {})
-    # 1. the rows with their operations, over every test that tags them; a row that some test certifies in the
-    # kind `rounded` keeps the operations of the other tests, not those of its extended certificates
+    # 1. the rows with their operations; a `rounded` row takes none from its extended certificates
     rows, extended = {}, {}
     for test in certificates.get("tests", {}).values():
         for key, row in test["rows"].items():
