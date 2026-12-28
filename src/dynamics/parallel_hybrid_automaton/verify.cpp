@@ -15,11 +15,11 @@
 //           spec - the formula, an Stl over the joint state whose horizon fits t_final
 //           alg - an algorithm of HybridAutomaton::reach
 //           method - how the formula is checked; optional, default: "signals"
-//           refinements - how often the time steps are halved at most; optional, default: 0
-//             (CORA halves 4 times; finer steps can multiply the branches)
 //             "signals" (default)   Kleene signals, any number of branches
 //             "rtl"                 reachset temporal logic, one branch
 //             "incremental"         the online analysis, one branch
+//           refinements - how often the time steps are halved at most; optional, default: 0
+//             (CORA halves 4 times; finer steps can multiply the branches)
 //
 // Outputs:
 //           ok - whether the formula is shown to hold

@@ -42,6 +42,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -52,7 +53,6 @@
 #include <cstdint>
 #include <functional>
 #include <string>
-#include <variant>
 
 namespace cora::dynamics {
 
@@ -95,12 +95,16 @@ bool priv_verify_refined(const std::function<HybridReachSet(const alg::HybridRea
                                    [](const auto &f) { return f.time_step() != 0; });
     // 2. the verdict, with half the steps while the formula is not shown
     bool shown = priv_verify_branches(reach(alg), spec, method);
+    // 3. the halvings
     for (int64_t i = 0; i < refinements && !shown && !fixed; ++i) {
+        // a. half of every step
         for (double &step : standard.time_step) {
             step /= 2;
         }
+        // b. the verdict of the finer reach
         shown = priv_verify_branches(reach(alg), spec, method);
     }
+    // 4. the last verdict
     return shown;
 }
 

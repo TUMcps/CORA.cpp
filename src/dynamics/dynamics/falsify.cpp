@@ -145,11 +145,12 @@ std::vector<double> aux_times(const FalsifyMat &M, const std::vector<double> &x,
     return b;
 }
 
-/// The linear discrete-time system: x+ = A x + B u + c, y = C x + D u + k.
-Sampled aux_sampled(const LinearSysDT &sys) {
+/// The affine system x+ = A x + B u + c with the output y = C x + D u + k of a linear system of
+/// either class, whose C, D and k it reads.
+template <class Sys>
+Sampled aux_affine(const Sys &sys, double dt, const FalsifyMat &A, const FalsifyMat &B,
+                   const std::vector<double> &c) {
     const int64_t n = sys.dim(), m = sys.input_dim(), q = sys.output_dim();
-    const FalsifyMat A = aux_mat(sys.A(), n, n);
-    const FalsifyMat B = sys.B() ? aux_mat(*sys.B(), n, m) : FalsifyMat(n, m);
     FalsifyMat C(q, n), D(q, m);
     if (sys.C()) {
         C = aux_mat(*sys.C(), q, n);
@@ -161,10 +162,9 @@ Sampled aux_sampled(const LinearSysDT &sys) {
     if (sys.D()) {
         D = aux_mat(*sys.D(), q, m);
     }
-    const std::vector<double> c = sys.c() ? sys.c()->data() : std::vector<double>();
     const std::vector<double> k = sys.k() ? sys.k()->data() : std::vector<double>();
     // the step and the output are affine: one linearization serves every point
-    Sampled s{n, m, q, sys.time_step(), true, {}, {}};
+    Sampled s{n, m, q, dt, true, {}, {}};
     s.step = [=](int64_t, const std::vector<double> &x, const std::vector<double> &u, bool) {
         return Step{aux_times(B, u, aux_times(A, x, c)), A, B};
     };
@@ -172,6 +172,15 @@ Sampled aux_sampled(const LinearSysDT &sys) {
         return Output{aux_times(D, u, aux_times(C, x, k)), C, D};
     };
     return s;
+}
+
+/// The linear discrete-time system.
+Sampled aux_sampled(const LinearSysDT &sys) {
+    const int64_t n = sys.dim(), m = sys.input_dim();
+    const FalsifyMat A = aux_mat(sys.A(), n, n);
+    const FalsifyMat B = sys.B() ? aux_mat(*sys.B(), n, m) : FalsifyMat(n, m);
+    const std::vector<double> c = sys.c() ? sys.c()->data() : std::vector<double>();
+    return aux_affine(sys, sys.time_step(), A, B, c);
 }
 
 /// The input of a nonlinear system as the optional argument it takes.
@@ -623,7 +632,7 @@ void aux_check_step(const FalsifyOptions &o) {
 /// The linear continuous-time system with the step dt, discretized exactly: x+ = A x + B u + c,
 /// y = C x + D u + k.
 Sampled aux_sampled(const LinearSys &sys, double dt) {
-    const int64_t n = sys.dim(), m = sys.input_dim(), q = sys.output_dim();
+    const int64_t n = sys.dim(), m = sys.input_dim();
     // the inputs of the flow: u, then 1 for the offset c; an input of D alone moves no state
     std::vector<Tensor> columns;
     if (m > 0) {
@@ -650,26 +659,7 @@ Sampled aux_sampled(const LinearSys &sys, double dt) {
             c[std::size_t(i)] = d.B.at(i, m);
         }
     }
-    FalsifyMat C(q, n), D(q, m);
-    if (sys.C()) {
-        C = aux_mat(*sys.C(), q, n);
-    } else {
-        for (int64_t i = 0; i < n; ++i) {
-            C.at(i, i) = 1.0;
-        }
-    }
-    if (sys.D()) {
-        D = aux_mat(*sys.D(), q, m);
-    }
-    const std::vector<double> k = sys.k() ? sys.k()->data() : std::vector<double>();
-    Sampled s{n, m, q, dt, true, {}, {}};
-    s.step = [=](int64_t, const std::vector<double> &x, const std::vector<double> &u, bool) {
-        return Step{aux_times(B, u, aux_times(A, x, c)), A, B};
-    };
-    s.output = [=](const std::vector<double> &x, const std::vector<double> &u, bool) {
-        return Output{aux_times(D, u, aux_times(C, x, k)), C, D};
-    };
-    return s;
+    return aux_affine(sys, dt, A, B, c);
 }
 
 
