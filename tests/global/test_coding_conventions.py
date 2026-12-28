@@ -1560,8 +1560,10 @@ def check_oracle_tests_are_exact(issues_by_file):
     for path in files("tests/**/oracle/test_*.cpp"):
         if re.search(r"_(agreement|enclosure|bound)\.cpp$", path):
             continue
+        # the test of within_tol calls the function it compares: no loose comparison of a result
+        under_test = path.endswith("test_lean_within_tol.cpp")
         for i, line in enumerate(code_only("\n".join(read_lines(path))).split("\n")):
-            if loose.search(line):
+            if loose.search(line) and not (under_test and "cora::within_tol(" in line):
                 issues_by_file.setdefault(rel(path), []).append(
                     f"line {i + 1}: a loose comparison in an oracle test; move it to a test "
                     "*_agreement, *_enclosure or *_bound")

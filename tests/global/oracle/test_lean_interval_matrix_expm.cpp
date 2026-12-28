@@ -83,6 +83,7 @@ int main() {
                     const mat_exp::ExpmMixedResult mine =
                         dependent ? mat_exp::expm_mixed(A, 1.0, order, max_order)
                                   : mat_exp::expm_independent_mixed(A, order, max_order);
+                    // both parts of the split
                     const auto [first, rest] = L.expm_split(dependent, order, max_order);
                     oracle::check(mine.enclosure, first);
                     oracle::check(mine.enclosure_rest, rest);
@@ -106,6 +107,7 @@ int main() {
                         const std::optional<lean::Interval> theirs =
                             style == 4 ? std::optional<lean::Interval>(L.expm_dependent(order))
                                        : L.expm_series(order, style, 3);
+                        // both refuse or both return the same box, the named style too
                         test::check(mine.has_value() == theirs.has_value(),
                                     "expmSeries: the same series converge");
                         if (mine && theirs) {

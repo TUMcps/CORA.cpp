@@ -108,6 +108,7 @@ Interval IntervalMatrix::expm_independent(int64_t max_order) const {
 Interval IntervalMatrix::expm_dependent(int64_t max_order) const {
     return aux_matrix("intervalMatrix.expmDependent", {{"IM", bounds_}, {"maxOrder", max_order}});
 }
+// The two parts of a split series.
 std::pair<Interval, Interval> IntervalMatrix::expm_split(bool dependent, int64_t order,
                                                          int64_t max_order) const {
     const Reply reply =

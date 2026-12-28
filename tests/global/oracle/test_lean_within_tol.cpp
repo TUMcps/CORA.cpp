@@ -29,6 +29,8 @@ using cora::Json;
 using cora::Tensor;
 namespace oracle = test::oracle;
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
 namespace {
 
 /// The numbers as the exact fields `m*2^e`.

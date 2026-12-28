@@ -27,6 +27,8 @@
 using cora::Json;
 namespace oracle = test::oracle;
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
 namespace {
 
 /// A double as the exact field `m*2^e`, and back.
