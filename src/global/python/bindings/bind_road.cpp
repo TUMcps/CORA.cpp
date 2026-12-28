@@ -15,7 +15,10 @@
 #include "cora/dynamics/road/intersection_database.h"
 #include "cora/dynamics/road/occupancy.h"
 #include "cora/dynamics/road/road.h"
+#include "cora/dynamics/road/scenario.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/polygon/polygon.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
@@ -282,6 +285,49 @@ void aux_bind_occupancy(py::module_ &m) {
           docs::vehicle_body_distribution);
 }
 
+/// The parts of a scenario.
+void aux_bind_parts(py::module_ &m) {
+    py::class_<DynamicObstacle>(m, "DynamicObstacle", docs::DynamicObstacle)
+        .def_readonly("set", &DynamicObstacle::set, docs::DynamicObstacle_set)
+        .def_readonly("time", &DynamicObstacle::time, docs::DynamicObstacle_time);
+    py::class_<InitialState>(m, "InitialState", docs::InitialState)
+        .def_readonly("x", &InitialState::x, docs::InitialState_x)
+        .def_readonly("y", &InitialState::y, docs::InitialState_y)
+        .def_readonly("time", &InitialState::time, docs::InitialState_time)
+        .def_readonly("velocity", &InitialState::velocity, docs::InitialState_velocity)
+        .def_readonly("orientation", &InitialState::orientation, docs::InitialState_orientation);
+    py::class_<GoalState>(m, "GoalState", docs::GoalState)
+        .def_readonly("set", &GoalState::set, docs::GoalState_set)
+        .def_readonly("time", &GoalState::time, docs::GoalState_time)
+        .def_readonly("velocity", &GoalState::velocity, docs::GoalState_velocity)
+        .def_readonly("orientation", &GoalState::orientation, docs::GoalState_orientation);
+    py::class_<GeoLocation>(m, "GeoLocation", docs::GeoLocation)
+        .def_readonly("geo_name_id", &GeoLocation::geo_name_id, docs::GeoLocation_geo_name_id)
+        .def_readonly("latitude", &GeoLocation::latitude, docs::GeoLocation_latitude)
+        .def_readonly("longitude", &GeoLocation::longitude, docs::GeoLocation_longitude);
+}
+
+/// The scenario and its readers.
+void aux_bind_scenario(py::module_ &m) {
+    py::class_<Scenario> cls(m, "Scenario", docs::Scenario);
+    cls.def_readonly("static_obstacles", &Scenario::static_obstacles,
+                     docs::Scenario_static_obstacles)
+        .def_readonly("dynamic_obstacles", &Scenario::dynamic_obstacles,
+                      docs::Scenario_dynamic_obstacles)
+        .def_readonly("initial_state", &Scenario::initial_state, docs::Scenario_initial_state)
+        .def_readonly("goals", &Scenario::goals, docs::Scenario_goals)
+        .def_readonly("lanes", &Scenario::lanes, docs::Scenario_lanes)
+        .def_readonly("shallows", &Scenario::shallows, docs::Scenario_shallows)
+        .def_readonly("tags", &Scenario::tags, docs::Scenario_tags)
+        .def_readonly("location", &Scenario::location, docs::Scenario_location)
+        .def_readonly("time_step", &Scenario::time_step, docs::Scenario_time_step)
+        .def("display", &Scenario::display, docs::Scenario_display);
+    def_display(cls);
+    m.def("commonroad2cora", &commonroad2cora, py::arg("file"), py::arg("road_boundary") = true,
+          docs::commonroad2cora);
+    m.def("commonocean2cora", &commonocean2cora, py::arg("file"), docs::commonocean2cora);
+}
+
 } // namespace
 
 
@@ -292,6 +338,8 @@ void bind_road(py::module_ &m) {
     aux_bind_database(m);
     aux_bind_road(m);
     aux_bind_occupancy(m);
+    aux_bind_parts(m);
+    aux_bind_scenario(m);
 }
 
 // NOLINTEND(backend,clones)
