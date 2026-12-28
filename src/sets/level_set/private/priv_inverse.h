@@ -1,4 +1,4 @@
-// priv_inverse - the operand of an operation from its value, in CORALean's order at nearest
+// priv_inverse - the operand of an operation from its value, at nearest
 //
 // Each inverse narrows the range `prev` of the operand to the values that can give a value in `t`;
 // none where the function takes no value of `t`. The result may be empty (lo > hi).
@@ -14,7 +14,6 @@
 // Last update:   28-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA.cpp only: a helper of the C++ class, shared by its files
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 

@@ -36,6 +36,7 @@
 #include "global/nearest_interval.h"
 #include "sets/level_set/private/priv_inverse.h"
 
+#include <cmath>
 #include <cstddef>
 #include <optional>
 #include <utility>
@@ -51,6 +52,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The series --------------------------------------------------------------------------------------
 
 /// exp and log are inverted below 2^p / 2 with p = 20.
 constexpr double kSmall = 524288.0;

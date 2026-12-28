@@ -1,4 +1,4 @@
-// priv_inverse - the operand of an operation from its value, in CORALean's order at nearest
+// priv_inverse - the operand of an operation from its value, at nearest
 //
 // See also: priv_inverse.h
 
@@ -7,7 +7,6 @@
 // Last update:   28-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA.cpp only: a helper of the C++ class, shared by its files
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 
@@ -20,7 +19,6 @@
 #include "global/exact_rational.h"
 
 #include <cmath>
-#include <cstddef>
 #include <optional>
 
 using cora::Iv;
@@ -34,6 +32,7 @@ namespace {
 
 /// The Newton (here bisection) steps of the roots, CORALean default.
 constexpr int kSteps = 60;
+
 
 // The roots ---------------------------------------------------------------------------------------
 
@@ -112,71 +111,87 @@ Iv aux_periodic(const Iv &r1, const Iv &r2, const Iv &prev) {
 
 // ===========================================  MAIN  =========================================== //
 
-double priv_pi() { return std::acos(0.0) + std::acos(0.0); }
+double priv_pi() {
+    // 1. both ends 2 acos(0)
+    return std::acos(0.0) + std::acos(0.0);
+}
 
 Iv priv_signed_roots(double a, double b, const Iv &prev) {
-    // 1. the positive ones, the negative ones, or the hull of both
+    // 1. the positive ones
     if (0 <= prev.lo) {
         return {priv_min(a, b), priv_max(a, b)};
     }
+    // 2. the negative ones
     if (prev.hi <= 0) {
         return {-priv_max(a, b), -priv_min(a, b)};
     }
+    // 3. the hull of both
     return {-priv_max(a, b), priv_max(a, b)};
 }
 
-/// The roots of an even or odd power k of prev that reach t; none where t is below the even range.
 std::optional<Iv> priv_inverse_power(int k, const Iv &t, const Iv &prev) {
+    // 1. an odd power has one root
     if (k % 2 != 0) {
         return priv_meet(prev, {aux_nthroot(t.lo, k).lo, aux_nthroot(t.hi, k).hi});
     }
+    // 2. an even one reaches no negative value
     if (t.hi < 0) {
         return std::nullopt;
     }
+    // 3. the roots of either sign that prev allows
     const double a = aux_nthroot(priv_max(t.lo, 0.0), k).lo, b = aux_nthroot(t.hi, k).hi;
     return priv_meet(prev, priv_signed_roots(a, b, prev));
 }
 
-/// The squares of t >= 0 within prev; none for a negative t.
 std::optional<Iv> priv_inverse_sqrt(const Iv &t, const Iv &prev) {
+    // 1. no square root is negative
     if (t.hi < 0) {
         return std::nullopt;
     }
+    // 2. the squares
     return priv_meet(prev, priv_int_power({priv_max(t.lo, 0.0), t.hi}, 2));
 }
 
-/// log(t) within prev, the bound of prev where the logarithm is not certified.
 std::optional<Iv> priv_inverse_exp(const Iv &t, const Iv &prev) {
+    // 1. no exponential is negative
     const double lo = priv_max(t.lo, 0.0);
+    // 2. a negative target
     if (t.hi < 0) {
         return std::nullopt;
     }
+    // 3. the logarithm where it is certified
     return priv_meet(prev, {1 <= lo ? std::log(lo) : prev.lo, 0 < t.hi ? std::log(t.hi) : prev.hi});
 }
 
-/// The inverse of atan: tan of t where t is inside (-pi/2, pi/2), within prev.
 std::optional<Iv> priv_inverse_atan(const Iv &t, const Iv &prev) {
+    // 1. no arctangent is below -pi/2
     const double half_pi = 0.5 * priv_pi();
+    // 2. a target below the range
     if (t.hi < -half_pi) {
         return std::nullopt;
     }
+    // 3. the tangent of the ends inside (-pi/2, pi/2)
     const double lo = -half_pi < t.lo && 0 < std::cos(t.lo) ? std::tan(t.lo) : prev.lo;
     const double hi = t.hi < half_pi && 0 < std::cos(t.hi) ? std::tan(t.hi) : prev.hi;
     return priv_meet(prev, {lo, hi});
 }
 
-/// The operand of sin, cos or tan: the two branches of the inverse, shifted by periods.
 Iv priv_inverse_periodic(DynNode::Op op, const Iv &t, const Iv &prev) {
+    // 1. the branches of the arctangent
     const double pi = priv_pi();
+    // 2. the tangent repeats after pi
     if (op == DynNode::Op::tan) {
         const Iv r1 = {std::atan(t.lo), std::atan(t.hi)};
         return aux_periodic(r1, {r1.lo + pi, r1.hi + pi}, prev);
     }
+    // 3. the values of sine and cosine
     const Iv cut = priv_meet(t, {-1.0, 1.0});
+    // 4. those of the arcsine
     if (op == DynNode::Op::sin) {
         const Iv r1 = {std::asin(cut.lo), std::asin(cut.hi)};
         return aux_periodic(r1, {pi - r1.hi, pi - r1.lo}, prev);
     }
+    // 5. those of the arccosine
     const Iv r1 = {std::acos(cut.hi), std::acos(cut.lo)};
     return aux_periodic(r1, priv_neg(r1), prev);
 }

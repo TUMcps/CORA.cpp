@@ -1,4 +1,4 @@
-// priv_tighten_tree - one constraint of CORALean's SyntaxTree.contractFloat, at nearest
+// priv_tighten_tree - one constraint of the forward-backward contraction of its syntax tree
 //
 // See also: priv_tighten_tree.h
 
@@ -46,6 +46,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The bound ---------------------------------------------------------------------------------------
 
 /// The bound of the series, 2^p / 2 with p = 20.
 constexpr double kSmall = 524288.0;
@@ -261,8 +262,7 @@ class Tree {
     // NOLINT(length): one case per operation
     bool backward(const Expr &e, const Iv &t) {
         const ExprView v = e.view();
-        // a constant is no node; an empty target shows that there is no point, and is not passed
-        // on: an inverse of an empty interval need not be empty
+        // a constant is no node, and an empty target is not passed on: no point reaches it
         if (v.op == ExprOp::constant) {
             return true;
         }
@@ -369,14 +369,15 @@ std::optional<TreeCut> priv_tighten_tree(const Expr &f, const std::vector<Iv> &b
     // 1. the ranges of the nodes, none where one is not certified
     Tree tree(box);
     const std::optional<Iv> value = tree.forward(f);
+    // 2. a node that is not certified
     if (!value) {
         return std::nullopt;
     }
-    // 2. 0 pushed back from the root, no point where a node cannot reach it
+    // 3. 0 pushed back from the root, no point where a node cannot reach it
     if (!tree.backward(f, priv_meet(priv_point(0), *value))) {
         return TreeCut();
     }
-    // 3. the cut box
+    // 4. the cut box
     return TreeCut(tree.cut());
 }
 

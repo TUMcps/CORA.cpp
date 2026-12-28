@@ -1,18 +1,13 @@
 // tighten_domain - an interval cut to the points that can solve f = 0
 //
-// The forward-backward contractor. The value 0 of each constraint is pushed back through every
-// operation, each cut on the box the ones before left. For the operations + - * /, negation,
-// integer powers, sqrt, exp, log, sin, cos, tan and atan and a finite box this is the CORALean
-// LevelSet.tightenDomainFloat, step by step at nearest: the ranges are read over the box, a
-// quotient narrows its numerator only, roots are bisected, tan is inverted on (-pi/2, pi/2) only,
-// exp and log only below 2^19, a negative power and a tree not certified defined on the box cut
-// nothing, and a step that overflows to NaN cuts nothing. A constraint with an inverse or
-// hyperbolic function is cut by CORALean's SyntaxTree.contractFloat where that is certified on the
-// box (private/priv_tighten_tree.h); any other one, and an infinite box, by a pass in doubles
-// without a theorem (private/priv_tighten_other.cpp). Raises Error::wrong_value for an unknown
-// type, Error::not_supported for a type other than "forwardBackward", Error::noops if a constraint
-// is not '==' and Error::dimension_mismatch if the interval is not a single nonempty interval of
-// dimension n.
+// The forward-backward contractor: the value 0 of each constraint is pushed back through every
+// operation, each cut on the box the ones before left. On a finite box, +, -, *, /, negation,
+// integer powers, sqrt, exp, log, sin, cos, tan and atan take proven steps, and so do the inverse
+// and hyperbolic functions where certified on the box (private/priv_tighten_tree.h); the rest and
+// an infinite box are cut by a pass without a theorem (private/priv_tighten_other.cpp). A step
+// that overflows to NaN cuts nothing. Raises Error::wrong_value for an unknown type,
+// Error::not_supported for a type other than "forwardBackward", Error::noops if a constraint is not
+// '==' and Error::dimension_mismatch if the interval is not one nonempty interval of dimension n.
 //
 // Syntax:
 //           J = L.tighten_domain(I);
@@ -37,8 +32,7 @@
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6,
-//                Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       11-November-2026
 // Last update:   28-December-2026
 // Reviewed:      ---
@@ -103,9 +97,9 @@ bool aux_has_nan(const std::vector<Iv> &box) {
                        [](const Iv &b) { return std::isnan(b.lo) || std::isnan(b.hi); });
 }
 
-/// One constraint on a finite box: CORALean's step where f has a tree, else its contraction of the
-/// syntax tree where that is certified and gives no NaN; else, and on an unbounded box, the pass in
-/// doubles. A step of a tree that overflows to a NaN cuts nothing.
+/// One constraint on a finite box: the step of its tree, else the contraction of its syntax tree
+/// where that is certified and gives no NaN; else, and on an unbounded box, the pass in doubles. A
+/// step of a tree that overflows to a NaN cuts nothing.
 std::optional<std::vector<Iv>> aux_step(const Expr &f, const std::vector<Iv> &box) {
     if (!aux_finite(box)) {
         return priv_tighten_other(f, box);

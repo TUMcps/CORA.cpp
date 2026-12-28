@@ -1,11 +1,11 @@
-// priv_tighten_tree - one constraint of CORALean's SyntaxTree.contractFloat, at nearest
+// priv_tighten_tree - one constraint of the forward-backward contraction of its syntax tree
 //
-// CORA's forward-backward contraction with the inverse and the hyperbolic functions: the ranges of
-// the nodes over the box from the leaves up, then the value 0 back from the root, each operand
-// narrowed by the inverse of its node. It takes sums, differences, products, negations, natural
-// powers, square roots and the elementary functions, each where its theorem holds: exp, log and the
-// hyperbolic functions below 2^19, log from 1 on, asin, acos, acosh and atanh inside their domains,
-// tan inside (-pi/2, pi/2).
+// The contraction with the inverse and the hyperbolic functions: the ranges of the nodes over the
+// box from the leaves up, then the value 0 back from the root, each operand narrowed by the inverse
+// of its node. It takes sums, differences, products, negations, natural powers, square roots and
+// the elementary functions, each where its theorem holds: exp, log and the hyperbolic functions
+// below 2^19, log from 1 on, asin, acos, acosh and atanh inside their domains, tan inside
+// (-pi/2, pi/2).
 //
 // Syntax:
 //           std::optional<TreeCut> cut = priv_tighten_tree(f, box);
@@ -15,9 +15,7 @@
 //           box - one finite interval per state
 //
 // Outputs:
-//           cut - the cut box, none in it where no point satisfies the constraint; none at all
-//           where
-//                 an operation is not taken or not certified over the box
+//           cut - the cut box, empty without a solution, none where a node is not certified
 //
 // See also: priv_tighten_float.h, priv_tighten_other.h, tighten_domain.cpp
 
