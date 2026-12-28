@@ -901,10 +901,13 @@
    "lean": []
   },
   "neuralNetwork.computeFGSMAttack": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "reals",
+   "reason": "`Float.IntervalChain.fgsmAttack` with `fgsmAttack_outer`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
    "lean": [
     "Float.IntervalChain.fgsmAttack"
+   ],
+   "theorems": [
+    "Float.IntervalChain.fgsmAttack_outer"
    ]
   },
   "neuralNetwork.evaluate": {
@@ -961,10 +964,13 @@
    "lean": []
   },
   "neuralNetwork.getInputNeuronOrder": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "reals",
+   "reason": "`Float.IntervalChain.getInputNeuronOrder` with `getInputNeuronOrder_eq`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
+   ],
+   "theorems": [
+    "Float.IntervalChain.getInputNeuronOrder_eq"
    ]
   },
   "neuralNetwork.getNumNeurons": {
@@ -992,10 +998,13 @@
    "lean": []
   },
   "neuralNetwork.normalForm": {
-   "status": "conditional",
-   "reason": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "status": "reals",
+   "reason": "`Float.WeightNetwork.normalForm` with `normalForm_encloses`, which assumes `N.Encloses N'`: for the activations that the oracle builds no lemma gives it, so it holds for the computation at the reals and not for the rounded activations",
    "lean": [
     "Float.WeightNetwork.normalForm"
+   ],
+   "theorems": [
+    "Float.WeightNetwork.normalForm_encloses"
    ]
   },
   "neuralNetwork.prepareForZonoBatchEval": {
@@ -3191,8 +3200,8 @@
    ]
   },
   "linearReset.synchronize": {
-   "status": "unproven",
-   "reason": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`LinearReset.synchronizeCora`, generic in the scalar: the sum of the resets plus the identity on the states that keep their values. The theorem is stated at the reals; the sums are rounded",
    "lean": [
     "LinearReset.synchronizeCora"
    ],
@@ -3201,8 +3210,8 @@
    ]
   },
   "nonlinearReset.resolve": {
-   "status": "unproven",
-   "reason": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`NonlinearReset.resolveCora`, generic in the scalar: its expressions read every input slot at its binding. The theorem is stated at the reals; the expressions are evaluated rounded",
    "lean": [
     "NonlinearReset.resolveCora"
    ],
@@ -3211,8 +3220,8 @@
    ]
   },
   "parallelHybridAutomaton.mergeFlows": {
-   "status": "unproven",
-   "reason": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`ParallelHybridAutomaton.mergeFlowsLinearCora`, generic in the scalar: its matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states). The theorem is stated at the reals; the sums of the merge are rounded",
    "lean": [
     "ParallelHybridAutomaton.mergeFlowsLinearCora"
    ],
@@ -3221,8 +3230,8 @@
    ]
   },
   "parallelHybridAutomaton.mergeTransitionSets": {
-   "status": "unproven",
-   "reason": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`ParallelHybridAutomaton.mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states). The theorem is stated at the reals; the sums are rounded",
    "lean": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora"
    ],

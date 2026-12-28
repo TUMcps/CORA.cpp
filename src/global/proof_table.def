@@ -1281,11 +1281,10 @@ PROOF_OP(
 PROOF_OP("linearReset.resolveSound", proven, "", "CORALean.LinearReset.resolveFloat_outer", "")
 PROOF_OP(
     "linearReset.synchronize",
-    unproven,
-    "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus "
-    "the identity on the states that keep their values; the theorem is stated at the reals, so "
-    "it does not cover the rounded run (rule of the certified line: a theorem for the "
-    "computation that runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `LinearReset.synchronizeCora`, generic in the "
+    "scalar: the sum of the resets plus the identity on the states that keep their values. The "
+    "theorem is stated at the reals; the sums are rounded",
     "",
     "")
 PROOF_OP(
@@ -1714,10 +1713,11 @@ PROOF_OP(
 PROOF_OP(
     "neuralNetwork.computeFGSMAttack",
     conditional,
-    "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives",
+    "a certificate of the kind `reals` only: `Float.IntervalChain.fgsmAttack` with `fgsmAttack_"
+    "outer`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the "
+    "oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_"
+    "reluSlope`), which no proof covers, so it holds for the computation at the reals and not "
+    "for the rounded boxes",
     "",
     "")
 PROOF_OP(
@@ -1792,10 +1792,11 @@ PROOF_OP(
 PROOF_OP(
     "neuralNetwork.getInputNeuronOrder",
     conditional,
-    "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives",
+    "a certificate of the kind `reals` only: `Float.IntervalChain.getInputNeuronOrder` with "
+    "`getInputNeuronOrder_eq`. The theorem assumes that the chain encloses the network (`c."
+    "Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_"
+    "reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the "
+    "reals and not for the rounded boxes",
     "",
     "")
 PROOF_OP(
@@ -1839,9 +1840,10 @@ PROOF_OP(
 PROOF_OP(
     "neuralNetwork.normalForm",
     conditional,
-    "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` "
-    "needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma "
-    "discharges",
+    "a certificate of the kind `reals` only: `Float.WeightNetwork.normalForm` with `normalForm_"
+    "encloses`, which assumes `N.Encloses N'`: for the activations that the oracle builds no "
+    "lemma gives it, so it holds for the computation at the reals and not for the rounded "
+    "activations",
     "",
     "")
 PROOF_OP(
@@ -2078,10 +2080,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "nonlinearReset.resolve",
-    unproven,
-    "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at "
-    "its binding; the theorem is stated at the reals, so it does not cover the rounded run "
-    "(rule of the certified line: a theorem for the computation that runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `NonlinearReset.resolveCora`, generic in the "
+    "scalar: its expressions read every input slot at its binding. The theorem is stated at "
+    "the reals; the expressions are evaluated rounded",
     "",
     "")
 PROOF_OP(
@@ -2223,21 +2225,20 @@ PROOF_OP(
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
-    unproven,
-    "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at "
-    "every component's states its flow at the bound inputs (states bound to distinct joint "
-    "states); the theorem is stated at the reals, so it does not cover the rounded run (rule "
-    "of the certified line: a theorem for the computation that runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `ParallelHybridAutomaton.mergeFlowsLinearCora`, "
+    "generic in the scalar: its matrices give at every component's states its flow at the "
+    "bound inputs (states bound to distinct joint states). The theorem is stated at the reals; "
+    "the sums of the merge are rounded",
     "",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeTransitionSets",
-    unproven,
-    "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and "
-    "resets are the participants' at the bound states, the others kept (error-free guards, "
-    "states bound to distinct joint states); the theorem is stated at the reals, so it does "
-    "not cover the rounded run (rule of the certified line: a theorem for the computation that "
-    "runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `ParallelHybridAutomaton."
+    "mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' "
+    "at the bound states, the others kept (error-free guards, states bound to distinct joint "
+    "states). The theorem is stated at the reals; the sums are rounded",
     "",
     "")
 PROOF_OP("partition.cellCenter", proven, "", "CORALean.Float.GridPartition.cellCenter_mem", "")

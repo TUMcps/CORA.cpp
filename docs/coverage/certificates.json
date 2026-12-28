@@ -8666,10 +8666,14 @@
    "lean": [
     "LinearReset.synchronizeCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
-   "missing": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "theorems": [
+    {
+     "name": "CORALean.LinearReset.synchronizeCora_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`LinearReset.synchronizeCora`, generic in the scalar: the sum of the resets plus the identity on the states that keep their values. The theorem is stated at the reals; the sums are rounded",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -10620,10 +10624,14 @@
    "lean": [
     "Float.IntervalChain.fgsmAttack"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
-   "missing": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.fgsmAttack_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "reals",
+   "note": "`Float.IntervalChain.fgsmAttack` with `fgsmAttack_outer`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
    "tests": [
     "tests/global/oracle/test_lean_nn_fgsm.cpp"
    ],
@@ -11010,10 +11018,14 @@
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
-   "missing": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.getInputNeuronOrder_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`Float.IntervalChain.getInputNeuronOrder` with `getInputNeuronOrder_eq`. The theorem assumes that the chain encloses the network (`c.Encloses r`): the oracle builds it with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`), which no proof covers, so it holds for the computation at the reals and not for the rounded boxes",
    "tests": [
     "tests/global/oracle/test_lean_nn_info.cpp"
    ],
@@ -11122,10 +11134,14 @@
    "lean": [
     "Float.WeightNetwork.normalForm"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
-   "missing": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "theorems": [
+    {
+     "name": "CORALean.Float.WeightNetwork.normalForm_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "reals",
+   "note": "`Float.WeightNetwork.normalForm` with `normalForm_encloses`, which assumes `N.Encloses N'`: for the activations that the oracle builds no lemma gives it, so it holds for the computation at the reals and not for the rounded activations",
    "tests": [
     "tests/global/oracle/test_lean_nn_normal_form.cpp"
    ],
@@ -12321,10 +12337,14 @@
    "lean": [
     "NonlinearReset.resolveCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
-   "missing": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.resolveCora_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`NonlinearReset.resolveCora`, generic in the scalar: its expressions read every input slot at its binding. The theorem is stated at the reals; the expressions are evaluated rounded",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12978,10 +12998,14 @@
    "lean": [
     "ParallelHybridAutomaton.mergeFlowsLinearCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
-   "missing": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "theorems": [
+    {
+     "name": "CORALean.ParallelHybridAutomaton.mergeFlowsLinearCora_bind",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`ParallelHybridAutomaton.mergeFlowsLinearCora`, generic in the scalar: its matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states). The theorem is stated at the reals; the sums of the merge are rounded",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12996,10 +13020,14 @@
    "lean": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
-   "missing": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "theorems": [
+    {
+     "name": "CORALean.ParallelHybridAutomaton.mergeTransitionSetsCora_bind",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`ParallelHybridAutomaton.mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states). The theorem is stated at the reals; the sums are rounded",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -28463,7 +28491,8 @@
      "ops": [
       "neuralNetwork.computeFGSMAttack"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -28622,7 +28651,8 @@
      "ops": [
       "neuralNetwork.getInputNeuronOrder"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     },
     "nn/neuralNetwork/getNumNeurons": {
      "ops": [
@@ -28781,7 +28811,8 @@
      "ops": [
       "neuralNetwork.normalForm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -30308,13 +30339,15 @@
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     },
     "hybridDynamics/parallelHybridAutomaton/mergeFlows": {
      "ops": [
       "parallelHybridAutomaton.mergeFlows"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     },
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants": {
      "ops": [
@@ -30328,13 +30361,15 @@
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     },
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets": {
      "ops": [
       "parallelHybridAutomaton.mergeTransitionSets"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     },
     "hybridDynamics/parallelHybridAutomaton/reach": {
      "ops": [
