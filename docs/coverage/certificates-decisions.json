@@ -1728,13 +1728,6 @@
     "ReachSetAnalyzer.signals_mapTime"
    ]
   },
-  "stl.assignIdentifiers": {
-   "status": "unproven",
-   "reason": "only `assignIdentifiers_toReal` (commutes with the real definition) and a membership fact; no theorem says what the numbering satisfies",
-   "lean": [
-    "STL.Tree.assignIdentifiers"
-   ]
-  },
   "stl.getClauses": {
    "status": "proven",
    "reason": "a chain: `getClauses` is `getClausesCnf`/`getClausesDnf`, which preserve satisfaction; the float tree commutes with the real one",
