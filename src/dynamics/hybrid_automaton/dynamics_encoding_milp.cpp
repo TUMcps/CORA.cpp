@@ -236,6 +236,7 @@ Step aux_step(const Automaton &M, const HybridMilpProblem &P, int j, double a, d
         Step next{std::vector<double>(out.A.size(), 0.0), D.Bd.a, D.cd};
         next.B.resize(out.B.size(), 0.0);
         next.c.resize(std::size_t(n), 0.0);
+        // the step so far, carried through this piece
         for (int i = 0; i < n; ++i) {
             for (int k = 0; k < q; ++k) {
                 next.c[std::size_t(i)] +=

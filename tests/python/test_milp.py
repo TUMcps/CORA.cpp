@@ -80,6 +80,7 @@ class Encodings(unittest.TestCase):
             lb, ub = np.array(p.lb), np.array(p.ub)
             for k, row in enumerate(E.states):
                 lb[row] = ub[row] = x[k]
+            # the least and the largest value of the variable agree
             for sign in [1.0, -1.0]:
                 f = np.zeros(p.n)
                 f[E.robustness] = sign
