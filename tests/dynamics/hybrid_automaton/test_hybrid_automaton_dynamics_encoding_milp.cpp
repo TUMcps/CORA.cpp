@@ -4,7 +4,8 @@
 // and inputs fixed the solver finds its states and locations, and no other. A run moved out of its
 // dynamics, its guards or its invariant is no point. Runs: the bouncing ball and random affine
 // automata whose guards go through the states at chosen times (inputs, resets, self transitions,
-// two transitions with the same ends), stepped by the exponential of the flow.
+// two transitions with the same ends), stepped by the exponential of the flow; and automata with a
+// clock whose resets have inputs, against simulate.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
@@ -296,6 +297,86 @@ void random_automaton(Rng &rng, int variant, const std::string &what) {
 }
 
 
+// Resets with inputs ------------------------------------------------------------------------------
+
+/// A location of the state (clock, x): the clock runs to `leave`, x follows a random flow; its
+/// transition, taken when the clock is there, maps x by a random reset with inputs.
+Location clocked(Rng &rng, int j, double leave) {
+    std::vector<double> A(9, 0.0), B(6, 0.0), H{1, 0, 0, 0, 0, 0, 0, 0, 0}, G(6, 0.0);
+    std::vector<double> c{1, 0, 0}, g(3, 0.0);
+    // the rows of x: random, the clock is left as it is
+    for (std::size_t r = 1; r < 3; ++r) {
+        const std::vector<double> a = draw(rng, 2, 0.8), b = draw(rng, 2, 1.0);
+        const std::vector<double> h = draw(rng, 2, 0.9), v = draw(rng, 2, 1.0);
+        const std::vector<double> k = draw(rng, 2, 0.5);
+        for (std::size_t i = 0; i < 2; ++i) {
+            A[3 * r + 1 + i] = a[i];
+            B[2 * r + i] = b[i];
+            H[3 * r + 1 + i] = h[i];
+            G[2 * r + i] = v[i];
+        }
+        c[r] = k[0];
+        g[r] = k[1];
+    }
+    // the invariant and the guard are the clock at the time the run leaves
+    const Tensor clock = Tensor({{1.0, 0.0, 0.0}});
+    std::vector<Transition> out;
+    if (j < 2) {
+        out.emplace_back(Polytope::equalities(clock, test::vec({leave})),
+                         LinearReset(Tensor::from_data(H, Shape{3, 3}),
+                                     Tensor::from_data(G, Shape{3, 2}), test::vec(g)),
+                         j + 1);
+    }
+    return Location("l" + std::to_string(j), Polytope(clock, test::vec({leave})), out,
+                    LinearSys(Tensor::from_data(A, Shape{3, 3}), Tensor::from_data(B, Shape{3, 2})),
+                    test::vec(c));
+}
+
+/// The encoding against simulate: jumps at the times 2 and 4 of six steps, inputs that differ
+/// from step to step around a nominal input of one or two pieces.
+void reset_inputs(Rng &rng, int pieces, const std::string &what) {
+    const double dt = 0.25;
+    const std::size_t N = 6;
+    const HybridAutomaton HA("reset",
+                             {clocked(rng, 0, 0.5), clocked(rng, 1, 1.0), clocked(rng, 2, 9.0)});
+    const std::vector<double> nominal = draw(rng, 2 * std::size_t(pieces), 0.5);
+    // a deviation per step, and the input that the simulation holds over it
+    Run run;
+    run.x.push_back({0.0});
+    for (const double v : draw(rng, 2, 1.0)) {
+        run.x[0].push_back(v);
+    }
+    std::vector<double> u;
+    for (std::size_t i = 0; i < N; ++i) {
+        run.u.push_back(draw(rng, 2, 0.3));
+        const std::size_t piece = i * std::size_t(pieces) / N;
+        u.push_back(nominal[2 * piece] + run.u[i][0]);
+        u.push_back(nominal[2 * piece + 1] + run.u[i][1]);
+    }
+    const Trajectory s = HA.simulate({.initial_state = test::vec(run.x[0]),
+                                      .t_final = double(N) * dt,
+                                      .input = Tensor::from_data(u, Shape{int64_t(N), 2}),
+                                      .time_step = dt});
+    const std::vector<double> x = s.x()->data();
+    check(x.size() == 3 * (N + 1) && std::isfinite(x.back()), what + ": the run reaches the end");
+    for (std::size_t i = 1; i <= N; ++i) {
+        run.x.push_back({x[3 * i], x[3 * i + 1], x[3 * i + 2]});
+    }
+    run.location = {0, 0, 1, 1, 2, 2, 2};
+    // the times, the sets and the nominal input of the program
+    std::vector<double> t;
+    for (std::size_t i = 0; i <= N; ++i) {
+        t.push_back(double(i) * dt);
+    }
+    const HybridMilpProblem problem{
+        .t = t,
+        .initial_set = Set(Interval(test::vec({0, -1, -1}), test::vec({0, 1, 1}))),
+        .input_set = {Set(Interval(test::vec({-0.3, -0.3}), test::vec({0.3, 0.3})))},
+        .input = {Tensor::from_data(nominal, Shape{int64_t(pieces), 2})}};
+    check_run(HA.dynamics_encoding_milp(problem, {.state_bound = 100}), run, what);
+}
+
+
 // Errors ------------------------------------------------------------------------------------------
 
 void errors() {
@@ -327,6 +408,9 @@ int main() {
     Rng rng(5);
     for (int k = 0; k < 16; ++k) {
         random_automaton(rng, k % 4, "random " + std::to_string(k));
+    }
+    for (int k = 0; k < 8; ++k) {
+        reset_inputs(rng, 1 + k % 2, "reset with inputs " + std::to_string(k));
     }
     std::cout << "hybrid: " << solves << " programs, on average " << variables / solves
               << " variables, " << integers / solves << " integers, " << nodes << " nodes, "

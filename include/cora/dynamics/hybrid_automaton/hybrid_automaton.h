@@ -148,7 +148,7 @@ struct HybridMilpProblem {
 
 /// The constants of dynamics_encoding_milp.
 struct HybridMilpOptions {
-    /// No state or deviation of the input exceeds it in any component.
+    /// No state, input or deviation of the input exceeds it in any component.
     double state_bound = 1e5;
     /// A guard that does not hold is missed by at least this much in one of its rows.
     double guard_gap = numerics::kGuardGap;

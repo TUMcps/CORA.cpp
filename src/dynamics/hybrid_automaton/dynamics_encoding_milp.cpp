@@ -3,12 +3,14 @@
 // At each time t_i the program holds the state x(i) before a jump, the state after it, one binary
 // per location and one per transition. A transition is taken at t_i if and only if the run was in
 // its source and x(i) lies in its guard (one of them, if several hold); the reset maps x(i) to
-// the state after. That state lies in the invariant of the location and moves with the exact
-// discretization of its dynamics to x(i + 1). So jumps happen on the times only: a guard crossed
-// between them is not seen. The choice of the location is the convex hull of the locations: the
-// state after and the input are sums of one copy per location, scaled by its binary. A guard
-// that is missed is missed by at least guard_gap in one of its rows. Self and duplicate
-// transitions need no extra locations.
+// the state after. A reset with inputs, x+ = A x + B u + c, takes the input u (nominal plus
+// deviation) of the step that starts at t_i, at the last time that of the last step: simulate
+// holds the input of the step in which it jumps. That state lies in the invariant of the location
+// and moves with the exact discretization of its dynamics to x(i + 1). So jumps happen on the times
+// only: a guard crossed between them is not seen. The choice of the location is the convex hull of
+// the locations: the state after and the input are sums of one copy per location, scaled by its
+// binary. A guard that is missed is missed by at least guard_gap in one of its rows. Self and
+// duplicate transitions need no extra locations.
 //
 // Syntax:
 //           HybridMilp E = HA.dynamics_encoding_milp(problem);
@@ -84,11 +86,11 @@ struct GuardRow {
     double b = 0;
 };
 
-/// A transition: its ends, its guard rows and, if it is no identity, its reset x+ = H x + g.
+/// A transition: its ends, its guard rows and, if it is no identity, its reset x+ = H x + G u + g.
 struct Jump {
     int source = 0, target = 0;
     std::vector<GuardRow> guard;
-    std::vector<double> H, g;
+    std::vector<double> H, G, g; ///< G (n, q), empty for a reset without inputs
 };
 
 /// The sizes, flows, invariants and transitions of the automaton.
@@ -130,12 +132,24 @@ std::vector<GuardRow> aux_guard_rows(const Polytope &P) {
     return out;
 }
 
-/// The reset of a transition: linear, without input; empty H and g for the identity.
-void aux_reset(const Reset &reset, int n, Jump &jump) {
-    const LinearReset *r = std::get_if<LinearReset>(&reset);
-    if (!r || (r->B() && std::ranges::any_of(r->B()->data(), [](double v) { return v != 0; }))) {
+/// The matrix B of a reset, empty if it has none or it is zero; its columns must be the q inputs.
+std::vector<double> aux_reset_inputs(const LinearReset &r, int q) {
+    std::vector<double> B = r.B() ? r.B()->data() : std::vector<double>();
+    if (std::ranges::all_of(B, [](double v) { return v == 0; })) {
+        return {};
+    }
+    if (int(r.input_dim()) != q) {
         CORA_FAIL(Error::not_supported,
-                  std::string("the encoding takes linear resets without inputs"));
+                  std::string("the inputs of a reset must be those of the locations"));
+    }
+    return B;
+}
+
+/// The linear reset of a transition; empty H, G and g for the identity.
+void aux_reset(const Reset &reset, int n, int q, Jump &jump) {
+    const LinearReset *r = std::get_if<LinearReset>(&reset);
+    if (!r) {
+        CORA_FAIL(Error::not_supported, std::string("the encoding takes linear resets"));
     }
     if (r->pre_state_dim() != n || r->post_state_dim() != n) {
         CORA_FAIL(Error::not_supported,
@@ -144,7 +158,8 @@ void aux_reset(const Reset &reset, int n, Jump &jump) {
     const std::vector<double> H = r->A().data();
     const std::vector<double> g =
         r->c() ? r->c()->data() : std::vector<double>(std::size_t(n), 0.0);
-    bool identity = true;
+    jump.G = aux_reset_inputs(*r, q);
+    bool identity = jump.G.empty();
     for (int i = 0; i < n; ++i) {
         identity = identity && std::abs(g[std::size_t(i)]) <= machine_eps();
         for (int j = 0; j < n; ++j) {
@@ -178,9 +193,9 @@ Automaton aux_automaton(const HybridAutomaton &HA) {
         M.invariants.emplace_back(region_polytope(loc.invariant()));
         // its transitions
         for (const Transition &t : loc.transitions()) {
-            Jump jump{int(M.flows.size()) - 1, int(t.target()), {}, {}, {}};
+            Jump jump{int(M.flows.size()) - 1, int(t.target()), {}, {}, {}, {}};
             jump.guard = aux_guard_rows(region_polytope(t.guard()));
-            aux_reset(t.reset(), M.n, jump);
+            aux_reset(t.reset(), M.n, M.q, jump);
             M.jumps.push_back(std::move(jump));
         }
     }
@@ -315,6 +330,7 @@ struct Encoder {
     HybridMilp out;
     std::vector<int> mu;                  ///< the transitions taken at the current time
     std::vector<std::vector<int>> copies; ///< per location the copy of the state after
+    std::vector<int> applied;             ///< the input of the last step begun, for the resets
 
     /// n new variables; no bounds, so that the solver's tolerances stay at the states' size.
     std::vector<int> state() {
@@ -411,6 +427,9 @@ struct Encoder {
             if (jump.H.empty()) {
                 continue;
             }
+            if (!jump.G.empty()) {
+                reset_inputs(jump, mu[k], rows);
+            }
             const std::vector<int> taken = state();
             for (int r = 0; r < M.n; ++r) {
                 product(taken[std::size_t(r)], x[std::size_t(r)], mu[k]);
@@ -428,6 +447,45 @@ struct Encoder {
             B.equal(std::move(row), 0.0);
         }
         return post;
+    }
+
+    /// The variables of the input of step i: its deviation plus the nominal input of its location.
+    std::vector<int> input(int i) {
+        const std::vector<int> &d = out.locations[std::size_t(i)];
+        const double t0 = P.t.front(), T = P.t.back() - t0;
+        std::vector<std::vector<double>> nominal;
+        nominal.reserve(std::size_t(M.p));
+        for (int j = 0; j < M.p; ++j) {
+            nominal.push_back(aux_nominal(P, j, M.q));
+        }
+        std::vector<int> u;
+        u.reserve(std::size_t(M.q));
+        for (int k = 0; k < M.q; ++k) {
+            u.push_back(B.add());
+            MilpTerms row{{u.back(), -1.0}, {out.inputs[std::size_t(i)][std::size_t(k)], 1.0}};
+            // the piece of the nominal input that holds at t_i
+            for (int j = 0; j < M.p; ++j) {
+                const int K = int(nominal[std::size_t(j)].size()) / M.q;
+                const double s = (P.t[std::size_t(i)] - t0) / T + numerics::kStepCount;
+                const int piece = std::clamp(int(s * K), 0, K - 1);
+                row.emplace_back(
+                    d[std::size_t(j)],
+                    nominal[std::size_t(j)][std::size_t(piece) * M.q + std::size_t(k)]);
+            }
+            B.equal(std::move(row), 0.0);
+        }
+        return u;
+    }
+
+    /// Adds B u of a taken transition to the rows of the state after: a product per input.
+    void reset_inputs(const Jump &jump, int taken, std::vector<MilpTerms> &rows) {
+        for (int k = 0; k < M.q; ++k) {
+            const int y = B.add();
+            product(y, applied[std::size_t(k)], taken);
+            for (int r = 0; r < M.n; ++r) {
+                rows[std::size_t(r)].emplace_back(y, jump.G[std::size_t(r) * M.q + std::size_t(k)]);
+            }
+        }
     }
 
     /// The copies of v (n or q variables) per location: v = sum of them, copy j in d_j S_j.
@@ -467,11 +525,7 @@ struct Encoder {
     /// The step from time i to i + 1 with the dynamics of the location.
     void flow(int i) {
         const std::vector<int> &d = out.locations[std::size_t(i)];
-        std::vector<int> w;
-        w.reserve(std::size_t(M.q));
-        for (int k = 0; k < M.q; ++k) {
-            w.push_back(B.add());
-        }
+        const std::vector<int> &w = out.inputs[std::size_t(i)];
         std::vector<std::vector<int>> inputs(std::size_t(M.p));
         if (M.q > 0) {
             inputs = split(w, d, P.input_set);
@@ -501,7 +555,6 @@ struct Encoder {
         for (MilpTerms &row : rows) {
             B.equal(std::move(row), 0.0);
         }
-        out.inputs.push_back(w);
         out.states.push_back(next);
     }
 
@@ -529,6 +582,18 @@ struct Encoder {
         }
         B.equal(std::move(one), 1.0);
         out.locations.push_back(d);
+        // the deviation of the input of the step that starts here; a reset takes its input
+        if (i + 1 < int(P.t.size())) {
+            std::vector<int> w;
+            w.reserve(std::size_t(M.q));
+            for (int k = 0; k < M.q; ++k) {
+                w.push_back(B.add());
+            }
+            out.inputs.push_back(std::move(w));
+            if (std::ranges::any_of(M.jumps, [](const Jump &j) { return !j.G.empty(); })) {
+                applied = input(i);
+            }
+        }
         // the jump, then the state in the invariant of its location
         std::vector<int> post = out.states[std::size_t(i)];
         if (i > 0) {
@@ -555,7 +620,7 @@ HybridMilp HybridAutomaton::dynamics_encoding_milp(const HybridMilpProblem &prob
 
     // 1. the automaton as numbers
     const Automaton M = aux_automaton(*this);
-    Encoder e{M, problem, options, {}, {}, {}, {}};
+    Encoder e{M, problem, options, {}, {}, {}, {}, {}};
     // 2. the initial state, then the times and the steps between them
     e.run();
     // 3. the dense program
