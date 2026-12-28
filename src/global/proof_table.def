@@ -5927,7 +5927,7 @@ PROOF_FILE("include/cora/dynamics/dynamics/dynamics.h", "contDynamics/contDynami
 PROOF_FILE(
     "include/cora/dynamics/dynamics/falsify.h",
     "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
-    "nonlinearSysDT/falsify")
+    "nonlinearSysDT/falsify hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
     "include/cora/dynamics/dynamics/test_suite.h",
     "contDynamics/contDynamics/createTestSuite")
@@ -6315,11 +6315,11 @@ PROOF_FILE(
     "specification/specification/specification")
 PROOF_FILE(
     "include/cora/specification/stl.h",
-    "specification/stl/and specification/stl/ge specification/stl/gt specification/stl/implies "
-    "specification/stl/isequal specification/stl/le specification/stl/lt specification/stl/"
-    "minus specification/stl/modelCheckTrace specification/stl/not specification/stl/or "
-    "specification/stl/plus specification/stl/robustness specification/stl/stl specification/"
-    "stl/times")
+    "specification/stl/and specification/stl/ge specification/stl/gradientRobustness "
+    "specification/stl/gt specification/stl/implies specification/stl/isequal specification/"
+    "stl/le specification/stl/lt specification/stl/minus specification/stl/modelCheckTrace "
+    "specification/stl/not specification/stl/or specification/stl/plus specification/stl/"
+    "robustness specification/stl/stl specification/stl/times")
 PROOF_FILE(
     "include/cora/specification/stl_interval.h",
     "specification/stlInterval/dim specification/stlInterval/isemptyobject specification/"
@@ -6340,7 +6340,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/dynamics/falsify.cpp",
     "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
-    "nonlinearSysDT/falsify")
+    "nonlinearSysDT/falsify hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
@@ -6631,6 +6631,9 @@ PROOF_FILE(
     "contDynamics/linearSys/falsify")
 PROOF_FILE(
     "src/dynamics/linear_sys/falsify/private/priv_falsify_grid.cpp",
+    "contDynamics/linearSys/falsify")
+PROOF_FILE(
+    "src/dynamics/linear_sys/falsify/private/priv_falsify_multi.cpp",
     "contDynamics/linearSys/falsify")
 PROOF_FILE(
     "src/dynamics/linear_sys/falsify/private/priv_falsify_refine.cpp",
@@ -7816,6 +7819,7 @@ PROOF_FILE(
     "src/sets/con_poly_zono/con_poly_zono.cpp",
     "contSet/conPolyZono/conPolyZono contSet/conPolyZono/polyZonotope")
 PROOF_FILE("src/sets/con_poly_zono/con_zonotope.cpp", "contSet/conPolyZono/conZonotope")
+PROOF_FILE("src/sets/con_poly_zono/contains.cpp", "contSet/conPolyZono/contains_")
 PROOF_FILE("src/sets/con_poly_zono/convex_hull.cpp", "contSet/conPolyZono/convHull_")
 PROOF_FILE(
     "src/sets/con_poly_zono/display.cpp",
@@ -8348,6 +8352,7 @@ PROOF_FILE(
     "contSet/polyZonotope/compact_ contSet/polyZonotope/priv_removeZeroExponents")
 PROOF_FILE("src/sets/poly_zonotope/compact_gens.cpp", "coracpp/polyZonotope/compact_gens")
 PROOF_FILE("src/sets/poly_zonotope/con_poly_zono.cpp", "contSet/polyZonotope/conPolyZono")
+PROOF_FILE("src/sets/poly_zonotope/contains.cpp", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/contains_point_set.cpp", "contSet/polyZonotope/containsPointSet")
 PROOF_FILE("src/sets/poly_zonotope/convex_hull.cpp", "contSet/polyZonotope/convHull_")
 PROOF_FILE("src/sets/poly_zonotope/cubic_map.cpp", "contSet/polyZonotope/cubMap")
@@ -8364,6 +8369,7 @@ PROOF_FILE("src/sets/poly_zonotope/generate_random.cpp", "contSet/polyZonotope/g
 PROOF_FILE("src/sets/poly_zonotope/get_subset.cpp", "contSet/polyZonotope/getSubset")
 PROOF_FILE("src/sets/poly_zonotope/hausdorff_distance.cpp", "contSet/polyZonotope/hausdorffDist")
 PROOF_FILE("src/sets/poly_zonotope/hessian_handle.cpp", "contSet/polyZonotope/hessianHandle")
+PROOF_FILE("src/sets/poly_zonotope/inner_approx.cpp", "contSet/polyZonotope/innerApprox")
 PROOF_FILE("src/sets/poly_zonotope/interval.cpp", "contSet/polyZonotope/interval")
 PROOF_FILE("src/sets/poly_zonotope/is_bounded.cpp", "contSet/polyZonotope/isBounded")
 PROOF_FILE("src/sets/poly_zonotope/is_full_dim.cpp", "contSet/polyZonotope/isFullDim")
@@ -8391,9 +8397,16 @@ PROOF_FILE(
 PROOF_FILE("src/sets/poly_zonotope/polynomial_map.cpp", "contSet/polyZonotope/polyMap")
 PROOF_FILE("src/sets/poly_zonotope/polytope.cpp", "contSet/polyZonotope/polytope")
 PROOF_FILE(
+    "src/sets/poly_zonotope/private/priv_contains.cpp",
+    "contSet/conPolyZono/contains_ contSet/polyZonotope/contains_")
+PROOF_FILE(
     "src/sets/poly_zonotope/private/priv_exponents.cpp",
     "contSet/polyZonotope/priv_multiply coracpp/polyZonotope/exponents")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_ids.cpp", "coracpp/polyZonotope/ids")
+PROOF_FILE(
+    "src/sets/poly_zonotope/private/priv_image.cpp",
+    "contSet/polyZonotope/containsPointSet contSet/polyZonotope/contains_")
+PROOF_FILE("src/sets/poly_zonotope/private/priv_image.h", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_plane_pieces.cpp", "contSet/polyZonotope/polygon")
 PROOF_FILE("src/sets/poly_zonotope/project.cpp", "contSet/polyZonotope/project")
 PROOF_FILE("src/sets/poly_zonotope/quad_map.cpp", "contSet/polyZonotope/quadMap")
@@ -9095,6 +9108,7 @@ PROOF_FILE("src/specification/stl/get_clauses.cpp", "specification/stl/getClause
 PROOF_FILE("src/specification/stl/get_times.cpp", "specification/stl/getTimes")
 PROOF_FILE("src/specification/stl/get_variables.cpp", "specification/stl/getVariables")
 PROOF_FILE("src/specification/stl/globally.cpp", "specification/stl/globally")
+PROOF_FILE("src/specification/stl/gradient_robustness.cpp", "specification/stl/gradientRobustness")
 PROOF_FILE("src/specification/stl/in.cpp", "specification/stl/in")
 PROOF_FILE("src/specification/stl/is_linear_predicate.cpp", "specification/stl/isLinearPredicate")
 PROOF_FILE("src/specification/stl/is_predicate.cpp", "specification/stl/isPredicate")
@@ -9109,6 +9123,12 @@ PROOF_FILE("src/specification/stl/negation_normal_form.cpp", "specification/stl/
 PROOF_FILE("src/specification/stl/next.cpp", "specification/stl/next")
 PROOF_FILE("src/specification/stl/polytope2stl.cpp", "specification/stl/polytope2stl")
 PROOF_FILE("src/specification/stl/power.cpp", "specification/stl/power")
+PROOF_FILE(
+    "src/specification/stl/private/priv_regions.cpp",
+    "specification/stl/gradientRobustness specification/stl/robustness")
+PROOF_FILE(
+    "src/specification/stl/private/priv_regions.h",
+    "specification/stl/gradientRobustness specification/stl/robustness")
 PROOF_FILE("src/specification/stl/release.cpp", "specification/stl/release")
 PROOF_FILE("src/specification/stl/robustness.cpp", "specification/stl/robustness")
 PROOF_FILE("src/specification/stl/sampled_time.cpp", "specification/stl/sampledTime")
