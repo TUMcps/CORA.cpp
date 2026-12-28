@@ -50,7 +50,11 @@
    "lean": [
     "STL.Tree.convert2setFloat"
    ],
-   "theorems": [
+   "flags": [
+      "dtype:dops.guaranteed",
+      "refusal"
+    ],
+    "theorems": [
     "STL.Tree.mem_convert2setFloat"
    ]
   },
