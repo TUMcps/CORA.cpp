@@ -41,6 +41,11 @@ namespace cora::detail {
 namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+/// Rows whose largest coefficient is within this factor of 1 are not scaled: the big-M rows need
+/// the scaling, while scaling every row costs the simplex ten times the pivots on programs with
+/// small coefficients.
+constexpr double kKeepRows = 16.0;
+
 
 // Propagation -------------------------------------------------------------------------------------
 
@@ -266,7 +271,7 @@ MilpRelaxation aux_solve(Reduced &R, const std::vector<double> &f, int64_t &prog
     out.status = MilpRelaxation::Status::optimal;
     out.x = R.x;
     if (R.lp.n > 0) {
-        const LinProg lp = linprog_scale_rows(R.lp);
+        const LinProg lp = linprog_scale_rows(R.lp, kKeepRows);
         try {
             ++programs;
             const LinProgResult r = linprog(lp, false);

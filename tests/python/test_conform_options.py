@@ -57,6 +57,14 @@ class Options(unittest.TestCase):
         with self.assertRaises(cora.CORAError):
             sys.conform(far, R0, input_set=U, constraints="half", num_outliers=1,
                         outlier_method="MILP")
+        # the mixed-integer program on three test cases of one realization: a few seconds
+        few, sys = pedestrian_suite(np.random.default_rng(2), M=3)
+        y = np.array(few.y)[:, :1]
+        y[1, :, 1:] += 3.0
+        one = cora.dynamics.Trajectory(u=few.u, x=few.x, y=y, time_step=0.01)
+        r = sys.conform(one, R0, input_set=U, constraints="gen", num_outliers=1,
+                        outlier_method="MILP")
+        self.assertEqual(list(r.outliers), [1])
 
 
 class OtherSystems(unittest.TestCase):
