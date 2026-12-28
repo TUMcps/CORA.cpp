@@ -44,6 +44,16 @@
   }
  },
  "overrides": {
+  "stl.assignIdentifiers": {
+   "status": "reals",
+   "reason": "at the reals, two traces on which every numbered part agrees satisfy the formula at the same times",
+   "lean": [
+    "STL.Tree.assignIdentifiers"
+   ],
+   "theorems": [
+    "STL.Tree.satisfies_iff_of_assignIdentifiers"
+   ]
+  },
   "zonotope.reduceUnderApproxSum": {
    "status": "reals",
    "reason": "the generators summed with the signs of their first entries: at the reals the result lies in the input",

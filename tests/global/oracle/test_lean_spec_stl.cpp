@@ -13,7 +13,7 @@
 // Reviewed:      ---
 
 // ORACLE: specification/@stl/and.m
-// ORACLE: specification/@stl/assignIdentifiers.m
+// ORACLE: specification/@stl/assignIdentifiers.m [reals]
 // ORACLE: specification/@stl/combineNext.m
 // ORACLE: specification/@stl/conjunctiveNormalForm.m
 // ORACLE: specification/@stl/desugar.m
