@@ -27,10 +27,13 @@
 #include <string>
 #include <vector>
 
+using cora::block_matrix;
 using cora::Rng;
+using cora::SemidefBlock;
 using cora::SemidefProg;
 using cora::semidefprog;
 using cora::SemidefProgResult;
+using cora::SemidefVariables;
 using cora::Tensor;
 using test::check;
 
@@ -171,6 +174,32 @@ void solvable() {
 }
 
 
+/// The ellipsoid { B u | |u| <= 1 } of greatest volume in many random halfspaces a'y <= 1, one
+/// matrix inequality each: it touches some of them and lies in all.
+void many_blocks() {
+    Rng rng(4);
+    for (const int64_t rows : {60, 200, 500}) {
+        const int64_t n = 6;
+        const Tensor A = Tensor::from_data(rng.normal(std::size_t(rows * n), 1.0), {rows, n});
+        SemidefVariables v(A, n * (n + 1) / 2);
+        const Tensor B = v.symmetric(n), one = v.constant(Tensor({{1.0}}));
+        std::vector<SemidefBlock> blocks = {{B, 1.0}};
+        for (int64_t i = 0; i < rows; ++i) {
+            const Tensor a = A.slice(0, i, i + 1), Ba = B.matmul(a.matrix_transpose());
+            blocks.push_back(
+                {block_matrix({{v.constant(Tensor::eye(n)), Ba}, {Ba.matrix_transpose(), one}})});
+        }
+        const SemidefProgResult r = semidefprog(v.minimize({}, blocks));
+        check(r.status == Status::optimal, std::to_string(rows) + " blocks: optimal");
+        if (r.status == Status::optimal) {
+            const double reach =
+                A.matmul(SemidefVariables::value(B, r)).square().sum(1).max().item();
+            check(std::abs(reach - 1.0) < 1e-6, std::to_string(rows) + " blocks: it touches");
+        }
+    }
+}
+
+
 // Programs without a solution ---------------------------------------------------------------------
 
 /// Matrices orthogonal to a positive definite V with <F_0, V> = -1 leave no feasible point; the
@@ -233,6 +262,7 @@ void without_end() {
 
 int main() {
     solvable();
+    many_blocks();
     without_points();
     without_end();
     return test::finish("semidefprog property");

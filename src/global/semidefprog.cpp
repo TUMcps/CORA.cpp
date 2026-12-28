@@ -350,8 +350,10 @@ SemidefProgResult aux_solution(const Host &h, const Reduced &r, const detail::Se
 
 /// The certificate that no point is feasible, if it passes: multipliers of value 1 whose residual
 /// is small against their terms.
-SemidefProgResult aux_infeasible(const Host &h, const Reduced &r, const std::vector<Matrix> &Z) {
+SemidefProgResult aux_infeasible(const Host &h, const Reduced &r, std::vector<Matrix> Z) {
     SemidefProgResult out;
+    // the block of z proves nothing
+    Z.back().setZero();
     const Vector zero = Vector::Zero(h.core.c.size());
     const double value = aux_multipliers(h, r, Z, zero, 1.0).value;
     if (value > 0.0) {

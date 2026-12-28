@@ -70,6 +70,10 @@ namespace {
 /// The optimal answer, or an error that names what the system lacks.
 SemidefProgResult aux_solved(const SemidefProg &p) {
     SemidefProgResult r = semidefprog(p);
+    if (r.status == SemidefProgResult::Status::not_solved) {
+        CORA_FAIL(Error::solver_issue,
+                  std::string("the solver found no gain of the accuracy it promises; give one"));
+    }
     if (r.status != SemidefProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue,
                   std::string("no gain makes the estimation error contract: is (A, C) detectable? "
