@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("eddd9ad6ef4c34f36ea28afac4dc723fe65b5016")
+PROOF_COMMIT("26f6c5efe0342b0d117d3251671325b64e43aa6d")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -178,6 +178,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "conPolyZono.isFullDim",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'full-dimensional' is proven",
+    "",
+    "")
+PROOF_OP(
     "conPolyZono.isIntersecting",
     proven,
     "",
@@ -279,6 +285,13 @@ PROOF_OP(
     "CORALean.Float.ConZonotope.conIntersect_outer",
     "")
 PROOF_OP(
+    "conZonotope.containsExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'contained' is proven, up to "
+    "the tolerance if it is of rounding size",
+    "",
+    "")
+PROOF_OP(
     "conZonotope.convHull",
     proven,
     "",
@@ -353,6 +366,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "conZonotope.isFullDimExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'full-dimensional' is proven",
+    "",
+    "")
+PROOF_OP(
     "conZonotope.isIntersecting",
     proven,
     "",
@@ -414,6 +433,12 @@ PROOF_OP(
 PROOF_OP("ellipsoid.center", proven, "", "CORALean.Float.Ellipsoid.center_mem_toSet", "")
 PROOF_OP("ellipsoid.conPolyZono", proven, "", "CORALean.Float.Ellipsoid.conPolyZono_contains", "")
 PROOF_OP(
+    "ellipsoid.containsExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'contained' is proven",
+    "",
+    "")
+PROOF_OP(
     "ellipsoid.dim",
     proven,
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
@@ -421,6 +446,12 @@ PROOF_OP(
     "")
 PROOF_OP("ellipsoid.enclosePoints", proven, "", "CORALean.Float.Ellipsoid.enclosePointsCov_mem", "")
 PROOF_OP("ellipsoid.interval", proven, "", "CORALean.Float.Ellipsoid.interval_contains", "")
+PROOF_OP(
+    "ellipsoid.isBadDirExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'bad' is proven",
+    "",
+    "")
 PROOF_OP(
     "ellipsoid.isBigger",
     proven,
@@ -434,6 +465,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("ellipsoid.isFullDim", proven, "", "CORALean.Float.Ellipsoid.isFullDim_sound", "")
+PROOF_OP(
+    "ellipsoid.isIntersectingExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'no common point' is proven",
+    "",
+    "")
 PROOF_OP("ellipsoid.isequal", proven, "", "CORALean.Float.Ellipsoid.isequal_sound", "")
 PROOF_OP(
     "ellipsoid.isnan",
@@ -870,6 +907,13 @@ PROOF_OP(
     "hybridAutomaton.build",
     conditional,
     "a certificate of the kind `constructor` only: every location as in `location.build`",
+    "",
+    "")
+PROOF_OP(
+    "hybridAutomaton.isequal",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven",
     "",
     "")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
@@ -1737,6 +1781,13 @@ PROOF_OP(
     "",
     "CORALean.Location.guardIntersectZonoGirardFloat_outer",
     "")
+PROOF_OP(
+    "location.isequal",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven",
+    "",
+    "")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
     "markovChain.build",
@@ -2502,6 +2553,13 @@ PROOF_OP(
     "getVerdict_toRealAnalyzer",
     "")
 PROOF_OP(
+    "parallelHybridAutomaton.isequal",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven",
+    "",
+    "")
+PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
     conditional,
     "a certificate of the kind `reals` only: `ParallelHybridAutomaton.mergeFlowsLinearCora`, "
@@ -2920,6 +2978,12 @@ PROOF_OP(
     "contSet/polytope/interval certifies that B holds P")
 PROOF_OP("polytope.contains", proven, "", "CORALean.Float.step_containsRows_sound", "")
 PROOF_OP("polytope.containsPoint", proven, "", "CORALean.Float.HPolytope.containsPoint_sound", "")
+PROOF_OP(
+    "polytope.containsRows",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'contained' is proven",
+    "",
+    "")
 PROOF_OP("polytope.convHull", proven, "", "CORALean.Float.VPolytope.convHull_outer", "")
 PROOF_OP("polytope.empty", proven, "", "CORALean.Float.HPolytope.toSet_emptySet", "")
 PROOF_OP("polytope.enclosePoints", proven, "", "CORALean.Float.VPolytope.enclosePoints_exact", "")
@@ -2957,6 +3021,13 @@ PROOF_OP(
     "CORALean.Float.ConZonotope.isDisjointHPolytopeLP_sound",
     "apart is proven; 'they meet' is the answer without a proof")
 PROOF_OP("polytope.isequal", unproven, "no theorem about `Float.HPolytope.isequal`", "", "")
+PROOF_OP(
+    "polytope.isequalRows",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven",
+    "",
+    "")
 PROOF_OP("polytope.keepRows", proven, "", "CORALean.LinProg.keepRowsCertified_exact", "")
 PROOF_OP("polytope.levelSet", proven, "", "CORALean.Float.HPolytope.levelSet_exact", "")
 PROOF_OP(
@@ -3124,13 +3195,26 @@ PROOF_OP(
     "")
 PROOF_OP("spectraShadow.cartProd", proven, "", "CORALean.Float.SpectraShadow.cartProd_outer", "")
 PROOF_OP(
+    "spectraShadow.contains",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'contained' is proven, up to "
+    "the tolerance of the solver",
+    "",
+    "")
+PROOF_OP(
     "spectraShadow.convHull",
     proven,
     "",
     "CORALean.Float.SpectraShadow.convHull_outer;CORALean.Float.SpectraShadow.setLinComb_"
     "subset_convHull",
     "")
-PROOF_OP("spectraShadow.empty", proven, "", "CORALean.Float.SpectraShadow.empty_exact", "")
+PROOF_OP(
+    "spectraShadow.empty",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.empty_exact;CORALean.Float.SpectraShadow.supportCertified_"
+    "outer",
+    "")
 PROOF_OP("spectraShadow.enclose", proven, "", "CORALean.ContSet.enclose_outer", "")
 PROOF_OP(
     "spectraShadow.generateESumRep",
@@ -3139,6 +3223,24 @@ PROOF_OP(
     "CORALean.Float.SpectraShadow.generateESumRep_exact",
     "")
 PROOF_OP("spectraShadow.inf", proven, "", "CORALean.Float.SpectraShadow.Inf_exact", "")
+PROOF_OP(
+    "spectraShadow.interval",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.supportCertified_outer",
+    "")
+PROOF_OP(
+    "spectraShadow.isBounded",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'bounded' is proven",
+    "",
+    "")
+PROOF_OP(
+    "spectraShadow.isFullDim",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'full-dimensional' is proven",
+    "",
+    "")
 PROOF_OP("spectraShadow.mtimes", proven, "", "CORALean.Float.SpectraShadow.mtimes_outer", "")
 PROOF_OP("spectraShadow.ofCapsule", proven, "", "CORALean.Float.Capsule.spectraShadow_contains", "")
 PROOF_OP(
@@ -3180,6 +3282,25 @@ PROOF_OP(
 PROOF_OP("spectraShadow.or", proven, "", "CORALean.Float.SpectraShadow.or_outer", "")
 PROOF_OP("spectraShadow.plus", proven, "", "CORALean.Float.SpectraShadow.plus_outer", "")
 PROOF_OP("spectraShadow.project", proven, "", "CORALean.Float.SpectraShadow.project_outer", "")
+PROOF_OP(
+    "spectraShadow.representsa",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'yes' is proven, for the "
+    "empty set, the origin and a point",
+    "",
+    "")
+PROOF_OP(
+    "spectraShadow.supportFunc",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.supportCertified_outer",
+    "")
+PROOF_OP(
+    "spectraShadow.zonotope",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.zonotopeCertified_outer",
+    "")
 PROOF_OP(
     "stl.and",
     proven,
@@ -3577,6 +3698,13 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "transition.isequal",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven",
+    "",
+    "")
+PROOF_OP(
     "transition.jump",
     proven,
     "",
@@ -3628,6 +3756,12 @@ PROOF_OP(
     "zonoBundle.isBounded",
     proven,
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
+    "",
+    "")
+PROOF_OP(
+    "zonoBundle.isFullDimExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'full-dimensional' is proven",
     "",
     "")
 PROOF_OP("zonoBundle.isIntersecting", proven, "", "CORALean.Float.step_disjointBundles_sound", "")
@@ -4457,6 +4591,11 @@ PROOF_ROW("contSet/conPolyZono/getSubset", "", "conPolyZono.getSubset", "")
 PROOF_ROW("contSet/conPolyZono/interval", "", "conPolyZono.interval", "")
 PROOF_ROW("contSet/conPolyZono/isBounded", "", "conPolyZono.isBounded", "")
 PROOF_ROW(
+    "contSet/conPolyZono/isFullDim",
+    "",
+    "conPolyZono.isFullDim conZonotope.isFullDimExact zonoBundle.isFullDimExact",
+    "the answer 'full-dimensional', without a tolerance")
+PROOF_ROW(
     "contSet/conPolyZono/isIntersecting_",
     "",
     "conPolyZono.isIntersecting",
@@ -4547,6 +4686,11 @@ PROOF_ROW(
     "matZonotope.build zonoBundle.build zonotope.build",
     "equality constraints A, b")
 PROOF_ROW(
+    "contSet/conZonotope/contains_",
+    "",
+    "conZonotope.containsExact",
+    "the answer 'contained' for points, at a tolerance of rounding size")
+PROOF_ROW(
     "contSet/conZonotope/convHull_",
     "",
     "conZonotope.convHull",
@@ -4565,6 +4709,11 @@ PROOF_ROW(
     "the bounds are proven where the linear programs are checked (backend lean or the check "
     "switched on)")
 PROOF_ROW("contSet/conZonotope/isBounded", "", "conZonotope.isBounded", "")
+PROOF_ROW(
+    "contSet/conZonotope/isFullDim",
+    "",
+    "conPolyZono.isFullDim conZonotope.isFullDimExact zonoBundle.isFullDimExact",
+    "the answer 'full-dimensional'")
 PROOF_ROW("contSet/conZonotope/isIntersecting_", "", "conZonotope.isIntersecting", "")
 PROOF_ROW("contSet/conZonotope/isequal", "", "conZonotope.isequal", "")
 PROOF_ROW("contSet/conZonotope/lift_", "", "conZonotope.lift", "")
@@ -4878,6 +5027,11 @@ PROOF_ROW(
 PROOF_ROW("contSet/ellipsoid/cartProd_", "", "ellipsoid.cartProd", "")
 PROOF_ROW("contSet/ellipsoid/center", "", "ellipsoid.center", "")
 PROOF_ROW("contSet/ellipsoid/conPolyZono", "", "ellipsoid.conPolyZono", "")
+PROOF_ROW(
+    "contSet/ellipsoid/contains_",
+    "",
+    "ellipsoid.containsExact",
+    "the answer 'contained' in an ellipsoid with an interior, at a tolerance of rounding size")
 PROOF_ROW("contSet/ellipsoid/dim", "", "ellipsoid.dim", "")
 PROOF_ROW(
     "contSet/ellipsoid/ellipsoid",
@@ -4887,9 +5041,15 @@ PROOF_ROW(
     "")
 PROOF_ROW("contSet/ellipsoid/enclosePoints", "", "ellipsoid.enclosePoints", "")
 PROOF_ROW("contSet/ellipsoid/interval", "", "ellipsoid.interval", "")
+PROOF_ROW("contSet/ellipsoid/isBadDir", "", "ellipsoid.isBadDirExact", "the answer 'bad'")
 PROOF_ROW("contSet/ellipsoid/isBigger", "", "ellipsoid.isBigger", "")
 PROOF_ROW("contSet/ellipsoid/isBounded", "", "ellipsoid.isBounded", "")
 PROOF_ROW("contSet/ellipsoid/isFullDim", "", "ellipsoid.isFullDim", "")
+PROOF_ROW(
+    "contSet/ellipsoid/isIntersecting_",
+    "",
+    "ellipsoid.isIntersectingExact",
+    "'contained' for points, 'no common point' for two ellipsoids, both with an interior")
 PROOF_ROW("contSet/ellipsoid/isequal", "", "ellipsoid.isequal", "")
 PROOF_ROW("contSet/ellipsoid/isnan", "", "ellipsoid.isnan", "")
 PROOF_ROW("contSet/ellipsoid/lift_", "", "ellipsoid.lift", "")
@@ -5261,7 +5421,16 @@ PROOF_ROW(
     "one row of a polytope against the support of a set, and the linear program over a "
     "polytope and a (constrained) zonotope: 'apart' is proven where the programs are checked, "
     "'they meet' is not; vertex forms and two polytopes of several rows have no proof")
-PROOF_ROW("contSet/polytope/isequal", "", "polytope.isequal", "")
+PROOF_ROW(
+    "contSet/polytope/isequal",
+    "",
+    "polytope.isequal",
+    "the answer 'equal' at tolerance 0; two polytopes given by halfspaces")
+PROOF_ROW(
+    "contSet/polytope/le",
+    "",
+    "polytope.containsRows polytope.isequalRows",
+    "the answer 'contained'; two polytopes given by halfspaces")
 PROOF_ROW("contSet/polytope/levelSet", "", "polytope.levelSet", "")
 PROOF_ROW("contSet/polytope/lift_", "", "polytope.lift", "")
 PROOF_ROW(
@@ -5371,10 +5540,40 @@ PROOF_ROW("contSet/probZonotope/sigma", "", "probZonotope.sigma", "")
 PROOF_ROW("contSet/spectraShadow/Inf", "", "spectraShadow.inf", "")
 PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
 PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
+PROOF_ROW(
+    "contSet/spectraShadow/conPolyZono",
+    "",
+    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
+    "a set that linear inequalities of its variables describe, its variables bounded")
+PROOF_ROW(
+    "contSet/spectraShadow/conZonotope",
+    "",
+    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
+    "a set that linear inequalities of its variables describe, its variables bounded")
+PROOF_ROW(
+    "contSet/spectraShadow/contains_",
+    "",
+    "spectraShadow.contains",
+    "the answer 'contained' for points")
 PROOF_ROW("contSet/spectraShadow/convHull_", "", "spectraShadow.convHull", "")
 PROOF_ROW("contSet/spectraShadow/empty", "", "spectraShadow.empty", "")
 PROOF_ROW("contSet/spectraShadow/enclose", "", "spectraShadow.enclose", "")
 PROOF_ROW("contSet/spectraShadow/generateESumRep", "", "spectraShadow.generateESumRep", "")
+PROOF_ROW(
+    "contSet/spectraShadow/interval",
+    "",
+    "spectraShadow.interval",
+    "a set that linear inequalities of its variables describe")
+PROOF_ROW(
+    "contSet/spectraShadow/isBounded",
+    "",
+    "spectraShadow.isBounded",
+    "the answer 'bounded', a set that linear inequalities of its variables describe")
+PROOF_ROW(
+    "contSet/spectraShadow/isFullDim",
+    "",
+    "spectraShadow.isFullDim",
+    "the answer 'full-dimensional'")
 PROOF_ROW("contSet/spectraShadow/mtimes", "", "spectraShadow.mtimes", "")
 PROOF_ROW("contSet/spectraShadow/or", "", "spectraShadow.or", "")
 PROOF_ROW(
@@ -5382,12 +5581,44 @@ PROOF_ROW(
     "",
     "spectraShadow.plus",
     "of two shadows; the sum with a vector is not compared")
+PROOF_ROW(
+    "contSet/spectraShadow/polyZonotope",
+    "",
+    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
+    "a set that linear inequalities of its variables describe, its variables bounded")
+PROOF_ROW(
+    "contSet/spectraShadow/polytope",
+    "",
+    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
+    "the type 'outer', a set that linear inequalities of its variables describe")
 PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
+PROOF_ROW(
+    "contSet/spectraShadow/representsa_",
+    "",
+    "spectraShadow.representsa",
+    "the answer 'yes' for the empty set, the origin and a point, a set that linear "
+    "inequalities of its variables describe")
 PROOF_ROW(
     "contSet/spectraShadow/spectraShadow",
     "",
     "atomicProposition.build spectraShadow.build taylm.build",
     "matrices with a center and generators, all given")
+PROOF_ROW(
+    "contSet/spectraShadow/supportFunc_",
+    "",
+    "spectraShadow.supportFunc",
+    "a set that linear inequalities of its variables describe; the value, not the point where "
+    "it is reached")
+PROOF_ROW(
+    "contSet/spectraShadow/zonoBundle",
+    "",
+    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
+    "a set that linear inequalities of its variables describe, its variables bounded")
+PROOF_ROW(
+    "contSet/spectraShadow/zonotope",
+    "",
+    "spectraShadow.zonotope",
+    "a set that linear inequalities of its variables describe, its variables bounded")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -5463,6 +5694,11 @@ PROOF_ROW("contSet/zonoBundle/enclose", "", "zonoBundle.encloseCora", "")
 PROOF_ROW("contSet/zonoBundle/enlarge", "", "zonoBundle.enlarge", "")
 PROOF_ROW("contSet/zonoBundle/interval", "", "zonoBundle.interval", "")
 PROOF_ROW("contSet/zonoBundle/isBounded", "", "zonoBundle.isBounded", "")
+PROOF_ROW(
+    "contSet/zonoBundle/isFullDim",
+    "",
+    "conPolyZono.isFullDim conZonotope.isFullDimExact zonoBundle.isFullDimExact",
+    "the answer 'full-dimensional'")
 PROOF_ROW(
     "contSet/zonoBundle/isIntersecting_",
     "",
@@ -6052,10 +6288,28 @@ PROOF_ROW(
 PROOF_ROW("coracpp/zonotope/around_interval", "", "zonotope.isIntersectingExact", "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/eq",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; locations as of location")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
     "locations as of location")
+PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/isequal",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; locations as of location")
+PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/ne",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
@@ -6111,6 +6365,13 @@ PROOF_ROW(
     "polynomial zonotopes (op hybridAutomaton.reachSoundPoly, `inwardFloat_sound`); the linear "
     "test of location.checkFlow runs in no benchmark")
 PROOF_ROW(
+    "hybridDynamics/location/eq",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by "
+    "halfspaces")
+PROOF_ROW(
     "hybridDynamics/location/guardIntersect",
     "",
     "hybridAutomaton.reach",
@@ -6138,10 +6399,24 @@ PROOF_ROW(
     "")
 PROOF_ROW("hybridDynamics/location/instantReset", "", "transition.jump", "")
 PROOF_ROW(
+    "hybridDynamics/location/isequal",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by "
+    "halfspaces")
+PROOF_ROW(
     "hybridDynamics/location/location",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
     "linear flows without inputs, polytope invariant and guards, linear resets")
+PROOF_ROW(
+    "hybridDynamics/location/ne",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by "
+    "halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/potInt",
     "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
@@ -6184,6 +6459,18 @@ PROOF_ROW(
     "its values at points, for expressions of sums, differences, products and quotients by a "
     "constant")
 PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/eq",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; locations as of location")
+PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/isequal",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; locations as of location")
+PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "",
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
@@ -6207,12 +6494,36 @@ PROOF_ROW(
     "",
     "parallelHybridAutomaton.mergeTransitionSets",
     "")
+PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/ne",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; locations as of location")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
+PROOF_ROW(
+    "hybridDynamics/transition/eq",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces")
+PROOF_ROW(
+    "hybridDynamics/transition/isequal",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
     "",
     "linearReset.lift nonlinearReset.lift",
     "a polytope guard and a linear reset")
+PROOF_ROW(
+    "hybridDynamics/transition/ne",
+    "",
+    "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
+    "isequal",
+    "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/synchronize",
     "",
@@ -9355,6 +9666,9 @@ PROOF_FILE("src/sets/con_zonotope/plus.cpp", "contSet/conZonotope/plus")
 PROOF_FILE("src/sets/con_zonotope/poly_zonotope.cpp", "contSet/conZonotope/polyZonotope")
 PROOF_FILE("src/sets/con_zonotope/polytope.cpp", "contSet/conZonotope/polytope")
 PROOF_FILE(
+    "src/sets/con_zonotope/private/priv_exact_factors.cpp",
+    "contSet/conZonotope/contains_ contSet/conZonotope/isFullDim")
+PROOF_FILE(
     "src/sets/con_zonotope/private/priv_fourier_motzkin.cpp",
     "contSet/conZonotope/approximateBoundsWithGPU")
 PROOF_FILE(
@@ -9515,6 +9829,9 @@ PROOF_FILE(
     "contSet/ellipsoid/priv_containsEllipsoid contSet/ellipsoid/priv_distanceEllipsoid contSet/"
     "ellipsoid/priv_distanceHyperplane contSet/ellipsoid/priv_distancePolytope")
 PROOF_FILE("src/sets/ellipsoid/private/priv_ellipsoid_norm.cpp", "contSet/ellipsoid/ellipsoidNorm")
+PROOF_FILE(
+    "src/sets/ellipsoid/private/priv_exact_shape.cpp",
+    "contSet/ellipsoid/contains_ contSet/ellipsoid/isBadDir contSet/ellipsoid/isIntersecting_")
 PROOF_FILE("src/sets/ellipsoid/private/priv_flat_enclosure.cpp", "coracpp/ellipsoid/flat_enclosure")
 PROOF_FILE(
     "src/sets/ellipsoid/private/priv_halder_weight.cpp",
@@ -10021,6 +10338,9 @@ PROOF_FILE(
 PROOF_FILE("src/sets/polytope/private/priv_contains_exact.cpp", "coracpp/polytope/contains_exact")
 PROOF_FILE("src/sets/polytope/private/priv_contains_points.cpp", "coracpp/polytope/contains_exact")
 PROOF_FILE(
+    "src/sets/polytope/private/priv_contains_rows.cpp",
+    "contSet/polytope/isequal contSet/polytope/le")
+PROOF_FILE(
     "src/sets/polytope/private/priv_contains_solver.cpp",
     "contSet/polytope/contains_ coracpp/polytope/contains_solver")
 PROOF_FILE("src/sets/polytope/private/priv_distance.cpp", "contSet/polytope/hausdorffDist")
@@ -10128,6 +10448,10 @@ PROOF_FILE(
     "src/sets/spectra_shadow/private/priv.cpp",
     "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE("src/sets/spectra_shadow/private/priv.h", "contSet/spectraShadow/priv_getCoeffMatrices")
+PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_exact_shadow.cpp",
+    "contSet/spectraShadow/contains_ contSet/spectraShadow/isFullDim contSet/spectraShadow/"
+    "representsa_ contSet/spectraShadow/zonotope")
 PROOF_FILE(
     "src/sets/spectra_shadow/private/priv_program.cpp",
     "contSet/spectraShadow/priv_findFeasiblePointSpectrahedron")

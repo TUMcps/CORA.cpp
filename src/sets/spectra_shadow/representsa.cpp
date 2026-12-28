@@ -2,6 +2,8 @@
 //
 // The empty set by a feasibility program; the origin and a point by the support function of the
 // axes; the whole space by the box. tol is the distance, by default the accuracy of the solver.
+// While the programs are checked (linprog_checked) and the inequality is linear rows alone, true is
+// proved.
 //
 // Syntax:
 //           bool res = S.representsa(type);
@@ -17,7 +19,7 @@
 //
 // See also: spectra_shadow
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -28,9 +30,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <cmath>
@@ -69,6 +73,13 @@ bool aux_is_kind(const SpectraShadow &S, const std::string &type, double tol) {
     // no point of the set is away from the origin, or from that point
     const std::vector<double> p =
         type == "origin" ? std::vector<double>(std::size_t(S.dim()), 0.0) : priv_point(S, *beta);
+    // checked, by linear rows alone: only with a proof
+    if (linprog_checked() && S.num_generators() > 0) {
+        const ShadowRows rows = priv_shadow_rows(S.A());
+        if (rows.linear) {
+            return priv_shadow_point(S, rows, *beta, p, tol);
+        }
+    }
     return aux_is_point(S, p, tol);
 }
 

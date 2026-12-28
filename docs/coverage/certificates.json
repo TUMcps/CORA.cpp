@@ -1,5 +1,5 @@
 {
- "coralean_commit": "eddd9ad6ef4c34f36ea28afac4dc723fe65b5016",
+ "coralean_commit": "26f6c5efe0342b0d117d3251671325b64e43aa6d",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -929,6 +929,28 @@
     "contSet/conPolyZono/isBounded"
    ]
   },
+  "conPolyZono.isFullDim": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.ConPolyZono.isFullDimWith"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.isFullDim_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'full-dimensional' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/isFullDim",
+    "contSet/conZonotope/isFullDim",
+    "contSet/zonoBundle/isFullDim"
+   ]
+  },
   "conPolyZono.isIntersecting": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
    "lean": [
@@ -1540,6 +1562,30 @@
     "contSet/conZonotope/conIntersect"
    ]
   },
+  "conZonotope.containsExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
+   "lean": [
+    "HostConZonotope.containsCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HostConZonotope.containsCertified_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.HostConZonotope.containsCertified_near",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'contained' is proven, up to the tolerance if it is of rounding size",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/conZonotope/contains_"
+   ]
+  },
   "conZonotope.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [
@@ -1853,6 +1899,28 @@
    ],
    "rows": [
     "contSet/conZonotope/isBounded"
+   ]
+  },
+  "conZonotope.isFullDimExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
+   "lean": [
+    "HostConZonotope.isFullDimCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HostConZonotope.isFullDimCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'full-dimensional' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/isFullDim",
+    "contSet/conZonotope/isFullDim",
+    "contSet/zonoBundle/isFullDim"
    ]
   },
   "conZonotope.isIntersecting": {
@@ -2219,6 +2287,35 @@
     "contSet/ellipsoid/conPolyZono"
    ]
   },
+  "ellipsoid.containsExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidVerdictOps.lean: handleEllipsoidVerdictOp",
+   "lean": [
+    "Float.Ellipsoid.containsExact",
+    "Float.Ellipsoid.containsWeighted"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.containsExact_sound",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.Ellipsoid.containsWeighted_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.Ellipsoid.shapeQ_zero",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'contained' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_ellipsoid_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/ellipsoid/contains_"
+   ]
+  },
   "ellipsoid.dim": {
    "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidOps.lean: handleEllipsoidOp",
    "lean": [],
@@ -2268,6 +2365,26 @@
    ],
    "rows": [
     "contSet/ellipsoid/interval"
+   ]
+  },
+  "ellipsoid.isBadDirExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidVerdictOps.lean: handleEllipsoidVerdictOp",
+   "lean": [
+    "Float.Ellipsoid.isBadDirExact"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.isBadDirExact_sound",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'bad' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_ellipsoid_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/ellipsoid/isBadDir"
    ]
   },
   "ellipsoid.isBigger": {
@@ -2323,6 +2440,26 @@
    ],
    "rows": [
     "contSet/ellipsoid/isFullDim"
+   ]
+  },
+  "ellipsoid.isIntersectingExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidVerdictOps.lean: handleEllipsoidVerdictOp",
+   "lean": [
+    "Float.Ellipsoid.meetsShifted"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.meetsShifted_apart",
+     "states": "states the result"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'no common point' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_ellipsoid_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/ellipsoid/isIntersecting_"
    ]
   },
   "ellipsoid.isequal": {
@@ -5052,6 +5189,37 @@
     "contDynamics/linProbSys/linProbSys",
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "hybridDynamics/location/location"
+   ]
+  },
+  "hybridAutomaton.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "StoredLocation.isequalListFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.StoredLocation.isequalListFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_isequal.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/hybridAutomaton/eq",
+    "hybridDynamics/hybridAutomaton/isequal",
+    "hybridDynamics/hybridAutomaton/ne",
+    "hybridDynamics/location/eq",
+    "hybridDynamics/location/isequal",
+    "hybridDynamics/location/ne",
+    "hybridDynamics/parallelHybridAutomaton/eq",
+    "hybridDynamics/parallelHybridAutomaton/isequal",
+    "hybridDynamics/parallelHybridAutomaton/ne",
+    "hybridDynamics/transition/eq",
+    "hybridDynamics/transition/isequal",
+    "hybridDynamics/transition/ne"
    ]
   },
   "hybridAutomaton.reach": {
@@ -10661,6 +10829,37 @@
    ],
    "rows": []
   },
+  "location.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "StoredLocation.isequalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.StoredLocation.isequalFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_isequal.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/hybridAutomaton/eq",
+    "hybridDynamics/hybridAutomaton/isequal",
+    "hybridDynamics/hybridAutomaton/ne",
+    "hybridDynamics/location/eq",
+    "hybridDynamics/location/isequal",
+    "hybridDynamics/location/ne",
+    "hybridDynamics/parallelHybridAutomaton/eq",
+    "hybridDynamics/parallelHybridAutomaton/isequal",
+    "hybridDynamics/parallelHybridAutomaton/ne",
+    "hybridDynamics/transition/eq",
+    "hybridDynamics/transition/isequal",
+    "hybridDynamics/transition/ne"
+   ]
+  },
   "location.potInt": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
    "lean": [
@@ -14112,6 +14311,37 @@
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer"
    ]
   },
+  "parallelHybridAutomaton.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "StoredLocation.isequalParallelFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.StoredLocation.isequalParallelFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_isequal.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/hybridAutomaton/eq",
+    "hybridDynamics/hybridAutomaton/isequal",
+    "hybridDynamics/hybridAutomaton/ne",
+    "hybridDynamics/location/eq",
+    "hybridDynamics/location/isequal",
+    "hybridDynamics/location/ne",
+    "hybridDynamics/parallelHybridAutomaton/eq",
+    "hybridDynamics/parallelHybridAutomaton/isequal",
+    "hybridDynamics/parallelHybridAutomaton/ne",
+    "hybridDynamics/transition/eq",
+    "hybridDynamics/transition/isequal",
+    "hybridDynamics/transition/ne"
+   ]
+  },
   "parallelHybridAutomaton.mergeFlows": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleParallelHybridAutomatonOp",
    "lean": [
@@ -16669,6 +16899,30 @@
     "coracpp/polytope/contains_exact"
    ]
   },
+  "polytope.containsRows": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "LinProg.containedCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.containedCertified_subset",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.LinProg.containedCertified_rows",
+     "states": "states the result"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'contained' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_isequal_rows.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/le"
+   ]
+  },
   "polytope.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -16903,6 +17157,27 @@
    ],
    "rows": [
     "contSet/polytope/isequal"
+   ]
+  },
+  "polytope.isequalRows": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
+   "lean": [
+    "LinProg.equalCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.equalCertified_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polytope_isequal_rows.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/isequal",
+    "contSet/polytope/le"
    ]
   },
   "polytope.keepRows": {
@@ -18003,6 +18278,26 @@
     "contSet/zonotope/spectraShadow"
    ]
   },
+  "spectraShadow.contains": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.containsCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.containsCertified_near",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'contained' is proven, up to the tolerance of the solver",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/contains_"
+   ]
+  },
   "spectraShadow.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
    "lean": [
@@ -18042,6 +18337,10 @@
     {
      "name": "CORALean.Float.SpectraShadow.empty_exact",
      "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.SpectraShadow.supportCertified_outer",
+     "states": "encloses (outer)"
     }
    ],
    "status": "proven",
@@ -18136,6 +18435,71 @@
     "contSet/spectraShadow/Inf",
     "contSet/zonoBundle/spectraShadow",
     "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.interval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.supportCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.supportCertified_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SpectraShadow.supportCertified` along the axes: the box holds the shadow",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_bounds.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/conPolyZono",
+    "contSet/spectraShadow/conZonotope",
+    "contSet/spectraShadow/interval",
+    "contSet/spectraShadow/polyZonotope",
+    "contSet/spectraShadow/polytope",
+    "contSet/spectraShadow/zonoBundle"
+   ]
+  },
+  "spectraShadow.isBounded": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.boundedCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.boundedCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'bounded' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/isBounded"
+   ]
+  },
+  "spectraShadow.isFullDim": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.interiorCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.interiorCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'full-dimensional' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/isFullDim"
    ]
   },
   "spectraShadow.mtimes": {
@@ -18422,6 +18786,81 @@
     "contSet/spectraShadow/project",
     "contSet/zonoBundle/spectraShadow",
     "contSet/zonotope/spectraShadow"
+   ]
+  },
+  "spectraShadow.representsa": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.supportCertified",
+    "Float.SpectraShadow.pointCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.supportCertified_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.SpectraShadow.pointCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'yes' is proven, for the empty set, the origin and a point",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/representsa_"
+   ]
+  },
+  "spectraShadow.supportFunc": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.supportCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.supportCertified_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SpectraShadow.supportCertified`: no point of the shadow lies above the value in the direction",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_bounds.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/conPolyZono",
+    "contSet/spectraShadow/conZonotope",
+    "contSet/spectraShadow/polyZonotope",
+    "contSet/spectraShadow/polytope",
+    "contSet/spectraShadow/supportFunc_",
+    "contSet/spectraShadow/zonoBundle"
+   ]
+  },
+  "spectraShadow.zonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.zonotopeCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.zonotopeCertified_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_bounds.cpp",
+    "tests/global/oracle/test_lean_spectra_shadow_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/conPolyZono",
+    "contSet/spectraShadow/conZonotope",
+    "contSet/spectraShadow/polyZonotope",
+    "contSet/spectraShadow/polytope",
+    "contSet/spectraShadow/zonoBundle",
+    "contSet/spectraShadow/zonotope"
    ]
   },
   "stl.and": {
@@ -20626,6 +21065,37 @@
     "others/partition/partition"
    ]
   },
+  "transition.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "StoredTransition.isequalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.StoredTransition.isequalFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_isequal.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/hybridAutomaton/eq",
+    "hybridDynamics/hybridAutomaton/isequal",
+    "hybridDynamics/hybridAutomaton/ne",
+    "hybridDynamics/location/eq",
+    "hybridDynamics/location/isequal",
+    "hybridDynamics/location/ne",
+    "hybridDynamics/parallelHybridAutomaton/eq",
+    "hybridDynamics/parallelHybridAutomaton/isequal",
+    "hybridDynamics/parallelHybridAutomaton/ne",
+    "hybridDynamics/transition/eq",
+    "hybridDynamics/transition/isequal",
+    "hybridDynamics/transition/ne"
+   ]
+  },
   "transition.jump": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleTransitionOp",
    "lean": [
@@ -20922,6 +21392,29 @@
     "contSet/zonoBundle/conPolyZono",
     "contSet/zonoBundle/isBounded",
     "coracpp/zonoBundle/common_point"
+   ]
+  },
+  "zonoBundle.isFullDimExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
+   "lean": [
+    "HostConZonotope.isFullDimCertified",
+    "HostConZonotope.exactBundle"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HostConZonotope.isFullDimBundleCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'full-dimensional' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_verdicts.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/isFullDim",
+    "contSet/conZonotope/isFullDim",
+    "contSet/zonoBundle/isFullDim"
    ]
   },
   "zonoBundle.isIntersecting": {
@@ -24496,6 +24989,51 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_con_zonotope_verdicts.cpp": {
+   "ops": [
+    "conPolyZono.isFullDim",
+    "conZonotope.containsExact",
+    "conZonotope.isFullDimExact",
+    "zonoBundle.isFullDimExact"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conPolyZono/isFullDim": {
+     "ops": [
+      "conPolyZono.isFullDim",
+      "conZonotope.isFullDimExact",
+      "zonoBundle.isFullDimExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/conZonotope/contains_": {
+     "ops": [
+      "conZonotope.containsExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/conZonotope/isFullDim": {
+     "ops": [
+      "conPolyZono.isFullDim",
+      "conZonotope.isFullDimExact",
+      "zonoBundle.isFullDimExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/zonoBundle/isFullDim": {
+     "ops": [
+      "conPolyZono.isFullDim",
+      "conZonotope.isFullDimExact",
+      "zonoBundle.isFullDimExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_constructor_functions.cpp": {
    "ops": [
     "nonlinDASys.build",
@@ -25493,6 +26031,37 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_ellipsoid_verdicts.cpp": {
+   "ops": [
+    "ellipsoid.containsExact",
+    "ellipsoid.isBadDirExact",
+    "ellipsoid.isIntersectingExact"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/ellipsoid/contains_": {
+     "ops": [
+      "ellipsoid.containsExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/isBadDir": {
+     "ops": [
+      "ellipsoid.isBadDirExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/isIntersecting_": {
+     "ops": [
+      "ellipsoid.isIntersectingExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_empty_set.cpp": {
    "ops": [
     "emptySet.and",
@@ -26433,6 +27002,137 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_hybrid_isequal.cpp": {
+   "ops": [
+    "hybridAutomaton.isequal",
+    "location.isequal",
+    "parallelHybridAutomaton.isequal",
+    "transition.isequal"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/hybridAutomaton/eq": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/hybridAutomaton/isequal": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/hybridAutomaton/ne": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/location/eq": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/location/isequal": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/location/ne": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/parallelHybridAutomaton/eq": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/parallelHybridAutomaton/isequal": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/parallelHybridAutomaton/ne": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/transition/eq": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/transition/isequal": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/transition/ne": {
+     "ops": [
+      "hybridAutomaton.isequal",
+      "location.isequal",
+      "parallelHybridAutomaton.isequal",
+      "transition.isequal"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -33889,6 +34589,30 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_isequal_rows.cpp": {
+   "ops": [
+    "polytope.containsRows",
+    "polytope.isequalRows"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/isequal": {
+     "ops": [
+      "polytope.isequalRows"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polytope/le": {
+     "ops": [
+      "polytope.containsRows",
+      "polytope.isequalRows"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_keep_rows.cpp": {
    "ops": [
     "polytope.keepRows"
@@ -35886,6 +36610,122 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spectra_shadow_bounds.cpp": {
+   "ops": [
+    "spectraShadow.interval",
+    "spectraShadow.supportFunc",
+    "spectraShadow.zonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/spectraShadow/conPolyZono": {
+     "ops": [
+      "spectraShadow.interval",
+      "spectraShadow.supportFunc",
+      "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/conZonotope": {
+     "ops": [
+      "spectraShadow.interval",
+      "spectraShadow.supportFunc",
+      "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/interval": {
+     "ops": [
+      "spectraShadow.interval"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/polyZonotope": {
+     "ops": [
+      "spectraShadow.interval",
+      "spectraShadow.supportFunc",
+      "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/polytope": {
+     "ops": [
+      "spectraShadow.interval",
+      "spectraShadow.supportFunc",
+      "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/supportFunc_": {
+     "ops": [
+      "spectraShadow.supportFunc"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/zonoBundle": {
+     "ops": [
+      "spectraShadow.interval",
+      "spectraShadow.supportFunc",
+      "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/spectraShadow/zonotope": {
+     "ops": [
+      "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spectra_shadow_verdicts.cpp": {
+   "ops": [
+    "spectraShadow.contains",
+    "spectraShadow.isBounded",
+    "spectraShadow.isFullDim",
+    "spectraShadow.representsa",
+    "spectraShadow.zonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/spectraShadow/contains_": {
+     "ops": [
+      "spectraShadow.contains"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/spectraShadow/isBounded": {
+     "ops": [
+      "spectraShadow.isBounded"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/spectraShadow/isFullDim": {
+     "ops": [
+      "spectraShadow.isFullDim"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/spectraShadow/representsa_": {
+     "ops": [
+      "spectraShadow.representsa"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
