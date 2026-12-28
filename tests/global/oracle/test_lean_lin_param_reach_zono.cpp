@@ -16,6 +16,7 @@
 
 // ORACLE: contDynamics/@contDynamics/reach.m
 // ORACLE: contDynamics/@linParamSys/initReach.m
+// ORACLE: contDynamics/@linParamSys/private/priv_mappingMatrix.m
 // ORACLE: contDynamics/@linParamSys/post.m
 // ORACLE: matrixSet/@matZonotope/expmOneParam.m
 // ORACLE: coracpp/linParamSys/time_points

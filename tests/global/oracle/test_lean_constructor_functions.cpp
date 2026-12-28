@@ -15,21 +15,29 @@
 // ORACLE: contDynamics/@nonlinDASys/nonlinDASys.m [constructor]
 // ORACLE: contDynamics/@nonlinParamSys/nonlinParamSys.m [constructor]
 // ORACLE: hybridDynamics/@nonlinearReset/nonlinearReset.m [constructor]
+// ORACLE: contSet/@levelSet/levelSet.m [constructor]
+// ORACLE: contDynamics/@neurNetContrSys/neurNetContrSys.m [constructor]
 
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "constructor_testing.h"
 #include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
+#include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/sets/level_set/level_set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -39,6 +47,7 @@
 
 using namespace cora;
 using namespace cora::dynamics;
+using namespace cora::sets;
 namespace oracle = test::oracle;
 using tensor::Expr;
 
@@ -172,6 +181,64 @@ void aux_reset(oracle::Random &rnd) {
     aux_same_values("nonlinearReset: f", reset.evaluate(x, u), reply, "y");
 }
 
+/// The level set of two constraints: the values of its functions at a point, the dimension and the
+/// comparisons.
+void aux_level_set(oracle::Random &rnd) {
+    const Vars x = aux_vars(0, 2);
+    const Vars f = {x[0] * x[0] + x[1] - 1.0, sin(x[1]) - x[0]};
+    const LevelSet L(f, 2, {CompOp::le, CompOp::eq});
+    test::check(L.dim() == 2 && L.equations().size() == 2, "levelSet: the sizes");
+    const Tensor at = rnd.point(2);
+    Json ops = Json::array();
+    for (const CompOp op : L.comp_ops()) {
+        ops.push(Json(int(op)));
+    }
+    const lean::Reply reply = lean::ask(
+        "levelSet.build", {{"n", L.dim()},
+                           {"m", 0},
+                           {"f", lean::Wire(aux_trees(f, 2), oracle::dtype())},
+                           {"x", lean::Tensor(at.expand_dims(-1))},
+                           {"u", lean::Tensor(Tensor::zeros({0, 1}))},
+                           {"ops", lean::Wire(ops, "")}});
+    test::check(reply.get<int64_t>("n") == 2, "levelSet: the dimension");
+    test::check(reply.get<std::vector<int64_t>>("ops") == std::vector<int64_t>{0, 2},
+                "levelSet: the comparisons");
+    const std::vector<double> p = at.data();
+    aux_same_values("levelSet: f",
+                    Tensor({L.equations()[0].eval(p), L.equations()[1].eval(p)}), reply, "y");
+}
+
+/// The closed loop of a plant and a network: the plant at a point, the sampling period and the
+/// network's layers at the point's state.
+void aux_neur_net(oracle::Random &rnd) {
+    const NonlinearSys plant(aux_field, 2, 1);
+    const Tensor W = rnd.matrix(1, 2), b = rnd.point(1);
+    const nn::NeuralNetwork net{nn::detail::Pairs{}, {{W, b}}, {nn::Activation::tanh}};
+    const NeurNetContrSys sys(plant, net, 0.1);
+    const Tensor x = rnd.point(2), u = rnd.point(1);
+    const Vars xs = aux_vars(0, 2), us = aux_vars(2, 1);
+    const lean::Reply reply = lean::ask(
+        "neurNetContrSys.build",
+        {{"n", 2},
+         {"m", 1},
+         {"f", lean::Wire(aux_trees(aux_field(xs, us), 2), oracle::dtype())},
+         {"x", lean::Tensor(x.expand_dims(-1))},
+         {"u", lean::Tensor(u.expand_dims(-1))},
+         {"dt", sys.dt()}});
+    test::check(reply.get<int64_t>("n") == sys.plant().dim() &&
+                    reply.get<int64_t>("m") == sys.plant().input_dim(),
+                "neurNetContrSys: the sizes");
+    test::check(reply.get<double>("dt") == 0.1, "neurNetContrSys: the sampling period");
+    aux_same_values("neurNetContrSys: f", sys.plant().dynamics(x, u), reply, "y");
+    // the network: its image of the point by both
+    const Zonotope X(x, x.zeros_like({0, 2}));
+    // a point has no generators of its own: the centers of the images
+    const lean::Zonotope Y = lean::evaluate_network(
+        {lean::NnLayer::linear(W, b), lean::NnLayer::tanh()}, lean::Zonotope(X));
+    test::check(sys.network().evaluate(X).center().data() == Y.center().gather().data(),
+                "neurNetContrSys: the network");
+}
+
 } // namespace
 
 
@@ -186,6 +253,8 @@ int main() {
     oracle::run("nonlinDASys.build", aux_algebraic);
     oracle::run("nonlinParamSys.build", aux_param);
     oracle::run("nonlinearReset.build", aux_reset);
+    oracle::run("levelSet.build", aux_level_set);
+    oracle::run("neurNetContrSys.build", aux_neur_net);
     return test::finish("lean constructor functions");
 }
 

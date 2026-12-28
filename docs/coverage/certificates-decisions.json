@@ -3616,6 +3616,26 @@
     "MarkovChain.convertFloat_eq"
    ]
   },
+  "levelSet.build": {
+   "status": "constructor",
+   "reason": "the trees of the level set's functions, the dimension and the comparisons as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "neurNetContrSys.build": {
+   "status": "constructor",
+   "reason": "the trees of the plant, the sizes and the sampling period as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven (the network is compared by its image of a point)",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
   "nonlinearSysDT.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",

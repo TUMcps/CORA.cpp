@@ -12,6 +12,7 @@
 
 // ORACLE: contDynamics/@linParamSys/private/priv_inputSolution.m
 // ORACLE: contDynamics/@linParamSys/private/priv_inputTie.m
+// ORACLE: contDynamics/@linParamSys/private/priv_mappingMatrix.m
 // ORACLE: contDynamics/@linParamSys/private/priv_tie.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

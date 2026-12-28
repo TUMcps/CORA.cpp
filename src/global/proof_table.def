@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("eddd9ad6ef4c34f36ea28afac4dc723fe65b5016")
+PROOF_COMMIT("133797afe3fb79796d37e1c41ac8add90dfa32f0")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1326,6 +1326,14 @@ PROOF_OP(
     "sound",
     "")
 PROOF_OP("krylov.windows", proven, "", "CORALean.Float.Krylov.windowsFloat_outer", "")
+PROOF_OP(
+    "levelSet.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the level set's functions, the "
+    "dimension and the comparisons as the object has them; the reply gives the values of the "
+    "trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+    "",
+    "")
 PROOF_OP("levelSet.complement", proven, "", "CORALean.Float.ExprLevelSet.complement_exact", "")
 PROOF_OP(
     "levelSet.decideBox",
@@ -1861,6 +1869,15 @@ PROOF_OP(
 PROOF_OP("matZonotope.transpose", proven, "", "CORALean.Float.Zonotope.transpose_exact", "")
 PROOF_OP("matZonotope.vertices", proven, "", "CORALean.Float.Zonotope.matPolytope_contains", "")
 PROOF_OP("matZonotope.zonotope", proven, "", "CORALean.Float.Zonotope.vec_exact", "")
+PROOF_OP(
+    "neurNetContrSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the trees of the plant, the sizes and the "
+    "sampling period as the object has them; the reply gives the values of the trees at a "
+    "point by `NonlinearSysDT.simulateDynExpr`, which is proven (the network is compared by "
+    "its image of a point)",
+    "",
+    "")
 PROOF_OP(
     "neurNetContrSys.checkReach",
     proven,
@@ -3976,6 +3993,11 @@ PROOF_ROW(
     "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
     "taylor_terms")
 PROOF_ROW(
+    "contDynamics/linParamSys/priv_mappingMatrix",
+    "",
+    "linParamSys.inputSeriesVarying linParamSys.reachZono",
+    "")
+PROOF_ROW(
     "contDynamics/linParamSys/priv_tie",
     "",
     "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
@@ -4205,6 +4227,12 @@ PROOF_ROW(
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
     "")
 PROOF_ROW(
+    "contDynamics/neurNetContrSys/neurNetContrSys",
+    "",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
+    "")
+PROOF_ROW(
     "contDynamics/neurNetContrSys/reach",
     "",
     "neurNetContrSys.reach neurNetContrSys.reachPoly neurNetContrSys.verifyReach "
@@ -4229,8 +4257,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinDASys/nonlinDASys",
     "",
-    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
-    "nonlinearSysDT.build",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinDASys/post",
@@ -4250,8 +4278,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinParamSys/nonlinParamSys",
     "",
-    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
-    "nonlinearSysDT.build",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
@@ -4262,8 +4290,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearARX",
     "",
-    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
-    "nonlinearSysDT.build",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearSysDT",
@@ -4347,8 +4375,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/nonlinearSysDT",
     "",
-    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
-    "nonlinearSysDT.build",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/post",
@@ -5118,6 +5146,12 @@ PROOF_ROW("contSet/levelSet/and_", "", "levelSet.intersectSound", "")
 PROOF_ROW("contSet/levelSet/contains_", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/empty", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/isIntersecting_", "", "levelSet.decideBox", "")
+PROOF_ROW(
+    "contSet/levelSet/levelSet",
+    "",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
+    "")
 PROOF_ROW("contSet/levelSet/lift_", "", "levelSet.lift", "")
 PROOF_ROW(
     "contSet/levelSet/not",
@@ -6180,8 +6214,8 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/nonlinearReset",
     "",
-    "nonlinDASys.build nonlinParamSys.build nonlinearARX.build nonlinearReset.build "
-    "nonlinearSysDT.build",
+    "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
+    "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/resolve",
