@@ -5054,6 +5054,29 @@
     "hybridDynamics/location/location"
    ]
   },
+  "hybridAutomaton.instantJumps": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
+   "lean": [
+    "HybridAutomaton.instantJumps"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.instantJumps_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "aux_spec (private, HybridDynamics/Theorems/InstantJumpsSpec.lean)",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_hybrid_automaton_instant_jumps.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock"
+   ]
+  },
   "hybridAutomaton.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
    "lean": [
@@ -9942,6 +9965,25 @@
    "rows": [
     "contDynamics/linearSys/reach",
     "coracpp/linearSys/reach_standard_sound"
+   ]
+  },
+  "linearSys.scaledSystem": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "Krylov.scaledSystemFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Krylov.scaledSystemFloat_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_krylov_scaled.cpp"
+   ],
+   "rows": [
+    "coracpp/linearSys/krylov_scaling"
    ]
   },
   "linearSys.standardSteps": {
@@ -26353,6 +26395,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_hybrid_automaton_instant_jumps.cpp": {
+   "ops": [
+    "hybridAutomaton.instantJumps"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock": {
+     "ops": [
+      "hybridAutomaton.instantJumps"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_hybrid_automaton_reach.cpp": {
    "ops": [
     "hybridAutomaton.reach"
@@ -28236,6 +28293,21 @@
       "krylov.subspace",
       "krylov.windowBound",
       "krylov.windows"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_krylov_scaled.cpp": {
+   "ops": [
+    "linearSys.scaledSystem"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/linearSys/krylov_scaling": {
+     "ops": [
+      "linearSys.scaledSystem"
      ],
      "certified": true,
      "kind": "rounded"

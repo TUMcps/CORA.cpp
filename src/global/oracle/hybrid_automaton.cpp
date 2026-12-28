@@ -597,6 +597,17 @@ HybridAutomaton::reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
     return branches;
 }
 
+std::pair<std::vector<int64_t>, bool>
+HybridAutomaton::instant_jumps(const std::vector<int64_t> &targets, int64_t start_location) {
+    Json list = Json::array();
+    for (const int64_t t : targets) {
+        list.push(t < 0 ? Json() : Json(t));
+    }
+    const Reply r = ask("hybridAutomaton.instantJumps",
+                        {{"targets", Wire(list, "")}, {"startLoc", start_location}});
+    return {r.get<std::vector<int64_t>>("locations"), r.get<bool>("livelock")};
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -872,6 +872,12 @@ PROOF_OP(
     "a certificate of the kind `constructor` only: every location as in `location.build`",
     "",
     "")
+PROOF_OP(
+    "hybridAutomaton.instantJumps",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.instantJumps_spec",
+    "")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
 PROOF_OP(
     "hybridAutomaton.reachSound",
@@ -1578,6 +1584,7 @@ PROOF_OP(
     "timePoint_subset_reachFloat;CORALean.LinearSys.zero_mem_discretizeEnclosureFloat_reach_"
     "error",
     "")
+PROOF_OP("linearSys.scaledSystem", proven, "", "CORALean.Krylov.scaledSystemFloat_exact", "")
 PROOF_OP(
     "linearSys.standardSteps",
     unproven,
@@ -5816,7 +5823,11 @@ PROOF_ROW(
     "krylov.arnoldi krylov.errorBound krylov.lyapunovCertificate krylov.restartedBound krylov."
     "subspace krylov.windowBound krylov.windows",
     "")
-PROOF_ROW("coracpp/linearSys/krylov_scaling", "", "linearSys.balanceScale", "")
+PROOF_ROW(
+    "coracpp/linearSys/krylov_scaling",
+    "",
+    "linearSys.balanceScale linearSys.scaledSystem",
+    "")
 PROOF_ROW("coracpp/linearSys/krylov_windows", "", "linearSys.verifyKrylovPass", "")
 PROOF_ROW("coracpp/linearSys/reach_standard_sound", "", "linearSys.reachStandardSound", "")
 PROOF_ROW(
@@ -6206,6 +6217,11 @@ PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets",
     "",
     "parallelHybridAutomaton.mergeTransitionSets",
+    "")
+PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock",
+    "",
+    "hybridAutomaton.instantJumps",
     "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
