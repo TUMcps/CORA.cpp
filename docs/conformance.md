@@ -101,8 +101,10 @@ model with Adam. The gradient is checked against central differences of the solv
   `"greedy"` (CORA's `searchG`) removes one test case at a time, the one whose removal lowers the
   cost most; `"search"` (CORA's `search`) follows every removal [9, Sec. 5.1.1]. Only test cases on
   the boundary of the sets are tried (the tight facets; for `"gen"` every test case). The result
-  is the best program found, its outliers in `ConformResult.outliers`. CORA's `"MILP"` needs a
-  mixed-integer solver and is refused.
+  is the best program found, its outliers in `ConformResult.outliers`. `"MILP"` chooses them by
+  one mixed-integer program (`milinprog`), a binary per test case on the right-hand sides of its
+  measurements, and then solves the program without them; it needs `constraints = "gen"` and
+  `cost = "interval"`.
 - **Recursion** (`recursive`, `batch_size`, `forgetting`, `forgetting_cost`, `num_points`,
   `num_clusters`): the test cases in batches, one program after the other, without center moves
   [10]. `"alpha"` bounds the factors below by those of the batch before times `forgetting`, the

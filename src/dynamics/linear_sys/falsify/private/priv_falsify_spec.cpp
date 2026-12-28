@@ -32,6 +32,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
+#include "specification/stl/private/priv_encode_milp.h"
 
 #include <algorithm>
 #include <cmath>
@@ -164,6 +165,66 @@ bool aux_limits_stalled(const std::vector<double> &l) {
 }
 
 
+// The formulas ------------------------------------------------------------------------------------
+
+/// A logic specification: its formula, over the horizon.
+FalsifySpec aux_formula(const Specification &spec, double t_start, double t_final) {
+    if (spec.time()) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("a formula has its own windows; with_time is not read"));
+    }
+    const Stl phi = spec.formula();
+    if (phi.maximum_time() > (t_final - t_start) * (1 + numerics::kStepCount)) {
+        CORA_FAIL(Error::wrong_value, "the formula looks beyond the horizon: " + phi.to_string());
+    }
+    return {false, t_start, t_final, {}, phi};
+}
+
+
+/// The outputs (row by row) of a run at the equal times, counted from the start.
+struct Samples {
+    std::vector<double> y, t;
+    std::size_t q = 0;
+};
+
+/// The samples of the run at the times t_start + k step.
+Samples aux_samples(double t_start, double step, const std::vector<double> &times,
+                    const std::vector<double> &ys) {
+    Samples out;
+    out.q = times.empty() ? 0 : ys.size() / times.size();
+    for (std::size_t i = 0; i < times.size(); ++i) {
+        const double k = double(out.t.size());
+        if (std::abs(times[i] - t_start - k * step) <= numerics::kStepCount * step) {
+            out.y.insert(out.y.end(), ys.begin() + std::ptrdiff_t(i * out.q),
+                         ys.begin() + std::ptrdiff_t((i + 1) * out.q));
+            out.t.push_back(k * step);
+        }
+    }
+    return out;
+}
+
+/// The least robustness of the formulas; one that reads beyond the samples has none.
+CORA_FROM_NUMBERS double aux_least_formula(const std::vector<FalsifySpec> &specs, double step,
+                                           const Samples &s) {
+    double least = std::numeric_limits<double>::infinity();
+    for (const FalsifySpec &spec : specs) {
+        if (!spec.formula) {
+            continue;
+        }
+        // the samples up to the latest time of the formula
+        const auto need = std::size_t(priv_milp_samples(*spec.formula, step));
+        if (need <= s.t.size()) {
+            const Tensor x =
+                Tensor::from_data({s.y.begin(), s.y.begin() + std::ptrdiff_t(need * s.q)},
+                                  Shape{int64_t(need), int64_t(s.q)});
+            const std::vector<double> t(s.t.begin(), s.t.begin() + std::ptrdiff_t(need));
+            least = std::min(least, spec.formula->robustness(x, t));
+        }
+    }
+    return least;
+}
+
+
 // The run -----------------------------------------------------------------------------------------
 
 /// The halfspaces of the polytope of a set, an equality as two.
@@ -227,22 +288,45 @@ CORA_FROM_NUMBERS FalsifyRun aux_pieces(const LinearSys &sys, const FalsifyProbl
 // ===========================================  MAIN  =========================================== //
 
 FalsifySpec priv_falsify_spec(const Specification &spec, double t_start, double t_final) {
-    // 1. only safe and unsafe sets are falsified
-    if (spec.type() != SpecType::safe_set && spec.type() != SpecType::unsafe_set) {
-        CORA_FAIL(
-            Error::not_supported,
-            "the specifications must be safe or unsafe sets, not logic, custom or invariants");
+    // 1. a formula is kept as it is, its windows from the start of the horizon
+    if (spec.type() == SpecType::logic) {
+        return aux_formula(spec, t_start, t_final);
     }
-    // 2. the window, the whole horizon if none is given
+    // 2. else only safe and unsafe sets are falsified
+    if (spec.type() != SpecType::safe_set && spec.type() != SpecType::unsafe_set) {
+        CORA_FAIL(Error::not_supported,
+                  "the specifications must be safe or unsafe sets or formulas, not custom or "
+                  "invariants");
+    }
+    // 3. the window, the whole horizon if none is given
     const TimeSpan window = spec.time().value_or(TimeSpan{t_start, t_final});
-    // 3. the halfspaces of its set, an equality as two
+    // 4. the halfspaces of its set, an equality as two
     std::vector<FalsifyRow> rows = aux_all_rows(spec.set());
-    // 4. a set without constraints is not falsifiable
+    // 5. a set without constraints is not falsifiable
     if (rows.empty()) {
         CORA_FAIL(Error::wrong_value, "the set of a specification has no constraints");
     }
-    // 5. the specification
+    // 6. the specification
     return {spec.type() == SpecType::unsafe_set, window.first, window.second, std::move(rows)};
+}
+
+void priv_falsify_check_dim(const FalsifySpec &spec, int64_t q) {
+    // 1. a set has the dimension of the output, a formula at most that many variables
+    const bool fits = spec.formula ? int64_t(spec.formula->get_variables().size()) <= q
+                                   : int64_t(spec.rows.front().a.size()) == q;
+    // 2. else refused
+    if (!fits) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "a specification must have " + std::to_string(q) + " dimensions, the output's");
+    }
+}
+
+double priv_falsify_formulas(const std::vector<FalsifySpec> &specs, double t_start, double step,
+                             const std::vector<double> &times, const std::vector<double> &ys) {
+    // 1. the outputs at the equal times from the start
+    const Samples samples = aux_samples(t_start, step, times, ys);
+    // 2. each formula on the samples it reads
+    return aux_least_formula(specs, step, samples);
 }
 
 bool priv_check_convergence(const std::vector<double> &y) {

@@ -93,6 +93,13 @@ void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const Fals
     if (!(o.max_time >= 0) || (o.n_const_inp && *o.n_const_inp < 1)) {
         CORA_FAIL(Error::wrong_value, "max_time must be >= 0 and n_const_inp >= 1");
     }
+    if (o.dynamics != "lin") {
+        CORA_FAIL(Error::not_supported,
+                  "dynamics '" + o.dynamics + "' is the choice of a HybridAutomaton; use 'lin'");
+    }
+    if (!(o.big_m > 0 && std::isfinite(o.big_m))) {
+        CORA_FAIL(Error::wrong_value, std::string("big_m must be positive and finite"));
+    }
     // a disturbance and a noise have no set here
     if (!priv_zero_term(sys.E()) || !priv_zero_term(sys.F())) {
         CORA_FAIL(Error::not_supported,
@@ -123,10 +130,7 @@ void aux_check_inputs(const LinearSys &sys, const FalsifyProblem &p,
     }
     const int64_t q = sys.output_dim();
     for (const Specification &s : specs) {
-        if (int64_t(priv_falsify_spec(s, p.t_start, p.t_final).rows.front().a.size()) != q) {
-            CORA_FAIL(Error::dimension_mismatch, "a specification must have " + std::to_string(q) +
-                                                     " dimensions, the output's");
-        }
+        priv_falsify_check_dim(priv_falsify_spec(s, p.t_start, p.t_final), q);
     }
 }
 
@@ -172,12 +176,13 @@ FalsifyCandidate aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
 }
 
 /// The halfspaces and windows of the specifications.
-std::vector<FalsifySpec> aux_specs(const std::vector<Specification> &specs,
-                                   const FalsifyProblem &p) {
+std::vector<FalsifySpec> aux_specs(const std::vector<Specification> &specs, const FalsifyProblem &p,
+                                   double big_m) {
     std::vector<FalsifySpec> out;
     out.reserve(specs.size());
     for (const Specification &s : specs) {
         out.push_back(priv_falsify_spec(s, p.t_start, p.t_final));
+        out.back().big_m = big_m;
     }
     return out;
 }
@@ -221,7 +226,7 @@ FalsifyResult falsify(const LinearSys &sys, const FalsifyProblem &problem,
         return priv_falsify_linear_random(sys, problem, specs, options);
     }
     // 2. the halfspaces and windows of the specifications
-    const std::vector<FalsifySpec> sets = aux_specs(specs, problem);
+    const std::vector<FalsifySpec> sets = aux_specs(specs, problem, options.big_m);
     // 3. multi_opt solves every specification and time on its own
     if (options.algorithm == "multi_opt") {
         return aux_multi(sys, problem, sets, options);

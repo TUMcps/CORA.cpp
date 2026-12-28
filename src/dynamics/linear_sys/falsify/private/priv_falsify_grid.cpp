@@ -266,8 +266,7 @@ void aux_advance_interval(State &x, const LinearSys &sys, const FalsifyProblem &
         const double mid = 0.5 * (cuts[i] + cuts[i + 1]);
         const int64_t s = aux_interval(p, N, mid);
         // 2. the state after the piece
-        aux_advance(x, aux_discretize(sys, cuts[i + 1] - cuts[i]), aux_nominal(p, m, mid), n,
-                    m, s);
+        aux_advance(x, aux_discretize(sys, cuts[i + 1] - cuts[i]), aux_nominal(p, m, mid), n, m, s);
     }
 }
 
@@ -296,7 +295,8 @@ FalsifyGrid aux_outputs(const LinearSys &sys, const FalsifyProblem &p, int64_t N
 // The replay --------------------------------------------------------------------------------------
 
 /// The state x (n) after the time dt with the constant input u (m).
-std::vector<double> aux_step(const FalsifyDiscrete &D, const std::vector<double> &x, const double *u) {
+std::vector<double> aux_step(const FalsifyDiscrete &D, const std::vector<double> &x,
+                             const double *u) {
     std::vector<double> next(x.size(), 0.0);
     for (int64_t i = 0; i < D.Ad.rows; ++i) {
         for (int64_t k = 0; k < D.Ad.cols; ++k) {
@@ -375,12 +375,15 @@ FalsifyDiscrete priv_falsify_discretize(const LinearSys &sys, double dt) {
     return aux_discretize(sys, dt);
 }
 
+
 FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
                               const std::vector<double> &extra_times) {
     // 1. the grid times: the N + 1 equal points of the horizon and the extra ones
     const std::vector<double> t = aux_times(sys, problem, N, extra_times);
     // 2. the outputs at the times, as affine maps of the unknowns (x0, w_0, ..., w_{N-1})
-    return aux_outputs(sys, problem, N, t);
+    FalsifyGrid grid = aux_outputs(sys, problem, N, t);
+    grid.step = (problem.t_final - problem.t_start) / double(N);
+    return grid;
 }
 
 double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
@@ -390,18 +393,21 @@ double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
     const double eps = priv_time_tol(sys, problem);
     std::vector<double> x = run.x0.data();
     double t = problem.t_start, least = std::numeric_limits<double>::infinity();
-    // 2. from one time of the grid to the next, with the specifications that are active there
+    // 2. the outputs of the run, kept for the formulas
+    std::vector<double> times, ys;
+    // 3. from one time of the grid to the next, with the specifications that are active there
     for (const FalsifyOutput &o : grid.outputs) {
         // a. the simulation to the time
         x = aux_simulate(sys, run, x, t, o.t);
         t = std::max(t, o.t);
         // b. the output there
-        least = std::min(
-            least, priv_falsify_robustness(specs, o.t, eps,
-                                           aux_output_of(sys, x, aux_input_at(run, o.t).data())));
+        const std::vector<double> y = aux_output_of(sys, x, aux_input_at(run, o.t).data());
+        times.push_back(o.t);
+        ys.insert(ys.end(), y.begin(), y.end());
+        least = std::min(least, priv_falsify_robustness(specs, o.t, eps, y));
     }
-    // 3. the least robustness
-    return least;
+    // 4. the least robustness, the formulas on the whole run
+    return std::min(least, priv_falsify_formulas(specs, problem.t_start, grid.step, times, ys));
 }
 
 } // namespace cora::dynamics

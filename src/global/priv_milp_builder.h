@@ -57,6 +57,7 @@ struct MilpBuilder {
     std::vector<double> lb, ub;
     std::vector<int> intcon;
     std::vector<Row> ineq, eq;
+    double max_time = std::numeric_limits<double>::infinity(); ///< the seconds of one search
 
     /// The builder that holds a given program, its cost left out.
     static MilpBuilder from(const MiLinProg &p) {

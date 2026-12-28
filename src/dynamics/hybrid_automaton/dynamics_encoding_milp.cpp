@@ -99,6 +99,9 @@ struct Automaton {
     std::vector<Jump> jumps;
 };
 
+
+// The guards and resets ---------------------------------------------------------------------------
+
 /// The rows a x <= b of a guard, an equality as two.
 std::vector<GuardRow> aux_guard_rows(const Polytope &P) {
     const Polytope::Constraints C = P.constraints();

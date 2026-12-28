@@ -5,8 +5,9 @@
 // points must satisfy the specifications. The outputs are affine in the initial state and the
 // values of w, so the least robustness (normalized rows: a distance) is one linear program per
 // grid point and row. N starts at 5 and doubles until the optimum has converged, a violation is
-// found or max_time has passed; with n_const_inp the grid is solved once. monte_carlo and koopman
-// simulate runs instead (monte_carlo also takes temporal-logic formulas, see dynamics/falsify.h).
+// found or max_time has passed; with n_const_inp the grid is solved once. A temporal-logic formula
+// is one mixed-integer program over the equal grid points (robustness_encoding_milp, M = big_m).
+// monte_carlo and koopman simulate runs instead.
 // The sets may be an Interval, Zonotope, Polytope, ConZonotope or ZonoBundle (a specification's
 // set also any other bounded set, by its vertices).
 // Raises Error::wrong_value, Error::not_supported or Error::dimension_mismatch for wrong input.
@@ -24,7 +25,8 @@
 //             t_final - the end of the horizon, after t_start
 //             input - the nominal input, a vector (m) or one row per equal piece (K, m);
 //               optional, default: zero
-//           specs - the safe and unsafe sets, each active in a window of time (default: all)
+//           specs - the safe and unsafe sets, each active in a window of time (default: all), and
+//             temporal-logic formulas, whose windows count from t_start
 //           options - the algorithm:
 //             algorithm - "single_opt" (default): the least value over the grid points of one
 //               linear program per point; "multi_opt": every specification and point on its own,
@@ -33,6 +35,7 @@
 //             max_time - the seconds after which the grid is not refined; default: 600
 //             n_const_inp - solve once with this many input intervals; optional, default: refine
 //               (the random algorithms: 10)
+//             big_m - the big-M constant of a formula's program; default: 1000
 //
 // Outputs:
 //           r - whether a violation was found, the least robustness at the grid points, the
@@ -90,6 +93,12 @@ struct FalsifyOptions {
     std::optional<int64_t> n_const_inp = std::nullopt;
     /// The step of the grid of a continuous-time nonlinear system, required there; else unread.
     std::optional<double> time_step = std::nullopt;
+    /// The big-M constant of the mixed-integer programs of temporal-logic formulas: more than any
+    /// two distances of the outputs to the predicates differ; below that no run is found.
+    double big_m = 1000;
+    /// How a HybridAutomaton enters the programs: "lin" (linearized along the locations of a run)
+    /// or "mix_int" (dynamics_encoding_milp: jumps on the steps, locations chosen by the solver).
+    std::string dynamics = "lin";
 };
 
 /// The violating run: the initial state, and the input of each piece of the merged grid of the

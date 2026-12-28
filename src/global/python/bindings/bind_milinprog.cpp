@@ -17,6 +17,7 @@
 #include <pybind11/numpy.h>
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -61,19 +62,20 @@ MiLinProgResult aux_milinprog(const py::object &f, const std::vector<int> &intco
                               const py::object &Aineq, const py::object &bineq,
                               const py::object &Aeq, const py::object &beq, const py::object &lb,
                               const py::object &ub, int64_t max_nodes, double max_time,
-                              double gap_abs, double gap_rel, double row_tol,
+                              double gap_abs, double gap_rel, std::optional<double> row_tol,
                               const std::string &branching, bool heuristic) {
     return milinprog(aux_program(f, intcon, Aineq, bineq, Aeq, beq, lb, ub),
-                     {max_nodes, max_time, gap_abs, gap_rel, row_tol, branching, heuristic});
+                     {max_nodes, max_time, gap_abs, gap_rel,
+                      row_tol.value_or(MiLinProgOptions{}.row_tol), branching, heuristic});
 }
 
 /// `milinprog` of a ready program for Python, with its limits.
 MiLinProgResult aux_milinprog_of(const MiLinProg &p, int64_t max_nodes, double max_time,
-                                 double row_tol) {
+                                 std::optional<double> row_tol) {
     MiLinProgOptions options;
     options.max_nodes = max_nodes;
     options.max_time = max_time;
-    options.row_tol = row_tol;
+    options.row_tol = row_tol.value_or(options.row_tol);
     return milinprog(p, options);
 }
 
@@ -118,13 +120,13 @@ void bind_milinprog(py::module_ &m) {
         .def_readonly("programs", &MiLinProgResult::programs, docs::MiLinProgResult_programs)
         .def_readonly("time", &MiLinProgResult::time, docs::MiLinProgResult_time);
     m.def("milinprog", &aux_milinprog_of, py::arg("problem"), py::arg("max_nodes") = o.max_nodes,
-          py::arg("max_time") = o.max_time, py::arg("row_tol") = o.row_tol, docs::milinprog);
+          py::arg("max_time") = o.max_time, py::arg("row_tol") = py::none(), docs::milinprog);
     m.def("milinprog", &aux_milinprog, py::arg("f"), py::arg("intcon"),
           py::arg("Aineq") = py::none(), py::arg("bineq") = py::none(), py::arg("Aeq") = py::none(),
           py::arg("beq") = py::none(), py::arg("lb") = py::none(), py::arg("ub") = py::none(),
           py::arg("max_nodes") = o.max_nodes, py::arg("max_time") = o.max_time,
           py::arg("gap_abs") = o.gap_abs, py::arg("gap_rel") = o.gap_rel,
-          py::arg("row_tol") = o.row_tol, py::arg("branching") = o.branching,
+          py::arg("row_tol") = py::none(), py::arg("branching") = o.branching,
           py::arg("heuristic") = o.heuristic, docs::milinprog);
 }
 

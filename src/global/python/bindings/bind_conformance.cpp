@@ -196,12 +196,13 @@ FalsifyResult aux_falsify_black_box(const py::function &simulate,
                                     const py::object &initial_set, double t_final,
                                     const py::object &input_set, double t_start,
                                     const py::object &input, const std::string &algorithm,
-                                    double max_time, std::optional<int64_t> n_const_inp) {
+                                    double max_time, std::optional<int64_t> n_const_inp,
+                                    double big_m) {
     const FalsifySimulation run = [&](const Tensor &x0, const Tensor &u) {
         return simulate(values(x0), values(u)).cast<Trajectory>();
     };
     return falsify(run, falsify_problem(initial_set, t_final, input_set, t_start, input), specs,
-                   {algorithm, max_time, n_const_inp, std::nullopt});
+                   {algorithm, max_time, n_const_inp, std::nullopt, big_m});
 }
 
 /// `conf_synth_gray` for Python: sys_of_p is called with the list of all parameters.
@@ -474,7 +475,7 @@ void bind_conformance(py::module_ &m) {
              py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
              py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
-             py::arg("time_step") = py::none(),
+             py::arg("time_step") = py::none(), py::arg("big_m") = 1000.0,
              docs::falsify_LinearSysDT_FalsifyProblem_vectorSpecification_FalsifyOptions);
 
 
@@ -484,6 +485,7 @@ void bind_conformance(py::module_ &m) {
           py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
           py::arg("t_start") = 0.0, py::arg("input") = py::none(), py::arg("algorithm") = "koopman",
           py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+          py::arg("big_m") = 1000.0,
           docs::falsify_FalsifySimulation_FalsifyProblem_vectorSpecification_FalsifyOptions);
     m.def("conf_synth_gray", &aux_conf_synth_gray, py::arg("sys_of_p"), py::arg("test_suite"),
           py::arg("initial_set"), py::arg("p0"), py::arg("free"), py::arg("lb"), py::arg("ub"),

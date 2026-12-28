@@ -55,7 +55,8 @@ class Options(unittest.TestCase):
             self.assertEqual(list(r.outliers), [1], method)
         self.assertEqual(list(sys.conform(far, R0, input_set=U).outliers), [])
         with self.assertRaises(cora.CORAError):
-            sys.conform(far, R0, input_set=U, num_outliers=1, outlier_method="MILP")
+            sys.conform(far, R0, input_set=U, constraints="half", num_outliers=1,
+                        outlier_method="MILP")
 
 
 class OtherSystems(unittest.TestCase):

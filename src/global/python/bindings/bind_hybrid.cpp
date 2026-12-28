@@ -496,13 +496,17 @@ auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification
 }
 
 /// HybridAutomaton `falsify` for Python.
-dynamics::FalsifyResult aux_hybrid_falsify(
-    const HybridAutomaton &HA, const std::vector<specification::Specification> &specs,
-    const py::object &initial_set, double t_final, const py::object &input_set, double t_start,
-    const py::object &input, const std::string &algorithm, double max_time,
-    std::optional<int64_t> n_const_inp, std::optional<double> time_step, int64_t start_location) {
-    return dynamics::falsify(HA, falsify_problem(initial_set, t_final, input_set, t_start, input),
-                             specs, {algorithm, max_time, n_const_inp, time_step}, start_location);
+dynamics::FalsifyResult aux_hybrid_falsify(const HybridAutomaton &HA,
+                                           const std::vector<specification::Specification> &specs,
+                                           const py::object &initial_set, double t_final,
+                                           const py::object &input_set, double t_start,
+                                           const py::object &input, const std::string &algorithm,
+                                           double max_time, std::optional<int64_t> n_const_inp,
+                                           std::optional<double> time_step, int64_t start_location,
+                                           double big_m, const std::string &dynamics_choice) {
+    return dynamics::falsify(
+        HA, falsify_problem(initial_set, t_final, input_set, t_start, input), specs,
+        {algorithm, max_time, n_const_inp, time_step, big_m, dynamics_choice}, start_location);
 }
 
 /// HybridAutomaton `dynamics_encoding_milp` for Python: the sets and inputs one per location.
@@ -823,6 +827,7 @@ void bind_hybrid(py::module_ &m) {
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
              py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
              py::arg("time_step") = py::none(), py::arg("start_location") = 0,
+             py::arg("big_m") = 1000.0, py::arg("dynamics") = "lin",
              docs::falsify_HybridAutomaton_FalsifyProblem_vectorSpecification_FalsifyOptions_int64t)
         .def("dynamics_encoding_milp", &aux_hybrid_dynamics_encoding_milp, py::arg("t"),
              py::arg("initial_set"), py::arg("start_location") = 0,

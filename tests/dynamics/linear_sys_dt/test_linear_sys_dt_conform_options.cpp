@@ -128,7 +128,7 @@ void the_outliers_match_matlab_cora(const std::string &b) {
           b + ": the cost of 'rmse', " + std::to_string(rmse.cost.item()));
     check(rmse.outliers == std::vector<int64_t>{3, 8}, b + ": the outliers of 'rmse'");
     // the searches find the same two, and the sets hold the others
-    for (const std::string method : {"greedy", "search"}) {
+    for (const std::string method : {"greedy", "search", "MILP"}) {
         const ConformResult s = sys.conform(
             suite, P,
             alg::ConformWhite{.constraints = "gen", .num_outliers = 2, .outlier_method = method});
@@ -208,7 +208,11 @@ void wrong_options_are_refused(const std::string &b) {
     };
     check(refused({.cost = "l1"}, Error::wrong_value), b + ": the cost");
     check(refused({.task = "rank"}, Error::wrong_value), b + ": the task");
-    check(refused({.outlier_method = "MILP"}, Error::wrong_value), b + ": MILP");
+    check(refused({.outlier_method = "milp"}, Error::wrong_value), b + ": the outlier method");
+    check(
+        refused({.constraints = "gen", .cost = "frob", .num_outliers = 1, .outlier_method = "MILP"},
+                Error::not_supported),
+        b + ": MILP needs the interval norm");
     check(refused({.recursive = "deep"}, Error::wrong_value), b + ": the recursion");
     check(refused({.constraints = "gen", .recursive = "unsico"}, Error::not_supported),
           b + ": 'unsico' needs the facets");
