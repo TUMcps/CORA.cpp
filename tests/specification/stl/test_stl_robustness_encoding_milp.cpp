@@ -21,6 +21,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "testing.h"
 
 #include <cmath>
@@ -28,6 +29,7 @@
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;

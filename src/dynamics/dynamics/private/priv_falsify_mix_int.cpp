@@ -23,16 +23,15 @@
 
 #include "dynamics/dynamics/private/priv_falsify_mix_int.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/global/tensor/tensor.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/set.h"
+#include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 #include "global/priv_milp_builder.h"
 
-#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
+#include <functional>
 #include <optional>
 #include <utility>
 #include <vector>

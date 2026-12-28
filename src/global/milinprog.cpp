@@ -36,7 +36,9 @@
 
 #include "cora/global/milinprog.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/priv_milinprog.h"
 
 #include <algorithm>
@@ -44,7 +46,6 @@
 #include <chrono>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <optional>
 #include <string>
@@ -253,10 +254,8 @@ void aux_branch(Search &s, const Node &node, int j, double v, double bound) {
     Node down = node, up = node;
     down.ub[k] = split;
     up.lb[k] = split + 1;
-    for (Node *child : {&down, &up}) {
-        child->bound = bound;
-        child->variable = j;
-    }
+    down.bound = up.bound = bound;
+    down.variable = up.variable = j;
     down.up = 0;
     up.up = 1;
     down.distance = std::max(v - split, numerics::kMilpInteger);
@@ -264,8 +263,9 @@ void aux_branch(Search &s, const Node &node, int j, double v, double bound) {
     // dive into the nearer child while no point is known
     const bool nearer_down = v - split <= 0.5;
     if (s.result.x.empty()) {
-        s.dive = nearer_down ? std::move(down) : std::move(up);
-        s.open.push_back(nearer_down ? std::move(up) : std::move(down));
+        Node &first = nearer_down ? down : up, &second = nearer_down ? up : down;
+        s.dive = std::move(first);
+        s.open.push_back(std::move(second));
     } else {
         s.open.push_back(std::move(down));
         s.open.push_back(std::move(up));

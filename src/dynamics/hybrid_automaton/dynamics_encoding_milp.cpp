@@ -59,7 +59,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <map>
+#include <functional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -148,8 +148,8 @@ void aux_reset(const Reset &reset, int n, Jump &jump) {
     for (int i = 0; i < n; ++i) {
         identity = identity && std::abs(g[std::size_t(i)]) <= machine_eps();
         for (int j = 0; j < n; ++j) {
-            identity =
-                identity && std::abs(H[std::size_t(i * n + j)] - double(i == j)) <= machine_eps();
+            identity = identity && std::abs(H[std::size_t(i) * n + std::size_t(j)] -
+                                            double(i == j)) <= machine_eps();
         }
     }
     if (!identity) {
@@ -225,7 +225,7 @@ Step aux_step(const Automaton &M, const HybridMilpProblem &P, int j, double a, d
              std::vector<double>(std::size_t(n * q), 0.0),
              std::vector<double>(std::size_t(n), 0.0)};
     for (int i = 0; i < n; ++i) {
-        out.A[std::size_t(i * n + i)] = 1.0;
+        out.A[std::size_t(i) * n + std::size_t(i)] = 1.0;
     }
     // the pieces one after the other
     for (std::size_t s = 0; s + 1 < cuts.size(); ++s) {
@@ -238,15 +238,18 @@ Step aux_step(const Automaton &M, const HybridMilpProblem &P, int j, double a, d
         next.c.resize(std::size_t(n), 0.0);
         for (int i = 0; i < n; ++i) {
             for (int k = 0; k < q; ++k) {
-                next.c[std::size_t(i)] += D.Bd.at(i, k) * u[std::size_t(piece * q + k)];
+                next.c[std::size_t(i)] +=
+                    D.Bd.at(i, k) * u[std::size_t(piece) * q + std::size_t(k)];
             }
             for (int l = 0; l < n; ++l) {
                 const double v = D.Ad.at(i, l);
                 for (int k = 0; k < n; ++k) {
-                    next.A[std::size_t(i * n + k)] += v * out.A[std::size_t(l * n + k)];
+                    next.A[std::size_t(i) * n + std::size_t(k)] +=
+                        v * out.A[std::size_t(l) * n + std::size_t(k)];
                 }
                 for (int k = 0; k < q; ++k) {
-                    next.B[std::size_t(i * q + k)] += v * out.B[std::size_t(l * q + k)];
+                    next.B[std::size_t(i) * q + std::size_t(k)] +=
+                        v * out.B[std::size_t(l) * q + std::size_t(k)];
                 }
                 next.c[std::size_t(i)] += v * out.c[std::size_t(l)];
             }
@@ -315,6 +318,7 @@ struct Encoder {
     /// n new variables; no bounds, so that the solver's tolerances stay at the states' size.
     std::vector<int> state() {
         std::vector<int> v;
+        v.reserve(std::size_t(M.n));
         for (int i = 0; i < M.n; ++i) {
             v.push_back(B.add());
         }
@@ -396,6 +400,7 @@ struct Encoder {
         const std::vector<int> &x = out.states[std::size_t(i)];
         const std::vector<int> post = state();
         std::vector<MilpTerms> rows;
+        rows.reserve(std::size_t(M.n));
         for (int r = 0; r < M.n; ++r) {
             rows.push_back({{post[std::size_t(r)], -1.0}, {x[std::size_t(r)], 1.0}});
         }
@@ -412,7 +417,8 @@ struct Encoder {
             for (int r = 0; r < M.n; ++r) {
                 for (int c = 0; c < M.n; ++c) {
                     rows[std::size_t(r)].emplace_back(
-                        taken[std::size_t(c)], jump.H[std::size_t(r * M.n + c)] - double(r == c));
+                        taken[std::size_t(c)],
+                        jump.H[std::size_t(r) * M.n + std::size_t(c)] - double(r == c));
                 }
                 rows[std::size_t(r)].emplace_back(mu[k], jump.g[std::size_t(r)]);
             }
@@ -428,6 +434,7 @@ struct Encoder {
                                         const std::vector<Set> &sets) {
         std::vector<std::vector<int>> parts;
         std::vector<MilpTerms> sum;
+        sum.reserve(v.size());
         for (const int j : v) {
             sum.push_back({{j, -1.0}});
         }
@@ -460,6 +467,7 @@ struct Encoder {
     void flow(int i) {
         const std::vector<int> &d = out.locations[std::size_t(i)];
         std::vector<int> w;
+        w.reserve(std::size_t(M.q));
         for (int k = 0; k < M.q; ++k) {
             w.push_back(B.add());
         }
@@ -469,6 +477,7 @@ struct Encoder {
         }
         const std::vector<int> next = state();
         std::vector<MilpTerms> rows;
+        rows.reserve(next.size());
         for (const int v : next) {
             rows.push_back({{v, -1.0}});
         }
@@ -479,11 +488,11 @@ struct Encoder {
                 MilpTerms &row = rows[std::size_t(r)];
                 for (int c = 0; c < M.n; ++c) {
                     row.emplace_back(copies[std::size_t(j)][std::size_t(c)],
-                                     s.A[std::size_t(r * M.n + c)]);
+                                     s.A[std::size_t(r) * M.n + std::size_t(c)]);
                 }
                 for (int k = 0; k < M.q; ++k) {
                     row.emplace_back(inputs[std::size_t(j)][std::size_t(k)],
-                                     s.B[std::size_t(r * M.q + k)]);
+                                     s.B[std::size_t(r) * M.q + std::size_t(k)]);
                 }
                 row.emplace_back(d[std::size_t(j)], s.c[std::size_t(r)]);
             }

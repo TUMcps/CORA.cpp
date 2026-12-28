@@ -40,7 +40,6 @@
 #include "cora/global/linprog.h"
 #include "cora/global/milinprog.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/set.h"
 #include "dynamics/dynamics/private/priv_contain_set.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 #include "global/priv_milp_builder.h"

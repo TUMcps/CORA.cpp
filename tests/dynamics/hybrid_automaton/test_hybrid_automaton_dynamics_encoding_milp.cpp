@@ -16,7 +16,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/milinprog.h"
@@ -24,6 +26,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -31,6 +34,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -214,10 +218,11 @@ void random_automaton(Rng &rng, int variant, const std::string &what) {
         std::vector<double> M(16, 0.0);
         for (int r = 0; r < n; ++r) {
             for (int k = 0; k < n; ++k) {
-                M[std::size_t(r * 4 + k)] = A[std::size_t(j)][std::size_t(r * 2 + k)] * dt;
+                M[std::size_t(r) * 4 + std::size_t(k)] =
+                    A[std::size_t(j)][std::size_t(r) * 2 + std::size_t(k)] * dt;
             }
-            M[std::size_t(r * 4 + 2)] = B[std::size_t(j)][std::size_t(r)] * dt;
-            M[std::size_t(r * 4 + 3)] = c[std::size_t(j)][std::size_t(r)] * dt;
+            M[std::size_t(r) * 4 + 2] = B[std::size_t(j)][std::size_t(r)] * dt;
+            M[std::size_t(r) * 4 + 3] = c[std::size_t(j)][std::size_t(r)] * dt;
         }
         step.push_back(Tensor::from_data(M, Shape{4, 4}).expm().data());
     }
@@ -266,6 +271,7 @@ void random_automaton(Rng &rng, int variant, const std::string &what) {
         out[0].push_back(jump(0, target[0], 40.0));
     }
     std::vector<Location> locations;
+    locations.reserve(3);
     for (int j = 0; j < 3; ++j) {
         // the locations with their flows and boxes
         locations.emplace_back("l" + std::to_string(j),

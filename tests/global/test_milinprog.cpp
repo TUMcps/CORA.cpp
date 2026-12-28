@@ -68,6 +68,7 @@ bool is_point(const MiLinProg &p, const std::vector<double> &x) {
 /// one assignment is unbounded. Every integer variable has finite bounds.
 double enumerate(const MiLinProg &p) {
     std::vector<double> x;
+    x.reserve(p.intcon.size());
     for (const int j : p.intcon) {
         x.push_back(p.lp.lb[std::size_t(j)]);
     }
@@ -140,7 +141,8 @@ MiLinProg random_program(Rng &rng, bool free_continuous) {
     // a repeated row and a sum of two make vertices degenerate
     if (mi >= 2 && draw(rng, 0, 2) == 0) {
         for (int j = 0; j < lp.n; ++j) {
-            const double v = lp.Aineq[std::size_t(j)] + lp.Aineq[std::size_t(lp.n + j)];
+            const double v =
+                lp.Aineq[std::size_t(j)] + lp.Aineq[std::size_t(lp.n) + std::size_t(j)];
             lp.Aineq.push_back(v);
         }
         lp.bineq.push_back(lp.bineq[0] + lp.bineq[1]);
@@ -231,8 +233,8 @@ void assignments() {
             p.intcon.push_back(j);
         }
         p.lp.f = c;
-        p.lp.lb.assign(std::size_t(m * m), 0.0);
-        p.lp.ub.assign(std::size_t(m * m), 1.0);
+        p.lp.lb.assign(std::size_t(m) * m, 0.0);
+        p.lp.ub.assign(std::size_t(m) * m, 1.0);
         // each row and each column is chosen once
         for (int side = 0; side < 2; ++side) {
             for (int i = 0; i < m; ++i) {
@@ -249,7 +251,7 @@ void assignments() {
         do {
             double v = 0;
             for (int i = 0; i < m; ++i) {
-                v += c[std::size_t(i * m + perm[std::size_t(i)])];
+                v += c[std::size_t(i) * m + std::size_t(perm[std::size_t(i)])];
             }
             best = std::min(best, v);
         } while (std::next_permutation(perm.begin(), perm.end()));
@@ -283,7 +285,7 @@ void big_m() {
                     // one box after the other
                     row[0] = a0;
                     row[1] = a1;
-                    row[std::size_t(2 + b)] = M;
+                    row[2 + std::size_t(b)] = M;
                     p.lp.Aineq.insert(p.lp.Aineq.end(), row.begin(), row.end());
                     p.lp.bineq.push_back(rhs + M);
                 }

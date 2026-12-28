@@ -31,6 +31,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "cora/specification/stl.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 #include "specification/stl/private/priv_encode_milp.h"
 
@@ -38,6 +39,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -173,7 +176,7 @@ FalsifySpec aux_formula(const Specification &spec, double t_start, double t_fina
         CORA_FAIL(Error::not_supported,
                   std::string("a formula has its own windows; with_time is not read"));
     }
-    const Stl phi = spec.formula();
+    const Stl &phi = spec.formula();
     if (phi.maximum_time() > (t_final - t_start) * (1 + numerics::kStepCount)) {
         CORA_FAIL(Error::wrong_value, "the formula looks beyond the horizon: " + phi.to_string());
     }
