@@ -230,16 +230,12 @@ auto aux_linear_sys_dt_observe(const LinearSysDT &s, const py::object &initial_s
                                const py::object &noise_set, const py::object &input,
                                const std::string &alg, const py::kwargs &kwargs) {
     const cora::detail::NamedCall call("LinearSysDT.observe"); // the messages name the Python call
-    const auto optional_set = [](const py::object &o) {
-        return o.is_none() ? std::optional<Set>() : std::optional<Set>(set_of(o));
-    };
     py::dict options;
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    const ObserveProblem problem{
-        optional_set(initial_set), optional_set(disturbance_set), optional_set(noise_set),
-        optional_array(measurements, "measurements"), optional_array(input, "input")};
+    const ObserveProblem problem =
+        observe_problem(initial_set, measurements, disturbance_set, noise_set, input);
     return s.observe(problem, step_algorithm<alg::LinearObserve>(alg, options));
 }
 

@@ -13,6 +13,7 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/expr.h"
@@ -140,6 +141,25 @@ auto aux_post(const NonlinearSysDT &sys, const S &R, const std::optional<Zonotop
     // the output set takes the same options
 }
 
+/// NonlinearSysDT `observe` for Python: the problem as keywords, the observer by name, and the
+/// tensor and error order of its linearizations.
+auto aux_observe(const NonlinearSysDT &sys, const py::object &initial_set,
+                 const py::object &measurements, const py::object &disturbance_set,
+                 const py::object &noise_set, const py::object &input, const std::string &alg,
+                 int tensor_order, int error_order, const py::kwargs &kwargs) {
+    const cora::detail::NamedCall call("NonlinearSysDT.observe"); // the messages name the call
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    alg::DiscreteLinearization lin;
+    lin.tensor_order = tensor_order;
+    lin.error_order = error_order;
+    return sys.observe(
+        observe_problem(initial_set, measurements, disturbance_set, noise_set, input),
+        step_algorithm<alg::LinearObserve>(alg, options), lin);
+}
+
 } // namespace
 
 
@@ -165,6 +185,14 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
             docs::NonlinearSysDT_next_state)
         .def("output", &aux_output, py::arg("x"), py::arg("u") = py::none(),
              docs::NonlinearSysDT_output);
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    cls.def("observe", &aux_observe, py::arg("initial_set"), py::arg("measurements"),
+            py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
+            py::arg("input") = py::none(), py::arg("alg") = "frad_a", py::arg("tensor_order") = 2,
+            py::arg("error_order") = 1, docs::NonlinearSysDT_observe);
 
 
     // Simulation ----------------------------------------------------------------------------------

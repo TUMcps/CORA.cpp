@@ -654,6 +654,19 @@ inline py::object optional_values(const std::optional<Tensor> &t) {
     return t ? values(*t) : py::object(py::none());
 }
 
+/// The problem of observe, from keywords.
+inline dynamics::ObserveProblem observe_problem(const py::object &initial_set,
+                                                const py::object &measurements,
+                                                const py::object &disturbance_set,
+                                                const py::object &noise_set,
+                                                const py::object &input) {
+    const auto optional_set = [](const py::object &o) {
+        return o.is_none() ? std::optional<sets::Set>() : std::optional<sets::Set>(set_of(o));
+    };
+    return {optional_set(initial_set), optional_set(disturbance_set), optional_set(noise_set),
+            optional_array(measurements, "measurements"), optional_array(input, "input")};
+}
+
 /// The problem of reach, from keywords; the initial set of the class S (default: a zonotope).
 template <class S = sets::Zonotope>
 dynamics::ReachProblem<S> reach_problem(const std::optional<std::type_identity_t<S>> &initial_set,

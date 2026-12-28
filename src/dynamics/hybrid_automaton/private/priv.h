@@ -28,10 +28,12 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/stl.h"
 
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace cora::dynamics {
@@ -112,6 +114,11 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
 /// (a hyperplane) per observed switch or jump between two locations, which bounds the invariant of
 /// the source and is the guard; the reset the identity, or for a jump the affine map fit to it.
 HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters &c);
+
+/// Whether the formula holds on the branches of a reach, by the model checking `method`; false if
+/// a branch stopped early, as the runs beyond it are unknown.
+bool priv_verify_branches(const HybridReachSet &R, const specification::Stl &spec,
+                          const std::string &method);
 
 } // namespace cora::dynamics
 
