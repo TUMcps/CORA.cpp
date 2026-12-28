@@ -6125,6 +6125,12 @@ PROOF_FILE("include/cora/dynamics/partition/partition.h", "others/partition/part
 PROOF_FILE(
     "include/cora/dynamics/power_system/power_system.h",
     "others/powerSystem2cora/loadPowerSystemCase others/powerSystem2cora/powerSystem2cora")
+PROOF_FILE(
+    "include/cora/dynamics/road/intersection_database.h",
+    "others/ProbOccupancyPrediction/intersectionDatabase others/road/intersection_database")
+PROOF_FILE("include/cora/dynamics/road/occupancy.h", "others/ProbOccupancyPrediction/Car")
+PROOF_FILE("include/cora/dynamics/road/road.h", "others/road/road")
+PROOF_FILE("include/cora/dynamics/road/scenario.h", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE("include/cora/dynamics/spaceex/spaceex.h", "others/spaceex2cora/spaceex2cora")
 PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/trajectory")
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
@@ -6134,6 +6140,7 @@ PROOF_FILE(
     "include/cora/global/plot/plot.h",
     "contSet/contSet/plot contSet/contSet/plot1D contSet/contSet/plot2D contSet/contSet/plot3D "
     "contSet/contSet/plotRandPoint contSet/contSet/projVertices")
+PROOF_FILE("include/cora/global/plot/road.h", "others/road/plot")
 PROOF_FILE("include/cora/global/semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("include/cora/global/sparse_matrix.h", "coracpp/global/sparse_matrix")
 PROOF_FILE("include/cora/global/within_tol.h", "coracpp/global/within_tol")
@@ -7339,6 +7346,49 @@ PROOF_FILE(
     "generateConstraintEquations others/powerSystem2cora/priv_generateDynamicEquations others/"
     "powerSystem2cora/priv_reorderBuses others/powerSystem2cora/priv_symPowerVariables")
 PROOF_FILE(
+    "src/dynamics/road/basic.cpp",
+    "others/ProbOccupancyPrediction/Rectangle others/road/road")
+PROOF_FILE("src/dynamics/road/commonocean2cora.cpp", "others/commonocean2cora/commonocean2cora")
+PROOF_FILE("src/dynamics/road/commonroad2cora.cpp", "others/commonroad2cora/commonroad2cora")
+PROOF_FILE(
+    "src/dynamics/road/convert_interaction_matrix.cpp",
+    "others/ProbOccupancyPrediction/convertInteractionMatrix")
+PROOF_FILE("src/dynamics/road/crash_check.cpp", "others/ProbOccupancyPrediction/crashCheck")
+PROOF_FILE(
+    "src/dynamics/road/crash_probability.cpp",
+    "others/ProbOccupancyPrediction/calculateCrashProbability")
+PROOF_FILE(
+    "src/dynamics/road/create_path.cpp",
+    "others/ProbOccupancyPrediction/getSegmentsForPath others/road/createPath")
+PROOF_FILE(
+    "src/dynamics/road/create_path_along.cpp",
+    "others/ProbOccupancyPrediction/getSegmentsForManeuver")
+PROOF_FILE("src/dynamics/road/deviation_probability.cpp", "others/road/deviationProbability")
+PROOF_FILE("src/dynamics/road/display.cpp", "others/road/display")
+PROOF_FILE("src/dynamics/road/interaction.cpp", "others/ProbOccupancyPrediction/interaction")
+PROOF_FILE(
+    "src/dynamics/road/intersection_database.cpp",
+    "others/ProbOccupancyPrediction/intersectionDatabase")
+PROOF_FILE("src/dynamics/road/intersection_probability.cpp", "others/road/intersection")
+PROOF_FILE("src/dynamics/road/is_intersecting.cpp", "others/ProbOccupancyPrediction/Rectangle")
+PROOF_FILE("src/dynamics/road/private/priv_scenario.cpp", "others/commonroad2cora/commonroad2cora")
+PROOF_FILE("src/dynamics/road/private/priv_scenario.h", "others/commonroad2cora/commonroad2cora")
+PROOF_FILE("src/dynamics/road/probability.cpp", "others/road/intersection_database")
+PROOF_FILE("src/dynamics/road/road.cpp", "others/road/road")
+PROOF_FILE("src/dynamics/road/rot2d.cpp", "others/ProbOccupancyPrediction/rot2d")
+PROOF_FILE(
+    "src/dynamics/road/segment_centers.cpp",
+    "others/ProbOccupancyPrediction/segmentCenter others/road/segCenter")
+PROOF_FILE(
+    "src/dynamics/road/segment_polytope.cpp",
+    "others/ProbOccupancyPrediction/getPolytopeForSegment others/road/segPolytope")
+PROOF_FILE(
+    "src/dynamics/road/segment_pose.cpp",
+    "others/ProbOccupancyPrediction/segmentData others/road/segData")
+PROOF_FILE(
+    "src/dynamics/road/vehicle_body_distribution.cpp",
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution")
+PROOF_FILE(
     "src/dynamics/spaceex/cora2spaceex.cpp",
     "others/cora2spaceex/cora2spaceex others/cora2spaceex/priv_assignment_cora2spaceex others/"
     "cora2spaceex/priv_flow_cora2spaceex others/cora2spaceex/priv_guard_cora2spaceex others/"
@@ -7376,7 +7426,6 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/spaceex/private/priv_product.cpp",
     "others/spaceex2cora/ProductMerge others/spaceex2cora/automatonProduct")
-PROOF_FILE("src/dynamics/spaceex/private/priv_read_xml.cpp", "others/spaceex2cora/xml2struct")
 PROOF_FILE("src/dynamics/spaceex/private/priv_region.cpp", "others/spaceex2cora/eq2set")
 PROOF_FILE(
     "src/dynamics/spaceex/private/priv_templates.cpp",
@@ -7457,12 +7506,19 @@ PROOF_FILE("src/global/linprog_scale_rows.cpp", "coracpp/global/linprog_scale_ro
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/halfspaces.cpp", "contSet/polytope/plotHalfspaces")
+PROOF_FILE(
+    "src/global/plot/histogram.cpp",
+    "others/ProbOccupancyPrediction/plotHisto others/ProbOccupancyPrediction/plotHistobars")
 PROOF_FILE("src/global/plot/level_set.cpp", "contSet/levelSet/plot")
 PROOF_FILE("src/global/plot/partition.cpp", "others/partition/plot")
 PROOF_FILE("src/global/plot/plot.cpp", "contSet/taylm/plot specification/specification/plot")
 PROOF_FILE(
     "src/global/plot/probability.cpp",
     "contSet/probZonotope/plot contSet/probZonotope/singleGenPlot")
+PROOF_FILE(
+    "src/global/plot/road.cpp",
+    "others/ProbOccupancyPrediction/plotPositionDistribution others/road/plot others/road/"
+    "plot3Lanes others/road/plotCrossing others/road/plotPath others/road/plotVehSeg")
 PROOF_FILE(
     "src/global/plot/splits.cpp",
     "contSet/conPolyZono/plot3D contSet/conZonotope/plot contSet/polyZonotope/plot3D")
@@ -7473,6 +7529,7 @@ PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simple
 PROOF_FILE("src/global/priv_linprog_trust.cpp", "coracpp/global/linprog_unchecked")
 PROOF_FILE("src/global/priv_semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/priv_semidefprog_path.cpp", "coracpp/global/semidefprog")
+PROOF_FILE("src/global/private/priv_xml.cpp", "others/spaceex2cora/xml2struct")
 PROOF_FILE("src/global/python/bindings/bind_display.cpp", "contSet/contSet/printSet")
 PROOF_FILE(
     "src/global/python/bindings/bind_rl.cpp",

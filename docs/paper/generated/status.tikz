@@ -73,14 +73,14 @@
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,4) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:224.789,4) -- ([yshift=5.5pt]axis cs:224.789,4) [sharp corners] -- ([yshift=5.5pt]axis cs:0,4) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:224.789,4) {70\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,5) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:213.394,5) -- ([yshift=5.5pt]axis cs:213.394,5) [sharp corners] -- ([yshift=5.5pt]axis cs:0,5) -- cycle;
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,5) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:210.394,5) -- ([yshift=5.5pt]axis cs:210.394,5) [sharp corners] -- ([yshift=5.5pt]axis cs:0,5) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,5) rectangle ([yshift=5.5pt]axis cs:39,5);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:39,5) rectangle ([yshift=5.5pt]axis cs:139,5);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:139,5) rectangle ([yshift=5.5pt]axis cs:151.394,5);
-\fill[white] ([yshift=-5.5pt]axis cs:151.394,5) rectangle ([yshift=5.5pt]axis cs:213.394,5);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:39,5) rectangle ([yshift=5.5pt]axis cs:172,5);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:172,5) rectangle ([yshift=5.5pt]axis cs:184.394,5);
+\fill[white] ([yshift=-5.5pt]axis cs:184.394,5) rectangle ([yshift=5.5pt]axis cs:210.394,5);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,5) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:213.394,5) -- ([yshift=5.5pt]axis cs:213.394,5) [sharp corners] -- ([yshift=5.5pt]axis cs:0,5) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:213.394,5) {19\%};
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,5) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:210.394,5) -- ([yshift=5.5pt]axis cs:210.394,5) [sharp corners] -- ([yshift=5.5pt]axis cs:0,5) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:210.394,5) {19\%};
 \end{axis}
 \begin{axis}[at={(groups.south west)}, anchor=south west, height=3.0cm, width=0.50\linewidth-2.55cm, xmax=1100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,5)};
