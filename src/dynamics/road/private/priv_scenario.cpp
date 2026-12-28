@@ -13,17 +13,21 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/road/private/priv_scenario.h"
+#include "cora/dynamics/road/scenario.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
+#include "global/private/priv_xml.h"
 
-#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <numbers>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>

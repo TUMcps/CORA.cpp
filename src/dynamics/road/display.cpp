@@ -31,6 +31,7 @@
 #include "cora/dynamics/road/scenario.h"
 #include "cora/global/settings.h"
 
+#include <cstdint>
 #include <string>
 
 namespace cora::dynamics {

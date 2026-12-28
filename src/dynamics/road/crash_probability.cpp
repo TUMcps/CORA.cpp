@@ -27,12 +27,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/road/intersection_database.h"
 #include "cora/dynamics/road/occupancy.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -92,6 +94,7 @@ Tensor crash_probability(const Car &car1, const Car &car2, const IntersectionDat
     // 1. the overlap probability of every step
     const int64_t steps = std::max(aux_steps(car1), aux_steps(car2));
     std::vector<double> p;
+    p.reserve(std::size_t(steps));
     // 2. every step in turn
     for (int64_t t = 0; t < steps; ++t) {
         p.push_back(car1.road.intersection_probability(

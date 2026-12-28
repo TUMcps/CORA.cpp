@@ -24,7 +24,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
-#include <cstddef>
 #include <string>
 #include <vector>
 

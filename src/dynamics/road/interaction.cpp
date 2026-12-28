@@ -34,7 +34,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

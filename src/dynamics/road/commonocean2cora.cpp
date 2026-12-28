@@ -29,6 +29,7 @@
 #include "cora/global/settings.h"
 #include "cora/sets/polygon/polygon.h"
 #include "dynamics/road/private/priv_scenario.h"
+#include "global/private/priv_xml.h"
 
 #include <string>
 #include <utility>

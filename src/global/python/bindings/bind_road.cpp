@@ -17,8 +17,6 @@
 #include "cora/dynamics/road/road.h"
 #include "cora/dynamics/road/scenario.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/interval/interval.h"
-#include "cora/sets/polygon/polygon.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>

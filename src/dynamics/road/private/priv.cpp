@@ -12,9 +12,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/road/private/priv.h"
+#include "cora/dynamics/road/occupancy.h"
 #include "cora/global/error.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

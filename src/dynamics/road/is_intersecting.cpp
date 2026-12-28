@@ -25,7 +25,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/road/occupancy.h"
-#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "dynamics/road/private/priv.h"
 

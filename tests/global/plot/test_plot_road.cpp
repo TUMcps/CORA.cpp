@@ -26,7 +26,6 @@
 #include "cora/dynamics/road/road.h"
 #include "cora/global/error.h"
 #include "cora/global/plot/figure.h"
-#include "cora/global/plot/plot.h"
 #include "cora/global/plot/road.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
