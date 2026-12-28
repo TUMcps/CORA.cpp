@@ -13,6 +13,8 @@
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@affine/affine.m
+// ORACLE: contSet/@interval/affine.m
+// CORA: contSet/@interval/affine.m
 // ORACLE: contSet/@taylm/sin.m
 // ORACLE: contSet/@taylm/cos.m
 // ORACLE: contSet/@taylm/tan.m
@@ -330,6 +332,11 @@ int main() {
             test::check(mine.size() == theirs.size(), "affine: one model per coordinate");
             for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i) {
                 aux_check("affine " + std::to_string(i), mine[i], theirs[i]);
+            }
+            // the same models from the interval
+            const Models own = I.affine();
+            for (std::size_t i = 0; i < own.size() && i < theirs.size(); ++i) {
+                aux_check("interval affine " + std::to_string(i), own[i], theirs[i]);
             }
         }
     });

@@ -11,6 +11,7 @@
 
 // CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/@neuralNetwork/computeReducedNetwork.m
+// PROPERTY: nn/@neuralNetwork/computeReducedNetwork.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

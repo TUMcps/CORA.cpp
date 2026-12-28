@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           Tensor C = priv_zonotope_facet_normals(Z);
+//           Tensor W = priv_zonotope_facet_crosses(Z);
 //           double d = priv_zonotope_determinant(A, k);
 //           std::vector<double> v = priv_zonotope_cross(Q, n);
 //           std::vector<int64_t> S = priv_zonotope_subsets(m, k);
@@ -24,6 +25,7 @@
 //
 // Outputs:
 //           C - the normals as rows (k, n)
+//           W - the cross products before they are normalized, without a gradient (k, n)
 //           d - the determinant of A, a number ()
 //           v - the cross product of the columns of Q, its length their volume (n)
 //           S - the subsets of k of 0..m-1 in lexicographic order, one after the other (N*k)
@@ -34,9 +36,9 @@
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Computing reachable sets of hybrid systems using a
 //        combination of zonotopes and polytopes", Nonlinear Analysis: Hybrid Systems 4(2), 2010.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   17-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Matthias Althoff
@@ -224,6 +226,19 @@ std::vector<int64_t> priv_zonotope_facet_columns(const Zonotope &Z) {
     // 1. the generators of every normal, in the order of the normals
     const HostZonotope H = priv_host_zonotope(Z);
     return aux_nonzero_crosses(H, H.n - 1).columns;
+}
+
+Tensor priv_zonotope_facet_crosses(const Zonotope &Z) {
+    // 1. the zonotope on the host
+    const HostZonotope H = priv_host_zonotope(Z);
+    // 2. in one dimension the only normal is 1
+    if (H.n == 1) {
+        return Tensor::like(Z.generators(), {1.0}, {1, 1});
+    }
+    // 3. the nonzero cross products of the subsets of n - 1 generators
+    const std::vector<double> crosses = aux_nonzero_crosses(H, H.n - 1).cross;
+    // 4. as rows
+    return Tensor::like(Z.generators(), crosses, {int64_t(crosses.size()) / H.n, H.n});
 }
 
 

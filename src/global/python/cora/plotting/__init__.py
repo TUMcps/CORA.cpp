@@ -27,17 +27,22 @@ from .figure import Figure, save_tikz, subplots
 from .plot import (
     plot,
     plot_density,
+    plot_halfspaces,
     plot_over_time,
     plot_probability,
     plot_rand_point,
+    plot_single_gen,
+    plot_splits,
     plot_transitions,
+    plot_zono,
     zoom,
 )
 
 
 __all__ = [
-    "Figure", "cora_color", "plot", "plot_density", "plot_over_time", "plot_probability",
-    "plot_rand_point", "plot_transitions", "save_tikz", "subplots", "use_cora_colors", "zoom",
+    "Figure", "cora_color", "plot", "plot_density", "plot_halfspaces", "plot_over_time",
+    "plot_probability", "plot_rand_point", "plot_single_gen", "plot_splits", "plot_transitions",
+    "plot_zono", "save_tikz", "subplots", "use_cora_colors", "zoom",
 ]
 
 adopt(__name__)

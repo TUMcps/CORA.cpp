@@ -67,7 +67,16 @@ Outputs:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from .._cora import ContSet, Figure, Partition, ReachSet, Specification, Trajectory
+from .._cora import (
+    ContSet,
+    Figure,
+    Partition,
+    ProbZonotope,
+    ReachSet,
+    Specification,
+    Taylm,
+    Trajectory,
+)
 from .._cora import plot_transitions as _plot_transitions
 
 
@@ -222,6 +231,40 @@ def plot_rand_point(obj, dims=(0, 1), num_points=100, rng=None, ax=None, label=N
     return _show(ax, figure, style)
 
 
+def plot_halfspaces(obj, dims=(0, 1), ax=None, label=None, **style):
+    """Draws every inequality of a Polytope as its own faint region."""
+    ax = _axes(ax, False)
+    figure = core_figure(ax)
+    figure.plot_halfspaces(obj, [int(d) for d in dims], **_core_options(label, style))
+    return _show(ax, figure, style)
+
+
+def plot_zono(obj, dims=(0, 1), ax=None, label=None, **style):
+    """Draws a ConZonotope and, unfilled, the zonotope without its constraints."""
+    ax = _axes(ax, False)
+    figure = core_figure(ax)
+    figure.plot_zono(obj, [int(d) for d in dims], **_core_options(label, style))
+    return _show(ax, figure, style)
+
+
+def plot_splits(obj, splits, dims=(0, 1), ax=None, label=None, **style):
+    """Draws a PolyZonotope, ConPolyZono or ConZonotope as the zonotopes of its pieces after
+    `splits` halvings, in two or three dimensions."""
+    ax = _axes(ax, len(dims) == 3)
+    figure = core_figure(ax)
+    figure.plot_splits(obj, int(splits), [int(d) for d in dims], **_core_options(label, style))
+    return _show(ax, figure, style)
+
+
+def plot_single_gen(obj, type="solid", m=None, ax=None, label=None, **style):
+    """Draws the density of a ProbZonotope along its longest probabilistic generator: a line for
+    one dimension, else in space (`ax` of projection="3d"), with a curtain below it ("solid")."""
+    ax = _axes(ax, obj.dim > 1)
+    figure = core_figure(ax)
+    figure.plot_single_gen(obj, type, m, **_core_options(label, style))
+    return _show(ax, figure, style)
+
+
 # The plot functions are methods of the classes they draw: Z.plot(), R.plot_over_time(0).
 def _method(function):
     def method(self, *args, **kwargs):
@@ -283,8 +326,10 @@ def _core_options(label, style):
 def _data(obj):
     """What the core plots: a set, a reachable set, a trajectory, a specification or an array
     (torch or numpy) of points (N, n)."""
-    if isinstance(obj, (ContSet, ReachSet, Trajectory, Specification, Partition)):
+    if isinstance(obj, (ContSet, ProbZonotope, ReachSet, Trajectory, Specification, Partition)):
         return obj
+    if isinstance(obj, (list, tuple)) and obj and all(isinstance(t, Taylm) for t in obj):
+        return list(obj)
     try:
         import numpy as np
         array = obj if hasattr(obj, "detach") else np.asarray(obj, dtype=float)

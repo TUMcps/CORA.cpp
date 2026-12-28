@@ -1,8 +1,9 @@
 // enclose_points - an ellipsoid that contains a point cloud
 //
-// The center is the mean of the points. In one dimension the ellipsoid is the range. In more, the
-// axes are the singular vectors of the covariance of the points and the radii the largest
-// coordinates, scaled so that the farthest point is on the boundary. A cloud that does not span the
+// In one dimension the ellipsoid is the range. In more, "cov" takes the mean as the center, the
+// singular vectors of the covariance of the points as the axes and the largest coordinates as the
+// radii, scaled so that the farthest point is on the boundary; "min-vol" is the ellipsoid of least
+// volume (priv_min_volume). A cloud that does not span the
 // space gives a degenerate ellipsoid, a single point that point (the MATLAB implementation raises
 // an error, docs/cora-differences.md). The sums run in the order of the formalized definition on
 // the lean backend, bit for bit.
@@ -15,7 +16,7 @@
 //           points - the points (p, n), one per row, at least one
 //           method - how the ellipsoid is found (optional):
 //             "cov" (default)   from the covariance of the points
-//             "min-vol"         the minimum-volume ellipsoid, Error::not_supported
+//             "min-vol"         the ellipsoid of least volume, by a semidefinite program
 //
 // Outputs:
 //           E - an ellipsoid that contains every point
@@ -27,9 +28,9 @@
 // References:
 //    [1] S. Boyd, L. Vandenberghe. "Convex Optimization", Cambridge University Press, 2004.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Victor Gassmann
@@ -128,7 +129,7 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
         return aux_full_rank(c, centered, T);
     }
     // 8. otherwise the cloud has fewer directions of spread
-    return priv_ellipsoid_enclose_flat(c, centered, T, rank, method);
+    return priv_ellipsoid_enclose_flat(c, centered, T, rank, method == "min-vol");
 }
 
 } // namespace cora::sets

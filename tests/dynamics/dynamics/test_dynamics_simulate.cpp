@@ -2,8 +2,8 @@
 //
 // Every system answers its name, dim, input_dim and output_dim through the base class, the discrete
 // ones their sampling time, and simulate(problem) of the base gives the trajectories of the class's
-// default algorithm: those of the call on the class itself. A system without a single trajectory
-// (uncertain parameters, algebraic variables) refuses.
+// default algorithm: those of the call on the class itself, for uncertain parameters with one
+// matrix of the set. A system with algebraic variables refuses.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-December-2026
@@ -33,6 +33,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -198,8 +199,9 @@ void the_systems_without_a_trajectory_refuse(const std::string &b) {
     const sets::Zonotope A =
         sets::Zonotope::matrix(Tensor({{-1.0}}), Tensor({{0.1}}).expand_dims(0));
     const LinParamSys param(A);
-    check(test::raises([&] { return param.simulate(problem); }, Error::not_supported),
-          b + ": a system of uncertain parameters has no single trajectory");
+    const double end = param.simulate(problem).x()->min().item();
+    check(end >= std::exp(-1.1) - 1e-9 && end <= std::exp(-0.9) + 1e-9,
+          b + ": a system of uncertain parameters runs with one matrix of its set");
 }
 
 } // namespace

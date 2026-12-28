@@ -43,7 +43,6 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
-#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -184,6 +183,7 @@ bool ConPolyZono::is_intersecting(const cora::sets::Capsule &S) const {
         .get<bool>("value");
 }
 
+// the differences
 ConPolyZono ConPolyZono::mink_diff(const cora::sets::Zonotope &Z) const {
     return of_reply(ask("conPolyZono.minkDiff", {{"cPZ", *this}, {"Z", Zonotope(Z)}}), "cPZ");
 }
@@ -201,11 +201,7 @@ ConPolyZono ConPolyZono::from_taylm(const std::vector<Taylm> &T) {
 }
 
 ConPolyZono ConPolyZono::from_ellipsoid(const cora::sets::Ellipsoid &E) {
-    // 1. the decomposition Q = U diag(s) U' of CORA.cpp's backend
-    const std::array<cora::Tensor, 3> usv = E.Q().svd();
-    // 2. the oracle's set from it
-    return of_reply(ask("ellipsoid.conPolyZono",
-                        {{"E", Ellipsoid(E)}, {"U", Tensor(usv[0])}, {"s", Tensor(usv[1])}}));
+    return of_reply(ask("ellipsoid.conPolyZono", {{"E", Ellipsoid(E)}}));
 }
 
 ConPolyZono ConPolyZono::origin(int64_t n) {
@@ -230,6 +226,11 @@ ConPolyZono ConPolyZono::plus(const ConPolyZono &S) const {
 // the sum over shared factors, and the products
 ConPolyZono ConPolyZono::exact_plus(const ConPolyZono &S) const {
     return of_reply(ask("conPolyZono.exactPlus",
+                        {{"cPZ", Wire(json_, dtype_)}, {"cPZ2", Wire(S.json_, dtype_)}}));
+}
+
+ConPolyZono ConPolyZono::enclose(const ConPolyZono &S) const {
+    return of_reply(ask("conPolyZono.enclose",
                         {{"cPZ", Wire(json_, dtype_)}, {"cPZ2", Wire(S.json_, dtype_)}}));
 }
 

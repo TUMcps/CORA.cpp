@@ -49,8 +49,8 @@ struct Range {
     /// An empty range.
     Range() = default;
 
-    /// The range from the lower bound lo to the upper bound hi.
-    Range(Tensor lo, Tensor hi) : lo(std::move(lo)), hi(std::move(hi)) {}
+    /// The range from the lower to the upper bound.
+    Range(Tensor lower, Tensor upper) : lo(std::move(lower)), hi(std::move(upper)) {}
     /// The point range [p, p].
     explicit Range(const Tensor &p) : lo(p), hi(p) {}
 
@@ -134,31 +134,63 @@ struct ExprView;
 /// A symbolic expression of the state and the input, for the dynamics of a nonlinear system.
 class Expr {
   public:
+    struct Node; // the tree behind an expression
+
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    std::shared_ptr<const Node> node_;
+
+  public:
+    // Construction --------------------------------------------------------------------------------
+
     /// A constant.
     Expr(double value);
 
-    /// The i-th state variable, i = 0, 1, ...
-    static Expr var(int i);
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    /// The identity of the node: two expressions that share a subtree have the same id there.
+    const void *id() const noexcept { return node_.get(); }
+
+
+    // Operations ----------------------------------------------------------------------------------
 
     /// The derivative with respect to the i-th variable.
     Expr diff(int i) const;
-
-    /// Whether the expression is the constant 0.
-    bool is_zero() const;
-
-    /// The value at x, one tensor per variable; all of one shape, and so is the result.
-    Tensor eval_tensor(const std::vector<Tensor> &x) const;
-
-    /// The value at the point x (one number per variable), computed on the current backend.
-    double eval(const std::vector<double> &x) const;
 
     /// A range that contains every value of the expression over the interval x (one Range per
     /// variable, all of one shape); it is exact for a variable that occurs once.
     Range enclose(const std::vector<Range> &x) const;
 
+    /// The ranges of all expressions over the interval x; a shared subexpression is enclosed once.
+    static std::vector<Range> enclose(const std::vector<Expr> &exprs, const std::vector<Range> &x);
+
+    /// As enclose, one entry per expression, in one pass over the nonzero ones; a zero is empty.
+    static std::vector<std::optional<Range>> enclose_nonzero(const std::vector<Expr> &exprs,
+                                                             const std::vector<Range> &x);
+
+    /// The value at the point x (one number per variable), computed on the current backend.
+    double eval(const std::vector<double> &x) const;
+
+    /// The (rows, cols) matrix of the values at x of the expressions from `first` on, row by row;
+    /// a zero entry stays a zero without an evaluation. `like` gives the backend of the zeros.
+    static Tensor eval_matrix(const std::vector<Expr> &exprs, std::size_t first, int64_t rows,
+                              int64_t cols, const std::vector<Tensor> &x, const Tensor &like);
+
+    /// The value at x, one tensor per variable; all of one shape, and so is the result.
+    Tensor eval_tensor(const std::vector<Tensor> &x) const;
+
     /// The values of all expressions at x; a subexpression they share is evaluated once.
     static std::vector<Tensor> eval_tensor(const std::vector<Expr> &exprs,
                                            const std::vector<Tensor> &x);
+
+    /// The function of operand a that `op` names (sin, cos, tan, exp, log, asin, acos, atan, sinh,
+    /// cosh, tanh, asinh, acosh or atanh).
+    static Expr function(ExprOp op, const Expr &a);
+
+    /// Whether the expression is the constant 0.
+    bool is_zero() const;
 
     /// The tree as the JSON of the CORALean oracle: {"x":i} for a state, {"u":j} for an input (the
     /// variables from `states` on), {"const":text} with the text `number` gives,
@@ -169,36 +201,19 @@ class Expr {
     /// + - * / ^, the functions by name, the shortest numbers; `name` names variable i.
     std::string to_string(const std::function<std::string(int)> &name) const;
 
-    /// The ranges of all expressions over the interval x; a shared subexpression is enclosed once.
-    static std::vector<Range> enclose(const std::vector<Expr> &exprs, const std::vector<Range> &x);
+    /// The i-th state variable, i = 0, 1, ...
+    static Expr var(int i);
 
     /// The root of the tree for a walk over it: the operation, its constant (`value`: the number
     /// of a constant, the real exponent of an rpow), its index (the variable of a var, the integer
     /// exponent of a pow) and the operands `a` and `b` (empty where the operation has none).
     ExprView view() const;
 
-    /// The function of operand a that `op` names (sin, cos, tan, exp, log, asin, acos, atan, sinh,
-    /// cosh, tanh, asinh, acosh or atanh).
-    static Expr function(ExprOp op, const Expr &a);
-
-    /// The identity of the node: two expressions that share a subtree have the same id there.
-    const void *id() const noexcept { return node_.get(); }
-    /// As enclose, one entry per expression, in one pass over the nonzero ones; a zero is empty.
-    static std::vector<std::optional<Range>> enclose_nonzero(const std::vector<Expr> &exprs,
-                                                             const std::vector<Range> &x);
-
-    /// The (rows, cols) matrix of the values at x of the expressions from `first` on, row by row;
-    /// a zero entry stays a zero without an evaluation. `like` gives the backend of the zeros.
-    static Tensor eval_matrix(const std::vector<Expr> &exprs, std::size_t first, int64_t rows,
-                              int64_t cols, const std::vector<Tensor> &x, const Tensor &like);
-
-    struct Node; // the tree behind an expression
-
   private:
+    // Private -------------------------------------------------------------------------------------
+
     Expr() = default; // an empty operand of a node
     explicit Expr(std::shared_ptr<const Node> node) : node_(std::move(node)) {}
-
-    std::shared_ptr<const Node> node_;
 
     friend struct ExprMaker; // builds the nodes (expr.cpp)
 };
@@ -296,6 +311,10 @@ Expr acosh(const Expr &a);
 
 /// The inverse hyperbolic tangent of an expression.
 Expr atanh(const Expr &a);
+
+/// Whether two lists of expressions describe the same functions: the same trees, else the same
+/// values at random points; tol is that of the constants and the values.
+bool isequal(const std::vector<Expr> &f, const std::vector<Expr> &g, double tol);
 
 /// f with variable i replaced by values[i]; the operations rebuilt, so constants fold again.
 Expr substitute(const Expr &f, const std::vector<Expr> &values);

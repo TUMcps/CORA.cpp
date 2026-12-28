@@ -3,9 +3,9 @@
 // Random runs of a system with input, offsets, feedthrough, disturbance and noise matrices (fixed
 // seeds): x(0) in X0, w(k) in W and v(k) in V drawn from the sets. Every observer, given the
 // measured outputs of a run, encloses its state at every step; the gains of the observers that
-// take one come from a Riccati iteration of the test (not CORA's semidefinite programs, which
-// CORA.cpp does not solve; any gain gives an enclosure). The two-dimensional system of CORA's
-// test_linearSysDT_observe_02_2dim gives CORA's last estimates; a missing gain, a wrong gain and
+// take one come from a Riccati iteration of the test (those the observers compute are tested in
+// test_linear_sys_dt_observe_gains). The two-dimensional system of CORA's
+// test_linearSysDT_observe_02_2dim gives CORA's last estimates; a wrong gain and
 // sets of the wrong class are refused.
 
 // Authors:       Claude Opus 5.5
@@ -330,15 +330,13 @@ void cora_two_dim() {
 
 // Refusals ----------------------------------------------------------------------------------------
 
-/// A missing or wrong gain, missing data and sets of the wrong class are refused.
+/// A wrong gain, missing data and sets of the wrong class are refused.
 void refusals() {
     const LinearSysDT sys = aux_system();
     const Zonotope X0(Tensor::from_data({0.0, 0.0, 0.0}, {3}), Tensor::eye(3));
     const Zonotope Z2(Tensor::from_data({0.0, 0.0}, {2}), Tensor::eye(2));
     const Tensor y = Tensor::from_data({0.0, 0.0, 0.1, 0.1}, {2, 2});
     const ObserveProblem problem{X0, Z2, Z2, y, std::nullopt};
-    check(test::raises([&] { (void)sys.observe(problem, alg::NomG{}); }, Error::wrong_value),
-          "Nom-G without its gain");
     check(test::raises([&] { (void)sys.observe(problem, alg::HinfG{.gain = Tensor::eye(3)}); },
                        Error::dimension_mismatch),
           "a gain of the wrong shape");

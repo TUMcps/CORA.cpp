@@ -136,7 +136,8 @@ void bind_capsule(py::module_ &m) {
         .def("polytope", &Capsule::polytope, py::arg("method") = "exact", docs::Capsule_polytope)
         .def("zonotope", &Capsule::zonotope, docs::Capsule_zonotope)
         .def("con_poly_zono", &Capsule::con_poly_zono, docs::Capsule_con_poly_zono)
-        .def("spectra_shadow", &Capsule::spectra_shadow, docs::Capsule_spectra_shadow);
+        .def("spectra_shadow", &Capsule::spectra_shadow, docs::Capsule_spectra_shadow)
+        .def("poly_zonotope", &Capsule::poly_zonotope, docs::Capsule_poly_zonotope);
 
 
     // Operations ----------------------------------------------------------------------------------

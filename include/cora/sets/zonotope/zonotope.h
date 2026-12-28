@@ -193,9 +193,9 @@ class Zonotope : public ContSet {
     /// identity as exponents and the factors 1, ..., h; no independent generators, no constraint.
     ConPolyZono con_poly_zono() const;
 
-    /// The ellipsoid through the corners of a zonotope of n independent generators G: the center of
-    /// the zonotope and Q = n G' G for the outer methods, G' G for the inner ones; a point gives
-    /// Q = 0, other zonotopes need an SDP: Error::not_supported. Not a batch.
+    /// The ellipsoid of least volume around the zonotope ("outer:exact") or of greatest volume
+    /// inside it ("inner:exact"), or one by the zonotope norm ("outer:norm_bnd", "outer:norm",
+    /// "inner:norm"); the same for independent generators. Not a batch.
     Ellipsoid ellipsoid(const std::string &method = "outer:norm_bnd") const;
 
     /// The zonotope as a polynomial zonotope: its generators are dependent, with the identity as
@@ -564,9 +564,9 @@ class Zonotope : public ContSet {
     reduce_min_sub(const std::string &method, std::optional<double> order = std::nullopt,
                    bool compose_volume = false) const;
 
-    /// The reduction by the principal axes: with more nonzero generators than dimensions, the box
-    /// of the generators in their principal axes (the left singular vectors of G G'). Not a batch.
-    Zonotope reduce_pca() const;
+    /// The reduction by the principal axes: with more than n * order nonzero generators, all but
+    /// the n (order - 1) costliest to box become their box in their principal axes. Not a batch.
+    Zonotope reduce_pca(int order = 1) const;
 
     /// The kept generators grown by the removed ones, which are distributed over frames of n kept
     /// generators. Not a batch.

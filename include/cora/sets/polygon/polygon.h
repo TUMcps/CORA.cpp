@@ -5,9 +5,8 @@
 // A list of convex pieces, each a Polytope in vertex form (p, 2), whose union is the region. A
 // boundary is cut into convex pieces. The maps, sums and predicates act on the pieces and are
 // conservative where noted (convexity, equality); the Boolean operations, the area and the centroid
-// clip the pieces exactly up to rounding. Immutable and not a batch. Holes are not available (a
-// region inside another is refused), nor compact, removeCollinearPoints, minkDiff, quadMap,
-// hausdorffDist, enclosePoints, expandBoundaries and generateRandom.
+// clip the pieces exactly up to rounding. Immutable and not a batch. The constructor refuses a
+// region inside another; the holes that unions and differences leave are returned by get_holes.
 //
 // Syntax:
 //           Polygon pgon(pieces);
@@ -135,6 +134,9 @@ class Polygon : public ContSet {
     /// A random convex polygon: the hull of nr_points (at least 3, default 100) random points.
     static Polygon generate_random(Rng &rng, int64_t nr_points = 100);
 
+    /// The holes: the inner rings of the boundary, one polygon each.
+    std::vector<Polygon> get_holes() const;
+
     /// The groups of pieces that meet, one polygon each, in the order of their first piece.
     std::vector<Polygon> get_regions() const;
 
@@ -162,11 +164,25 @@ class Polygon : public ContSet {
     /// The convex hulls of every pair of pieces, one of each.
     Polygon linear_combination(const Polygon &S) const;
 
+    /// The points x with x + S inside the polygon, see mink_diff.cpp.
+    Polygon mink_diff(const Polygon &S) const;
+
+    /// The polygon shifted by -p.
+    Polygon mink_diff(const Tensor &p) const;
+
+    using ContSet::mink_diff;
+
     /// The Minkowski sum with a polygon (every pair of pieces, all vertex sums) or a point (2).
     Polygon plus(const Polygon &S) const;
 
     /// The polygon shifted by the point p.
     Polygon plus(const Tensor &p) const;
+
+    /// A polygon that holds {(x' Q_1 x, x' Q_2 x) : x in this}, see quad_map.cpp.
+    Polygon quad_map(const std::vector<Tensor> &Q) const;
+
+    /// A polygon that holds {(x1' Q_1 x2, x1' Q_2 x2) : x1 in this, x2 in S}.
+    Polygon quad_map(const Polygon &S, const std::vector<Tensor> &Q) const;
 
     /// The polygon without the vertices of its pieces that turn by an angle of sine at most tol.
     Polygon remove_collinear_points(double tol = 0.0) const;
@@ -209,6 +225,19 @@ class Polygon : public ContSet {
                                 Rng &rng) const override;
     Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
+
+    /// lift and project_high_dim: only into the plane, see lift.cpp.
+    Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+    Set project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+
+    /// compact's methods.
+    std::optional<std::vector<std::string>> compact_methods_impl() const override;
+
+    /// compact of the polygon.
+    Set compact_impl(const std::optional<std::string> &method, Tol tol) const override;
+
+    /// mink_diff by a set, as a polygon.
+    Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
     Tensor vertices_impl() const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
         return representsa(type, tol);

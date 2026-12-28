@@ -1,16 +1,18 @@
 // test_lean_atomic_proposition - AtomicProposition's tests of boxes against the CORALean oracle
 //
-// evaluate_point and can_be_false of a proposition on a box, without a tolerance: random boxes and
-// points, and the cases at the boundary, on it and one double beyond it, in and outside the
-// locations of the proposition and on a selection of the dimensions. Both answers are compared.
+// evaluate_point, can_be_false and can_be_true of a proposition on a box, without a tolerance
+// (can_be_true in a ToleranceScope of 0): random boxes and points, and the cases at the boundary,
+// on it and one double beyond it, in and outside the locations of the proposition and on a
+// selection of the dimensions. Both answers are compared.
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       24-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // ORACLE: specification/atomicProposition.m:evaluatePoint
 // ORACLE: specification/atomicProposition.m:canBeFalse
+// ORACLE: specification/atomicProposition.m:canBeTrue
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -18,6 +20,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/specification/atomic_proposition.h"
@@ -65,6 +68,11 @@ void aux_compare(const std::string &what, const Interval &A, const std::vector<i
     test::check(ap.can_be_false(Set(S), loc) ==
                     ask("atomicProposition.canBeFalse", {"S", lean::Interval(S)}),
                 "canBeFalse " + what);
+    // the oracle's test for a common point is exact; the default tolerance forgives rounding
+    const ToleranceScope exact(0.0);
+    test::check(ap.can_be_true(Set(S), loc) ==
+                    ask("atomicProposition.canBeTrue", {"S", lean::Interval(S)}),
+                "canBeTrue " + what);
 }
 
 } // namespace
@@ -83,6 +91,12 @@ int main() {
             const std::vector<double> x = {rnd.scalar(), rnd.scalar(), rnd.scalar()};
             aux_compare("random", A, {2, 0}, x, S, rep % 3);
             aux_compare("inside", aux_box({-9.0, -9.0}, {9.0, 9.0}), {2, 0}, x, S, rep % 3);
+        }
+        // boxes apart from [0, 1], touching an end of it, and one double beyond that
+        for (const double gap : {0.0, 0x1p-52, 0.5}) {
+            aux_compare("above", aux_box({0.0}, {1.0}), {0}, {1.0 + gap},
+                        aux_box({1.0 + gap}, {3.0}), 0);
+            aux_compare("below", aux_box({0.0}, {1.0}), {0}, {-gap}, aux_box({-3.0}, {-gap}), 2);
         }
         // on the boundary of [0, 1] and one double beyond it, below and above
         const Interval unit = aux_box({0.0}, {1.0});

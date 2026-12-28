@@ -57,7 +57,6 @@
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/set.h"
-#include "global/eq_point_set.h"
 #include "global/format.h"
 #include "sets/ellipsoid/private/priv.h"
 
@@ -134,15 +133,6 @@ Ellipsoid aux_by_directions(const Ellipsoid &S1, const Ellipsoid &S2, const std:
     return out;
 }
 
-/// The points (total, n) of the equal-area partition of the sphere S^(n-1), one per row.
-Tensor aux_partition(const Tensor &like, int64_t n, int64_t total) {
-    std::vector<double> flat;
-    for (const std::vector<double> &p : eq_point_set(int(n - 1), int(total))) {
-        flat.insert(flat.end(), p.begin(), p.end());
-    }
-    return Tensor::like(like, flat, {total, n});
-}
-
 /// 2 n directions that are not bad: the points of the equal-area partition of the sphere, taking
 /// more of them until 2 n are good (in one dimension -1 and 1, those that are good).
 Tensor aux_default_directions(const Ellipsoid &S1, const Ellipsoid &S2) {
@@ -154,7 +144,7 @@ Tensor aux_default_directions(const Ellipsoid &S1, const Ellipsoid &S2) {
     }
     // 2. more points of the partition until 2 n of them are good
     for (int64_t total = count; total <= count + kMoreDirections; ++total) {
-        const Tensor D = aux_partition(S1.Q(), n, total);
+        const Tensor D = priv_sphere_points(S1.Q(), n, total);
         const std::vector<int64_t> good = aux_good_rows(S1, S2, D);
         if (int64_t(good.size()) >= count) {
             return D.take(std::vector<int64_t>(good.begin(), good.begin() + count), 0);

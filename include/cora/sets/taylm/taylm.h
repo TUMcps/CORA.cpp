@@ -70,13 +70,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/expr.h"
+#include "cora/global/rng.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -179,6 +182,9 @@ class Taylm {
     /// The determinant of a square matrix of models (rows of models of the same variables).
     static Taylm det(const std::vector<std::vector<Taylm>> &A);
 
+    /// The record of display, repr and to_json: the polynomial and the remainder.
+    Record record() const;
+
     /// The value of the expression f on the models x (one per variable of f): an enclosure of
     /// its range over the variables' box, where the dependency stays as far as f is
     /// n empty models in n variables: no terms, the remainder [1, 0].
@@ -208,6 +214,10 @@ class Taylm {
     /// input of a flow f(x, u).
     static std::vector<Taylm> from_zonotope_and_box(const Zonotope &Z, const Interval &U,
                                                     int max_order = kDefaultMaxOrder);
+
+    /// The models of a random interval of n (default random) coordinates.
+    static std::vector<Taylm> generate_random(Rng &rng,
+                                              std::optional<int64_t> dimension = std::nullopt);
 
     /// The polynomial part as an expression of the variables a_0, ..., a_{vars - 1}.
     tensor::Expr get_syms() const;
@@ -285,6 +295,9 @@ class Taylm {
 
     /// The trace of a square matrix of models: the sum of its diagonal.
     static Taylm trace(const std::vector<std::vector<Taylm>> &A);
+
+    /// Points (p, n) whose convex hull contains the set of the models, one per coordinate.
+    static Tensor vertices(const std::vector<Taylm> &T);
 
   private:
     // Private -------------------------------------------------------------------------------------

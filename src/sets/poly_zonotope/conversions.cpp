@@ -1,9 +1,8 @@
 // conversions - the constructors of a polynomial zonotope from another set
 //
 // Every constructor forwards to the member that computes the polynomial zonotope:
-// Z.poly_zonotope(), I.zonotope(), cz.poly_zonotope(), E.poly_zonotope(), P.poly_zonotope(),
-// bundle.poly_zonotope() and Taylm::poly_zonotope(T). A capsule is refused (Error::not_supported):
-// its conversion needs a Taylor model.
+// Z.poly_zonotope(), I.zonotope(), cz.poly_zonotope(), C.poly_zonotope(), E.poly_zonotope(),
+// P.poly_zonotope(), bundle.poly_zonotope() and Taylm::poly_zonotope(T).
 //
 // Syntax:
 //           PolyZonotope pZ(Z);
@@ -19,7 +18,7 @@
 //           Z - a zonotope of dimension n, not a batch
 //           I - an interval of dimension n, not empty and not an interval matrix
 //           cz - a constrained zonotope of dimension n, not a batch
-//           C - a capsule of dimension n: Error::not_supported
+//           C - a capsule of dimension n, not a batch
 //           ell - an ellipsoid of dimension n, not a batch
 //           P - a bounded polytope of dimension n, not a batch
 //           bundle - a zonotope bundle of dimension n, not a batch
@@ -67,11 +66,7 @@ PolyZonotope::PolyZonotope(const std::vector<Taylm> &T) : PolyZonotope(Taylm::po
 
 PolyZonotope::PolyZonotope(const ConZonotope &cz) : PolyZonotope(cz.poly_zonotope()) {}
 
-// a capsule is refused: its conversion needs a Taylor model
-PolyZonotope::PolyZonotope(const Capsule &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "the conversion of a Capsule parametrizes the capsule by "
-          "Taylor models (contSet/@capsule/polyZonotope.m)")) {}
+PolyZonotope::PolyZonotope(const Capsule &C) : PolyZonotope(C.poly_zonotope()) {}
 
 PolyZonotope::PolyZonotope(const Ellipsoid &E) : PolyZonotope(E.poly_zonotope()) {}
 

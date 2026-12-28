@@ -22,8 +22,13 @@
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/plot/tikz.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/prob_zonotope/prob_zonotope.h"
+#include "cora/sets/taylm/taylm.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
@@ -312,6 +317,43 @@ auto aux_figure_plot_partition(Figure &fig, const Partition &C, const std::vecto
 }
 
 /// Figure `plot` for Python.
+auto aux_figure_plot_taylm(Figure &fig, const std::vector<Taylm> &T,
+                           const std::vector<int64_t> &dims, const py::kwargs &kwargs) {
+    plot(fig, T, dims, options_of(kwargs));
+}
+
+/// Figure `plot` for Python.
+auto aux_figure_plot_probability(Figure &fig, const ProbZonotope &P,
+                                 const std::vector<int64_t> &dims, const py::kwargs &kwargs) {
+    plot(fig, P, dims, options_of(kwargs));
+}
+
+/// Figure `plot_halfspaces` for Python.
+auto aux_figure_plot_halfspaces(Figure &fig, const Polytope &P, const std::vector<int64_t> &dims,
+                                const py::kwargs &kwargs) {
+    plot_halfspaces(fig, P, dims, options_of(kwargs));
+}
+
+/// Figure `plot_zono` for Python.
+auto aux_figure_plot_zono(Figure &fig, const ConZonotope &cz, const std::vector<int64_t> &dims,
+                          const py::kwargs &kwargs) {
+    plot_zono(fig, cz, dims, {.filled = false}, options_of(kwargs));
+}
+
+/// Figure `plot_splits` for Python.
+template <class S>
+auto aux_figure_plot_splits(Figure &fig, const S &set, int splits, const std::vector<int64_t> &dims,
+                            const py::kwargs &kwargs) {
+    plot_splits(fig, set, splits, dims, options_of(kwargs));
+}
+
+/// Figure `plot_single_gen` for Python.
+auto aux_figure_plot_single_gen(Figure &fig, const ProbZonotope &P, const std::string &type,
+                                std::optional<double> m, const py::kwargs &kwargs) {
+    plot_single_gen(fig, P, type, m, options_of(kwargs));
+}
+
+/// Figure `plot` for Python.
 auto aux_figure_plot_points(Figure &fig, const py::object &data, const std::vector<int64_t> &dims,
                             const py::kwargs &kwargs) {
     // points (N, n)
@@ -325,8 +367,8 @@ auto aux_figure_plot_density(Figure &fig, const ReachSet<ProbZonotope> &R,
 }
 
 /// Figure `plot_probability` for Python.
-auto aux_figure_plot_probability(Figure &fig, const MarkovChain &chain, const py::object &p,
-                                 const std::vector<int64_t> &dims, const py::kwargs &kwargs) {
+auto aux_figure_plot_cells(Figure &fig, const MarkovChain &chain, const py::object &p,
+                           const std::vector<int64_t> &dims, const py::kwargs &kwargs) {
     plot_probability(fig, chain, tensor_of(p, "p"), dims, options_of(kwargs));
 }
 
@@ -487,11 +529,28 @@ void bind_plot(py::module_ &m) {
              "Draws the trajectories of simulate")
         .def("plot", &aux_figure_plot_partition, py::arg("obj"), py::arg("dims"),
              "Draws the cells of a partition; cells picks them")
+        .def("plot", &aux_figure_plot_taylm, py::arg("obj"), py::arg("dims"),
+             "Draws the set of Taylor models, one per coordinate")
+        .def("plot", &aux_figure_plot_probability, py::arg("obj"), py::arg("dims"),
+             "Draws the density of a probabilistic zonotope as a surface")
+        .def("plot_halfspaces", &aux_figure_plot_halfspaces, py::arg("obj"), py::arg("dims"),
+             "Draws every inequality of a polytope as its own region")
+        .def("plot_zono", &aux_figure_plot_zono, py::arg("obj"), py::arg("dims"),
+             "Draws a constrained zonotope and the zonotope without its constraints")
+        .def("plot_splits", &aux_figure_plot_splits<PolyZonotope>, py::arg("obj"),
+             py::arg("splits"), py::arg("dims"), "Draws the zonotopes of the split pieces")
+        .def("plot_splits", &aux_figure_plot_splits<ConPolyZono>, py::arg("obj"), py::arg("splits"),
+             py::arg("dims"), "Draws the zonotopes of the split pieces")
+        .def("plot_splits", &aux_figure_plot_splits<ConZonotope>, py::arg("obj"), py::arg("splits"),
+             py::arg("dims"), "Draws the zonotopes of the split pieces")
+        .def("plot_single_gen", &aux_figure_plot_single_gen, py::arg("obj"),
+             py::arg("type") = "solid", py::arg("m") = py::none(),
+             "Draws the density along the longest probabilistic generator")
         .def("plot", &aux_figure_plot_points, py::arg("obj"), py::arg("dims"),
              "Draws points (N, n)")
         .def("plot_density", &aux_figure_plot_density, py::arg("obj"), py::arg("dims"),
              py::arg("m") = 2.5, "Shades the density of reachable laws")
-        .def("plot_probability", &aux_figure_plot_probability, py::arg("obj"), py::arg("p"),
+        .def("plot_probability", &aux_figure_plot_cells, py::arg("obj"), py::arg("p"),
              py::arg("dims"), "Shades the probability of the cells of a Markov chain")
         .def("plot_over_time", &aux_figure_plot_over_time_reach_set, py::arg("obj"), py::arg("dim"),
              "Draws a dimension of a reachable set over time")

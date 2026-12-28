@@ -1,35 +1,29 @@
 // ellipsoid - an ellipsoid that contains a zonotope or lies in it
 //
-// The zonotope has n independent generators G (n, n), one per row, and the ellipsoid has the center
-// of the zonotope and the shape matrix
+// The ellipsoid has the center of the zonotope. For r independent generators G, one per row, that
+// span an r-dimensional space its shape matrix is
 //
-//           Q = n G' G   (outer modes),   Q = G' G   (inner modes)
+//           Q = r G' G   (outer methods),   Q = G' G   (inner methods),
 //
-// A zonotope without generators, or with generators of length 0, is a point: Q = 0. Any other
-// zonotope of more than n generators that span the space has the norm-based ellipsoids of [1]:
-//
-//           outer:norm   Q = (lambda + tol)^2 m G' G, lambda the largest norm of a point of
-//                        (m G' G)^(-1/2) (zonotope of G), by the exact norm (at most 24 generators)
-//           inner:norm   Q = l^2 G' G, l the distance to the boundary of (G' G)^(-1/2) (zonotope of
-//           G)
-//
-// The minimal-volume ellipsoids ("outer:exact", "inner:exact"), the bound by a semidefinite program
-// ("outer:norm_bnd" for more than n generators) and fewer than n independent generators:
-// Error::not_supported. Not a batch.
+// the ellipsoids of least volume around and of greatest volume inside. For more generators "exact"
+// is that ellipsoid by a semidefinite program (outer: around the vertices, inner: in the facets, so
+// both only for few generators), and "norm" is by the zonotope norm [1]: Q = (lambda + tol)^2 m G'
+// G with the largest norm lambda of a point of (m G' G)^(-1/2) Z, or Q = l^2 G' G with the distance
+// l to the boundary of (G' G)^(-1/2) Z. A zonotope that spans less than the space gives the
+// ellipsoid of its span; one without generators is a point. Not a batch.
 //
 // Syntax:
 //           E = Z.ellipsoid();
 //           E = Z.ellipsoid(method);
 //
 // Inputs:
-//           Z - a zonotope of dimension n, not a batch, with n independent generators or none
+//           Z - a zonotope of dimension n, not a batch
 //           method - which ellipsoid is returned (optional):
-//             "outer:norm_bnd" (default)   the ellipsoid through the corners, n G' G
-//             "outer:exact"                the same for n independent generators
-//             "outer:norm"                 the same for n independent generators, else by the norm
-//             "inner:exact"                the ellipsoid inside the zonotope, G' G, for n
-//             generators "inner:norm"                 the same for n generators, else by the
-//             distance
+//             "outer:norm_bnd" (default)   by the upper bound "ub_convex" of the norm
+//             "outer:exact"                of least volume
+//             "outer:norm"                 by the exact norm, at most 24 generators
+//             "inner:exact"                of greatest volume
+//             "inner:norm"                 by the distance to the boundary
 //
 // Outputs:
 //           E - the ellipsoid with the center of Z and the shape matrix Q
@@ -40,13 +34,15 @@
 //    [1] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       07-December-2026
-// Last update:   17-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Matthias Althoff
 // CORA: contSet/@zonotope/ellipsoid.m
+// CORA: contSet/@zonotope/private/priv_MVEE.m
+// CORA: contSet/@zonotope/private/priv_MVIE.m
 // CORA: contSet/@zonotope/private/priv_encEllipsoid.m
 // CORA: contSet/@zonotope/private/priv_inscEllipsoid.m
 
@@ -55,7 +51,10 @@
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/ellipsoid/private/priv.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
@@ -88,15 +87,19 @@ Tensor aux_inverse_root(const Tensor &Q) {
 }
 
 /// The shape matrix of the norm-based ellipsoid ([1], Section 4) of the zonotope of the
-/// n-dimensional generators G (m, n), m > n spanning the space: the outer one if `outer`, else the
-/// inner one.
-Tensor aux_norm_ellipsoid(const Tensor &G, bool outer, double tol) {
+/// n-dimensional generators G (m, n), m > n spanning the space, by a method "...:norm...".
+Tensor aux_norm_ellipsoid(const Tensor &G, const std::string &method, double tol) {
     // 1. the ellipsoid E0 of the generators, the transformation that turns it into the unit ball
     const int64_t m = G.shape()[0];
+    const bool outer = method != "inner:norm";
     const Tensor E0 = G.matrix_transpose().matmul(G);
     const Tensor Q0 = outer ? E0 * double(m) : E0;
     const Tensor transformed = G.matmul(aux_inverse_root(Q0));
     // 2. outer: the largest norm of a point of it, the ball of that radius; inner: the largest ball
+    if (method == "outer:norm_bnd") {
+        const double lambda = priv_norm_ub(transformed);
+        return Q0 * (lambda * lambda);
+    }
     if (outer) {
         const double lambda =
             priv_norm_exact(
@@ -114,14 +117,32 @@ Tensor aux_norm_ellipsoid(const Tensor &G, bool outer, double tol) {
     return Q0 * (l * l);
 }
 
-/// Fails unless the zonotope has n independent generators, the one that converts without an SDP;
-/// an algorithm that cannot go on fails, checks or not.
-void aux_require_independent(const Tensor &G, int64_t n) {
-    if (!(G.size(-2) == n && G.matrix_rank() == n)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("only a zonotope of n independent generators converts without an SDP"));
+/// The ellipsoid of greatest volume inside the zonotope of center 0 and the generators G (m, n)
+/// that span the space.
+Ellipsoid aux_inscribed(const Tensor &G) {
+    const Tensor origin = G.zeros_like({G.shape()[1]});
+    const auto [A, b] = priv_zonotope_halfspaces_full(Zonotope(origin, G));
+    const HullFrame frame = priv_hull_frame(origin.expand_dims(-1), G.matrix_transpose());
+    return priv_max_volume(A, b.squeeze(-1), frame, default_tol(G.dtype()));
+}
+
+/// The shape matrix of the ellipsoid of the zonotope of the generators G (m, n) that span the
+/// space, by the method.
+Tensor aux_shape(const Tensor &G, const std::string &method) {
+    const int64_t n = G.shape()[1];
+    const bool outer = method.rfind("outer", 0) == 0;
+    // independent generators: the ellipsoid through the corners, or n times smaller the inscribed
+    if (G.shape()[0] == n) {
+        return G.matrix_transpose().matmul(G) * (outer ? double(n) : 1.0);
     }
+    if (method == "outer:exact") {
+        const Zonotope Z(G.zeros_like({n}), G);
+        return Ellipsoid::enclose_points(Z.vertices(), "min-vol").Q();
+    }
+    if (method == "inner:exact") {
+        return aux_inscribed(G).Q();
+    }
+    return aux_norm_ellipsoid(G, method, Ellipsoid::empty(1).tol());
 }
 
 } // namespace
@@ -136,26 +157,23 @@ Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
         aux_check_inputs(*this, method);
     }
 
-    // 1. the generators are the rows of G (m, n): G' G is the matrix of the columns' G G'
-    const Tensor &c = center(), &G = generators();
-    // 2. dimension
+    // 1. the generators of length above 0 are the rows of G (m, n)
     const int64_t n = dim();
-    // 3. a point: no generator, or generators of length 0
-    if (G.size(-2) == 0 || G.abs().max().item() == 0.0) {
+    const Tensor &c = center();
+    const Tensor G = compact("zeros", 0.0).generators();
+    // 2. none: a point
+    if (G.size(-2) == 0) {
         return Ellipsoid(c, c.zeros_like({n, n}));
     }
-    // 4. more generators than dimensions: the norm-based ellipsoids need no SDP
-    if (G.size(-2) > n && G.matrix_rank() == n && method.size() > 5 &&
-        method.compare(method.size() - 5, 5, ":norm") == 0) {
-        return Ellipsoid(
-            c, aux_norm_ellipsoid(G, method.rfind("outer", 0) == 0, Ellipsoid::empty(1).tol()));
+    // 3. the dimension of their span
+    const int64_t r = G.matrix_rank();
+    // 4. all of the space
+    if (r == n) {
+        return Ellipsoid(c, aux_shape(G, method));
     }
-    // 5. otherwise only independent generators convert without an SDP
-    aux_require_independent(G, n);
-    // 6. the ellipsoid through the corners is n times larger than the inscribed one
-    const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
-    // 7. the ellipsoid
-    return Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);
+    // 5. else in an orthonormal basis of their span
+    const Tensor T = G.matrix_transpose().svd()[0].slice(1, 0, r);
+    return Ellipsoid(c, priv_congruence(T, aux_shape(G.matmul(T), method)));
 }
 
 } // namespace cora::sets

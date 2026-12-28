@@ -240,6 +240,9 @@ inline constexpr double kZeroError = 1e-12;        ///< identify: an error this 
 inline constexpr int64_t kPowerProduct = 64; ///< integer powers up to this many factors: products
 inline constexpr int64_t kMaxPowerGenerators = int64_t{1} << 24; ///< most generators of the powers
 inline constexpr int64_t kMaxPieces = int64_t{1} << 24; ///< most intervals that partition returns
+/// expr isequal: values this close are those of one function.
+inline constexpr double kSameFunction = 1e-8;
+inline constexpr double kPolygonCompact = 0.01; ///< polygon compact: CORA's default distance
 inline constexpr double kCellTolerance = 1e-12; ///< how close a set is to a cell that it meets
 inline constexpr int64_t kVertexCandidates = int64_t{1} << 20; ///< most bases that vertices try
 inline constexpr int64_t kSubsetBlock = int64_t{1} << 22;      ///< entries per block of volume
@@ -276,6 +279,25 @@ inline constexpr double kPolytopeSubspace = 1e-8; ///< polytope isFullDim: a ste
 inline constexpr double kPolytopeDistance = 1e-12; ///< polytope distance: tolerance for meeting
 inline constexpr double kFixedFactor = 1e-9;       ///< a factor whose range is this narrow is fixed
 inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that move less end it
+
+
+// Semidefinite programs ---------------------------------------------------------------------------
+
+inline constexpr double kSemidefGoal = 1e-10;  ///< the residuals and the gap at which it stops
+inline constexpr double kSemidefAccept = 1e-7; ///< relative residuals and gap of an optimal answer
+inline constexpr double kSemidefRay = 1e-8;    ///< the relative residual of a certificate
+/// A direction is read from points farther away than the inverse of this, in the scaled program.
+inline constexpr double kSemidefFarPoint = 1e-6;
+inline constexpr double kSemidefLeastMu = 1e-6;   ///< the least share of the barrier that is left
+inline constexpr double kSemidefShortStep = 1e-8; ///< a step this short ends the iteration
+inline constexpr double kSemidefRank = 1e-12;     ///< a pivot below this (relative) is 0
+
+
+// Gains of observers ------------------------------------------------------------------------------
+
+inline constexpr double kObserverRate = 1e-3;  ///< the width at which the search of a rate ends
+inline constexpr double kObserverSlack = 1.01; ///< the factor on the least amplification
+inline constexpr double kObserverRidge = 1e-3; ///< the ridge of a covariance over its mean
 
 
 // Ellipsoids --------------------------------------------------------------------------------------

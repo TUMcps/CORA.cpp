@@ -57,6 +57,7 @@
 #include "cora/global/options_by_name.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -189,12 +190,27 @@ class NonlinearSys : public ContDynamics {
     const std::vector<tensor::Expr> &expressions() const { return f_; }
 
 
+    // Operators -----------------------------------------------------------------------------------
+
+    /// isequal at the default tolerance.
+    bool operator==(const NonlinearSys &other) const { return isequal(other); }
+
+    /// The negation of operator==.
+    bool operator!=(const NonlinearSys &other) const { return !isequal(other); }
+
+
     // Operations ----------------------------------------------------------------------------------
 
     /// The Hessians of the components over z = (x, u) at the point: n matrices
     /// (n + m, n + m); x (n) and u (m).
     std::vector<Tensor> hessian(const Tensor &x,
                                 const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
+    bool isequal(const NonlinearSys &other, Tol tol = std::nullopt) const;
+
+    /// The same against a linear system, as functions.
+    bool isequal(const LinearSys &other, Tol tol = std::nullopt) const;
 
     /// The Jacobians at the point x (n) and the input u (m): x holds A, u holds B, y is empty.
     Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
@@ -245,7 +261,6 @@ class NonlinearSys : public ContDynamics {
     /// "alg")) and its options by name.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem, std::string_view name,
                                int64_t num_samples, Rng &rng, const Options &options = {}) const;
-
 
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
     Trajectory
@@ -407,7 +422,6 @@ class NonlinearSys : public ContDynamics {
     identify(const Trajectory &trajectories,
              const alg::Algorithm<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
              const IdentifyBasis &basis = {});
-
 
   protected:
     // Implementation of ContDynamics --------------------------------------------------------------

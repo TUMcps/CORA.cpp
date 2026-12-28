@@ -26,7 +26,7 @@
 //             distance may reach (diag_percent of reduce_adaptive)
 //           method - the reduction method; optional, default "girard"; "approxdep_" is ignored:
 //             "girard" (default)  Girard's method, the one of reduce(order)
-//             "pca"               the box in the principal axes
+//             "pca"               all but n (order - 1) generators as a box in principal axes
 //             "combastel"         the shortest generators become a box
 //             "methA"             the box of the n generators of least volume
 //             "methB"             as methA among the filter_length1 longest
@@ -139,7 +139,7 @@ Zonotope aux_reduce_by_name(const Zonotope &Z, const std::string &name, int orde
         return Z.reduce(order);
     }
     if (name == "pca") {
-        return Z.reduce_pca();
+        return Z.reduce_pca(order);
     }
     if (name == "combastel") {
         return Z.reduce_combastel(order);

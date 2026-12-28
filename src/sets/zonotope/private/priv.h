@@ -7,9 +7,9 @@
 //
 // See also: zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -139,10 +139,6 @@ Tensor priv_nonzero_generators(const Tensor &G);
 /// n * order of them.
 std::pair<Tensor, Tensor> priv_picked_generators(const Tensor &G, int order);
 
-/// The zonotope Z (not a batch) reduced to the order by the principal axes: the generators that
-/// priv_picked_generators keeps, and the box of the others in their principal axes.
-Zonotope priv_reduce_pca(const Zonotope &Z, int order);
-
 /// The result of priv_scale_lp: the scale of every template generator, the distance and the matrix
 /// T (ny x nx, row-major) with Gx = Gy T and row sums of |T| at most the scales. The solver's word.
 struct ScaleResult {
@@ -166,6 +162,10 @@ priv_scaled_template(const Zonotope &Z, const Zonotope &girard, bool hausdorff);
 /// The point c + G'u of a zonotope (center c (n), generators G (m, n)) of largest Euclidean norm,
 /// by the vertices (at most 24 generators).
 Tensor priv_norm_exact(const Tensor &c, const Tensor &G);
+
+/// An upper bound of the Euclidean norm of the points of the zonotope of center 0 and generators
+/// G (m, n), by a semidefinite program: at most sqrt(pi / 2) times the largest norm.
+double priv_norm_ub(const Tensor &G);
 
 /// The centers (rem, n) of rem k-means clusters of the generators G (m, n), one per row.
 Tensor priv_kmeans_filter(const Tensor &G, int64_t rem);
@@ -237,7 +237,9 @@ struct ZonotopeNorm {
 
 /// The norm of the point p (n values) w.r.t. the generators of Z (its center is ignored):
 /// min s such that G beta = p, |beta|_inf <= s, by a linear program; infinity if there is none.
-ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p);
+/// With check the value is at most s, proved exactly (the solver's where no bound is proved).
+ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p,
+                                          bool check = false);
 
 /// The value of priv_zonotope_norm_minimizer.
 double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
@@ -300,6 +302,10 @@ Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
 /// The n - 1 generators (0-based) behind each of these normals, as one flat list.
 std::vector<int64_t> priv_zonotope_facet_columns(const Zonotope &Z);
+
+/// The cross products of the generators whose unit vectors these normals are, as constant rows
+/// (k, n), in the same order.
+Tensor priv_zonotope_facet_crosses(const Zonotope &Z);
 
 /// The inverse of A (n x n, by rows) by Gauss-Jordan elimination without pivoting, rounded and
 /// not checked.

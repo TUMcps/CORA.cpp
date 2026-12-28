@@ -78,7 +78,7 @@ class Reductions(unittest.TestCase):
                     R = Z.reduce(name, order)
                     self.assertTrue(holds(Z, R, self.rng), f"{name}, n = {n}, order {order}")
                     np.testing.assert_allclose(R.center, Z.center, atol=1e-12)
-                    bound = n if name in ("pca", "methF") else order * n
+                    bound = n if name == "methF" else order * n
                     self.assertLessEqual(R.generators.shape[0], bound, name)
 
     def test_methods_by_name_are_the_methods(self):
@@ -167,8 +167,9 @@ class NormOrthVolume(unittest.TestCase):
         outer, inner = Z.ellipsoid("outer:norm"), Z.ellipsoid("inner:norm")
         self.assertTrue(bool(np.all(outer.contains(Z.rand_point(50, "extreme"), tol=1e-7))))
         self.assertTrue(bool(np.all(Z.contains(inner.rand_point(50, "extreme"), "exact", 1e-7))))
-        with self.assertRaises(cora.errors.NotSupported):
-            Z.ellipsoid("inner:exact")
+        # those of extreme volume are not worse
+        self.assertLessEqual(Z.ellipsoid("outer:exact").volume(), outer.volume())
+        self.assertGreaterEqual(Z.ellipsoid("inner:exact").volume(), inner.volume())
 
     def test_min_sub_zonotope(self):
         # a hand case, then every method to order 1

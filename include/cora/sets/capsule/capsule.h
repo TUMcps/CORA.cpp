@@ -69,6 +69,7 @@ class Rng;
 namespace cora::sets {
 
 class ConPolyZono;
+class PolyZonotope;
 class Ellipsoid;
 class Polytope;
 class SpectraShadow;
@@ -129,10 +130,13 @@ class Capsule : public ContSet {
     /// The same set as a constrained polynomial zonotope: the segment plus the ball. Not a batch.
     ConPolyZono con_poly_zono() const;
 
-    /// The ellipsoid of the capsule without a generator, the ball of radius r around c; a generator
-    /// needs the union of two ellipsoids, Error::no_exact_alg ("exact") or Error::not_supported
-    /// ("outer", "inner"). The empty capsule gives the empty ellipsoid.
+    /// The ball of a capsule without a generator, by any method; else the ellipsoid of least volume
+    /// around the balls at its ends ("outer"), the one stretched along the generator inside it
+    /// ("inner"), or Error::no_exact_alg ("exact"). Not a batch.
     Ellipsoid ellipsoid(const std::string &method = "exact") const;
+
+    /// A polynomial zonotope that contains the capsule: that of its interval enclosure.
+    PolyZonotope poly_zonotope() const;
 
     /// The polytope of the capsule: exact for a segment or a point, in one dimension, else method
     /// "outer" encloses it by the interval enclosure in the basis of the generator ("exact":

@@ -21,6 +21,7 @@
 // ORACLE: contSet/@conPolyZono/center.m
 // ORACLE: contSet/@conPolyZono/mtimes.m
 // ORACLE: contSet/@conPolyZono/plus.m
+// ORACLE: contSet/@conPolyZono/enclose.m
 // ORACLE: contSet/@conPolyZono/exactPlus.m
 // ORACLE: contSet/@conPolyZono/cartProd_.m
 // ORACLE: contSet/@conPolyZono/and_.m
@@ -122,6 +123,22 @@ int main() {
                                          cora::sets::detail::Verbatim{}),
                             S.constraints());
         oracle::check(S.exact_plus(T), lean::ConPolyZono(S).exact_plus(lean::ConPolyZono(T)));
+    });
+    // the segments between two sets over the same factors, and from a set to its map plus a set
+    oracle::run("conPolyZono.enclose", [](oracle::Random &rnd) {
+        const ConPolyZono S = aux_set(rnd);
+        for (const int64_t extra : {0, 1}) {
+            const int64_t h = S.generators().size(0), q = S.independent_generators().size(0);
+            const ConPolyZono T(PolyZonotope(rnd.point(3), rnd.matrix(h, 3),
+                                             rnd.matrix(q + extra, 3), S.exponents(), S.ids(),
+                                             cora::sets::detail::Verbatim{}),
+                                S.constraints());
+            oracle::check(S.enclose(T), lean::ConPolyZono(S).enclose(lean::ConPolyZono(T)));
+        }
+        const Tensor M = rnd.matrix(3, 3);
+        const cora::sets::Zonotope Z(rnd.point(3), rnd.matrix(2, 3));
+        oracle::check(S.enclose(M, Z),
+                      lean::ConPolyZono(S).enclose(lean::ConPolyZono(S.linear_map(M).plus(Z))));
     });
     // the product, on blocks
     oracle::run("conPolyZono.cartProd", [](oracle::Random &rnd) {

@@ -208,12 +208,12 @@ void cut_property(const std::string &b) {
     }
 }
 
-/// The inner method for two ellipsoids, a different dimension and a batch are refused; the answer
-/// is the same with the checks off.
+/// Ellipsoids that touch, a different dimension and a batch are refused; the answer is the same
+/// with the checks off.
 void checks_and_their_switch() {
-    const Ellipsoid E(Tensor::eye(2)), S(vec({0.5, 0.0}), Tensor::eye(2));
-    check(test::raises([&] { E.intersect(S, "inner"); }, Error::not_supported),
-          "intersect: inner SDP");
+    const Ellipsoid E(Tensor::eye(2)), S(vec({2.0, 0.0}), Tensor::eye(2));
+    check(test::raises([&] { E.intersect(S, "inner"); }, Error::solver_issue),
+          "intersect: inner of ellipsoids that touch");
     check(test::raises([&] { E.intersect(Polytope(Tensor({{1.0, 0.0, 0.0}}), vec({0.0}))); },
                        Error::dimension_mismatch),
           "intersect: polytope dimension");

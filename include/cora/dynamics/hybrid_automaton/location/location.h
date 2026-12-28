@@ -49,9 +49,13 @@
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/display.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/sets/set.h"
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -140,10 +144,29 @@ class Location {
     int64_t input_dim() const;
 
 
+    // Operators -----------------------------------------------------------------------------------
+
+    /// isequal at the default tolerance.
+    bool operator==(const Location &other) const { return isequal(other); }
+
+    /// The negation of operator==.
+    bool operator!=(const Location &other) const { return !isequal(other); }
+
+
     // Operations ----------------------------------------------------------------------------------
 
     /// The input matrix B of a linear flow, if it has one (a nonlinear flow has none).
     const std::optional<Tensor> &B() const;
+
+    /// The record of display, repr and to_json, see the file display.cpp.
+    Record record() const;
+
+    /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
+    bool isequal(const Location &other, Tol tol = std::nullopt) const;
+
+    /// The reachable sets cut to the invariant, see pot_out.cpp.
+    std::vector<sets::Set> pot_out(std::vector<sets::Set> R,
+                                   const std::vector<std::array<int64_t, 2>> &ranges) const;
 
     /// The same location with the outputs y = g(x, u), which the inputs of other components of a
     /// parallel hybrid automaton read: the expressions g on the variables x and then u.

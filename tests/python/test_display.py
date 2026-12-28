@@ -11,6 +11,8 @@ CORA's constructor.
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+# CORA: contSet/@contSet/display.m
+# CORA: contSet/@zonotope/display.m
 # CORA: contSet/@contSet/printSet.m
 # CORA: contSet/@contSet/getPrintSetInfo.m
 # CORA: contSet/@capsule/getPrintSetInfo.m

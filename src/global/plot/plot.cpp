@@ -56,6 +56,7 @@
 
 // CORA authors: Tobias Ladner
 // CORA: specification/@specification/plot.m
+// CORA: contSet/@taylm/plot.m
 // CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -75,7 +76,9 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/taylm/taylm.h"
 #include "cora/specification/specification.h"
+#include "global/plot/private/priv_plot.h"
 
 #include <algorithm>
 #include <cmath>
@@ -108,24 +111,6 @@ Scheme &aux_scheme() {
 }
 
 // Outline, fill and opacity of a set: the options, else white for an initial set, else next color.
-struct SetColors {
-    Color edge, face;
-    double alpha;
-};
-
-SetColors aux_set_colors(Figure &fig, const PlotOptions &options) {
-    Color edge = cora_color("CORA:simulations"), face = cora_color("CORA:initialSet");
-    double alpha = options.face_alpha.value_or(1.0);
-    if (options.color || options.face_color || aux_scheme() == Scheme::standard) {
-        alpha = options.face_alpha.value_or(0.2);
-        const Color base = options.color        ? *options.color
-                           : options.face_color ? *options.face_color
-                                                : fig.next_color();
-        edge = options.color.value_or(options.face_color ? cora_color("CORA:simulations") : base);
-        face = options.face_color.value_or(base);
-    }
-    return {options.edge_color.value_or(edge), face, alpha};
-}
 
 // The color of a reachable set: the options, else CORA's blue by the scheme, else the next color.
 Color aux_reach_color(Figure &fig, const PlotOptions &options) {
@@ -226,40 +211,6 @@ std::vector<Outline> aux_vertex_outlines(const Tensor &V) {
     return out;
 }
 
-/// The outlines of S projected onto dims, per batch member: its vertices in two dimensions, in
-/// their order, a bar for one dimension, as in CORA.
-std::vector<Outline> aux_polygons(const ContSet &S, const PlotDims &dims) {
-    if (dims.size() == 2) {
-        return aux_vertex_outlines(S.project(dims)->vertices());
-    }
-    const Interval box = S.project(dims)->interval();
-    const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
-    const std::vector<uint8_t> empty = box.empty_mask().flags(box.batch_shape());
-    std::vector<Outline> bars;
-    bars.reserve(lo.size());
-    for (std::size_t b = 0; b < lo.size(); ++b) {
-        if (!empty[b]) {
-            bars.push_back(lo[b] == hi[b] ? Outline{{lo[b], 0}} : Outline{{lo[b], 0}, {hi[b], 0}});
-        }
-    }
-    return bars;
-}
-
-/// The faces of the convex hulls of the vertices of S projected onto three dimensions, per batch
-/// member.
-std::vector<std::vector<Point3>> aux_faces(const ContSet &S, const PlotDims &dims) {
-    std::vector<std::vector<Point3>> faces;
-    for (const std::vector<double> &rows : aux_members(S.project(dims)->vertices())) {
-        std::vector<Point3> corners;
-        for (std::size_t k = 0; k + 2 < rows.size(); k += 3) {
-            corners.push_back({rows[k], rows[k + 1], rows[k + 2]});
-        }
-        for (std::vector<Point3> &face : hull_faces(corners)) {
-            faces.push_back(std::move(face));
-        }
-    }
-    return faces;
-}
 
 // The values of a point set (N, n) or of x[k] over time, as the plane points of dims.
 std::vector<Point> aux_points(const Tensor &points, const PlotDims &dims,
@@ -409,7 +360,7 @@ void aux_add_reach_faces(Figure &fig, const std::vector<S> &sets, const PlotDims
                          const Color &color, const PlotOptions &options) {
     std::vector<std::vector<Point3>> faces;
     for (std::size_t k = 0; k < sets.size(); k += static_cast<std::size_t>(options.step)) {
-        for (std::vector<Point3> &face : aux_faces(sets[k], dims)) {
+        for (std::vector<Point3> &face : priv_faces(sets[k], dims)) {
             faces.push_back(std::move(face));
         }
     }
@@ -424,7 +375,7 @@ template <class S>
 std::vector<Outline> aux_outlines(const std::vector<S> &sets, const PlotDims &dims, int64_t step) {
     std::vector<Outline> polygons;
     for (std::size_t k = 0; k < sets.size(); k += static_cast<std::size_t>(step)) {
-        const std::vector<Outline> p = aux_polygons(sets[k], dims);
+        const std::vector<Outline> p = priv_polygons(sets[k], dims);
         polygons.insert(polygons.end(), p.begin(), p.end());
     }
     return polygons;
@@ -621,6 +572,56 @@ void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
 } // namespace
 
 
+SetColors priv_set_colors(Figure &fig, const PlotOptions &options) {
+    Color edge = cora_color("CORA:simulations"), face = cora_color("CORA:initialSet");
+    double alpha = options.face_alpha.value_or(1.0);
+    if (options.color || options.face_color || aux_scheme() == Scheme::standard) {
+        alpha = options.face_alpha.value_or(0.2);
+        const Color base = options.color        ? *options.color
+                           : options.face_color ? *options.face_color
+                                                : fig.next_color();
+        edge = options.color.value_or(options.face_color ? cora_color("CORA:simulations") : base);
+        face = options.face_color.value_or(base);
+    }
+    return {options.edge_color.value_or(edge), face, alpha};
+}
+
+/// The outlines of S projected onto dims, per batch member: its vertices in two dimensions, in
+/// their order, a bar for one dimension, as in CORA.
+std::vector<Outline> priv_polygons(const ContSet &S, const PlotDims &dims) {
+    if (dims.size() == 2) {
+        return aux_vertex_outlines(S.project(dims)->vertices());
+    }
+    const Interval box = S.project(dims)->interval();
+    const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+    const std::vector<uint8_t> empty = box.empty_mask().flags(box.batch_shape());
+    std::vector<Outline> bars;
+    bars.reserve(lo.size());
+    for (std::size_t b = 0; b < lo.size(); ++b) {
+        if (!empty[b]) {
+            bars.push_back(lo[b] == hi[b] ? Outline{{lo[b], 0}} : Outline{{lo[b], 0}, {hi[b], 0}});
+        }
+    }
+    return bars;
+}
+
+/// The faces of the convex hulls of the vertices of S projected onto three dimensions, per batch
+/// member.
+std::vector<std::vector<Point3>> priv_faces(const ContSet &S, const PlotDims &dims) {
+    std::vector<std::vector<Point3>> faces;
+    for (const std::vector<double> &rows : aux_members(S.project(dims)->vertices())) {
+        std::vector<Point3> corners;
+        for (std::size_t k = 0; k + 2 < rows.size(); k += 3) {
+            corners.push_back({rows[k], rows[k + 1], rows[k + 2]});
+        }
+        for (std::vector<Point3> &face : hull_faces(corners)) {
+            faces.push_back(std::move(face));
+        }
+    }
+    return faces;
+}
+
+
 // ===========================================  MAIN  =========================================== //
 
 // Colors ------------------------------------------------------------------------------------------
@@ -640,26 +641,33 @@ void use_cora_colors(const std::string &scheme) {
 
 // Sets and Reachable Sets -------------------------------------------------------------------------
 
+void plot(Figure &fig, const std::vector<Taylm> &T, const PlotDims &dims,
+          const PlotOptions &options) {
+    // 1. the polynomial zonotope of the models
+    plot(fig, Taylm::poly_zonotope(T), dims, options);
+}
+
 void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
     const NewLayers added(fig, options);
     // 2. outline, fill and opacity
-    const SetColors colors = aux_set_colors(fig, options);
+    const SetColors colors = priv_set_colors(fig, options);
     // 3. the fill, if asked for
     const std::optional<Color> fill =
         options.filled ? std::optional<Color>(colors.face) : std::nullopt;
-    // 4. 3-D: the faces of the set
-    if (dims.size() == 3) {
-        fig.add_surface(aux_faces(S, dims), colors.edge, fill, options.line_width.value_or(1.0),
+    // 4. a level set has no vertices and is drawn by contours, else faces or polygons
+    if (const auto *L = dynamic_cast<const LevelSet *>(&S)) {
+        priv_add_level_set(fig, *L, dims, colors, options);
+    } else if (dims.size() == 3) {
+        fig.add_surface(priv_faces(S, dims), colors.edge, fill, options.line_width.value_or(1.0),
                         options.label)
             .face_alpha = colors.alpha;
-        return;
+    } else {
+        fig.add_polygons(priv_polygons(S, dims), colors.edge, fill,
+                         options.line_width.value_or(1.0), options.label, options.unify)
+            .face_alpha = colors.alpha;
     }
-    // 5. 2-D: the polygons of the set
-    fig.add_polygons(aux_polygons(S, dims), colors.edge, fill, options.line_width.value_or(1.0),
-                     options.label, options.unify)
-        .face_alpha = colors.alpha;
 }
 
 template <class S>

@@ -158,8 +158,14 @@ class Ellipsoid(unittest.TestCase):
             cora.sets.Ellipsoid.enclose_points(np.zeros((0, 2)))
         with self.assertRaises(cora.errors.WrongValue):
             cora.sets.Ellipsoid.enclose_points(np.ones((3, 2)), method="mean")
-        with self.assertRaises(cora.errors.NotSupported):
-            cora.sets.Ellipsoid.enclose_points(rng.standard_normal((2, 5)).T, method="min-vol")
+        # the ellipsoid of least volume: the circle around a square, never larger than "cov"
+        square = np.array([[1.0, 1.0], [1.0, -1.0], [-1.0, 1.0], [-1.0, -1.0]])
+        least = cora.sets.Ellipsoid.enclose_points(square, method="min-vol")
+        np.testing.assert_allclose(least.Q, 2 * np.eye(2), atol=1e-6)
+        P = rng.standard_normal((9, 3))
+        least = cora.sets.Ellipsoid.enclose_points(P, method="min-vol")
+        self.assertTrue(np.all(least.ellipsoid_norm(P - least.q) <= 1 + 1e-9))
+        self.assertLessEqual(least.volume(), cora.sets.Ellipsoid.enclose_points(P).volume())
 
     def test_intersect_strip(self):
         E = ellipsoid([[1.0]])
@@ -203,9 +209,14 @@ class Ellipsoid(unittest.TestCase):
         point = ellipsoid(np.zeros((2, 2)), [1.0, 2.5])
         np.testing.assert_array_equal(E.intersect(point).q, [1.0, 2.5])
         self.assertEqual((E & point).Q.shape, (2, 2))
-        # two ellipsoids: the inner approximation needs a solver, the outer one is computed
-        with self.assertRaises(cora.errors.NotSupported):
-            E.intersect(ellipsoid(np.eye(2)), "inner")
+        # two ellipsoids: the inner approximation lies in both; they do not meet, or only touch
+        ball = ellipsoid(np.eye(2), [2.0, 2.0])
+        inner = E.intersect(ball, "inner")
+        self.assertTrue(E.contains(inner, tol=1e-9) and ball.contains(inner, tol=1e-9))
+        self.assertTrue(E.contains(E.intersect([ball, E], "inner"), tol=1e-9))
+        self.assertTrue(E.intersect(ellipsoid(0.5 * np.eye(2)), "inner").is_empty())
+        with self.assertRaises(cora.errors.SolverIssue):
+            E.intersect(ellipsoid(np.eye(2), [4.0, 2.0]), "inner")
         self.assertTrue(E.intersect(ellipsoid(np.eye(2))).is_empty())
         self.assertFalse(E.intersect(ellipsoid(np.eye(2), [1.0, 2.0])).is_empty())
         # intersection and Cartesian product
@@ -233,15 +244,14 @@ class Ellipsoid(unittest.TestCase):
         self.assertTrue(np.all(cora.sets.contains(E, inner)))
         self.assertTrue(np.all(E.contains(cora.sets.Interval(np.array([0.0, 1.5]), np.array([2.0, 2.5])))))
         self.assertTrue(np.all(point.contains(ellipsoid(np.zeros((2, 2)), [1.0, 2.5]))))
-        with self.assertRaises(cora.errors.NotSupported):
-            E.contains(inner, method="approx")
+        self.assertTrue(np.all(E.contains(inner, method="approx")))
+        self.assertFalse(np.all(E.contains(outer, method="approx")))
         # an ellipsoid in an ellipsoid (the scaling of the quadratic program)
         self.assertTrue(np.all(E.contains(ellipsoid(0.25 * np.eye(2), [1.0, 2.0]))))
         self.assertFalse(np.all(E.contains(ellipsoid(0.25 * np.eye(2)))))
-        with self.assertRaises(cora.errors.NotSupported):
-            E.enclose(point)
-        with self.assertRaises(cora.errors.NotSupported):
-            E.enclose(np.eye(2), point)
+        # the enclosure of two, the second also as an image
+        self.assertTrue(E.enclose(ball).contains(ball, tol=1e-9))
+        self.assertTrue(E.enclose(2.0 * np.eye(2), ball).contains(ball.linear_map(2.0 * np.eye(2)), tol=1e-9))
         with self.assertRaises(cora.errors.EmptySet):
             E.enclose(cora.sets.Ellipsoid.empty(2))
 

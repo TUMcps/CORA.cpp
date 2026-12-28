@@ -86,7 +86,7 @@ Zonotope aux_iterative(std::vector<Zonotope> Zs, std::optional<int> order) {
     if (!order) {
         return Zs.front();
     }
-    return *order == 1 ? Zs.front().reduce_meth_c(1) : priv_reduce_pca(Zs.front(), *order);
+    return *order == 1 ? Zs.front().reduce_meth_c(1) : Zs.front().reduce_pca(*order);
 }
 
 /// The iterative enclosure with the least generator scalings and the center that cover every set

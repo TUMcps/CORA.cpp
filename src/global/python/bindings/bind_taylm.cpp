@@ -30,6 +30,9 @@ using namespace cora::sets;
 
 namespace {
 
+/// Taylm `vertices` for Python.
+auto aux_vertices(const std::vector<Taylm> &T) { return values(Taylm::vertices(T)); }
+
 /// Taylm `bounds` for Python.
 auto aux_bounds(const Taylm &t) {
     const auto b = t.bounds();
@@ -65,6 +68,7 @@ auto aux_support_function(const std::vector<Taylm> &T, const py::object &dir,
 void bind_taylm(py::module_ &m) {
     py::class_<Taylm> cls(m, "Taylm", docs::Taylm);
     m.attr("Taylm").attr("__array_ufunc__") = py::none();
+    def_display(cls);
 
 
     // Construction --------------------------------------------------------------------------------
@@ -97,6 +101,9 @@ void bind_taylm(py::module_ &m) {
 
     cls.def("acos", &Taylm::acos, docs::Taylm_acos)
         .def_static("affine", &Taylm::affine, py::arg("I"), docs::Taylm_affine)
+        .def_static("generate_random", &Taylm::generate_random, py::arg("rng"),
+                    py::arg("dimension") = py::none(), docs::Taylm_generate_random)
+        .def_static("vertices", &aux_vertices, py::arg("T"), docs::Taylm_vertices)
         .def("asin", &Taylm::asin, docs::Taylm_asin)
         .def("atan", &Taylm::atan, docs::Taylm_atan)
         .def("cos", &Taylm::cos, docs::Taylm_cos)

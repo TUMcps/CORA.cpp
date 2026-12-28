@@ -26,12 +26,19 @@
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 
+#include <array>
 #include <vector>
 
 namespace cora::sets {
 
 /// A piece on the host: its vertices in stored order.
 using Piece = std::vector<Point>;
+
+/// A ring of an outline: its vertices as (x, y).
+using Ring = std::vector<std::array<double, 2>>;
+
+/// The rings of an outline (N, 2) on the host, separated by a row of NaN.
+std::vector<Ring> priv_rings(const std::vector<double> &V);
 
 
 // Crossing ----------------------------------------------------------------------------------------

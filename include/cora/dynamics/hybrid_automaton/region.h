@@ -55,6 +55,10 @@ inline const sets::LevelSet *region_level_set(const Region &r) {
     return std::get_if<sets::LevelSet>(&r);
 }
 
+/// Whether two regions are of one kind and equal up to tol: polytopes as sets, level sets by
+/// their constraints.
+bool region_isequal(const Region &a, const Region &b, double tol);
+
 } // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

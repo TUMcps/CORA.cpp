@@ -51,6 +51,11 @@ auto aux_from_matrices(const py::object &A, const py::object &c, const py::objec
     return SpectraShadow(tensor_of(A, "A"), aux_optional(c, "c"), aux_optional(G, "G"));
 }
 
+/// SpectraShadow `enclose` with a set for Python.
+auto aux_enclose(const SpectraShadow &S, const ContSet &S2) {
+    return object_of(static_cast<const ContSet &>(S).enclose(S2));
+}
+
 /// SpectraShadow `enclose` for Python: with a matrix and the set that is added.
 auto aux_enclose_map(const SpectraShadow &S, const py::object &M, const SpectraShadow &V) {
     return S.enclose(tensor_of(M, "the matrix"), V);
@@ -134,11 +139,9 @@ void bind_spectra_shadow(py::module_ &m) {
              docs::SpectraShadow_convex_hull)
         .def_static("empty", &SpectraShadow::empty, py::arg("n"), docs::SpectraShadow_empty)
         .def_static("inf", &SpectraShadow::inf, py::arg("n"), docs::SpectraShadow_inf)
+        .def("enclose", &aux_enclose, py::arg("S2"), docs::SpectraShadow_enclose_SpectraShadow)
         .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("V"),
              docs::SpectraShadow_enclose_Tensor_SpectraShadow)
-        .def("enclose",
-             py::overload_cast<const SpectraShadow &>(&SpectraShadow::enclose, py::const_),
-             py::arg("S"), docs::SpectraShadow_enclose_SpectraShadow)
         .def("existential", &aux_existential, docs::SpectraShadow_existential)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
                     py::arg("dimension") = py::none(), py::arg("center") = py::none(),

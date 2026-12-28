@@ -13,6 +13,8 @@
 // CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_labelOccurrences.m
 // CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_gatherTransitions.m
 // PROPERTY: hybridDynamics/@parallelHybridAutomaton/mergeTransitionSets.m
+// PROPERTY: hybridDynamics/@parallelHybridAutomaton/private/priv_gatherTransitions.m
+// PROPERTY: hybridDynamics/@parallelHybridAutomaton/private/priv_labelOccurrences.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

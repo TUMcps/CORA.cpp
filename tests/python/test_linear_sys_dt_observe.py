@@ -2,9 +2,8 @@
 
 The bindings forward: every observer encloses the states of a random run (fixed seed) of a system
 with input, offsets, disturbance and noise; the two-dimensional system of CORA's
-test_linearSysDT_observe_02_2dim gives CORA's last estimates; options by keyword, and a missing
-gain is refused. The gains are those of a Riccati iteration of the test, not CORA's semidefinite
-programs.
+test_linearSysDT_observe_02_2dim gives CORA's last estimates; options by keyword. The
+gains are those of a Riccati iteration of the test, or those the observers compute.
 """
 
 # Authors:       Claude Opus 5.5
@@ -37,6 +36,15 @@ programs.
 # CORA: contDynamics/@linearSysDT/private/priv_observe_CZN_B.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_A.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_B.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_C.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_D.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_HinfG.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_NomG.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_PRadA.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_PRadB.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_PRadC.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_PRadD.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_gain_PRadE.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -61,6 +69,8 @@ class Observe(unittest.TestCase):
                      ("prad_c", {"gain": lam}), ("prad_d", {"gain": lam}),
                      ("prad_e", {"gain": L}), ("nom_g", {"gain": L, "zonotope_order": 3}),
                      ("hinf_g", {"gain": L}), ("czn_a", {}), ("czn_b", {})]
+        # and with the gains they compute
+        observers += [(f"prad_{x}", {}) for x in "abcde"] + [("nom_g", {}), ("hinf_g", {})]
         for name, options in observers:
             R = sys.observe(X0, y, disturbance_set=W, noise_set=V, input=u, alg=name, **options)
             self.assertEqual(R.algorithm, name)
@@ -79,8 +89,9 @@ class Observe(unittest.TestCase):
         Zw = cora.sets.Zonotope(np.array([0.0, 0.01]), np.diag([0.04, 0.03]))
         Zv = cora.sets.Zonotope(np.array([0.01, 0.0]), np.diag([0.035, 0.04]))
         x, y, u = aux_run(10, np.random.default_rng(5), Zx, Zw, Zv)
-        for name in ["eso_a", "eso_b"]:
-            R = sys.observe(X0, y, disturbance_set=W, noise_set=V, input=u, alg=name)
+        for name, options in [("eso_a", {}), ("eso_b", {}), ("eso_c", {}), ("eso_d", {}),
+                              ("eso_d", {"gain": aux_gain()})]:
+            R = sys.observe(X0, y, disturbance_set=W, noise_set=V, input=u, alg=name, **options)
             for i, S in enumerate(R.time_point):
                 self.assertTrue(np.all(S.contains(x[i], tol=1e-8)), f"{name} at {i}")
 
@@ -111,12 +122,14 @@ class Observe(unittest.TestCase):
             np.testing.assert_allclose(np.asarray(I.inf), box[:2], atol=1e-6)
             np.testing.assert_allclose(np.asarray(I.sup), box[2:], atol=1e-6)
 
-    # a missing gain is refused
-    def test_missing_gain_raises(self):
-        sys = aux_system()
+    # a gain of the wrong shape is refused, and a system that no gain makes contract
+    def test_wrong_gain_raises(self):
         X0 = cora.sets.Zonotope(np.zeros(3), np.eye(3))
-        with self.assertRaises(cora.CORAError):
-            sys.observe(X0, np.zeros((2, 2)), alg="nom_g")
+        with self.assertRaises(cora.errors.DimensionMismatch):
+            aux_system().observe(X0, np.zeros((2, 2)), alg="nom_g", gain=np.eye(3))
+        blind = cora.dynamics.LinearSysDT(np.diag([1.2, 0.5]), 1.0, C=np.array([[0.0, 1.0]]))
+        with self.assertRaises(cora.errors.SolverIssue):
+            blind.observe(cora.sets.Zonotope(np.zeros(2), np.eye(2)), np.zeros((2, 1)), alg="nom_g")
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

@@ -20,6 +20,8 @@
 // CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
 // PROPERTY: hybridDynamics/@hybridAutomaton/identify.m
 // PROPERTY: hybridDynamics/@hybridAutomaton/bestInitialMode.m
+// PROPERTY: hybridDynamics/@hybridAutomaton/private/priv_identify_clustering.m
+// PROPERTY: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTree2automaton.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -114,6 +114,16 @@ class PolytopeMaps(unittest.TestCase):
         U = P.unite(P + point(3.0, 0.0))
         self.assertAlmostEqual(U.volume(), 4.0, places=8)
 
+    # the ellipsoids of extreme volume
+    def test_the_ellipsoids_of_a_triangle(self):
+        # its Steiner ellipses: the least one around has 4 times the shape of the greatest inside
+        T = cora.sets.Polytope(np.array([[0.0, 0.0], [3.0, 0.0], [0.0, 3.0]]))
+        inner, outer = T.ellipsoid("inner"), T.ellipsoid("outer:min-vol")
+        np.testing.assert_allclose(inner.Q, [[1.0, -0.5], [-0.5, 1.0]], atol=1e-6)
+        np.testing.assert_allclose(outer.Q, 4 * inner.Q, atol=1e-5)
+        np.testing.assert_allclose(inner.q, [1.0, 1.0], atol=1e-6)
+        self.assertGreaterEqual(T.ellipsoid().volume(), outer.volume())
+
     # random sets and their samples satisfy the constraints; the zonotope contains them
     def test_random_sets_satisfy_their_constraints(self):
         rng = cora.Rng(4)

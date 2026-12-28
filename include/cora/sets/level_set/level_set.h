@@ -43,6 +43,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -142,11 +143,21 @@ class LevelSet : public detail::DimensionSet {
         return contains(I, tol);
     }
 
+    /// A level set that holds the points (N, n), see enclose_points.cpp.
+    static LevelSet enclose_points(const Tensor &points, const std::string &method = "multiple",
+                                   int order = 4);
+
     /// The constraints at the points x (..., n), one per row: the values (..., m) .
     Tensor fun_han(const Tensor &x) const;
 
     /// An interval (m) that holds the values of the constraints over the interval I (n).
     Interval fun_han(const Interval &I) const;
+
+    /// A random level set, see generate_random.cpp.
+    static LevelSet generate_random(Rng &rng, std::optional<int64_t> n = std::nullopt,
+                                    std::optional<int64_t> nr_equations = std::nullopt,
+                                    const std::vector<CompOp> &ops = {CompOp::le, CompOp::lt},
+                                    int max_exponent = 3);
 
     /// The derivative of constraint i with respect to state j.
     const tensor::Expr &gradient(int64_t i, int64_t j) const;
@@ -167,6 +178,9 @@ class LevelSet : public detail::DimensionSet {
         return is_intersecting(S, tol);
     }
 
+    /// Whether the constraints are equal up to tol, see the file isequal.cpp.
+    bool isequal(const LevelSet &other, Tol tol = std::nullopt) const;
+
     /// Whether the set is the kind `type`: "levelSet" always, "probZonotope" never, "emptySet" and
     /// "fullspace" by the interval evaluation of f over R^n, where true is certain and false says
     /// nothing. Other types are Error::not_supported; tol is checked and unused.
@@ -185,6 +199,12 @@ class LevelSet : public detail::DimensionSet {
   protected:
     // Implementation of detail::DimensionSet ------------------------------------------------------
 
+    /// compact's method: "all".
+    std::optional<std::vector<std::string>> compact_methods_impl() const override;
+
+    /// compact of the level set.
+    Set compact_impl(const std::optional<std::string> &method, Tol tol) const override;
+
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
@@ -197,6 +217,9 @@ class LevelSet : public detail::DimensionSet {
     Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+
+    /// The level set without a redundant constraint (compact).
+    LevelSet compacted(double tol) const;
 };
 
 } // namespace cora::sets

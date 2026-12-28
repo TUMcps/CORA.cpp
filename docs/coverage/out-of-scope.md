@@ -20,6 +20,31 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/contSet/full` | MATLAB plumbing: converts the numeric properties of the object to full matrices; storage is the business of the tensor backend |
 | `contSet/contSet/fullspace` | an abstract method that raises `CORA:noops`: no CORA class defines a conversion to the whole space; CORA.cpp's `Fullspace(n)` and `representsa("fullspace")` are what code uses |
 | `contSet/contSet/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a set of CORA.cpp always has its fields, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/capsule/and_` | the capsule's own method only hands a set of lower precedence over to that set's `and_` and raises `CORA:noops` for every other pair: `intersect(C, S)` does the same from the registry of pairs |
+| `contSet/levelSet/convHull` | only hands a set of lower precedence over to that set's `convHull` and raises `CORA:noops` for every other pair: `convex_hull(ls, S)` does the same from the registry of pairs |
+| `contSet/polytope/setVertices` | writes the vertex representation into an existing MATLAB handle object: a `Polytope` is a value, `Polytope(V)` builds it from its vertices |
+| `contSet/capsule/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `Capsule` is a value, so the copy constructor copies it |
+| `contSet/conZonotope/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `ConZonotope` is a value, so the copy constructor copies it |
+| `contSet/emptySet/copy` | MATLAB plumbing for dynamic dispatch on handle objects: an `EmptySet` is a value, so the copy constructor copies it |
+| `contSet/fullspace/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `Fullspace` is a value, so the copy constructor copies it |
+| `contSet/interval/copy` | MATLAB plumbing for dynamic dispatch on handle objects: an `Interval` is a value, so the copy constructor copies it |
+| `contSet/levelSet/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `LevelSet` is a value, so the copy constructor copies it |
+| `contSet/polytope/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `Polytope` is a value, so the copy constructor copies it |
+| `contSet/zonoBundle/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `ZonoBundle` is a value, so the copy constructor copies it |
+| `contSet/capsule/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Capsule` always has a center, a generator and a radius of its dimension, and the empty set is asked with `is_empty()` |
+| `contSet/conZonotope/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `ConZonotope` always has a center and constraints of its dimension, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/emptySet/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: an `EmptySet` is a set of a dimension, not an object without fields, and CORA answers false here, and the empty set is asked with `is_empty()` |
+| `contSet/fullspace/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Fullspace` always has its dimension, `dim()`, and the empty set is asked with `dim()` |
+| `contSet/interval/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: an `Interval` always has its bounds, and the empty set is asked with `is_empty()` |
+| `contSet/levelSet/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `LevelSet` always has its constraints (the constructor refuses none), and the empty set is asked with `representsa("emptySet")` |
+| `contSet/polygon/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Polygon` without vertices is the empty set, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/zonoBundle/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `ZonoBundle` always has its zonotopes, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/contSet/affine` | the base class's conversion only raises `CORA:noops`: a class without the conversion has no member `affine` |
+| `contSet/contSet/levelSet` | the base class's conversion only raises `CORA:noops`: a class without the conversion has no member for it |
+| `contSet/interval/issparse` | the bounds of an `Interval` are dense tensors on every backend; there is no sparse interval to ask about |
+| `contSet/fullspace/eventFcn` | the event function of MATLAB's ODE solver in simulate; CORA.cpp's simulate finds where a run leaves a region by testing its points and bisection (`priv_simulate_runs`) |
+| `contSet/levelSet/eventFcn` | the event function of MATLAB's ODE solver in simulate; CORA.cpp's simulate finds where a run leaves a region by testing its points and bisection (`priv_simulate_runs`) |
+| `contSet/polytope/eventFcn` | the event function of MATLAB's ODE solver in simulate; CORA.cpp's simulate finds where a run leaves a region by testing its points and bisection (`priv_simulate_runs`) |
 | `contSet/contSet/recompose` | returns `S.copy()`: the base method of the sets that CORA splits into blocks (`decompose`) and puts together again; no CORA.cpp class keeps a block structure, and a copy is the copy constructor |
 | `contSet/contSet/single` | MATLAB plumbing: converts the numeric properties of the object to single precision; the dtype of a set is that of its tensors (`Tensor::to`) |
 | `contSet/contSet/sparse` | MATLAB plumbing: converts the numeric properties of the object to sparse matrices; storage is the business of the tensor backend |

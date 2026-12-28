@@ -94,7 +94,8 @@ void errors_and_their_switch() {
         }
     }
     check(test::close(T.norm(N::two, "exact"), {best}), "exact");
-    check(test::raises([&] { T.norm(N::two, "ub_convex"); }, Error::not_supported), "ub_convex");
+    const double bound = T.norm(N::two, "ub_convex").item();
+    check(best <= bound && bound <= 1.26 * best, "ub_convex");
     check(test::raises([] { static_cast<const ContSet &>(Fullspace(2)).norm(); }, Error::noops),
           "the whole space");
     check(test::raises([] { test::UnregisteredSet().norm(); }, Error::noops), "noops");

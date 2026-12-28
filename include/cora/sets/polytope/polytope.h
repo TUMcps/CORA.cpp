@@ -259,9 +259,9 @@ class Polytope : public ContSet {
     ConZonotope con_zonotope(const std::string &method = "exact:supportFunc",
                              const std::optional<Interval> &box = std::nullopt) const;
 
-    /// An ellipsoid that encloses the bounded set: "outer" (default; the
-    /// covariance ellipsoid of the vertices); "outer:min-vol" and "inner" are Error::not_supported
-    /// (semidefinite programs). Not a batch.
+    /// An ellipsoid for the bounded set: "outer" (default) the covariance ellipsoid of the
+    /// vertices, "outer:min-vol" the one of least volume around them, "inner" the one of greatest
+    /// volume inside. Not a batch.
     Ellipsoid ellipsoid(const std::string &method = "outer") const;
 
     /// The same set as a level set of its rows (two for an equality row). Not a batch.

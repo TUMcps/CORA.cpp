@@ -38,11 +38,11 @@ void convex_hull_known(const std::string &b) {
     check(convex_hull(E, inside).is<Ellipsoid>(), b + ": registry");
 }
 
-/// Two proper ellipsoids need an SDP and a dimension mismatch is refused; checks off works.
+/// The hull of an ellipsoid with itself is the ellipsoid; a dimension mismatch is refused; checks
+/// off works.
 void checks_and_their_switch() {
     const Ellipsoid E(vec({1.0, 2.0}), Tensor({{4.0, 0.0}, {0.0, 1.0}}));
-    check(test::raises([&] { E.convex_hull(E); }, Error::not_supported),
-          "convex_hull: two proper ones");
+    check(test::close(E.convex_hull(E).Q(), E.Q(), 1e-6), "convex_hull: with itself");
     check(
         test::raises([&] { E.convex_hull(Ellipsoid(Tensor::eye(3))); }, Error::dimension_mismatch),
         "convex_hull: dimension");

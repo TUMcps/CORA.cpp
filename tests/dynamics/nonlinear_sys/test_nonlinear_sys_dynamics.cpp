@@ -13,6 +13,7 @@
 // CORA: contDynamics/@nonlinearSys/nonlinearSys.m
 // PROPERTY: coracpp/nonlinearSys/derivative_evaluation
 // PROPERTY: coracpp/nonlinearSys/enclosure
+// CORA: contDynamics/@nonlinearSys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

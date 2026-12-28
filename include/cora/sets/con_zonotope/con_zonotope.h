@@ -511,6 +511,10 @@ class ConZonotope : public ContSet {
     /// order is the share diag_percent. Not a batch but with "girard".
     ConZonotope reduce(double order = 1, const std::string &method = "girard") const;
 
+    /// A set with fewer constraints that contains this one: the redundant ones removed and, with
+    /// nr_con, further ones until nr_con are left; see reduce_constraints.cpp.
+    ConZonotope reduce_constraints(std::optional<int64_t> nr_con = std::nullopt) const;
+
     /// Whether the set is also a set of the CORA type ("origin", "point", "interval", "zonotope",
     /// "emptySet", ...); the converted set is not returned. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
