@@ -145,14 +145,15 @@ void aux_online_cases(oracle::Random &rnd) {
             obs.push(o.set("set", lean::Interval(S).to_json()));
             // the verdict after the first k + 1 observations, and after the forced propagation
             const auto ask = [&](bool force) {
-                return lean::ask("onlineReachSetAnalyzer.getVerdict",
-                                 {{"n", lean::Wire(2)},
-                                  aux_operand("aps", lean::aps_json(aps)),
-                                  aux_operand("phi", lean::online_json(phi.desugar())),
-                                  {"propFreq", lean::Wire(freq)},
-                                  {"drop", lean::Wire(drop)},
-                                  aux_operand("obs", obs),
-                                  {"force", lean::Wire(force)}});
+                const char *op = force ? "onlineReachSetAnalyzer.forcePropagation"
+                                       : "onlineReachSetAnalyzer.getVerdict";
+                return lean::ask(op, {{"n", lean::Wire(2)},
+                                      aux_operand("aps", lean::aps_json(aps)),
+                                      aux_operand("phi", lean::online_json(phi.desugar())),
+                                      {"propFreq", lean::Wire(freq)},
+                                      {"drop", lean::Wire(drop)},
+                                      aux_operand("obs", obs),
+                                      {"force", lean::Wire(force)}});
             };
             // the same verdict and count, and after the last step the forced propagation
             const lean::Reply r = ask(false);

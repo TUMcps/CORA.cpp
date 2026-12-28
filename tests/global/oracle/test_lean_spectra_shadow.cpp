@@ -90,8 +90,7 @@ void aux_check(const std::string &what, const SpectraShadow &mine, const lean::R
     test::check(int64_t(A.size()) == mine.num_generators(), what + ": the number of variables");
     oracle::check(what + " A0", aux_at(mine.A(), 0), theirs.get<lean::Tensor>("A0"));
     for (std::size_t j = 0; j < A.size(); ++j) {
-        oracle::check(what + " A" + std::to_string(j + 1), aux_at(mine.A(), int64_t(j) + 1),
-                      A[j]);
+        oracle::check(what + " A" + std::to_string(j + 1), aux_at(mine.A(), int64_t(j) + 1), A[j]);
     }
     oracle::check(what + " c", mine.c().reshape({mine.dim(), 1}), theirs.get<lean::Tensor>("c"));
     oracle::check(what + " G", mine.generators().matrix_transpose(), theirs.get<lean::Tensor>("G"));
@@ -122,8 +121,9 @@ void aux_operations() {
         const SpectraShadow S = aux_shadow(rnd, 3);
         for (const int64_t rows : {1, 3, 4}) {
             const Tensor M = rnd.matrix(rows, 3);
-            aux_check("mtimes", S.linear_map(M),
-                      lean::ask("spectraShadow.mtimes", {{"S", aux_wire(S)}, {"M", lean::Tensor(M)}}));
+            aux_check(
+                "mtimes", S.linear_map(M),
+                lean::ask("spectraShadow.mtimes", {{"S", aux_wire(S)}, {"M", lean::Tensor(M)}}));
         }
     });
     oracle::run("spectraShadow.project", [](oracle::Random &rnd) {
@@ -143,8 +143,7 @@ void aux_operations() {
         for (const int64_t n : {1, 2}) {
             const SpectraShadow S = aux_shadow(rnd, n), T = aux_shadow(rnd, n);
             const std::vector<lean::Operand> operands{{"S", aux_wire(S)}, {"S2", aux_wire(T)}};
-            aux_check("convHull", S.convex_hull(T),
-                      lean::ask("spectraShadow.convHull", operands));
+            aux_check("convHull", S.convex_hull(T), lean::ask("spectraShadow.convHull", operands));
             aux_check("or", S.unite(T), lean::ask("spectraShadow.or", operands));
         }
     });
@@ -165,10 +164,9 @@ void aux_operations() {
     oracle::run("spectraShadow.generateESumRep", [](oracle::Random &rnd) {
         const SpectraShadow S = aux_shadow(rnd, 2);
         const auto [B, C] = S.existential();
-        const lean::Reply reply =
-            lean::ask("spectraShadow.generateESumRep", {{"S", aux_wire(S)}});
+        const lean::Reply reply = lean::ask("spectraShadow.generateESumRep", {{"S", aux_wire(S)}});
         const std::vector<lean::Tensor> theirs_B = reply.get<std::vector<lean::Tensor>>("B"),
-                                  theirs_C = reply.get<std::vector<lean::Tensor>>("C");
+                                        theirs_C = reply.get<std::vector<lean::Tensor>>("C");
         test::check(int64_t(theirs_B.size()) + 1 == B.size(0) &&
                         int64_t(theirs_C.size()) == C.size(0),
                     "generateESumRep: the numbers of matrices");

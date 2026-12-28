@@ -84,9 +84,9 @@ void aux_check(const std::string &what, const Zoo &mine, const lean::Taylm &T,
 std::vector<Zoo> aux_zoos(oracle::Random &rnd) {
     const Tensor lo = Tensor::from_data(
         {rnd.uniform(0.3, 0.6), rnd.uniform(0.7, 1.1), rnd.uniform(1.2, 1.6)}, {3});
-    const Tensor hi = lo + Tensor::from_data({rnd.uniform(0.1, 0.3), rnd.uniform(0.1, 0.3),
-                                              rnd.uniform(0.1, 0.3)},
-                                             {3});
+    const Tensor hi =
+        lo + Tensor::from_data(
+                 {rnd.uniform(0.1, 0.3), rnd.uniform(0.1, 0.3), rnd.uniform(0.1, 0.3)}, {3});
     std::vector<Zoo> x = Zoo::from_interval(Interval(lo, hi), kMethods, 2);
     x.push_back(x[0].times(x[1]).times(x[2]).plus(x[0]));
     x.push_back(x[1].plus(x[2]).times(x[0]).times(x[0].plus(x[2])));
@@ -100,8 +100,7 @@ void aux_pairs(const std::string &what, oracle::Random &rnd, const Mine &mine, c
     const std::vector<Zoo> x = aux_zoos(rnd);
     for (const Zoo &a : x) {
         for (const Zoo &b : x) {
-            aux_check(what, mine(a, b),
-                      model(lean::Taylm(aux_taylm(a)), lean::Taylm(aux_taylm(b))),
+            aux_check(what, mine(a, b), model(lean::Taylm(aux_taylm(a)), lean::Taylm(aux_taylm(b))),
                       box(lean::Interval(aux_interval(a)), lean::Interval(aux_interval(b))));
         }
     }
@@ -133,10 +132,10 @@ int main() {
         // the difference negates the second operand, so it needs a remainder at both ends
         for (const std::size_t b : {std::size_t(3), std::size_t(4)}) {
             for (std::size_t a = 0; a < 3; ++a) {
-                aux_check("minus", x[a].minus(x[b]),
-                          lean::Taylm(aux_taylm(x[a])).minus(lean::Taylm(aux_taylm(x[b]))),
-                          lean::Interval(aux_interval(x[a]))
-                              .minus(lean::Interval(aux_interval(x[b]))));
+                aux_check(
+                    "minus", x[a].minus(x[b]),
+                    lean::Taylm(aux_taylm(x[a])).minus(lean::Taylm(aux_taylm(x[b]))),
+                    lean::Interval(aux_interval(x[a])).minus(lean::Interval(aux_interval(x[b]))));
             }
         }
     });
@@ -158,21 +157,21 @@ int main() {
 
     oracle::run("taylm.times", [&](oracle::Random &rnd) {
         aux_pairs("times", rnd, product, model, product);
-        aux_pairs("operator*", rnd, [](const Zoo &a, const Zoo &b) { return a * b; }, model,
-                  product);
+        aux_pairs(
+            "operator*", rnd, [](const Zoo &a, const Zoo &b) { return a * b; }, model, product);
     });
 
     oracle::run("taylm.rdivide", [&](oracle::Random &rnd) {
         aux_pairs("rdivide", rnd, quotient, quotient, quotient);
-        aux_pairs("operator/", rnd, [](const Zoo &a, const Zoo &b) { return a / b; }, quotient,
-                  quotient);
+        aux_pairs(
+            "operator/", rnd, [](const Zoo &a, const Zoo &b) { return a / b; }, quotient, quotient);
     });
 
     oracle::run("taylm.interval", [](oracle::Random &rnd) {
         for (const Zoo &z : aux_zoos(rnd)) {
             const auto r = lean::Taylm(aux_taylm(z)).bounds();
-            const lean::Interval range(Interval(Tensor::from_data({r[0]}, {1}),
-                                                Tensor::from_data({r[1]}, {1})));
+            const lean::Interval range(
+                Interval(Tensor::from_data({r[0]}, {1}), Tensor::from_data({r[1]}, {1})));
             oracle::check(z.interval(), range.intersect(lean::Interval(aux_interval(z))));
         }
     });
