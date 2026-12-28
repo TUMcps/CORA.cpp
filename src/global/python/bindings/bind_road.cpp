@@ -301,7 +301,6 @@ void aux_bind_car_model(py::module_ &m) {
     py::class_<P>(m, "CarParameters", docs::CarParameters)
         .def(py::init<>(), docs::CarParameters)
         .def_static("bicycle", &P::bicycle, docs::CarParameters_bicycle)
-        .def_static("bicycle", &P::bicycle, docs::CarParameters_bicycle)
         .def_readwrite("segment_length", &P::segment_length, docs::CarParameters_segment_length)
         .def_readwrite("position_segments", &P::position_segments,
                        docs::CarParameters_position_segments)
