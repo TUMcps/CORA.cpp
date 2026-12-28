@@ -20,6 +20,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
@@ -119,6 +120,12 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
 /// a branch stopped early, as the runs beyond it are unknown.
 bool priv_verify_branches(const HybridReachSet &R, const specification::Stl &spec,
                           const std::string &method);
+
+/// priv_verify_branches of the reach by alg, and while it does not show the formula, of the reach
+/// with half the time steps, at most `refinements` times; not if a flow names its own step size.
+bool priv_verify_refined(const std::function<HybridReachSet(const alg::HybridReach &alg)> &reach,
+                         const specification::Stl &spec, alg::HybridReach alg,
+                         const std::string &method, int64_t refinements);
 
 } // namespace cora::dynamics
 

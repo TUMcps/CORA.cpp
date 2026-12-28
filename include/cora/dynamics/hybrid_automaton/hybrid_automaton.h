@@ -218,9 +218,11 @@ class HybridAutomaton {
     // Verification --------------------------------------------------------------------------------
 
     /// Whether the formula spec is shown to hold for every run of problem: the reachable sets by
-    /// alg, model checked by `method` ("signals", and for one branch "rtl" or "incremental").
+    /// alg, model checked by `method` ("signals", and for one branch "rtl" or "incremental"),
+    /// with half the time steps at most `refinements` times while it is not shown.
     bool verify(const HybridReachProblem &problem, const specification::Stl &spec,
-                const alg::HybridReach &alg, const std::string &method = "signals") const;
+                const alg::HybridReach &alg, const std::string &method = "signals",
+                int64_t refinements = 0) const;
 
 
     // Conformance and identification --------------------------------------------------------------

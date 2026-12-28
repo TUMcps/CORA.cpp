@@ -7,6 +7,7 @@
 // Syntax:
 //           bool ok = sys.verify(problem, spec, alg);
 //           bool ok = sys.verify(problem, spec, alg, method);
+//           bool ok = sys.verify(problem, spec, alg, method, refinements);
 //
 // Inputs:
 //           sys - a parallel hybrid automaton
@@ -14,6 +15,8 @@
 //           spec - the formula, an Stl over the joint state whose horizon fits t_final
 //           alg - an algorithm of HybridAutomaton::reach
 //           method - how the formula is checked; optional, default: "signals"
+//           refinements - how often the time steps are halved at most; optional, default: 0
+//             (CORA halves 4 times; finer steps can multiply the branches)
 //             "signals" (default)   Kleene signals, any number of branches
 //             "rtl"                 reachset temporal logic, one branch
 //             "incremental"         the online analysis, one branch
@@ -40,6 +43,7 @@
 #include "cora/specification/stl.h"
 #include "dynamics/hybrid_automaton/private/priv.h"
 
+#include <cstdint>
 #include <string>
 
 namespace cora::dynamics {
@@ -63,14 +67,15 @@ void aux_check_inputs(const ParallelReachProblem &problem) {
 
 bool ParallelHybridAutomaton::verify(const ParallelReachProblem &problem,
                                      const specification::Stl &spec, const alg::HybridReach &alg,
-                                     const std::string &method) const {
+                                     const std::string &method, int64_t refinements) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(problem);
     }
-    // 1. the reachable sets, then the formula on them
-    return priv_verify_branches(reach(problem, alg), spec, method);
+    // 1. the reachable sets, then the formula on them, refined
+    return priv_verify_refined([&](const alg::HybridReach &a) { return reach(problem, a); }, spec,
+                               alg, method, refinements);
 }
 
 } // namespace cora::dynamics

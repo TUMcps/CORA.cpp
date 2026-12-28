@@ -218,7 +218,8 @@ class ParallelHybridAutomaton {
     /// Whether the formula spec is shown to hold for every run of problem, as
     /// HybridAutomaton::verify.
     bool verify(const ParallelReachProblem &problem, const specification::Stl &spec,
-                const alg::HybridReach &alg, const std::string &method = "signals") const;
+                const alg::HybridReach &alg, const std::string &method = "signals",
+                int64_t refinements = 0) const;
 };
 
 } // namespace cora::dynamics

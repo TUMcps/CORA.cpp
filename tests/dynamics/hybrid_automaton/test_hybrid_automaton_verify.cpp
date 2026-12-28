@@ -30,6 +30,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "testing.h"
 
 #include <vector>
@@ -109,12 +110,26 @@ void refusals() {
           "final_locations");
 }
 
+/// A bound that a coarse step does not show and the halved steps do.
+void refinement() {
+    const HybridAutomaton ball = aux_ball();
+    const std::vector<StlExpr> x = StlExpr::variables("x", 2);
+    const Stl below = (x[0] < 1.3).globally(StlInterval(0, 0.6));
+    HybridReachProblem drop = aux_drop();
+    drop.t_final = 0.6;
+    alg::HybridStandard coarse;
+    coarse.time_step = {0.2};
+    check(!ball.verify(drop, below, coarse, "signals", 0), "the coarse step alone");
+    check(ball.verify(drop, below, coarse, "signals", 2), "refined, the bound is shown");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    refinement();
     verdicts();
     refusals();
     return test::finish("hybridAutomaton verify");

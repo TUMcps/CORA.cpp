@@ -430,13 +430,13 @@ auto aux_hybrid_verify(const HybridAutomaton &HA, const specification::Stl &spec
                        const std::string &method, const std::string &algorithm,
                        const py::object &flow, const std::string &guard_intersect,
                        const std::vector<std::string> &enclose, int guard_order,
-                       const std::string &box, int fm_passes) {
+                       const std::string &box, int fm_passes, int64_t refinements) {
     const HybridReachProblem p =
         aux_hybrid_problem(initial_set, t_final, start_location, t_start, input_set, {});
     return HA.verify(p, spec,
                      aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
                                     guard_order, box, fm_passes),
-                     method);
+                     method, refinements);
 }
 
 /// ParallelHybridAutomaton `verify` for Python.
@@ -447,7 +447,7 @@ auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification
                          const std::string &algorithm, const py::object &flow,
                          const std::string &guard_intersect,
                          const std::vector<std::string> &enclose, int guard_order,
-                         const std::string &box, int fm_passes) {
+                         const std::string &box, int fm_passes, int64_t refinements) {
     const ParallelReachProblem p{.initial_set = initial_set,
                                  .start_locations = start_locations,
                                  .t_start = t_start,
@@ -456,7 +456,7 @@ auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification
     return PHA.verify(p, spec,
                       aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
                                      guard_order, box, fm_passes),
-                      method);
+                      method, refinements);
 }
 
 /// HybridAutomaton `falsify` for Python.
@@ -755,7 +755,8 @@ void bind_hybrid(py::module_ &m) {
              py::arg("method") = "signals", py::arg("alg") = "standard",
              py::arg("flow") = py::none(), py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
-             py::arg("box") = "fm", py::arg("fm_passes") = 10, docs::HybridAutomaton_verify)
+             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("refinements") = 0,
+             docs::HybridAutomaton_verify)
         .def("falsify", &aux_hybrid_falsify, py::arg("specs"), py::arg("initial_set"),
              py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
@@ -829,7 +830,8 @@ void bind_hybrid(py::module_ &m) {
              py::arg("method") = "signals", py::arg("alg") = "standard",
              py::arg("flow") = py::none(), py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
-             py::arg("box") = "fm", py::arg("fm_passes") = 10, docs::ParallelHybridAutomaton_verify)
+             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("refinements") = 0,
+             docs::ParallelHybridAutomaton_verify)
         .def("simulate", &aux_parallel_simulate, py::arg("initial_state"), py::arg("t_final"),
              py::arg("start_locations"), py::arg("t_start") = 0.0, py::arg("input") = py::none(),
              py::arg("time_step") = 0.01, docs::ParallelHybridAutomaton_simulate)
