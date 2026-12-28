@@ -39,6 +39,7 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/display.h"
+#include "cora/global/milinprog.h"
 #include "cora/global/options.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/rng.h"
@@ -128,6 +129,46 @@ struct HybridSimulationProblem {
 };
 
 
+// The Mixed-Integer Encoding ----------------------------------------------------------------------
+
+/// The runs that dynamics_encoding_milp encodes.
+struct HybridMilpProblem {
+    /// The times of the states, increasing; a jump happens on one of them.
+    std::vector<double> t;
+    /// The set of the initial state, required.
+    std::optional<sets::Set> initial_set = std::nullopt;
+    /// The location of the initial state, 0-based.
+    int64_t start_location = 0;
+    /// The sets of the deviation of the input: none ({0}), one, or one per location.
+    std::vector<sets::Set> input_set = {};
+    /// The nominal inputs (m) or (K, m), K equal pieces of the horizon: none, one, or one per
+    /// location.
+    std::vector<Tensor> input = {};
+};
+
+/// The constants of dynamics_encoding_milp.
+struct HybridMilpOptions {
+    /// No state or deviation of the input exceeds it in any component.
+    double state_bound = 1e5;
+    /// A guard that does not hold is missed by at least this much in one of its rows.
+    double guard_gap = numerics::kGuardGap;
+};
+
+/// The runs of an automaton as a mixed-integer program.
+struct HybridMilp {
+    /// The constraints and integer variables; the cost is zero.
+    MiLinProg program;
+    /// The variables of the state x(t_i) before a jump at t_i: states[i][r].
+    std::vector<std::vector<int>> states;
+    /// The variables of the state after the jump at t_i, x(t_i) without one.
+    std::vector<std::vector<int>> states_after;
+    /// The variables of the deviation of the input on [t_i, t_{i+1}): inputs[i][k].
+    std::vector<std::vector<int>> inputs;
+    /// The binaries of the location after t_i: locations[i][j].
+    std::vector<std::vector<int>> locations;
+};
+
+
 // The Automaton -----------------------------------------------------------------------------------
 
 /// A hybrid automaton: locations with a flow, an invariant and the transitions that leave them.
@@ -176,6 +217,11 @@ class HybridAutomaton {
 
     /// The record of display, repr and to_json, see the file display.cpp.
     Record record() const;
+
+    /// The runs at the times of the problem as mixed-integer rows: jumps on the times only, a
+    /// transition taken if the run is in its source and its guard holds (one of them if several).
+    HybridMilp dynamics_encoding_milp(const HybridMilpProblem &problem,
+                                      const HybridMilpOptions &options = {}) const;
 
     /// Whether the two are equal up to tol (the default tolerance), see the file isequal.cpp.
     bool isequal(const HybridAutomaton &other, Tol tol = std::nullopt) const;

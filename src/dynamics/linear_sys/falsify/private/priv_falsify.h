@@ -91,6 +91,15 @@ inline double priv_time_tol(const LinearSys &sys, const FalsifyProblem &p) {
     return default_tol(sys.A().dtype()) * (p.t_final - p.t_start);
 }
 
+/// The matrices of a step of length dt: x+ = Ad x + Bd u + cd.
+struct FalsifyDiscrete {
+    FalsifyMat Ad, Bd;
+    std::vector<double> cd; ///< empty without an offset
+};
+
+/// The step of length dt with a constant input, from the exponential of [A B c; 0 0 0] dt.
+FalsifyDiscrete priv_falsify_discretize(const LinearSys &sys, double dt);
+
 /// The outputs of the system at the N + 1 equal grid points and the extra times.
 FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
                               const std::vector<double> &extra_times);

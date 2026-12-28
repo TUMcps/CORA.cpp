@@ -103,14 +103,9 @@ std::vector<double> aux_cuts(const LinearSys &sys, const FalsifyProblem &p, doub
 
 // The pieces --------------------------------------------------------------------------------------
 
-/// The matrices of one piece: x+ = Ad x + Bd u + cd, from the exponential of [A B c; 0 0 0] dt.
-struct Discrete {
-    FalsifyMat Ad, Bd;
-    std::vector<double> cd; ///< empty without an offset
-};
-
 /// The matrices of the piece of length dt.
-CORA_FROM_NUMBERS Discrete aux_discretize(const LinearSys &sys, double dt, int64_t n, int64_t m) {
+CORA_FROM_NUMBERS FalsifyDiscrete aux_discretize(const LinearSys &sys, double dt) {
+    const int64_t n = sys.dim(), m = sys.input_dim();
     // 1. the augmented matrix [A B; 0 0] dt
     const std::vector<double> A = sys.A().data();
     std::vector<double> B;
@@ -135,7 +130,7 @@ CORA_FROM_NUMBERS Discrete aux_discretize(const LinearSys &sys, double dt, int64
     // 2. its exponential
     const std::vector<double> E = Tensor::from_data(M, Shape{d, d}).expm().data();
     // 3. the blocks
-    Discrete out{FalsifyMat(n, n), FalsifyMat(n, m), {}};
+    FalsifyDiscrete out{FalsifyMat(n, n), FalsifyMat(n, m), {}};
     for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < n; ++j) {
             out.Ad.at(i, j) = E[size_t(i * d + j)];
@@ -174,7 +169,7 @@ struct State {
 };
 
 /// The state after one piece with the nominal input u_nom and the deviation of interval s.
-void aux_advance(State &x, const Discrete &D, const std::vector<double> &u_nom, int64_t n,
+void aux_advance(State &x, const FalsifyDiscrete &D, const std::vector<double> &u_nom, int64_t n,
                  int64_t m, int64_t s) {
     const int64_t vars = x.P.cols;
     FalsifyMat P(n, vars);
@@ -271,7 +266,7 @@ void aux_advance_interval(State &x, const LinearSys &sys, const FalsifyProblem &
         const double mid = 0.5 * (cuts[i] + cuts[i + 1]);
         const int64_t s = aux_interval(p, N, mid);
         // 2. the state after the piece
-        aux_advance(x, aux_discretize(sys, cuts[i + 1] - cuts[i], n, m), aux_nominal(p, m, mid), n,
+        aux_advance(x, aux_discretize(sys, cuts[i + 1] - cuts[i]), aux_nominal(p, m, mid), n,
                     m, s);
     }
 }
@@ -301,7 +296,7 @@ FalsifyGrid aux_outputs(const LinearSys &sys, const FalsifyProblem &p, int64_t N
 // The replay --------------------------------------------------------------------------------------
 
 /// The state x (n) after the time dt with the constant input u (m).
-std::vector<double> aux_step(const Discrete &D, const std::vector<double> &x, const double *u) {
+std::vector<double> aux_step(const FalsifyDiscrete &D, const std::vector<double> &x, const double *u) {
     std::vector<double> next(x.size(), 0.0);
     for (int64_t i = 0; i < D.Ad.rows; ++i) {
         for (int64_t k = 0; k < D.Ad.cols; ++k) {
@@ -357,14 +352,14 @@ std::vector<double> aux_input_at(const FalsifyRun &run, double t) {
 std::vector<double> aux_simulate(const LinearSys &sys, const FalsifyRun &run, std::vector<double> x,
                                  double t, double end) {
     const std::vector<double> tu = run.tu.data(), u = run.u.data();
-    const int64_t n = sys.dim(), m = sys.input_dim();
+    const int64_t m = sys.input_dim();
     size_t piece = 0;
     while (t < end) {
         while (piece + 1 < tu.size() && tu[piece + 1] <= t) {
             ++piece;
         }
         const double next = piece + 1 < tu.size() ? std::min(tu[piece + 1], end) : end;
-        x = aux_step(aux_discretize(sys, next - t, n, m), x, u.data() + piece * size_t(m));
+        x = aux_step(aux_discretize(sys, next - t), x, u.data() + piece * size_t(m));
         t = next;
     }
     return x;
@@ -374,6 +369,11 @@ std::vector<double> aux_simulate(const LinearSys &sys, const FalsifyRun &run, st
 
 
 // ===========================================  MAIN  =========================================== //
+
+FalsifyDiscrete priv_falsify_discretize(const LinearSys &sys, double dt) {
+    // 1. the exponential of the flow over the step
+    return aux_discretize(sys, dt);
+}
 
 FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
                               const std::vector<double> &extra_times) {
