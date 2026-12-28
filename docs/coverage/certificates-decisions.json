@@ -3402,6 +3402,56 @@
    "theorems": [
     "AtomicProposition.evaluatePoint_sound"
    ]
+  },
+  "partition.intersectingCells": {
+   "status": "reals",
+   "reason": "`Float.GridPartition.intersectingCells`, CORA.cpp's comparisons generic in the scalar; the theorem is at the reals, where the comparisons with the widened box are exact",
+   "lean": [
+    "Float.GridPartition.intersectingCells"
+   ],
+   "theorems": [
+    "GridPartition.intersectingCells_real"
+   ]
+  },
+  "markovChain.markovchain": {
+   "status": "reals",
+   "reason": "`MarkovChain.columnsFloat`: the stored columns give the matrix back, stated at the reals",
+   "lean": [
+    "MarkovChain.columnsFloat"
+   ],
+   "theorems": [
+    "MarkovChain.columnsFloat_dense"
+   ]
+  },
+  "markovChain.build": {
+   "status": "reals",
+   "reason": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
+   "lean": [
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    "MarkovChain.sharesFloat_eq"
+   ]
+  },
+  "markovChain.stretch": {
+   "status": "reals",
+   "reason": "`MarkovChain.stretchFloat`, CORA.cpp's sums generic in the scalar; at the reals the power and the mean",
+   "lean": [
+    "MarkovChain.stretchFloat"
+   ],
+   "theorems": [
+    "MarkovChain.stretchFloat_eq"
+   ]
+  },
+  "markovChain.convertTransitionMatrix": {
+   "status": "reals",
+   "reason": "`MarkovChain.convertFloat`, CORA.cpp's weights and blocks generic in the scalar; at the reals the exact matrices",
+   "lean": [
+    "MarkovChain.convertFloat"
+   ],
+   "theorems": [
+    "MarkovChain.convertFloat_eq"
+   ]
   }
  },
  "trivial": {
@@ -3796,7 +3846,9 @@
   "contSet/taylm/taylm": "the models of an interval",
   "specification/atomicProposition/atomicProposition": "a box as the set, with given dimensions",
   "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given",
-  "contSet/zonoBundle/contains_": "zonotope and box operands, without a tolerance"
+  "contSet/zonoBundle/contains_": "zonotope and box operands, without a tolerance",
+  "others/markovchain/markovchain": "a chain of given transition matrices",
+  "others/markovchain/stretch": "chains whose states all have transitions"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

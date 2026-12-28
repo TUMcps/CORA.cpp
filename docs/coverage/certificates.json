@@ -10185,6 +10185,86 @@
     "hybridDynamics/location/potInt"
    ]
   },
+  "markovChain.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.sharesFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/build"
+   ]
+  },
+  "markovChain.convertTransitionMatrix": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.convertFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.convertFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.convertFloat`, CORA.cpp's weights and blocks generic in the scalar; at the reals the exact matrices",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/convertTransitionMatrix"
+   ]
+  },
+  "markovChain.markovchain": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.columnsFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.columnsFloat_dense",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.columnsFloat`: the stored columns give the matrix back, stated at the reals",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/markovchain"
+   ]
+  },
+  "markovChain.stretch": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.stretchFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.stretchFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "`MarkovChain.stretchFloat`, CORA.cpp's sums generic in the scalar; at the reals the power and the mean",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/stretch"
+   ]
+  },
   "matPolytope.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/MatPolytopeOps.lean: handleMatPolytopeOp",
    "lean": [
@@ -13451,6 +13531,26 @@
    ],
    "rows": [
     "others/partition/cellZonotopes"
+   ]
+  },
+  "partition.intersectingCells": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PartitionOps.lean: handlePartitionOp",
+   "lean": [
+    "Float.GridPartition.intersectingCells"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.GridPartition.intersectingCells_real",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "`Float.GridPartition.intersectingCells`, CORA.cpp's comparisons generic in the scalar; the theorem is at the reals, where the comparisons with the widened box are exact",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/partition/intersectingCells"
    ]
   },
   "partition.nrOfCells": {
@@ -28404,6 +28504,53 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_markov_chain.cpp": {
+   "ops": [
+    "markovChain.build",
+    "markovChain.convertTransitionMatrix",
+    "markovChain.markovchain",
+    "markovChain.stretch",
+    "partition.intersectingCells"
+   ],
+   "certified": true,
+   "rows": {
+    "others/markovchain/build": {
+     "ops": [
+      "markovChain.build"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/convertTransitionMatrix": {
+     "ops": [
+      "markovChain.convertTransitionMatrix"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/markovchain": {
+     "ops": [
+      "markovChain.markovchain"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/stretch": {
+     "ops": [
+      "markovChain.stretch"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/partition/intersectingCells": {
+     "ops": [
+      "partition.intersectingCells"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

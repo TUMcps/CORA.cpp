@@ -1629,6 +1629,35 @@ PROOF_OP(
     "")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
+    "markovChain.build",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.sharesFloat`, CORA.cpp's counts "
+    "generic in the scalar; at the reals it is the share of the points (the quotient rounds in "
+    "the run)",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.convertTransitionMatrix",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.convertFloat`, CORA.cpp's weights "
+    "and blocks generic in the scalar; at the reals the exact matrices",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.markovchain",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.columnsFloat`: the stored columns "
+    "give the matrix back, stated at the reals",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.stretch",
+    conditional,
+    "a certificate of the kind `reals` only: `MarkovChain.stretchFloat`, CORA.cpp's sums "
+    "generic in the scalar; at the reals the power and the mean",
+    "",
+    "")
+PROOF_OP(
     "matPolytope.build",
     conditional,
     "a certificate of the kind `constructor` only: the structure `VPolytope` of matrices: the "
@@ -2353,6 +2382,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.GridPartition.cellZonotopes_contains",
+    "")
+PROOF_OP(
+    "partition.intersectingCells",
+    conditional,
+    "a certificate of the kind `reals` only: `Float.GridPartition.intersectingCells`, CORA."
+    "cpp's comparisons generic in the scalar; the theorem is at the reals, where the "
+    "comparisons with the widened box are exact",
+    "",
     "")
 PROOF_OP("partition.nrOfCells", proven, "", "CORALean.Float.GridPartition.nrOfCells_nominal", "")
 PROOF_OP(
@@ -6140,6 +6177,22 @@ PROOF_ROW("others/intervalMatrix/representsa", "", "intervalMatrix.representsa",
 PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
+PROOF_ROW("others/markovchain/build", "", "markovChain.build", "")
+PROOF_ROW(
+    "others/markovchain/convertTransitionMatrix",
+    "",
+    "markovChain.convertTransitionMatrix",
+    "")
+PROOF_ROW(
+    "others/markovchain/markovchain",
+    "",
+    "markovChain.markovchain",
+    "a chain of given transition matrices")
+PROOF_ROW(
+    "others/markovchain/stretch",
+    "",
+    "markovChain.stretch",
+    "chains whose states all have transitions")
 PROOF_ROW("others/matPolytope/intervalMatrix", "", "polytope.interval", "")
 PROOF_ROW(
     "others/matPolytope/matPolytope",
@@ -6202,6 +6255,7 @@ PROOF_ROW("others/partition/cellIntervals", "", "partition.cellIntervals", "")
 PROOF_ROW("others/partition/cellPolytopes", "", "partition.cellPolytopes", "")
 PROOF_ROW("others/partition/cellSegments", "", "partition.cellSegments", "")
 PROOF_ROW("others/partition/cellZonotopes", "", "partition.cellZonotopes", "")
+PROOF_ROW("others/partition/intersectingCells", "", "partition.intersectingCells", "")
 PROOF_ROW("others/partition/nrOfCells", "", "partition.nrOfCells", "")
 PROOF_ROW(
     "others/partition/partition",
