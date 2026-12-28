@@ -1,4 +1,4 @@
-// priv_read_xml - the elements of an XML file, as far as SpaceEx models need XML
+// priv_xml - the elements of an XML file, as far as SpaceEx models and scenarios need XML
 //
 // Read are elements, attributes, text, comments, CDATA sections, processing instructions, the five
 // named entities and character references. A document type (the way to external entities) is
@@ -16,7 +16,7 @@
 // Outputs:
 //           root - the root element
 //
-// See also: priv_templates
+// See also: priv_xml.h
 
 // Authors:       Claude Opus 5.6
 // Written:       27-December-2026
@@ -28,8 +28,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "global/private/priv_xml.h"
 #include "cora/global/error.h"
-#include "dynamics/spaceex/private/priv.h"
 
 #include <algorithm>
 #include <cctype>
@@ -40,7 +40,7 @@
 #include <string>
 #include <utility>
 
-namespace cora::dynamics {
+namespace cora {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -194,7 +194,7 @@ bool aux_skip(Reader &in) {
     }
     if (in.ahead("<!DOCTYPE")) {
         priv_fail(Error::not_supported, in.place(),
-                  "a document type (<!DOCTYPE ...>) is not read: remove it, SpaceEx writes none");
+                  "a document type (<!DOCTYPE ...>) is not read: remove it");
     }
     return false;
 }
@@ -385,6 +385,6 @@ XmlNode priv_read_xml(const std::string &file) {
     return root;
 }
 
-} // namespace cora::dynamics
+} // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

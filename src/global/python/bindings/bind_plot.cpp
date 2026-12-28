@@ -13,12 +13,14 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/partition/partition.h"
+#include "cora/dynamics/road/road.h"
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
 #include "cora/global/options.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
+#include "cora/global/plot/road.h"
 #include "cora/global/plot/tikz.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -332,6 +334,43 @@ auto aux_figure_plot_halfspaces(Figure &fig, const Polytope &P, const std::vecto
     plot_halfspaces(fig, P, dims, options_of(kwargs));
 }
 
+/// Figure `plot_road` for Python: the shaded deviation segments.
+auto aux_figure_plot_road(Figure &fig, const Road &R, const py::object &p,
+                          const std::optional<py::object> &dev, std::optional<double> normalization,
+                          const std::optional<std::vector<int64_t>> &segments,
+                          const py::kwargs &kwargs) {
+    std::optional<Tensor> deviations;
+    if (dev && !dev->is_none()) {
+        deviations = tensor_of(*dev, "dev");
+    }
+    plot(fig, R, tensor_of(p, "p"), deviations, {options_of(kwargs), normalization, segments});
+}
+
+/// Figure `plot_path` for Python.
+auto aux_figure_plot_path(Figure &fig, const Road &R,
+                          const std::optional<std::vector<int64_t>> &segments,
+                          const py::kwargs &kwargs) {
+    plot_path(fig, R, segments, options_of(kwargs));
+}
+
+/// Figure `plot_vehicle` for Python.
+auto aux_figure_plot_vehicle(Figure &fig, const Road &R, int64_t segment, int64_t deviation,
+                             const ContSet &body, const py::kwargs &kwargs) {
+    plot_vehicle(fig, R, segment, deviation, body, options_of(kwargs));
+}
+
+/// Figure `plot_histogram` for Python.
+auto aux_figure_plot_histogram(Figure &fig, const Partition &C, const py::object &p,
+                               const py::kwargs &kwargs) {
+    plot_histogram(fig, C, tensor_of(p, "p"), options_of(kwargs));
+}
+
+/// Figure `plot_histogram_bars` for Python.
+auto aux_figure_plot_histogram_bars(Figure &fig, const Partition &C, const py::object &p,
+                                    const py::kwargs &kwargs) {
+    plot_histogram_bars(fig, C, tensor_of(p, "p"), options_of(kwargs));
+}
+
 /// Figure `plot_zono` for Python.
 auto aux_figure_plot_zono(Figure &fig, const ConZonotope &cz, const std::vector<int64_t> &dims,
                           const py::kwargs &kwargs) {
@@ -521,6 +560,22 @@ void bind_plot(py::module_ &m) {
              "Draws the density of a probabilistic zonotope as a surface")
         .def("plot_halfspaces", &aux_figure_plot_halfspaces, py::arg("obj"), py::arg("dims"),
              "Draws every inequality of a polytope as its own region")
+        .def("plot_road", &aux_figure_plot_road, py::arg("road"), py::arg("p"),
+             py::arg("dev") = py::none(), py::arg("normalization") = py::none(),
+             py::arg("segments") = py::none(),
+             "Shades the deviation segments of a road by their probabilities")
+        .def("plot_path", &aux_figure_plot_path, py::arg("road"), py::arg("segments") = py::none(),
+             "Draws the line through the segments of a road")
+        .def("plot_lanes", &plot_lanes, py::arg("road"), py::arg("count"),
+             "Draws the borders of three lanes")
+        .def("plot_crossing", &plot_crossing, py::arg("road"), py::arg("first"), py::arg("second"),
+             "Draws the borders of a road with a crossing")
+        .def("plot_vehicle", &aux_figure_plot_vehicle, py::arg("road"), py::arg("segment"),
+             py::arg("deviation"), py::arg("body"), "Draws the body of a vehicle on a road")
+        .def("plot_histogram", &aux_figure_plot_histogram, py::arg("partition"), py::arg("p"),
+             "Draws the probabilities of the cells of a partition as steps")
+        .def("plot_histogram_bars", &aux_figure_plot_histogram_bars, py::arg("partition"),
+             py::arg("p"), "Draws the probabilities of the cells of a partition as bars")
         .def("plot_zono", &aux_figure_plot_zono, py::arg("obj"), py::arg("dims"),
              "Draws a constrained zonotope and the zonotope without its constraints")
         .def("plot_splits", &aux_figure_plot_splits<PolyZonotope>, py::arg("obj"),
