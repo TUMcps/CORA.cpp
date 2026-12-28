@@ -6,11 +6,13 @@
 // LevelSet.tightenDomainFloat, step by step at nearest: the ranges are read over the box, a
 // quotient narrows its numerator only, roots are bisected, tan is inverted on (-pi/2, pi/2) only,
 // exp and log only below 2^19, a negative power and a tree not certified defined on the box cut
-// nothing, and a step that overflows to NaN cuts nothing. A constraint with another function, or an
-// infinite box, is cut by a pass in doubles without a theorem (private/priv_tighten_other.cpp).
-// Raises Error::wrong_value for an unknown type, Error::not_supported for a type other than
-// "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if the
-// interval is not a single nonempty interval of dimension n.
+// nothing, and a step that overflows to NaN cuts nothing. A constraint with an inverse or
+// hyperbolic function is cut by CORALean's SyntaxTree.contractFloat where that is certified on the
+// box (private/priv_tighten_tree.h); any other one, and an infinite box, by a pass in doubles
+// without a theorem (private/priv_tighten_other.cpp). Raises Error::wrong_value for an unknown
+// type, Error::not_supported for a type other than "forwardBackward", Error::noops if a constraint
+// is not '==' and Error::dimension_mismatch if the interval is not a single nonempty interval of
+// dimension n.
 //
 // Syntax:
 //           J = L.tighten_domain(I);
@@ -35,14 +37,16 @@
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6,
+//                Claude Opus 5.6
 // Written:       11-November-2026
-// Last update:   22-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
 // CORA: contSet/@levelSet/tightenDomain.m
 // CORALean: HybridDynamics/Operations/LevelSetTightenDomain.lean
+// CORALean: Specification/SyntaxTree/Operations/ContractFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -56,6 +60,7 @@
 #include "global/nearest_interval.h"
 #include "sets/level_set/private/priv_tighten_float.h"
 #include "sets/level_set/private/priv_tighten_other.h"
+#include "sets/level_set/private/priv_tighten_tree.h"
 
 #include <algorithm>
 #include <cmath>
@@ -98,18 +103,22 @@ bool aux_has_nan(const std::vector<Iv> &box) {
                        [](const Iv &b) { return std::isnan(b.lo) || std::isnan(b.hi); });
 }
 
-/// One constraint: CORALean step where f has a tree and the box is finite, else the pass in
-/// doubles. A step that overflows to a NaN cuts nothing.
+/// One constraint on a finite box: CORALean's step where f has a tree, else its contraction of the
+/// syntax tree where that is certified and gives no NaN; else, and on an unbounded box, the pass in
+/// doubles. A step of a tree that overflows to a NaN cuts nothing.
 std::optional<std::vector<Iv>> aux_step(const Expr &f, const std::vector<Iv> &box) {
-    const std::optional<DynExpr> tree = priv_dyn_expr(f);
-    if (!tree || !aux_finite(box)) {
+    if (!aux_finite(box)) {
         return priv_tighten_other(f, box);
     }
-    std::optional<std::vector<Iv>> cut = priv_tighten_float(*tree, box);
-    if (cut && aux_has_nan(*cut)) {
-        return box;
+    if (const std::optional<DynExpr> tree = priv_dyn_expr(f)) {
+        const std::optional<std::vector<Iv>> cut = priv_tighten_float(*tree, box);
+        return cut && aux_has_nan(*cut) ? box : cut;
     }
-    return cut;
+    const std::optional<TreeCut> contracted = priv_tighten_tree(f, box);
+    if (!contracted || (*contracted && aux_has_nan(**contracted))) {
+        return priv_tighten_other(f, box);
+    }
+    return *contracted;
 }
 
 /// The interval after each constraint cut the interval the previous ones left, or nothing if one
