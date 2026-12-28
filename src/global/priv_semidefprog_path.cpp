@@ -301,8 +301,7 @@ std::optional<SemidefPoint> aux_next(const SemidefCore &core, const SemidefPoint
     const double power = std::max(1.0, 3.0 * least * least);
     const double mu =
         f.centering * std::max({std::pow(ratio, power), numerics::kSemidefLeastMu, pace.barrier});
-    // the corrected step; where it is short, steps back to the middle of the cone, without the
-    // second-order term; the longest one counts
+    // the longest of the corrected step and, where that is short, steps back to the middle
     std::optional<SemidefPoint> next;
     double longest = numerics::kSemidefShortStep;
     for (const double back : {0.0, 0.3, 1.0}) {
