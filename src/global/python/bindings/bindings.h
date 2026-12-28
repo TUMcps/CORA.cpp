@@ -743,9 +743,9 @@ dynamics::FalsifyResult
 falsify_of(const Sys &sys, const std::vector<specification::Specification> &specs,
            const py::object &initial_set, double t_final, const py::object &input_set,
            double t_start, const py::object &input, const std::string &algorithm, double max_time,
-           std::optional<int64_t> n_const_inp, std::optional<double> time_step) {
+           std::optional<int64_t> n_const_inp, std::optional<double> time_step, double big_m) {
     return dynamics::falsify(sys, falsify_problem(initial_set, t_final, input_set, t_start, input),
-                             specs, {algorithm, max_time, n_const_inp, time_step});
+                             specs, {algorithm, max_time, n_const_inp, time_step, big_m});
 }
 
 /// The problem of reach, from keywords; the initial set of the class S (default: a zonotope).
@@ -801,6 +801,7 @@ void bind_rng(py::module_ &m);
 void bind_errors(py::module_ &m);
 void bind_table(py::module_ &m);
 void bind_progress(py::module_ &m);
+void bind_milinprog(py::module_ &m);
 void bind_settings(py::module_ &m);
 void bind_backend(py::module_ &m);
 void bind_tensor_ops(py::module_ &m);

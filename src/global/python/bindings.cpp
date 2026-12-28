@@ -56,6 +56,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_progress(m);
     bind_display(m);
     bind_settings(m);
+    bind_milinprog(m);
     bind_backend(m);
     bind_tensor_ops(m);
     configure_threads(); // the pools, before torch or numpy start any work

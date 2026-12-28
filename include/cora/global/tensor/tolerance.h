@@ -287,6 +287,17 @@ inline constexpr double kFixedFactor = 1e-9;       ///< a factor whose range is 
 inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that move less end it
 
 
+// Mixed-integer programs --------------------------------------------------------------------------
+
+inline constexpr double kMilpInteger = 1e-6;  ///< an LP value this close to an integer is integral
+inline constexpr double kMilpRow = 1e-6;      ///< a returned point may miss a row by this much
+inline constexpr double kMilpGap = 1e-6;      ///< default absolute and relative optimality gap
+inline constexpr double kGuardGap = 1e-6;     ///< a guard that fails is missed by this much
+inline constexpr double kMilpRowProof = 1e-7; ///< a relaxation missed by more has no point
+inline constexpr double kMilpFixed = 1e-9;    ///< bounds this close fix a variable
+inline constexpr double kMilpProgress = 1e-7; ///< smallest relative gain of a tightened bound
+
+
 // Semidefinite programs ---------------------------------------------------------------------------
 
 inline constexpr double kSemidefGoal = 1e-10;  ///< the residuals and the gap at which it stops

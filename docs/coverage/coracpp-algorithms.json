@@ -75,6 +75,9 @@
   "coracpp/global/linprog_unchecked": {
    "description": "The solver's answer of a linear program taken as bounds, point and emptiness without a check"
   },
+  "coracpp/global/milinprog": {
+   "description": "Mixed-integer linear programs by branch and bound on linprog: propagated bounds, pseudo-cost branching, returned points checked on the rows; for CORA's calls of intlinprog"
+  },
   "coracpp/global/semidefprog": {
    "description": "Dense solver of semidefinite programs with log det terms (primal-dual interior point), its answers checked in floating point in the data of the program: residuals, gap, certificates"
   },
