@@ -3574,6 +3574,28 @@
    "theorems": [
     "LinearSys.isequalFloat_iff"
    ]
+  },
+  "markovChain.simulate": {
+   "status": "reals",
+   "reason": "CORA.cpp's step of the driven chain, generic in the scalar and run on floats; at the reals the states move by the chain of their input and the change of the inputs keeps the probability of every state, its weights being `Gamma`",
+   "lean": [
+    "MarkovChain.driveStepFloat",
+    "MarkovChain.inputChangeFloat"
+   ],
+   "theorems": [
+    "MarkovChain.driveStepFloat_keeps",
+    "MarkovChain.inputChangeFloat_eq"
+   ]
+  },
+  "markovChain.marginal": {
+   "status": "reals",
+   "reason": "CORA.cpp's sums, generic in the scalar and run on floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+   "lean": [
+    "MarkovChain.marginalFloat"
+   ],
+   "theorems": [
+    "MarkovChain.marginalFloat_eq"
+   ]
   }
  },
  "trivial": {

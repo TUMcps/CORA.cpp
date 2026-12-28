@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("561cc8ed84868cc73065c04ab2a939a1b3cd66db")
+PROOF_COMMIT("8d10b39f748a668a085ca221b4e734e199290d06")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1687,10 +1687,26 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "markovChain.marginal",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's sums, generic in the scalar and run on "
+    "floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+    "",
+    "")
+PROOF_OP(
     "markovChain.markovchain",
     conditional,
     "a certificate of the kind `reals` only: `MarkovChain.columnsFloat`: the stored columns "
     "give the matrix back, stated at the reals",
+    "",
+    "")
+PROOF_OP(
+    "markovChain.simulate",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's step of the driven chain, generic in "
+    "the scalar and run on floats; at the reals the states move by the chain of their input "
+    "and the change of the inputs keeps the probability of every state, its weights being "
+    "`Gamma`",
     "",
     "")
 PROOF_OP(
@@ -6401,6 +6417,45 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "given dividers; the even cuts of a box are not compared with a construction of CORALean")
+PROOF_ROW("others/simulation/priv_combine", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_combineOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_driving", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_drivingOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_freeDriving", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_freeDrivingOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_gammaMatrix", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW("others/simulation/priv_inputDist", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_inputDistOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/priv_project", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW(
+    "others/simulation/priv_singleStepDriving",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW(
+    "others/simulation/priv_singleStepDrivingOptimized",
+    "",
+    "markovChain.marginal markovChain.simulate",
+    "")
+PROOF_ROW("others/simulation/simulate", "", "markovChain.simulate", "")
+PROOF_ROW("others/simulation/simulateOptimized", "", "markovChain.simulate", "")
+PROOF_ROW("others/simulation/simulation", "", "markovChain.marginal markovChain.simulate", "")
 PROOF_ROW(
     "specification/atomicProposition/atomicProposition",
     "",
