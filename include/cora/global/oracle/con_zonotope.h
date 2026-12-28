@@ -154,6 +154,9 @@ class ConZonotope {
     /// constraints is rescaled first (`rescale_iter`).
     ConZonotope quad_map_tri(const std::vector<Tensor> &Q) const;
 
+    /// The cubic map with one generator per monomial (`conZonotope.cubMapMerged`).
+    ConZonotope cub_map_merged(const std::vector<std::vector<Tensor>> &T) const;
+
     /// The halves of the set cut at the center of the interval in coordinate dim.
     std::pair<ConZonotope, ConZonotope> split(int64_t dim) const;
     /// The halves cut at the middle (inf + sup) / 2 of coordinate dim of the given interval I.

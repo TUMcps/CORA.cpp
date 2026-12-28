@@ -228,6 +228,10 @@ ConZonotope ConZonotope::quad_map_tri(const std::vector<Tensor> &Q) const {
     return aux_set(ask("conZonotope.quadMapTri", {{"cZ", *this}, {"Q", Q}}));
 }
 
+ConZonotope ConZonotope::cub_map_merged(const std::vector<std::vector<Tensor>> &T) const {
+    return aux_set(ask("conZonotope.cubMapMerged", {{"cZ", *this}, {"T", T}}));
+}
+
 ConZonotope ConZonotope::enclose_shared(const ConZonotope &cz2) const {
     return aux_set(ask("conZonotope.encloseShared", {{"cZ", *this}, {"cZ2", cz2}}));
 }
