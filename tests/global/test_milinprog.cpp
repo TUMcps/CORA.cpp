@@ -199,6 +199,7 @@ void knapsacks() {
         const int n = draw(rng, 10, 30), capacity = draw(rng, 40, 120);
         MiLinProg p;
         p.lp.n = n;
+        // the best value of each capacity by dynamic programming
         std::vector<double> best(std::size_t(capacity) + 1, 0.0);
         for (int j = 0; j < n; ++j) {
             const int weight = draw(rng, 3, 30), value = weight + draw(rng, 0, 6);
@@ -210,6 +211,7 @@ void knapsacks() {
                     std::max(best[std::size_t(c)], best[std::size_t(c - weight)] + value);
             }
         }
+        // one capacity row over binary variables
         p.lp.bineq = {double(capacity)};
         p.lp.lb.assign(std::size_t(n), 0.0);
         p.lp.ub.assign(std::size_t(n), 1.0);
@@ -231,6 +233,7 @@ void assignments() {
         p.lp.f = c;
         p.lp.lb.assign(std::size_t(m * m), 0.0);
         p.lp.ub.assign(std::size_t(m * m), 1.0);
+        // each row and each column is chosen once
         for (int side = 0; side < 2; ++side) {
             for (int i = 0; i < m; ++i) {
                 for (int j = 0; j < m * m; ++j) {
@@ -239,6 +242,7 @@ void assignments() {
                 p.lp.beq.push_back(1);
             }
         }
+        // the best of all permutations
         std::vector<int> perm(static_cast<std::size_t>(m));
         std::iota(perm.begin(), perm.end(), 0);
         double best = kInf;

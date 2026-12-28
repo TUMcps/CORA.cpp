@@ -111,9 +111,8 @@
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:13,14) {46\%};
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,15) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:51,15) -- ([yshift=2.5pt]axis cs:51,15) [sharp corners] -- ([yshift=2.5pt]axis cs:0,15) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,15) rectangle ([yshift=2.5pt]axis cs:31,15);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:31,15) rectangle ([yshift=2.5pt]axis cs:48,15);
-\fill[CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:48,15) rectangle ([yshift=2.5pt]axis cs:50,15);
-\fill[white] ([yshift=-2.5pt]axis cs:50,15) rectangle ([yshift=2.5pt]axis cs:51,15);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:31,15) rectangle ([yshift=2.5pt]axis cs:49,15);
+\fill[CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:49,15) rectangle ([yshift=2.5pt]axis cs:51,15);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-2.5pt]axis cs:0,15) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:51,15) -- ([yshift=2.5pt]axis cs:51,15) [sharp corners] -- ([yshift=2.5pt]axis cs:0,15) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:51,15) {61\%};
@@ -159,8 +158,8 @@
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:3,14) {6};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:9,14) {6};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:15.5,15) {31};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:39.5,15) {17};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:49,15) {2};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:40,15) {18};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:50,15) {2};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:9,16) {18};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:9.5,17) {19};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:23,17) {8};

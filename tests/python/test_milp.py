@@ -74,6 +74,7 @@ class Encodings(unittest.TestCase):
         E = phi.robustness_encoding_milp(0.5, 100.0)
         rng = np.random.default_rng(1)
         p = E.program
+        # with the states fixed to a trace, the variable equals its robustness
         for _ in range(5):
             x = rng.uniform(-3, 3, (len(E.t), 2))
             lb, ub = np.array(p.lb), np.array(p.ub)
