@@ -25,9 +25,9 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
-#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -119,7 +119,8 @@ void aux_zonotope(oracle::Random &rnd) {
 /// Center, generators and constraints, and a linear map.
 void aux_con_zonotope(oracle::Random &rnd) {
     const ConZonotope raw = rnd.con_zonotope(3, 5, 2);
-    const Tensor c = raw.c(), G = raw.generators().matrix_transpose(), A = raw.A(), b = raw.b();
+    const Tensor &c = raw.c(), &A = raw.A(), &b = raw.b();
+    const Tensor G = raw.generators().matrix_transpose();
     const Tensor M = rnd.matrix(2, 3);
     const ConZonotope C(c, G.matrix_transpose(), A, b);
     const lean::Reply reply =

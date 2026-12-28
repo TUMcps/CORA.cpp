@@ -22,6 +22,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "constructor_testing.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
@@ -31,7 +32,6 @@
 #include "cora/dynamics/partition/partition.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
