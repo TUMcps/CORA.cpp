@@ -13926,6 +13926,27 @@
     "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
+  "nonlinearSys.simulateRk4": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
+   "lean": [
+    "NonlinearSys.simulateRk4Float"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.simulateRk4Float_linear",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "the classical Runge-Kutta method: for a linear system one step is the series of e^{hA} to the fourth order. A simulation approximates the trajectories and encloses nothing",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_simulate.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinParamSys/simulate",
+    "contDynamics/nonlinearSys/simulate"
+   ]
+  },
   "nonlinearSys.thirdOrder": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
@@ -32146,6 +32167,28 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_simulate.cpp": {
+   "ops": [
+    "nonlinearSys.simulateRk4"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinParamSys/simulate": {
+     "ops": [
+      "nonlinearSys.simulateRk4"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contDynamics/nonlinearSys/simulate": {
+     "ops": [
+      "nonlinearSys.simulateRk4"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

@@ -3658,6 +3658,16 @@
     "Specification.lists_spec"
    ]
   },
+  "nonlinearSys.simulateRk4": {
+   "status": "reals",
+   "reason": "the classical Runge-Kutta method: for a linear system one step is the series of e^{hA} to the fourth order. A simulation approximates the trajectories and encloses nothing",
+   "lean": [
+    "NonlinearSys.simulateRk4Float"
+   ],
+   "theorems": [
+    "NonlinearSys.simulateRk4Float_linear"
+   ]
+  },
   "nonlinearSysDT.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",

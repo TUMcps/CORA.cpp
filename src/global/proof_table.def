@@ -2473,6 +2473,14 @@ PROOF_OP(
     "CORALean.NonlinearSys.FloatHessModel.Encloses.reachPolyAdaptiveFloat_outer",
     "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
     "real powers, inverse sine and cosine or hyperbolic functions)")
+PROOF_OP(
+    "nonlinearSys.simulateRk4",
+    conditional,
+    "a certificate of the kind `reals` only: the classical Runge-Kutta method: for a linear "
+    "system one step is the series of e^{hA} to the fourth order. A simulation approximates "
+    "the trajectories and encloses nothing",
+    "",
+    "")
 PROOF_OP("nonlinearSys.thirdOrder", proven, "", "CORALean.DynExpr.thirdEncloseFloat_mem", "")
 PROOF_OP(
     "nonlinearSysDT.build",
@@ -4288,6 +4296,7 @@ PROOF_ROW(
     "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
     "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW("contDynamics/nonlinParamSys/simulate", "", "nonlinearSys.simulateRk4", "")
 PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
     "",
@@ -4368,6 +4377,7 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reach "
     "nonlinearSys.reachAdaptive nonlinearSys.reachPolyAdaptive",
     "")
+PROOF_ROW("contDynamics/nonlinearSys/simulate", "", "nonlinearSys.simulateRk4", "")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/computeGO",
     "",
