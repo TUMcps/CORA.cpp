@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 17.1 / 13.0 | 19.6 / 24 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 90 instances, 2132 of 2272 rows (93.8%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2082 of 2221 rows (93.7%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -895,7 +895,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | DTN05 | 8/11 | 3 | 33 |
 | DTN06 | 8/11 | 3 | 33 |
 | Docking-constraint | 46/47 | 1 | 39 |
-| Docking-constraint-polygon | 50/51 | 1 | 45 |
+| Docking-constraint-polygon | - | not measured | - |
 | Double_Pendulum-less-robust | 43/44 | 1 | 44 |
 | Double_Pendulum-less-robust-script | 37/38 | 1 | 44 |
 | Double_Pendulum-more-robust | 43/44 | 1 | 44 |

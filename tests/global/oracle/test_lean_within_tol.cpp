@@ -69,7 +69,8 @@ int main() {
                 }
             }
             // zeros and equal numbers
-            for (const auto &[x, y] : {std::pair{0.0, 0.0}, {0.0, tol}, {0.0, 2 * tol}, {3.0, 3.0}}) {
+            for (const auto &[x, y] :
+                 {std::pair{0.0, 0.0}, {0.0, tol}, {0.0, 2 * tol}, {3.0, 3.0}}) {
                 a.push_back(x);
                 b.push_back(y);
             }

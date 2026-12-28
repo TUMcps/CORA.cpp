@@ -86,8 +86,9 @@ class Pages(unittest.TestCase):
         methods = {v["name"]: v["status"] for v in reduce["variants"]}
         self.assertNotEqual(reduce["status"], "proven")
         self.assertEqual((methods["girard"], methods["scott"]), ("proven", "none"))
-        order = cora.help_json("NeuralNetwork.compute_fgsm_attack")["proof"]
-        self.assertEqual(order["status"], "conditional")
+        # a theorem at the reals only: the rounding is the condition
+        cosine = cora.help_json("Interval.cos")["proof"]
+        self.assertEqual(cosine["status"], "conditional")
         # an operation with algorithms is not proven as a whole
         reach = cora.help_json("LinearSys.reach")["proof"]
         self.assertNotEqual(reach["status"], "proven")

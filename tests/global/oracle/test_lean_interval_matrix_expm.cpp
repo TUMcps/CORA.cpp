@@ -54,8 +54,7 @@ int main() {
                 const Interval A = rnd.box_matrix(n, n) * scale;
                 const lean::IntervalMatrix L{lean::Interval(A)};
                 for (const int64_t order : {1, 2, 5}) {
-                    oracle::check(mat_exp::expm_independent(A, order).enclosure,
-                                  L.expm_sum(order));
+                    oracle::check(mat_exp::expm_independent(A, order).enclosure, L.expm_sum(order));
                 }
             }
         }

@@ -225,10 +225,10 @@ void proof_fields() {
               status_of(contains, "exact:venum") == "none",
           "contains of the zonotope: " + contains.dump());
     // conditional: the condition is the reason
-    const Json order = help_json("NeuralNetwork.compute_fgsm_attack")["proof"];
-    check(order["status"].text == "conditional" &&
-              order["reason"].text.find("assumes") != std::string::npos,
-          "a conditional operation: " + order.dump());
+    const Json cosine = help_json("Interval.cos")["proof"];
+    check(cosine["status"].text == "conditional" &&
+              cosine["reason"].text.find("at the reals") != std::string::npos,
+          "a conditional operation: " + cosine.dump());
     // proven in part: a layer kind without a theorem keeps the whole from being proven
     const Json evaluate = help_json("NeuralNetwork.evaluate")["proof"];
     const Json &operations = evaluate["rows"][0]["operations"];
@@ -330,7 +330,7 @@ void the_query() {
     }
     check(counted == all["count"].integer() && all["counts"]["conditional"].integer() > 0,
           "the counts by status");
-    check(aux_any(proofs("conditional")["results"], "name", "NeuralNetwork.compute_fgsm_attack"),
+    check(aux_any(proofs("conditional")["results"], "name", "Interval.cos"),
           "a conditional operation is found");
     check(test::raises([] { proofs("maybe"); }, Error::wrong_value, "status"), "a wrong status");
     check(test::raises([] { proofs("", "", "upper"); }, Error::wrong_value, "guarantee"),

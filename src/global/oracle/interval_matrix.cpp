@@ -118,10 +118,8 @@ std::pair<Interval, Interval> IntervalMatrix::expm_split(bool dependent, int64_t
 }
 std::optional<Interval> IntervalMatrix::expm_series(int64_t max_order, int64_t style,
                                                     int64_t scaling) const {
-    return ask("intervalMatrix.expmSeries", {{"IM", bounds_},
-                                             {"maxOrder", max_order},
-                                             {"style", style},
-                                             {"scaling", scaling}})
+    return ask("intervalMatrix.expmSeries",
+               {{"IM", bounds_}, {"maxOrder", max_order}, {"style", style}, {"scaling", scaling}})
         .get<std::optional<Interval>>("IM");
 }
 Interval IntervalMatrix::expm_sum(int64_t max_order) const {

@@ -880,7 +880,7 @@ def _verify_nonlinear(instance, timeout):
     session = counterexample._session_v2(onnx_path)
     onnx_in = session.get_inputs()[0]
     shape = [d if isinstance(d, int) and d > 0 else 1 for d in onnx_in.shape]
-    writer = Property(2, prop.num_inputs, prop.num_outputs, [], prop.source)
+    writer = Property(2, prop.num_inputs, prop.num_outputs, [], prop.query)
     found = {}
 
     def replay(x):
