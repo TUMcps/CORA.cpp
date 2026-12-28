@@ -13,6 +13,7 @@
 //           Zonotope Z(P, method);
 //           Zonotope Z(bundle);
 //           Zonotope Z(poly);
+//           Zonotope X(S);
 //
 // Inputs:
 //           I - an interval of dimension n
@@ -30,6 +31,7 @@
 //             "outer" (default)       P: a zonotope that contains the polytope
 //             "inner"                 P: Error::not_supported
 //             "exact"                 P: Error::not_supported
+//           S - a spectrahedral shadow of dimension n: the set of S.zonotope(), which holds it
 //
 // Outputs:
 //           Z - the zonotope: exact for an interval, otherwise a zonotope that contains the set or,
@@ -52,6 +54,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -76,6 +79,8 @@ Zonotope::Zonotope(const Polytope &P, const std::string &method) : Zonotope(P.zo
 Zonotope::Zonotope(const ZonoBundle &bundle) : Zonotope(bundle.zonotope()) {}
 
 Zonotope::Zonotope(const PolyZonotope &poly) : Zonotope(poly.zonotope()) {}
+
+Zonotope::Zonotope(const SpectraShadow &S) : Zonotope(S.zonotope()) {}
 
 } // namespace cora::sets
 

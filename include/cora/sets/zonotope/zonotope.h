@@ -167,6 +167,9 @@ class Zonotope : public ContSet {
     /// The zonotope of another set class, as the member of that class.
     explicit Zonotope(const Interval &I);
 
+    /// The zonotope of S.zonotope(), which holds the spectrahedral shadow.
+    explicit Zonotope(const SpectraShadow &S);
+
     /// The zonotope that holds a capsule.
     explicit Zonotope(const Capsule &C);
 

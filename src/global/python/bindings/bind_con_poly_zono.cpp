@@ -22,6 +22,7 @@
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -258,6 +259,8 @@ void bind_con_poly_zono(py::module_ &m) {
         .def(py::init<const Capsule &>(), py::arg("C"), docs::ConPolyZono_ConPolyZono_Capsule)
         .def(py::init<const Polytope &>(), py::arg("P"), docs::ConPolyZono_ConPolyZono_Polytope)
         .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_Interval)
+        .def(py::init<const SpectraShadow &>(), py::arg("S"),
+             docs::ConPolyZono_ConPolyZono_SpectraShadow)
         .def(py::init<const std::vector<Taylm> &>(), py::arg("T"),
              docs::ConPolyZono_ConPolyZono_vectorTaylm)
         .def(py::init<PolyZonotope, PolyLevelSet>(), py::arg("pZ"), py::arg("cons"),

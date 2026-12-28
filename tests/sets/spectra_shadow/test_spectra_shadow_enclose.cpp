@@ -18,7 +18,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
-#include "cora/sets/set.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "sets/spectra_shadow/spectra_testing.h"
 #include "testing.h"

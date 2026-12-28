@@ -291,7 +291,9 @@ void bind_con_zonotope(py::module_ &m) {
              docs::ConZonotope_ConZonotope_Polytope_string_optionalInterval)
         .def(py::init<const ZonoBundle &>(), py::arg("zB"),
              docs::ConZonotope_ConZonotope_ZonoBundle)
-        .def(py::init<const Interval &>(), py::arg("I"), docs::ConZonotope_ConZonotope_Interval);
+        .def(py::init<const Interval &>(), py::arg("I"), docs::ConZonotope_ConZonotope_Interval)
+        .def(py::init<const SpectraShadow &>(), py::arg("S"),
+             docs::ConZonotope_ConZonotope_SpectraShadow);
 
 
     // Basic ---------------------------------------------------------------------------------------

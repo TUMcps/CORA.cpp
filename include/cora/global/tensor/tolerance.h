@@ -299,6 +299,20 @@ inline constexpr double kSemidefShortStep = 1e-8; ///< a step this short ends th
 inline constexpr double kSemidefRank = 1e-12;     ///< a pivot below this (relative) is 0
 
 
+// Spectrahedral shadows ---------------------------------------------------------------------------
+
+/// is_full_dim: a direction of at most this infinity norm does not extend the affine hull.
+inline constexpr double kShadowSubspace = 1e-6;
+/// rand_point of a shadow: a set this small is a point.
+inline constexpr double kShadowPoint = 1e-5;
+/// The ball walk in a shadow accepts a step this near the set.
+inline constexpr double kShadowStep = 1e-8;
+/// The cost of a free diagonal variable in the second try of a program of a shadow.
+inline constexpr double kShadowPrice = 1e-8;
+/// A recession direction of a shadow lowers the cost by more than this share of it.
+inline constexpr double kShadowRay = 1e-5;
+
+
 // Gains of observers ------------------------------------------------------------------------------
 
 inline constexpr double kObserverRate = 1e-3;  ///< the width at which the search of a rate ends

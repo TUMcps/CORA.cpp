@@ -7,7 +7,6 @@
 //           Tensor A = priv_equalities(b, R);
 //           Tensor A = priv_blocks({A1, A2});
 //           Tensor A = priv_with_variables(A1, before, after);
-//           priv_refuse(operation);
 //
 // Inputs:
 //           b - the right-hand sides (r)
@@ -16,7 +15,6 @@
 //           A2 - those of another one in the same variables
 //           before - the number of new variables before those of A1
 //           after - the number of new variables after them
-//           operation - the name of an operation that needs a semidefinite program
 //
 // Outputs:
 //           A - the matrices: of R beta <= b, of R beta = b, of both inequalities, and of A1 in the
@@ -39,7 +37,6 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -55,9 +52,6 @@ Tensor priv_blocks(const std::vector<Tensor> &parts);
 
 /// The matrices with zero matrices for `before` variables before and `after` variables after.
 Tensor priv_with_variables(const Tensor &A, int64_t before, int64_t after);
-
-/// Raises Error::not_supported: the operation of that name needs a semidefinite program.
-[[noreturn]] void priv_refuse(const std::string &operation);
 
 } // namespace cora::sets
 
