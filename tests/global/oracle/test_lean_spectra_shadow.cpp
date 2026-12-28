@@ -42,6 +42,7 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"

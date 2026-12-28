@@ -26,6 +26,7 @@
 
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zoo/zoo.h"
@@ -34,7 +35,6 @@
 
 #include <cstddef>
 #include <string>
-#include <variant>
 #include <vector>
 
 using namespace cora;
