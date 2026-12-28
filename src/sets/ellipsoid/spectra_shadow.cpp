@@ -31,11 +31,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
-#include "sets/spectra_shadow/private/priv.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "sets/spectra_shadow/private/priv.h"
 
 #include <cstdint>
 #include <string>

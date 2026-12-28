@@ -140,6 +140,7 @@ int main() {
         }
     });
 
+    // the negations and the set itself
     oracle::run("taylm.uminus", [](oracle::Random &rnd) {
         const std::vector<Zoo> x = aux_zoos(rnd);
         for (const std::size_t a : {std::size_t(3), std::size_t(4)}) {
@@ -161,6 +162,7 @@ int main() {
             "operator*", rnd, [](const Zoo &a, const Zoo &b) { return a * b; }, model, product);
     });
 
+    // the quotients and the range
     oracle::run("taylm.rdivide", [&](oracle::Random &rnd) {
         aux_pairs("rdivide", rnd, quotient, quotient, quotient);
         aux_pairs(

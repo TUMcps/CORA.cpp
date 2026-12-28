@@ -1,10 +1,10 @@
-// test_lean_spectra_shadow - spectrahedral shadows against the CORALean oracle (its
-// `spectraShadow.*` ops)
+// test_lean_spectra_shadow - spectrahedral shadows against the CORALean oracle
 //
-// The constructions on random shadows: the matrices, the center and the generators are compared
-// entry by entry. The operands of the oracle are built from CORA.cpp's matrices, so each operation
-// is compared on its own; the conversions take the sets themselves. Random operands have no zero
-// entries, so the signs of the structural zeros are those of the constructions.
+// The constructions on random shadows (the `spectraShadow.*` ops): the matrices, the center and the
+// generators are compared entry by entry. The operands of the oracle are built from CORA.cpp's
+// matrices, so each operation is compared on its own; the conversions take the sets themselves.
+// Random operands have no zero entries, so the signs of the structural zeros are those of the
+// constructions.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
@@ -126,6 +126,7 @@ void aux_operations() {
                 lean::ask("spectraShadow.mtimes", {{"S", aux_wire(S)}, {"M", lean::Tensor(M)}}));
         }
     });
+    // the images of one set
     oracle::run("spectraShadow.project", [](oracle::Random &rnd) {
         const SpectraShadow S = aux_shadow(rnd, 4);
         const std::vector<int64_t> dims{2, 0, 3};
@@ -139,6 +140,7 @@ void aux_operations() {
                       lean::ask("spectraShadow.and", {{"S", aux_wire(S)}, {"S2", aux_wire(T)}}));
         }
     });
+    // the hulls, both names
     oracle::run("spectraShadow.convHull", [](oracle::Random &rnd) {
         for (const int64_t n : {1, 2}) {
             const SpectraShadow S = aux_shadow(rnd, n), T = aux_shadow(rnd, n);
@@ -161,6 +163,7 @@ void aux_operations() {
             aux_check("Inf", SpectraShadow::inf(n), lean::ask("spectraShadow.inf", {{"n", n}}));
         }
     });
+    // the matrices of the existential representation
     oracle::run("spectraShadow.generateESumRep", [](oracle::Random &rnd) {
         const SpectraShadow S = aux_shadow(rnd, 2);
         const auto [B, C] = S.existential();
