@@ -6748,10 +6748,12 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_expr_elementary.cpp",
+    "tests/global/oracle/test_lean_expr_range_arithmetic.cpp",
     "tests/global/oracle/test_lean_interval_power.cpp"
    ],
    "rows": [
-    "contSet/interval/power"
+    "contSet/interval/power",
+    "coracpp/expr/range_arithmetic"
    ]
   },
   "interval.prod": {
@@ -26119,6 +26121,21 @@
     "coracpp/expr/evalPoint": {
      "ops": [
       "global.expr:points"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_expr_range_arithmetic.cpp": {
+   "ops": [
+    "interval.power"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/range_arithmetic": {
+     "ops": [
+      "interval.power"
      ],
      "certified": true,
      "kind": "rounded"

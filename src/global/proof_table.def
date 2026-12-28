@@ -5820,6 +5820,7 @@ PROOF_ROW(
     "global.expr:points",
     "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; "
     "the ranges over boxes are not certified")
+PROOF_ROW("coracpp/expr/range_arithmetic", "", "interval.power", "")
 PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
 PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
 PROOF_ROW("coracpp/global/exact_time", "", "global.exactTime", "")
