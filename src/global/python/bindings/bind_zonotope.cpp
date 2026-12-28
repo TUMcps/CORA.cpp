@@ -366,7 +366,8 @@ void bind_zonotope(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Interval &>(), py::arg("I"), docs::Zonotope_Zonotope_Interval)
+    cls.def(py::init<const SpectraShadow &>(), py::arg("S"), docs::Zonotope_Zonotope_SpectraShadow)
+        .def(py::init<const Interval &>(), py::arg("I"), docs::Zonotope_Zonotope_Interval)
         .def(py::init<const Capsule &>(), py::arg("C"), docs::Zonotope_Zonotope_Capsule)
         .def(py::init<const ConZonotope &, const std::string &>(), py::arg("cz"),
              py::arg("method") = "nullSpace", docs::Zonotope_Zonotope_ConZonotope_string)

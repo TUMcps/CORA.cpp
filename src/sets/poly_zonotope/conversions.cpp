@@ -13,6 +13,7 @@
 //           PolyZonotope pZ(P);
 //           PolyZonotope pZ(bundle);
 //           PolyZonotope pZ(T);
+//           PolyZonotope X(S);
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
@@ -23,6 +24,7 @@
 //           P - a bounded polytope of dimension n, not a batch
 //           bundle - a zonotope bundle of dimension n, not a batch
 //           T - the Taylor models of the n coordinates, a list (Error::wrong_value if empty)
+//           S - a spectrahedral shadow of dimension n: the set of S.zonotope(), which holds it
 //
 // Outputs:
 //           pZ - the polynomial zonotope of the set, with dependent generators only: E = I and new
@@ -46,6 +48,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -73,6 +76,8 @@ PolyZonotope::PolyZonotope(const Ellipsoid &E) : PolyZonotope(E.poly_zonotope())
 PolyZonotope::PolyZonotope(const Polytope &P) : PolyZonotope(P.poly_zonotope()) {}
 
 PolyZonotope::PolyZonotope(const ZonoBundle &bundle) : PolyZonotope(bundle.poly_zonotope()) {}
+
+PolyZonotope::PolyZonotope(const SpectraShadow &S) : PolyZonotope(S.zonotope()) {}
 
 } // namespace cora::sets
 

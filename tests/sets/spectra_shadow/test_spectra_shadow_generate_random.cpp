@@ -2,14 +2,15 @@
 //
 //   PROPERTY   the sizes; the variables of the centers of the ellipsoid and the polytope solve the
 //              inequality of a set without a polytope part; a degenerate set lies in a plane
-//   ERROR      one generator, a degenerate unbounded set, a distribution that is not known
+//   ERROR      one generator, a degenerate unbounded line, a distribution that is not known
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   28-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: generateRandom.m without its sets that are unbounded and degenerate
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@spectraShadow/generateRandom.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -49,12 +50,15 @@ int main() {
                      Error::wrong_value) &&
             test::raises(
                 [&] {
-                    SpectraShadow::generate_random(rng, 2, std::nullopt, 4, "exp", false, true);
+                    SpectraShadow::generate_random(rng, 1, std::nullopt, 4, "exp", false, true);
                 },
                 Error::not_supported) &&
             test::raises([&] { SpectraShadow::generate_random(rng, 2, std::nullopt, 4, "normal"); },
                          Error::wrong_value),
-        "refused: one generator, degenerate and unbounded, normal");
+        "refused: one generator, a degenerate unbounded line, normal");
+    const SpectraShadow open =
+        SpectraShadow::generate_random(rng, 2, std::nullopt, 4, "uniform", false, true);
+    check(!open.is_bounded() && !open.is_full_dim(), "unbounded and degenerate");
     ChecksScope off(false);
     check(SpectraShadow::generate_random(rng, 2).dim() == 2, "valid with checks off");
     return test::finish("spectra_shadow generate_random");

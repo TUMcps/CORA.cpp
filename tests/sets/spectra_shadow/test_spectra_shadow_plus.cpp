@@ -18,7 +18,6 @@
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
-#include "cora/sets/set.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "sets/spectra_shadow/spectra_testing.h"
 #include "testing.h"

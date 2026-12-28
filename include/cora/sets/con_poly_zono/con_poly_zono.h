@@ -80,6 +80,7 @@
 
 namespace cora::sets {
 
+class SpectraShadow;
 class Capsule;
 class Ellipsoid;
 class Polytope;
@@ -151,6 +152,9 @@ class ConPolyZono : public ContSet {
 
     /// The set of a zonotope: its generators dependent on the identity exponents, no constraint.
     explicit ConPolyZono(const Zonotope &Z);
+
+    /// The set of S.zonotope(), which holds the spectrahedral shadow.
+    explicit ConPolyZono(const SpectraShadow &S);
 
     /// The set of a polynomial zonotope, without a constraint.
     explicit ConPolyZono(const PolyZonotope &poly);

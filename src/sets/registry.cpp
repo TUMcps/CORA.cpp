@@ -807,6 +807,11 @@ constexpr Table aux_build() {
     aux_add_predicates<BinaryOp::contains, ZonoBundle, Ellipsoid, Capsule, Polytope, ConZonotope>(
         t,
         [](const ZonoBundle &B, const auto &S, Tol tol) { return aux_facets_contain(B, S, tol); });
+    // a spectrahedral shadow is convex: the vertices decide
+    aux_add_predicates<BinaryOp::contains, SpectraShadow, Interval, Polytope, ConZonotope,
+                       ZonoBundle, Zonotope>(t, [](const SpectraShadow &P, const auto &S, Tol tol) {
+        return P.contains(S, "exact", tol);
+    });
     // an ellipsoid and a capsule are convex: the vertices decide
     aux_add_predicates<BinaryOp::contains, Ellipsoid, Polytope, ConZonotope, ZonoBundle>(
         t,

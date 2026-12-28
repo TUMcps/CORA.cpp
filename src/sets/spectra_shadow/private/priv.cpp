@@ -7,7 +7,6 @@
 //           Tensor A = priv_equalities(b, R);
 //           Tensor A = priv_blocks({A1, A2});
 //           Tensor A = priv_with_variables(A1, before, after);
-//           priv_refuse(operation);
 //
 // Inputs:
 //           b - the right-hand sides (r)
@@ -16,7 +15,6 @@
 //           A2 - those of another one in the same variables
 //           before - the number of new variables before those of A1
 //           after - the number of new variables after them
-//           operation - the name of an operation that needs a semidefinite program
 //
 // Outputs:
 //           A - the matrices (m + 1, k, k)
@@ -34,11 +32,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/spectra_shadow/private/priv.h"
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -89,13 +85,6 @@ Tensor priv_with_variables(const Tensor &A, int64_t before, int64_t after) {
     return Tensor::concat({A.slice(0, 0, 1), A.zeros_like({before, k, k}), A.slice(0, 1, m),
                            A.zeros_like({after, k, k})},
                           0);
-}
-
-void priv_refuse(const std::string &operation) {
-    // 1. by its name
-    CORA_FAIL(Error::not_supported, "SpectraShadow." + operation +
-                                        " needs a semidefinite program, and there is no solver "
-                                        "for it");
 }
 
 } // namespace cora::sets

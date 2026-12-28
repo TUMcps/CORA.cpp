@@ -102,6 +102,7 @@ class Expr;
 
 namespace cora::sets {
 
+class SpectraShadow;
 /// The exponent matrix E (h generators, p factors): one entry per dependent generator holding
 /// its p exponents.
 using Exponents = std::vector<std::vector<int>>;
@@ -188,6 +189,9 @@ class PolyZonotope : public ContSet {
     /// The zonotope as a polynomial zonotope: its generators are dependent, E = I, and the
     /// identifiers are 1, 2, ...
     explicit PolyZonotope(const Zonotope &Z);
+
+    /// The set of S.zonotope(), which holds the spectrahedral shadow.
+    explicit PolyZonotope(const SpectraShadow &S);
 
     /// The interval as a polynomial zonotope: the one of its zonotope.
     explicit PolyZonotope(const Interval &I);

@@ -4,9 +4,9 @@
 //
 // with symmetric matrices A_j (k, k). All zonotopes, polytopes, ellipsoids and capsules are such
 // sets, and so are their sums, products, intersections, hulls and images, which are computed
-// exactly on the matrices. What needs the points of the set, its bounds or a test, is a
-// semidefinite program; there is no solver for it here, and these operations raise
-// Error::not_supported.
+// exactly on the matrices. The points of the set, its bounds and the tests are programs over beta:
+// linear for a polytopic shadow, else semidefinite, with the accuracy of the solver; bounds are
+// enlarged by its error. A set without interior points in its matrix inequality may not be solved.
 //
 // Syntax:
 //           SpectraShadow S(A);
@@ -130,18 +130,32 @@ class SpectraShadow : public ContSet {
     /// The set of a capsule: its segment plus its ball.
     explicit SpectraShadow(const Capsule &C);
 
-    /// Refused: the enclosing polytope needs the support function in many directions.
-    Polytope polytope() const;
+    /// A polytope of dimension 1 to 3 inside the set, type "inner" (the hull of points of the
+    /// boundary in `splits` directions), or around it, "outer" (the halfspaces of the directions).
+    Polytope polytope(const std::string &type = "inner", int splits = 100) const;
 
-    /// Refused: the enclosing zonotope needs the bounds of the variables; the other conversions
-    /// start from it.
+    /// A zonotope that holds the set: the box of the variables, mapped by the generators;
+    /// Error::not_supported if a variable with a generator has no bounds.
     Zonotope zonotope() const;
+
+    /// The bundle of the one zonotope(), which holds the set.
+    ZonoBundle zono_bundle() const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
     /// The Cartesian product.
     SpectraShadow cart_prod(const SpectraShadow &S) const;
+
+    /// Whether the set holds each point of p (..., N, n), or the one point (n), a mask (..., N),
+    /// up to the distance tol in the infinity norm and the accuracy of the solver.
+    Mask contains(const Tensor &p, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// Whether the set holds S: method "exact" for a polytopic S (its vertices), "approx" by the
+    /// vertices of the box of S, where false means not shown.
+    bool contains(const ContSet &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
 
     /// The convex hull of the union, exact for unbounded and empty sets too.
     SpectraShadow convex_hull(const SpectraShadow &S) const;
@@ -172,6 +186,9 @@ class SpectraShadow : public ContSet {
     /// The intersection.
     SpectraShadow intersect(const SpectraShadow &S) const;
 
+    /// Whether the set has an interior, and a basis (n, k) of the directions it spans.
+    std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
+
     /// M S for a matrix M (k, n).
     SpectraShadow linear_map(const Tensor &M) const;
 
@@ -193,6 +210,8 @@ class SpectraShadow : public ContSet {
     SupportVector support_vector_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     Record record_impl() const override;

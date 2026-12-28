@@ -10,6 +10,7 @@
 //           ConZonotope cz(P, method);
 //           ConZonotope cz(P, method, box);
 //           ConZonotope cz(bundle);
+//           ConZonotope X(S);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
@@ -22,6 +23,7 @@
 //                                             their extremes
 //           box - an interval that contains P, used by "exact:supportFunc"; default: the interval
 //             enclosure of P
+//           S - a spectrahedral shadow of dimension n: the set of S.zonotope(), which holds it
 //
 // Outputs:
 //           cz - the constrained zonotope: the set itself, exact for every conversion
@@ -42,7 +44,9 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <optional>
 #include <string>
@@ -61,6 +65,8 @@ ConZonotope::ConZonotope(const Polytope &P, const std::string &method,
     : ConZonotope(P.con_zonotope(method, box)) {}
 
 ConZonotope::ConZonotope(const ZonoBundle &bundle) : ConZonotope(bundle.con_zonotope()) {}
+
+ConZonotope::ConZonotope(const SpectraShadow &S) : ConZonotope(S.zonotope()) {}
 
 } // namespace cora::sets
 
