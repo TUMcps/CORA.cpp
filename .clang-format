@@ -3,6 +3,8 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 100
+# a tag of a CORA file is read from one line, also a long one
+CommentPragmas: '^ (CORA|PROPERTY|ORACLE):'
 AccessModifierOffset: -2
 PointerAlignment: Right
 AllowShortFunctionsOnASingleLine: All

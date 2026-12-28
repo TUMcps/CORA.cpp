@@ -856,6 +856,7 @@ void bind_hybrid(py::module_ &m);
 void bind_partition(py::module_ &m);
 void bind_road(py::module_ &m);
 void bind_markov_chain(py::module_ &m);
+void bind_traffic(py::module_ &m);
 void bind_spaceex(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);

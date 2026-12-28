@@ -112,6 +112,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_partition(m);
     bind_road(m);
     bind_markov_chain(m);
+    bind_traffic(m);
     bind_spaceex(m);
     // the oracle and the other modules
     bind_lean(m);

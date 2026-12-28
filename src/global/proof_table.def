@@ -6452,6 +6452,9 @@ PROOF_FILE(
     "contDynamics/linearSysDT/linearSysDT")
 PROOF_FILE("include/cora/dynamics/markov_chain/markov_chain.h", "others/markovchain/markovchain")
 PROOF_FILE(
+    "include/cora/dynamics/markov_chain/traffic.h",
+    "others/simulation/simulate others/simulation/simulateOptimized")
+PROOF_FILE(
     "include/cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h",
     "contDynamics/neurNetContrSys/neurNetContrSys")
 PROOF_FILE(
@@ -7467,23 +7470,41 @@ PROOF_FILE(
     "markovchain/priv_transitionProbability_reach")
 PROOF_FILE(
     "src/dynamics/markov_chain/follow.cpp",
-    "others/simulation/priv_autonomousDriving others/simulation/priv_autonomousDrivingOptimized")
+    "others/simulation/priv_autonomousDriving others/simulation/priv_"
+    "autonomousDrivingOptimized others/simulation/priv_autonomousDrivingOptimizedPosOnly")
 PROOF_FILE(
     "src/dynamics/markov_chain/initial_probability.cpp",
     "others/simulation/initialProbability")
+PROOF_FILE(
+    "src/dynamics/markov_chain/interaction_limits.cpp",
+    "others/simulation/priv_vehicleFollowing others/simulation/priv_vehicleFollowingOptimized")
 PROOF_FILE("src/dynamics/markov_chain/joint.cpp", "others/markovchain/convertTransitionMatrix")
+PROOF_FILE(
+    "src/dynamics/markov_chain/lane_change.cpp",
+    "others/simulation/priv_laneChangeEvolution others/simulation/priv_laneChangeProbability "
+    "others/simulation/priv_laneChangeProbabilityOptimized others/simulation/priv_laneChanging "
+    "others/simulation/priv_laneChangingOptimized others/simulation/priv_motivation others/"
+    "simulation/priv_motivationOptimized others/simulation/priv_singleStepDriving others/"
+    "simulation/priv_singleStepDrivingOptimized")
 PROOF_FILE("src/dynamics/markov_chain/marginal.cpp", "others/simulation/priv_project")
 PROOF_FILE("src/dynamics/markov_chain/markov_chain.cpp", "others/markovchain/markovchain")
 PROOF_FILE("src/dynamics/markov_chain/mean_along.cpp", "others/simulation/priv_avgVelocityOnPath")
 PROOF_FILE("src/dynamics/markov_chain/private/priv.cpp", "others/simulation/priv_gammaMatrix")
 PROOF_FILE("src/dynamics/markov_chain/private/priv.h", "others/simulation/priv_gammaMatrix")
 PROOF_FILE(
+    "src/dynamics/markov_chain/road_crossing.cpp",
+    "others/simulation/priv_roadCrossing others/simulation/priv_roadCrossingOptimized")
+PROOF_FILE(
     "src/dynamics/markov_chain/simulate.cpp",
     "others/simulation/get others/simulation/priv_combine others/simulation/priv_"
     "combineOptimized others/simulation/priv_driving others/simulation/priv_drivingOptimized "
     "others/simulation/priv_freeDriving others/simulation/priv_freeDrivingOptimized others/"
-    "simulation/priv_normalize others/simulation/priv_singleStepDriving others/simulation/priv_"
-    "singleStepDrivingOptimized others/simulation/set others/simulation/simulation")
+    "simulation/priv_inputDist others/simulation/priv_inputDistOptimized others/simulation/"
+    "priv_singleStepDriving others/simulation/priv_singleStepDrivingOptimized others/"
+    "simulation/set others/simulation/simulation")
+PROOF_FILE(
+    "src/dynamics/markov_chain/speed_restriction.cpp",
+    "others/simulation/priv_speedRestriction others/simulation/priv_speedRestrictionOptimized")
 PROOF_FILE("src/dynamics/markov_chain/stretch.cpp", "others/markovchain/stretch")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp",
