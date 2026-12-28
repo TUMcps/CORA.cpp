@@ -44,6 +44,16 @@
   }
  },
  "overrides": {
+  "stl.convert2set": {
+   "status": "reals",
+   "reason": "at the reals, every state satisfying the linear predicate lies in the polytope",
+   "lean": [
+    "STL.Tree.convert2setFloat"
+   ],
+   "theorems": [
+    "STL.Tree.mem_convert2setFloat"
+   ]
+  },
   "stl.assignIdentifiers": {
    "status": "reals",
    "reason": "at the reals, two traces on which every numbered part agrees satisfy the formula at the same times",
