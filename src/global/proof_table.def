@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("fa15f2118ae3e1df6dfd785070b39e4fbe530e2a")
+PROOF_COMMIT("f295fed2805335ecdcac8637b436eb6fbaaa0311")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -5925,6 +5925,10 @@ PROOF_FILE(
     "contDynamics/contDynamics/contDynamics")
 PROOF_FILE("include/cora/dynamics/dynamics/dynamics.h", "contDynamics/contDynamics/contDynamics")
 PROOF_FILE(
+    "include/cora/dynamics/dynamics/falsify.h",
+    "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
+    "nonlinearSysDT/falsify")
+PROOF_FILE(
     "include/cora/dynamics/dynamics/test_suite.h",
     "contDynamics/contDynamics/createTestSuite")
 PROOF_FILE(
@@ -6069,6 +6073,9 @@ PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h",
     "contDynamics/linearSysDT/priv_observe_volMinB")
 PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/conf_synth_gray.h",
+    "contDynamics/linearSysDT/confSynth_gray")
+PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/linear_sys_dt.h",
     "contDynamics/linearSysDT/linearSysDT")
 PROOF_FILE(
@@ -6115,6 +6122,9 @@ PROOF_FILE(
     "include/cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h",
     "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton")
 PROOF_FILE("include/cora/dynamics/partition/partition.h", "others/partition/partition")
+PROOF_FILE(
+    "include/cora/dynamics/power_system/power_system.h",
+    "others/powerSystem2cora/loadPowerSystemCase others/powerSystem2cora/powerSystem2cora")
 PROOF_FILE("include/cora/dynamics/spaceex/spaceex.h", "others/spaceex2cora/spaceex2cora")
 PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/trajectory")
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
@@ -6328,6 +6338,10 @@ PROOF_FILE(
     "contDynamics/contDynamics/display contDynamics/contDynamics/getPrintSystemInfo "
     "contDynamics/contDynamics/printSystem")
 PROOF_FILE(
+    "src/dynamics/dynamics/falsify.cpp",
+    "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
+    "nonlinearSysDT/falsify")
+PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
 PROOF_FILE(
@@ -6525,6 +6539,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/transition/transition.cpp",
     "hybridDynamics/transition/transition")
+PROOF_FILE("src/dynamics/hybrid_automaton/verify.cpp", "hybridDynamics/hybridDynamics/verify")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/algorithms/lin_param_standard.cpp",
     "contDynamics/linParamSys/initReach contDynamics/linParamSys/post")
@@ -6616,6 +6631,9 @@ PROOF_FILE(
     "contDynamics/linearSys/falsify")
 PROOF_FILE(
     "src/dynamics/linear_sys/falsify/private/priv_falsify_grid.cpp",
+    "contDynamics/linearSys/falsify")
+PROOF_FILE(
+    "src/dynamics/linear_sys/falsify/private/priv_falsify_refine.cpp",
     "contDynamics/linearSys/falsify")
 PROOF_FILE("src/dynamics/linear_sys/generate_random.cpp", "contDynamics/linearSys/generateRandom")
 PROOF_FILE(
@@ -6911,6 +6929,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/algorithms/discrete_standard.cpp",
     "contDynamics/linearSysDT/reach")
+PROOF_FILE(
+    "src/dynamics/linear_sys_dt/conf_synth_gray.cpp",
+    "contDynamics/linearSysDT/confSynth_gray")
 PROOF_FILE("src/dynamics/linear_sys_dt/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/display.cpp",
@@ -7231,6 +7252,13 @@ PROOF_FILE("src/dynamics/nonlinear_sys_dt/identify.cpp", "contDynamics/nonlinear
 PROOF_FILE(
     "src/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.cpp",
     "contDynamics/nonlinearSysDT/nonlinearSysDT")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys_dt/observe.cpp",
+    "contDynamics/contDynamics/observe contDynamics/nonlinearSysDT/executeObserver "
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA contDynamics/nonlinearSysDT/priv_observe_"
+    "FRadB contDynamics/nonlinearSysDT/priv_observe_FRadC contDynamics/nonlinearSysDT/priv_"
+    "observe_intersectionFreeAdaptive contDynamics/nonlinearSysDT/priv_observe_volMinA "
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB")
 PROOF_FILE("src/dynamics/nonlinear_sys_dt/output_set.cpp", "contDynamics/contDynamics/outputSet")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys_dt/private/priv_general_output.cpp",
@@ -7286,6 +7314,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/simulate_random.cpp",
     "hybridDynamics/parallelHybridAutomaton/simulateRandom")
+PROOF_FILE(
+    "src/dynamics/parallel_hybrid_automaton/verify.cpp",
+    "hybridDynamics/hybridDynamics/verify")
 PROOF_FILE("src/dynamics/partition/cell_center.cpp", "others/partition/cellCenter")
 PROOF_FILE("src/dynamics/partition/cell_indices.cpp", "others/partition/cellIndices")
 PROOF_FILE("src/dynamics/partition/cell_intervals.cpp", "others/partition/cellIntervals")
@@ -7299,6 +7330,14 @@ PROOF_FILE(
 PROOF_FILE("src/dynamics/partition/intersecting_cells.cpp", "others/partition/intersectingCells")
 PROOF_FILE("src/dynamics/partition/nr_of_cells.cpp", "others/partition/nrOfCells")
 PROOF_FILE("src/dynamics/partition/partition.cpp", "others/partition/partition")
+PROOF_FILE(
+    "src/dynamics/power_system/load_power_system_case.cpp",
+    "others/powerSystem2cora/loadPowerSystemCase")
+PROOF_FILE(
+    "src/dynamics/power_system/power_system2cora.cpp",
+    "others/powerSystem2cora/powerSystem2cora others/powerSystem2cora/priv_"
+    "generateConstraintEquations others/powerSystem2cora/priv_generateDynamicEquations others/"
+    "powerSystem2cora/priv_reorderBuses others/powerSystem2cora/priv_symPowerVariables")
 PROOF_FILE(
     "src/dynamics/spaceex/cora2spaceex.cpp",
     "others/cora2spaceex/cora2spaceex others/cora2spaceex/priv_assignment_cora2spaceex others/"
@@ -7808,6 +7847,7 @@ PROOF_FILE(
     "src/sets/con_poly_zono/private/priv_constrained_plane_pieces.cpp",
     "contSet/conPolyZono/vertices_")
 PROOF_FILE("src/sets/con_poly_zono/quad_map.cpp", "contSet/conPolyZono/quadMap")
+PROOF_FILE("src/sets/con_poly_zono/rand_point.cpp", "contSet/conPolyZono/randPoint_")
 PROOF_FILE("src/sets/con_poly_zono/reduce.cpp", "contSet/conPolyZono/reduce")
 PROOF_FILE("src/sets/con_poly_zono/reduce_constraints.cpp", "contSet/conPolyZono/reduceConstraints")
 PROOF_FILE("src/sets/con_poly_zono/representsa.cpp", "contSet/conPolyZono/representsa_")
