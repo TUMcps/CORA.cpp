@@ -365,6 +365,8 @@ class ConPolyZono : public ContSet {
     // the enclosures, the random points and the plot (one file each)
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_type_impl(int64_t num_samples, const std::string &type,
+                                Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
     Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
