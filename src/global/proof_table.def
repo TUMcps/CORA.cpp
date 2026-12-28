@@ -6619,6 +6619,7 @@ PROOF_FILE(
     "nnOptimizer/print nn/nnSGDOptimizer/nnSGDOptimizer nn/nnSGDOptimizer/print")
 PROOF_FILE("include/cora/nn/train/train.h", "nn/neuralNetwork/train")
 PROOF_FILE("include/cora/nn/train/trainer.h", "nn/neuralNetwork/train")
+PROOF_FILE("include/cora/nn/vnnlib/vnnlib.h", "others/neuralnetwork2cora/vnnlib2cora")
 PROOF_FILE(
     "include/cora/sets/capsule/capsule.h",
     "contSet/capsule/capsule contSet/capsule/dim contSet/capsule/isnan")
@@ -8362,6 +8363,12 @@ PROOF_FILE("src/nn/train/private/priv_train.h", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/private/priv_train_unavailable.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/private/priv_trainer.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/train.cpp", "nn/neuralNetwork/train")
+PROOF_FILE(
+    "src/nn/vnnlib/parse_vnnlib.cpp",
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1 others/neuralnetwork2cora/priv_vnnlib2cora_"
+    "v2 others/neuralnetwork2cora/vnnlib2cora")
+PROOF_FILE("src/nn/vnnlib/specifications.cpp", "others/neuralnetwork2cora/vnnlib2cora")
+PROOF_FILE("src/nn/vnnlib/vnnlib2cora.cpp", "others/neuralnetwork2cora/vnnlib2cora")
 PROOF_FILE("src/sets/capsule/ball_radius.cpp", "contSet/capsule/radius")
 PROOF_FILE("src/sets/capsule/capsule.cpp", "contSet/capsule/capsule")
 PROOF_FILE("src/sets/capsule/center.cpp", "contSet/capsule/center")
