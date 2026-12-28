@@ -149,6 +149,13 @@ void bind_stl(py::module_ &m) {
 
     // Stl -----------------------------------------------------------------------------------------
 
+    py::class_<StlMilp>(m, "StlMilp", docs::StlMilp)
+        .def_readonly("program", &StlMilp::program, docs::StlMilp_program)
+        .def_readonly("states", &StlMilp::states, docs::StlMilp_states)
+        .def_readonly("robustness", &StlMilp::robustness, docs::StlMilp_robustness)
+        .def_readonly("variables", &StlMilp::variables, docs::StlMilp_variables)
+        .def_readonly("t", &StlMilp::t, docs::StlMilp_t);
+
     py::class_<Stl>(m, "Stl", docs::Stl)
         .def(py::init<bool>(), py::arg("value"), docs::Stl_Stl)
         .def_property_readonly("temporal", &Stl::temporal, docs::Stl_temporal)
@@ -184,6 +191,8 @@ void bind_stl(py::module_ &m) {
         .def("model_check_trace", &aux_stl_model_check_trace, py::arg("x"), py::arg("t"),
              docs::Stl_model_check_trace)
         .def("robustness", &aux_stl_robustness, py::arg("x"), py::arg("t"), docs::Stl_robustness)
+        .def("robustness_encoding_milp", &Stl::robustness_encoding_milp, py::arg("dt"),
+             py::arg("M") = 1000.0, docs::Stl_robustness_encoding_milp)
         .def("gradient_robustness", &aux_stl_gradient_robustness, py::arg("x"), py::arg("t"),
              docs::Stl_gradient_robustness)
         .def("is_predicate", &Stl::is_predicate, docs::Stl_is_predicate)
