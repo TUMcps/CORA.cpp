@@ -1277,7 +1277,7 @@
   "contDynamics/nonlinearSys/getfcn": "property",
   "contDynamics/nonlinearSys/identify": "property",
   "contDynamics/nonlinearSys/initReach": "oracle",
-  "contDynamics/nonlinearSys/initReach_adaptive": "todo",
+  "contDynamics/nonlinearSys/initReach_adaptive": "oracle",
   "contDynamics/nonlinearSys/isequal": "property",
   "contDynamics/nonlinearSys/linReach_adaptive": "oracle",
   "contDynamics/nonlinearSys/linearize": "property",

@@ -7643,7 +7643,7 @@ PROOF_FILE(
     "nonlinearSys/post")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/linearization_adaptive.cpp",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/polynomialization.cpp",
     "contDynamics/nonlinearSys/initReach contDynamics/nonlinearSys/post")
@@ -9978,7 +9978,7 @@ PROOF_ALGORITHM(
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
     "linearization_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
     "param_linearization",
@@ -10028,7 +10028,7 @@ PROOF_ALGORITHM(
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "linearization_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "polynomialization",
