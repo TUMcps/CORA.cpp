@@ -3454,7 +3454,8 @@
   "contSet/zoo/mtimes": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
   "contSet/zoo/rdivide": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
   "contSet/zoo/mrdivide": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
-  "contSet/zoo/interval": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared"
+  "contSet/zoo/interval": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/uplus": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

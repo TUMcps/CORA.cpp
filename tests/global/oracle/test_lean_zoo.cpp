@@ -14,6 +14,7 @@
 // ORACLE: contSet/@zoo/plus.m
 // ORACLE: contSet/@zoo/minus.m
 // ORACLE: contSet/@zoo/uminus.m
+// ORACLE: contSet/@zoo/uplus.m
 // ORACLE: contSet/@zoo/times.m
 // ORACLE: contSet/@zoo/mtimes.m
 // ORACLE: contSet/@zoo/rdivide.m
@@ -145,6 +146,13 @@ int main() {
         for (const std::size_t a : {std::size_t(3), std::size_t(4)}) {
             aux_check("uminus", x[a].uminus(), lean::Taylm(aux_taylm(x[a])).uminus(),
                       lean::Interval(aux_interval(x[a])).uminus());
+        }
+    });
+
+    oracle::run("taylm.uplus", [](oracle::Random &rnd) {
+        for (const Zoo &z : aux_zoos(rnd)) {
+            aux_check("uplus", z.uplus(), lean::Taylm(aux_taylm(z)).uplus(),
+                      lean::Interval(aux_interval(z)).uplus());
         }
     });
 

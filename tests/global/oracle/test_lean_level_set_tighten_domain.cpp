@@ -28,6 +28,7 @@
 // ORACLE: specification/syntaxTree.m:tan
 // ORACLE: specification/syntaxTree.m:atan
 // ORACLE: specification/syntaxTree.m:uminus
+// ORACLE: specification/syntaxTree.m:uplus
 // ORACLE: specification/syntaxTree.m:sum
 // ORACLE: specification/syntaxTree.m:prod
 // ORACLE: specification/syntaxTree.m:mtimes
@@ -129,6 +130,8 @@ void aux_operations(oracle::Random &rnd) {
         {"cos", cos(x) - y * 0.5},
         {"tan", tan(x * 0.2) - y},
         {"atan", atan(x) - y},
+        // uplus is the operand itself
+        {"uplus", x * y - 0.4},
         // the sum and the product of an array, an entry of a matrix product, a squared scalar
         {"sum", (x + y) + 0.5 * x - 0.3},
         {"prod", (x * y) * (x + 5.0) - 0.3},
