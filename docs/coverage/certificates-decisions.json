@@ -44,6 +44,16 @@
   }
  },
  "overrides": {
+  "global.withinTol": {
+   "status": "reals",
+   "reason": "`Float.withinTolQuot`, CORA.cpp's three tests, generic in the scalar: at the reals it answers true exactly if the numbers are within tol absolutely or relative to the smaller magnitude, or equal. The difference and the quotient at round-to-nearest are not covered",
+   "lean": [
+    "Float.withinTolQuot"
+   ],
+   "theorems": [
+    "Float.withinTolQuot_iff"
+   ]
+  },
   "interval.cosExtrema": {
    "status": "reals",
    "reason": "`Float.Interval.cosExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every cosine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
