@@ -19,7 +19,6 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <cstdint>
 
 using namespace cora;
 using namespace cora::sets;
