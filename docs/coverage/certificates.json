@@ -8666,14 +8666,10 @@
    "lean": [
     "LinearReset.synchronizeCora"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.LinearReset.synchronizeCora_apply",
-     "states": "states the result"
-    }
-   ],
-   "status": "proven",
-   "note": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "theorems": [],
+   "status": "unproven",
+   "note": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "missing": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12325,14 +12321,10 @@
    "lean": [
     "NonlinearReset.resolveCora"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.NonlinearReset.resolveCora_apply",
-     "states": "states the result"
-    }
-   ],
-   "status": "proven",
-   "note": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "theorems": [],
+   "status": "unproven",
+   "note": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "missing": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -12986,14 +12978,10 @@
    "lean": [
     "ParallelHybridAutomaton.mergeFlowsLinearCora"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.ParallelHybridAutomaton.mergeFlowsLinearCora_bind",
-     "states": "states the result"
-    }
-   ],
-   "status": "proven",
-   "note": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "theorems": [],
+   "status": "unproven",
+   "note": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "missing": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -13008,14 +12996,10 @@
    "lean": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.ParallelHybridAutomaton.mergeTransitionSetsCora_bind",
-     "states": "states the result"
-    }
-   ],
-   "status": "proven",
-   "note": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "theorems": [],
+   "status": "unproven",
+   "note": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "missing": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "tests": [
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp"
    ],
@@ -29521,7 +29505,7 @@
     "parallelHybridAutomaton.mergeTransitionSets",
     "transition.jump"
    ],
-   "certified": true,
+   "certified": false,
    "rows": {
     "hybridDynamics/linearReset/lift": {
      "ops": [
@@ -29542,13 +29526,13 @@
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
      ],
-     "certified": true
+     "certified": false
     },
     "hybridDynamics/parallelHybridAutomaton/mergeFlows": {
      "ops": [
       "parallelHybridAutomaton.mergeFlows"
      ],
-     "certified": true
+     "certified": false
     },
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants": {
      "ops": [
@@ -29562,13 +29546,13 @@
       "parallelHybridAutomaton.mergeTransitionSets",
       "transition.jump"
      ],
-     "certified": true
+     "certified": false
     },
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets": {
      "ops": [
       "parallelHybridAutomaton.mergeTransitionSets"
      ],
-     "certified": true
+     "certified": false
     },
     "hybridDynamics/parallelHybridAutomaton/reach": {
      "ops": [

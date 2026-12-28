@@ -1279,7 +1279,15 @@ PROOF_OP(
     "CORALean.Transition.toNonlinearResetFloat_encloses",
     "")
 PROOF_OP("linearReset.resolveSound", proven, "", "CORALean.LinearReset.resolveFloat_outer", "")
-PROOF_OP("linearReset.synchronize", proven, "", "CORALean.LinearReset.synchronizeCora_apply", "")
+PROOF_OP(
+    "linearReset.synchronize",
+    unproven,
+    "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus "
+    "the identity on the states that keep their values; the theorem is stated at the reals, so "
+    "it does not cover the rounded run (rule of the certified line: a theorem for the "
+    "computation that runs)",
+    "",
+    "")
 PROOF_OP(
     "linearReset.synchronizeSound",
     proven,
@@ -2068,7 +2076,14 @@ PROOF_OP(
     "",
     "CORALean.NonlinearReset.FloatModel.Encloses.lift",
     "")
-PROOF_OP("nonlinearReset.resolve", proven, "", "CORALean.NonlinearReset.resolveCora_apply", "")
+PROOF_OP(
+    "nonlinearReset.resolve",
+    unproven,
+    "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at "
+    "its binding; the theorem is stated at the reals, so it does not cover the rounded run "
+    "(rule of the certified line: a theorem for the computation that runs)",
+    "",
+    "")
 PROOF_OP(
     "nonlinearReset.resolveBox",
     proven,
@@ -2208,15 +2223,22 @@ PROOF_OP(
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
-    proven,
+    unproven,
+    "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at "
+    "every component's states its flow at the bound inputs (states bound to distinct joint "
+    "states); the theorem is stated at the reals, so it does not cover the rounded run (rule "
+    "of the certified line: a theorem for the computation that runs)",
     "",
-    "CORALean.ParallelHybridAutomaton.mergeFlowsLinearCora_bind",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeTransitionSets",
-    proven,
+    unproven,
+    "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and "
+    "resets are the participants' at the bound states, the others kept (error-free guards, "
+    "states bound to distinct joint states); the theorem is stated at the reals, so it does "
+    "not cover the rounded run (rule of the certified line: a theorem for the computation that "
+    "runs)",
     "",
-    "CORALean.ParallelHybridAutomaton.mergeTransitionSetsCora_bind",
     "")
 PROOF_OP("partition.cellCenter", proven, "", "CORALean.Float.GridPartition.cellCenter_mem", "")
 PROOF_OP(
@@ -5689,13 +5711,12 @@ PROOF_ROW(
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
     "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
-    "and a reset that reads an output equation, are not compared); theorem at the reals")
+    "and a reset that reads an output equation, are not compared)")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
     "",
     "parallelHybridAutomaton.mergeFlows",
-    "linear flows without an output equation of their own (a nonlinear flow is not compared); "
-    "theorem at the reals")
+    "linear flows without an output equation of their own (a nonlinear flow is not compared)")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "",
@@ -5708,7 +5729,7 @@ PROOF_ROW(
     "",
     "parallelHybridAutomaton.mergeTransitionSets",
     "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
-    "and a reset that reads an output equation, are not compared); theorem at the reals")
+    "and a reset that reads an output equation, are not compared)")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
     "hybridDynamics/transition/lift",

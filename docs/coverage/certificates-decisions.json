@@ -3191,8 +3191,8 @@
    ]
   },
   "linearReset.synchronize": {
-   "status": "proven",
-   "reason": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "status": "unproven",
+   "reason": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "lean": [
     "LinearReset.synchronizeCora"
    ],
@@ -3201,8 +3201,8 @@
    ]
   },
   "nonlinearReset.resolve": {
-   "status": "proven",
-   "reason": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "status": "unproven",
+   "reason": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "lean": [
     "NonlinearReset.resolveCora"
    ],
@@ -3211,8 +3211,8 @@
    ]
   },
   "parallelHybridAutomaton.mergeFlows": {
-   "status": "proven",
-   "reason": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "status": "unproven",
+   "reason": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "lean": [
     "ParallelHybridAutomaton.mergeFlowsLinearCora"
    ],
@@ -3221,8 +3221,8 @@
    ]
   },
   "parallelHybridAutomaton.mergeTransitionSets": {
-   "status": "proven",
-   "reason": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); stated at the reals, where no operation rounds: it says what is computed, not an enclosure of the rounded run",
+   "status": "unproven",
+   "reason": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
    "lean": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora"
    ],
@@ -3615,10 +3615,10 @@
   "contSet/capsule/spectraShadow": "a nonempty capsule",
   "contSet/polytope/spectraShadow": "a polytope given by its halfspaces and equalities",
   "hybridDynamics/transition/lift": "a polytope guard and a linear reset",
-  "hybridDynamics/parallelHybridAutomaton/mergeFlows": "linear flows without an output equation of their own (a nonlinear flow is not compared); theorem at the reals",
+  "hybridDynamics/parallelHybridAutomaton/mergeFlows": "linear flows without an output equation of their own (a nonlinear flow is not compared)",
   "hybridDynamics/parallelHybridAutomaton/mergeInvariants": "polytope invariants (level sets are not compared)",
-  "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets": "linear resets and flows with polytope guards without error (nonlinear resets and flows, and a reset that reads an output equation, are not compared); theorem at the reals",
-  "hybridDynamics/parallelHybridAutomaton/locationProduct": "linear resets and flows with polytope guards without error (nonlinear resets and flows, and a reset that reads an output equation, are not compared); theorem at the reals",
+  "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets": "linear resets and flows with polytope guards without error (nonlinear resets and flows, and a reset that reads an output equation, are not compared)",
+  "hybridDynamics/parallelHybridAutomaton/locationProduct": "linear resets and flows with polytope guards without error (nonlinear resets and flows, and a reset that reads an output equation, are not compared)",
   "specification/syntaxTree/acos": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "specification/syntaxTree/acosh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "specification/syntaxTree/asin": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
