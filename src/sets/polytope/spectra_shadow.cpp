@@ -65,7 +65,7 @@ SpectraShadow Polytope::spectra_shadow() const {
     // 1. the halfspaces, computed from the vertices if there are none
     const Constraints H = constraints();
     // 2. as rows in the point itself
-    return SpectraShadow(priv_rows(Tensor::concat({H.b, H.be, H.be * -1.0}, 0),
+    return SpectraShadow(priv_rows(Tensor::concat({H.b, H.be, priv_negated(H.be)}, 0),
                                    Tensor::concat({H.A, H.Ae, H.Ae * -1.0}, 0)));
 }
 

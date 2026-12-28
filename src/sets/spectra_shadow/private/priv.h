@@ -41,6 +41,9 @@
 
 namespace cora::sets {
 
+/// -A, a zero entry as +0.
+Tensor priv_negated(const Tensor &A);
+
 /// The matrices of R beta <= b: diagonal, one entry per row; [1] without a row.
 Tensor priv_rows(const Tensor &b, const Tensor &R);
 

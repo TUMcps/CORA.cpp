@@ -52,7 +52,7 @@ std::pair<Tensor, Tensor> SpectraShadow::existential() const {
     const int64_t n = dim(), m = num_generators();
     const Tensor R = Tensor::concat({c_.eye_like(n) * -1.0, G_.matrix_transpose()}, 1);
     // 2. with the inequality of beta
-    const Tensor A = priv_blocks({priv_with_variables(A_, n, 0), priv_equalities(c_ * -1.0, R)});
+    const Tensor A = priv_blocks({priv_with_variables(A_, n, 0), priv_equalities(priv_negated(c_), R)});
     // 3. the matrices of x and those of beta
     return {A.slice(0, 0, n + 1), A.slice(0, n + 1, n + 1 + m)};
 }

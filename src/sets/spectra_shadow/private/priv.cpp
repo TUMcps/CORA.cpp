@@ -42,6 +42,11 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
+Tensor priv_negated(const Tensor &A) {
+    // 1. from zero, so that a zero entry stays +0
+    return A.zeros_like() - A;
+}
+
 Tensor priv_rows(const Tensor &b, const Tensor &R) {
     // 1. without a row the matrix 1, which holds
     if (b.size(0) == 0) {
@@ -49,13 +54,14 @@ Tensor priv_rows(const Tensor &b, const Tensor &R) {
         return Tensor::concat({one, b.zeros_like({R.size(1), 1, 1})}, 0);
     }
     // 2. b on the diagonal of A_0, minus the columns of R on those of the others
-    const Tensor rows = Tensor::concat({b.expand_dims(0), R.matrix_transpose() * -1.0}, 0);
+    const Tensor rows = Tensor::concat({b.expand_dims(0), priv_negated(R.matrix_transpose())}, 0);
     return rows.expand_dims(-1).diag();
 }
 
 Tensor priv_equalities(const Tensor &b, const Tensor &R) {
     // 1. both signs as rows
-    return priv_rows(Tensor::concat({b, b * -1.0}, 0), Tensor::concat({R, R * -1.0}, 0));
+    return priv_rows(Tensor::concat({b, priv_negated(b)}, 0),
+                     Tensor::concat({R, priv_negated(R)}, 0));
 }
 
 Tensor priv_blocks(const std::vector<Tensor> &parts) {

@@ -31,6 +31,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/spectra_shadow/private/priv.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -73,7 +74,7 @@ SpectraShadow Ellipsoid::spectra_shadow() const {
     // 2. the first column x - q as -q and the unit vectors, (n + 1, n, 1)
     const int64_t n = dim();
     const Tensor column =
-        Tensor::concat({q().expand_dims(0) * -1.0, q().eye_like(n)}, 0).expand_dims(-1);
+        Tensor::concat({priv_negated(q().expand_dims(0)), q().eye_like(n)}, 0).expand_dims(-1);
     // 3. the diagonal blocks 1 and Q of the constant matrix, 0 of the others
     const Tensor corner =
         Tensor::concat({q().full_like({1, 1, 1}, 1.0), q().zeros_like({n, 1, 1})}, 0);
