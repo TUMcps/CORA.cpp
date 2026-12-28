@@ -78,6 +78,7 @@ CORA_FOLDER("nn/rl/options", "")
 CORA_FOLDER("nn/rl/replay_buffer", "ReplayBuffer")
 CORA_FOLDER("nn/train", "")
 CORA_FOLDER("nn/train/options", "")
+CORA_FOLDER("nn/vnnlib", "")
 // sets
 CORA_FOLDER("sets", "")
 CORA_FOLDER("sets/capsule", "Capsule")

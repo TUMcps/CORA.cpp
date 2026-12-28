@@ -23,6 +23,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -65,6 +66,48 @@ void defining_properties() {
     }
 }
 
+/// The sum of the areas of the pieces.
+double aux_sum(const Polygon &R) {
+    double sum = 0;
+    for (const Polytope &P : R.pieces()) {
+        sum += P.volume();
+    }
+    return sum;
+}
+
+/// A road: quadrilaterals that share their ends, in a box. The difference has few pieces, the
+/// area of the box without the road, and holds the points that the road does not.
+void road_in_a_box() {
+    Rng rng(41);
+    for (int trial = 0; trial < 5; ++trial) {
+        std::vector<Polytope> lane;
+        double low = rng.uniform(-1.0, 0.0), x = -3.0;
+        for (int i = 0; i < 24; ++i) {
+            const double next = rng.uniform(-1.0, 0.0);
+            lane.emplace_back(Tensor::from_data(
+                {x, low, x + 0.25, next, x + 0.25, next + 1.0, x, low + 1.0}, {4, 2}));
+            low = next;
+            x += 0.25;
+        }
+        const Polygon box(Tensor({{-4.0, -4.0}, {4.0, -4.0}, {4.0, 4.0}, {-4.0, 4.0}}));
+        const Polygon road(lane), R = box.set_difference(road);
+        // 24 quadrilaterals of width 0.25 and height 1 along six units
+        check(close(R.volume(), 64.0 - 6.0, 1e-9), "set_difference: the box without the road");
+        check(close(aux_sum(R), R.volume(), 1e-9), "set_difference: the parts stay disjoint");
+        check(R.pieces().size() <= 100, "set_difference: parts that fit are joined");
+        check(aux_classifies(R, rng, [&](const Tensor &p) { return !road.contains(p); }),
+              "set_difference: random points are in it iff not on the road");
+    }
+}
+
+/// A part far from what is subtracted stays one piece.
+void apart_stays_whole() {
+    const Polygon square(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
+    const Polygon far(Tensor({{5.0, 5.0}, {6.0, 5.0}, {5.0, 6.0}}));
+    const Polygon R = square.set_difference(far);
+    check(R.pieces().size() == 1 && close(R.volume(), 1.0), "set_difference: apart stays whole");
+}
+
 } // namespace
 
 
@@ -72,6 +115,8 @@ void defining_properties() {
 
 int main() {
     defining_properties();
+    road_in_a_box();
+    apart_stays_whole();
     check(close(test::l_shape().set_difference(test::unit_square()).volume(), 2.0),
           "set_difference: the L without the square");
     // an invalid operand is refused before the operation

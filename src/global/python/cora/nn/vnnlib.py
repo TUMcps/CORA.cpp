@@ -6,11 +6,10 @@ into the union of its case. A 2.0 property may declare several networks (VNN-COM
 and isomorphic-to pairs): their inputs and their outputs are stacked in the order of declaration
 (Property.networks gives the offsets), and the input constraints that relate inputs (X_f[i] ==
 X_g[i], X_g[0] <= X_f[0]) are the case's relations, sum_i a_i x_i + c <= 0 (cora.nn.joint_network
-turns them into an interval of new inputs). VNN-LIB 1.0 is read with the semantics of the VNN-COMP
-scoring parser (vnncomp2026_results/SCORING/vnnlib_v1.py: interval asserts, one top-level
-disjunction, cases of the same interval merged); VNN-LIB 2.0 by the reference parser (the vnnlib
-package), its assertions multiplied out into the same cases. Inputs and outputs are indexed flat, in
-C order of their ONNX shapes.
+turns them into an interval of new inputs). The file is read by cora::nn::parse_vnnlib (C++),
+1.0 and 2.0 alike; the query of the reference parser (the vnnlib package) is built only where the
+scoring of a counterexample or a nonlinear property needs it. Inputs and outputs are indexed flat,
+in C order of their ONNX shapes.
 
 Syntax:
           prop = read_vnnlib(path, num_inputs, num_outputs)
@@ -95,8 +94,15 @@ class Property:
     num_inputs: int
     num_outputs: int
     cases: list
-    query: object = None
+    source: object = None  # the text of a 2.0 property, or its query
     networks: list = None  # [NetworkInfo] of a 2.0 query
+
+    @property
+    def query(self):
+        """The query of the reference parser (2.0), without the interval lines; None for 1.0."""
+        if isinstance(self.source, str):
+            self.source = parse_with_boxes(self.source)[0]
+        return self.source
 
     def specifications(self, case=0):
         """The unsafe sets of a case as Specification objects (one per polytope)."""
@@ -126,20 +132,24 @@ def read_vnnlib(path, num_inputs, num_outputs):
 
 
 def parse_vnnlib(text, num_inputs, num_outputs):
-    """The property of a VNN-LIB text; for 2.0, num_inputs and num_outputs None take the stacked
-    inputs and outputs of the declared networks."""
-    if VERSION_2.search(text):
-        cases, query, networks = _read_v2(text, num_inputs, num_outputs)
-        num_inputs = sum(net.num_inputs for net in networks) if num_inputs is None else num_inputs
-        num_outputs = (sum(net.num_outputs for net in networks) if num_outputs is None
-                       else num_outputs)
-        prop = Property(2, num_inputs, num_outputs, cases, query, networks)
-    else:
-        prop = Property(1, num_inputs, num_outputs, _read_v1(text, num_inputs, num_outputs))
-    for case in prop.cases:
-        if case.lo.shape != (num_inputs,):
-            raise ValueError(f"vnnlib: {case.lo.shape[0]} inputs, the network has {num_inputs}")
-    return prop
+    """The property of a VNN-LIB text; num_inputs and num_outputs None take the stacked inputs and
+    outputs that the file declares."""
+    from .._cora import parse_vnnlib as parse
+
+    parsed = parse(text, num_inputs, num_outputs)
+    cases = [
+        Case(c.lo, c.hi, [(P.A, P.b) for P in c.polytopes], [(dict(r.a), r.c) for r in c.relations])
+        for c in parsed.cases
+    ]
+    if parsed.version == 1:
+        return Property(1, parsed.num_inputs, parsed.num_outputs, cases)
+    networks = [
+        NetworkInfo(net.name, *([(v.name, tuple(v.shape), v.offset) for v in side]
+                                for side in (net.inputs, net.outputs)),
+                    net.equal_to, net.isomorphic_to)
+        for net in parsed.networks
+    ]
+    return Property(2, parsed.num_inputs, parsed.num_outputs, cases, text, networks)
 
 
 def to_vnnlib2(text, input_shape, output_shape, input_type="float32", output_type="float32"):
@@ -241,13 +251,7 @@ BOX_LINE = re.compile(r"\s*\(assert \(and \((<=|>=) ([A-Za-z_][\w.]*)\[(\d+(?:, 
                       + NUMBER + r"\) \((<=|>=) ([A-Za-z_][\w.]*)\[(\d+(?:, ?\d+)*)\] "
                       + NUMBER + r"\)\)\)\s*")
 
-COMPARISON = r"\((<=|>=) (\S+) (\S+)\)"
-
 DECLARE = re.compile(r"^\(declare-const (X|Y)_(\S+) Real\)$")
-
-SIMPLE_ASSERT = re.compile(r"^\(assert " + COMPARISON + r"\)$")
-
-DNF_ASSERT = re.compile(r"^\(assert \(or (\(and ?(" + COMPARISON + r")+\))+\)\)$")
 
 EXPONENT = re.compile(r"(?<![\w.\[,])-?\d+(\.\d*)?[eE][-+]?\d+(?![\w.])")
 
@@ -262,258 +266,5 @@ def read_text(path):
     with open(path, encoding="utf-8") as stream:
         return stream.read()
 
-
-def statements(text):
-    """The statements of a VNN-LIB 1.0 text: comments dropped, one statement per balanced
-    parenthesis, whitespace normalized (as the scoring's read_statements)."""
-    out, current, depth = [], "", 0
-    for line in text.splitlines():
-        line = line.split(";", 1)[0].strip()
-        if not line:
-            continue
-        depth += line.count("(") - line.count(")")
-        if depth < 0:
-            raise ValueError("vnnlib: mismatched parentheses")
-        current += (" " if current else "") + line
-        if depth == 0:
-            out.append(current)
-            current = ""
-    if current:
-        out.append(current)
-    return [" ".join(s.split()).replace("( ", "(").replace(") ", ")") for s in out]
-
-
-class _Case1:
-    """A case while a 1.0 file is read: the interval as [lo, hi] lists and the rows of A y <= b."""
-
-    def __init__(self, n):
-        self.lo, self.hi, self.rows, self.rhs = [-np.inf] * n, [np.inf] * n, [], []
-
-    def copy(self):
-        other = _Case1(0)
-        other.lo, other.hi, other.rows, other.rhs = (
-            list(self.lo),
-            list(self.hi),
-            list(self.rows),
-            list(self.rhs),
-        )
-        return other
-
-    def add(self, op, first, second, m):
-        """The constraint (op first second): a bound of an input or a row on the outputs."""
-        if first.startswith("X_"):
-            i = int(first[2:])
-            if second.startswith(("X", "Y")):
-                raise ValueError(f"vnnlib: input constraints must be box ({op} {first} {second})")
-            if op == "<=":
-                self.hi[i] = min(float(second), self.hi[i])
-            else:
-                self.lo[i] = max(float(second), self.lo[i])
-            if self.lo[i] > self.hi[i]:
-                raise ValueError(f"vnnlib: {first} range is empty")
-            return
-        if op == ">=":
-            first, second = second, first
-        row, rhs = [0.0] * m, 0.0
-        if first.startswith("Y_") and second.startswith("Y_"):
-            row[int(first[2:])], row[int(second[2:])] = 1.0, -1.0
-        elif first.startswith("Y_"):
-            row[int(first[2:])], rhs = 1.0, float(second)
-        else:
-            row[int(second[2:])], rhs = -1.0, -float(first)
-        self.rows.append(row)
-        self.rhs.append(rhs)
-
-
-def _read_v1(text, n, m):
-    """The cases of a VNN-LIB 1.0 text (the scoring's read_vnnlib_simple)."""
-    cases = [_Case1(n)]
-    for s in statements(text):
-        if DECLARE.match(s):
-            continue
-        simple = SIMPLE_ASSERT.match(s)
-        if simple:
-            for case in cases:
-                case.add(*simple.groups(), m)
-            continue
-        if not DNF_ASSERT.match(s):
-            raise ValueError(f"vnnlib: cannot parse the statement {s[:80]}")
-        # each conjunct of the disjunction copies every case so far
-        tokens = s.replace("(", " ").replace(")", " ").split()[2:]
-        conjuncts = " ".join(tokens).split("and")[1:]
-        old, cases = cases, []
-        for case in old:
-            for conjunct in conjuncts:
-                copy = case.copy()
-                words = conjunct.split()
-                for k in range(len(words) // 3):
-                    copy.add(*words[3 * k : 3 * k + 3], m)
-                cases.append(copy)
-    # cases of the same interval are one case with several polytopes
-    merged = {}
-    for case in cases:
-        key = (tuple(case.lo), tuple(case.hi))
-        merged.setdefault(key, []).append(
-            (np.array(case.rows, dtype=float).reshape(-1, m), np.array(case.rhs, dtype=float))
-        )
-    out = []
-    for (lo, hi), polytopes in merged.items():
-        lo, hi = np.array(lo), np.array(hi)
-        if not (np.isfinite(lo).all() and np.isfinite(hi).all()):
-            raise ValueError("vnnlib: an input is unbounded")
-        out.append(Case(lo, hi, polytopes))
-    return out
-
-
-def _read_v2(text, n, m):
-    """The cases, the query and the networks of a VNN-LIB 2.0 text: parsed and type-checked by the
-    reference parser, each assertion in disjunctive normal form, the conjunction of the assertions
-    multiplied out, and every conjunct split into its input interval, its relations of inputs and
-    its output polytope. n, m: the stacked inputs and outputs (None: those of the query)."""
-
-    # the interval lines of inputs read apart (smart_turn's 1268224: 60 s by the parser), the rest
-    # by the reference parser, which refuses an exponent (1e-05): positional, as VNN-COMP's own
-    # files
-    query, boxes = parse_with_boxes(text)
-    if any(net.hidden for net in query.networks):
-        raise NotImplementedError("vnnlib: networks without hidden variables are supported")
-    networks, offsets = _networks(query)
-    n = sum(net.num_inputs for net in networks) if n is None else n
-    m = sum(net.num_outputs for net in networks) if m is None else m
-    box_lo, box_hi = np.full(n, -np.inf), np.full(n, np.inf)
-    for name, (flat, lower, upper) in boxes.items():
-        np.maximum.at(box_lo, flat + offsets[name], lower)
-        np.minimum.at(box_hi, flat + offsets[name], upper)
-    conjuncts = [[]]
-    for assertion in query.assertions:
-        dnf = assertion.expr.to_dnf()
-        if len(dnf) == 1:
-            # one conjunct (an interval's bound): appended in place, not every list copied
-            # (vggnet16's 301057 assertions made that quadratic)
-            for c in conjuncts:
-                c.extend(dnf[0])
-            continue
-        conjuncts = [c + list(d) for c in conjuncts for d in dnf]
-    # each atom's linear form once (an interval atom is shared by every conjunct of the disjunction)
-    forms = {}
-    merged = {}
-    for atoms in conjuncts:
-        case = _Case1(n)
-        case.relations = []
-        for atom in atoms:
-            if id(atom) not in forms:
-                forms[id(atom)] = [_atom_form(*a) for a in _linear_atoms(atom, n, m, offsets)]
-            for form in forms[id(atom)]:
-                _add_atom(case, form)
-        if boxes:
-            # the interval lines, every conjunct's like any assertion of one conjunct
-            case.lo = np.maximum(case.lo, box_lo).tolist()
-            case.hi = np.minimum(case.hi, box_hi).tolist()
-            if any(lo > hi for lo, hi in zip(case.lo, case.hi, strict=True)):
-                raise ValueError("vnnlib: the range of an input is empty")
-        key = (tuple(case.lo), tuple(case.hi),
-               tuple((tuple(sorted(r.items())), c) for r, c in case.relations))
-        merged.setdefault(key, (case.relations, []))[1].append(
-            (np.array(case.rows, dtype=float).reshape(-1, m), np.array(case.rhs, dtype=float))
-        )
-    cases = [Case(np.array(lo), np.array(hi), p, rel) for (lo, hi, _), (rel, p) in merged.items()]
-    # an input bounded only through a relation (X_g[0] <= X_f[0]) is checked by
-    # cora.nn.joint_network
-    bounded = (np.isfinite(c.lo).all() and np.isfinite(c.hi).all()
-               for c in cases if not c.relations)
-    if not all(bounded):
-        raise ValueError("vnnlib: an input is unbounded")
-    return cases, query, networks
-
-
-def _networks(query):
-    """The NetworkInfo of each network of the query, and the offset of each variable by name in
-    the stacked inputs or outputs."""
-    networks, offsets, at = [], {}, {"inputs": 0, "outputs": 0}
-    for net in query.networks:
-        lists = {}
-        for kind in ("inputs", "outputs"):
-            lists[kind] = []
-            for d in getattr(net, kind):
-                shape = tuple(int(s) for s in d.shape)
-                lists[kind].append((d.name, shape, at[kind]))
-                offsets[d.name] = at[kind]
-                at[kind] += math.prod(shape)
-        networks.append(NetworkInfo(net.name, lists["inputs"], lists["outputs"],
-                                    net.equal_to or "", net.isometric_to or ""))
-    return networks, offsets
-
-
-def _linear_atoms(atom, n, m, offsets=None):
-    """A comparison as (op, coefficients, constant, 'input' or 'output'): row . v + constant op 0
-    with op '<=' (or two of them for '=='); an input's row as {index: coefficient}. offsets: the
-    offset of each variable in the stacked inputs or outputs (of several networks)."""
-    name = type(atom).__name__
-    if name == "NotEqual":
-        raise NotImplementedError("vnnlib: != is not supported")
-    import vnnlib
-
-    try:
-        lhs, rhs = atom.lhs.to_linear_expr(), atom.rhs.to_linear_expr()
-    except vnnlib.VNNLibException as error:  # a product of variables
-        raise NotImplementedError(f"vnnlib: a nonlinear constraint ({error})") from None
-    coeffs, kinds = {}, set()
-    for sign, expr in ((1.0, lhs), (-1.0, rhs)):
-        for term in expr.terms:
-            var = term.var
-            kind = str(var.kind).split(".")[-1]
-            flat = int(np.ravel_multi_index(tuple(var.indices), tuple(var.shape)))
-            flat += offsets.get(var.name, 0) if offsets else 0
-            coeffs[(kind, flat)] = coeffs.get((kind, flat), 0.0) + sign * term.coeff
-            kinds.add(kind)
-    const = lhs.constant - rhs.constant
-    if len(kinds) != 1 or kinds - {"Input", "Output"}:
-        raise NotImplementedError("vnnlib: a constraint that mixes inputs and outputs")
-    kind = kinds.pop()
-    # an input's row as its nonzero coefficients {index: c} (a dense row per atom of an interval of
-    # vggnet16's 150528 inputs costs n^2: 734 s), an output's row dense
-    if kind == "Input":
-        row = {flat: c for (_, flat), c in coeffs.items() if c != 0}
-        neg = {i: -c for i, c in row.items()}
-    else:
-        row = np.zeros(m)
-        for (_, flat), c in coeffs.items():
-            row[flat] = c
-        neg = -row
-    if name in ("LessEqual", "LessThan"):
-        return [("<=", row, const, kind)]
-    if name in ("GreaterEqual", "GreaterThan"):
-        return [("<=", neg, -const, kind)]
-    return [("<=", row, const, kind), ("<=", neg, -const, kind)]
-
-
-def _atom_form(op, row, const, kind):
-    """row . v + const <= 0 as ("Output", row, rhs) of A y <= b, ("Input", i, bound, upper), or
-    ("Relation", row, const) of an input constraint on several inputs."""
-    del op  # always "<=" (_linear_atoms)
-    if kind == "Output":
-        return ("Output", list(row), -const)
-    if len(row) != 1:
-        return ("Relation", dict(row), float(const))
-    ((i, a),) = row.items()
-    return ("Input", int(i), -const / float(a), a > 0)
-
-
-def _add_atom(case, form):
-    """An atom's form into the case: a row of A y <= b, or a bound of an input."""
-    if form[0] == "Output":
-        case.rows.append(form[1])
-        case.rhs.append(form[2])
-        return
-    if form[0] == "Relation":
-        case.relations.append((form[1], form[2]))
-        return
-    _, i, bound, upper = form
-    if upper:
-        case.hi[i] = min(case.hi[i], bound)
-    else:
-        case.lo[i] = max(case.lo[i], bound)
-    if case.lo[i] > case.hi[i]:
-        raise ValueError(f"vnnlib: the range of input {i} is empty")
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

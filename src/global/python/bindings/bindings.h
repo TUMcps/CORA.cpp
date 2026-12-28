@@ -838,6 +838,7 @@ void bind_nonlin_das_sys(py::module_ &m);
 void bind_lin_param_sys(py::module_ &m);
 void bind_lin_prob_sys(py::module_ &m);
 void bind_nonlin_param_sys(py::module_ &m);
+void bind_vnnlib(py::module_ &m);
 void bind_neural_network(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_train(py::module_ &m);
@@ -856,6 +857,7 @@ void bind_hybrid(py::module_ &m);
 void bind_partition(py::module_ &m);
 void bind_road(py::module_ &m);
 void bind_markov_chain(py::module_ &m);
+void bind_traffic(py::module_ &m);
 void bind_spaceex(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);

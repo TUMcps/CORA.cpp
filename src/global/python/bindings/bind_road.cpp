@@ -11,7 +11,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/markov_chain/markov_chain.h"
 #include "cora/dynamics/partition/partition.h"
+#include "cora/dynamics/road/car_model.h"
 #include "cora/dynamics/road/intersection_database.h"
 #include "cora/dynamics/road/occupancy.h"
 #include "cora/dynamics/road/road.h"
@@ -283,6 +287,59 @@ void aux_bind_occupancy(py::module_ &m) {
           docs::vehicle_body_distribution);
 }
 
+/// car_reach_reach for Python: the step of the reachable sets, default: that of the model.
+MarkovChain aux_car_reach_reach(const CarModel &model, std::optional<double> time_step) {
+    if (!time_step) {
+        return car_reach_reach(model);
+    }
+    return car_reach_reach(model, alg::HybridReach(alg::HybridStandard{.time_step = {*time_step}}));
+}
+
+/// The models of a car and the chains that abstract them.
+void aux_bind_car_model(py::module_ &m) {
+    using P = CarParameters;
+    py::class_<P>(m, "CarParameters", docs::CarParameters)
+        .def(py::init<>(), docs::CarParameters)
+        .def_static("bicycle", &P::bicycle, docs::CarParameters_bicycle)
+        .def_static("bicycle", &P::bicycle, docs::CarParameters_bicycle)
+        .def_readwrite("segment_length", &P::segment_length, docs::CarParameters_segment_length)
+        .def_readwrite("position_segments", &P::position_segments,
+                       docs::CarParameters_position_segments)
+        .def_readwrite("velocity_segments", &P::velocity_segments,
+                       docs::CarParameters_velocity_segments)
+        .def_readwrite("input_segments", &P::input_segments, docs::CarParameters_input_segments)
+        .def_readwrite("max_speed", &P::max_speed, docs::CarParameters_max_speed)
+        .def_readwrite("acceleration", &P::acceleration, docs::CarParameters_acceleration)
+        .def_readwrite("deceleration", &P::deceleration, docs::CarParameters_deceleration)
+        .def_readwrite("fast_acceleration", &P::fast_acceleration,
+                       docs::CarParameters_fast_acceleration)
+        .def_readwrite("fast_speed", &P::fast_speed, docs::CarParameters_fast_speed)
+        .def_readwrite("change_speed", &P::change_speed, docs::CarParameters_change_speed)
+        .def_readwrite("limit_speed", &P::limit_speed, docs::CarParameters_limit_speed)
+        .def_readwrite("stop_speed", &P::stop_speed, docs::CarParameters_stop_speed)
+        .def_readwrite("distance", &P::distance, docs::CarParameters_distance)
+        .def_readwrite("t_final", &P::t_final, docs::CarParameters_t_final)
+        .def_readwrite("time_step", &P::time_step, docs::CarParameters_time_step);
+    py::class_<CarModel>(m, "CarModel", docs::CarModel)
+        .def_readonly("automaton", &CarModel::automaton, docs::CarModel_automaton)
+        .def_readonly("states", &CarModel::states, docs::CarModel_states)
+        .def_readonly("inputs", &CarModel::inputs, docs::CarModel_inputs)
+        .def_readonly("parameters", &CarModel::parameters, docs::CarModel_parameters);
+    py::class_<CarAbstraction>(m, "CarAbstraction", docs::CarAbstraction)
+        .def_readonly("chain", &CarAbstraction::chain, docs::CarAbstraction_chain)
+        .def_property_readonly("interaction",
+                               &aux_member<CarAbstraction, &CarAbstraction::interaction>,
+                               docs::CarAbstraction_interaction);
+    m.def("init_car", &init_car, py::arg("parameters") = P{}, docs::init_car);
+    m.def("car_reach", &car_reach, py::arg("model"), py::arg("points") = 5,
+          py::arg("time_steps") = 5, docs::car_reach);
+    m.def("car_reach_reach", &aux_car_reach_reach, py::arg("model"),
+          py::arg("time_step") = py::none(), docs::car_reach_reach);
+    m.def("start_car_reach", &start_car_reach, py::arg("parameters") = P{}, docs::start_car_reach);
+    m.def("start_car_reach_reach", &start_car_reach_reach, py::arg("parameters") = P{},
+          docs::start_car_reach_reach);
+}
+
 /// The parts of a scenario.
 void aux_bind_parts(py::module_ &m) {
     py::class_<DynamicObstacle>(m, "DynamicObstacle", docs::DynamicObstacle)
@@ -336,6 +393,7 @@ void bind_road(py::module_ &m) {
     aux_bind_database(m);
     aux_bind_road(m);
     aux_bind_occupancy(m);
+    aux_bind_car_model(m);
     aux_bind_parts(m);
     aux_bind_scenario(m);
 }

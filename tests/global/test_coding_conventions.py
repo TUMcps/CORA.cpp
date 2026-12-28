@@ -120,6 +120,7 @@ def main():
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 MAX_LINE_LENGTH = 100
+LONG_TAG = re.compile(r"^(?://|#) (?:CORA|PROPERTY|ORACLE): \S+$")
 
 CLONE_TOKENS = 100  # this many tokens repeated (literals abstracted) is duplicated code
 
@@ -582,7 +583,8 @@ def check_not_empty(path, lines, issues):
 
 def check_line_length(path, lines, issues, limit=MAX_LINE_LENGTH):
     for i, line in enumerate(lines):
-        if len(line) > limit:
+        # a tag of a CORA file cannot be wrapped: coverage.py reads it from one line
+        if len(line) > limit and not LONG_TAG.match(line):
             issues.append(f"line {i + 1}: {len(line)} characters, at most {limit}")
 
 

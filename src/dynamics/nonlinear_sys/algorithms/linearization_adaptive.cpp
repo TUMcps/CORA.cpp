@@ -30,6 +30,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+// CORA: contDynamics/@nonlinearSys/initReach_adaptive.m
 // CORALean: ContDynamics/NonlinearSys/Operations/ReachAdaptiveFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

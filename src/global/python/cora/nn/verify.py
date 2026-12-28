@@ -350,7 +350,7 @@ def _verify_cases(prop, network, cases, timeout, options, confirm):
     """C++'s verify of the network on the property's cases (all of them for None)."""
     if cases is not None:
         prop = Property(prop.version, prop.num_inputs, prop.num_outputs,
-                        [prop.cases[k] for k in cases], prop.query)
+                        [prop.cases[k] for k in cases], prop.source)
     case, A, b = prop.stacked()
     lo = np.stack([c.lo for c in prop.cases])
     hi = np.stack([c.hi for c in prop.cases])
@@ -787,7 +787,7 @@ def _load_joint(field, text, backend, device):
     # the verifier's property: the interval of the new inputs, the polytopes of the stacked
     # outputs
     search = Property(2, imap.dim, prop.num_outputs,
-                      [Case(imap.lo, imap.hi, case.polytopes)], prop.query, prop.networks)
+                      [Case(imap.lo, imap.hi, case.polytopes)], prop.source, prop.networks)
     float64 = [loaded[paths[info.name]][0].cast(dtype=torch.float64) for info in prop.networks]
     joint = _Joint(prop, text, paths, imap, float64)
     return Instance(str(field), network, "", search, text, backend, joint=joint)
@@ -880,7 +880,7 @@ def _verify_nonlinear(instance, timeout):
     session = counterexample._session_v2(onnx_path)
     onnx_in = session.get_inputs()[0]
     shape = [d if isinstance(d, int) and d > 0 else 1 for d in onnx_in.shape]
-    writer = Property(2, prop.num_inputs, prop.num_outputs, [], prop.query)
+    writer = Property(2, prop.num_inputs, prop.num_outputs, [], prop.source)
     found = {}
 
     def replay(x):

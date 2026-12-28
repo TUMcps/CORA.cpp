@@ -3825,6 +3825,11 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/nonlinearSys/initReach_adaptive",
+    "",
+    "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive",
+    "")
+PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachAdaptivePass nonlinearSys."
@@ -6457,6 +6462,9 @@ PROOF_FILE(
     "contDynamics/linearSysDT/linearSysDT")
 PROOF_FILE("include/cora/dynamics/markov_chain/markov_chain.h", "others/markovchain/markovchain")
 PROOF_FILE(
+    "include/cora/dynamics/markov_chain/traffic.h",
+    "others/simulation/simulate others/simulation/simulateOptimized")
+PROOF_FILE(
     "include/cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h",
     "contDynamics/neurNetContrSys/neurNetContrSys")
 PROOF_FILE(
@@ -6515,6 +6523,9 @@ PROOF_FILE("include/cora/dynamics/partition/partition.h", "others/partition/part
 PROOF_FILE(
     "include/cora/dynamics/power_system/power_system.h",
     "others/powerSystem2cora/loadPowerSystemCase others/powerSystem2cora/powerSystem2cora")
+PROOF_FILE(
+    "include/cora/dynamics/road/car_model.h",
+    "others/ProbOccupancyPrediction/initBicycle others/ProbOccupancyPrediction/initCar")
 PROOF_FILE(
     "include/cora/dynamics/road/intersection_database.h",
     "others/ProbOccupancyPrediction/intersectionDatabase others/road/intersection_database")
@@ -6618,6 +6629,7 @@ PROOF_FILE(
     "nnOptimizer/print nn/nnSGDOptimizer/nnSGDOptimizer nn/nnSGDOptimizer/print")
 PROOF_FILE("include/cora/nn/train/train.h", "nn/neuralNetwork/train")
 PROOF_FILE("include/cora/nn/train/trainer.h", "nn/neuralNetwork/train")
+PROOF_FILE("include/cora/nn/vnnlib/vnnlib.h", "others/neuralnetwork2cora/vnnlib2cora")
 PROOF_FILE(
     "include/cora/sets/capsule/capsule.h",
     "contSet/capsule/capsule contSet/capsule/dim contSet/capsule/isnan")
@@ -7457,29 +7469,52 @@ PROOF_FILE("src/dynamics/markov_chain/basic.cpp", "others/markovchain/get")
 PROOF_FILE(
     "src/dynamics/markov_chain/build.cpp",
     "others/markovchain/build others/markovchain/priv_transitionProbability")
+PROOF_FILE("src/dynamics/markov_chain/build4road.cpp", "others/markovchain/build4road")
+PROOF_FILE(
+    "src/dynamics/markov_chain/build4road_reach.cpp",
+    "others/markovchain/build4road_reach others/markovchain/priv_roadTransitionCopying others/"
+    "markovchain/priv_transitionFraction")
 PROOF_FILE(
     "src/dynamics/markov_chain/build_reach.cpp",
     "others/markovchain/build_reach others/markovchain/priv_transitionFraction others/"
     "markovchain/priv_transitionProbability_reach")
 PROOF_FILE(
     "src/dynamics/markov_chain/follow.cpp",
-    "others/simulation/priv_autonomousDriving others/simulation/priv_autonomousDrivingOptimized")
+    "others/simulation/priv_autonomousDriving others/simulation/priv_"
+    "autonomousDrivingOptimized others/simulation/priv_autonomousDrivingOptimizedPosOnly")
 PROOF_FILE(
     "src/dynamics/markov_chain/initial_probability.cpp",
     "others/simulation/initialProbability")
+PROOF_FILE(
+    "src/dynamics/markov_chain/interaction_limits.cpp",
+    "others/simulation/priv_vehicleFollowing others/simulation/priv_vehicleFollowingOptimized")
 PROOF_FILE("src/dynamics/markov_chain/joint.cpp", "others/markovchain/convertTransitionMatrix")
+PROOF_FILE(
+    "src/dynamics/markov_chain/lane_change.cpp",
+    "others/simulation/priv_laneChangeEvolution others/simulation/priv_laneChangeProbability "
+    "others/simulation/priv_laneChangeProbabilityOptimized others/simulation/priv_laneChanging "
+    "others/simulation/priv_laneChangingOptimized others/simulation/priv_motivation others/"
+    "simulation/priv_motivationOptimized others/simulation/priv_singleStepDriving others/"
+    "simulation/priv_singleStepDrivingOptimized")
 PROOF_FILE("src/dynamics/markov_chain/marginal.cpp", "others/simulation/priv_project")
 PROOF_FILE("src/dynamics/markov_chain/markov_chain.cpp", "others/markovchain/markovchain")
 PROOF_FILE("src/dynamics/markov_chain/mean_along.cpp", "others/simulation/priv_avgVelocityOnPath")
 PROOF_FILE("src/dynamics/markov_chain/private/priv.cpp", "others/simulation/priv_gammaMatrix")
 PROOF_FILE("src/dynamics/markov_chain/private/priv.h", "others/simulation/priv_gammaMatrix")
 PROOF_FILE(
+    "src/dynamics/markov_chain/road_crossing.cpp",
+    "others/simulation/priv_roadCrossing others/simulation/priv_roadCrossingOptimized")
+PROOF_FILE(
     "src/dynamics/markov_chain/simulate.cpp",
     "others/simulation/get others/simulation/priv_combine others/simulation/priv_"
     "combineOptimized others/simulation/priv_driving others/simulation/priv_drivingOptimized "
     "others/simulation/priv_freeDriving others/simulation/priv_freeDrivingOptimized others/"
-    "simulation/priv_normalize others/simulation/priv_singleStepDriving others/simulation/priv_"
-    "singleStepDrivingOptimized others/simulation/set others/simulation/simulation")
+    "simulation/priv_inputDist others/simulation/priv_inputDistOptimized others/simulation/"
+    "priv_singleStepDriving others/simulation/priv_singleStepDrivingOptimized others/"
+    "simulation/set others/simulation/simulation")
+PROOF_FILE(
+    "src/dynamics/markov_chain/speed_restriction.cpp",
+    "others/simulation/priv_speedRestriction others/simulation/priv_speedRestrictionOptimized")
 PROOF_FILE("src/dynamics/markov_chain/stretch.cpp", "others/markovchain/stretch")
 PROOF_FILE(
     "src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp",
@@ -7617,7 +7652,7 @@ PROOF_FILE(
     "nonlinearSys/post")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/linearization_adaptive.cpp",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/polynomialization.cpp",
     "contDynamics/nonlinearSys/initReach contDynamics/nonlinearSys/post")
@@ -7843,6 +7878,13 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/road/basic.cpp",
     "others/ProbOccupancyPrediction/Rectangle others/road/road")
+PROOF_FILE(
+    "src/dynamics/road/car_reach.cpp",
+    "others/ProbOccupancyPrediction/carReach others/ProbOccupancyPrediction/start_carReach")
+PROOF_FILE(
+    "src/dynamics/road/car_reach_reach.cpp",
+    "others/ProbOccupancyPrediction/carReach_reach others/ProbOccupancyPrediction/start_"
+    "carReach_reach")
 PROOF_FILE("src/dynamics/road/commonocean2cora.cpp", "others/commonocean2cora/commonocean2cora")
 PROOF_FILE("src/dynamics/road/commonroad2cora.cpp", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE(
@@ -7860,12 +7902,15 @@ PROOF_FILE(
     "others/ProbOccupancyPrediction/getSegmentsForManeuver")
 PROOF_FILE("src/dynamics/road/deviation_probability.cpp", "others/road/deviationProbability")
 PROOF_FILE("src/dynamics/road/display.cpp", "others/road/display")
+PROOF_FILE("src/dynamics/road/init_car.cpp", "others/ProbOccupancyPrediction/initCar")
 PROOF_FILE("src/dynamics/road/interaction.cpp", "others/ProbOccupancyPrediction/interaction")
 PROOF_FILE(
     "src/dynamics/road/intersection_database.cpp",
     "others/ProbOccupancyPrediction/intersectionDatabase")
 PROOF_FILE("src/dynamics/road/intersection_probability.cpp", "others/road/intersection")
 PROOF_FILE("src/dynamics/road/is_intersecting.cpp", "others/ProbOccupancyPrediction/Rectangle")
+PROOF_FILE("src/dynamics/road/private/priv_car.cpp", "others/ProbOccupancyPrediction/carReach")
+PROOF_FILE("src/dynamics/road/private/priv_car.h", "others/ProbOccupancyPrediction/carReach")
 PROOF_FILE("src/dynamics/road/private/priv_scenario.cpp", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE("src/dynamics/road/private/priv_scenario.h", "others/commonroad2cora/commonroad2cora")
 PROOF_FILE("src/dynamics/road/probability.cpp", "others/road/intersection_database")
@@ -8327,6 +8372,12 @@ PROOF_FILE("src/nn/train/private/priv_train.h", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/private/priv_train_unavailable.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/private/priv_trainer.cpp", "nn/neuralNetwork/train")
 PROOF_FILE("src/nn/train/train.cpp", "nn/neuralNetwork/train")
+PROOF_FILE(
+    "src/nn/vnnlib/parse_vnnlib.cpp",
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1 others/neuralnetwork2cora/priv_vnnlib2cora_"
+    "v2 others/neuralnetwork2cora/vnnlib2cora")
+PROOF_FILE("src/nn/vnnlib/specifications.cpp", "others/neuralnetwork2cora/vnnlib2cora")
+PROOF_FILE("src/nn/vnnlib/vnnlib2cora.cpp", "others/neuralnetwork2cora/vnnlib2cora")
 PROOF_FILE("src/sets/capsule/ball_radius.cpp", "contSet/capsule/radius")
 PROOF_FILE("src/sets/capsule/capsule.cpp", "contSet/capsule/capsule")
 PROOF_FILE("src/sets/capsule/center.cpp", "contSet/capsule/center")
@@ -9958,7 +10009,7 @@ PROOF_ALGORITHM(
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
     "linearization_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
     "param_linearization",
@@ -10008,7 +10059,7 @@ PROOF_ALGORITHM(
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "linearization_adaptive",
-    "contDynamics/nonlinearSys/reach_adaptive")
+    "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "polynomialization",

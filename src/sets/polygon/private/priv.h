@@ -90,6 +90,9 @@ std::vector<Piece> priv_minus_piece(const Piece &r, const Piece &q);
 /// Disjoint convex counter-clockwise parts whose union is the union of the pieces.
 std::vector<Piece> priv_disjoint(const std::vector<Piece> &pieces);
 
+/// Disjoint convex pieces joined across the edges they share wherever the union stays convex.
+std::vector<Piece> priv_merge(const std::vector<Piece> &pieces);
+
 /// The signed area of a closed vertex loop (shoelace): positive counter-clockwise.
 double priv_area(const Piece &loop);
 

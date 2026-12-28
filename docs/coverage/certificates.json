@@ -12424,6 +12424,7 @@
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
    "rows": [
+    "contDynamics/nonlinearSys/initReach_adaptive",
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive",
     "coracpp/global/taylor_lin_sys"
@@ -12619,6 +12620,7 @@
    ],
    "rows": [
     "contDynamics/contDynamics/reach",
+    "contDynamics/nonlinearSys/initReach_adaptive",
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive",
     "coracpp/expr/enclose",
@@ -28684,6 +28686,13 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/nonlinearSys/initReach_adaptive": {
+     "ops": [
+      "nonlinearSys.linReachAdaptive",
+      "nonlinearSys.reachAdaptive"
+     ],
+     "certified": true
+    },
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",

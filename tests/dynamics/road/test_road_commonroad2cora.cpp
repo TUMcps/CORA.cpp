@@ -67,6 +67,35 @@ void aux_polygon_frame() {
     check(close(s.dynamic_obstacles[0].set.interval().inf(), {9.0, -1.0}, 1e-12), "at its pose");
 }
 
+/// Off-centre shapes of a turned obstacle, placed as commonroad-io does: a centre is only moved, a
+/// rectangle turns about its centre, a polygon about its centre of mass.
+void aux_off_centre() {
+    const auto box = [](const std::string &shape) {
+        const std::string text =
+            "<commonRoad commonRoadVersion=\"2018b\" timeStepSize=\"1\"><obstacle><role>static"
+            "</role><shape>" +
+            shape +
+            "</shape><initialState><position><point><x>10</x><y>0</y></point></position>"
+            "<orientation><exact>1.5707963267948966</exact></orientation></initialState>"
+            "</obstacle></commonRoad>";
+        return commonroad2cora(road_test::scenario_file("cora_off.xml", text))
+            .static_obstacles[0]
+            .interval();
+    };
+    const auto rect = box("<rectangle><length>4</length><width>2</width><center><x>2</x><y>1</y>"
+                          "</center></rectangle>");
+    check(close(rect.inf(), {11.0, -1.0}, 1e-9) && close(rect.sup(), {13.0, 3.0}, 1e-9),
+          "rectangle");
+    const auto circle = box("<circle><radius>1</radius><center><x>2</x><y>0</y></center></circle>");
+    check(close(circle.inf(), {11.0, -1.0}, 1e-2) && close(circle.sup(), {13.0, 1.0}, 1e-2),
+          "circle");
+    // the centre of mass (3, 0) of this triangle: (2, -1), (4, -1), (3, 2)
+    const auto triangle = box("<polygon><point><x>2</x><y>-1</y></point><point><x>4</x><y>-1</y>"
+                              "</point><point><x>3</x><y>2</y></point></polygon>");
+    check(close(triangle.inf(), {11.0, -1.0}, 1e-9) && close(triangle.sup(), {14.0, 1.0}, 1e-9),
+          "polygon");
+}
+
 /// Random static boxes: the area of each is length times width, wherever it stands.
 void aux_random() {
     Rng rng(67);
@@ -107,6 +136,7 @@ void aux_refused() {
 int main() {
     test::for_each_backend([](const std::string &) { aux_values(); });
     aux_polygon_frame();
+    aux_off_centre();
     aux_random();
     aux_refused();
     // the same with the checks off

@@ -13,8 +13,10 @@
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/reach_adaptive.m
 // CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+// CORA: contDynamics/@nonlinearSys/initReach_adaptive.m
 // PROPERTY: contDynamics/@nonlinearSys/reach_adaptive.m
 // PROPERTY: contDynamics/@nonlinearSys/linReach_adaptive.m
+// PROPERTY: contDynamics/@nonlinearSys/initReach_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

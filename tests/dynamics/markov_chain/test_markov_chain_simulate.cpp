@@ -20,7 +20,8 @@
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_drivingOptimized.m
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_freeDriving.m
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_freeDrivingOptimized.m
-// CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_normalize.m
+// CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_inputDist.m
+// CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_inputDistOptimized.m
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_singleStepDriving.m
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_singleStepDrivingOptimized.m
 
@@ -89,6 +90,7 @@ int main() {
         Tensor::ones({10, 3, 2}).slice(0, 0, 1).multiply(Tensor::ones({10, 1, 1}));
     P = chain.simulate(problem);
     check(P.time_point.size() == 11 && P.time_interval.size() == 10, "the times");
+    check(close(P.time_point.back().sum(0).sum().item(), 1.0), "the distribution of the inputs");
     for (const Tensor &p : P.time_point) {
         check(close(p.sum().item(), 1.0), "the sum is 1");
     }

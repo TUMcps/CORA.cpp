@@ -26,6 +26,7 @@
 // CORA authors: Matthias Althoff
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_autonomousDriving.m
 // CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_autonomousDrivingOptimized.m
+// CORA: discrDynamics/ProbOccupancyPrediction/@simulation/private/priv_autonomousDrivingOptimizedPosOnly.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

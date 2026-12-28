@@ -187,6 +187,12 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Softplus`: The softplus log(1 + e^(k x)) / k of the sharpness k, neuron by neuron: an activation layer.
 - `Square`: The square, x^2, neuron by neuron: an activation layer.
 - `Tanh`: The hyperbolic tangent, tanh x, neuron by neuron: an activation layer.
+- `VnnLibCase`: An interval of inputs and the unsafe outputs.
+- `VnnLibNetwork`: A network of a 2.0 query.
+- `VnnLibPolytope`: A polytope {y : A y <= b} of unsafe outputs.
+- `VnnLibProperty`: A VNN-LIB property.
+- `VnnLibRelation`: A relation of inputs, sum_i a_i x_i + c <= 0.
+- `VnnLibVariable`: An input or output of a declared network.
 
 ### Specifications (`cora.specification`, `cora::specification`)
 

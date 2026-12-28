@@ -40,6 +40,8 @@ namespace {
 
 /// The number of corners of a circle.
 constexpr int kCircle = 50;
+/// Twice the area below which a ring is a sliver without a region.
+constexpr double kSliver = 1e-9; // NOLINT(tolerance): twice the area of a sliver
 
 
 // The Elements ------------------------------------------------------------------------------------
@@ -101,12 +103,47 @@ Ring aux_points(const XmlNode &node) {
     return ring;
 }
 
-/// The center of a shape, given in the frame of the pose.
+/// The center of a shape moved by the pose, not turned about the origin of the pose, as the
+/// reference reader of CommonRoad places it.
 std::array<double, 2> aux_center(const XmlNode &shape, const Pose &pose) {
     const std::vector<const XmlNode *> centers = priv_all(shape, "center");
     const std::array<double, 2> c =
         centers.empty() ? std::array<double, 2>{} : aux_point(*centers.front());
-    return aux_placed({c}, pose.orientation, pose.x, pose.y).front();
+    return {c[0] + pose.x, c[1] + pose.y};
+}
+
+/// The center of mass of the region that a ring bounds, the mean of the points of a flat one.
+std::array<double, 2> aux_centroid(const Ring &ring) {
+    double twice = 0, x = 0, y = 0, mx = 0, my = 0;
+    for (std::size_t i = 0; i < ring.size(); ++i) {
+        // about the first point, so that large coordinates cancel
+        const double ax = ring[i][0] - ring[0][0], ay = ring[i][1] - ring[0][1];
+        const auto &n = ring[(i + 1) % ring.size()];
+        const double bx = n[0] - ring[0][0], by = n[1] - ring[0][1];
+        const double cross = ax * by - bx * ay;
+        twice += cross;
+        x += (ax + bx) * cross;
+        y += (ay + by) * cross;
+        mx += ax / double(ring.size());
+        my += ay / double(ring.size());
+    }
+    if (std::abs(twice) <= kSliver) {
+        return {ring[0][0] + mx, ring[0][1] + my};
+    }
+    return {ring[0][0] + x / (3 * twice), ring[0][1] + y / (3 * twice)};
+}
+
+/// The points of a <polygon>, turned about its center of mass and moved by the pose.
+Ring aux_polygon(const XmlNode &polygon, const Pose &pose) {
+    Ring ring = aux_points(polygon);
+    if (ring.empty()) {
+        return ring;
+    }
+    const std::array<double, 2> c = aux_centroid(ring);
+    for (auto &p : ring) {
+        p = {p[0] - c[0], p[1] - c[1]};
+    }
+    return aux_placed(ring, pose.orientation, c[0] + pose.x, c[1] + pose.y);
 }
 
 /// The corners of a <rectangle>.
@@ -260,12 +297,10 @@ std::vector<sets::Polytope> priv_ring(const Ring &ring) {
             (a[0] - ring[0][0]) * (b[1] - ring[0][1]) - (b[0] - ring[0][0]) * (a[1] - ring[0][1]);
     }
     // 3. a ring without area has no piece
-    constexpr double kSliver = 1e-9; // NOLINT(tolerance): twice the area of a sliver
-    // 4. no piece without area
     if (ring.size() < 3 || std::abs(area) <= kSliver) {
         return {};
     }
-    // 5. else its convex pieces
+    // 4. else its convex pieces
     return sets::Polygon(aux_tensor(ring)).pieces();
 }
 
@@ -282,8 +317,7 @@ std::vector<sets::Polytope> priv_shape(const XmlNode &shape, const Pose &pose) {
     }
     // 4. the polygons
     for (const XmlNode *polygon : priv_all(shape, "polygon")) {
-        // the points are given in the frame of the pose
-        rings.push_back(aux_placed(aux_points(*polygon), pose.orientation, pose.x, pose.y));
+        rings.push_back(aux_polygon(*polygon, pose));
     }
     // 5. the pieces of all of them
     std::vector<sets::Polytope> pieces;
