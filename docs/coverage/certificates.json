@@ -1,5 +1,5 @@
 {
- "coralean_commit": "8010f237718233accba08026726f126ce3869768",
+ "coralean_commit": "561cc8ed84868cc73065c04ab2a939a1b3cd66db",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -8853,6 +8853,31 @@
     "contDynamics/nonlinearSysDT/simulate"
    ]
   },
+  "linearReset.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.isequalFloat_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "tests": [
+    "tests/global/oracle/test_lean_isequal_linear.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/eq",
+    "contDynamics/linearSys/isequal",
+    "contDynamics/linearSys/ne",
+    "hybridDynamics/linearReset/eq",
+    "hybridDynamics/linearReset/isequal",
+    "hybridDynamics/linearReset/ne"
+   ]
+  },
   "linearReset.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleLinearResetOp",
    "lean": [
@@ -9158,6 +9183,31 @@
    ],
    "rows": [
     "contDynamics/linearSys/isCanonicalForm"
+   ]
+  },
+  "linearSys.isequal": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IsequalOps.lean: handleIsequalOp",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.isequalFloat_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "tests": [
+    "tests/global/oracle/test_lean_isequal_linear.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/eq",
+    "contDynamics/linearSys/isequal",
+    "contDynamics/linearSys/ne",
+    "hybridDynamics/linearReset/eq",
+    "hybridDynamics/linearReset/isequal",
+    "hybridDynamics/linearReset/ne"
    ]
   },
   "linearSys.nonlinearSys": {
@@ -27369,6 +27419,63 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_isequal_linear.cpp": {
+   "ops": [
+    "linearReset.isequal",
+    "linearSys.isequal"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/eq": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contDynamics/linearSys/isequal": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contDynamics/linearSys/ne": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/linearReset/eq": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/linearReset/isequal": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/linearReset/ne": {
+     "ops": [
+      "linearReset.isequal",
+      "linearSys.isequal"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

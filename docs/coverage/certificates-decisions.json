@@ -3554,6 +3554,26 @@
    "theorems": [
     "Float.Zonotope.matInterval_contains"
    ]
+  },
+  "linearSys.isequal": {
+   "status": "reals",
+   "reason": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    "LinearSys.isequalFloat_iff"
+   ]
+  },
+  "linearReset.isequal": {
+   "status": "reals",
+   "reason": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    "LinearSys.isequalFloat_iff"
+   ]
   }
  },
  "trivial": {

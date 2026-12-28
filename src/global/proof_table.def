@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("8010f237718233accba08026726f126ce3869768")
+PROOF_COMMIT("561cc8ed84868cc73065c04ab2a939a1b3cd66db")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1331,6 +1331,14 @@ PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFlo
 PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
 PROOF_OP(
+    "linearReset.isequal",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's comparison of the stored fields, "
+    "generic in the scalar and run on floats; at the reals it answers whether every field "
+    "agrees within the tolerance",
+    "",
+    "")
+PROOF_OP(
     "linearReset.lift",
     proven,
     "",
@@ -1416,6 +1424,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.LinearSys.isCanonicalFormFloat_sound",
+    "")
+PROOF_OP(
+    "linearSys.isequal",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's comparison of the stored fields, "
+    "generic in the scalar and run on floats; at the reals it answers whether every field "
+    "agrees within the tolerance",
+    "",
     "")
 PROOF_OP(
     "linearSys.nonlinearSys",
@@ -3893,6 +3909,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linearSys/affineSolution", "", "linearSys.stepSolutions", "")
 PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm", "")
+PROOF_ROW("contDynamics/linearSys/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/errorSolution_adaptive",
     "only a radius that the tuning reads is compared",
@@ -3907,11 +3924,13 @@ PROOF_ROW(
     "and the wrapping-free algorithm; one system without disturbance")
 PROOF_ROW("contDynamics/linearSys/initReach_adaptive", "", "nonlinearSys.polyWindow", "")
 PROOF_ROW("contDynamics/linearSys/isCanonicalForm", "", "linearSys.isCanonicalForm", "")
+PROOF_ROW("contDynamics/linearSys/isequal", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/linearSys",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
+PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
     "",
@@ -5935,6 +5954,7 @@ PROOF_ROW(
     "polynomial zonotopes (reachSoundPoly); no automaton with an instant transition; with "
     "check_flow on, the runs that stay a positive time in a location before they jump (a jump "
     "at the moment of entry is left out); the queue loop up to one step before the horizon")
+PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
     "",
@@ -5947,12 +5967,14 @@ PROOF_ROW(
     "nonlinearReset.evaluateBox nonlinearReset.liftBox nonlinearReset.resolveBox "
     "nonlinearReset.synchronizeBox transition.synchronizeSound",
     "")
+PROOF_ROW("hybridDynamics/linearReset/isequal", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW("hybridDynamics/linearReset/lift", "", "linearReset.lift nonlinearReset.lift", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/linearReset",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "a reset without an input matrix, as the reset of a transition")
+PROOF_ROW("hybridDynamics/linearReset/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/nonlinearReset",
     "",
