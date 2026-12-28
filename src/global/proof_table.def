@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("5fcc3cae35c45a69d6c3798a73dd7d9af5889c3e")
+PROOF_COMMIT("00f4d1fac44fe188dc0c04414196e4918b60ddfa")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3144,6 +3144,7 @@ PROOF_OP(
     "CORALean.SparseMatrixData.augmentColumnFloat_row",
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
+PROOF_OP("specification.lists", proven, "", "CORALean.Specification.lists_spec", "")
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
 PROOF_OP(
     "spectraShadow.build",
@@ -6982,6 +6983,7 @@ PROOF_ROW("specification/rtl/and", "", "rtl.and", "")
 PROOF_ROW("specification/rtl/next", "", "rtl.next", "")
 PROOF_ROW("specification/rtl/or", "", "rtl.or", "")
 PROOF_ROW("specification/rtl/rtl", "", "rtl.rtl", "")
+PROOF_ROW("specification/specification/add", "", "specification.lists", "")
 PROOF_ROW(
     "specification/specification/check",
     "",
@@ -6989,6 +6991,7 @@ PROOF_ROW(
     "of a specification given by a function only what that function shows; for a polytope "
     "against a zonotope the limit of polytope/isIntersecting_")
 PROOF_ROW("specification/specification/eq", "", "interval.isequal interval.project stl.isequal", "")
+PROOF_ROW("specification/specification/isempty", "", "specification.lists", "")
 PROOF_ROW("specification/specification/isequal", "", "interval.isequal stl.isequal", "")
 PROOF_ROW("specification/specification/ne", "", "interval.isequal interval.project stl.isequal", "")
 PROOF_ROW("specification/specification/project", "", "interval.project", "")
@@ -6997,6 +7000,7 @@ PROOF_ROW(
     "",
     "neurNetContrSys.checkReach specification.check",
     "")
+PROOF_ROW("specification/specification/splitLogic", "", "specification.lists", "")
 PROOF_ROW("specification/stl/and", "", "stl.and", "")
 PROOF_ROW("specification/stl/assignIdentifiers", "", "stl.assignIdentifiers", "")
 PROOF_ROW("specification/stl/combineNext", "", "stl.combineNext", "")

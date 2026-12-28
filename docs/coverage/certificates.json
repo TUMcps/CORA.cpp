@@ -1,5 +1,5 @@
 {
- "coralean_commit": "5fcc3cae35c45a69d6c3798a73dd7d9af5889c3e",
+ "coralean_commit": "00f4d1fac44fe188dc0c04414196e4918b60ddfa",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -15337,7 +15337,7 @@
   "polyZonotope.isItsZonotope": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
    "lean": [
-    "PolyZonotope.isZonotopeExponents"
+    "Real.PolyZonotope.isZonotopeExponents"
    ],
    "theorems": [
     {
@@ -18052,6 +18052,30 @@
     "coracpp/polytope/row_bounds",
     "specification/specification/check",
     "specification/specification/specification"
+   ]
+  },
+  "specification.lists": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
+   "lean": [
+    "Specification.addList",
+    "Specification.isemptyList",
+    "Specification.splitLogic"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Specification.lists_spec",
+     "states": "meets its spec"
+    }
+   ],
+   "status": "proven",
+   "note": "exact list operations: the joined list holds if and only if both lists do, an empty list holds, and the parts of sets and of logic together hold if and only if the list does",
+   "tests": [
+    "tests/global/oracle/test_lean_specification_lists.cpp"
+   ],
+   "rows": [
+    "specification/specification/add",
+    "specification/specification/isempty",
+    "specification/specification/splitLogic"
    ]
   },
   "spectraShadow.and": {
@@ -35840,6 +35864,35 @@
      "ops": [
       "neurNetContrSys.checkReach",
       "specification.check"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_specification_lists.cpp": {
+   "ops": [
+    "specification.lists"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/specification/add": {
+     "ops": [
+      "specification.lists"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "specification/specification/isempty": {
+     "ops": [
+      "specification.lists"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "specification/specification/splitLogic": {
+     "ops": [
+      "specification.lists"
      ],
      "certified": true,
      "kind": "rounded"

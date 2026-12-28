@@ -3640,10 +3640,22 @@
    "status": "proven",
    "reason": "whether every dependent generator is one factor of its own to the power one, on the exponent matrix alone: then the polynomial zonotope is its zonotope",
    "lean": [
-    "PolyZonotope.isZonotopeExponents"
+    "Real.PolyZonotope.isZonotopeExponents"
    ],
    "theorems": [
     "Real.PolyZonotope.toSet_of_isZonotopeExponents"
+   ]
+  },
+  "specification.lists": {
+   "status": "proven",
+   "reason": "exact list operations: the joined list holds if and only if both lists do, an empty list holds, and the parts of sets and of logic together hold if and only if the list does",
+   "lean": [
+    "Specification.addList",
+    "Specification.isemptyList",
+    "Specification.splitLogic"
+   ],
+   "theorems": [
+    "Specification.lists_spec"
    ]
   },
   "nonlinearSysDT.build": {

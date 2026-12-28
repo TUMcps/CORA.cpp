@@ -63,6 +63,20 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
         .get<bool>("value");
 }
 
+SpecificationLists specification_lists(const std::vector<std::string> &first,
+                                       const std::vector<std::string> &second) {
+    Json a = Json::array(), b = Json::array();
+    for (const std::string &label : first) {
+        a.push(Json(label));
+    }
+    for (const std::string &label : second) {
+        b.push(Json(label));
+    }
+    const Reply r = ask("specification.lists", {{"first", Wire(a, "")}, {"second", Wire(b, "")}});
+    return {r.get<std::vector<std::string>>("added"), r.get<bool>("isempty"),
+            r.get<std::vector<std::string>>("nonLogic"), r.get<std::vector<std::string>>("logic")};
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
