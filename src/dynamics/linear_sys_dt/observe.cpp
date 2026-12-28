@@ -6,7 +6,8 @@
 // known parts are moved out of the measurements (y - D u - k) and into the prediction (B u + c);
 // W is mapped by E and V by F (the identity without them), so the sets are those of the
 // disturbance and the noise. Raises Error::wrong_value if the problem lacks X0 or the
-// measurements, an observer that needs a gain has none, or an ellipsoidal observer lacks W or V;
+// measurements, or an ellipsoidal observer lacks W or V; Error::solver_issue if no gain makes the
+// error of an observer without a given one contract;
 // Error::dimension_mismatch if a set, the measurements, the input or a gain do not fit the system;
 // Error::not_supported if a set is not of the class of the observer.
 //
@@ -55,11 +56,17 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/czn_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/eso_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/eso_b.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/eso_c.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/eso_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_c.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/hinf_g.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/nom_g.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/p_rad_a.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/p_rad_b.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/p_rad_c.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/p_rad_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/error.h"
@@ -93,13 +100,10 @@ std::optional<Tensor> aux_gain_of(const A &a) {
     }
 }
 
-/// Raises if a gain is missing or has not the shape (n, p).
+/// Raises if a given gain has not the shape (n, p).
 void aux_check_gain(const std::optional<Tensor> &gain, const char *type, int64_t n, int64_t p) {
     if (!gain) {
-        CORA_FAIL(Error::wrong_value,
-                  "the gain (n, p) of " + std::string(type) +
-                      " is missing: it is the solution of a semidefinite program, which CORA.cpp "
-                      "does not solve; give it as gain");
+        return; // it is computed
     }
     if (gain->ndim() != 2 || gain->shape()[0] != n || gain->shape()[1] != p) {
         CORA_FAIL(Error::dimension_mismatch, "the gain of " + std::string(type) + " must be (" +
@@ -124,6 +128,40 @@ void aux_check_inputs(const LinearSysDT &sys, const alg::LinearObserve &alg) {
 
 // The observers -----------------------------------------------------------------------------------
 
+/// The gain of an observer that was given none.
+template <class A>
+Tensor aux_gain(const ObserveData &d) {
+    if constexpr (std::is_same_v<A, alg::PRadA>) {
+        return priv_observe_gain_p_rad_a(d);
+    } else if constexpr (std::is_same_v<A, alg::NomG>) {
+        return priv_observe_gain_nom_g(d);
+    } else if constexpr (std::is_same_v<A, alg::HinfG>) {
+        return priv_observe_gain_h_inf_g(d);
+    } else {
+        return priv_observe_gain_p_rad(d, std::is_same_v<A, alg::PRadB>   ? PRadRule::b
+                                          : std::is_same_v<A, alg::PRadC> ? PRadRule::c
+                                          : std::is_same_v<A, alg::PRadD> ? PRadRule::d
+                                                                          : PRadRule::e);
+    }
+}
+
+/// The observer with its gain: a missing one is computed (ESO-C and ESO-D do so themselves, with
+/// their certificate).
+alg::LinearObserve aux_with_gain(const ObserveData &d, const alg::LinearObserve &alg) {
+    return std::visit(
+        [&](auto a) -> alg::LinearObserve {
+            using A = std::decay_t<decltype(a)>;
+            constexpr bool eso = std::is_same_v<A, alg::EsoC> || std::is_same_v<A, alg::EsoD>;
+            if constexpr (requires { a.gain; } && !eso) {
+                if (!a.gain) {
+                    a.gain = aux_gain<A>(d);
+                }
+            }
+            return a;
+        },
+        alg);
+}
+
 /// The estimates of the observer.
 std::vector<sets::Set> aux_estimates(const ObserveData &d, const alg::LinearObserve &alg) {
     return std::visit(
@@ -139,6 +177,8 @@ std::vector<sets::Set> aux_estimates(const ObserveData &d, const alg::LinearObse
                 return priv_observe_czn(d, std::is_same_v<A, alg::CznA>, a.zonotope_order);
             } else if constexpr (std::is_same_v<A, alg::EsoA> || std::is_same_v<A, alg::EsoB>) {
                 return priv_observe_eso(d, std::is_same_v<A, alg::EsoB>);
+            } else if constexpr (std::is_same_v<A, alg::EsoC> || std::is_same_v<A, alg::EsoD>) {
+                return priv_observe_eso_interval(d, std::is_same_v<A, alg::EsoD>, a.gain);
             } else {
                 return priv_observe_strip(d, alg);
             }
@@ -160,10 +200,10 @@ ReachSet<sets::Set> LinearSysDT::observe(const ObserveProblem &problem,
     }
     // 1. the measurements, the known parts of each step and the sets in state and output space
     const ObserveData data = priv_observe_data(*this, problem);
-    // 2. the estimates of the observer, one per measurement
+    // 2. the estimates of the observer with its gain, one per measurement
     ReachSet<sets::Set> R;
     R.time_step = time_step();
-    R.time_point = aux_estimates(data, alg);
+    R.time_point = aux_estimates(data, aux_with_gain(data, alg));
     // 3. the name of the observer
     R.algorithm = std::visit([](const auto &a) { return std::string(a.name); }, alg);
     return R;

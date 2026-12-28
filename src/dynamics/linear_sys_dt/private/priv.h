@@ -31,6 +31,7 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -237,6 +238,13 @@ ObserveData priv_observe_data(const LinearSysDT &sys, const ObserveProblem &prob
 sets::Zonotope priv_observe_zonotope(const std::optional<sets::Set> &S, const Tensor &like,
                                      int64_t dim, const char *what);
 
+/// The generators of that zonotope, one per column (dim, m), at least one (a zero one).
+Tensor priv_observe_columns(const std::optional<sets::Set> &S, const Tensor &like, int64_t dim,
+                            const char *what);
+
+/// The ellipsoid of a set of the data, which the ellipsoidal observers need.
+sets::Ellipsoid priv_observe_ellipsoid(const std::optional<sets::Set> &S, const char *what);
+
 /// The estimates of the strip-based observers FRad-A, FRad-B, VolMin-B and PRad-A to PRad-D.
 std::vector<sets::Set> priv_observe_strip(const ObserveData &d, const alg::LinearObserve &alg);
 
@@ -253,6 +261,42 @@ std::vector<sets::Set> priv_observe_czn(const ObserveData &d, bool exact, int zo
 
 /// The estimates of the ellipsoidal observers ESO-A (Gollamudi) and ESO-B (Liu).
 std::vector<sets::Set> priv_observe_eso(const ObserveData &d, bool liu);
+
+/// The estimates of ESO-C and, with the covariance of the noise, of ESO-D; no gain: computed.
+std::vector<sets::Set> priv_observe_eso_interval(const ObserveData &d, bool noise,
+                                                 const std::optional<Tensor> &gain);
+
+/// The observers whose gain has the least P-radius for all outputs at once: PRad-B to PRad-E.
+enum class PRadRule {
+    b, ///< one weight of |w|^2 and |v|^2
+    c, ///< a weight per generator
+    d, ///< one weight of all generators
+    e, ///< as b, without a cut
+};
+
+/// The gain (n, p) of PRad-B to PRad-E, of least P-radius.
+Tensor priv_observe_gain_p_rad(const ObserveData &d, PRadRule rule);
+
+/// The gain (n, p) of PRad-A, column i for output i alone.
+Tensor priv_observe_gain_p_rad_a(const ObserveData &d);
+
+/// A gain L (n, p) with the matrix P and the least g of the amplification of the disturbances.
+struct Amplification {
+    Tensor L, P;
+    double g;
+};
+
+/// The least g with V(e+) - V(e) <= -e'Q e + g (|b|^2 + |c|^2) for V(e) = e'P e and the error
+/// e+ = (A - L C) e + E b - L F c, for the gain L or the best one.
+Amplification priv_least_amplification(const Tensor &A, const Tensor &C, const Tensor &E,
+                                       const Tensor &F, const Tensor &Q,
+                                       const std::optional<Tensor> &L);
+
+/// The gain (n, p) of Nom-G: the analytic center of V(e+) <= V(e) without disturbances.
+Tensor priv_observe_gain_nom_g(const ObserveData &d);
+
+/// The gain (n, p) of Hinf-G, of least amplification for Q = I.
+Tensor priv_observe_gain_h_inf_g(const ObserveData &d);
 
 } // namespace cora::dynamics
 

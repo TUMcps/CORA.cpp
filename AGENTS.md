@@ -19,7 +19,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ## Rules
 
-1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 43 exact, 120 outer, 1 inner.
+1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 42 exact, 121 outer, 1 inner.
    **A guarantee is not a proof.** It is the docstring's claim; the `proof` field of a page says what is proven: its `status` (`proven`, `conditional`, `unproven`, `none`), the reason, the `limits` of a proven result (outside them nothing is proven), the CORALean theorems and commit, per row and per variant (algorithm, `method` or `type` value). `cora.proofs("proven", "Zonotope", "outer")` (C++: `cora::proofs`) lists operations by status, class and guarantee, as does the MCP tool `search` with `proof`. What the statuses mean: `help_json()["proof"]`. A reach set says for its own run: `R.proven`; a warning names the reason if not.
 2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.reach_backward`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.isconform`, `LinearSysDT.observe`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
 
@@ -104,12 +104,14 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Dmd`: The identification "dmd" [4]: the least-squares fit of the next state (derivative, output) over the regressors ([x; 1; u] or the templates phi), one candidate per rank of their singular value decomposition; the candidate whose simulation fits the data best.
 - `EsoA`: ESO-A [2]: the ellipsoid of Gollamudi et al., X0, W and V ellipsoids.
 - `EsoB`: ESO-B [2]: the ellipsoid of Liu et al., X0, W and V ellipsoids.
+- `EsoC`: ESO-C [2]: the boxes of an ellipsoid around a Luenberger observer, X0, W and V ellipsoids.
+- `EsoD`: ESO-D [2]: the boxes of an ellipsoid around a Luenberger observer, X0, W and V ellipsoids.
 - `Exact`: The exact solution of a linear system, sampled every time_step or, at 0, every max_step.
 - `FRadA`: FRad-A [2]: the strips of the outputs one by one, each by the gain of the least Frobenius radius (intersect_strip "alamo-FRad").
 - `FRadB`: FRad-B [2]: all strips at once by the gain of Wang et al.
 - `FRadC`: FRad-C [1]: the Luenberger recursion with the gain that minimizes the Frobenius radius of the next estimate, recomputed from its generators at every step.
 - `FromStart`: The linear algorithm "fromStart": every step is the first step's solution mapped forward by e^{A k dt}, so the error of the sets does not accumulate; the input solutions are summed and reduced.
-- `HinfG`: Hinf-G [1]: the interval observer with the given gain L (n, p): the estimate of the Luenberger observer plus the box of every error term.
+- `HinfG`: Hinf-G [1]: the interval observer with the gain L (n, p): the estimate of the Luenberger observer plus the box of every error term.
 - `HybridIdentify`: The identification of a hybrid automaton [7]: the points clustered by the affine models of windows around them (k-means [8], then each point to the best-fitting cluster model), one location per cluster, and an exit surface per observed switch or jump as invariant and guard.
 - `HybridStandard`: The reach of a hybrid automaton with the algorithm "standard": in each location the algorithm of its flow until the sets leave the invariant, then one jump per hit guard.
 - `Inner`: The linear algorithm "inner": the sets at the step times are inside the reachable set, each step mapped by e^{A dt}, added to the constant-input solution and reduced from inside.
@@ -121,12 +123,12 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Linearization`: The algorithm "lin": each step linearizes at the center of the set (moved half a step along the flow) and bounds the linearization error by the Lagrange remainder of the Taylor expansion of order tensor_order over the reachable set of the step, enlarged until it holds.
 - `LinearizationAdaptive`: The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3) and horizon are tuned from the abstraction error.
 - `Nested`: The identification "nested": for every state, each of 36 templates op(g1(a1'v), g2(a2'v)) with v = [x; u; 1], g in {z, 1/z, sin z, cos z} and op in {+, *} (and g1(a1'v) alone), fit by Levenberg-Marquardt from a = 1; the template of least squared error.
-- `NomG`: Nom-G [1]: the Luenberger recursion of the zonotope with the given gain L (n, p).
-- `PRadA`: PRad-A [1]: the strips one by one, strip i by column i of the given gain (n, p).
-- `PRadB`: PRad-B [1]: all strips at once by the given gain (n, p).
-- `PRadC`: PRad-C [1]: all strips at once by the given gain (n, p).
-- `PRadD`: PRad-D [1]: all strips at once by the given gain (n, p).
-- `PRadE`: PRad-E [1]: the Luenberger recursion of the zonotope with the given gain L (n, p).
+- `NomG`: Nom-G [1]: the Luenberger recursion of the zonotope with the gain L (n, p).
+- `PRadA`: PRad-A [1]: the strips one by one, strip i by column i of the gain (n, p).
+- `PRadB`: PRad-B [1]: all strips at once by the gain (n, p).
+- `PRadC`: PRad-C [1]: all strips at once by the gain (n, p).
+- `PRadD`: PRad-D [1]: all strips at once by the gain (n, p).
+- `PRadE`: PRad-E [1]: the Luenberger recursion of the zonotope with the gain L (n, p).
 - `Polynomialization`: The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: the static linearization error (the Hessian at the expansion point) stays a polynomial in the factors of the start set, the dynamic error is enclosed.
 - `PolynomializationAdaptive`: The algorithm "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes: step size and horizon are tuned from the abstraction error, the tensor order is 3.
 - `RandomGaussian`: The trajectories from normal draws inside the initial and the input set.

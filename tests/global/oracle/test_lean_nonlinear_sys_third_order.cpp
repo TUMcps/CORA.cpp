@@ -154,6 +154,14 @@ int main() {
             return Vars{x[0] * x[1] * u[0], x[0] + sin(x[0] * x[1] * u[0])};
         },
         2, 1);
+    // the elementary functions, of products and with constants
+    const NonlinearSys functions(
+        [](const Vars &x, const Vars &u) {
+            return Vars{0.5 * x[0] + 0.1 * exp(-x[1]) * u[0],
+                        0.25 * log(x[0] + 4.0) + 0.1 * cos(x[1] * u[0]),
+                        tan(0.5 * x[1]) + 0.1 * atan(x[0] * x[1]) - 0.2 * u[0]};
+        },
+        3, 1);
     // random boxes inside the domain of each system
     oracle::run("nonlinearSys.thirdOrder", [&](oracle::Random &rnd) {
         for (int k = 0; k < 4; ++k) {
@@ -161,6 +169,7 @@ int main() {
             aux_compare("pendulum", pendulum, rnd, -2.0, 2.0);
             aux_compare("quotient", partial, rnd, 0.5, 2.0);
             aux_compare("mixed", mixed, rnd, -2.0, 2.0);
+            aux_compare("functions", functions, rnd, -2.0, 2.0);
         }
     });
     return test::finish("lean nonlinearSys third order");

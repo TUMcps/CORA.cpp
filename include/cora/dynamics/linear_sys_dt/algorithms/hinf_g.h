@@ -1,14 +1,15 @@
 // hinf_g - the observer HinfG of LinearSysDT::observe
 //
-// Hinf-G [1]: the interval observer with the given gain L (n, p): the estimate of the Luenberger
+// Hinf-G [1]: the interval observer with the gain L (n, p): the estimate of the Luenberger
 // observer plus the box of every error term.
 //
 // Syntax:
+//           R = sys.observe(problem, alg::HinfG{});
 //           R = sys.observe(problem, alg::HinfG{.gain = L});
 //
 // Options:
-//           gain - the gain (n, p); CORA computes it by a semidefinite
-//             program; required
+//           gain - the gain (n, p); optional, default: the one
+//             of least amplification of the disturbances, by a semidefinite program
 //
 // See also: linear_observe.h, linear_sys_dt.h
 //
@@ -16,9 +17,9 @@
 //    [1] M. Althoff, J. J. Rath. "Comparison of set-based techniques for guaranteed state
 //        estimation of linear disturbed systems", Automatica 130, 2021, 109662.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   27-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -36,10 +37,10 @@
 
 namespace cora::dynamics::alg {
 
-/// Hinf-G [1]: the interval observer with the given gain L (n, p): the estimate of the Luenberger
+/// Hinf-G [1]: the interval observer with the gain L (n, p): the estimate of the Luenberger
 /// observer plus the box of every error term.
 struct HinfG {
-    std::optional<Tensor> gain = std::nullopt; ///< the observer gain L (n, p)
+    std::optional<Tensor> gain = std::nullopt; ///< the observer gain L (n, p); none: computed
 
     /// The name of the algorithm, "hinf_g".
     static constexpr const char *name = "hinf_g";

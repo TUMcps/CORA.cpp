@@ -218,19 +218,6 @@ bool aux_outside_hull(const Tensor &H, const Tensor &G, const Tensor &offset) {
     return r < H.shape()[0] && Tensor::concat({H, G, offset}, 1).matrix_rank() > r;
 }
 
-/// The greatest squared length of Theta b + theta over the unit ball of b, with E2 in the
-/// coordinates of E1: Theta = H^+ G, theta = H^+ offset.
-double aux_scaling_in_coordinates(const Tensor &H, const Tensor &G, const Tensor &offset) {
-    const Tensor Hp = H.pinv(), theta = Hp.matmul(offset);
-    const double constant = theta.matrix_transpose().matmul(theta).item();
-    if (G.shape()[1] == 0) {
-        return constant;
-    }
-    const Tensor Theta = Hp.matmul(G);
-    const auto eig = Theta.matrix_transpose().matmul(Theta).eigh();
-    const Tensor h = eig.second.matrix_transpose().matmul(Theta.matrix_transpose()).matmul(theta);
-    return aux_greatest_on_ball(eig.first.data(), h.data()) + constant;
-}
 
 } // namespace
 
@@ -281,6 +268,19 @@ double priv_distance_polytope(const Ellipsoid &E, const Polytope &P) {
     return d * d - 1.0;
 }
 
+double priv_greatest_image(const Tensor &Theta, const Tensor &theta) {
+    // 1. the square of the offset
+    const double constant = theta.matrix_transpose().matmul(theta).item();
+    // 2. without generators nothing else is left
+    if (Theta.shape()[1] == 0) {
+        return constant;
+    }
+    // 3. in the eigenbasis of Theta' Theta the program over the ball is diagonal
+    const auto eig = Theta.matrix_transpose().matmul(Theta).eigh();
+    const Tensor h = eig.second.matrix_transpose().matmul(Theta.matrix_transpose()).matmul(theta);
+    return aux_greatest_on_ball(eig.first.data(), h.data()) + constant;
+}
+
 double priv_contains_ellipsoid_scaling(const Ellipsoid &E1, const Ellipsoid &E2) {
     // 1. the generators of both, the offset of the centers
     const Tensor H = priv_range_factor(E1), G = priv_range_factor(E2);
@@ -289,8 +289,10 @@ double priv_contains_ellipsoid_scaling(const Ellipsoid &E1, const Ellipsoid &E2)
     if (aux_outside_hull(H, G, offset)) {
         return std::numeric_limits<double>::infinity();
     }
-    // 3. the greatest of the convex quadratic of E2 in the coordinates of E1 over the ball
-    return aux_scaling_in_coordinates(H, G, offset);
+    // 3. the coordinates of E1
+    const Tensor inverse = H.pinv();
+    // 4. the greatest of the convex quadratic of E2 in them over the ball
+    return priv_greatest_image(inverse.matmul(G), inverse.matmul(offset));
 }
 
 } // namespace cora::sets

@@ -37,7 +37,18 @@ struct Evaluator {
     const Tensor &like;
     std::unordered_map<const Expr::Node *, T> memo = {};
 
-    static T scaled(const T &a, double s) { return a * s; }
+    bool rooted = false; ///< a square root was evaluated, whose ends may cross by a rounding
+
+    // scaled end by end; behind a root the ends are ordered (a.lo / sqrt(a.lo) can pass sqrt(a.hi))
+    T scaled(const T &a, double s) const {
+        const T out = a * s;
+        if constexpr (!std::is_same_v<T, Tensor>) {
+            if (rooted) {
+                return Range(out.lo.minimum(out.hi), out.lo.maximum(out.hi));
+            }
+        }
+        return out;
+    }
 
     T constant(double v) const {
         if constexpr (std::is_same_v<T, Tensor>) {
@@ -75,6 +86,7 @@ struct Evaluator {
             }
             return x[n.index];
         }
+        rooted = rooted || n.op == ExprOp::rpow;
         // Products and quotients with a constant scale their other operand.
         const bool binary = n.op == ExprOp::add || n.op == ExprOp::sub || n.op == ExprOp::mul ||
                             n.op == ExprOp::div;

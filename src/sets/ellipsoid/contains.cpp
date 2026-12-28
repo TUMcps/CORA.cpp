@@ -26,7 +26,8 @@
 //           S - ellipsoid of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
-//             "approx"            for points the same as "exact"; for a set Error::not_supported
+//             "approx"            for a zonotope and an interval sufficient only, by a semidefinite
+//                                 program instead of the search [2]; else the same as "exact"
 //           tol - Euclidean distance allowed outside; optional, default: the repository tolerance
 //
 // Outputs:
@@ -64,6 +65,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -193,6 +195,23 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
     return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, length, tol);
 }
 
+/// Whether the zonotope c + G [-1, 1]^m surely lies in E up to tol: by the upper bound s of the
+/// norm of the zonotope relative to E, as in aux_contains_ellipsoid.
+bool aux_surely_contains(const Ellipsoid &E, const Tensor &c, const Tensor &G, double tol) {
+    const Tensor all = Tensor::concat({c - aux_center(E), G}, 1);
+    const std::vector<double> norms = aux_norms(E, all);
+    if (std::any_of(norms.begin(), norms.end(), [](double x) { return !std::isfinite(x); })) {
+        return false;
+    }
+    const Tensor inverse = priv_range_factor(E).pinv();
+    const double s = priv_norm_ub(inverse.matmul(all).matrix_transpose());
+    if (s <= 1.0 + rounding_share(tol) || distance_beyond_rounding(tol) == 0) {
+        return s <= 1.0 + rounding_share(tol);
+    }
+    const double radius = std::sqrt(E.Q().eigh().first.max().item());
+    return (s - 1.0) * radius <= aux_reach(c, tol);
+}
+
 /// Whether the ellipsoid S, neither empty nor a point, lies in E: the greatest squared scaling s of
 /// S against E is at most 1, or (sqrt(s) - 1) times the largest radius of E at most tol.
 bool aux_contains_ellipsoid(const Ellipsoid &E, const Ellipsoid &S, double tol) {
@@ -245,9 +264,8 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the call is refused: a batch, a method, or the wrong dimension. Only points
-/// are decided with "approx" (exactly); for a set it needs an SDP.
-void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method, bool is_set) {
+/// Raises if the call is refused: a batch, a method, or the wrong dimension.
+void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method) {
     if (E.Q().ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string("it decides one ellipsoid; "
                                                     "a batch is not supported"));
@@ -255,9 +273,6 @@ void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method, 
     if (method != "exact" && method != "approx") {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'exact' or 'approx', got '" + method + "'");
-    }
-    if (is_set && method == "approx") {
-        CORA_FAIL(Error::not_supported, std::string("the method 'approx' needs an SDP solver"));
     }
     if (n != E.dim()) {
         CORA_FAIL(Error::dimension_mismatch, "the set has dimension " + std::to_string(n) +
@@ -295,28 +310,28 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
         CORA_FAIL(Error::wrong_value,
                   std::string("the points must be (..., n), one point per row"));
     }
-    aux_check_inputs(self, p.size(-1), method, false);
+    aux_check_inputs(self, p.size(-1), method);
 }
 
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Zonotope &S,
                       const std::string &method) {
     check_tol(tol_arg, Q.dtype());
-    aux_check_inputs(self, S.dim(), method, true);
+    aux_check_inputs(self, S.dim(), method);
 }
 
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Interval &S,
                       const std::string &method) {
     check_tol(tol_arg, Q.dtype());
-    aux_check_inputs(self, S.dim(), method, true);
+    aux_check_inputs(self, S.dim(), method);
 }
 
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q,
                       const Ellipsoid &S, const std::string &method) {
     check_tol(tol_arg, Q.dtype());
-    aux_check_inputs(self, S.dim(), method, true);
+    aux_check_inputs(self, S.dim(), method);
     if (!(S.Q().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("it decides one ellipsoid; a batch is not supported"));
@@ -369,8 +384,10 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
     if (s_point) {
         return aux_contains_points(*this, c, tol);
     }
-    // 6. the zonotope
-    return aux_contains_zonotope(*this, c, S.generators().matrix_transpose(), tol);
+    // 6. the zonotope: by the bound, or by the search
+    const Tensor G = S.generators().matrix_transpose();
+    return method == "approx" ? aux_surely_contains(*this, c, G, tol)
+                              : aux_contains_zonotope(*this, c, G, tol);
 }
 
 bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_arg) const {

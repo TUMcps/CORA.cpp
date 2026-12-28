@@ -75,6 +75,9 @@
   "coracpp/global/linprog_unchecked": {
    "description": "The solver's answer of a linear program taken as bounds, point and emptiness without a check"
   },
+  "coracpp/global/semidefprog": {
+   "description": "Dense solver of semidefinite programs with log det terms (primal-dual interior point), its answers checked in floating point in the data of the program: residuals, gap, certificates"
+  },
   "coracpp/global/sparse_matrix": {
    "description": "Sparse matrix of doubles: products rounded from the last entry, bound of the quadratic form, transpose, column augmentation"
   },
@@ -383,6 +386,9 @@
   },
   "coracpp/zonotope/around_interval": {
    "description": "A zonotope that encloses an interval, the radius rounded up"
+  },
+  "coracpp/ellipsoid/volume_programs": {
+   "description": "Ellipsoid of least volume around points and the common parts of the programs of extreme volume (coordinates of the affine hull, the matrix inequality of containment); every result is scaled until it contains or fits, in floating point"
   },
   "coracpp/ellipsoid/flat_enclosure": {
    "description": "Enclosing ellipsoid of a point cloud that does not span the space, or in one dimension"

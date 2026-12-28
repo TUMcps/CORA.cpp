@@ -3,9 +3,8 @@
 // The second set must have the dimension of the first. The class of the first set decides which
 // sets it takes: an interval and an interval give the interval enclosure of both, a zonotope and a
 // zonotope the enclosing zonotope, a polytope and a polytope the convex hull, a capsule the hull of
-// two capsules, a bundle member by member. An ellipsoid raises Error::not_supported (it needs a
-// semidefinite program). Error::noops for a class without enclose_impl or that cannot take the
-// class of S2.
+// two capsules, a bundle member by member, an ellipsoid the least ellipsoid around both.
+// Error::noops for a class without enclose_impl or that cannot take the class of S2.
 //
 // Syntax:
 //           R = S1.enclose(S2);

@@ -52,12 +52,18 @@ void holds_a_random_box(const std::string &b) {
     }
 }
 
-/// The method "inner", a flat edge and an empty interval are refused; the checks off do not change
-/// a valid call.
+/// The inner ellipsoid has the radii as semi-axes; flat edges count as no dimension.
+void inner_and_flat(const std::string &b) {
+    const Interval I(vec({0.0, 0.0, 0.0}), vec({2.0, 0.002, 0.0}));
+    check(close(I.ellipsoid("inner").Q().diagonal(), {1, 1e-6, 0}, 1e-15), b + ": inner");
+    check(close(I.ellipsoid().Q().diagonal(), {2, 2 * 5e-3 * 5e-3, 0}, 1e-15), b + ": a flat edge");
+    check(close(Interval(vec({1.0}), vec({1.0})).ellipsoid().Q(), {0}, 0), b + ": a point");
+}
+
+/// A wrong method, an empty and an unbounded interval are refused; the checks off do not change a
+/// valid call.
 void checks_and_their_switch() {
     const Interval flat(vec({0.0, 0.0}), vec({1.0, 0.0}));
-    check(test::raises([&] { flat.ellipsoid(); }, Error::not_supported), "ellipsoid: a flat edge");
-    check(test::raises([&] { flat.ellipsoid("inner"); }, Error::not_supported), "ellipsoid: inner");
     check(test::raises([&] { flat.ellipsoid("middle"); }, Error::wrong_value), "ellipsoid: method");
     check(test::raises([] { Interval::empty(2).ellipsoid(); }, Error::empty_set),
           "ellipsoid: empty");
@@ -80,6 +86,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         shape_matrix(b);
         holds_a_random_box(b);
+        inner_and_flat(b);
     });
     checks_and_their_switch();
     return test::finish("interval ellipsoid");

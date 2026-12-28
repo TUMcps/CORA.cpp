@@ -29,28 +29,28 @@ using test::vec;
 
 namespace {
 
-/// The call is checked as CORA does and then refused: the outer union is an SDP, which CORA.cpp
-/// does not have.
+/// The enclosure holds both sets and is the outer union; the image has the form M Eplus.
 void enclose_known(const std::string &b) {
     const Ellipsoid E(Tensor({{4.0, 0.0}, {0.0, 1.0}})),
         E2(vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
-    check(test::raises([&] { E.enclose(E2); }, Error::not_supported), b + ": two ellipsoids");
+    const Ellipsoid R = E.enclose(E2);
+    check(R.contains(E, "exact", 1e-9) && R.contains(E2, "exact", 1e-9) && R.isequal(E.unite(E2)),
+          b + ": two ellipsoids");
     const Tensor M({{2.0, 1.0}, {1.0, 1.0}});
-    check(test::raises([&] { E.enclose(M, E2); }, Error::not_supported), b + ": E and M Eplus");
+    check(E.enclose(M, E2).contains(E2.linear_map(M), "exact", 1e-9), b + ": E and M Eplus");
     const Tensor wide({{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}});
-    check(test::raises([&] { E.enclose(wide, Ellipsoid(Tensor::eye(3))); }, Error::not_supported),
+    check(E.enclose(wide, Ellipsoid(Tensor::eye(3))).contains(E, "exact", 1e-9),
           b + ": Eplus of another dimension, M (n, m)");
     // through the interface of every set: the class is checked
     const Set S = E;
-    check(test::raises([&] { S->enclose(Set(E2)); }, Error::not_supported),
-          b + ": ContSet::enclose");
+    check(S->enclose(Set(E2)).is<Ellipsoid>(), b + ": ContSet::enclose");
     check(test::raises([&] { S->enclose(Set(Interval(vec({0.0, 0.0}), vec({1.0, 1.0})))); },
                        Error::noops),
           b + ": an ellipsoid and an interval have no enclose");
 }
 
 /// The dimensions, the empty ellipsoid, a batch and the shape of M are refused; with the checks
-/// off the same call is refused in the same way.
+/// off the same call works.
 void checks_and_their_switch() {
     const Ellipsoid E(Tensor({{4.0, 0.0}, {0.0, 1.0}}));
     check(test::raises([&] { E.enclose(Ellipsoid(Tensor({{1.0}}))); }, Error::dimension_mismatch),
@@ -65,8 +65,7 @@ void checks_and_their_switch() {
         test::raises([&] { Ellipsoid(Tensor::zeros({2, 2, 2})).enclose(E); }, Error::not_supported),
         "enclose: a batch is not supported");
     ChecksScope off(false);
-    check(test::raises([&] { E.enclose(E); }, Error::not_supported),
-          "enclose: not supported with the checks off as well");
+    check(test::close(E.enclose(E).Q(), E.Q(), 1e-6), "enclose: an ellipsoid and itself");
 }
 
 } // namespace

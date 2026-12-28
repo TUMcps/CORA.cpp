@@ -19,6 +19,7 @@ of Zonotope in Python, on numpy and Eigen alone.
 # CORA: contSet/@zonotope/isIntersecting_.m
 # CORA: contSet/@zonotope/lift_.m
 # CORA: contSet/@zonotope/norm_.m
+# CORA: contSet/@zonotope/private/priv_norm_ub.m
 # CORA: contSet/@zonotope/minnorm.m
 # CORA: contSet/@zonotope/intersectStrip.m
 # CORA: contSet/@zonotope/enclosePoints.m
@@ -94,8 +95,7 @@ class Measures(unittest.TestCase):
         self.assertEqual(Z.norm(float("inf")), 3)
         # the exact norm: the largest norm of a vertex, here the corner (2, -3)
         self.assertAlmostEqual(float(Z.norm(2, "exact")), np.sqrt(13))
-        with self.assertRaises(cora.errors.NotSupported):
-            Z.norm(2, "ub_convex")
+        self.assertAlmostEqual(float(Z.norm(2, "ub_convex")), np.sqrt(13), places=6)
         with self.assertRaises(cora.errors.WrongValue):
             Z.norm(3)
 

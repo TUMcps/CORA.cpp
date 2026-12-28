@@ -12,7 +12,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -67,9 +66,7 @@ void arrows(const std::string &b) {
     check(same_box(ConZonotope(bundle), bundle.con_zonotope()), b + ": ConZonotope(ZonoBundle)");
     check(same_box(ZonoBundle(cz), cz.zono_bundle()), b + ": ZonoBundle(ConZonotope)");
     check(same_box(ZonoBundle(P), P.zono_bundle()), b + ": ZonoBundle(Polytope)");
-    // a capsule with a generator is no ellipsoid, and the enclosing one needs an SDP
-    check(test::raises([&] { static_cast<void>(Ellipsoid(C, "outer")); }, Error::not_supported),
-          b + ": Ellipsoid(Capsule) forwards to the member");
+    check(same_box(Ellipsoid(C, "outer"), C.ellipsoid("outer")), b + ": Ellipsoid(Capsule)");
 }
 
 /// The arrows into PolyZonotope and out of it that CORA computes by an algorithm.

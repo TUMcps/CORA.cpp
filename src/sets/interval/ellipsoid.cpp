@@ -1,22 +1,22 @@
-// ellipsoid - an ellipsoid that contains an interval
+// ellipsoid - an ellipsoid that contains an interval or lies in it
 //
-// The center is the center of the interval, and the shape matrix of the radii r is
+// The center is that of the interval, and the shape matrix of the radii r, k of them not 0, is
 //
-//           Q = diag((s r)^2),  s^2 = n
+//           Q = diag((s r)^2),  s^2 = k   (outer),   Q = diag(r^2)   (inner)
 //
-// the ellipsoid through the corners of the interval, with s rounded up until s^2 >= n. Radii below
-// 5e-3 are widened to it, unless they are 0: an interval that is a point gives Q = 0.
+// the ellipsoid of least volume, through the corners, with s rounded up until s^2 >= k, and the one
+// of greatest volume inside, both flat along the flat edges. For the outer one radii below 5e-3 are
+// widened to it, unless they are 0.
 //
 // Syntax:
 //           E = I.ellipsoid();
 //           E = I.ellipsoid(method);
 //
 // Inputs:
-//           I - an interval of dimension n, not empty, bounded (Error::wrong_value); no radius is
-//             zero unless all of them are
-//           method - which enclosure is returned (optional):
+//           I - an interval of dimension n, not empty, bounded (Error::wrong_value)
+//           method - which ellipsoid is returned (optional):
 //             "outer" (default)   an ellipsoid that contains the interval
-//             "inner"             Error::not_supported (a semidefinite program)
+//             "inner"             an ellipsoid inside the interval
 //
 // Outputs:
 //           E - the ellipsoid with the center of I and the shape matrix Q (n, n)
@@ -61,13 +61,9 @@ double aux_scaling(double n) {
 
 /// Raises if the inputs of Interval::ellipsoid are wrong.
 void aux_check_inputs(const Interval &I, const std::string &method) {
-    // only the method "outer" is available, and only for a nonempty interval
     if (!(method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'outer' or 'inner', got '" + method + "'");
-    }
-    if (!(method == "outer")) {
-        CORA_FAIL(Error::not_supported, std::string("the method 'inner' needs an SDP solver"));
     }
     if (!(!I.is_empty())) {
         CORA_FAIL(Error::empty_set, std::string("the interval is empty"));
@@ -75,12 +71,6 @@ void aux_check_inputs(const Interval &I, const std::string &method) {
     if (!I.is_bounded().all()) {
         CORA_FAIL(Error::wrong_value, std::string("an interval with an infinite bound has no "
                                                   "center, so no ellipsoid"));
-    }
-    // a flat edge leaves fewer than n generators: the interval needs the minimum volume ellipsoid
-    const Tensor rad = I.half_width();
-    if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0)) {
-        CORA_FAIL(Error::not_supported, std::string("an interval with a flat edge needs "
-                                                    "the minimum volume enclosing ellipsoid"));
     }
 }
 
@@ -96,18 +86,19 @@ Ellipsoid Interval::ellipsoid(const std::string &method) const {
         aux_check_inputs(*this, method);
     }
 
-    // 1. radii that reach both ends; those below the minimum are widened to it, unless they are 0
+    // 1. inner: the radii are the semi-axes
+    if (method == "inner") {
+        return Ellipsoid(center(), half_width().expand_dims(-1).square().diag());
+    }
+    // 2. outer: radii that reach both ends, small ones widened, those of flat edges 0
     const Tensor c = center(), rad = (sup_ - c).maximum(c - inf_);
-    // 2. the radii that count
     const Tensor positive = rad.greater(rad.zeros_like());
-    // 3. widened
     const Tensor widened = Tensor::where(
         rad.less(rad.full_like(rad.shape(), numerics::kBoxRadiusMin)),
         Tensor::where(positive, rad.full_like(rad.shape(), numerics::kBoxRadiusMin), rad), rad);
-
-    // 4. the scaling that takes the corners in
-    const double s = aux_scaling(static_cast<double>(dim()));
-    // 5. the ellipsoid
+    // 3. the scaling that takes the corners in, for the edges that are not flat
+    const double s = aux_scaling(positive.sum().item());
+    // 4. the ellipsoid through the corners
     return Ellipsoid(c, (widened * s).square().expand_dims(-1).diag());
 }
 

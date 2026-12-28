@@ -116,6 +116,10 @@ class Operations(unittest.TestCase):
         np.testing.assert_array_equal(ball.ellipsoid().Q, [[9, 0], [0, 9]])
         with self.assertRaises(cora.errors.NoExactAlg):
             self.C.ellipsoid()
+        # the ellipsoid around the balls at the ends, and the one inside
+        outer, inner = self.C.ellipsoid("outer"), self.C.ellipsoid("inner")
+        self.assertTrue(np.all(outer.contains(sample(self.C, rng, 30), tol=1e-9)))
+        self.assertTrue(np.all(self.C.contains(inner.rand_point(30, "extreme"), tol=1e-9)))
         # a segment is a polytope, a proper capsule has an outer one
         segment = capsule([1.0, 1.0], [1.0, 1.0], 0.0)
         # the halfspaces of the segment are computed with rounding

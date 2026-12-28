@@ -25,7 +25,9 @@
 #include "ellipsoid_testing.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -119,6 +121,33 @@ void contains_property(const std::string &b) {
     }
 }
 
+/// "approx" never says yes where the search says no, and says yes for a zonotope scaled down by
+/// sqrt(pi / 2); a flat ellipsoid holds no zonotope that leaves its hull.
+void approx_is_sufficient(const std::string &b) {
+    cora::Rng rng(31);
+    for (int k = 0; k < 20; ++k) {
+        const int64_t n = 2 + k % 3;
+        const Ellipsoid E = Ellipsoid::generate_random(rng, n);
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, 4);
+        // Z around the center of E, scaled so that it touches the boundary
+        const Tensor &G = Z.generators();
+        const Zonotope image(E.q().zeros_like(), G.matmul(E.generators().pinv()));
+        const Tensor fit = G * (1.0 / image.norm(Tensor::Norm::two, "exact").item());
+        for (const double scale : {0.79, 0.9, 0.99, 1.01, 1.5}) {
+            const Zonotope S(E.q(), fit * scale);
+            const bool approx = E.contains(S, "approx");
+            check(!approx || E.contains(S), b + ": approx implies exact");
+            check(approx || scale > 0.8, b + ": approx up to the factor sqrt(pi / 2)");
+        }
+    }
+    const Ellipsoid flat(Tensor({{4.0, 0.0}, {0.0, 0.0}}));
+    check(flat.contains(Zonotope(vec({0.5, 0.0}), Tensor({{1.0, 0.0}, {0.4, 0.0}})), "approx") &&
+              !flat.contains(Zonotope(vec({0.5, 0.0}), Tensor({{1.0, 0.1}})), "approx"),
+          b + ": a flat ellipsoid");
+    check(flat.contains(Interval(vec({-1.0, 0.0}), vec({1.0, 0.0})), "approx"),
+          b + ": an interval");
+}
+
 /// The method, the dimension, a batch and an ellipsoid that needs the SDP are refused; with the
 /// checks off the answer is the same.
 void checks_and_their_switch() {
@@ -126,8 +155,6 @@ void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     check(test::raises([&] { E.contains(vec({0.0, 0.0}), "sloppy"); }, Error::wrong_value),
           "contains: an unknown method");
-    check(test::raises([&] { E.contains(Z, "approx"); }, Error::not_supported),
-          "contains: approx needs an SDP solver");
     check(E.contains(vec({0.0, 0.0}), "approx").all(),
           "contains: points are exact whatever the method");
     check(test::raises([&] { E.contains(vec({0.0})); }, Error::dimension_mismatch),
@@ -158,6 +185,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         contains_known(b);
         contains_property(b);
+        approx_is_sufficient(b);
     });
     checks_and_their_switch();
     return test::finish("ellipsoid contains");

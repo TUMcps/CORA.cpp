@@ -139,25 +139,26 @@ class Ellipsoid : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The ellipsoid of Interval::ellipsoid: it holds the interval, radii widened to 5e-3; "inner"
-    /// and an interval with a flat edge need an SDP, Error::not_supported.
+    /// The ellipsoid of Interval::ellipsoid: "outer" holds the interval, radii widened to 5e-3,
+    /// "inner" lies in it.
     explicit Ellipsoid(const Interval &I, const std::string &method = "outer");
 
-    /// The ellipsoid of Zonotope::ellipsoid, for n independent generators: n G' G for the outer
-    /// modes, G' G for the inner ones; other zonotopes need an SDP, Error::not_supported.
+    /// The ellipsoid of Zonotope::ellipsoid: the outer methods hold the zonotope, the inner ones
+    /// lie in it.
     explicit Ellipsoid(const Zonotope &Z, const std::string &method = "outer:norm_bnd");
 
     /// The ellipsoid of PolyZonotope::ellipsoid, which contains the set: method "bernstein"
     /// (default), "bnb", "bnbAdv", "interval" or "split" bounds its quadratic form.
     explicit Ellipsoid(const PolyZonotope &poly, const std::string &method = "bernstein");
 
-    /// The ellipsoid of a polytope, as the member of that class: method "outer" (default).
+    /// The ellipsoid of a polytope, as the member of that class: method "outer" (default),
+    /// "outer:min-vol" or "inner".
     explicit Ellipsoid(const Polytope &P, const std::string &method = "outer");
 
     /// The ellipsoid that holds or lies in a capsule, by the method.
     explicit Ellipsoid(const Capsule &C, const std::string &method = "exact");
 
-    /// The constrained polynomial zonotope of the ellipsoid: exact. Not a batch.
+    /// The constrained polynomial zonotope of the ellipsoid, which holds it. Not a batch.
     ConPolyZono con_poly_zono() const;
 
     /// The level set {x | (x - q)' Q^-1 (x - q) <= 1} of a full-dimensional ellipsoid: exact.
@@ -240,16 +241,15 @@ class Ellipsoid : public ContSet {
     /// the center 0 (n) and Q = 0 (n, n).
     static Ellipsoid empty(int64_t n);
 
-    /// A set that encloses this ellipsoid and E2: needs an SDP, so
-    /// Error::not_supported after the dimensions are checked. With (M, Eplus) it is E2 = M Eplus.
+    /// The ellipsoid of least volume that contains this one and E2, and so their convex hull.
     Ellipsoid enclose(const Ellipsoid &E2) const;
 
-    /// The ellipsoid that encloses this one and its image M E + Eplus.
+    /// The same for this ellipsoid and the image M Eplus.
     Ellipsoid enclose(const Tensor &M, const Ellipsoid &Eplus) const;
 
     /// An ellipsoid that contains the points (p, n), one per row: method
     /// "cov" (default) takes the mean as the center and the covariance's axes, scaled to the
-    /// farthest point.
+    /// farthest point; "min-vol" is the ellipsoid of least volume.
     static Ellipsoid enclose_points(const Tensor &points, const std::string &method = "cov");
 
     /// A random ellipsoid: dimension (default that of center, else
@@ -268,9 +268,14 @@ class Ellipsoid : public ContSet {
     Ellipsoid intersect(const Tensor &p) const;
 
     /// The intersection with an ellipsoid: method "outer" (default), an ellipsoid of least volume
-    /// of Kurzhanski's family that holds it, or "inner" (Error::not_supported: an SDP). An
+    /// of Kurzhanski's family that holds it, or "inner", the ellipsoid of greatest volume in it. An
     /// ellipsoid that is a point is intersected as such. Not a batch.
     Ellipsoid intersect(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// The intersection with all ellipsoids of the list: one after the other ("outer", default), or
+    /// the ellipsoid of greatest volume in all of them ("inner"). Not a batch.
+    Ellipsoid intersect(const std::vector<Ellipsoid> &list,
+                        const std::string &method = "outer") const;
 
     /// The intersection with a polytope, halfspace by halfspace: an ellipsoid that holds it
     /// ("outer", default) or lies in it ("inner"); a hyperplane cuts exactly. Not a batch.
@@ -304,8 +309,8 @@ class Ellipsoid : public ContSet {
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoid meets the points p (..., n) (a mask, as contains) or an
-    /// ellipsoid: exact when one is a point; else the distance of two
-    /// ellipsoids needs a solver, Error::not_supported. Not a batch.
+    /// ellipsoid: exact when one is a point; else by the distance of the two
+    /// ellipsoids. Not a batch.
     Mask is_intersecting(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoid intersects each point p, by the method.
@@ -387,14 +392,18 @@ class Ellipsoid : public ContSet {
     /// The ellipsoid that is the origin of R^n, n >= 1: Q = 0, q = 0.
     static Ellipsoid origin(int64_t n);
 
-    /// The Minkowski sum with a vector (..., n), or with an ellipsoid: the enclosure
-    /// of Halder (2018) when both are full-dimensional, exact for points and 1D. Other modes:
-    /// not_supported.
+    /// The Minkowski sum with a vector (..., n): the shift by v.
     Ellipsoid plus(const Tensor &v) const;
 
-    /// The sum with an ellipsoid S, by the method; with the directions L (k, n) the intersection of
-    /// the ellipsoids lplus of the directions ("outer") or the one of the first ("inner").
+    /// An ellipsoid around the sum with an ellipsoid S: of Halder ("outer:halder") or of the least
+    /// volume of its family ("outer"); with directions L (k, n) the intersection of the ellipsoids
+    /// lplus of the directions ("outer") or the one of the first ("inner").
     Ellipsoid plus(const Ellipsoid &S, const std::string &method = "outer:halder",
+                   const Tensor &L = Tensor()) const;
+
+    /// An ellipsoid around the sum with all ellipsoids of the list, by the method: "outer:halder"
+    /// adds one after the other, the others take all at once.
+    Ellipsoid plus(const std::vector<Ellipsoid> &list, const std::string &method = "outer:halder",
                    const Tensor &L = Tensor()) const;
 
     using ContSet::rand_point;
@@ -414,13 +423,19 @@ class Ellipsoid : public ContSet {
     ///, as (..., i); the empty ellipsoid has none, (0).
     Tensor semi_axes(int64_t i = 1) const;
 
-    /// A set that holds both ellipsoids, or this one for "inner": an
-    /// empty operand gives the other; a point inside the other ellipsoid is absorbed; else the
-    /// smallest enclosing ellipsoid needs an SDP, Error::not_supported.
+    /// The ellipsoid of least volume that holds both ellipsoids ("outer", default), or this one
+    /// ("inner"). An empty operand gives the other. Not a batch.
     Ellipsoid unite(const Ellipsoid &S, const std::string &method = "outer") const;
 
     /// The union with a point, enclosed by an ellipsoid, by the method.
     Ellipsoid unite(const Tensor &p, const std::string &method = "outer") const;
+
+    /// The union with a bounded polytope, which enters as the ellipsoid around it, by the method.
+    Ellipsoid unite(const Polytope &P, const std::string &method = "outer") const;
+
+    /// The union with all ellipsoids of the list, enclosed at once by one of least volume, by the
+    /// method.
+    Ellipsoid unite(const std::vector<Ellipsoid> &list, const std::string &method = "outer") const;
 
     /// The volume (...): that of the unit ball times sqrt(det Q); 0 for the empty ellipsoid.
     Tensor volume() const;

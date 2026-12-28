@@ -101,7 +101,8 @@ void aux_check_finite(const Tensor &l) {
 }
 
 /// tensorOrder 3: the box 1/6 sum_j dz_j (dz' T_ij dz) per component, over the j with an entry
-/// of T_ij that is not identically 0; none if there is no such entry at all.
+/// of T_ij that is not identically 0; none if there is no such entry at all. The sums run from the
+/// last term on.
 std::optional<Interval> aux_third_order(const std::vector<std::optional<Range>> &T,
                                         const std::vector<Range> &dz, int64_t n) {
     const auto d = int64_t(dz.size());
@@ -110,7 +111,7 @@ std::optional<Interval> aux_third_order(const std::vector<std::optional<Range>> 
     bool any = false;
     for (int64_t i = 0; i < n; ++i) {
         Range sum = zero;
-        for (int64_t j = 0; j < d; ++j) {
+        for (int64_t j = d - 1; j >= 0; --j) {
             const std::size_t base = std::size_t((i * d + j) * d * d);
             bool nonzero = false;
             for (int64_t kl = 0; kl < d * d && !nonzero; ++kl) {
@@ -122,9 +123,9 @@ std::optional<Interval> aux_third_order(const std::vector<std::optional<Range>> 
             any = true;
             // (dz' T_ij) dz, the row first
             Range quad = zero;
-            for (int64_t l = 0; l < d; ++l) {
+            for (int64_t l = d - 1; l >= 0; --l) {
                 Range r = zero;
-                for (int64_t k = 0; k < d; ++k) {
+                for (int64_t k = d - 1; k >= 0; --k) {
                     if (const auto &t = T[base + std::size_t(k * d + l)]) {
                         r = r + dz[k] * *t;
                     }

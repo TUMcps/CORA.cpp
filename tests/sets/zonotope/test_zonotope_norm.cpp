@@ -9,6 +9,8 @@
 // CORA: contSet/@zonotope/norm_.m
 // CORA: contSet/@interval/norm_.m
 // CORA: contSet/@zonotope/private/priv_norm_exact.m
+// CORA: contSet/@zonotope/private/priv_norm_ub.m
+// PROPERTY: contSet/@zonotope/private/priv_norm_ub.m
 // PROPERTY: contSet/@zonotope/norm_.m
 // PROPERTY: contSet/@zonotope/private/priv_norm_exact.m
 
@@ -110,8 +112,29 @@ void norm_exact(const std::string &b) {
           b + ": no point is farther");
 }
 
-/// The modes that need a solver and an unknown type or mode are refused; with the checks off the
-/// result is the same.
+/// The bound by the convex program: CORA's value, tight for orthogonal generators, between the
+/// exact norm and sqrt(pi / 2) times it, also with a center and dependent generators.
+void norm_convex_bound(const std::string &b) {
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
+    check(std::abs(Z.norm(Norm::two, "ub_convex").item() - std::sqrt(8.0)) < 1e-6,
+          b + ": ub_convex, CORA's value");
+    const Zonotope box(vec({3.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
+    check(std::abs(box.norm(Norm::two, "ub_convex").item() - 5.0) < 1e-6, b + ": a shifted box");
+    check(Zonotope(vec({0.0, 0.0}), Tensor::zeros({0, 2})).norm(Norm::two, "ub_convex").item() == 0,
+          b + ": the origin");
+    // random zonotopes, some with more dimensions than generators
+    cora::Rng rng(22);
+    for (int k = 0; k < 8; ++k) {
+        const Zonotope Y = Zonotope::generate_random(rng, 2 + k, std::nullopt, 3 + k % 4);
+        const double exact = Y.norm(Norm::two, "exact").item();
+        const double bound = Y.norm(Norm::two, "ub_convex").item();
+        check(exact <= bound && bound <= exact * std::sqrt(std::acos(0.0)) * (1.0 + 1e-7),
+              b + ": between the exact norm and sqrt(pi / 2) times it");
+    }
+}
+
+/// The modes that do not take the input and an unknown type or mode are refused; with the checks
+/// off the result is the same.
 void norm_refuses() {
     cora::Rng rng30(1);
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
@@ -122,8 +145,8 @@ void norm_refuses() {
             [&] { Zonotope::generate_random(rng30, 2, std::nullopt, 30).norm(Norm::two, "exact"); },
             Error::not_supported),
         "norm: mode exact, too many generators");
-    check(test::raises([&] { Z.norm(Norm::two, "ub_convex"); }, Error::not_supported),
-          "norm: mode ub_convex");
+    check(test::raises([&] { Z.norm(Norm::one, "ub_convex"); }, Error::not_supported),
+          "norm: mode ub_convex, 1-norm");
     check(test::raises([&] { Z.norm(Norm::two, "other"); }, Error::wrong_value),
           "norm: an unknown mode");
     const Tensor on = Z.norm();
@@ -141,6 +164,7 @@ int main() {
         norm_known(b);
         norm_bounds_the_points(b);
         norm_exact(b);
+        norm_convex_bound(b);
     });
     norm_refuses();
     return test::finish("zonotope norm");

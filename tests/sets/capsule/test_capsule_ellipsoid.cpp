@@ -40,12 +40,28 @@ void ellipsoid_known(const std::string &b) {
           b + ": empty");
 }
 
-/// Refusals: a generator is no exact ellipsoid, the unions need an SDP, a bad method, a batch.
+/// With a generator: the outer ellipsoid holds the capsule and the inner one lies in it, with the
+/// semi-axes |g| + r and r; in one dimension both are the capsule.
+void with_generator(const std::string &b) {
+    Rng rng(7);
+    const Capsule C(vec({1.0, 2.0, 0.0}), vec({0.0, 3.0, 4.0}), 0.5);
+    const Ellipsoid outer = C.ellipsoid("outer"), inner = C.ellipsoid("inner");
+    check(outer.contains(C.rand_point(200, "extreme", rng), "exact", 1e-9).all() &&
+              close(outer.q(), C.c(), 1e-5),
+          b + ": outer");
+    check(C.contains(inner.rand_point(200, "extreme", rng), "exact", 1e-9).all(), b + ": inner");
+    check(close(inner.Q().eigh().first, {0.25, 0.25, 30.25}, 1e-12), b + ": the semi-axes");
+    const Capsule segment(vec({1.0}), vec({2.0}), 1.0);
+    check(close(segment.ellipsoid("outer").Q(), {9}, 1e-6) &&
+              close(segment.ellipsoid("inner").Q(), {9}, 1e-14),
+          b + ": one dimension");
+}
+
+/// Refusals: a generator is no exact ellipsoid, a bad method.
 void checks_and_their_switch() {
     const Capsule C(vec({1.0, 2.0}), vec({3.0, 4.0}), 0.5);
     check(test::raises([&] { C.ellipsoid(); }, Error::no_exact_alg),
           "ellipsoid: exact with a generator");
-    check(test::raises([&] { C.ellipsoid("outer"); }, Error::not_supported), "ellipsoid: outer");
     check(test::raises([&] { C.ellipsoid("middle"); }, Error::wrong_value), "ellipsoid: method");
     const Capsule ball(vec({1.0, 2.0}), vec({0.0, 0.0}), 3.0);
     ChecksScope off(false);
@@ -58,7 +74,10 @@ void checks_and_their_switch() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { ellipsoid_known(b); });
+    test::for_each_backend([](const std::string &b) {
+        ellipsoid_known(b);
+        with_generator(b);
+    });
     checks_and_their_switch();
     return test::finish("capsule ellipsoid");
 }

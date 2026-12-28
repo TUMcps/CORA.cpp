@@ -54,6 +54,24 @@ void properties(const std::string &b) {
     check(contained, b + ": it contains the vertices");
 }
 
+/// The ellipsoids of extreme volume: the circles of the square and of the triangle (its Steiner
+/// ellipses, 4 : 1 in shape), a flat polytope, a point.
+void volumes(const std::string &b) {
+    const Polytope square = test::square_h();
+    check(close(square.ellipsoid("inner").Q(), {0.25, 0, 0, 0.25}, 1e-6) &&
+              close(square.ellipsoid("outer:min-vol").Q(), {0.5, 0, 0, 0.5}, 1e-6),
+          b + ": the square");
+    const Polytope triangle(Tensor({{0.0, 0.0}, {3.0, 0.0}, {0.0, 3.0}}));
+    const Ellipsoid in = triangle.ellipsoid("inner"), out = triangle.ellipsoid("outer:min-vol");
+    check(close(in.q(), {1, 1}, 1e-6) && close(out.Q(), in.Q() * 4.0, 1e-5) &&
+              close(in.Q(), {1, -0.5, -0.5, 1}, 1e-6),
+          b + ": the triangle");
+    const Polytope segment(Tensor({{0.0, 0.0}, {2.0, 2.0}}));
+    check(close(segment.ellipsoid("inner").Q(), {1, 1, 1, 1}, 1e-6), b + ": a segment");
+    const Polytope point(Tensor({{1.0, 2.0}}));
+    check(close(point.ellipsoid("inner").q(), {1, 2}, 1e-14), b + ": a point");
+}
+
 } // namespace
 
 
@@ -63,11 +81,10 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         ellipsoids(b);
         properties(b);
+        volumes(b);
     });
     check(test::raises([] { test::square_h().ellipsoid("big"); }, Error::wrong_value),
           "ellipsoid: the method");
-    check(test::raises([] { test::square_h().ellipsoid("inner"); }, Error::not_supported),
-          "ellipsoid: the semidefinite programs are not ported");
     check(test::raises([] { Polytope(Tensor({{1.0, 0.0}}), vec({1.0})).ellipsoid(); },
                        Error::special_error),
           "ellipsoid: unbounded");
