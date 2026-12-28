@@ -1,5 +1,5 @@
 {
- "coralean_commit": "946ed8d595e5f5a739483438970db2cf02487a8b",
+ "coralean_commit": "6dd3b9ac8fb56fa16c0743145dfa469a908ae23b",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -17819,10 +17819,13 @@
    "lean": [
     "STL.Tree.inFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `STL.Tree.inFloat`",
-   "missing": "no theorem about `STL.Tree.inFloat`",
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.sat_inFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_spec_analyzers.cpp"
    ],
@@ -18073,10 +18076,13 @@
    "lean": [
     "STL.Tree.polytope2stlFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `STL.Tree.polytope2stlFloat`",
-   "missing": "no theorem about `STL.Tree.polytope2stlFloat`",
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.sat_polytope2stlFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_spec_analyzers.cpp"
    ],
@@ -33380,13 +33386,15 @@
      "ops": [
       "stl.in"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "specification/stl/polytope2stl": {
      "ops": [
       "stl.polytope2stl"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "specification/trajectoryAnalyzer/analyze": {
      "ops": [

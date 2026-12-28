@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("946ed8d595e5f5a739483438970db2cf02487a8b")
+PROOF_COMMIT("6dd3b9ac8fb56fa16c0743145dfa469a908ae23b")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3049,7 +3049,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("stl.implies", proven, "", "CORALean.STL.Tree.sat_implies", "")
-PROOF_OP("stl.in", unproven, "no theorem about `STL.Tree.inFloat`", "", "")
+PROOF_OP("stl.in", proven, "", "CORALean.STL.Tree.sat_inFloat", "")
 PROOF_OP(
     "stl.isLinearPredicate",
     proven,
@@ -3118,7 +3118,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("stl.plus", proven, "", "CORALean.STL.Expr.plus_toReal;CORALean.STL.Expr.eval_plus", "")
-PROOF_OP("stl.polytope2stl", unproven, "no theorem about `STL.Tree.polytope2stlFloat`", "", "")
+PROOF_OP("stl.polytope2stl", proven, "", "CORALean.STL.Tree.sat_polytope2stlFloat", "")
 PROOF_OP("stl.power", proven, "", "CORALean.STL.Expr.power_toReal;CORALean.STL.Expr.eval_power", "")
 PROOF_OP(
     "stl.release",
