@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("3d8fe51c1436c3f550ff1a3a5e1adafcd1c012e8")
+PROOF_COMMIT("326791edbbf7bfc7b27ad11a7e0de14ccfa69a67")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -5901,26 +5901,24 @@ PROOF_ROW(
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
-    "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
-    "and a reset that reads an output equation, are not compared)")
+    "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeFlows",
     "",
     "parallelHybridAutomaton.mergeFlows",
-    "linear flows without an output equation of their own (a nonlinear flow is not compared)")
+    "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants",
     "",
     "global.expr:points hybridAutomaton.reach linearReset.lift linearReset.synchronize "
     "nonlinearReset.lift nonlinearReset.resolve parallelHybridAutomaton.mergeFlows "
     "parallelHybridAutomaton.mergeTransitionSets transition.jump",
-    "polytope invariants (level sets are not compared)")
+    "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets",
     "",
     "parallelHybridAutomaton.mergeTransitionSets",
-    "linear resets and flows with polytope guards without error (nonlinear resets and flows, "
-    "and a reset that reads an output equation, are not compared)")
+    "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
@@ -6599,51 +6597,15 @@ PROOF_ROW("specification/stlInterval/stlInterval", "", "stlInterval.stlInterval"
 PROOF_ROW("specification/stlInterval/supremum", "", "stlInterval.supremum", "")
 PROOF_ROW("specification/stlInterval/toLeft", "", "stlInterval.toLeft", "")
 PROOF_ROW("specification/stlInterval/toRight", "", "stlInterval.toRight", "")
-PROOF_ROW(
-    "specification/syntaxTree/acos",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
-PROOF_ROW(
-    "specification/syntaxTree/acosh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
-PROOF_ROW(
-    "specification/syntaxTree/asin",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
-PROOF_ROW(
-    "specification/syntaxTree/asinh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/acos", "", "syntaxTree.contract", "")
+PROOF_ROW("specification/syntaxTree/acosh", "", "syntaxTree.contract", "")
+PROOF_ROW("specification/syntaxTree/asin", "", "syntaxTree.contract", "")
+PROOF_ROW("specification/syntaxTree/asinh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/atan", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/atanh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/atanh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/backpropagation", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/cos", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/cosh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/cosh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/exp", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/log", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/minus", "", "levelSet.tightenDomain", "")
@@ -6653,24 +6615,12 @@ PROOF_ROW("specification/syntaxTree/plus", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/power", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/prod", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/sin", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/sinh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/sinh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/sqrt", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/sum", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/syntaxTree", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/tan", "", "levelSet.tightenDomain", "")
-PROOF_ROW(
-    "specification/syntaxTree/tanh",
-    "",
-    "syntaxTree.contract",
-    "a finite box on which every node is inside its domain and below the bound of the series, "
-    "without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not "
-    "compared")
+PROOF_ROW("specification/syntaxTree/tanh", "", "syntaxTree.contract", "")
 PROOF_ROW("specification/syntaxTree/times", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uminus", "", "levelSet.tightenDomain", "")
 PROOF_ROW("specification/syntaxTree/uplus", "", "levelSet.tightenDomain", "")
