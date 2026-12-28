@@ -84,6 +84,7 @@ class ZonoBundle;
 class ConPolyZono;
 class LevelSet;
 class Polygon;
+class SpectraShadow;
 
 /// The ellipsoid {x | (x - q)' Q^-1 (x - q) <= 1} of a center q and a shape matrix Q.
 class Ellipsoid : public ContSet {
@@ -169,6 +170,9 @@ class Ellipsoid : public ContSet {
 
     /// A polygon (the hull of N points of the boundary, default 1000) inside a planar ellipsoid.
     Polygon polygon(int64_t N = 1000) const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// A zonotope that holds the ellipsoid or lies in it: a parallelotope ("outer:box",
     /// "inner:box") or number_of_generators (default: the rank) directions spread over the sphere

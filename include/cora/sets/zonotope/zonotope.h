@@ -85,6 +85,7 @@ class ConZonotope;
 class Ellipsoid;
 class ZonoBundle;
 class PolyZonotope;
+class SpectraShadow;
 struct AdaptiveReduction;
 
 /// The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
@@ -205,6 +206,9 @@ class Zonotope : public ContSet {
     /// around it with few: the box and the box in the principal axes intersected ("outer:tight") or
     /// the one of less volume ("outer:volume"). Not a batch.
     Polytope polytope(const std::string &method = "exact") const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
 
     // Operations ----------------------------------------------------------------------------------

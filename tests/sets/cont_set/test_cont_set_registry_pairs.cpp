@@ -29,6 +29,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
@@ -64,6 +65,7 @@ std::map<std::string, Set> small_sets() {
     sets.emplace("Capsule", Set(Capsule(vec({1.0, -1.0}), vec({1.0, 0.0}), 0.5)));
     sets.emplace("Polygon", Set(Polygon(Z)));
     sets.emplace("ConPolyZono", Set(ConPolyZono(Z)));
+    sets.emplace("SpectraShadow", Set(SpectraShadow(Z)));
     // the unit disc around the origin, a level set of the first two states
     const tensor::Expr x = tensor::Expr::var(0), y = tensor::Expr::var(1);
     sets.emplace("LevelSet", Set(LevelSet(x * x + y * y - 1.0, 2, CompOp::le)));

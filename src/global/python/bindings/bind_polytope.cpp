@@ -21,6 +21,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -313,6 +314,7 @@ void bind_polytope(py::module_ &m) {
         .def("level_set", &Polytope::level_set, docs::Polytope_level_set)
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
              docs::Polytope_ellipsoid)
+        .def("spectra_shadow", &Polytope::spectra_shadow, docs::Polytope_spectra_shadow)
         .def("zono_bundle", &Polytope::zono_bundle, docs::Polytope_zono_bundle)
         .def("zonotope", &Polytope::zonotope, py::arg("method") = "outer", docs::Polytope_zonotope);
 

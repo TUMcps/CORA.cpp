@@ -69,6 +69,7 @@
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_data.h"
@@ -763,6 +764,15 @@ constexpr Table aux_build() {
                       PolyZonotope, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
     aux_add_converted<BinaryOp::convex_hull, ConPolyZono, ConPolyZono, Ellipsoid, Capsule,
                       PolyZonotope, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    // to a spectrahedral shadow
+    aux_add_converted<BinaryOp::plus, SpectraShadow, SpectraShadow, Ellipsoid, Capsule, Polytope,
+                      ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::intersect, SpectraShadow, SpectraShadow, Ellipsoid, Capsule,
+                      Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::cart_prod, SpectraShadow, SpectraShadow, Ellipsoid, Capsule,
+                      Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_converted<BinaryOp::convex_hull, SpectraShadow, SpectraShadow, Ellipsoid, Capsule,
+                      Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
     // to a constrained zonotope, a bundle or a zonotope
     aux_add_converted<BinaryOp::plus, ConZonotope, ZonoBundle>(t);
     aux_add_converted<BinaryOp::intersect, ConZonotope, ZonoBundle>(t);
@@ -813,13 +823,13 @@ constexpr Table aux_build() {
     // The Empty Set and the Whole Space -----------------------------------------------------------
 
     // nothing is added to the empty set, nothing lies in it, and the hull is the other set
-    aux_add_empty_pairs<Polygon, LevelSet, ConPolyZono, Ellipsoid, Capsule, PolyZonotope, Polytope,
-                        ConZonotope, ZonoBundle>(t);
-    aux_add_fullspace_pairs<Polygon, LevelSet, ConPolyZono, Ellipsoid, Capsule, PolyZonotope,
-                            Polytope, ConZonotope, ZonoBundle>(t);
+    aux_add_empty_pairs<Polygon, LevelSet, ConPolyZono, SpectraShadow, Ellipsoid, Capsule,
+                        PolyZonotope, Polytope, ConZonotope, ZonoBundle>(t);
+    aux_add_fullspace_pairs<Polygon, LevelSet, ConPolyZono, SpectraShadow, Ellipsoid, Capsule,
+                            PolyZonotope, Polytope, ConZonotope, ZonoBundle>(t);
     // every set holds the empty set
-    aux_add_empty_inside<Polygon, LevelSet, ConPolyZono, Ellipsoid, PolyZonotope, Polytope,
-                         ConZonotope, ZonoBundle, Zonotope, Interval>(t);
+    aux_add_empty_inside<Polygon, LevelSet, ConPolyZono, SpectraShadow, Ellipsoid, PolyZonotope,
+                         Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(t);
     return t;
 }
 

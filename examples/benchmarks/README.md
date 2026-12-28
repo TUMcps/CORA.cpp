@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 17.1 / 13.0 | 19.6 / 24 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 89 instances, 2064 of 2204 rows (93.6%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2064 of 2205 rows (93.6%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -170,7 +170,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | GRBX02 | 1 | 1 | 0.00852 [b] | 16/19 bit-exact, 2 property | - | 2.44 | 2.44 (CORA) | 286 |
 | BRKDC01 | 1 | 1 | 0.295 | 14/15 bit-exact, 1 property | - | 22.66 | 0.1 (JuliaReach) | 0.339 |
 | BRKNC01 | 1 | 1 | 2.31 | 16/19 bit-exact, 2 property | - | 32.07 | 0.17 (JuliaReach) | 0.0737 |
-| BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.00239 | 34/38 bit-exact, 3 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
+| BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.00239 | 34/39 bit-exact, 3 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
 | BRKNC01-sampled | 1 | 1 | 0.183 | 15/16 bit-exact, 1 property | 16.4 | 32.07 | 0.17 (JuliaReach) | 0.927 |
 | BRKNP01-sampled | 1 (script: 0) | 1 | 15.7 | 29/30 bit-exact, 1 property | - | 52.2 | 16.99 (JuliaReach) | 1.08 |
 
@@ -877,7 +877,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | BRKDC01 | 14/15 | 1 | 28 |
 | BRKNC01 | 16/19 | 3 | 41 |
 | BRKNC01-sampled | 15/16 | 1 | 29 |
-| BRKNP01 | 34/38 | 4 | 40 |
+| BRKNP01 | 34/39 | 5 | 40 |
 | BRKNP01-sampled | 29/30 | 1 | 30 |
 | CBC01 | 6/7 | 1 | 27 |
 | CBC02 | 6/7 | 1 | 27 |

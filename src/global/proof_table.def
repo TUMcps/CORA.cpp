@@ -6276,6 +6276,9 @@ PROOF_FILE(
     "probZonotope/probZonotope contSet/probZonotope/sigma")
 PROOF_FILE("include/cora/sets/registry.h", "contSet/contSet/reorder")
 PROOF_FILE(
+    "include/cora/sets/spectra_shadow/spectra_shadow.h",
+    "contSet/spectraShadow/dim contSet/spectraShadow/spectraShadow")
+PROOF_FILE(
     "include/cora/sets/taylm/taylm.h",
     "contSet/taylm/dim contSet/taylm/getCoef contSet/taylm/getRem contSet/taylm/taylm")
 PROOF_FILE(
@@ -7814,6 +7817,7 @@ PROOF_FILE("src/sets/capsule/project.cpp", "contSet/capsule/project")
 PROOF_FILE("src/sets/capsule/rand_point.cpp", "contSet/capsule/randPoint_")
 PROOF_FILE("src/sets/capsule/reduce.cpp", "contSet/capsule/reduce")
 PROOF_FILE("src/sets/capsule/representsa.cpp", "contSet/capsule/representsa_")
+PROOF_FILE("src/sets/capsule/spectra_shadow.cpp", "contSet/capsule/spectraShadow")
 PROOF_FILE("src/sets/capsule/support_function.cpp", "contSet/capsule/supportFunc_")
 PROOF_FILE("src/sets/capsule/support_vector.cpp", "contSet/capsule/supportFunc_")
 PROOF_FILE("src/sets/capsule/vertices.cpp", "contSet/capsule/plot3D contSet/capsule/vertices_")
@@ -7941,6 +7945,7 @@ PROOF_FILE(
 PROOF_FILE(
     "src/sets/con_zonotope/rescale.cpp",
     "contSet/conZonotope/priv_ksi_optimizer contSet/conZonotope/rescale")
+PROOF_FILE("src/sets/con_zonotope/spectra_shadow.cpp", "contSet/conZonotope/spectraShadow")
 PROOF_FILE("src/sets/con_zonotope/split.cpp", "contSet/conZonotope/split")
 PROOF_FILE("src/sets/con_zonotope/support_function.cpp", "contSet/conZonotope/supportFunc_")
 PROOF_FILE("src/sets/con_zonotope/support_vector.cpp", "contSet/conZonotope/supportFunc_")
@@ -8084,6 +8089,7 @@ PROOF_FILE("src/sets/ellipsoid/rand_point.cpp", "contSet/ellipsoid/randPoint_")
 PROOF_FILE("src/sets/ellipsoid/reduce.cpp", "contSet/ellipsoid/reduce")
 PROOF_FILE("src/sets/ellipsoid/representsa.cpp", "contSet/ellipsoid/representsa_")
 PROOF_FILE("src/sets/ellipsoid/semi_axes.cpp", "contSet/ellipsoid/radius")
+PROOF_FILE("src/sets/ellipsoid/spectra_shadow.cpp", "contSet/ellipsoid/spectraShadow")
 PROOF_FILE("src/sets/ellipsoid/support_function.cpp", "contSet/ellipsoid/supportFunc_")
 PROOF_FILE("src/sets/ellipsoid/support_vector.cpp", "contSet/ellipsoid/supportFunc_")
 PROOF_FILE("src/sets/ellipsoid/unite.cpp", "contSet/ellipsoid/or")
@@ -8274,6 +8280,7 @@ PROOF_FILE("src/sets/interval/round.cpp", "contSet/interval/round")
 PROOF_FILE("src/sets/interval/sign.cpp", "contSet/interval/sign")
 PROOF_FILE("src/sets/interval/sin.cpp", "contSet/interval/sin")
 PROOF_FILE("src/sets/interval/sinh.cpp", "contSet/interval/sinh")
+PROOF_FILE("src/sets/interval/spectra_shadow.cpp", "contSet/interval/spectraShadow")
 PROOF_FILE("src/sets/interval/split.cpp", "contSet/interval/split")
 PROOF_FILE("src/sets/interval/sqrt.cpp", "contSet/interval/sqrt")
 PROOF_FILE("src/sets/interval/sum.cpp", "contSet/interval/sum")
@@ -8560,6 +8567,7 @@ PROOF_FILE("src/sets/polytope/scale_cols.cpp", "coracpp/polytope/factor_rows")
 PROOF_FILE("src/sets/polytope/select_cols.cpp", "coracpp/polytope/select_cols")
 PROOF_FILE("src/sets/polytope/select_rows.cpp", "coracpp/polytope/select_rows")
 PROOF_FILE("src/sets/polytope/set_difference.cpp", "contSet/polytope/mldivide")
+PROOF_FILE("src/sets/polytope/spectra_shadow.cpp", "contSet/polytope/spectraShadow")
 PROOF_FILE("src/sets/polytope/stack_rows.cpp", "coracpp/polytope/factor_rows")
 PROOF_FILE("src/sets/polytope/stacked.cpp", "others/matPolytope/plot others/matPolytope/polytope")
 PROOF_FILE(
@@ -8597,6 +8605,32 @@ PROOF_FILE("src/sets/prob_zonotope/sup_norm.cpp", "contSet/probZonotope/sup")
 PROOF_FILE("src/sets/prob_zonotope/vertices.cpp", "contSet/probZonotope/vertices_")
 PROOF_FILE("src/sets/prob_zonotope/zonotope.cpp", "contSet/probZonotope/zonotope")
 PROOF_FILE("src/sets/registry.cpp", "contSet/contSet/reorder")
+PROOF_FILE("src/sets/spectra_shadow/cart_prod.cpp", "contSet/spectraShadow/cartProd_")
+PROOF_FILE("src/sets/spectra_shadow/convex_hull.cpp", "contSet/spectraShadow/convHull_")
+PROOF_FILE(
+    "src/sets/spectra_shadow/display.cpp",
+    "contSet/spectraShadow/display contSet/spectraShadow/getPrintSetInfo")
+PROOF_FILE(
+    "src/sets/spectra_shadow/empty.cpp",
+    "contSet/spectraShadow/Inf contSet/spectraShadow/empty")
+PROOF_FILE("src/sets/spectra_shadow/enclose.cpp", "contSet/spectraShadow/enclose")
+PROOF_FILE(
+    "src/sets/spectra_shadow/existential.cpp",
+    "contSet/spectraShadow/generateESumRep contSet/spectraShadow/priv_mtimesIsomorphism "
+    "contSet/spectraShadow/priv_translateSpectrahedron")
+PROOF_FILE("src/sets/spectra_shadow/intersect.cpp", "contSet/spectraShadow/and_")
+PROOF_FILE(
+    "src/sets/spectra_shadow/linear_map.cpp",
+    "contSet/spectraShadow/mtimes contSet/spectraShadow/project")
+PROOF_FILE("src/sets/spectra_shadow/plus.cpp", "contSet/spectraShadow/plus")
+PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv.cpp",
+    "contSet/spectraShadow/priv_getCoeffMatrices")
+PROOF_FILE("src/sets/spectra_shadow/private/priv.h", "contSet/spectraShadow/priv_getCoeffMatrices")
+PROOF_FILE(
+    "src/sets/spectra_shadow/spectra_shadow.cpp",
+    "contSet/spectraShadow/copy contSet/spectraShadow/spectraShadow")
+PROOF_FILE("src/sets/spectra_shadow/unite.cpp", "contSet/spectraShadow/or")
 PROOF_FILE("src/sets/taylm/acos.cpp", "contSet/taylm/acos")
 PROOF_FILE("src/sets/taylm/affine.cpp", "contSet/affine/affine")
 PROOF_FILE("src/sets/taylm/asin.cpp", "contSet/taylm/asin")
@@ -8682,6 +8716,7 @@ PROOF_FILE("src/sets/zono_bundle/reduce_combined.cpp", "contSet/zonoBundle/reduc
 PROOF_FILE("src/sets/zono_bundle/replace.cpp", "contSet/zonoBundle/replace")
 PROOF_FILE("src/sets/zono_bundle/representsa.cpp", "contSet/zonoBundle/representsa_")
 PROOF_FILE("src/sets/zono_bundle/shrink.cpp", "contSet/zonoBundle/shrink")
+PROOF_FILE("src/sets/zono_bundle/spectra_shadow.cpp", "contSet/zonoBundle/spectraShadow")
 PROOF_FILE("src/sets/zono_bundle/split.cpp", "contSet/zonoBundle/split")
 PROOF_FILE("src/sets/zono_bundle/support_function.cpp", "contSet/zonoBundle/supportFunc_")
 PROOF_FILE("src/sets/zono_bundle/support_vector.cpp", "contSet/zonoBundle/supportFunc_")
@@ -8849,6 +8884,7 @@ PROOF_FILE(
 PROOF_FILE("src/sets/zonotope/reshape.cpp", "others/matZonotope/reshape")
 PROOF_FILE("src/sets/zonotope/rotate.cpp", "contSet/zonotope/rotate")
 PROOF_FILE("src/sets/zonotope/simplex.cpp", "contSet/zonotope/simplex")
+PROOF_FILE("src/sets/zonotope/spectra_shadow.cpp", "contSet/zonotope/spectraShadow")
 PROOF_FILE("src/sets/zonotope/split.cpp", "contSet/zonotope/split")
 PROOF_FILE("src/sets/zonotope/split_first_gen.cpp", "contSet/zonotope/splitFirstGen")
 PROOF_FILE("src/sets/zonotope/split_longest_gen.cpp", "contSet/zonotope/splitLongestGen")

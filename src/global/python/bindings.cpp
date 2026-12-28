@@ -72,6 +72,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_capsule(m);
     bind_poly_zonotope(m);
     bind_con_poly_zono(m);
+    bind_spectra_shadow(m);
     bind_mat_exp(m);
     bind_mat_zonotope(m);
     // the operators, the problems and the systems

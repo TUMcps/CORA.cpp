@@ -1608,3 +1608,15 @@ the lift too. CORALean has the adaptive reach of `NonlinDASys` over the reals on
 |---|---|---|---|
 | `location.guardIntersectHyperplaneMap` | `Location.guardIntersectHyperplaneMapFloat` (proved outer) | `A`, `U`, the normal, `d`, `R0`, `tmax`, `taylorTerms`, `guardOrder`, `zonotopeOrder`, `p` | the zonotope or none |
 | `location.guardIntersectPancake` | `NonlinearSys.WithSteps.guardIntersectPancake` (over the reals; a float form is wanted) | the flow, `R0`, the guard, the step sizes | the sets |
+
+## Spectrahedral shadows (PR "port/classes")
+
+`SpectraShadow` follows CORALean's float layer (`src/CORALean/ContSet/SpectraShadow/Float/Operations/`) without
+the error box, block by block; a set is `A` (`m + 1` matrices), `c`, `G` and the box `I_error`.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `spectraShadow.plus`, `.inter`, `.cartProd`, `.convHull`, `.or` | `SpectraShadow.plus`, `.inter`, `.cartProd`, `.convHull_`, `.or` | `S1`, `S2` | `S` |
+| `spectraShadow.mtimes`, `.project` | `SpectraShadow.mtimes`, `.project` | `S`, `M` or `dims` | `S` |
+| `spectraShadow.generateESumRep` | `SpectraShadow.generateESumRep` | `S` | `B`, `C` |
+| `zonotope.spectraShadow`, `conZonotope.spectraShadow`, `polytope.spectraShadow`, `ellipsoid.spectraShadow`, `capsule.spectraShadow`, `interval.spectraShadow`, `zonoBundle.spectraShadow` | the definitions of these names in `ContSet/Conversion/Float/Operations/` | the set | `S` |

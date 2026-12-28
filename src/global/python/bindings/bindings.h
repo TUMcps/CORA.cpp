@@ -764,6 +764,7 @@ void bind_capsule(py::module_ &m);
 void bind_poly_zonotope(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_con_poly_zono(py::module_ &m);
+void bind_spectra_shadow(py::module_ &m);
 void bind_mat_exp(py::module_ &m);
 void bind_mat_zonotope(py::module_ &m);
 void bind_operators(py::module_ &m);

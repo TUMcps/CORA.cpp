@@ -99,6 +99,7 @@ class LevelSet;
 
 class Capsule;
 class PolyZonotope;
+class SpectraShadow;
 
 /// The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
 class Polytope : public ContSet {
@@ -269,6 +270,9 @@ class Polytope : public ContSet {
     /// The same bounded set as a polynomial zonotope: the hull of its vertices, formed pair by
     /// pair. The empty set is Error::empty_set. Not a batch.
     PolyZonotope poly_zonotope() const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// The bundle of the strips along the rows of the bounded set. Not a batch.
     ZonoBundle zono_bundle() const;

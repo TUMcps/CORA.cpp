@@ -185,9 +185,10 @@ inline constexpr double kNewtonStep = 1e-10;    ///< a Newton step of this 2-nor
 inline constexpr double kInternalConsistency = 1e-9; ///< recomputed bounds agree up to this
 /// Nonlinear adaptive: a horizon this close to the step counts as equal.
 inline constexpr double kHorizonMatch = 1e-3;
-inline constexpr double kProbabilitySum = 1e-9; ///< probabilities sum to 1 up to this
-inline constexpr double kNoProbability = 1e-12; ///< a share of a volume below this is rounding
-inline constexpr double kZeroWidth = 1e-8;      ///< nonlinear adaptive: a width below this is zero
+inline constexpr double kSymmetricMatrix = 1e-12; ///< relative asymmetry of a symmetric matrix
+inline constexpr double kProbabilitySum = 1e-9;   ///< probabilities sum to 1 up to this
+inline constexpr double kNoProbability = 1e-12;   ///< a share of a volume below this is rounding
+inline constexpr double kZeroWidth = 1e-8; ///< nonlinear adaptive: a width below this is zero
 /// Nonlinear adaptive: the bisection of the gain ends below this residual.
 inline constexpr double kGainResidual = 1e-9;
 inline constexpr double kGainStep = 1e-6; ///< nonlinear adaptive: or when the gain moves less

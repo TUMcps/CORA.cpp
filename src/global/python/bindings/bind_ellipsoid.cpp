@@ -25,6 +25,7 @@
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -280,6 +281,7 @@ void bind_ellipsoid(py::module_ &m) {
         .def("level_set", &Ellipsoid::level_set, docs::Ellipsoid_level_set)
         .def("poly_zonotope", &Ellipsoid::poly_zonotope, docs::Ellipsoid_poly_zonotope)
         .def("polygon", &Ellipsoid::polygon, py::arg("N") = 1000, docs::Ellipsoid_polygon)
+        .def("spectra_shadow", &Ellipsoid::spectra_shadow, docs::Ellipsoid_spectra_shadow)
         .def("zonotope", &Ellipsoid::zonotope, py::arg("method") = "outer:box",
              py::arg("number_of_generators") = py::none(), docs::Ellipsoid_zonotope);
 

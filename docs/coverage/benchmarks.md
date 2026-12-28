@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 89 instances, 2064 of 2204 rows (93.6%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2064 of 2205 rows (93.6%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,8 +22,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 7104 | 6695 | 36 | 29 | 271 | 73 | 0 | 0 | 437 | 292 |
-| NLN | 12 | 7091 | 6805 | 17 | 37 | 158 | 74 | 0 | 0 | 208 | 396 |
+| AFF | 51 | 7100 | 6629 | 35 | 29 | 271 | 136 | 0 | 0 | 437 | 291 |
+| NLN | 12 | 7087 | 6801 | 17 | 37 | 158 | 74 | 0 | 0 | 208 | 395 |
 | AINNCS | 26 | 3571 | 3473 | 4 | 12 | 82 | 0 | 0 | 0 | 227 | 376 |
 | VNN-COMP | 79 | 4044 | 3915 | 7 | 63 | 55 | 4 | 0 | 0 | 412 | 101 |
 
@@ -34,7 +34,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | AFF | 0 | 90 | 178 | 199 | 502 | 98 | 72 | 54 | 1042 | 0 | 86 | 0 |
 | NLN | 0 | 132 | 178 | 193 | 496 | 141 | 72 | 54 | 1145 | 0 | 66 | 1 |
 | AINNCS | 0 | 75 | 181 | 64 | 493 | 68 | 76 | 59 | 1047 | 0 | 66 | 0 |
-| VNN-COMP | 3098 | 44 | 201 | 244 | 378 | 0 | 147 | 20 | 618 | 23 | 13 | 105 |
+| VNN-COMP | 3097 | 44 | 201 | 244 | 378 | 0 | 147 | 20 | 618 | 23 | 13 | 105 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
@@ -61,7 +61,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | BRKDC01 | 43 | 27 | 6 | 9 | 1 | 0 | 0 | 23 | 5 | 14/15 |
 | BRKNC01 | 60 | 31 | 8 | 20 | 1 | 0 | 0 | 30 | 11 | 16/19 |
 | BRKNC01-sampled | 45 | 28 | 7 | 9 | 1 | 0 | 0 | 24 | 5 | 15/16 |
-| BRKNP01 | 78 | 49 | 9 | 18 | 2 | 0 | 0 | 29 | 11 | 34/38 |
+| BRKNP01 | 79 | 49 | 9 | 19 | 2 | 0 | 0 | 29 | 11 | 34/39 |
 | BRKNP01-sampled | 60 | 43 | 7 | 9 | 1 | 0 | 0 | 24 | 6 | 29/30 |
 | CBC01 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
 | CBC02 | 34 | 20 | 6 | 7 | 1 | 0 | 0 | 21 | 6 | 6/7 |
@@ -168,6 +168,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/zonotope/randPoint_` | ported | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `others/matZonotope/randPoint` | property | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/contDynamics/simulateRandom` | ported | out-of-scope | 1 | Docking-constraint |
+| `contDynamics/linParamSys/errorSolution` | ported | float | 1 | BRKNP01 |
 | `contDynamics/linParamSys/priv_mappingMatrix` | property | - | 1 | BRKNP01 |
 | `contDynamics/nonlinDASys/consistentInitialState` | property | float | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
@@ -549,9 +550,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKNP01: 34/38</summary>
+<details><summary>BRKNP01: 34/39</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/priv_mappingMatrix` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/isempty` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/errorSolution` (ported), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/priv_mappingMatrix` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/contSet/randPoint_` (property), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/location/reach` (property), `hybridDynamics/parallelHybridAutomaton/priv_checkLivelock` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matPolytope/dim` (ported), `others/matPolytope/isempty` (ported), `others/matPolytope/size` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 

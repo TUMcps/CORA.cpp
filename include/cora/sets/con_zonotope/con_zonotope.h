@@ -81,6 +81,7 @@ namespace cora::sets {
 
 class ConPolyZono;
 class PolyZonotope;
+class SpectraShadow;
 class ZonoBundle;
 
 /// The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear
@@ -246,6 +247,9 @@ class ConZonotope : public ContSet {
     /// The same set in halfspace form: the facets of the zonotope [c; -b],
     /// [G; A], cut at 0 in the last coordinates. Not a batch.
     Polytope polytope() const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// The same set as a bundle of zonotopes: the factors solved from the
     /// constraints are bounded by the slabs of the unit box, one zonotope per factor.

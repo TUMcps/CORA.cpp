@@ -18,6 +18,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -220,6 +221,7 @@ void bind_zono_bundle(py::module_ &m) {
         .def("con_zonotope", &ZonoBundle::con_zonotope, docs::ZonoBundle_con_zonotope)
         .def("poly_zonotope", &ZonoBundle::poly_zonotope, docs::ZonoBundle_poly_zonotope)
         .def("polytope", &ZonoBundle::polytope, docs::ZonoBundle_polytope)
+        .def("spectra_shadow", &ZonoBundle::spectra_shadow, docs::ZonoBundle_spectra_shadow)
         .def("zonotope", &ZonoBundle::zonotope, docs::ZonoBundle_zonotope);
 
 

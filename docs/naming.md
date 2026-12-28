@@ -186,6 +186,10 @@ changed, and the reasons are listed below.
 | `capsule.empty(n)`, `capsule.origin(n)`, `capsule.enclosePoints(P)` | `Capsule::empty(n)`, `Capsule::origin(n)`, `Capsule::enclose_points(P)` | `cora.sets.Capsule.empty(n)`, `.origin(n)`, `.enclose_points(P)` |
 | `contains_(C, S)`, `isIntersecting_(C, S)`, `convHull_(C, S)`, `isequal(C, S)` | `C.contains(S, tol)`, `C.is_intersecting(S, tol)`, `C.convex_hull(S)`, `C.isequal(S, tol)` | the same, `p in C`, `C == S` |
 | `mtimes(M, C)`, `lift_(C, N, proj)` | `C.linear_map(M)`, `M * C`, `C.lift(N, dims)` | `M @ C`, `C.linear_map(M)`, `C.lift(N, dims)` |
+| `spectraShadow(A)`, `spectraShadow(A, c, G)` (`A = [A0, A1, ...]`, generators as columns) | `SpectraShadow(A)`, `SpectraShadow(A, c, G.T)` with the matrices stacked, `(m + 1, k, k)` | `cora.sets.SpectraShadow(A, c, G.T)` |
+| `spectraShadow({B, C})`, `generateESumRep(S)` | `SpectraShadow::from_existential(B, C)`, `S.existential()` | `cora.sets.SpectraShadow.from_existential(B, C)`, `S.existential()` |
+| `spectraShadow(S)` (interval, zonotope, conZonotope, zonoBundle, polytope, ellipsoid, capsule) | `SpectraShadow(S)`, `S.spectra_shadow()` | the same |
+| `spectraShadow.Inf(n)`, `spectraShadow.empty(n)`, `S1 & S2`, `S1 \| S2`, `cartProd_`, `convHull_`, `M * S` | `SpectraShadow::inf(n)`, `::empty(n)`, `S1.intersect(S2)`, `S1.unite(S2)`, `S1.cart_prod(S2)`, `S1.convex_hull(S2)`, `S.linear_map(M)` | the same |
 | `probZonotope(Z, G, gamma)` (generators as columns) | `ProbZonotope(Z, G.T, gamma)`, `ProbZonotope::from_covariance(Z, Sigma, gamma)` | `cora.sets.ProbZonotope(Z, G.T, gamma)`, `.from_covariance(Z, Sigma, gamma)` |
 | `mean(pZ)`, `sigma(pZ)`, `center(pZ)`, `generators(pZ)` | `P.mean()`, `P.sigma()`, `P.center()`, `P.generators()` | `P.mean`, `P.sigma`, `P.center`, `P.generators` |
 | `sup(pZ, m)`, `max(pZ, m)`, `mtimes(M, pZ)` | `P.sup_norm(m)`, `P.max_density(m)`, `P.linear_map(M)`, `M * P` | `P.sup_norm(m)`, `P.max_density(m)`, `M @ P` |

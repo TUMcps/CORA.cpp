@@ -43,6 +43,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/tensor/private/priv_entries_finite.h"
@@ -100,6 +101,11 @@ bool aux_comparable(const ContSet &S) {
     case ClassId::con_poly_zono: {
         const auto &P = static_cast<const ConPolyZono &>(S);
         return aux_all_finite({P.c(), P.generators(), P.independent_generators(), P.A(), P.b()});
+    }
+    // the matrices of an inequality
+    case ClassId::spectra_shadow: {
+        const auto &P = static_cast<const SpectraShadow &>(S);
+        return aux_all_finite({P.A(), P.c(), P.generators()});
     }
     case ClassId::capsule: {
         const auto &C = static_cast<const Capsule &>(S);

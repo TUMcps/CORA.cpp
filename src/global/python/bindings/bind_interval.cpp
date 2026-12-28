@@ -15,6 +15,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
@@ -325,6 +326,7 @@ void bind_interval(py::module_ &m) {
         .def("ellipsoid", &Interval::ellipsoid, py::arg("method") = "outer",
              docs::Interval_ellipsoid)
         .def("polytope", &Interval::polytope, docs::Interval_polytope)
+        .def("spectra_shadow", &Interval::spectra_shadow, docs::Interval_spectra_shadow)
         .def("zonotope", &Interval::zonotope, docs::Interval_zonotope);
 
 

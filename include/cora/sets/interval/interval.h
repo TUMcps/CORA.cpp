@@ -75,6 +75,7 @@ class Capsule;
 class ConPolyZono;
 class Ellipsoid;
 class Polytope;
+class SpectraShadow;
 class Zonotope;
 
 /// The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an interval
@@ -144,6 +145,9 @@ class Interval : public ContSet {
     /// offset; the empty interval gives the empty polytope. An interval matrix is
     /// Error::wrong_value.
     Polytope polytope() const;
+
+    /// The same set as a spectrahedral shadow. Not a batch.
+    SpectraShadow spectra_shadow() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
     /// from c; the generators of zero radius are dropped (those of zero radius in every member of
