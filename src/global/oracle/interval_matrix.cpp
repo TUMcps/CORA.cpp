@@ -105,6 +105,9 @@ Interval IntervalMatrix::matmul(const Interval &B) const {
 Interval IntervalMatrix::expm_independent(int64_t max_order) const {
     return aux_matrix("intervalMatrix.expmInd", {{"IM", bounds_}, {"maxOrder", max_order}});
 }
+Interval IntervalMatrix::expm_sum(int64_t max_order) const {
+    return aux_matrix("intervalMatrix.expmSum", {{"IM", bounds_}, {"maxOrder", max_order}});
+}
 std::optional<Interval> IntervalMatrix::exponential_remainder(int64_t max_order) const {
     return ask("intervalMatrix.exponentialRemainder", {{"IM", bounds_}, {"maxOrder", max_order}})
         .get<std::optional<Interval>>("IM");

@@ -87,6 +87,9 @@ class MatZonotope {
     /// The exponential of the matrix zonotope, to the maximal order, with independent terms.
     MatZonotope expm_independent(int64_t max_order) const;
 
+    /// CORA.cpp's series with the remainder at the end (`matZonotope.expmSum`).
+    MatZonotope expm_sum(int64_t max_order) const;
+
     /// An upper bound of the norm "1", "inf" or "fro" of every matrix of the set; `steps` tunes the
     /// square root of the Frobenius norm (CORA has no such argument).
     double norm(const std::string &type, int64_t steps = 20) const;

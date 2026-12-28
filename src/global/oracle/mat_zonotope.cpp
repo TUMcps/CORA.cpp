@@ -115,6 +115,10 @@ MatZonotope MatZonotope::expm_independent(int64_t max_order) const {
     return aux_set("matZonotope.expmInd", {{"mZ", *this}, {"maxOrder", max_order}});
 }
 
+MatZonotope MatZonotope::expm_sum(int64_t max_order) const {
+    return aux_set("matZonotope.expmSum", {{"mZ", *this}, {"maxOrder", max_order}});
+}
+
 // The norm of the interval, and the exact test of a point or the origin.
 double MatZonotope::norm(const std::string &type, int64_t steps) const {
     return ask("matZonotope.norm", {{"mZ", *this}, {"type", type}, {"steps", steps}})
