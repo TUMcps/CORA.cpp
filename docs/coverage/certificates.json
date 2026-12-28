@@ -5831,6 +5831,26 @@
     "contSet/interval/exp"
    ]
   },
+  "interval.gridPoints": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
+   "lean": [
+    "Float.Interval.gridPoints"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.gridPoints_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "CORA.cpp's grid, generic in the scalar and run on floats; at the reals every point lies in the box",
+   "tests": [
+    "tests/global/oracle/test_lean_interval_grid.cpp"
+   ],
+   "rows": [
+    "contSet/interval/gridPoints"
+   ]
+  },
   "interval.horzcat": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
    "lean": [
@@ -26398,6 +26418,21 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_interval_grid.cpp": {
+   "ops": [
+    "interval.gridPoints"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/interval/gridPoints": {
+     "ops": [
+      "interval.gridPoints"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

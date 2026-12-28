@@ -3596,6 +3596,16 @@
    "theorems": [
     "MarkovChain.marginalFloat_eq"
    ]
+  },
+  "interval.gridPoints": {
+   "status": "reals",
+   "reason": "CORA.cpp's grid, generic in the scalar and run on floats; at the reals every point lies in the box",
+   "lean": [
+    "Float.Interval.gridPoints"
+   ],
+   "theorems": [
+    "Float.Interval.gridPoints_mem"
+   ]
   }
  },
  "trivial": {

@@ -945,6 +945,13 @@ PROOF_OP("interval.enclose", proven, "", "CORALean.Float.Interval.linComb_outer"
 PROOF_OP("interval.enclosePoints", proven, "", "CORALean.Float.Interval.enclosePoints_outer", "")
 PROOF_OP("interval.enlarge", proven, "", "CORALean.Float.Interval.enlarge_outer", "")
 PROOF_OP("interval.exp", proven, "", "CORALean.Float.Interval.exp_outer", "")
+PROOF_OP(
+    "interval.gridPoints",
+    conditional,
+    "a certificate of the kind `reals` only: CORA.cpp's grid, generic in the scalar and run on "
+    "floats; at the reals every point lies in the box",
+    "",
+    "")
 PROOF_OP("interval.horzcat", proven, "", "CORALean.Float.Interval.horzcat_exact", "")
 PROOF_OP("interval.infimum", proven, "", "CORALean.Float.Interval.infimum_mem_toSet", "")
 PROOF_OP("interval.intervalMatrix", proven, "", "CORALean.Float.Interval.ofCenterRadius_outer", "")
@@ -4944,6 +4951,7 @@ PROOF_ROW("contSet/interval/enclose", "", "interval.enclose", "")
 PROOF_ROW("contSet/interval/enclosePoints", "", "interval.enclosePoints", "")
 PROOF_ROW("contSet/interval/enlarge", "", "interval.enlarge", "")
 PROOF_ROW("contSet/interval/exp", "", "interval.exp", "")
+PROOF_ROW("contSet/interval/gridPoints", "", "interval.gridPoints", "")
 PROOF_ROW("contSet/interval/horzcat", "", "interval.horzcat", "")
 PROOF_ROW("contSet/interval/infimum", "", "interval.infimum", "")
 PROOF_ROW(
