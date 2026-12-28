@@ -4,15 +4,19 @@
 //   STATED PROPERTY  the crossings of sampled runs of a spiral and of a nonlinear flow lie in the
 //              enclosures, which are on the guard and not wide; CORA's hyperplaneMap leaves out
 //              the crossings of the spiral below 0.588
+//   PROPERTY   the sampled crossings of random flows lie in the enclosures of every method
 //   ERROR      a flow parallel to the guard, a start on it, a guard that is no hyperplane, a linear
 //              parametric flow, a set that does not pass
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
+// PROPERTY: hybridDynamics/@location/guardIntersect_hyperplaneMap.m
+// PROPERTY: hybridDynamics/@location/guardIntersect_pancake.m
+// PROPERTY: hybridDynamics/@location/guardIntersect_polytope.m
 // CORA: hybridDynamics/@location/guardIntersect.m
 // CORA: hybridDynamics/@location/guardIntersect_hyperplaneMap.m
 // CORA: hybridDynamics/@location/guardIntersect_pancake.m
@@ -183,6 +187,27 @@ void aux_flows() {
     aux_holds_runs(aux_automaton(curved, 1, 1), curved, bend, 1, 0.02, 3);
 }
 
+/// Random flows x1' = a + b x2^2, x2' = c x2 + d through the guard x1 = 1.
+void aux_random_flows() {
+    Rng rng(4);
+    for (int seed = 1; seed <= 6; ++seed) {
+        const double a = rng.uniform(0.8, 1.5), b = rng.uniform(-0.15, 0.15);
+        const double c = rng.uniform(-0.6, 0.6), d = rng.uniform(-0.5, 0.5);
+        const NonlinearSys flow(
+            [a, b, c, d](const std::vector<tensor::Expr> &x) {
+                return std::vector<tensor::Expr>{a + b * x[1] * x[1], c * x[1] + d};
+            },
+            2);
+        const HybridReachProblem problem{
+            .initial_set = Zonotope(vec({0.0, rng.uniform(-0.8, 0.8)}),
+                                    Tensor({{rng.uniform(0.02, 0.1), 0.02}, {0.0, 0.1}})),
+            .t_final = 2.5};
+        test::run_case("flow " + std::to_string(seed), [&] {
+            aux_holds_runs(aux_automaton(flow, 1, 1), flow, problem, 1, 0.02, 4);
+        });
+    }
+}
+
 /// What the two maps refuse.
 void aux_refused() {
     const auto refuses = [](const HybridAutomaton &HA, const Zonotope &X0,
@@ -220,6 +245,7 @@ void aux_refused() {
 int main() {
     aux_constant_speed();
     aux_flows();
+    aux_random_flows();
     aux_refused();
     // the option of a method out of its range
     const HybridAutomaton HA = aux_automaton(LinearSys(Tensor({{0.0, 1.0}, {0.0, 0.0}})), 1, 1);

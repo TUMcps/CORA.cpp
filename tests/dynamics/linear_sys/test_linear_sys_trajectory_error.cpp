@@ -8,18 +8,23 @@
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// PROPERTY: contDynamics/@linearSys/trajectoryError.m
 // CORA: contDynamics/@linearSys/trajectoryError.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/flow_testing.h"
 #include "dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -103,12 +108,66 @@ void checks_and_their_switch(const std::string &b) {
           b + ": the same with the checks off");
 }
 
+/// Random systems: an integrated run x(t) minus x0 + t (A (x0 - c) + the slope of the center's run)
+/// lies in the error set, and (e^{At} - I - At)' n in c_tilde. A small set, a short interval and
+/// order 2, so that the remainder of the series is what holds the runs.
+void random_runs_lie_in_the_error_set() {
+    Rng rng(4);
+    for (int seed = 1; seed <= 6; ++seed) {
+        const std::vector<double> A = rng.uniform(4, -2.0, 2.0), u = rng.uniform(2, -1.0, 1.0);
+        const std::vector<double> c = rng.uniform(2, -1.0, 1.0), n = rng.uniform(2, -1.0, 1.0);
+        const double t_max = rng.uniform(0.2, 0.5), t_min = 0.99 * t_max;
+        const auto flow = [&](const std::vector<double> &x, double) {
+            return std::vector<double>{A[0] * x[0] + A[1] * x[1] + u[0],
+                                       A[2] * x[0] + A[3] * x[1] + u[1]};
+        };
+        const Zonotope R0(test::vec(c), Tensor({{0.002, 0.0}, {0.0, 0.001}}));
+        const Tensor zero = test::vec({0.0, 0.0});
+        const TrajectoryError e =
+            LinearSys(Tensor::from_data(A, {2, 2}))
+                .trajectory_error({zero}, test::vec(u), R0, t_min, t_max, t_min, 2, test::vec(n));
+        // runs from random points, at the end of the interval and inside it
+        for (int k = 0; k < 20; ++k) {
+            const std::vector<double> x0 = {c[0] + 0.002 * rng.uniform(-1.0, 1.0),
+                                            c[1] + 0.001 * rng.uniform(-1.0, 1.0)};
+            const double t = k % 2 == 0 ? t_max : rng.uniform(t_min, t_max);
+            const std::vector<double> x = test::flow(flow, x0, t);
+            const std::vector<double> mid = test::flow(flow, c, t_min);
+            const std::vector<double> y = {x0[0] - c[0], x0[1] - c[1]};
+            std::vector<double> off(2);
+            for (std::size_t i = 0; i < 2; ++i) {
+                const double slope =
+                    A[2 * i] * y[0] + A[2 * i + 1] * y[1] + (mid[i] - c[i]) / t_min;
+                off[i] = x[i] - x0[i] - t * slope;
+            }
+            check(e.error.contains(test::vec(off), "exact", 1e-9).all(),
+                  "seed " + std::to_string(seed) + ": the error of a run");
+        }
+        // the coefficient of the start: column j of e^{At} - I - A t from the unit vector
+        const Interval C = e.c_tilde;
+        // each column against the integrated homogeneous solution
+        for (std::size_t j = 0; j < 2; ++j) {
+            const auto homogeneous = [&](const std::vector<double> &x, double) {
+                return std::vector<double>{A[0] * x[0] + A[1] * x[1], A[2] * x[0] + A[3] * x[1]};
+            };
+            std::vector<double> unit(2, 0.0);
+            unit[j] = 1;
+            const std::vector<double> x = test::flow(homogeneous, unit, t_max);
+            const double value =
+                n[0] * (x[0] - unit[0] - t_max * A[j]) + n[1] * (x[1] - unit[1] - t_max * A[2 + j]);
+            check(C.inf().data()[j] - 1e-9 <= value && value <= C.sup().data()[j] + 1e-9,
+                  "seed " + std::to_string(seed) + ": c_tilde");
+        }
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    random_runs_lie_in_the_error_set();
     test::for_each_backend([](const std::string &b) {
         at_the_expansion_point_only_the_series_remains(b);
         the_time_and_the_flow_widen_the_error(b);

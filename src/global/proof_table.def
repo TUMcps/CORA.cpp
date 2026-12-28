@@ -9092,6 +9092,8 @@ PROOF_FILE("src/sets/prob_zonotope/vertices.cpp", "contSet/probZonotope/vertices
 PROOF_FILE("src/sets/prob_zonotope/zonotope.cpp", "contSet/probZonotope/zonotope")
 PROOF_FILE("src/sets/registry.cpp", "contSet/contSet/reorder")
 PROOF_FILE("src/sets/spectra_shadow/cart_prod.cpp", "contSet/spectraShadow/cartProd_")
+PROOF_FILE("src/sets/spectra_shadow/center.cpp", "contSet/spectraShadow/center")
+PROOF_FILE("src/sets/spectra_shadow/contains.cpp", "contSet/spectraShadow/contains_")
 PROOF_FILE("src/sets/spectra_shadow/convex_hull.cpp", "contSet/spectraShadow/convHull_")
 PROOF_FILE(
     "src/sets/spectra_shadow/display.cpp",
@@ -9104,19 +9106,39 @@ PROOF_FILE(
     "src/sets/spectra_shadow/existential.cpp",
     "contSet/spectraShadow/generateESumRep contSet/spectraShadow/priv_mtimesIsomorphism "
     "contSet/spectraShadow/priv_translateSpectrahedron")
+PROOF_FILE("src/sets/spectra_shadow/generate_random.cpp", "contSet/spectraShadow/generateRandom")
 PROOF_FILE("src/sets/spectra_shadow/intersect.cpp", "contSet/spectraShadow/and_")
+PROOF_FILE("src/sets/spectra_shadow/interval.cpp", "contSet/spectraShadow/interval")
+PROOF_FILE("src/sets/spectra_shadow/is_bounded.cpp", "contSet/spectraShadow/isBounded")
+PROOF_FILE("src/sets/spectra_shadow/is_full_dim.cpp", "contSet/spectraShadow/isFullDim")
 PROOF_FILE(
     "src/sets/spectra_shadow/linear_map.cpp",
     "contSet/spectraShadow/mtimes contSet/spectraShadow/project")
 PROOF_FILE("src/sets/spectra_shadow/plus.cpp", "contSet/spectraShadow/plus")
+PROOF_FILE("src/sets/spectra_shadow/polytope.cpp", "contSet/spectraShadow/polytope")
 PROOF_FILE(
     "src/sets/spectra_shadow/private/priv.cpp",
     "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE("src/sets/spectra_shadow/private/priv.h", "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_program.cpp",
+    "contSet/spectraShadow/priv_findFeasiblePointSpectrahedron")
+PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_program.h",
+    "contSet/spectraShadow/priv_findFeasiblePointSpectrahedron")
+PROOF_FILE("src/sets/spectra_shadow/rand_point.cpp", "contSet/spectraShadow/randPoint_")
+PROOF_FILE("src/sets/spectra_shadow/representsa.cpp", "contSet/spectraShadow/representsa_")
+PROOF_FILE(
     "src/sets/spectra_shadow/spectra_shadow.cpp",
     "contSet/spectraShadow/copy contSet/spectraShadow/spectraShadow")
+PROOF_FILE("src/sets/spectra_shadow/support_function.cpp", "contSet/spectraShadow/supportFunc_")
+PROOF_FILE("src/sets/spectra_shadow/support_vector.cpp", "contSet/spectraShadow/supportFunc_")
 PROOF_FILE("src/sets/spectra_shadow/unite.cpp", "contSet/spectraShadow/or")
+PROOF_FILE("src/sets/spectra_shadow/vertices.cpp", "contSet/spectraShadow/plot")
+PROOF_FILE(
+    "src/sets/spectra_shadow/zonotope.cpp",
+    "contSet/spectraShadow/conPolyZono contSet/spectraShadow/conZonotope contSet/spectraShadow/"
+    "polyZonotope contSet/spectraShadow/zonoBundle contSet/spectraShadow/zonotope")
 PROOF_FILE("src/sets/taylm/acos.cpp", "contSet/taylm/acos")
 PROOF_FILE("src/sets/taylm/affine.cpp", "contSet/affine/affine")
 PROOF_FILE("src/sets/taylm/asin.cpp", "contSet/taylm/asin")
