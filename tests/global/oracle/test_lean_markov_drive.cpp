@@ -34,7 +34,6 @@
 #include "cora/dynamics/markov_chain/markov_chain.h"
 #include "cora/dynamics/partition/partition.h"
 #include "cora/global/json.h"
-#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/sparse_matrix.h"
@@ -47,7 +46,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -127,6 +125,7 @@ void aux_drive(oracle::Random &rnd) {
             ends.push(wire(T.back().dense()));
             over.push(wire(OT.back().dense()));
         }
+        // the chain of these inputs
         const MarkovChain chain(C, T, OT);
         // no limits, limits for all steps, limits and a free driver per step
         for (const int mode : {0, 1, 2}) {
@@ -135,7 +134,9 @@ void aux_drive(oracle::Random &rnd) {
             problem.initial_inputs = aux_probability(rnd, m);
             problem.gamma = mode == 0 ? 0.2 : 1.7;
             problem.steps = 4;
+            // the limits of the mode
             std::vector<Tensor> limits;
+            limits.reserve(std::size_t(problem.steps));
             for (int64_t k = 0; k < (mode == 0 ? 0 : mode == 1 ? 1 : problem.steps); ++k) {
                 limits.push_back(rnd.matrix(states, m).abs() * 0.3 + 0.05);
             }
@@ -149,6 +150,7 @@ void aux_drive(oracle::Random &rnd) {
             const auto operands = [&](const char *key, const Json &value) {
                 return lean::Operand{key, lean::Wire(value, oracle::dtype())};
             };
+            // the same problem for the oracle
             std::vector<lean::Operand> request{
                 {"states", states},
                 operands("T", ends),
@@ -162,9 +164,11 @@ void aux_drive(oracle::Random &rnd) {
                 request.push_back({"free", lean::Tensor(problem.free_inputs->expand_dims(-1))});
             }
             Json list = Json::array();
+            // the limits one matrix after the other
             for (const Tensor &L : limits) {
                 list.push(wire(L));
             }
+            // without the field there is no limit
             if (mode != 0) {
                 request.push_back(operands("limits", list));
             }

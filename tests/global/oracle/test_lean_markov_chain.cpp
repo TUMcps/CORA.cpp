@@ -98,10 +98,12 @@ std::vector<double> aux_dense(const std::vector<lean::Reply> &columns, std::size
 
 /// The matrices of the chain, of every input, against those of the reply.
 void aux_same_chain(const std::string &what, const MarkovChain &chain, const lean::Reply &reply) {
+    // both matrices of every input, dense
     const auto T = reply.list("T"), OT = reply.list("OT");
     test::check(int64_t(T.size()) == chain.nr_of_inputs() && T.size() == OT.size(),
                 what + ": as many inputs");
     const auto states = std::size_t(chain.nr_of_states());
+    // input by input
     for (int64_t u = 0; u < chain.nr_of_inputs() && std::size_t(u) < T.size(); ++u) {
         test::check(chain.T(u).dense().data() ==
                         aux_dense(T[std::size_t(u)].list("columns"), states),
@@ -123,6 +125,7 @@ void aux_intersecting_cells(oracle::Random &rnd) {
         const Tensor c = rnd.point(2), r = rnd.point(2).abs();
         boxes.emplace_back(c - r, c + r);
     }
+    // every box against the oracle
     for (const Interval &I : boxes) {
         const IntersectingCells mine = C.intersecting_cells(I);
         const lean::Reply reply =
@@ -183,12 +186,14 @@ void aux_chain(oracle::Random &rnd) {
     }
     // 3. the matrices on the pairs
     for (const double gamma : {0.3, 2.0, 0.1}) {
+        // the four matrices of the joint chain
         const JointChain joint = chain.joint(gamma);
         const lean::Reply reply =
             lean::ask("markovChain.convertTransitionMatrix", {{"states", states},
                                                               matrices("T", ends),
                                                               matrices("OT", over),
                                                               oracle::number("gamma", gamma)});
+        // each of them entry by entry
         oracle::check("joint T", joint.T.dense(), reply.get<lean::Tensor>("T"));
         oracle::check("joint OT", joint.OT.dense(), reply.get<lean::Tensor>("OT"));
         oracle::check("joint gamma", joint.gamma.dense(), reply.get<lean::Tensor>("Gamma"));
@@ -206,6 +211,7 @@ void aux_build(oracle::Random &rnd) {
                                                               {"during", lean::Tensor(during)},
                                                               oracle::number("tol", kTolerance)});
     const auto states = std::size_t(chain.nr_of_states());
+    // the column of state 3 of both matrices
     for (const auto &[key, matrix] :
          {std::pair{"T", chain.T(0).dense()}, std::pair{"OT", chain.OT(0).dense()}}) {
         std::vector<double> mine = matrix.slice(1, 3, 4).data(), theirs(states, 0.0);

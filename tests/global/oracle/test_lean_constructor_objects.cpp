@@ -1,12 +1,9 @@
-// test_lean_constructor_objects - the constructors of locations, hybrid automata and parametric and
-// noisy linear systems
+// test_lean_constructor_objects - the constructors of locations, automata, two linear systems
 //
-// Against CORALean's structures.
-//
-// Each request holds the raw fields, the reply the object CORALean builds of them and one proven
-// evaluation of it (`<class>.build`): CORA.cpp's object of the same raw fields holds the same
-// numbers, field by field, and the evaluation of it gives the same. A certificate of the kind
-// `constructor`.
+// Against CORALean's structures: each request holds the raw fields, the reply the object CORALean
+// builds of them and one proven evaluation of it (`<class>.build`): CORA.cpp's object of the same
+// raw fields holds the same numbers, field by field, and the evaluation of it gives the same. A
+// certificate of the kind `constructor`.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
@@ -101,7 +98,7 @@ void aux_same_location(const Location &loc, const lean::Reply &reply, const Zono
     same("location: invariant A", invariant.A(), reply.member("invariant"), "A");
     same("location: invariant b", invariant.b(), reply.member("invariant"), "b");
     aux_same_jump("location: flow",
-                  LinearReset(flow.A(), std::nullopt, *flow.c()).evaluate(X).as<Zonotope>(),
+                  LinearReset(flow.A(), std::nullopt, flow.c()).evaluate(X).as<Zonotope>(),
                   reply.get<lean::Zonotope>("flow"));
     const std::vector<lean::Reply> theirs = reply.list("transitions");
     test::check(theirs.size() == loc.transitions().size(), "location: as many transitions");
@@ -141,6 +138,7 @@ void aux_hybrid(oracle::Random &rnd) {
         list.push(fields);
         locations.push_back(std::move(location));
     }
+    // the automaton of the same locations, location by location
     const HybridAutomaton HA("automaton", locations);
     const std::vector<lean::Reply> theirs =
         lean::ask("hybridAutomaton.build", {aux_raw("locations", list), {"X", lean::Zonotope(X)}})
@@ -160,6 +158,7 @@ void aux_param(oracle::Random &rnd) {
         generators.push_back(rnd.matrix(n, n));
         list.push(wire(generators.back()));
     }
+    // CORA.cpp's system and the oracle's of the same fields
     const LinParamSys sys(Zonotope::matrix(C, Tensor::stack(generators)), B, c);
     const lean::Reply reply = lean::ask(
         "linParamSys.build", {aux_raw("mZ", Json::object().set("c", wire(C)).set("G", list)),
@@ -188,8 +187,9 @@ void aux_prob(oracle::Random &rnd) {
                                                              {"B", lean::Tensor(B)},
                                                              {"C", lean::Tensor(C)},
                                                              {"X", lean::Zonotope(X)}});
+    // the three matrices, then the image of X
     same("linProbSys: A", sys.A(), reply, "A");
-    same("linProbSys: B", *sys.B(), reply, "B");
+    same("linProbSys: B", sys.B().value(), reply, "B");
     same("linProbSys: C", sys.C(), reply, "C");
     aux_same_jump("linProbSys: A X", X.linear_map(sys.A()), reply.get<lean::Zonotope>("Z"));
 }

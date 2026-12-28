@@ -40,7 +40,6 @@
 using namespace cora;
 using namespace cora::dynamics;
 namespace oracle = test::oracle;
-using oracle::wire;
 using tensor::Expr;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
