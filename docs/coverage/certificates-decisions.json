@@ -44,6 +44,70 @@
   }
  },
  "overrides": {
+  "intervalMatrix.expmDependent": {
+   "status": "proven",
+   "reason": "CORA.cpp's series with the dependent second-order terms",
+   "lean": [
+    "Float.MatExp.expIntervalDependent"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalDependent_outer"
+   ]
+  },
+  "intervalMatrix.expmIndMixedSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's split series: the exponential lies in the sum of the two parts",
+   "lean": [
+    "Float.MatExp.expIntervalIndependentMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalIndependentMixed_outer"
+   ]
+  },
+  "intervalMatrix.expmMixedSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's split series with dependent terms: the exponential lies in the sum of the two parts",
+   "lean": [
+    "Float.MatExp.expIntervalMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalMixed_outer"
+   ]
+  },
+  "intervalMatrix.expmSeries": {
+   "status": "proven",
+   "reason": "CORA.cpp's Taylor, Horner and scaling and squaring series with the remainder of the norm bound, every step rounded outwards",
+   "lean": [
+    "Float.MatExp.expIntervalTaylorSeries",
+    "Float.MatExp.expIntervalHorner",
+    "Float.MatExp.expIntervalScaling"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalTaylorSeries_outer",
+    "Float.MatExp.expIntervalHorner_outer",
+    "Float.MatExp.expIntervalScaling_outer"
+   ]
+  },
+  "matZonotope.expmSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's series in its order, the powers, the scaling and the exponential remainder of the proven operations; `none` without halvings is refused",
+   "lean": [
+    "Float.MatExp.expMatZonoSum"
+   ],
+   "theorems": [
+    "Float.MatExp.expMatZonoSum_outer"
+   ]
+  },
+  "intervalMatrix.expmSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's series in its order, the powers, the scaling and the exponential remainder of the proven operations; `none` without halvings is refused",
+   "lean": [
+    "Float.MatExp.expIntervalSum"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalSum_outer"
+   ]
+  },
   "global.withinTol": {
    "status": "reals",
    "reason": "`Float.withinTolQuot`, CORA.cpp's three tests, generic in the scalar: at the reals it answers true exactly if the numbers are within tol absolutely or relative to the smaller magnitude, or equal. The difference and the quotient at round-to-nearest are not covered",
@@ -56,6 +120,9 @@
   },
   "interval.cosExtrema": {
    "status": "reals",
+   "flags": [
+    "dtype:elemOverride"
+   ],
    "reason": "`Float.Interval.cosExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every cosine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
    "lean": [
     "Float.Interval.cosExtrema"
@@ -66,6 +133,9 @@
   },
   "interval.sinExtrema": {
    "status": "reals",
+   "flags": [
+    "dtype:elemOverride"
+   ],
    "reason": "`Float.Interval.sinExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every sine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
    "lean": [
     "Float.Interval.sinExtrema"
