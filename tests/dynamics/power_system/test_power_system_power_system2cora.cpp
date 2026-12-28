@@ -79,7 +79,10 @@ std::string aux_case(const std::vector<Branch> &branches) {
 
 /// The file of the text in the temporary folder.
 std::string aux_file(const std::string &name, const std::string &text) {
-    const auto path = std::filesystem::temp_directory_path() / name;
+    // a folder per test: the tests run at the same time
+    const auto folder = std::filesystem::temp_directory_path() / "cora_test_power_system2cora";
+    std::filesystem::create_directories(folder);
+    const auto path = folder / name;
     std::ofstream(path) << text;
     return path.string();
 }

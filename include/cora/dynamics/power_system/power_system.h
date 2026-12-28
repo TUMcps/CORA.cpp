@@ -43,9 +43,13 @@ namespace cora::dynamics {
 
 /// The parameters of the generators, one value per generator (omega_s: one for the grid).
 struct GeneratorParameters {
-    double omega_s = 0;                  ///< the synchronous speed
-    std::vector<double> D, M, R_d, T_sv; ///< damping, inertia, droop, governor time
-    std::vector<double> Y_m, Psi_g;      ///< magnitude and angle of the internal admittance
+    double omega_s = 0;        ///< the synchronous speed
+    std::vector<double> D;     ///< the damping of each generator
+    std::vector<double> M;     ///< the inertia of each generator
+    std::vector<double> R_d;   ///< the droop of each governor
+    std::vector<double> T_sv;  ///< the time constant of each governor
+    std::vector<double> Y_m;   ///< the magnitude of each internal admittance
+    std::vector<double> Psi_g; ///< the angle of each internal admittance
 };
 
 /// A power grid; bus numbers are positions in Pd (0-based).
@@ -56,8 +60,10 @@ struct PowerSystemCase {
     std::vector<int64_t> input;     ///< the buses whose voltage and phase are inputs
     std::vector<int64_t> slack;     ///< the slack bus (at most one), a generator bus
     std::vector<int64_t> fault;     ///< generator buses that are short-circuited
-    Tensor G, B;                    ///< the real and imaginary part of Y (N, N)
-    std::vector<double> Pd, Qd;     ///< the active and reactive loads in p.u. (N)
+    Tensor G;                       ///< the real part of the admittance Y (N, N)
+    Tensor B;                       ///< the imaginary part of the admittance Y (N, N)
+    std::vector<double> Pd;         ///< the active loads in p.u. (N)
+    std::vector<double> Qd;         ///< the reactive loads in p.u. (N)
     std::vector<double> VM;         ///< the voltage magnitudes of the case (N)
     GeneratorParameters parameters; ///< the generators, in the order of `generator`
 };

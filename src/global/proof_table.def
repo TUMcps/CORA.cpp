@@ -5439,6 +5439,11 @@ PROOF_ROW(
     "location.guardIntersect_nondetGuard",
     "")
 PROOF_ROW(
+    "hybridDynamics/location/guardIntersect_polytope",
+    "",
+    "hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear",
+    "")
+PROOF_ROW(
     "hybridDynamics/location/guardIntersect_zonoGirard",
     "",
     "location.guardCut location.guardIntersect_zonoGirard",
@@ -6971,8 +6976,7 @@ PROOF_FILE(
     "highOrderMappingMatrix")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/private/priv_input_solution.cpp",
-    "contDynamics/linParamSys/errorSolution contDynamics/linParamSys/priv_inputSolution "
-    "contDynamics/linParamSys/priv_inputTie")
+    "contDynamics/linParamSys/priv_inputSolution contDynamics/linParamSys/priv_inputTie")
 PROOF_FILE(
     "src/dynamics/lin_param_sys/private/priv_mapping_matrix.cpp",
     "contDynamics/linParamSys/priv_mappingMatrix contDynamics/linParamSys/priv_tie")

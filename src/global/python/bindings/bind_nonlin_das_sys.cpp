@@ -128,31 +128,34 @@ auto aux_nonlin_da_sys_constraints(const NonlinDASys &sys, const py::object &x, 
 void aux_bind_power_system_case(py::module_ &m) {
     py::class_<GeneratorParameters>(m, "GeneratorParameters", docs::GeneratorParameters)
         .def(py::init<>())
-        .def_readwrite("omega_s", &GeneratorParameters::omega_s)
-        .def_readwrite("D", &GeneratorParameters::D)
-        .def_readwrite("M", &GeneratorParameters::M)
-        .def_readwrite("R_d", &GeneratorParameters::R_d)
-        .def_readwrite("T_sv", &GeneratorParameters::T_sv)
-        .def_readwrite("Y_m", &GeneratorParameters::Y_m)
-        .def_readwrite("Psi_g", &GeneratorParameters::Psi_g);
+        .def_readwrite("omega_s", &GeneratorParameters::omega_s, docs::GeneratorParameters_omega_s)
+        .def_readwrite("D", &GeneratorParameters::D, docs::GeneratorParameters_D)
+        .def_readwrite("M", &GeneratorParameters::M, docs::GeneratorParameters_M)
+        .def_readwrite("R_d", &GeneratorParameters::R_d, docs::GeneratorParameters_R_d)
+        .def_readwrite("T_sv", &GeneratorParameters::T_sv, docs::GeneratorParameters_T_sv)
+        .def_readwrite("Y_m", &GeneratorParameters::Y_m, docs::GeneratorParameters_Y_m)
+        .def_readwrite("Psi_g", &GeneratorParameters::Psi_g, docs::GeneratorParameters_Psi_g);
     py::class_<PowerSystemCase>(m, "PowerSystemCase", docs::PowerSystemCase)
         .def(py::init<>())
-        .def_readwrite("name", &PowerSystemCase::name)
-        .def_readwrite("generator", &PowerSystemCase::generator)
-        .def_readwrite("load", &PowerSystemCase::load)
-        .def_readwrite("input", &PowerSystemCase::input)
-        .def_readwrite("slack", &PowerSystemCase::slack)
-        .def_readwrite("fault", &PowerSystemCase::fault)
+        .def_readwrite("name", &PowerSystemCase::name, docs::PowerSystemCase_name)
+        .def_readwrite("generator", &PowerSystemCase::generator, docs::PowerSystemCase_generator)
+        .def_readwrite("load", &PowerSystemCase::load, docs::PowerSystemCase_load)
+        .def_readwrite("input", &PowerSystemCase::input, docs::PowerSystemCase_input)
+        .def_readwrite("slack", &PowerSystemCase::slack, docs::PowerSystemCase_slack)
+        .def_readwrite("fault", &PowerSystemCase::fault, docs::PowerSystemCase_fault)
         .def_property(
             "G", [](const PowerSystemCase &c) { return values(c.G); },
-            [](PowerSystemCase &c, const py::object &G) { c.G = matrix_of(G, "G"); })
+            [](PowerSystemCase &c, const py::object &G) { c.G = matrix_of(G, "G"); },
+            docs::PowerSystemCase_G)
         .def_property(
             "B", [](const PowerSystemCase &c) { return values(c.B); },
-            [](PowerSystemCase &c, const py::object &B) { c.B = matrix_of(B, "B"); })
-        .def_readwrite("Pd", &PowerSystemCase::Pd)
-        .def_readwrite("Qd", &PowerSystemCase::Qd)
-        .def_readwrite("VM", &PowerSystemCase::VM)
-        .def_readwrite("parameters", &PowerSystemCase::parameters);
+            [](PowerSystemCase &c, const py::object &B) { c.B = matrix_of(B, "B"); },
+            docs::PowerSystemCase_B)
+        .def_readwrite("Pd", &PowerSystemCase::Pd, docs::PowerSystemCase_Pd)
+        .def_readwrite("Qd", &PowerSystemCase::Qd, docs::PowerSystemCase_Qd)
+        .def_readwrite("VM", &PowerSystemCase::VM, docs::PowerSystemCase_VM)
+        .def_readwrite("parameters", &PowerSystemCase::parameters,
+                       docs::PowerSystemCase_parameters);
 }
 
 } // namespace
