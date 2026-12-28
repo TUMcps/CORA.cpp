@@ -25,6 +25,7 @@
 #include "sets/polygon/private/priv.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <utility>
 #include <vector>
@@ -110,6 +111,37 @@ Piece aux_cut_edge(const Piece &rest, const Piece &q, std::size_t i, std::vector
     return priv_clip(rest, n, offset);
 }
 
+
+// The Overlap -------------------------------------------------------------------------------------
+
+/// The box of a piece: x_min, y_min, x_max, y_max.
+std::array<double, 4> aux_box(const Piece &p) {
+    std::array<double, 4> box{p[0][0], p[0][1], p[0][0], p[0][1]};
+    for (const Point &x : p) {
+        box = {std::min(box[0], x[0]), std::min(box[1], x[1]), std::max(box[2], x[0]),
+               std::max(box[3], x[1])};
+    }
+    return box;
+}
+
+/// Whether the boxes of two pieces share an area.
+bool aux_boxes_meet(const std::array<double, 4> &a, const std::array<double, 4> &b) {
+    return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+}
+
+/// Whether the convex pieces r and q share an area: whether clipping r by q leaves one.
+bool aux_overlap(const Piece &r, const Piece &q) {
+    if (!aux_boxes_meet(aux_box(r), aux_box(q))) {
+        return false;
+    }
+    Piece rest = r;
+    for (std::size_t i = 0; i < q.size() && !rest.empty(); ++i) {
+        const auto [n, offset] = aux_edge(q, i);
+        rest = priv_clip(rest, n, offset);
+    }
+    return !rest.empty();
+}
+
 /// The part of the convex piece h that none of the convex pieces `hulls` covers.
 std::vector<Piece> aux_uncovered(const Piece &h, const std::vector<Piece> &hulls) {
     std::vector<Piece> mine = {h};
@@ -123,6 +155,23 @@ std::vector<Piece> aux_uncovered(const Piece &h, const std::vector<Piece> &hulls
         mine = std::move(next);
     }
     return mine;
+}
+
+/// The hulls of the pieces that have an area, sorted by their left end.
+std::vector<Piece> aux_hulls(const std::vector<Piece> &pieces) {
+    std::vector<Piece> hulls;
+    for (const Piece &p : pieces) {
+        Piece h = priv_hull(p);
+        if (h.size() >= 3) {
+            hulls.push_back(std::move(h));
+        }
+    }
+    // equal left ends by the points, so that the order is the same on every platform
+    std::sort(hulls.begin(), hulls.end(), [](const Piece &a, const Piece &b) {
+        const double x = aux_box(a)[0], y = aux_box(b)[0];
+        return x < y || (x == y && a < b);
+    });
+    return hulls;
 }
 
 } // namespace
@@ -176,8 +225,8 @@ Piece priv_clip(const Piece &c, Point a, double b) {
 // Differences and areas --------------------------------------------------------------------------
 
 std::vector<Piece> priv_minus_piece(const Piece &r, const Piece &q) {
-    // 1. a q without area removes nothing
-    if (q.size() < 3) {
+    // 1. a q without area or apart from r removes nothing, and r stays whole
+    if (q.size() < 3 || !aux_overlap(r, q)) {
         return {r};
     }
     // 2. the parts, and the rest of r that the edges so far have not cut off
@@ -192,20 +241,18 @@ std::vector<Piece> priv_minus_piece(const Piece &r, const Piece &q) {
 }
 
 std::vector<Piece> priv_disjoint(const std::vector<Piece> &pieces) {
-    // 1. the hulls of the pieces so far, and the disjoint parts
-    std::vector<Piece> hulls, parts;
-    // 2. each piece adds the part that the earlier ones miss
-    for (const Piece &p : pieces) {
-        // 2.a the hull of the piece, which a flat piece does not have
-        const Piece h = priv_hull(p);
-        if (h.size() < 3) {
-            continue;
-        }
-        // 2.b the part of the piece that the earlier ones miss
-        const std::vector<Piece> mine = aux_uncovered(h, hulls);
+    // 1. the hulls with an area, by their left end
+    std::vector<Piece> hulls = aux_hulls(pieces), parts, active;
+    // 2. each adds the part that those before it miss
+    for (const Piece &h : hulls) {
+        // 2.a a hull that ends left of this one meets none that follows
+        const double left = aux_box(h)[0];
+        std::erase_if(active, [left](const Piece &q) { return aux_box(q)[2] <= left; });
+        // 2.b the part of the hull that the active ones miss
+        const std::vector<Piece> mine = aux_uncovered(h, active);
         // 2.c the part and the hull
         parts.insert(parts.end(), mine.begin(), mine.end());
-        hulls.push_back(h);
+        active.push_back(h);
     }
     // 3. the parts
     return parts;
