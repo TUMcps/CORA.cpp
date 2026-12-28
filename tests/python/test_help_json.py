@@ -86,9 +86,9 @@ class Pages(unittest.TestCase):
         methods = {v["name"]: v["status"] for v in reduce["variants"]}
         self.assertNotEqual(reduce["status"], "proven")
         self.assertEqual((methods["girard"], methods["scott"]), ("proven", "none"))
-        # a theorem at the reals only: the rounding is the condition
+        # a theorem about exact arithmetic
         cosine = cora.help_json("Interval.cos")["proof"]
-        self.assertEqual(cosine["status"], "conditional")
+        self.assertEqual((cosine["status"], cosine["limits"]), ("proven", ["except for rounding errors"]))
         # an operation with algorithms is not proven as a whole
         reach = cora.help_json("LinearSys.reach")["proof"]
         self.assertNotEqual(reach["status"], "proven")

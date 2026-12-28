@@ -65,6 +65,9 @@ enum class Proof { unproven, conditional, none, proven };
 /// Their names.
 const char *const proof_names[] = {"unproven", "conditional", "none", "proven"};
 
+/// The limit of a theorem about exact arithmetic (EXCEPT_ROUNDING of proof_table.py).
+const char *const except_rounding = "except for rounding errors";
+
 /// An oracle operation: its status, the reason or condition, its theorems.
 struct Operation {
     /// Its status.
@@ -645,6 +648,10 @@ std::string aux_line_status(const Json &proof) {
     if (proof["status"].text != "proven" && counted > 0) {
         out += ", " + std::to_string(proven) + " of " + std::to_string(counted) + " rows proven";
     }
+    // a theorem about exact arithmetic: said beside the status, not among the limits
+    for (const Json &limit : proof["limits"].items) {
+        out += limit.text == except_rounding ? ", " + limit.text : "";
+    }
     return out;
 }
 
@@ -662,7 +669,7 @@ std::string aux_line_variants(const Json &proof) {
         out += "; " + group + ": " + names;
     }
     for (const Json &limit : proof["limits"].items) {
-        out += "; limits: " + limit.text;
+        out += limit.text == except_rounding ? "" : "; limits: " + limit.text;
     }
     return out;
 }
@@ -679,7 +686,8 @@ const std::string &proof_definition() {
         "theorem, and CORA++ matches it bit for bit in the certificate tests, on the backend "
         "lean, at rounding to nearest, in double precision. It covers the calls those tests make "
         "(set classes, methods, options), not every option, and it does not say that the "
-        "floating-point results of CORA++ include rounding errors. conditional: a theorem assumes "
+        "floating-point results of CORA++ include rounding errors. proven, except for rounding "
+        "errors: the algorithm is proven for exact arithmetic. conditional: a theorem assumes "
         "a hypothesis that no proof discharges. unproven: a definition has no theorem, or none "
         "covers the path. none: no certificate (a row, a private helper of CORA apart, has no "
         "bit-exact test against CORALean), or it is not established which method a test covers. "

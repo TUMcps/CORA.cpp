@@ -182,8 +182,8 @@ bool aux_any(const Json &entries, const std::string &key, const std::string &val
     return false;
 }
 
-/// The proof of a page: a proven operation with its theorems and rows, a conditional one with its
-/// condition, one that is proven in part, the algorithms one by one.
+/// The proof of a page: a proven operation with its theorems and rows, one that is proven for exact
+/// arithmetic, one that is proven in part, the algorithms one by one.
 void proof_fields() {
     // proven: theorems, the CORALean commit, per row the oracle operations
     const Json plus = help_json("Zonotope.plus")["proof"];
@@ -224,11 +224,13 @@ void proof_fields() {
     check(contains["status"].text != "proven" && status_of(contains, "exact") == "proven" &&
               status_of(contains, "exact:venum") == "none",
           "contains of the zonotope: " + contains.dump());
-    // conditional: the condition is the reason
+    // proven for exact arithmetic: the line and the limits say so
     const Json cosine = help_json("Interval.cos")["proof"];
-    check(cosine["status"].text == "conditional" &&
-              cosine["reason"].text.find("at the reals") != std::string::npos,
-          "a conditional operation: " + cosine.dump());
+    check(cosine["status"].text == "proven" && !cosine["theorems"].items.empty() &&
+              cosine["limits"][0].text == "except for rounding errors" &&
+              help_text("Interval.cos").find("Proof: proven, except for rounding errors") !=
+                  std::string::npos,
+          "proven except for rounding errors: " + cosine.dump());
     // proven in part: a layer kind without a theorem keeps the whole from being proven
     const Json evaluate = help_json("NeuralNetwork.evaluate")["proof"];
     const Json &operations = evaluate["rows"][0]["operations"];
@@ -328,10 +330,11 @@ void the_query() {
     for (const char *s : {"proven", "conditional", "unproven", "none"}) {
         counted += all["counts"][s].integer();
     }
-    check(counted == all["count"].integer() && all["counts"]["conditional"].integer() > 0,
+    check(counted == all["count"].integer() && all["counts"]["proven"].integer() > 0,
           "the counts by status");
-    check(aux_any(proofs("conditional")["results"], "name", "Interval.cos"),
-          "a conditional operation is found");
+    check(aux_any(proofs("proven")["results"], "name", "Interval.cos") &&
+              proofs("conditional")["kind"].text == all["kind"].text,
+          "the filter by status");
     check(test::raises([] { proofs("maybe"); }, Error::wrong_value, "status"), "a wrong status");
     check(test::raises([] { proofs("", "", "upper"); }, Error::wrong_value, "guarantee"),
           "a wrong guarantee");
