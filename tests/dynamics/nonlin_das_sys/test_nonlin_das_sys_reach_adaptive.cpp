@@ -13,8 +13,11 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinDASys/reach_adaptive.m
+// PROPERTY: contDynamics/@nonlinDASys/reach_adaptive.m
 // CORA: contDynamics/@nonlinDASys/linReach_adaptive.m
+// PROPERTY: contDynamics/@nonlinDASys/linReach_adaptive.m
 // CORA: contDynamics/@nonlinDASys/private/priv_abstractionError_adaptive.m
+// PROPERTY: contDynamics/@nonlinDASys/private/priv_abstractionError_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -17,6 +17,8 @@
 // CORA: contDynamics/@nonlinearSys/private/priv_identifyDMD.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifyOpt.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifySparse.m
+// CORA: contDynamics/@nonlinearSys/private/priv_identifyNested.m
+// PROPERTY: contDynamics/@nonlinearSys/private/priv_identifyNested.m
 // PROPERTY: contDynamics/@nonlinearSys/private/priv_identifyDMD.m
 // PROPERTY: contDynamics/@nonlinearSys/private/priv_identifyOpt.m
 // PROPERTY: contDynamics/@nonlinearSys/private/priv_identifySparse.m
@@ -104,6 +106,23 @@ void recovers_the_system(const std::string &b) {
     check(aux_distance(again, fit, rng) == 0, b + ": deterministic");
 }
 
+/// Random fields whose components are nested templates, one of them of a sine, are recovered.
+void recovers_nested_templates(const std::string &b) {
+    Rng rng(3);
+    for (int t = 0; t < 2; ++t) {
+        const double a = rng.uniform(0.3, 1.0), c = rng.uniform(0.5, 1.5);
+        const NonlinearSys truth(
+            [a, c](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+                return std::vector<Expr>{c * x[1] + u[0], sin(-a * x[0])};
+            },
+            2, 1);
+        const Trajectory T = aux_runs(truth, rng, 6, 30, 0.02);
+        const NonlinearSys fit = NonlinearSys::identify(T, alg::Nested{});
+        check(fit.dim() == 2 && aux_distance(fit, truth, rng) < 1e-2,
+              b + ": nested recovers the field");
+    }
+}
+
 /// Matches matlab cora.
 void matches_matlab_cora(const std::string &b) {
     namespace ref = matlab_reference_identify;
@@ -143,6 +162,7 @@ void wrong_calls_are_refused(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         recovers_the_system(b);
+        recovers_nested_templates(b);
         matches_matlab_cora(b);
         wrong_calls_are_refused(b);
     });
