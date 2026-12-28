@@ -183,6 +183,12 @@ inline constexpr double kBoxMargin = 1e-10;     ///< the absolute margin of an i
 inline constexpr double kContractSlope = 1e-10; ///< a contractor solves for a factor only above it
 inline constexpr double kNewtonStep = 1e-10;    ///< a Newton step of this 2-norm ends the iteration
 inline constexpr double kInternalConsistency = 1e-9; ///< recomputed bounds agree up to this
+inline constexpr double kPreimage = 1e-12;    ///< a Newton residual this small ends the search
+inline constexpr double kPreimageStep = 1e-5; ///< a damping factor below this gives up
+inline constexpr double kProofRadius = 1e-8;  ///< the radius added to the first box of a proof
+inline constexpr double kProofMargin = 1e-9;  ///< a proof's inclusion holds with this margin
+inline constexpr double kInnerRadius = 0.01;  ///< inner_approx: the least radius that is halved
+inline constexpr double kShrunk = 1e-8;       ///< a factor domain smaller by more has shrunk
 /// Nonlinear adaptive: a horizon this close to the step counts as equal.
 inline constexpr double kHorizonMatch = 1e-3;
 inline constexpr double kZeroWidth = 1e-8; ///< nonlinear adaptive: a width below this is zero

@@ -334,6 +334,11 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConPolyZono_linear_map)
         .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
         .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus_ConPolyZono)
+        .def("contains", &contains_of<ConPolyZono>, py::arg("S"), py::arg("method") = "approx",
+             py::arg("tol") = py::none(), docs::ContSet_contains)
+        .def("contains_certified", &ConPolyZono::contains_certified, py::arg("S"),
+             py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::ConPolyZono_contains_certified)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("tol") = py::none(),
              docs::ConPolyZono_is_intersecting_ContSet_Tol)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),

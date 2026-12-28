@@ -323,6 +323,13 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("convex_hull",
              py::overload_cast<const Interval &>(&PolyZonotope::convex_hull, py::const_),
              py::arg("I"), docs::PolyZonotope_convex_hull_Interval)
+        .def("inner_approx", &PolyZonotope::inner_approx, py::arg("tol") = py::none(),
+             docs::PolyZonotope_inner_approx)
+        .def("contains", &contains_of<PolyZonotope>, py::arg("S"), py::arg("method") = "exact",
+             py::arg("tol") = py::none(), docs::ContSet_contains)
+        .def("contains_certified", &PolyZonotope::contains_certified, py::arg("S"),
+             py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::PolyZonotope_contains_certified)
         .def("contains_point_set", &aux_contains_point_set, py::arg("points"),
              py::arg("splits") = 4, py::arg("order") = 10, py::arg("tol") = py::none(),
              docs::PolyZonotope_contains_point_set)

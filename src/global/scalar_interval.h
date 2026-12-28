@@ -15,6 +15,7 @@
 //           ScalarInterval n = -a;
 //           ScalarInterval p = times(a, b);
 //           ScalarInterval q = times_zero_inf(a, b);
+//           ScalarInterval r = power(a, e);
 //
 // See also: directed_rounding.h, cora/sets/interval/interval.h (the Interval of tensors)
 
@@ -120,6 +121,16 @@ inline ScalarInterval square(const ScalarInterval &a) {
         return {hi, lo};
     }
     return {0.0, std::max(lo, hi)};
+}
+
+/// x^e of an interval for an integer e >= 0; an even power of an interval around 0 starts at 0.
+inline ScalarInterval power(const ScalarInterval &x, int e) {
+    const double a = std::pow(x.lo, e), b = std::pow(x.hi, e);
+    ScalarInterval r = {std::min(a, b), std::max(a, b)};
+    if (e % 2 == 0 && e != 0 && x.lo < 0 && x.hi > 0) {
+        r.lo = 0;
+    }
+    return r;
 }
 
 } // namespace cora::detail

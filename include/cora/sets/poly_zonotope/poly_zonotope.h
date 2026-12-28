@@ -258,6 +258,11 @@ class PolyZonotope : public ContSet {
     /// from the last to the first; no zero generator is dropped.
     PolyZonotope compact_gens() const;
 
+    /// Whether the set S is proven to lie in this set, and whether the answer is certain; method
+    /// "exact" (a zonotope holding a zonotope or interval) or "approx" (proof and disproof).
+    std::pair<bool, bool> contains_certified(const ContSet &S, const std::string &method = "approx",
+                                             Tol tol = std::nullopt) const;
+
     /// Whether every point (N, n) lies in one of the reduced zonotopes (order) of the 2^splits
     /// halvings of the set: false is certain, true says only that they lie in the enclosure.
     bool contains_point_set(const Tensor &points, int splits = 4, int order = 10,
@@ -331,6 +336,10 @@ class PolyZonotope : public ContSet {
     std::vector<std::vector<tensor::Expr>>
     hessian_handle(const std::optional<std::vector<int64_t>> &id_diff = std::nullopt,
                    const std::vector<int64_t> &id_param = {}, Tol tol = std::nullopt) const;
+
+    /// Zonotopes whose union lies in the set: boxes of the image of the dependent factors, each
+    /// proven, plus the independent generators; the factors are halved down to the radius tol.
+    std::vector<Zonotope> inner_approx(std::optional<double> tol = std::nullopt) const;
 
     /// Whether the set has a nonempty interior: true only if shown, see docs/cora-differences.md.
     /// tol (default: the repository tolerance) is checked and unused.
@@ -536,6 +545,8 @@ class PolyZonotope : public ContSet {
     Tensor rand_point_all_impl() const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
+    /// The points proven to lie in the set ("approx"); "exact" for a point or a zonotope only.
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     bool representsa_impl(const std::string &type, Tol tol) const override {
         return representsa(type, tol);
     }

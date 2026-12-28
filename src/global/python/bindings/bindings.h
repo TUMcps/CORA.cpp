@@ -669,6 +669,16 @@ inline dynamics::ObserveProblem observe_problem(const py::object &initial_set,
             optional_array(measurements, "measurements"), optional_array(input, "input")};
 }
 
+/// `contains` of a set whose containment of sets is contains_certified: a set or points.
+template <class Set>
+py::object contains_of(const Set &C, const py::object &S, const std::string &method, Tol tol) {
+    if (py::isinstance<sets::ContSet>(S)) {
+        const sets::ContSet &inner = py::cast<const sets::ContSet &>(S);
+        return py::bool_(C.contains_certified(inner, method, tol).first);
+    }
+    return values(C.contains(point_of(S, "the points"), method, tol));
+}
+
 /// `falsify` of the system for Python.
 template <class Sys>
 dynamics::FalsifyResult
