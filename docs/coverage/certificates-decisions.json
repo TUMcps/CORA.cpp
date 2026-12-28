@@ -3446,7 +3446,15 @@
   "specification/onlineReachSetAnalyzer/observeSet": "observations of nonempty, pairwise disjoint times that are final, with a propagation after every one; a verdict true or false (unknown is not claimed); propositions that are boxes",
   "specification/onlineReachSetAnalyzer/getVerdict": "as for observeSet",
   "contSet/ellipsoid/plus": "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones (a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)",
-  "contSet/conPolyZono/enclose": "two sets with the same factors, exponents and constraints; an interval as the added set is taken as its zonotope"
+  "contSet/conPolyZono/enclose": "two sets with the same factors, exponents and constraints; an interval as the added set is taken as its zonotope",
+  "contSet/zoo/plus": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/minus": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/uminus": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/times": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/mtimes": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/rdivide": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/mrdivide": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared",
+  "contSet/zoo/interval": "the methods 'interval' and 'taylm(int)', the two of CORALean's zoo; the other six are not compared"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
