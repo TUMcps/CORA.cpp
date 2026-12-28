@@ -3076,6 +3076,96 @@
    "flags": [
     "dtype:dops.guaranteed"
    ]
+  },
+  "spectraShadow.and": {
+   "status": "proven",
+   "reason": "the handler runs `SpectraShadow.inter`, which holds the intersection (the script reads the padding sum inside it as a second definition)",
+   "lean": [
+    "Float.SpectraShadow.inter"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.inter_outer"
+   ]
+  },
+  "spectraShadow.enclose": {
+   "status": "proven",
+   "reason": "the handler runs `ContSet.enclose` at the shadow's instances (`mtimes`, `plus`, `convHull_`), which holds the hull",
+   "lean": [
+    "ContSet.enclose"
+   ],
+   "theorems": [
+    "ContSet.enclose_outer"
+   ]
+  },
+  "spectraShadow.ofZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Zonotope.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.Zonotope.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Zonotope.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofInterval": {
+   "status": "proven",
+   "reason": "the handler runs `Interval.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.Interval.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Interval.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofConZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `ConZonotope.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.ConZonotope.spectraShadow"
+   ],
+   "theorems": [
+    "Float.ConZonotope.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofPolytope": {
+   "status": "proven",
+   "reason": "the handler runs `HPolytope.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.HPolytope.spectraShadow"
+   ],
+   "theorems": [
+    "Float.HPolytope.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofCapsule": {
+   "status": "proven",
+   "reason": "the handler runs `Capsule.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.Capsule.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Capsule.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofZonoBundle": {
+   "status": "proven",
+   "reason": "the handler runs `ZonoBundle.spectraShadow`, whose shadow holds the set",
+   "lean": [
+    "Float.ZonoBundle.spectraShadow"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.spectraShadow_contains"
+   ]
+  },
+  "spectraShadow.ofEllipsoid": {
+   "status": "proven",
+   "reason": "the handler runs `Ellipsoid.spectraShadow`, the set itself",
+   "lean": [
+    "Float.Ellipsoid.spectraShadow"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.spectraShadow_exact"
+   ]
   }
  },
  "trivial": {
