@@ -178,6 +178,23 @@ void amplification() {
     }
 }
 
+/// The factor does not depend on the last digits of the system: other platforms round differently.
+void rounding() {
+    Rng rng(7), noise(8);
+    const Tensor F({{0.5}}), I = Tensor::eye(3);
+    for (int k = 0; k < 4; ++k) {
+        const Tensor A = Tensor::from_data(rng.normal(9, 0.4), {3, 3});
+        const Tensor C = Tensor::from_data(rng.normal(3, 1.0), {1, 3});
+        const Tensor E = Tensor::from_data(rng.normal(6, 1.0), {3, 2});
+        const double g = priv_least_amplification(A, C, E, F, I, std::nullopt).g;
+        for (int trial = 0; trial < 10; ++trial) {
+            const Tensor near = A.multiply(Tensor::from_data(noise.normal(9, 2e-16), {3, 3}) + 1.0);
+            const double again = priv_least_amplification(near, C, E, F, I, std::nullopt).g;
+            check(std::abs(again - g) < 1e-6 * g, "the factor, rounded differently");
+        }
+    }
+}
+
 /// CORA's vehicle model: its gain of Hinf-G (R2024b, SDPT3) is close to the best.
 void vehicle() {
     const Tensor A(
@@ -321,6 +338,7 @@ void refusals() {
 int main() {
     p_radius_of_one_state();
     amplification();
+    rounding();
     vehicle();
     zonotopes();
     ellipsoids();
