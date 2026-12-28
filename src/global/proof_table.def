@@ -5190,7 +5190,11 @@ PROOF_ROW(
     "reduceCombined zonoBundle.representsa zonoBundle.shrink zonoBundle.split",
     "")
 PROOF_ROW("contSet/zonoBundle/conZonotope", "", "zonoBundle.conZonotope", "")
-PROOF_ROW("contSet/zonoBundle/contains_", "", "zonotope.containsFacets", "")
+PROOF_ROW(
+    "contSet/zonoBundle/contains_",
+    "",
+    "zonotope.containsFacets",
+    "zonotope and box operands, without a tolerance")
 PROOF_ROW("contSet/zonoBundle/empty", "", "zonoBundle.empty", "")
 PROOF_ROW("contSet/zonoBundle/enclose", "", "zonoBundle.encloseCora", "")
 PROOF_ROW("contSet/zonoBundle/enlarge", "", "zonoBundle.enlarge", "")

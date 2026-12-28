@@ -3807,7 +3807,8 @@
   "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean",
   "contSet/taylm/taylm": "the models of an interval",
   "specification/atomicProposition/atomicProposition": "a box as the set, with given dimensions",
-  "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given"
+  "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given",
+  "contSet/zonoBundle/contains_": "zonotope and box operands, without a tolerance"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
