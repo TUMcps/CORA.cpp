@@ -1,5 +1,5 @@
 {
- "coralean_commit": "c5b03112d01201b464e87d433913c4657f63de3e",
+ "coralean_commit": "5ee0a96e1f908baf2a11a75c432e9f40694cfa95",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "atomicProposition.canBeFalse": {
@@ -1556,6 +1556,25 @@
     "contSet/contSet/empty"
    ]
   },
+  "conZonotope.encloseShared": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.encloseShared"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.encloseShared_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_enclose.cpp"
+   ],
+   "rows": [
+    "contSet/conZonotope/enclose"
+   ]
+  },
   "conZonotope.factorPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
@@ -1881,6 +1900,25 @@
    "rows": [
     "contSet/conZonotope/project",
     "contSet/contSet/project"
+   ]
+  },
+  "conZonotope.quadMapTri": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
+   "lean": [
+    "Float.ConZonotope.quadMapTri"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConZonotope.quadMapTri_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_con_zonotope_quad_map.cpp"
+   ],
+   "rows": [
+    "contSet/conZonotope/quadMap"
    ]
   },
   "conZonotope.reduce": {
@@ -4434,11 +4472,17 @@
   },
   "fullspace.vertices": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FullspaceOps.lean: handleFullspaceOp",
-   "lean": [],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the corners are computed inline in the handler; no theorem",
-   "missing": "the corners are computed inline in the handler; no theorem",
+   "lean": [
+    "Real.Fullspace.vertexIsTop"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Real.Fullspace.vertices_eq_vertexIsTop",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler prints `Fullspace.vertexIsTop`, the sign pattern of the corners `Fullspace.vertices` (`vertices_eq_vertexIsTop`); nothing rounds",
    "tests": [
     "tests/global/oracle/test_lean_fullspace_predicates.cpp"
    ],
@@ -6346,9 +6390,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_capsule.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp"
    ],
    "rows": [
+    "contSet/capsule/polyZonotope",
     "contSet/contSet/polyZonotope",
     "contSet/interval/polyZonotope",
     "contSet/polyZonotope/polyZonotope",
@@ -10620,10 +10666,18 @@
    "lean": [
     "Float.IntervalChain.fgsmAttack"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
-   "missing": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.fgsmAttack_backprop",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.IntervalChain.ofReluLayers_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `IntervalChain.fgsmAttack` on `IntervalChain.ofReluLayers` (ReLU and identity, `ofReluLayers_encloses`); `fgsmAttack_backprop` needs no smoothness: it encloses the step along CORA's backpropagated gradient",
    "tests": [
     "tests/global/oracle/test_lean_nn_fgsm.cpp"
    ],
@@ -11010,10 +11064,18 @@
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
-   "missing": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.getInputNeuronOrder_backprop",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.IntervalChain.ofReluLayers_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the sensitivity order runs `IntervalChain.getInputNeuronOrder` on `ofReluLayers`: `getInputNeuronOrder_backprop` (the order by CORA's backpropagated sensitivity, ReLU chains included); 'in-order' and 'snake' are permutations computed by the handler (`snakeOrder`)",
    "tests": [
     "tests/global/oracle/test_lean_nn_info.cpp"
    ],
@@ -11122,10 +11184,14 @@
    "lean": [
     "Float.WeightNetwork.normalForm"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
-   "missing": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "theorems": [
+    {
+     "name": "CORALean.Float.WeightNetwork.normalForm_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `WeightNetwork.normalForm` on the weights as boxes; the activations are carried along unread, so `normalForm_encloses` applies with any relation between them",
    "tests": [
     "tests/global/oracle/test_lean_nn_normal_form.cpp"
    ],
@@ -17517,10 +17583,13 @@
    "lean": [
     "STL.Tree.inFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `STL.Tree.inFloat`",
-   "missing": "no theorem about `STL.Tree.inFloat`",
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.sat_inFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_spec_analyzers.cpp"
    ],
@@ -17771,10 +17840,13 @@
    "lean": [
     "STL.Tree.polytope2stlFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `STL.Tree.polytope2stlFloat`",
-   "missing": "no theorem about `STL.Tree.polytope2stlFloat`",
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.sat_polytope2stlFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_spec_analyzers.cpp"
    ],
@@ -21873,7 +21945,8 @@
     "capsule.representsa",
     "capsule.volume",
     "capsule.zonotope",
-    "interval.capsule"
+    "interval.capsule",
+    "interval.polyZonotope"
    ],
    "certified": true,
    "rows": {
@@ -21966,6 +22039,12 @@
     "contSet/capsule/plus": {
      "ops": [
       "capsule.plus"
+     ],
+     "certified": true
+    },
+    "contSet/capsule/polyZonotope": {
+     "ops": [
+      "interval.polyZonotope"
      ],
      "certified": true
     },
@@ -22700,6 +22779,20 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_con_zonotope_enclose.cpp": {
+   "ops": [
+    "conZonotope.encloseShared"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conZonotope/enclose": {
+     "ops": [
+      "conZonotope.encloseShared"
+     ],
+     "certified": true
+    }
+   }
+  },
   "tests/global/oracle/test_lean_con_zonotope_fourier_motzkin.cpp": {
    "ops": [
     "conZonotope.fourierMotzkinBounds"
@@ -22868,6 +22961,20 @@
     "coracpp/global/linprog": {
      "ops": [
       "conZonotope.factorPrograms"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_con_zonotope_quad_map.cpp": {
+   "ops": [
+    "conZonotope.quadMapTri"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conZonotope/quadMap": {
+     "ops": [
+      "conZonotope.quadMapTri"
      ],
      "certified": true
     }
@@ -24014,7 +24121,7 @@
     "fullspace.representsa",
     "fullspace.vertices"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contSet/contSet/isequal": {
      "ops": [
@@ -24080,7 +24187,7 @@
      "ops": [
       "fullspace.vertices"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -27824,13 +27931,13 @@
    "ops": [
     "neuralNetwork.computeFGSMAttack"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/neuralNetwork/computeFGSMAttack": {
      "ops": [
       "neuralNetwork.computeFGSMAttack"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -27969,13 +28076,13 @@
     "neuralNetwork.getRefinableLayers",
     "neuralNetwork.prepareForZonoBatchEval"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/neuralNetwork/getInputNeuronOrder": {
      "ops": [
       "neuralNetwork.getInputNeuronOrder"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/getNumNeurons": {
      "ops": [
@@ -28111,13 +28218,13 @@
    "ops": [
     "neuralNetwork.normalForm"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/neuralNetwork/getNormalForm": {
      "ops": [
       "neuralNetwork.normalForm"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -31742,13 +31849,13 @@
      "ops": [
       "stl.in"
      ],
-     "certified": false
+     "certified": true
     },
     "specification/stl/polytope2stl": {
      "ops": [
       "stl.polytope2stl"
      ],
-     "certified": false
+     "certified": true
     },
     "specification/trajectoryAnalyzer/analyze": {
      "ops": [

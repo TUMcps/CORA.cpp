@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("c5b03112d01201b464e87d433913c4657f63de3e")
+PROOF_COMMIT("5ee0a96e1f908baf2a11a75c432e9f40694cfa95")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -276,6 +276,12 @@ PROOF_OP(
     "CORALean.Float.ConZonotope.empty_exact;CORALean.Float.ConZonotope.excessHPolytope_sound",
     "")
 PROOF_OP(
+    "conZonotope.encloseShared",
+    proven,
+    "",
+    "CORALean.Float.ConZonotope.encloseShared_outer",
+    "")
+PROOF_OP(
     "conZonotope.factorPrograms",
     proven,
     "",
@@ -335,6 +341,7 @@ PROOF_OP(
 PROOF_OP("conZonotope.origin", proven, "", "CORALean.Float.ConZonotope.origin_exact", "")
 PROOF_OP("conZonotope.plus", proven, "", "CORALean.Float.ConZonotope.plus_outer", "")
 PROOF_OP("conZonotope.project", proven, "", "CORALean.Float.ConZonotope.project_outer", "")
+PROOF_OP("conZonotope.quadMapTri", proven, "", "CORALean.Float.ConZonotope.quadMapTri_outer", "")
 PROOF_OP(
     "conZonotope.reduce",
     proven,
@@ -742,12 +749,7 @@ PROOF_OP(
     "support function of R^n",
     "",
     "")
-PROOF_OP(
-    "fullspace.vertices",
-    unproven,
-    "the corners are computed inline in the handler; no theorem",
-    "",
-    "")
+PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
 PROOF_OP("global.drawIds", proven, "", "CORALean.Float.PolyZonotope.drawIds_fresh", "")
 PROOF_OP(
@@ -1713,12 +1715,10 @@ PROOF_OP(
     "cases another one that accepts it can be reported")
 PROOF_OP(
     "neuralNetwork.computeFGSMAttack",
-    conditional,
-    "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives",
+    proven,
     "",
+    "CORALean.Float.IntervalChain.fgsmAttack_backprop;CORALean.Float.IntervalChain."
+    "ofReluLayers_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.computeReducedNetwork",
@@ -1791,12 +1791,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.getInputNeuronOrder",
-    conditional,
-    "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the "
-    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
-    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
-    "`EnclosesScalar` for those boxes, which no proof gives",
+    proven,
     "",
+    "CORALean.Float.IntervalChain.getInputNeuronOrder_backprop;CORALean.Float.IntervalChain."
+    "ofReluLayers_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.getNumNeurons",
@@ -1838,11 +1836,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.normalForm",
-    conditional,
-    "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` "
-    "needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma "
-    "discharges",
+    proven,
     "",
+    "CORALean.Float.WeightNetwork.normalForm_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.prepareForZonoBatchEval",
@@ -2974,7 +2970,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("stl.implies", proven, "", "CORALean.STL.Tree.sat_implies", "")
-PROOF_OP("stl.in", unproven, "no theorem about `STL.Tree.inFloat`", "", "")
+PROOF_OP("stl.in", proven, "", "CORALean.STL.Tree.sat_inFloat", "")
 PROOF_OP(
     "stl.isLinearPredicate",
     proven,
@@ -3043,7 +3039,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("stl.plus", proven, "", "CORALean.STL.Expr.plus_toReal;CORALean.STL.Expr.eval_plus", "")
-PROOF_OP("stl.polytope2stl", unproven, "no theorem about `STL.Tree.polytope2stlFloat`", "", "")
+PROOF_OP("stl.polytope2stl", proven, "", "CORALean.STL.Tree.sat_polytope2stlFloat", "")
 PROOF_OP("stl.power", proven, "", "CORALean.STL.Expr.power_toReal;CORALean.STL.Expr.eval_power", "")
 PROOF_OP(
     "stl.release",
@@ -4008,6 +4004,7 @@ PROOF_ROW("contSet/capsule/lift_", "", "capsule.lift", "")
 PROOF_ROW("contSet/capsule/mtimes", "", "capsule.mtimes", "")
 PROOF_ROW("contSet/capsule/origin", "", "capsule.origin", "")
 PROOF_ROW("contSet/capsule/plus", "", "capsule.plus", "")
+PROOF_ROW("contSet/capsule/polyZonotope", "", "interval.polyZonotope", "")
 PROOF_ROW("contSet/capsule/polytope", "", "capsule.polytope", "")
 PROOF_ROW("contSet/capsule/project", "", "capsule.project", "")
 PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
@@ -4157,6 +4154,7 @@ PROOF_ROW(
     "sets")
 PROOF_ROW("contSet/conZonotope/dim", "", "conZonotope.dim", "")
 PROOF_ROW("contSet/conZonotope/empty", "", "conZonotope.empty", "")
+PROOF_ROW("contSet/conZonotope/enclose", "", "conZonotope.encloseShared", "")
 PROOF_ROW("contSet/conZonotope/intersectStrip", "", "conZonotope.intersectStrip", "")
 PROOF_ROW(
     "contSet/conZonotope/interval",
@@ -4187,6 +4185,7 @@ PROOF_ROW(
     "conZonotope.rescaleIter global.linprog",
     "")
 PROOF_ROW("contSet/conZonotope/project", "", "conZonotope.project", "")
+PROOF_ROW("contSet/conZonotope/quadMap", "", "conZonotope.quadMapTri", "")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")

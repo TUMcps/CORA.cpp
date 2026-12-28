@@ -438,9 +438,14 @@
    "reason": "a constant: `inf` (0 for the zero direction), computed inline; the support function of R^n"
   },
   "fullspace.vertices": {
-   "status": "unproven",
-   "reason": "the corners are computed inline in the handler; no theorem",
-   "lean": []
+   "status": "proven",
+   "reason": "the handler prints `Fullspace.vertexIsTop`, the sign pattern of the corners `Fullspace.vertices` (`vertices_eq_vertexIsTop`); nothing rounds",
+   "lean": [
+    "Real.Fullspace.vertexIsTop"
+   ],
+   "theorems": [
+    "Real.Fullspace.vertices_eq_vertexIsTop"
+   ]
   },
   "global.expr": {
    "status": "unproven",
@@ -901,10 +906,14 @@
    "lean": []
   },
   "neuralNetwork.computeFGSMAttack": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "proven",
+   "reason": "the handler runs `IntervalChain.fgsmAttack` on `IntervalChain.ofReluLayers` (ReLU and identity, `ofReluLayers_encloses`); `fgsmAttack_backprop` needs no smoothness: it encloses the step along CORA's backpropagated gradient",
    "lean": [
     "Float.IntervalChain.fgsmAttack"
+   ],
+   "theorems": [
+    "Float.IntervalChain.fgsmAttack_backprop",
+    "Float.IntervalChain.ofReluLayers_encloses"
    ]
   },
   "neuralNetwork.evaluate": {
@@ -961,10 +970,14 @@
    "lean": []
   },
   "neuralNetwork.getInputNeuronOrder": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "proven",
+   "reason": "the sensitivity order runs `IntervalChain.getInputNeuronOrder` on `ofReluLayers`: `getInputNeuronOrder_backprop` (the order by CORA's backpropagated sensitivity, ReLU chains included); 'in-order' and 'snake' are permutations computed by the handler (`snakeOrder`)",
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
+   ],
+   "theorems": [
+    "Float.IntervalChain.getInputNeuronOrder_backprop",
+    "Float.IntervalChain.ofReluLayers_encloses"
    ]
   },
   "neuralNetwork.getNumNeurons": {
@@ -992,10 +1005,13 @@
    "lean": []
   },
   "neuralNetwork.normalForm": {
-   "status": "conditional",
-   "reason": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "status": "proven",
+   "reason": "the handler runs `WeightNetwork.normalForm` on the weights as boxes; the activations are carried along unread, so `normalForm_encloses` applies with any relation between them",
    "lean": [
     "Float.WeightNetwork.normalForm"
+   ],
+   "theorems": [
+    "Float.WeightNetwork.normalForm_encloses"
    ]
   },
   "neuralNetwork.prepareForZonoBatchEval": {
