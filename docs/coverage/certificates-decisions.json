@@ -3502,6 +3502,58 @@
    "theorems": [
     "NonlinearSysDT.mem_simulateDynExpr"
    ]
+  },
+  "location.build": {
+   "status": "constructor",
+   "reason": "the structure `Location` of the raw fields, field by field, and its flow and resets at a point set by the proven jump",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "hybridAutomaton.build": {
+   "status": "constructor",
+   "reason": "every location as in `location.build`",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "linProbSys.build": {
+   "status": "constructor",
+   "reason": "the three matrices as CORALean's noisy system takes them, and the image of a set under `A` by the proven jump",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "linParamSys.build": {
+   "status": "constructor",
+   "reason": "the matrix zonotope, `B` and `c` of the raw fields, and the interval matrix, which is proven",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
   }
  },
  "trivial": {
@@ -3903,7 +3955,11 @@
   "contDynamics/nonlinearARX/nonlinearARX": "functions given as expressions: the sizes and the values at a point",
   "contDynamics/nonlinDASys/nonlinDASys": "functions given as expressions: the sizes and the values at a point",
   "contDynamics/nonlinParamSys/nonlinParamSys": "functions given as expressions: the sizes and the values at a point",
-  "hybridDynamics/nonlinearReset/nonlinearReset": "functions given as expressions: the sizes and the values at a point"
+  "hybridDynamics/nonlinearReset/nonlinearReset": "functions given as expressions: the sizes and the values at a point",
+  "hybridDynamics/location/location": "linear flows without inputs, polytope invariant and guards, linear resets",
+  "hybridDynamics/hybridAutomaton/hybridAutomaton": "locations as of location",
+  "contDynamics/linParamSys/linParamSys": "matrix zonotope, B and c, all given",
+  "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

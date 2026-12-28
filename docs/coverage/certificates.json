@@ -1,5 +1,5 @@
 {
- "coralean_commit": "02be7a4d22ee972a7452b31b85a0f29da2ecc762",
+ "coralean_commit": "8010f237718233accba08026726f126ce3869768",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -4915,6 +4915,42 @@
     "coracpp/contSet/vertex_tensor"
    ]
   },
+  "hybridAutomaton.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "every location as in `location.build`",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
+   ]
+  },
   "hybridAutomaton.reach": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleHybridAutomatonOp",
    "lean": [
@@ -8575,6 +8611,29 @@
     "specification/syntaxTree/uplus"
    ]
   },
+  "linParamSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.matInterval_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the matrix zonotope, `B` and `c` of the raw fields, and the interval matrix, which is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
+   ]
+  },
   "linParamSys.inputSeries": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinParamSysOps.lean: handleLinParamSysOp",
    "lean": [
@@ -8667,6 +8726,42 @@
     "coracpp/linParamSys/time_points",
     "coracpp/matZonotope/expm_one_param_terms",
     "others/matZonotope/expmOneParam"
+   ]
+  },
+  "linProbSys.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the three matrices as CORALean's noisy system takes them, and the image of a set under `A` by the proven jump",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
    ]
   },
   "linearARX.build": {
@@ -10009,6 +10104,42 @@
     "contDynamics/linearSysDT/simulate",
     "contDynamics/nonlinearARX/simulate",
     "contDynamics/nonlinearSysDT/simulate"
+   ]
+  },
+  "location.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ObjectBuildOps.lean: handleObjectBuildOp",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.isInvariant_of_enclosure_cut",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jumpFloat_outer_conZonotope",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.jump_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "constructor",
+   "note": "the structure `Location` of the raw fields, field by field, and its flow and resets at a point set by the proven jump",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location"
    ]
   },
   "location.calcBasis": {
@@ -23835,6 +23966,57 @@
       "nonlinearARX.build",
       "nonlinearReset.build",
       "nonlinearSysDT.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_constructor_objects.cpp": {
+   "ops": [
+    "hybridAutomaton.build",
+    "linParamSys.build",
+    "linProbSys.build",
+    "location.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/linParamSys": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contDynamics/linProbSys/linProbSys": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/hybridAutomaton/hybridAutomaton": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/location/location": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build"
      ],
      "certified": true,
      "kind": "constructor"

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("02be7a4d22ee972a7452b31b85a0f29da2ecc762")
+PROOF_COMMIT("8010f237718233accba08026726f126ce3869768")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -848,6 +848,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("global.vertexTensor", proven, "", "CORALean.vertexTensor_exact", "")
+PROOF_OP(
+    "hybridAutomaton.build",
+    conditional,
+    "a certificate of the kind `constructor` only: every location as in `location.build`",
+    "",
+    "")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
 PROOF_OP(
     "hybridAutomaton.reachSound",
@@ -1275,6 +1281,13 @@ PROOF_OP(
     "CORALean.Float.LevelSet.tightenDomainFloat_outer",
     "")
 PROOF_OP(
+    "linParamSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the matrix zonotope, `B` and `c` of the raw "
+    "fields, and the interval matrix, which is proven",
+    "",
+    "")
+PROOF_OP(
     "linParamSys.inputSeries",
     proven,
     "",
@@ -1299,6 +1312,13 @@ PROOF_OP(
     "",
     "CORALean.LinParamSys.reachZonoFloat_outer;CORALean.LinParamSys.reachZonoVaryingFloat_"
     "outer;CORALean.LinParamSys.reachZonoUnboundedFloat_outer",
+    "")
+PROOF_OP(
+    "linProbSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the three matrices as CORALean's noisy "
+    "system takes them, and the image of a set under `A` by the proven jump",
+    "",
     "")
 PROOF_OP(
     "linearARX.build",
@@ -1590,6 +1610,13 @@ PROOF_OP(
     "")
 PROOF_OP("linearSysDT.reach", proven, "", "CORALean.LinearSysDT.reach_one_outer", "")
 PROOF_OP("linearSysDT.simulate", proven, "", "CORALean.LinearSysDT.mem_simulateFloat", "")
+PROOF_OP(
+    "location.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Location` of the raw fields, "
+    "field by field, and its flow and resets at a point set by the proven jump",
+    "",
+    "")
 PROOF_OP(
     "location.calcBasis",
     proven,
@@ -3812,6 +3839,11 @@ PROOF_ROW(
     "linParamSys.reachZono nonlinDASys.reach nonlinearSys.reach nonlinearSys.reachAdaptive",
     "")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
+PROOF_ROW(
+    "contDynamics/linParamSys/linParamSys",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "matrix zonotope, B and c, all given")
 PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputSolution",
@@ -3834,6 +3866,11 @@ PROOF_ROW(
     "at constant parameters a matrix zonotope A with one generator (the dependent series of "
     "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
     "taylor_terms")
+PROOF_ROW(
+    "contDynamics/linProbSys/linProbSys",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "A, B and C, all given")
 PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
@@ -5884,6 +5921,11 @@ PROOF_ROW(
 PROOF_ROW("coracpp/zonotope/around_interval", "", "zonotope.isIntersectingExact", "")
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "locations as of location")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
     "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear "
@@ -5961,6 +6003,11 @@ PROOF_ROW(
     "location.guardCut location.guardIntersect_zonoGirard",
     "")
 PROOF_ROW("hybridDynamics/location/instantReset", "", "transition.jump", "")
+PROOF_ROW(
+    "hybridDynamics/location/location",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "linear flows without inputs, polytope invariant and guards, linear resets")
 PROOF_ROW(
     "hybridDynamics/location/potInt",
     "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
