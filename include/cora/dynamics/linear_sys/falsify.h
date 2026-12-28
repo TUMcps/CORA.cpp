@@ -1,15 +1,14 @@
 // falsify - an initial state and an input of a linear system that violate a specification
 //
 // The system x' = A x + B u, y = C x runs from a state of the initial set with the input
-// u(t) = u_nom(t) + w(t), w in the input set on each of N equal intervals of the horizon; the
-// output at the grid points must satisfy the specifications. The outputs are affine in the
-// initial state and the N values of w, so the least robustness of an unsafe set (the largest
-// value of a y - b over its rows, negative inside) or a safe set (the least b - a y over its
-// rows, negative outside) is one linear program per grid point (and row): the least value is
-// the optimum. N starts at 5 and doubles until the optimum has converged, a violation is found,
-// or max_time seconds have passed; with n_const_inp the grid is solved once. Rows are
-// normalized, so a robustness is a distance. The sets may be an Interval, Zonotope, Polytope,
-// ConZonotope or ZonoBundle (a specification's set also any other bounded set, by its vertices).
+// u(t) = u_nom(t) + w(t), w in the input set on each of N equal intervals; the output at the grid
+// points must satisfy the specifications. The outputs are affine in the initial state and the
+// values of w, so the least robustness (normalized rows: a distance) is one linear program per
+// grid point and row. N starts at 5 and doubles until the optimum has converged, a violation is
+// found or max_time has passed; with n_const_inp the grid is solved once. monte_carlo and koopman
+// simulate runs instead (monte_carlo also takes temporal-logic formulas, see dynamics/falsify.h).
+// The sets may be an Interval, Zonotope, Polytope, ConZonotope or ZonoBundle (a specification's
+// set also any other bounded set, by its vertices).
 // Raises Error::wrong_value, Error::not_supported or Error::dimension_mismatch for wrong input.
 //
 // Syntax:
@@ -27,9 +26,13 @@
 //               optional, default: zero
 //           specs - the safe and unsafe sets, each active in a window of time (default: all)
 //           options - the algorithm:
-//             algorithm - "single_opt" (default): one linear program per grid point
+//             algorithm - "single_opt" (default): the least value over the grid points of one
+//               linear program per point; "multi_opt": every specification and point on its own,
+//               each refined until it has converged; "monte_carlo": random runs; "koopman": the
+//               programs of a surrogate model identified from runs
 //             max_time - the seconds after which the grid is not refined; default: 600
 //             n_const_inp - solve once with this many input intervals; optional, default: refine
+//               (the random algorithms: 10)
 //
 // Outputs:
 //           r - whether a violation was found, the least robustness at the grid points, the
@@ -79,7 +82,7 @@ struct FalsifyProblem {
 
 /// How the falsification runs.
 struct FalsifyOptions {
-    /// The algorithm: "single_opt".
+    /// The algorithm: "single_opt", "multi_opt", "monte_carlo" or "koopman".
     std::string algorithm = "single_opt";
     /// The wall time after which the refinement of the grid stops (seconds).
     double max_time = 600;

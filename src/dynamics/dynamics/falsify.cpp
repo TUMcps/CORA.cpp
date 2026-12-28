@@ -12,9 +12,14 @@
 // Syntax:
 //           FalsifyResult r = falsify(linear_dt_sys, problem, specs);
 //           FalsifyResult r = falsify(linear_dt_sys, problem, specs, options);
+//           FalsifyResult r = falsify(sys, problem, specs);
 //           FalsifyResult r = falsify(nonlinear_dt_sys, problem, specs, options);
 //           FalsifyResult r = falsify(nonlinear_sys, problem, specs, options);
-//           FalsifyResult r = falsify(sys, problem, specs);
+//           FalsifyResult r = falsify(sys_nonlinear_sys, problem, specs, options);
+//           FalsifyResult r = falsify(HA, problem, specs);
+//           FalsifyResult r = falsify(HA, problem, specs, options);
+//           FalsifyResult r = falsify(HA, problem, specs, options, start_location);
+//           FalsifyResult r = falsify(sys_linear_sys, problem, specs, options);
 //
 // Inputs:
 //           sys - a LinearSysDT, NonlinearSysDT or NonlinearSys
@@ -22,6 +27,10 @@
 //           specs - safe and unsafe sets on the output
 //           options - algorithm "single_opt", max_time, n_const_inp, time_step (NonlinearSys);
 //             optional, default: {}
+//           sys_nonlinear_sys - the continuous-time system, stepped by Runge-Kutta
+//           HA - the automaton whose runs are searched
+//           start_location - the location of the initial set; optional, default: 0
+//           sys_linear_sys - a linear system, discretized exactly for the random algorithms
 //
 // Outputs:
 //           r - whether a violation was found, the least robustness, the intervals and the run
@@ -39,16 +48,25 @@
 // CORA: contDynamics/@linearSysDT/falsify.m
 // CORA: contDynamics/@nonlinearSys/falsify.m
 // CORA: contDynamics/@nonlinearSysDT/falsify.m
+// CORA: hybridDynamics/@hybridAutomaton/falsify.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/falsify.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -62,9 +80,11 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using namespace cora::specification;
@@ -88,12 +108,13 @@ struct Output {
     FalsifyMat C, D;
 };
 
-/// What a system contributes: its sizes, the step length, the step and the output.
+/// What a system contributes: its sizes, the step length, the step k and the output.
 struct Sampled {
     int64_t n = 0, m = 0, q = 0;
     double dt = 0;
     bool linear = false;
-    std::function<Step(const std::vector<double> &, const std::vector<double> &, bool)> step;
+    std::function<Step(int64_t, const std::vector<double> &, const std::vector<double> &, bool)>
+        step;
     std::function<Output(const std::vector<double> &, const std::vector<double> &, bool)> output;
 };
 
@@ -143,7 +164,7 @@ Sampled aux_sampled(const LinearSysDT &sys) {
     const std::vector<double> k = sys.k() ? sys.k()->data() : std::vector<double>();
     // the step and the output are affine: one linearization serves every point
     Sampled s{n, m, q, sys.time_step(), true, {}, {}};
-    s.step = [=](const std::vector<double> &x, const std::vector<double> &u, bool) {
+    s.step = [=](int64_t, const std::vector<double> &x, const std::vector<double> &u, bool) {
         return Step{aux_times(B, u, aux_times(A, x, c)), A, B};
     };
     s.output = [=](const std::vector<double> &x, const std::vector<double> &u, bool) {
@@ -166,7 +187,7 @@ Sampled aux_sampled(const NonlinearSysDT &sys, const Tensor &like) {
     const int64_t n = sys.dim(), m = sys.input_dim(), q = sys.output_dim();
     Sampled s{n, m, q, sys.time_step(), false, {}, {}};
     // a step, with the Jacobians of f if asked
-    s.step = [&sys, like, n, m](const std::vector<double> &x, const std::vector<double> &u,
+    s.step = [&sys, like, n, m](int64_t, const std::vector<double> &x, const std::vector<double> &u,
                                 bool jacobians) {
         const Tensor xt = aux_vec(like, x);
         const std::optional<Tensor> ut = aux_input(like, u);
@@ -226,8 +247,8 @@ Sampled aux_sampled(const NonlinearSys &sys, double dt, const Tensor &like) {
     // the step is one Runge-Kutta step, the output the state
     const int64_t n = sys.dim(), m = sys.input_dim();
     Sampled s{n, m, n, dt, false, {}, {}};
-    s.step = [&sys, like, dt, n, m](const std::vector<double> &x, const std::vector<double> &u,
-                                    bool jacobians) {
+    s.step = [&sys, like, dt, n, m](int64_t, const std::vector<double> &x,
+                                    const std::vector<double> &u, bool jacobians) {
         const Tensor xt = aux_vec(like, x);
         const std::optional<Tensor> ut = aux_input(like, u);
         const Tensor k1 = sys.dynamics(xt, ut);
@@ -346,7 +367,7 @@ FalsifyGrid aux_grid(const Sampled &s, const FalsifyProblem &p, const std::vecto
             break;
         }
         // the next state
-        const Step step = s.step(x, u, true);
+        const Step step = s.step(k, x, u, true);
         c = aux_offset(step.next, step.A, c, x, step.B, u_nom, u);
         P = aux_chain(step.A, P, step.B, first);
         x = step.next;
@@ -384,7 +405,7 @@ double aux_replay(const Sampled &s, const FalsifyProblem &p, const std::vector<F
         least = std::min(least, priv_falsify_robustness(specs, p.t_start + double(k) * s.dt, eps,
                                                         s.output(x, uk, false).y));
         if (k < K) {
-            x = s.step(x, uk, false).next;
+            x = s.step(k, x, uk, false).next;
         }
     }
     return least;
@@ -422,25 +443,21 @@ struct Warm {
 
 /// The candidate of the grid of N intervals: programs about the last solution while the simulated
 /// robustness falls (a linear system: one program).
-FalsifyCandidate aux_solve_grid(const Sampled &s, const FalsifyProblem &p,
-                                const std::vector<FalsifySpec> &specs, const Tensor &like,
-                                int64_t N, int64_t K, Warm &warm) {
-    const FalsifyModel model{
-        s.n, s.m,
-        [&](const std::vector<double> &z, int64_t M) { return aux_run(s, p, like, z, M, K); },
-        [&](const FalsifyRun &run) { return aux_replay(s, p, specs, run, K); }};
-    const double eps = numerics::kStepCount * (p.t_final - p.t_start);
-    std::vector<double> z = aux_point(s, p, N, warm.z, warm.N);
+FalsifyCandidate aux_solve_grid(const FalsifyPrograms &s, const FalsifyProblem &p,
+                                const std::vector<FalsifySpec> &specs, int64_t N, Warm &warm) {
+    std::vector<double> z = warm.z;
+    int64_t M = warm.N;
     FalsifyCandidate best;
     // each program is linearized about the solution of the one before
     for (int i = 0; i < (s.linear ? 1 : 10); ++i) {
-        const FalsifyGrid grid = aux_grid(s, p, z, N, K);
-        const FalsifySolution sol = priv_falsify_solve(s.n, s.m, eps, p, grid, specs, N);
+        const FalsifyGrid grid = s.grid(N, z, M);
+        const FalsifySolution sol = priv_falsify_solve(s.n, s.m, s.eps, p, grid, specs, N);
         if (!sol.found) {
             break;
         }
-        FalsifyCandidate c = priv_falsify_candidate(model, p, sol.z, N);
+        FalsifyCandidate c = s.candidate(sol.z, N);
         z = sol.z;
+        M = N;
         const bool better =
             !best.found || c.robustness < best.robustness - numerics::kInternalConsistency;
         if (c.violates || better) {
@@ -454,6 +471,18 @@ FalsifyCandidate aux_solve_grid(const Sampled &s, const FalsifyProblem &p,
     return best;
 }
 
+/// single_opt or multi_opt of a system given as programs.
+FalsifyResult aux_optimize(const FalsifyPrograms &s, const FalsifyProblem &p,
+                           const std::vector<FalsifySpec> &specs, const FalsifyOptions &o) {
+    if (o.algorithm == "multi_opt") {
+        return priv_falsify_multi(s, p, specs, o);
+    }
+    Warm warm;
+    return priv_falsify_refine(
+        [&](int64_t N) { return aux_solve_grid(s, p, specs, std::min(N, s.max_N), warm); }, o,
+        s.max_N);
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -465,10 +494,7 @@ void aux_check_inputs(int64_t n, int64_t m, const FalsifyProblem &p, const Falsi
     if (!(p.t_final > p.t_start) || !std::isfinite(p.t_final)) {
         CORA_FAIL(Error::wrong_value, std::string("t_final must be finite and after t_start"));
     }
-    if (o.algorithm != "single_opt") {
-        CORA_FAIL(Error::not_supported,
-                  "the algorithm '" + o.algorithm + "' is not supported; only 'single_opt'");
-    }
+    priv_falsify_check_algorithm(o);
     if (!(o.max_time >= 0) || (o.n_const_inp && *o.n_const_inp < 1)) {
         CORA_FAIL(Error::wrong_value, std::string("max_time must be >= 0 and n_const_inp >= 1"));
     }
@@ -494,15 +520,86 @@ std::vector<FalsifySpec> aux_specs(const std::vector<Specification> &specs, cons
     return out;
 }
 
+
+// The Random and the Cell Algorithms --------------------------------------------------------------
+
+/// The outputs of the simulated run at the step times, as a trajectory.
+Trajectory aux_trace(const Sampled &s, const FalsifyProblem &p, const FalsifyRun &run, int64_t K) {
+    // the outputs of the run, step by step
+    std::vector<double> x = run.x0.data(), y, t;
+    const std::vector<double> u = run.u.data();
+    for (int64_t k = 0; k <= K; ++k) {
+        const int64_t j = std::min(k, K - 1);
+        const std::vector<double> uk(u.begin() + std::ptrdiff_t(j * s.m),
+                                     u.begin() + std::ptrdiff_t((j + 1) * s.m));
+        const std::vector<double> yk = s.output(x, uk, false).y;
+        y.insert(y.end(), yk.begin(), yk.end());
+        t.push_back(p.t_start + double(k) * s.dt);
+        if (k < K) {
+            x = s.step(k, x, uk, false).next;
+        }
+    }
+    return Trajectory(std::nullopt, Tensor::like(run.x0, y, {K + 1, s.q}), std::nullopt, t);
+}
+
+/// monte_carlo or koopman of a sampled system of K steps.
+FalsifyResult aux_random(const Sampled &s, const FalsifyProblem &p,
+                         const std::vector<Specification> &specs, const FalsifyOptions &o,
+                         const Tensor &like, int64_t K) {
+    // the runs of the unknowns and their traces
+    const FalsifyBlackBox box{
+        s.n, s.m,
+        [&](const std::vector<double> &z, int64_t N) { return aux_run(s, p, like, z, N, K); },
+        [&](const FalsifyRun &run) { return aux_trace(s, p, run, K); }};
+    // no more input intervals than steps
+    FalsifyOptions options = o;
+    options.n_const_inp = std::min(o.n_const_inp.value_or(10), K);
+    return priv_falsify_random(box, p, specs, options);
+}
+
 /// The falsification of a sampled system.
 FalsifyResult aux_falsify(const Sampled &s, const FalsifyProblem &p,
                           const std::vector<Specification> &specs, const FalsifyOptions &o,
                           const Tensor &like) {
-    const std::vector<FalsifySpec> sets = aux_specs(specs, p, s.q);
+    // the random algorithms simulate the runs, the others solve programs on the grids
     const int64_t K = aux_steps(p, s.dt);
-    Warm warm;
-    return priv_falsify_refine(
-        [&](int64_t N) { return aux_solve_grid(s, p, sets, like, std::min(N, K), K, warm); }, o, K);
+    if (priv_falsify_is_random(o)) {
+        return aux_random(s, p, specs, o, like, K);
+    }
+    const std::vector<FalsifySpec> sets = aux_specs(specs, p, s.q);
+    const FalsifyModel model{
+        s.n, s.m,
+        [&](const std::vector<double> &z, int64_t N) { return aux_run(s, p, like, z, N, K); },
+        [&](const FalsifyRun &run) { return aux_replay(s, p, sets, run, K); }};
+    const FalsifyPrograms programs{s.n,
+                                   s.m,
+                                   s.linear,
+                                   K,
+                                   numerics::kStepCount * (p.t_final - p.t_start),
+                                   [&](int64_t N, const std::vector<double> &from, int64_t M) {
+                                       return aux_grid(s, p, aux_point(s, p, N, from, M), N, K);
+                                   },
+                                   [&](const std::vector<double> &z, int64_t N) {
+                                       return priv_falsify_candidate(model, p, z, N);
+                                   }};
+    return aux_optimize(programs, p, sets, o);
+}
+
+/// Raises if the problem does not fit, the locations differ in their inputs or there is no start
+/// location.
+void aux_check_hybrid(const HybridAutomaton &HA, const FalsifyProblem &p, const FalsifyOptions &o,
+                      int64_t start) {
+    const int64_t m = HA.locations().front().input_dim();
+    aux_check_inputs(HA.dim(), m, p, o);
+    for (const Location &location : HA.locations()) {
+        if (location.input_dim() != m) {
+            CORA_FAIL(Error::not_supported,
+                      std::string("falsify takes one input set for all locations"));
+        }
+    }
+    if (start < 0 || start >= int64_t(HA.locations().size())) {
+        CORA_FAIL(Error::wrong_value, "no location " + std::to_string(start));
+    }
 }
 
 /// Raises if a discrete-time system gets a time_step, which is its own.
@@ -513,10 +610,323 @@ void aux_check_step(const FalsifyOptions &o) {
     }
 }
 
+/// The linear continuous-time system with the step dt, discretized exactly; y = C x.
+Sampled aux_sampled(const LinearSys &sys, double dt) {
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const int64_t q = sys.C() ? sys.C()->shape()[0] : n;
+    // the flow of one step
+    Step d;
+    aux_discretize({sys.A(), m > 0 ? *sys.B() : Tensor(), Tensor()}, dt, n, m, d);
+    FalsifyMat C(q, n);
+    if (sys.C()) {
+        C = aux_mat(*sys.C(), q, n);
+    } else {
+        for (int64_t i = 0; i < n; ++i) {
+            C.at(i, i) = 1.0;
+        }
+    }
+    Sampled s{n, m, q, dt, true, {}, {}};
+    const FalsifyMat A = d.A, B = d.B;
+    s.step = [=](int64_t, const std::vector<double> &x, const std::vector<double> &u, bool) {
+        return Step{aux_times(B, u, aux_times(A, x)), A, B};
+    };
+    s.output = [=](const std::vector<double> &x, const std::vector<double> &, bool) {
+        return Output{aux_times(C, x), C, FalsifyMat(q, m)};
+    };
+    return s;
+}
+
+
+// The Hybrid Automaton ----------------------------------------------------------------------------
+
+/// The system of one location with the step dt.
+Sampled aux_flow(const Location &location, double dt, const Tensor &like) {
+    if (const auto *linear = std::get_if<LinearSys>(&location.flow())) {
+        if (linear->C()) {
+            CORA_FAIL(Error::not_supported,
+                      std::string("falsify reads the states, not an output of a location"));
+        }
+        return aux_sampled(*linear, dt);
+    }
+    if (const auto *nonlinear = std::get_if<NonlinearSys>(&location.flow())) {
+        return aux_sampled(*nonlinear, dt, like);
+    }
+    CORA_FAIL(Error::not_supported,
+              std::string("falsify takes locations with linear or nonlinear dynamics"));
+}
+
+/// The state after the jump from `from` to `to`, with its Jacobians chained to those of the step.
+Step aux_jump(const Location &from, int64_t to, Step step, const std::vector<double> &u,
+              const Tensor &like, bool jacobians) {
+    for (const Transition &transition : from.transitions()) {
+        if (transition.target() != to) {
+            continue;
+        }
+        // the state before the jump
+        const Tensor x = aux_vec(like, step.next);
+        const std::optional<Tensor> ut = aux_input(like, u);
+        // the reset and its Jacobians
+        Jacobians J;
+        Tensor next;
+        if (const auto *linear = std::get_if<LinearReset>(&transition.reset())) {
+            const bool with = linear->input_dim() > 0;
+            next = linear->evaluate(x, with ? ut : std::nullopt);
+            J.x = linear->A();
+            J.u = with ? *linear->B() : Tensor();
+        } else {
+            const auto &nonlinear = std::get<NonlinearReset>(transition.reset());
+            const bool with = nonlinear.input_dim() > 0;
+            next = nonlinear.evaluate(x, with ? ut : std::nullopt);
+            J = nonlinear.jacobian(x, with ? ut : std::nullopt);
+        }
+        step.next = next.data();
+        // the Jacobians of reset and step, chained
+        if (!jacobians) {
+            return step;
+        }
+        const int64_t n = int64_t(step.next.size()), m = int64_t(u.size());
+        const FalsifyMat R = aux_mat(J.x, n, step.A.rows);
+        const bool input = J.u.defined() && J.u.numel() > 0;
+        const FalsifyMat direct = input ? aux_mat(J.u, n, m) : FalsifyMat(n, m);
+        step.B = aux_chain(R, step.B, direct, 0);
+        step.A = aux_chain(R, step.A, FalsifyMat(n, 0), 0);
+        return step;
+    }
+    return step;
+}
+
+/// The automaton along the locations of a run, one per step time: the flow of the location of each
+/// step, and the reset where the location changes.
+Sampled aux_hybrid(const HybridAutomaton &HA, const std::vector<int64_t> &locations, double dt,
+                   const Tensor &like) {
+    // the flow of every visited location, and a step that looks its location up
+    const int64_t n = HA.dim(), m = HA.locations().front().input_dim();
+    std::vector<std::optional<Sampled>> flows(HA.locations().size());
+    for (const int64_t l : locations) {
+        if (!flows[std::size_t(l)]) {
+            flows[std::size_t(l)] = aux_flow(HA.locations()[std::size_t(l)], dt, like);
+        }
+    }
+    Sampled s{n, m, n, dt, false, {}, {}};
+    s.step = [&HA, like, locations, flows](int64_t k, const std::vector<double> &x,
+                                           const std::vector<double> &u, bool jacobians) {
+        const std::size_t l = std::size_t(locations[std::size_t(k)]);
+        Step step = flows[l]->step(k, x, u, jacobians);
+        const int64_t to = locations[std::size_t(k + 1)];
+        if (to == int64_t(l)) {
+            return step;
+        }
+        return aux_jump(HA.locations()[l], to, std::move(step), u, like, jacobians);
+    };
+    s.output = [n, m](const std::vector<double> &x, const std::vector<double> &, bool) {
+        Output out{x, FalsifyMat(n, n), FalsifyMat(n, m)};
+        for (int64_t i = 0; i < n; ++i) {
+            out.C.at(i, i) = 1.0;
+        }
+        return out;
+    };
+    return s;
+}
+
+
+// The Runs of the Automaton -----------------------------------------------------------------------
+
+/// A simulated run of the automaton: its trace until the run stops, and the location at every step
+/// time (the last one repeated).
+struct HybridTrace {
+    Trajectory trace;
+    std::vector<int64_t> locations;
+};
+
+/// The simulation of a run of K steps from the start location.
+HybridTrace aux_simulate_run(const HybridAutomaton &HA, const FalsifyProblem &p, int64_t start,
+                             const FalsifyRun &run, int64_t K) {
+    HybridSimulationProblem problem;
+    problem.initial_state = run.x0;
+    problem.start_location = start;
+    problem.t_start = p.t_start;
+    problem.t_final = p.t_final;
+    if (run.u.shape()[1] > 0) {
+        problem.input = run.u;
+    }
+    problem.time_step = (p.t_final - p.t_start) / double(K);
+    const Trajectory T = HA.simulate(problem);
+    // the points until the run stops
+    const std::vector<double> x = T.x()->data(), where = T.locations()->data();
+    const int64_t n = HA.dim();
+    std::vector<double> states, times;
+    std::vector<int64_t> locations;
+    for (std::size_t k = 0; k < where.size() && where[k] >= 0; ++k) {
+        states.insert(states.end(), x.begin() + std::ptrdiff_t(int64_t(k) * n),
+                      x.begin() + std::ptrdiff_t(int64_t(k + 1) * n));
+        times.push_back(T.t()[k]);
+        locations.push_back(int64_t(where[k]));
+    }
+    const int64_t kept = int64_t(times.size());
+    locations.resize(std::size_t(K + 1), locations.empty() ? start : locations.back());
+    return {Trajectory(std::nullopt, Tensor::like(run.x0, states, {kept, n}), std::nullopt, times),
+            locations};
+}
+
+/// The least robustness of a trace of states over the halfspaces.
+double aux_trace_robustness(const std::vector<FalsifySpec> &specs, const FalsifyProblem &p,
+                            const Trajectory &T) {
+    const std::vector<double> x = T.x()->data();
+    const int64_t n = T.x()->shape().back();
+    const double eps = numerics::kStepCount * (p.t_final - p.t_start);
+    double least = std::numeric_limits<double>::infinity();
+    for (std::size_t k = 0; k < T.t().size(); ++k) {
+        const std::vector<double> y(x.begin() + std::ptrdiff_t(int64_t(k) * n),
+                                    x.begin() + std::ptrdiff_t(int64_t(k + 1) * n));
+        least = std::min(least, priv_falsify_robustness(specs, T.t()[k], eps, y));
+    }
+    return least;
+}
+
+/// The unknowns of the best of 20 random runs, the first linearization of the programs.
+Warm aux_first_runs(const Sampled &sizes, const FalsifyProblem &p, const FalsifyModel &model,
+                    int64_t N) {
+    Rng rng(kSeed);
+    Warm best{{}, N};
+    double least = std::numeric_limits<double>::infinity();
+    for (int i = 0; i < 20; ++i) {
+        std::vector<double> z = (*p.initial_set)->rand_point(1, rng).data();
+        if (sizes.m > 0 && p.input_set) {
+            const std::vector<double> w = (*p.input_set)->rand_point(N, rng).data();
+            z.insert(z.end(), w.begin(), w.end());
+        }
+        z.resize(std::size_t(sizes.n + N * sizes.m), 0.0);
+        const double r = model.replay(model.run(z, N));
+        if (best.z.empty() || r < least) {
+            least = r;
+            best.z = std::move(z);
+        }
+    }
+    return best;
+}
+
+/// The falsification of a hybrid automaton, its inputs checked.
+FalsifyResult aux_falsify_hybrid(const HybridAutomaton &HA, const FalsifyProblem &problem,
+                                 const std::vector<Specification> &specs,
+                                 const FalsifyOptions &options, int64_t start_location) {
+    const int64_t m = HA.locations().front().input_dim();
+    // 1. the step of the runs: time_step, by default 0.01, fitted to the horizon
+    const double T = problem.t_final - problem.t_start;
+    const int64_t K =
+        int64_t(std::ceil(T / options.time_step.value_or(0.01) - numerics::kStepCount));
+    const Tensor like = (*problem.initial_set)->center();
+    const Sampled sizes{HA.dim(), m, HA.dim(), T / double(K), false, {}, {}};
+    const auto run = [&](const std::vector<double> &z, int64_t N) {
+        return aux_run(sizes, problem, like, z, N, K);
+    };
+    const auto trace = [&](const FalsifyRun &r) {
+        return aux_simulate_run(HA, problem, start_location, r, K).trace;
+    };
+    // 2. the random algorithms simulate the automaton
+    if (priv_falsify_is_random(options)) {
+        FalsifyOptions o = options;
+        o.n_const_inp = std::min(options.n_const_inp.value_or(10), K);
+        return priv_falsify_random({HA.dim(), m, run, trace}, problem, specs, o);
+    }
+    // 3. the programs linearize along the locations of a run
+    const std::vector<FalsifySpec> sets = aux_specs(specs, problem, HA.dim());
+    const FalsifyModel model{HA.dim(), m, run, [&](const FalsifyRun &r) {
+                                 return aux_trace_robustness(sets, problem, trace(r));
+                             }};
+    const int64_t first = std::min<int64_t>(options.n_const_inp.value_or(5), K);
+    const Warm start = aux_first_runs(sizes, problem, model, first);
+    const FalsifyPrograms programs{
+        HA.dim(),
+        m,
+        false,
+        K,
+        numerics::kStepCount * T,
+        [&](int64_t N, const std::vector<double> &from, int64_t M) {
+            // without a solution yet: about the best random run
+            const std::vector<double> z = aux_point(
+                sizes, problem, N, from.empty() ? start.z : from, from.empty() ? start.N : M);
+            const HybridTrace along = aux_simulate_run(HA, problem, start_location, run(z, N), K);
+            return aux_grid(aux_hybrid(HA, along.locations, T / double(K), like), problem, z, N, K);
+        },
+        [&](const std::vector<double> &z, int64_t N) {
+            return priv_falsify_candidate(model, problem, z, N);
+        }};
+    return aux_optimize(programs, problem, sets, options);
+}
+
+/// Raises if the sets and the horizon do not fit, or the algorithm needs the equations.
+void aux_check_black_box(const FalsifyProblem &p, const FalsifyOptions &o) {
+    priv_falsify_check_algorithm(o);
+    if (!priv_falsify_is_random(o)) {
+        CORA_FAIL(Error::not_supported,
+                  "'" + o.algorithm +
+                      "' needs the equations of the system; a black box takes "
+                      "'monte_carlo' or 'koopman'");
+    }
+    if (!p.initial_set || !(p.t_final > p.t_start) || !std::isfinite(p.t_final)) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("the problem needs an initial set and a finite t_final after "
+                              "t_start"));
+    }
+    if (!(o.max_time >= 0) || (o.n_const_inp && *o.n_const_inp < 1) || o.time_step) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("max_time must be >= 0, n_const_inp >= 1; time_step is not read"));
+    }
+}
+
+/// The falsification of a black box: its runs on equal pieces of both input grids.
+FalsifyResult aux_black_box(const FalsifySimulation &simulate, const FalsifyProblem &problem,
+                            const std::vector<Specification> &specs,
+                            const FalsifyOptions &options) {
+    // 1. the sizes and the pieces, so that both grids of the input start on one
+    const Tensor like = (*problem.initial_set)->center();
+    const int64_t n = (*problem.initial_set)->dim();
+    const int64_t m = problem.input_set ? (*problem.input_set)->dim()
+                      : problem.input   ? problem.input->shape().back()
+                                        : 0;
+    const int64_t pieces = priv_falsify_nominal_pieces(problem);
+    // 2. the run of the unknowns: the input of each piece and its start
+    const auto run = [&](const std::vector<double> &z, int64_t N) {
+        const int64_t P = std::lcm(N, pieces);
+        const std::vector<double> nominal =
+            problem.input ? problem.input->data() : std::vector<double>();
+        std::vector<double> u, tu;
+        for (int64_t k = 0; k < P; ++k) {
+            for (int64_t j = 0; j < m; ++j) {
+                const double base =
+                    nominal.empty() ? 0.0 : nominal[std::size_t((k * pieces / P) * m + j)];
+                u.push_back(base + z[std::size_t(n + (k * N / P) * m + j)]);
+            }
+            tu.push_back(problem.t_start +
+                         (problem.t_final - problem.t_start) * double(k) / double(P));
+        }
+        return FalsifyRun{Tensor::like(like, {z.begin(), z.begin() + n}, {n}),
+                          Tensor::like(like, u, {P, m}), Tensor::like(like, tu, {P})};
+    };
+    // 3. the random runs or the surrogates
+    const FalsifyBlackBox box{n, m, run, [&](const FalsifyRun &r) { return simulate(r.x0, r.u); }};
+    return priv_falsify_random(box, problem, specs, options);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+FalsifyResult priv_falsify_linear_random(const LinearSys &sys, const FalsifyProblem &problem,
+                                         const std::vector<Specification> &specs,
+                                         const FalsifyOptions &options) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. a grid of at least 100 steps that every input interval of both grids starts on
+    const int64_t pieces =
+        std::lcm(options.n_const_inp.value_or(10), priv_falsify_nominal_pieces(problem));
+    const int64_t K = pieces * ((99 + pieces) / pieces);
+    // 2. the random algorithm on the sampled system
+    const Sampled s = aux_sampled(sys, (problem.t_final - problem.t_start) / double(K));
+    return aux_random(s, problem, specs, options, sys.A(), K);
+}
 
 FalsifyResult falsify(const LinearSysDT &sys, const FalsifyProblem &problem,
                       const std::vector<Specification> &specs, const FalsifyOptions &options) {
@@ -557,6 +967,31 @@ FalsifyResult falsify(const NonlinearSys &sys, const FalsifyProblem &problem,
     // 1. the steps of the system, and the grids of input intervals
     const Tensor like = (*problem.initial_set)->center();
     return aux_falsify(aux_sampled(sys, *options.time_step, like), problem, specs, options, like);
+}
+
+FalsifyResult falsify(const HybridAutomaton &HA, const FalsifyProblem &problem,
+                      const std::vector<Specification> &specs, const FalsifyOptions &options,
+                      int64_t start_location) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_hybrid(HA, problem, options, start_location);
+    }
+
+    // 1. random runs, or programs along the locations of a run
+    return aux_falsify_hybrid(HA, problem, specs, options, start_location);
+}
+
+FalsifyResult falsify(const FalsifySimulation &simulate, const FalsifyProblem &problem,
+                      const std::vector<Specification> &specs, const FalsifyOptions &options) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_black_box(problem, options);
+    }
+
+    // 1. random runs or surrogates of the simulation
+    return aux_black_box(simulate, problem, specs, options);
 }
 
 } // namespace cora::dynamics

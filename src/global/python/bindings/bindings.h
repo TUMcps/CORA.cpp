@@ -679,13 +679,10 @@ py::object contains_of(const Set &C, const py::object &S, const std::string &met
     return values(C.contains(point_of(S, "the points"), method, tol));
 }
 
-/// `falsify` of the system for Python.
-template <class Sys>
-dynamics::FalsifyResult
-falsify_of(const Sys &sys, const std::vector<specification::Specification> &specs,
-           const py::object &initial_set, double t_final, const py::object &input_set,
-           double t_start, const py::object &input, const std::string &algorithm, double max_time,
-           std::optional<int64_t> n_const_inp, std::optional<double> time_step) {
+/// The problem of falsify, from keywords.
+inline dynamics::FalsifyProblem falsify_problem(const py::object &initial_set, double t_final,
+                                                const py::object &input_set, double t_start,
+                                                const py::object &input) {
     dynamics::FalsifyProblem problem;
     problem.initial_set = set_of(initial_set);
     if (!input_set.is_none()) {
@@ -696,7 +693,18 @@ falsify_of(const Sys &sys, const std::vector<specification::Specification> &spec
     if (!input.is_none()) {
         problem.input = point_of(input, "the nominal input");
     }
-    return dynamics::falsify(sys, problem, specs, {algorithm, max_time, n_const_inp, time_step});
+    return problem;
+}
+
+/// `falsify` of the system for Python.
+template <class Sys>
+dynamics::FalsifyResult
+falsify_of(const Sys &sys, const std::vector<specification::Specification> &specs,
+           const py::object &initial_set, double t_final, const py::object &input_set,
+           double t_start, const py::object &input, const std::string &algorithm, double max_time,
+           std::optional<int64_t> n_const_inp, std::optional<double> time_step) {
+    return dynamics::falsify(sys, falsify_problem(initial_set, t_final, input_set, t_start, input),
+                             specs, {algorithm, max_time, n_const_inp, time_step});
 }
 
 /// The problem of reach, from keywords; the initial set of the class S (default: a zonotope).

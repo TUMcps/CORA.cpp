@@ -14,6 +14,7 @@
 #include "cora/dynamics/dynamics/algorithms/flow.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/cut_box.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/enclose.h"
@@ -458,6 +459,16 @@ auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification
                       method);
 }
 
+/// HybridAutomaton `falsify` for Python.
+dynamics::FalsifyResult aux_hybrid_falsify(
+    const HybridAutomaton &HA, const std::vector<specification::Specification> &specs,
+    const py::object &initial_set, double t_final, const py::object &input_set, double t_start,
+    const py::object &input, const std::string &algorithm, double max_time,
+    std::optional<int64_t> n_const_inp, std::optional<double> time_step, int64_t start_location) {
+    return dynamics::falsify(HA, falsify_problem(initial_set, t_final, input_set, t_start, input),
+                             specs, {algorithm, max_time, n_const_inp, time_step}, start_location);
+}
+
 /// HybridAutomaton `simulate` for Python.
 auto aux_hybrid_automaton_simulate(const HybridAutomaton &HA, const py::object &initial_state,
                                    double t_final, const py::object &start_location, double t_start,
@@ -745,6 +756,12 @@ void bind_hybrid(py::module_ &m) {
              py::arg("flow") = py::none(), py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
              py::arg("box") = "fm", py::arg("fm_passes") = 10, docs::HybridAutomaton_verify)
+        .def("falsify", &aux_hybrid_falsify, py::arg("specs"), py::arg("initial_set"),
+             py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+             py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
+             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
+             py::arg("time_step") = py::none(), py::arg("start_location") = 0,
+             docs::falsify_HybridAutomaton_FalsifyProblem_vectorSpecification_FalsifyOptions_int64t)
         .def("simulate", &aux_hybrid_automaton_simulate, py::arg("initial_state"),
              py::arg("t_final"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("time_step") = 0.01,

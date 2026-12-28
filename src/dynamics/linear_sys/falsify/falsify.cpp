@@ -83,11 +83,8 @@ void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const Fals
     if (!(p.t_final > p.t_start) || !std::isfinite(p.t_final)) {
         CORA_FAIL(Error::wrong_value, "t_final must be finite and after t_start");
     }
-    // the one algorithm, then the sizes of the sets and the input
-    if (o.algorithm != "single_opt") {
-        CORA_FAIL(Error::not_supported,
-                  "the algorithm '" + o.algorithm + "' is not supported; only 'single_opt'");
-    }
+    // the algorithm, then the sizes of the sets and the input
+    priv_falsify_check_algorithm(o);
     if (o.time_step) {
         CORA_FAIL(Error::not_supported,
                   "time_step is not read: the grid of a linear system follows its intervals");
@@ -114,6 +111,9 @@ void aux_check_problem(const LinearSys &sys, const FalsifyProblem &p, const Fals
 void aux_check_inputs(const LinearSys &sys, const FalsifyProblem &p,
                       const std::vector<Specification> &specs, const FalsifyOptions &o) {
     aux_check_problem(sys, p, o);
+    if (priv_falsify_is_random(o)) {
+        return; // the random algorithms also take temporal-logic specifications
+    }
     const int64_t q = sys.C() ? sys.C()->shape()[0] : sys.dim();
     for (const Specification &s : specs) {
         if (int64_t(priv_falsify_spec(s, p.t_start, p.t_final).rows.front().a.size()) != q) {
@@ -177,6 +177,27 @@ std::vector<FalsifySpec> aux_specs(const std::vector<Specification> &specs,
     return out;
 }
 
+/// multi_opt: the programs of the grids, one per specification and time.
+FalsifyResult aux_multi(const LinearSys &sys, const FalsifyProblem &p,
+                        const std::vector<FalsifySpec> &specs, const FalsifyOptions &o) {
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    // the outputs of a linear system need no linearization point
+    const auto grid = [&](int64_t N, const std::vector<double> &, int64_t) {
+        return priv_falsify_grid(sys, p, N, aux_extra_times(sys, p, specs, N));
+    };
+    const auto candidate = [&](const std::vector<double> &z, int64_t N) {
+        const FalsifyGrid g = grid(N, z, N);
+        const FalsifyModel model{
+            n, m,
+            [&](const std::vector<double> &v, int64_t M) { return priv_falsify_run(sys, p, v, M); },
+            [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, g); }};
+        return priv_falsify_candidate(model, p, z, N);
+    };
+    const FalsifyPrograms programs{
+        n, m, true, std::numeric_limits<int64_t>::max(), priv_time_tol(sys, p), grid, candidate};
+    return priv_falsify_multi(programs, p, specs, o);
+}
+
 } // namespace
 
 
@@ -190,9 +211,17 @@ FalsifyResult falsify(const LinearSys &sys, const FalsifyProblem &problem,
         aux_check_inputs(sys, problem, specs, options);
     }
 
-    // 1. the halfspaces and windows of the specifications
+    // 1. the random algorithms simulate the system
+    if (priv_falsify_is_random(options)) {
+        return priv_falsify_linear_random(sys, problem, specs, options);
+    }
+    // 2. the halfspaces and windows of the specifications
     const std::vector<FalsifySpec> sets = aux_specs(specs, problem);
-    // 2. the grids of input intervals, refined until the optimum has converged
+    // 3. multi_opt solves every specification and time on its own
+    if (options.algorithm == "multi_opt") {
+        return aux_multi(sys, problem, sets, options);
+    }
+    // 4. the grids of input intervals, refined until the optimum has converged
     return priv_falsify_refine(
         [&](int64_t N) {
             return aux_solve_grid(sys, problem, sets,
