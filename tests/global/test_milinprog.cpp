@@ -182,10 +182,12 @@ void random_programs() {
         o.heuristic = k % 5 != 2;
         // the same answer whatever the rule and heuristic
         compare(p, expected, o, "random " + std::to_string(k));
+        // the statistics of the search
         const MiLinProgResult r = milinprog(p, o);
         nodes += r.nodes;
         programs += r.programs;
     }
+    // each status occurs often enough to be tested
     check(infeasible > 30 && unbounded > 5, "the random programs cover the statuses");
     std::cout << "random: 600 programs, " << infeasible << " infeasible, " << unbounded
               << " unbounded, " << nodes << " nodes, " << programs << " linear programs\n";
