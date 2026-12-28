@@ -23,6 +23,36 @@ rewrites these files. A single-file class names its method: `// CORA: specificat
 (`--accept-drop <row>` records a drop), and no row may become **oracle debt**, `ported` or
 `property` while CORALean has it (`--accept-debt`). `coverage.py --summary` prints the totals.
 
+**Kinds of certificates.** A certificate of the kind `rounded` says that the function is right except for rounding
+errors: the oracle evaluates a definition whose theorem holds for that very run, and CORA.cpp agrees with it bit for
+bit. For some functions of the overview (panel (a) of the status figure) a certificate says less; `certificates.json`
+carries the kind of each, [certificates.md](certificates.md) lists them in tables of their own with the reason, and
+`coverage.py --summary` prints the certified share with the counted kinds, with `rounded` alone, and what `reals`
+would add:
+
+- `constructor`: the object that CORA.cpp builds is compared field by field, bit for bit, with CORALean's own
+  construction of the same input by its structure or smart constructor (also where the constructor checks,
+  normalises or fills defaults). The inputs are raw fields, and the reply is the constructed object after at least one
+  proven operation or evaluation of it (a support value, a point, the flow at a point), so that a swapped or lost field
+  shows. An operation that only parses and prints the same text is not enough.
+- `reals`: the definition that the oracle evaluates at `nearest` is generic in the scalar, a theorem at the reals says
+  that it is right (exact, outer, inner or a sound verdict), and CORA.cpp agrees bit for bit with the float run. The
+  rounding is not covered. A definition that exists only at the reals, or a theorem about another definition than
+  the one that runs, never counts. (The switch `REALS_COUNT` of `coverage.py` can leave this kind out of `oracle`.)
+- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
+  and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
+  empty, ...).
+
+Not certificates: a comparison with a tolerance or by containment, a value up to the accuracy of a solver, a definition
+without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed
+under `extended` in `status.json` with the status it has without them.
+
+All kinds count, in panel (a) and in panel (b): one legend, one meaning. [benchmarks.md](benchmarks.md) prints next
+to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
+weakest kind of the operations it needs (`constructor` before `reals` before `one-sided`) and says so: in
+`certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
+of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
+
 **Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition computes;
 that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json) lists
 every oracle operation that an ORACLE test calls: the definition it evaluates, the theorem that makes it sound (an

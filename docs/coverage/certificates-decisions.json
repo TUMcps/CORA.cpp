@@ -3207,8 +3207,8 @@
    ]
   },
   "linearReset.synchronize": {
-   "status": "unproven",
-   "reason": "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus the identity on the states that keep their values; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`LinearReset.synchronizeCora`, generic in the scalar: the sum of the resets plus the identity on the states that keep their values. The theorem is stated at the reals; the sums are rounded",
    "lean": [
     "LinearReset.synchronizeCora"
    ],
@@ -3217,8 +3217,8 @@
    ]
   },
   "nonlinearReset.resolve": {
-   "status": "unproven",
-   "reason": "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at its binding; the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`NonlinearReset.resolveCora`, generic in the scalar: its expressions read every input slot at its binding. The theorem is stated at the reals; the expressions are evaluated rounded",
    "lean": [
     "NonlinearReset.resolveCora"
    ],
@@ -3227,8 +3227,8 @@
    ]
   },
   "parallelHybridAutomaton.mergeFlows": {
-   "status": "unproven",
-   "reason": "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`ParallelHybridAutomaton.mergeFlowsLinearCora`, generic in the scalar: its matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states). The theorem is stated at the reals; the sums of the merge are rounded",
    "lean": [
     "ParallelHybridAutomaton.mergeFlowsLinearCora"
    ],
@@ -3237,13 +3237,156 @@
    ]
   },
   "parallelHybridAutomaton.mergeTransitionSets": {
-   "status": "unproven",
-   "reason": "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states); the theorem is stated at the reals, so it does not cover the rounded run (rule of the certified line: a theorem for the computation that runs)",
+   "status": "reals",
+   "reason": "`ParallelHybridAutomaton.mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states). The theorem is stated at the reals; the sums are rounded",
    "lean": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora"
    ],
    "theorems": [
     "ParallelHybridAutomaton.mergeTransitionSetsCora_bind"
+   ]
+  },
+  "capsule.build": {
+   "status": "constructor",
+   "reason": "the structure `Capsule`: the reply is the object CORALean builds of the raw fields, and Float.Capsule.interval on it, which is proven",
+   "lean": [
+    "Float.Capsule.interval"
+   ],
+   "theorems": [
+    "Float.Capsule.interval_contains"
+   ]
+  },
+  "ellipsoid.build": {
+   "status": "constructor",
+   "reason": "the structure `Ellipsoid`: the reply is the object CORALean builds of the raw fields, and Float.Ellipsoid.interval on it, which is proven",
+   "lean": [
+    "Float.Ellipsoid.interval"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.interval_contains"
+   ]
+  },
+  "interval.build": {
+   "status": "constructor",
+   "reason": "the structure `Interval`: the reply is the object CORALean builds of the raw fields, and Float.Interval.center on it, which is proven",
+   "lean": [
+    "Float.Interval.center"
+   ],
+   "theorems": [
+    "Float.Interval.centerLo_le",
+    "Float.Interval.center_ge",
+    "Float.Interval.center_mem_centerBox",
+    "Float.Interval.center_mem_centerBoxMat"
+   ]
+  },
+  "conZonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `ConZonotope` with its factor polytope: the reply is the object CORALean builds of the raw fields, and Float.ConZonotope.mtimes on it, which is proven",
+   "lean": [
+    "Float.ConZonotope.mtimes"
+   ],
+   "theorems": [
+    "Float.ConZonotope.mtimes_outer",
+    "Transition.jumpFloat_outer_conZonotope"
+   ]
+  },
+  "zonoBundle.build": {
+   "status": "constructor",
+   "reason": "the structure `ZonoBundle`: the reply is the object CORALean builds of the raw fields, and Float.ZonoBundle.interval on it, which is proven",
+   "lean": [
+    "Float.ZonoBundle.interval",
+    "Float.ZonoBundle.intervalAll"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.intervalAll_contains",
+    "Float.ZonoBundle.intervalAll_contains_intervalSupportFunc",
+    "Float.ZonoBundle.interval_contains"
+   ]
+  },
+  "matZonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `Zonotope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.matInterval on it, which is proven",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
+  },
+  "matPolytope.build": {
+   "status": "constructor",
+   "reason": "the structure `VPolytope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.VPolytope.vec on it, which is proven",
+   "lean": [
+    "Float.VPolytope.vec"
+   ],
+   "theorems": [
+    "Float.VPolytope.vec_exact"
+   ]
+  },
+  "partition.build": {
+   "status": "constructor",
+   "reason": "the structure `GridPartition` of its dividers: the reply is the object CORALean builds of the raw fields, and Float.GridPartition.cellIntervals on it, which is proven",
+   "lean": [
+    "Float.GridPartition.cellIntervals"
+   ],
+   "theorems": [
+    "Float.GridPartition.cellPolytopes_exact",
+    "Float.GridPartition.cellZonotopes_contains"
+   ]
+  },
+  "linearSys.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearSys`: the reply is the object CORALean builds of the raw fields, and LinearSys.canonicalFormFloat on it, which is proven",
+   "lean": [
+    "LinearSys.canonicalFormFloat"
+   ],
+   "theorems": [
+    "LinearSys.canonicalFormFloat_output_outer",
+    "LinearSys.canonicalFormFloat_state_outer"
+   ]
+  },
+  "transition.build": {
+   "status": "constructor",
+   "reason": "the structure `Transition` of a guard, a linear reset without input and a target: the reply is the object CORALean builds of the raw fields, and Transition.jump on it, which is proven",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "zonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `Zonotope`: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is proven",
+   "lean": [
+    "Float.Zonotope.interval"
+   ],
+   "theorems": [
+    "Float.Zonotope.interval_contains"
+   ]
+  },
+  "linearSysDT.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearSysDT`: the reply is the object CORALean builds of the raw fields, and LinearSysDT.reach on it, which is proven",
+   "lean": [
+    "LinearSysDT.reach"
+   ],
+   "theorems": [
+    "LinearSysDT.reach_one_outer"
+   ]
+  },
+  "linearARX.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearARX`: the reply is the object CORALean builds of the raw fields, and LinearARX.reachFloat on it, which is proven",
+   "lean": [
+    "LinearARX.reachFloat"
+   ],
+   "theorems": [
+    "LinearARX.reachFloat_outer"
    ]
   }
  },
@@ -3642,7 +3785,12 @@
   "specification/syntaxTree/atanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "specification/syntaxTree/cosh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
   "specification/syntaxTree/sinh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
-  "specification/syntaxTree/tanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared"
+  "specification/syntaxTree/tanh": "a finite box on which every node is inside its domain and below the bound of the series, without a quotient; elsewhere a pass in doubles without a theorem cuts, which is not compared",
+  "hybridDynamics/linearReset/linearReset": "a reset without an input matrix, as the reset of a transition",
+  "contDynamics/linearSys/linearSys": "every matrix and vector given; the defaults of absent ones are not compared",
+  "contDynamics/linearSysDT/linearSysDT": "every matrix and vector given; the defaults of absent ones are not compared",
+  "contSet/conZonotope/conZonotope": "equality constraints A, b",
+  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

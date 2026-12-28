@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("5ee0a96e1f908baf2a11a75c432e9f40694cfa95")
+PROOF_COMMIT("312d68604ccb5b7630ee1fd73440c625d0c6943f")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -64,6 +64,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.AtomicProposition.evaluatePoint_sound",
+    "")
+PROOF_OP(
+    "capsule.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Capsule`: the reply is the "
+    "object CORALean builds of the raw fields, and Float.Capsule.interval on it, which is "
+    "proven",
+    "",
     "")
 PROOF_OP(
     "capsule.center",
@@ -242,6 +250,14 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "conZonotope.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `ConZonotope` with its factor "
+    "polytope: the reply is the object CORALean builds of the raw fields, and Float."
+    "ConZonotope.mtimes on it, which is proven",
+    "",
+    "")
+PROOF_OP(
     "conZonotope.c",
     proven,
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
@@ -274,12 +290,6 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.ConZonotope.empty_exact;CORALean.Float.ConZonotope.excessHPolytope_sound",
-    "")
-PROOF_OP(
-    "conZonotope.encloseShared",
-    proven,
-    "",
-    "CORALean.Float.ConZonotope.encloseShared_outer",
     "")
 PROOF_OP(
     "conZonotope.factorPrograms",
@@ -341,7 +351,6 @@ PROOF_OP(
 PROOF_OP("conZonotope.origin", proven, "", "CORALean.Float.ConZonotope.origin_exact", "")
 PROOF_OP("conZonotope.plus", proven, "", "CORALean.Float.ConZonotope.plus_outer", "")
 PROOF_OP("conZonotope.project", proven, "", "CORALean.Float.ConZonotope.project_outer", "")
-PROOF_OP("conZonotope.quadMapTri", proven, "", "CORALean.Float.ConZonotope.quadMapTri_outer", "")
 PROOF_OP(
     "conZonotope.reduce",
     proven,
@@ -367,6 +376,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.ConZonotope.splitWith_outer;CORALean.Float.ConZonotope.split_outer",
+    "")
+PROOF_OP(
+    "ellipsoid.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Ellipsoid`: the reply is the "
+    "object CORALean builds of the raw fields, and Float.Ellipsoid.interval on it, which is "
+    "proven",
+    "",
     "")
 PROOF_OP(
     "ellipsoid.cartProd",
@@ -749,7 +766,12 @@ PROOF_OP(
     "support function of R^n",
     "",
     "")
-PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
+PROOF_OP(
+    "fullspace.vertices",
+    unproven,
+    "the corners are computed inline in the handler; no theorem",
+    "",
+    "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
 PROOF_OP("global.drawIds", proven, "", "CORALean.Float.PolyZonotope.drawIds_fresh", "")
 PROOF_OP(
@@ -863,6 +885,13 @@ PROOF_OP("interval.atan", proven, "", "CORALean.Float.Interval.atan_outer", "")
 PROOF_OP("interval.atan2", proven, "", "CORALean.Float.Interval.atan2_outer", "")
 PROOF_OP("interval.atanh", proven, "", "CORALean.Float.Interval.atanh_outer", "")
 PROOF_OP("interval.boundaryPoint", proven, "", "CORALean.Float.Interval.boundaryPoint_outer", "")
+PROOF_OP(
+    "interval.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Interval`: the reply is the "
+    "object CORALean builds of the raw fields, and Float.Interval.center on it, which is proven",
+    "",
+    "")
 PROOF_OP("interval.capsule", proven, "", "CORALean.Float.Interval.capsule_contains", "")
 PROOF_OP("interval.cartProd", proven, "", "CORALean.Float.Interval.stackProd_exact", "")
 PROOF_OP(
@@ -1264,6 +1293,13 @@ PROOF_OP(
     "CORALean.LinParamSys.reachZonoFloat_outer;CORALean.LinParamSys.reachZonoVaryingFloat_"
     "outer;CORALean.LinParamSys.reachZonoUnboundedFloat_outer",
     "")
+PROOF_OP(
+    "linearARX.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `LinearARX`: the reply is the "
+    "object CORALean builds of the raw fields, and LinearARX.reachFloat on it, which is proven",
+    "",
+    "")
 PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFloat_outer", "")
 PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
@@ -1283,11 +1319,10 @@ PROOF_OP(
 PROOF_OP("linearReset.resolveSound", proven, "", "CORALean.LinearReset.resolveFloat_outer", "")
 PROOF_OP(
     "linearReset.synchronize",
-    unproven,
-    "the handler runs `LinearReset.synchronizeCora`, whose reset is the sum of the resets plus "
-    "the identity on the states that keep their values; the theorem is stated at the reals, so "
-    "it does not cover the rounded run (rule of the certified line: a theorem for the "
-    "computation that runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `LinearReset.synchronizeCora`, generic in the "
+    "scalar: the sum of the resets plus the identity on the states that keep their values. The "
+    "theorem is stated at the reals; the sums are rounded",
     "",
     "")
 PROOF_OP(
@@ -1308,6 +1343,14 @@ PROOF_OP(
     "linearSys.blockStep",
     unproven,
     "no theorem about `LinearSys.blockStepFloat`; served at nearest only (requireUnguaranteed)",
+    "",
+    "")
+PROOF_OP(
+    "linearSys.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `LinearSys`: the reply is the "
+    "object CORALean builds of the raw fields, and LinearSys.canonicalFormFloat on it, which "
+    "is proven",
     "",
     "")
 PROOF_OP(
@@ -1512,6 +1555,13 @@ PROOF_OP(
     "(requireUnguaranteed)",
     "",
     "")
+PROOF_OP(
+    "linearSysDT.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `LinearSysDT`: the reply is "
+    "the object CORALean builds of the raw fields, and LinearSysDT.reach on it, which is proven",
+    "",
+    "")
 PROOF_OP("linearSysDT.computeGO", proven, "", "CORALean.LinearSysDT.generalOutputFloat_outer", "")
 PROOF_OP(
     "linearSysDT.observeInterval",
@@ -1571,10 +1621,26 @@ PROOF_OP(
     "CORALean.Location.guardIntersectZonoGirardFloat_outer",
     "")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
+PROOF_OP(
+    "matPolytope.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `VPolytope` of matrices: the "
+    "reply is the object CORALean builds of the raw fields, and Float.VPolytope.vec on it, "
+    "which is proven",
+    "",
+    "")
 PROOF_OP("matPolytope.mpower", proven, "", "CORALean.Float.VPolytope.mpower_outer", "")
 PROOF_OP("matPolytope.mtimes", proven, "", "CORALean.Float.VPolytope.matMul_outer", "")
 PROOF_OP("matPolytope.ofPolytope", proven, "", "CORALean.Float.VPolytope.matPolytope_exact", "")
 PROOF_OP("matPolytope.polytope", proven, "", "CORALean.Float.VPolytope.vec_exact", "")
+PROOF_OP(
+    "matZonotope.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Zonotope` of matrices: the "
+    "reply is the object CORALean builds of the raw fields, and Float.Zonotope.matInterval on "
+    "it, which is proven",
+    "",
+    "")
 PROOF_OP(
     "matZonotope.center",
     proven,
@@ -1715,10 +1781,12 @@ PROOF_OP(
     "cases another one that accepts it can be reported")
 PROOF_OP(
     "neuralNetwork.computeFGSMAttack",
-    proven,
+    conditional,
+    "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the "
+    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
+    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
+    "`EnclosesScalar` for those boxes, which no proof gives",
     "",
-    "CORALean.Float.IntervalChain.fgsmAttack_backprop;CORALean.Float.IntervalChain."
-    "ofReluLayers_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.computeReducedNetwork",
@@ -1791,10 +1859,12 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.getInputNeuronOrder",
-    proven,
+    conditional,
+    "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the "
+    "oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, "
+    "`aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs "
+    "`EnclosesScalar` for those boxes, which no proof gives",
     "",
-    "CORALean.Float.IntervalChain.getInputNeuronOrder_backprop;CORALean.Float.IntervalChain."
-    "ofReluLayers_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.getNumNeurons",
@@ -1836,9 +1906,11 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.normalForm",
-    proven,
+    conditional,
+    "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` "
+    "needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma "
+    "discharges",
     "",
-    "CORALean.Float.WeightNetwork.normalForm_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.prepareForZonoBatchEval",
@@ -2074,10 +2146,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "nonlinearReset.resolve",
-    unproven,
-    "the handler runs `NonlinearReset.resolveCora`, whose expressions read every input slot at "
-    "its binding; the theorem is stated at the reals, so it does not cover the rounded run "
-    "(rule of the certified line: a theorem for the computation that runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `NonlinearReset.resolveCora`, generic in the "
+    "scalar: its expressions read every input slot at its binding. The theorem is stated at "
+    "the reals; the expressions are evaluated rounded",
     "",
     "")
 PROOF_OP(
@@ -2219,21 +2291,28 @@ PROOF_OP(
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
-    unproven,
-    "the handler runs `ParallelHybridAutomaton.mergeFlowsLinearCora`, whose matrices give at "
-    "every component's states its flow at the bound inputs (states bound to distinct joint "
-    "states); the theorem is stated at the reals, so it does not cover the rounded run (rule "
-    "of the certified line: a theorem for the computation that runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `ParallelHybridAutomaton.mergeFlowsLinearCora`, "
+    "generic in the scalar: its matrices give at every component's states its flow at the "
+    "bound inputs (states bound to distinct joint states). The theorem is stated at the reals; "
+    "the sums of the merge are rounded",
     "",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeTransitionSets",
-    unproven,
-    "the handler runs `ParallelHybridAutomaton.mergeTransitionSetsCora`, whose guards and "
-    "resets are the participants' at the bound states, the others kept (error-free guards, "
-    "states bound to distinct joint states); the theorem is stated at the reals, so it does "
-    "not cover the rounded run (rule of the certified line: a theorem for the computation that "
-    "runs)",
+    conditional,
+    "a certificate of the kind `reals` only: `ParallelHybridAutomaton."
+    "mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' "
+    "at the bound states, the others kept (error-free guards, states bound to distinct joint "
+    "states). The theorem is stated at the reals; the sums are rounded",
+    "",
+    "")
+PROOF_OP(
+    "partition.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `GridPartition` of its "
+    "dividers: the reply is the object CORALean builds of the raw fields, and Float."
+    "GridPartition.cellIntervals on it, which is proven",
     "",
     "")
 PROOF_OP("partition.cellCenter", proven, "", "CORALean.Float.GridPartition.cellCenter_mem", "")
@@ -3256,6 +3335,14 @@ PROOF_OP(
     "CORALean.TrajectoryAnalyzer.analyze_spec;CORALean.TrajectoryAnalyzer.analyze_spec_mapTime",
     "")
 PROOF_OP(
+    "transition.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Transition` of a guard, a "
+    "linear reset without input and a target: the reply is the object CORALean builds of the "
+    "raw fields, and Transition.jump on it, which is proven",
+    "",
+    "")
+PROOF_OP(
     "transition.jump",
     proven,
     "",
@@ -3270,6 +3357,14 @@ PROOF_OP(
     "CORALean.Transition.synchronizeFloat_encloses",
     "")
 PROOF_OP("zonoBundle.and", proven, "", "CORALean.Float.ZonoBundle.intersection_exact", "")
+PROOF_OP(
+    "zonoBundle.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `ZonoBundle`: the reply is "
+    "the object CORALean builds of the raw fields, and Float.ZonoBundle.interval on it, which "
+    "is proven",
+    "",
+    "")
 PROOF_OP("zonoBundle.cartProd", proven, "", "CORALean.Float.ZonoBundle.cartProd_exact", "")
 PROOF_OP(
     "zonoBundle.conZonotope",
@@ -3363,6 +3458,14 @@ PROOF_OP(
     "Zonotope.abs_sub_mid_le_errorRadius",
     "")
 PROOF_OP("zonotope.box", proven, "", "CORALean.Float.Zonotope.interval_contains", "")
+PROOF_OP(
+    "zonotope.build",
+    conditional,
+    "a certificate of the kind `constructor` only: the structure `Zonotope`: the reply is the "
+    "object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is "
+    "proven",
+    "",
+    "")
 PROOF_OP("zonotope.cartProd", proven, "", "CORALean.Float.Zonotope.cartProd_exact", "")
 PROOF_OP(
     "zonotope.center",
@@ -3639,6 +3742,11 @@ PROOF_ROW(
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "")
 PROOF_ROW(
+    "contDynamics/linearARX/linearARX",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "")
+PROOF_ROW(
     "contDynamics/linearARX/reach",
     "",
     "linearARX.reach",
@@ -3664,6 +3772,11 @@ PROOF_ROW(
     "and the wrapping-free algorithm; one system without disturbance")
 PROOF_ROW("contDynamics/linearSys/initReach_adaptive", "", "nonlinearSys.polyWindow", "")
 PROOF_ROW("contDynamics/linearSys/isCanonicalForm", "", "linearSys.isCanonicalForm", "")
+PROOF_ROW(
+    "contDynamics/linearSys/linearSys",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "every matrix and vector given; the defaults of absent ones are not compared")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
     "",
@@ -3746,6 +3859,11 @@ PROOF_ROW(
     "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over "
     "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
     "constrained zonotopes")
+PROOF_ROW(
+    "contDynamics/linearSysDT/linearSysDT",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "every matrix and vector given; the defaults of absent ones are not compared")
 PROOF_ROW("contDynamics/linearSysDT/outputSet", "", "linearSys.outputSet", "")
 PROOF_ROW(
     "contDynamics/linearSysDT/post",
@@ -3988,6 +4106,12 @@ PROOF_ROW(
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
 PROOF_ROW("contSet/affine/affine", "", "taylm.affine", "")
+PROOF_ROW(
+    "contSet/capsule/capsule",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("contSet/capsule/center", "", "capsule.center", "")
 PROOF_ROW("contSet/capsule/conPolyZono", "", "capsule.conPolyZono", "")
 PROOF_ROW("contSet/capsule/contains_", "", "capsule.contains", "")
@@ -4004,7 +4128,6 @@ PROOF_ROW("contSet/capsule/lift_", "", "capsule.lift", "")
 PROOF_ROW("contSet/capsule/mtimes", "", "capsule.mtimes", "")
 PROOF_ROW("contSet/capsule/origin", "", "capsule.origin", "")
 PROOF_ROW("contSet/capsule/plus", "", "capsule.plus", "")
-PROOF_ROW("contSet/capsule/polyZonotope", "", "interval.polyZonotope", "")
 PROOF_ROW("contSet/capsule/polytope", "", "capsule.polytope", "")
 PROOF_ROW("contSet/capsule/project", "", "capsule.project", "")
 PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
@@ -4146,6 +4269,12 @@ PROOF_ROW(
     "conPolyZono.project conPolyZono.reduce",
     "")
 PROOF_ROW(
+    "contSet/conZonotope/conZonotope",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "equality constraints A, b")
+PROOF_ROW(
     "contSet/conZonotope/convHull_",
     "",
     "conZonotope.convHull",
@@ -4154,7 +4283,6 @@ PROOF_ROW(
     "sets")
 PROOF_ROW("contSet/conZonotope/dim", "", "conZonotope.dim", "")
 PROOF_ROW("contSet/conZonotope/empty", "", "conZonotope.empty", "")
-PROOF_ROW("contSet/conZonotope/enclose", "", "conZonotope.encloseShared", "")
 PROOF_ROW("contSet/conZonotope/intersectStrip", "", "conZonotope.intersectStrip", "")
 PROOF_ROW(
     "contSet/conZonotope/interval",
@@ -4185,7 +4313,6 @@ PROOF_ROW(
     "conZonotope.rescaleIter global.linprog",
     "")
 PROOF_ROW("contSet/conZonotope/project", "", "conZonotope.project", "")
-PROOF_ROW("contSet/conZonotope/quadMap", "", "conZonotope.quadMapTri", "")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
@@ -4477,6 +4604,12 @@ PROOF_ROW("contSet/ellipsoid/cartProd_", "", "ellipsoid.cartProd", "")
 PROOF_ROW("contSet/ellipsoid/center", "", "ellipsoid.center", "")
 PROOF_ROW("contSet/ellipsoid/conPolyZono", "", "ellipsoid.conPolyZono", "")
 PROOF_ROW("contSet/ellipsoid/dim", "", "ellipsoid.dim", "")
+PROOF_ROW(
+    "contSet/ellipsoid/ellipsoid",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("contSet/ellipsoid/enclosePoints", "", "ellipsoid.enclosePoints", "")
 PROOF_ROW("contSet/ellipsoid/interval", "", "ellipsoid.interval", "")
 PROOF_ROW("contSet/ellipsoid/isBigger", "", "ellipsoid.isBigger", "")
@@ -4619,6 +4752,12 @@ PROOF_ROW("contSet/interval/enlarge", "", "interval.enlarge", "")
 PROOF_ROW("contSet/interval/exp", "", "interval.exp", "")
 PROOF_ROW("contSet/interval/horzcat", "", "interval.horzcat", "")
 PROOF_ROW("contSet/interval/infimum", "", "interval.infimum", "")
+PROOF_ROW(
+    "contSet/interval/interval",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("contSet/interval/intervalMatrix", "", "interval.intervalMatrix", "")
 PROOF_ROW("contSet/interval/isBounded", "", "interval.isBounded", "")
 PROOF_ROW("contSet/interval/isFullDim", "", "interval.isFullDim", "")
@@ -5020,6 +5159,7 @@ PROOF_ROW(
     "reduceCombined zonoBundle.representsa zonoBundle.shrink zonoBundle.split",
     "")
 PROOF_ROW("contSet/zonoBundle/conZonotope", "", "zonoBundle.conZonotope", "")
+PROOF_ROW("contSet/zonoBundle/contains_", "", "zonotope.containsFacets", "")
 PROOF_ROW("contSet/zonoBundle/empty", "", "zonoBundle.empty", "")
 PROOF_ROW("contSet/zonoBundle/enclose", "", "zonoBundle.encloseCora", "")
 PROOF_ROW("contSet/zonoBundle/enlarge", "", "zonoBundle.enlarge", "")
@@ -5065,6 +5205,12 @@ PROOF_ROW(
     "conZonotope.factorPrograms",
     "the value for one direction, a bound of the linear program proved where the programs are "
     "checked (backend lean or the check switched on); not the maximizer")
+PROOF_ROW(
+    "contSet/zonoBundle/zonoBundle",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope", "")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs", "")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box", "")
@@ -5194,6 +5340,12 @@ PROOF_ROW(
     "the corners are computed at nearest without the error box of the theorem (`polygon_"
     "contains`)")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle", "")
+PROOF_ROW(
+    "contSet/zonotope/zonotope",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW(
     "contSet/zonotope/zonotopeNorm",
     "",
@@ -5619,6 +5771,11 @@ PROOF_ROW(
     "")
 PROOF_ROW("hybridDynamics/linearReset/lift", "", "linearReset.lift nonlinearReset.lift", "")
 PROOF_ROW(
+    "hybridDynamics/linearReset/linearReset",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "a reset without an input matrix, as the reset of a transition")
+PROOF_ROW(
     "hybridDynamics/linearReset/nonlinearReset",
     "",
     "linearReset.nonlinearResetBox",
@@ -5740,6 +5897,11 @@ PROOF_ROW(
     "",
     "linearReset.synchronizeSound nonlinearReset.synchronizeBox transition.synchronizeSound",
     "linear resets without inputs; the target is the caller's")
+PROOF_ROW(
+    "hybridDynamics/transition/transition",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "")
 PROOF_ROW(
     "nn/layers/backpropZonotopeBatch",
     "",
@@ -5947,6 +6109,12 @@ PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
 PROOF_ROW("others/matPolytope/intervalMatrix", "", "polytope.interval", "")
 PROOF_ROW(
+    "others/matPolytope/matPolytope",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
+PROOF_ROW(
     "others/matPolytope/mpower",
     "",
     "matPolytope.mpower",
@@ -5979,6 +6147,12 @@ PROOF_ROW(
     "intervalMatrix.vertices matZonotope.vertices polytope.interval polytope.mtimes polytope."
     "plus",
     "")
+PROOF_ROW(
+    "others/matZonotope/matZonotope",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("others/matZonotope/mpower", "", "matZonotope.mpower", "")
 PROOF_ROW("others/matZonotope/mtimes", "", "matZonotope.mtimes", "")
 PROOF_ROW("others/matZonotope/norm", "", "matZonotope.norm", "")
@@ -5996,6 +6170,11 @@ PROOF_ROW("others/partition/cellPolytopes", "", "partition.cellPolytopes", "")
 PROOF_ROW("others/partition/cellSegments", "", "partition.cellSegments", "")
 PROOF_ROW("others/partition/cellZonotopes", "", "partition.cellZonotopes", "")
 PROOF_ROW("others/partition/nrOfCells", "", "partition.nrOfCells", "")
+PROOF_ROW(
+    "others/partition/partition",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "given dividers; the even cuts of a box are not compared with a construction of CORALean")
 PROOF_ROW(
     "specification/atomicProposition/canBeFalse",
     "",
