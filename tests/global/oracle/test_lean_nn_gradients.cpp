@@ -1,15 +1,16 @@
 // test_lean_nn_gradients - the gradients of the recorded zonotope propagation against CORALean
 //
 // Bit for bit on lean: priv_alpha_gradients against neuralNetwork.slopeGradient on ReLU chains and
-// graphs, every error a generator; priv_frad_gradients and the biases' gradient of
-// priv_backprop_set against neuralNetwork.backpropZonotopeBatch at the same seeds; the points of
-// ZonoNet::evaluate against neuralNetwork.evaluatePoint. What CORA.cpp has and the oracle has not
-// is compared through a network of the oracle that is the same function: radii in the interval
-// center as generators (weights of one sign per layer), given bounds as an affine neuron with an
-// error of its own, and the chord as a slope that moves with the bounds. Those cases take numbers
-// of few digits, so that both sides compute exactly and the order of a sum does not matter.
-//
-// Not compared: the lines of other activations.
+// graphs, every error a generator, with the recorded bounds of the activations' inputs;
+// priv_frad_gradients and the biases' gradient of priv_backprop_set against
+// neuralNetwork.backpropZonotopeBatch at the same seeds; the points of ZonoNet::evaluate against
+// neuralNetwork.evaluatePoint. What CORA.cpp has and the oracle has not is compared through a
+// network of the oracle that is the same function: radii in the interval center as generators
+// (weights of one sign per layer), given bounds as an affine neuron with an error of its own, and
+// the chord as a slope that moves with the bounds. Those cases take numbers of few digits, so that
+// both sides compute exactly and the order of a sum does not matter. The lines of other
+// activations: held ones as a linear layer of the oracle, the square's by the chain rule through
+// nnLayer.lineJacobian, on numbers of few digits as well.
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
@@ -81,6 +82,9 @@ struct SlopeGradient {
     Tensor c, G;
     std::vector<Tensor> gradient;
 };
+
+/// A vector (n) as a column (n, 1).
+Tensor aux_column(const Tensor &v) { return v.expand_dims(-1); }
 
 /// A matrix on the wire; a vector as a column.
 Json aux_wire(const Tensor &T) {
@@ -158,6 +162,7 @@ Run aux_run(const NeuralNetwork &nn, const Tensor &x, const Tensor &r,
             run.alpha.back() = run.alpha.back().expand_dims(0);
         }
     }
+    run.net.record_bounds = true;
     run.in = run.net.input_zonotope(x.expand_dims(0), r.expand_dims(0));
     run.out =
         run.net.forward(run.in.c, run.in.dr, run.in.G, Tensor(), nullptr, true, &run.alpha, bounds);
@@ -193,6 +198,33 @@ void aux_check_gradients(const std::string &what, const std::vector<Tensor> &min
     test::check(size > 0, what + ": a gradient other than 0");
 }
 
+/// The recorded bounds of the activations' inputs of a chain: those of the oracle's set where the
+/// network ends before the activation.
+void aux_check_record(const std::string &what, const NeuralNetwork &nn, const Run &run,
+                      const Tensor &x, const Tensor &r, const std::vector<Tensor> &slopes) {
+    const std::vector<Layer> &layers = nn.pairs().layers;
+    for (std::size_t k = 0; k + 1 < layers.size(); ++k) {
+        std::vector<Activation> act(k + 1, kRelu);
+        act.back() = kId;
+        const auto end = std::ptrdiff_t(k);
+        const NeuralNetwork before(cora::nn::detail::Pairs{},
+                                   {layers.begin(), layers.begin() + end + 1}, act);
+        const int64_t m = before.output_dim();
+        // the generators there: the inputs' and an error per neuron before
+        int64_t q = before.input_dim();
+        for (std::size_t j = 0; j < k; ++j) {
+            q += layers[j].outputs();
+        }
+        const SlopeGradient lean =
+            aux_lean_gradient(before, x, r, {slopes.begin(), slopes.begin() + end},
+                              Tensor::ones({m}), Tensor::zeros({q, m}));
+        const Tensor reach = lean.G.abs().sum(0);
+        const std::string at = what + ": the bounds of layer " + std::to_string(k);
+        oracle::check(at + ", lower", run.out.bounds.l[k].squeeze(0), lean.c - reach);
+        oracle::check(at + ", upper", run.out.bounds.u[k].squeeze(0), lean.c + reach);
+    }
+}
+
 /// Chains and graphs of random weights, every error a generator: the output set and the gradient.
 void aux_check_slopes(oracle::Random &rnd, const std::vector<int64_t> &sizes, bool graph) {
     std::vector<Layer> layers;
@@ -225,6 +257,9 @@ void aux_check_slopes(oracle::Random &rnd, const std::vector<int64_t> &sizes, bo
     oracle::check(what + ": the center", aux_zero(run.out.c.squeeze(0)), aux_zero(lean.c));
     oracle::check(what + ": the generators", aux_zero(run.out.G.squeeze(0)), aux_zero(lean.G));
     aux_check_gradients(what, aux_gradients(run, gc, g_gens, Tensor()), lean.gradient);
+    if (!graph) {
+        aux_check_record(what, nn, run, x, r, slopes);
+    }
 }
 
 
@@ -396,22 +431,128 @@ void aux_check_chord(oracle::Random &rnd) {
 }
 
 
+// The lines of the other activations --------------------------------------------------------------
+
+/// The input set's gradients of the last propagation, the lines' own derivatives included, against
+/// the oracle's reverse pass `lean` with the generators as columns.
+void aux_check_input(const std::string &what, const ZonotopeBatch &mine,
+                     const lean::NnZonoGrad &lean) {
+    const Tensor c = lean.g_c.gather().first, G = lean.g_gen.gather().first.matrix_transpose();
+    oracle::check(what + ": the center's gradient", aux_zero(mine.c.reshape(c.shape())),
+                  aux_zero(c));
+    oracle::check(what + ": the generators' gradient", aux_zero(mine.G.squeeze(0)), aux_zero(G));
+}
+
+/// Lines that are held at the bounds: the network is the linear chain with the slopes as a diagonal
+/// matrix between its maps, through which the oracle goes back.
+void aux_check_held_line(oracle::Random &rnd, Activation activation) {
+    const int64_t n = 4;
+    // the inputs of the activation lie above 1, in the domain of each
+    const Layer first{rnd.matrix(n, 3) * 0.1, rnd.point(n).abs() * 0.1 + 3.0};
+    const Layer last{rnd.matrix(2, n), rnd.point(2)};
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {first, last}, {activation, kId});
+    const Tensor x = rnd.point(3) * 0.25, r = rnd.point(3).abs() * 0.5 + 0.25;
+    const Run run = aux_run(nn, x, r, {}, kInf, kInf);
+    const ZonoLayerRecord &rec = run.out.layers[0];
+    const Tensor m =
+        priv_layer_line(run.net, 0, rec.c_in, rec.G_in, rec.dr_in, rec.l, rec.u).slope.reshape({n});
+    const NeuralNetwork chain(cora::nn::detail::Pairs{},
+                              {first, {Tensor::eye(n).multiply(m), Tensor::zeros({n})}, last},
+                              {kId, kId, kId});
+    // the errors of the lines do not reach the input: the oracle's seeds are the input's rows alone
+    const int64_t q = run.out.G.shape()[1], q0 = run.in.G.shape()[1];
+    const Tensor gc = rnd.point(2), g_gens = rnd.matrix(q, 2);
+    const ZonotopeBatch mine = priv_backprop_set(run.out, run.net, gc.expand_dims(0),
+                                                 g_gens.expand_dims(0), Tensor(), true, nullptr);
+    aux_check_input("held line of activation " + std::to_string(int(activation)), mine,
+                    lean::backprop_zonotope_batch(chain, x, run.in.G.squeeze(0).matrix_transpose(),
+                                                  gc, g_gens.slice(0, 0, q0).matrix_transpose()));
+}
+
+/// The square's line, which moves with the bounds l = c - sum |G|, u = c + sum |G| of its input: by
+/// the chain rule through the oracle's derivatives of the line, between its reverse passes of the
+/// two linear maps.
+void aux_check_square_line(oracle::Random &rnd) {
+    const int64_t n = 3;
+    const Layer first{aux_eighths(rnd, {n, 2}, -8, 8), aux_eighths(rnd, {n}, -8, 8)};
+    const Layer last{aux_eighths(rnd, {2, n}, -8, 8), aux_eighths(rnd, {2}, -8, 8)};
+    const auto linear = [](const Layer &layer) {
+        return NeuralNetwork(cora::nn::detail::Pairs{}, {layer}, {kId});
+    };
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {first, last}, {Activation::square, kId});
+    const Tensor x = aux_eighths(rnd, {2}, -8, 8), r = aux_eighths(rnd, {2}, 1, 8);
+    const Run run = aux_run(nn, x, r, {}, kInf, kInf);
+    const ZonoLayerRecord &rec = run.out.layers[0];
+    const int64_t q = run.out.G.shape()[1], q0 = run.in.G.shape()[1];
+    const Tensor gc = aux_eighths(rnd, {2}, -8, 8), g_gens = aux_eighths(rnd, {q, 2}, -8, 8);
+    // the seeds behind the line: the center's, the input rows' and each error's at its neuron
+    const lean::NnZonoGrad behind = lean::backprop_zonotope_batch(
+        linear(last), Tensor::zeros({n}), Tensor::zeros({n, q}), gc, g_gens.matrix_transpose());
+    const Tensor s_c = behind.g_c.gather().first.reshape({n}),
+                 s_all = behind.g_gen.gather().first.matrix_transpose(),
+                 s_gen = s_all.slice(0, 0, q0);
+    std::vector<double> error(std::size_t(n), 0.0);
+    const std::vector<double> neurons = rec.slot_neurons.data(), all = s_all.data();
+    for (std::size_t s = 0; s < neurons.size(); ++s) {
+        const auto i = std::size_t(neurons[s]);
+        error[i] = all[(std::size_t(q0) + s) * std::size_t(n) + i];
+    }
+    const Tensor s_error = Tensor::from_data(error, {n});
+    // the line's derivatives in l and u
+    const Tensor l = rec.l.reshape({n}), u = rec.u.reshape({n});
+    const lean::Reply line =
+        lean::ask("nnLayer.lineJacobian", {{"kind", std::string("square")},
+                                           {"l", lean::Tensor(aux_column(l))},
+                                           {"u", lean::Tensor(aux_column(u))}});
+    const Tensor c1 = rec.c_in.reshape({n}), G1 = rec.G_in.squeeze(0);
+    const Tensor in_slope = s_c.multiply(c1) + s_gen.multiply(G1).sum(0);
+    const auto in_end = [&](const std::string &end) {
+        const auto part = [&](const std::string &name) {
+            return line.get<lean::Interval>((name + "_" + end).c_str()).gather().first.reshape({n});
+        };
+        return in_slope.multiply(part("slope")) + s_c.multiply(part("offset")) +
+               s_error.multiply(part("error"));
+    };
+    const Tensor g_l = in_end("l"), g_u = in_end("u"), slope = l + u;
+    // the seeds before the line, and back through the first map
+    const Tensor b_c = s_c.multiply(slope) + g_l + g_u,
+                 b_gen = s_gen.multiply(slope) + G1.sign().multiply(g_u - g_l);
+    test::check(g_l.abs().sum().item() > 0 && g_u.abs().sum().item() > 0,
+                "square: a gradient through the bounds");
+    const ZonotopeBatch mine = priv_backprop_set(run.out, run.net, gc.expand_dims(0),
+                                                 g_gens.expand_dims(0), Tensor(), true, nullptr);
+    aux_check_input("square", mine,
+                    lean::backprop_zonotope_batch(linear(first), x,
+                                                  run.in.G.squeeze(0).matrix_transpose(), b_c,
+                                                  b_gen.matrix_transpose()));
+}
+
+
 // The F-radius, the biases and the points ---------------------------------------------------------
 
 /// The F-radius' gradient in each input generator's value: the oracle's reverse pass from the
-/// derivative G / F of the F-radius F, at the generator's own dimension.
+/// derivative G / F of the F-radius F, at the generator's own dimension; errors: the error slots
+/// per layer (0: the oracle's error generators, one per neuron, get no seed).
 void aux_check_frad(const std::string &what, const NeuralNetwork &nn, const Tensor &x,
-                    const Tensor &r, bool exact) {
+                    const Tensor &r, bool exact, double errors = kInf) {
     const int64_t n = nn.input_dim();
-    const ZonoNet net(nn, kInf, kInf, "singh", "length");
+    const ZonoNet net(nn, kInf, errors, "singh", "length");
     const ZonoInput in = net.input_zonotope(x.expand_dims(0), r.expand_dims(0));
     ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
     const Tensor G = out.G.squeeze(0), mine = priv_frad_gradients(out, in, net, Tensor(), exact);
     // the F-radius, smoothed as CORA.cpp's
     const Tensor frad = (G.square().sum(-1).sum() + numerics::kFradSmoothing).sqrt();
-    const lean::NnZonoGrad lean = lean::backprop_zonotope_batch(
-        nn, x, in.G.squeeze(0).matrix_transpose(), Tensor::zeros({nn.output_dim()}),
-        G.divide(frad).matrix_transpose());
+    Tensor seeds = G.divide(frad);
+    for (const ZonoLayerRecord &rec : out.layers) {
+        if (!rec.slot_neurons.defined()) {
+            seeds = Tensor::concat({seeds, Tensor::zeros({rec.l.shape()[1], nn.output_dim()})}, 0);
+            oracle::check(what + ": no gradient of an error without a generator", rec.grad,
+                          Tensor::zeros(rec.l.shape()));
+        }
+    }
+    const lean::NnZonoGrad lean =
+        lean::backprop_zonotope_batch(nn, x, in.G.squeeze(0).matrix_transpose(),
+                                      Tensor::zeros({nn.output_dim()}), seeds.matrix_transpose());
     std::vector<double> own;
     const std::vector<double> g = lean.g_gen.gather().first.data(), dims = in.dims.data();
     own.reserve(dims.size());
@@ -429,6 +570,12 @@ void aux_check_frads(oracle::Random &rnd) {
                               {kId, kId});
     const Tensor x = rnd.point(3), r = rnd.point(3).abs() + 0.1;
     aux_check_frad("exact F-radius", chain, x, r, true);
+    // neurons that are on or off over the whole input, without a slot for an error
+    const NeuralNetwork stable(
+        cora::nn::detail::Pairs{},
+        {{rnd.matrix(4, 3), Tensor({40.0, -40.0, 40.0, 40.0})}, {rnd.matrix(2, 4), rnd.point(2)}},
+        {kRelu, kId});
+    aux_check_frad("exact F-radius without error generators", stable, x, r, true, 0.0);
     // 9 + 4 + 1 + 1 + 1 = 16 per row; the smoothing is below the last digit of 2^60
     const Tensor W =
         Tensor({{1, 1, 1, 1, -1}, {1, -1, 1, 1, 1}, {1, 1, -1, 1, 1}, {1, 1, 1, -1, 1}});
@@ -512,6 +659,15 @@ int main() {
         if (oracle::pass() == "lean") {
             aux_check_frads(rnd);
             aux_check_biases(rnd);
+            for (const Activation a :
+                 {Activation::sign, Activation::floor, Activation::exp, Activation::reciprocal,
+                  Activation::cube, Activation::inverse, Activation::sin, Activation::cos,
+                  Activation::softplus, Activation::root, Activation::inv_sqrt_root}) {
+                aux_check_held_line(rnd, a);
+            }
+            for (int trial = 0; trial < 4; ++trial) {
+                aux_check_square_line(rnd);
+            }
         }
     });
     oracle::run("neuralNetwork.evaluatePoint", [&](oracle::Random &rnd) {
