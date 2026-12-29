@@ -44,6 +44,13 @@
   }
  },
  "overrides": {
+  "road.rectangle": {"status": "one-sided", "reason": "at the reals, rectangles reported apart are disjoint", "lean": ["Road.rectangleIsIntersecting"], "flags": ["dtype:elemOverride"], "theorems": ["Road.rectangleIsIntersecting_disjoint"]},
+  "road.rot2d": {"status": "reals", "reason": "at the reals, the point is turned by the angle and keeps its length", "lean": ["Road.rot2dFloat"], "flags": ["dtype:elemOverride"], "theorems": ["Road.rot2dFloat_rotates"]},
+  "road.segCenter": {"status": "reals", "reason": "at the reals, the center lies across the middle of the chord, inside the lane", "lean": ["Road.segCenterFloat"], "theorems": ["Road.segCenterFloat_in_lane"]},
+  "road.segData": {"status": "reals", "reason": "at the reals, the center lies across the middle of the chord, inside the lane", "lean": ["Road.segDataFloat"], "theorems": ["Road.segDataFloat_in_lane"]},
+  "road.segPolytope": {"status": "reals", "reason": "at the reals, the corners lie across the lane, inside it and one segment apart", "lean": ["Road.segPolytopeFloat"], "theorems": ["Road.segPolytopeFloat_tiles"]},
+  "road.createPath": {"status": "reals", "reason": "at the reals, consecutive points lie one segment length apart along the heading", "lean": ["Road.createPathFloat"], "flags": ["dtype:elemOverride"], "theorems": ["Road.createPathFloat_steps"]},
+  "road.convertInteractionMatrix": {"status": "reals", "reason": "every block entry stands at the place of its states and inputs", "lean": ["Road.convertInteractionMatrix"], "theorems": ["Road.convertInteractionMatrix_entry"]},
   "zonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the zonotope", "lean": ["Float.Zonotope.randPointFloat"], "theorems": ["Float.Zonotope.randPointFloat_mem"]},
   "interval.randPoint": {"status": "reals", "reason": "at the reals, the point of fractions in [0, 1] lies in the interval", "lean": ["Float.Interval.randPointFloat"], "theorems": ["Float.Interval.randPointFloat_mem"]},
   "interval.randCorner": {"status": "reals", "reason": "at the reals, every entry of the corner is a bound of the interval", "lean": ["Float.Interval.randCornerFloat"], "theorems": ["Float.Interval.randCornerFloat_mem"]},
@@ -4087,6 +4094,7 @@
   ]
  },
  "row_limits": {
+  "others/ProbOccupancyPrediction/Rectangle": "the constructor's intersection test: the answer 'apart' is proven, 'meeting' is not",
   "contSet/zonotope/randPoint_": "the types 'standard' and 'extreme' (the walks, the boundary points and the gaussian draws are not repeated)",
   "others/matZonotope/randPoint": "the types 'standard' and 'extreme'",
   "contSet/interval/randPoint_": "single intervals of the types 'standard', 'uniform' and 'extreme'; not 'gaussian'",

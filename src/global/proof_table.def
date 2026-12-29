@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("225e49913b5480bbcbfdcf4d1d35282ff3f4e74e")
+PROOF_COMMIT("94d939a8f3a4c34b6f84256707c2fb86b3163f25")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3167,6 +3167,55 @@ PROOF_OP(
     proven,
     "",
     "CORALean.ReachSetAnalyzer.signals_spec;CORALean.ReachSetAnalyzer.signals_mapTime",
+    "")
+PROOF_OP(
+    "road.convertInteractionMatrix",
+    conditional,
+    "a certificate of the kind `reals` only: every block entry stands at the place of its "
+    "states and inputs",
+    "",
+    "")
+PROOF_OP(
+    "road.createPath",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, consecutive points lie one segment "
+    "length apart along the heading",
+    "",
+    "")
+PROOF_OP(
+    "road.rectangle",
+    conditional,
+    "a certificate of the kind `one-sided` only: at the reals, rectangles reported apart are "
+    "disjoint",
+    "",
+    "")
+PROOF_OP(
+    "road.rot2d",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the point is turned by the angle "
+    "and keeps its length",
+    "",
+    "")
+PROOF_OP(
+    "road.segCenter",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the center lies across the middle "
+    "of the chord, inside the lane",
+    "",
+    "")
+PROOF_OP(
+    "road.segData",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the center lies across the middle "
+    "of the chord, inside the lane",
+    "",
+    "")
+PROOF_OP(
+    "road.segPolytope",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the corners lie across the lane, "
+    "inside it and one segment apart",
+    "",
     "")
 PROOF_OP("rtl.and", proven, "", "CORALean.Rtl.and?_spec", "")
 PROOF_OP("rtl.next", proven, "", "CORALean.Rtl.nextFloat?_eq_some_iff", "")
@@ -6561,6 +6610,35 @@ PROOF_ROW("nn/neuralNetwork/propagateBounds", "", "neuralNetwork.propagateBounds
 PROOF_ROW("nn/neuralNetwork/refine", "", "neuralNetwork.refine", "")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
 PROOF_ROW("nn/neuralNetwork/verify", "", "neuralNetwork.combineVerdicts", "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/Rectangle",
+    "",
+    "road.rectangle",
+    "the constructor's intersection test: the answer 'apart' is proven, 'meeting' is not")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/convertInteractionMatrix",
+    "",
+    "road.convertInteractionMatrix",
+    "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "",
+    "road.convertInteractionMatrix road.createPath road.rot2d road.segCenter road.segData road."
+    "segPolytope",
+    "")
+PROOF_ROW("others/ProbOccupancyPrediction/rot2d", "", "road.rot2d", "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "",
+    "road.convertInteractionMatrix road.createPath road.rot2d road.segCenter road.segData road."
+    "segPolytope",
+    "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/segmentData",
+    "",
+    "road.convertInteractionMatrix road.createPath road.rot2d road.segCenter road.segData road."
+    "segPolytope",
+    "")
 PROOF_ROW("others/intervalMatrix/abs", "", "intervalMatrix.abs", "")
 PROOF_ROW("others/intervalMatrix/center", "", "intervalMatrix.center", "")
 PROOF_ROW("others/intervalMatrix/contains", "", "intervalMatrix.contains", "")
@@ -6737,6 +6815,10 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "given dividers; the even cuts of a box are not compared with a construction of CORALean")
+PROOF_ROW("others/road/createPath", "", "road.createPath", "")
+PROOF_ROW("others/road/segCenter", "", "road.segCenter", "")
+PROOF_ROW("others/road/segData", "", "road.segData", "")
+PROOF_ROW("others/road/segPolytope", "", "road.segPolytope", "")
 PROOF_ROW("others/simulation/priv_combine", "", "markovChain.marginal markovChain.simulate", "")
 PROOF_ROW(
     "others/simulation/priv_combineOptimized",

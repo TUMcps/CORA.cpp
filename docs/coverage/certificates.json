@@ -1,5 +1,5 @@
 {
- "coralean_commit": "225e49913b5480bbcbfdcf4d1d35282ff3f4e74e",
+ "coralean_commit": "94d939a8f3a4c34b6f84256707c2fb86b3163f25",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -18028,6 +18028,164 @@
     "specification/trajectoryAnalyzer/trajectoryAnalyzer"
    ]
   },
+  "road.convertInteractionMatrix": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.convertInteractionMatrix"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.convertInteractionMatrix_entry",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "every block entry stands at the place of its states and inputs",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/convertInteractionMatrix",
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData"
+   ]
+  },
+  "road.createPath": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.createPathFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.createPathFloat_steps",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, consecutive points lie one segment length apart along the heading",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/createPath"
+   ]
+  },
+  "road.rectangle": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.rectangleIsIntersecting"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.rectangleIsIntersecting_disjoint",
+     "states": "states the result"
+    }
+   ],
+   "status": "one-sided",
+   "note": "at the reals, rectangles reported apart are disjoint",
+   "tests": [
+    "tests/global/oracle/test_lean_road_rectangle.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/Rectangle"
+   ]
+  },
+  "road.rot2d": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.rot2dFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.rot2dFloat_rotates",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point is turned by the angle and keeps its length",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/rot2d",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData"
+   ]
+  },
+  "road.segCenter": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.segCenterFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.segCenterFloat_in_lane",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the center lies across the middle of the chord, inside the lane",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/segCenter"
+   ]
+  },
+  "road.segData": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.segDataFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.segDataFloat_in_lane",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the center lies across the middle of the chord, inside the lane",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/segData"
+   ]
+  },
+  "road.segPolytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.segPolytopeFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.segPolytopeFloat_tiles",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the corners lie across the lane, inside it and one segment apart",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/segPolytope"
+   ]
+  },
   "rtl.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/RtlOps.lean: handleRtlOp",
    "lean": [
@@ -34985,6 +35143,112 @@
      ],
      "certified": true,
      "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_road_geometry.cpp": {
+   "ops": [
+    "road.convertInteractionMatrix",
+    "road.createPath",
+    "road.rot2d",
+    "road.segCenter",
+    "road.segData",
+    "road.segPolytope"
+   ],
+   "certified": true,
+   "rows": {
+    "others/ProbOccupancyPrediction/convertInteractionMatrix": {
+     "ops": [
+      "road.convertInteractionMatrix"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/getPolytopeForSegment": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/rot2d": {
+     "ops": [
+      "road.rot2d"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/segmentCenter": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/segmentData": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/createPath": {
+     "ops": [
+      "road.createPath"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/segCenter": {
+     "ops": [
+      "road.segCenter"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/segData": {
+     "ops": [
+      "road.segData"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/segPolytope": {
+     "ops": [
+      "road.segPolytope"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_road_rectangle.cpp": {
+   "ops": [
+    "road.rectangle"
+   ],
+   "certified": true,
+   "rows": {
+    "others/ProbOccupancyPrediction/Rectangle": {
+     "ops": [
+      "road.rectangle"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
