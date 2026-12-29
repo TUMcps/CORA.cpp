@@ -23208,9 +23208,11 @@
    "status": "reals",
    "note": "at the reals, the point of factors in [-1, 1] lies in the zonotope",
    "tests": [
-    "tests/global/oracle/test_lean_rand_point.cpp"
+    "tests/global/oracle/test_lean_rand_point.cpp",
+    "tests/global/oracle/test_lean_simulate_random.cpp"
    ],
    "rows": [
+    "contDynamics/contDynamics/simulateRandom",
     "contSet/capsule/randPoint_",
     "contSet/contSet/randPoint",
     "contSet/contSet/randPoint_",
@@ -23218,6 +23220,8 @@
     "contSet/interval/randPoint_",
     "contSet/polyZonotope/randPoint_",
     "contSet/zonotope/randPoint_",
+    "hybridDynamics/hybridAutomaton/simulateRandom",
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom",
     "others/intervalMatrix/randPoint",
     "others/matZonotope/randPoint"
    ]
@@ -35853,6 +35857,35 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_simulate_random.cpp": {
+   "ops": [
+    "zonotope.randPoint"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/simulateRandom": {
+     "ops": [
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/hybridAutomaton/simulateRandom": {
+     "ops": [
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom": {
+     "ops": [
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

@@ -4075,6 +4075,12 @@ PROOF_ROW(
     "",
     "linParamSys.reachZono nonlinDASys.reach nonlinearSys.reach nonlinearSys.reachAdaptive",
     "")
+PROOF_ROW(
+    "contDynamics/contDynamics/simulateRandom",
+    "",
+    "zonotope.randPoint",
+    "the drawn start states and constant inputs lie in their zonotopes (the default sampling); "
+    "the runs from them are not certified")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",
@@ -6291,6 +6297,12 @@ PROOF_ROW(
     "polynomial zonotopes (reachSoundPoly); no automaton with an instant transition; with "
     "check_flow on, the runs that stay a positive time in a location before they jump (a jump "
     "at the moment of entry is left out); the queue loop up to one step before the horizon")
+PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/simulateRandom",
+    "",
+    "zonotope.randPoint",
+    "the drawn start states and constant inputs lie in their zonotopes (the default sampling); "
+    "the runs from them are not certified")
 PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -6438,6 +6450,12 @@ PROOF_ROW(
     "hybridAutomaton.instantJumps",
     "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
+PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom",
+    "",
+    "zonotope.randPoint",
+    "the drawn start states and constant inputs lie in their zonotopes (the default sampling); "
+    "the runs from them are not certified")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
     "",
