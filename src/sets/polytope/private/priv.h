@@ -182,8 +182,8 @@ std::optional<Row> priv_chebyshev_center(const HostH &H);
 /// points.
 bool priv_hull_weights(const Rows &points, const Row &x, const std::vector<std::size_t> &support);
 
-/// Whether every row of S follows from the rows of P up to tol, so that P lies in S; at tol 0 a
-/// proof while the programs are checked.
+/// Whether every row of S follows from the rows of P up to tol, so that P lies in S; a proof while
+/// the programs are checked.
 bool priv_contains_rows(const HostH &S, const HostH &P, double tol);
 
 /// Whether S is a zonotope, interval, capsule or (constrained) polynomial zonotope: a set with

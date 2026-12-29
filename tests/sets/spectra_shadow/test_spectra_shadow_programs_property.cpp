@@ -2,11 +2,12 @@
 //
 //   PROPERTY   images, sums and hulls of random ellipsoids and zonotopes: their support functions
 //              are sqrt(d'Qd) + d'q and d'c + |G'd|_1, added for a sum and the larger one for a
-//              hull. Every program of the shadow is compared with these numbers.
+//              hull. Every program of the shadow is compared with these numbers, also while the
+//              programs are checked, where no bound may be below them.
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -47,6 +48,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -151,6 +153,28 @@ double aux_dot(const Vector &a, const Vector &b) {
         sum += a[i] * b[i];
     }
     return sum;
+}
+
+/// The proved bounds are never below the closed form, and near it.
+void aux_proved(const Known &k, Rng &rng, const std::string &name) {
+    const SpectraShadow &S = k.S;
+    const Interval box = S.interval();
+    const Zonotope Z = S.zonotope();
+    const Polytope outer = S.polytope("outer", 40), inner = S.polytope("inner", 40);
+    for (int t = 0; t < 10; ++t) {
+        const Vector d = aux_direction(rng, int(S.dim()));
+        // the closed form has rounding errors of its own
+        const double h = k.value(d), low = h - 1e-14 * (1.0 + std::abs(h));
+        const Tensor D = vec(d);
+        const double rho = S.support_function(D).item();
+        check(rho >= low && rho <= h + 1e-6, name + ": the proved support function");
+        check(box.support_function(D).item() >= low && Z.support_function(D).item() >= low &&
+                  outer.support_function(D).item() >= low,
+              name + ": the proved sets around it");
+        check(inner.support_function(D).item() <= h + 1e-6, name + ": the polytope inside");
+    }
+    check(S.is_bounded() && !S.representsa("emptySet") && !S.representsa("point"),
+          name + ": the kind, proved");
 }
 
 /// The bounds, points and tests of one set against its closed form.
@@ -264,6 +288,10 @@ int main() {
                 if (seed == 1) {
                     aux_points(k, rng, name);
                 }
+                // with proofs
+                const LinProgCheckScope checked("on");
+                Rng directions(seed);
+                aux_proved(k, directions, name);
             });
         }
     }

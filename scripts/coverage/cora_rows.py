@@ -18,6 +18,11 @@ checkout and the tags (coverage.py) name rows, both through `row_of_path`.
 import re
 
 
+# the names of CORA's functions that show an object: on the screen, in a figure or as text
+DISPLAY = re.compile(r"(disp|display|print|printSet|printSpec|printSystem|getPrint\w+Info|toStr|string|jsonencode|"
+                     r"plot|plot[A-Z0-9_]\w*|singleGenPlot)$")
+
+
 def at_class(directory):
     """The class of a folder `@class`, else None."""
     return directory[1:] if directory.startswith("@") else None
@@ -143,6 +148,12 @@ def is_private(key):
     """Whether the row `group/class/method` is a private function of CORA (`private/priv_*.m`)."""
     parts = key.split("/")
     return len(parts) == 3 and parts[2].startswith("priv_")
+
+
+def is_display(key):
+    """Whether the row `group/class/method` only shows an object (display, print, plot, as text): it has no
+    result that a theorem could be about."""
+    return bool(DISPLAY.match(key.split("/")[-1]))
 
 
 def key_of(group, cls, method):

@@ -2,7 +2,7 @@
 //
 // A different dimension is false. R^n equals only R^n. Two halfspace sets are equal if every row of
 // one is a row of the other or follows from its rows, up to tol (priv_contains_rows); while the
-// programs are checked and at tol 0, true is a proof. In one dimension the bounds decide, two
+// programs are checked, true is a proof. In one dimension the bounds decide, two
 // vertex sets are equal if their extreme vertices agree up to order; a halfspace and a vertex set
 // by their rows too, else, as for any other set, each must contain the other. A point is equal to a
 // set that is that point. Not a batch.

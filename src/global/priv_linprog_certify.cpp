@@ -723,6 +723,11 @@ void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<doubl
     }
 }
 
+double priv_round_down(const ExactRational &q) {
+    // 1. as the bounds of the programs are rounded
+    return aux_round_down_checked(q).value_or(-std::numeric_limits<double>::infinity());
+}
+
 } // namespace detail
 
 } // namespace cora

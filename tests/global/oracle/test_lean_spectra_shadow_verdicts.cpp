@@ -1,22 +1,22 @@
 // test_lean_spectra_shadow_verdicts - questions about a spectrahedral shadow, answered by a proof
 //
 // While the programs are checked, membership and full dimension are answered yes only with
-// variables that prove it, and so are boundedness and the kinds of representsa where the inequality
-// splits into linear rows. The answers are those of CORALean's SpectraShadow.containsCertified
-// (containsCertified_near), interiorCertified, boundedCertified and pointCertified, which are
-// handed what the solver found.
+// variables that prove it, boundedness and the kinds of representsa only with proved bounds: by the
+// rows, or by dual matrices where the inequality keeps semidefinite blocks. The answers are those
+// of CORALean's SpectraShadow.containsCertified (containsCertified_near), interiorCertified,
+// boundedCertified and pointCertified, which are handed what the solver found.
 //
 // See also: SpectraShadow::contains, SpectraShadow::is_full_dim, SpectraShadow::representsa
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@spectraShadow/contains_.m [one-sided]
-// ORACLE: contSet/@spectraShadow/isBounded.m
+// ORACLE: contSet/@spectraShadow/isBounded.m [one-sided]
 // ORACLE: contSet/@spectraShadow/isFullDim.m [one-sided]
-// ORACLE: contSet/@spectraShadow/representsa_.m
+// ORACLE: contSet/@spectraShadow/representsa_.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -103,28 +103,36 @@ void aux_full(const std::string &what, const SpectraShadow &S) {
 /// Whether the box is proved finite.
 void aux_bounded(const std::string &what, const SpectraShadow &S) {
     aux_same(what + ": bounded", S.is_bounded(),
-             oracle::ask_shadow("spectraShadow.isBounded", S).get<bool>("value"));
+             oracle::ask_shadow("spectraShadow.isBounded", S,
+                                {{"duals", oracle::duals_of(S, oracle::both_ways(S.dim()))}})
+                 .get<bool>("value"));
 }
 
 /// The empty set, the origin and a point.
 void aux_kinds(const std::string &what, const SpectraShadow &S) {
     aux_same(what + ": empty", S.representsa("emptySet"),
-             oracle::ask_shadow("spectraShadow.representsa", S, {{"type", Json("emptySet")}})
+             oracle::ask_shadow(
+                 "spectraShadow.representsa", S,
+                 {{"type", Json("emptySet")},
+                  {"duals", oracle::duals_of(S, {std::vector<double>(std::size_t(S.dim()), 0.0)})}})
                  .get<bool>("value"));
     const std::optional<std::vector<double>> beta = priv_feasible(S);
     if (!beta) {
         return;
     }
+    // a point: the solver's own, or the origin
     const std::vector<double> origin(std::size_t(S.dim()), 0.0);
     for (const std::string type : {"origin", "point"}) {
-        aux_same(what + ": " + type, S.representsa(type, 1e-7),
-                 oracle::ask_shadow(
-                     "spectraShadow.representsa", S,
-                     {{"type", Json(type)},
-                      {"hint", lean::wire_scalars(*beta)},
-                      {"p", lean::wire_scalars(type == "origin" ? origin : priv_point(S, *beta))},
-                      {"tol", lean::wire_scalar(1e-7)}})
-                     .get<bool>("value"));
+        aux_same(
+            what + ": " + type, S.representsa(type, 1e-7),
+            oracle::ask_shadow(
+                "spectraShadow.representsa", S,
+                {{"type", Json(type)},
+                 {"duals", oracle::duals_of(S, oracle::both_ways(S.dim()))},
+                 {"hints", lean::wire_rows(priv_shadow_hints(S, priv_shadow_rows(S.A()), *beta))},
+                 {"p", lean::wire_scalars(type == "origin" ? origin : priv_point(S, *beta))},
+                 {"tol", lean::wire_scalar(1e-7)}})
+                .get<bool>("value"));
     }
 }
 
@@ -159,6 +167,16 @@ void aux_verdicts(oracle::Random &rnd) {
     // semidefinite blocks
     aux_points("a disk", aux_disk(), Tensor({{1.0, 2.0}, {3.0, 2.0}, {2.0, 3.0}, {3.1, 2.0}}), 0.0);
     aux_full("a disk", aux_disk());
+    for (const auto &[what, S] : oracle::block_shadows(rnd)) {
+        aux_bounded(what, S);
+        aux_kinds(what, S);
+    }
+    aux_kinds("two disks apart", oracle::empty_blocks());
+    const SpectraShadow tiny(Ellipsoid(Tensor({1.0, 2.0}), Tensor::eye(2) * 1e-20));
+    aux_kinds("a tiny disk", tiny);
+    test::check(tiny.representsa("point", 1e-7), "a tiny disk is a point up to the tolerance");
+    aux_bounded("a cylinder without ends",
+                aux_disk().cart_prod(SpectraShadow(Polytope(rnd.matrix(1, 1), rnd.point(1)))));
 }
 
 } // namespace

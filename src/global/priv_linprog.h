@@ -7,6 +7,7 @@
 //           std::vector<LinProgResult> rs = detail::priv_linprog_simplex(lp, costs)
 //           detail::priv_linprog_certify(lp, directions, G, c, rs)
 //           detail::priv_linprog_trust(r, offset)
+//           double v = detail::priv_round_down(q)
 //           detail::priv_tamper_linprog(tamper)
 //           detail::priv_tamper_linprog({})
 //
@@ -18,16 +19,18 @@
 //           c - null, or its offset vector
 //           r - one answer
 //           offset - what is added to its value
+//           q - a rational number
 //           tamper - a change of every answer of the solver; none: the answers as solved
 //
 // Outputs:
 //           rs - one answer per cost
+//           v - a double at most q
 //
 // See also: linprog
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has no such tests
@@ -37,6 +40,7 @@
 #pragma once
 
 #include "cora/global/linprog.h"
+#include "global/exact_rational.h"
 
 #include <functional>
 #include <vector>
@@ -54,6 +58,9 @@ void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<doubl
 
 /// The solver's answer taken as it is, unchecked, its value moved by offset.
 void priv_linprog_trust(LinProgResult &r, double offset);
+
+/// A double at most q, q itself if it is one; -Inf where none is in range.
+double priv_round_down(const ExactRational &q);
 
 /// Sets the change of every answer of the solver, for all threads; not while programs run.
 void priv_tamper_linprog(std::function<void(const LinProg &, LinProgResult &)> tamper);

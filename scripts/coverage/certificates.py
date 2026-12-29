@@ -460,9 +460,9 @@ class Handlers:
     def handlers_of(self, cls):
         """The handlers that `handleOp` routes the class to."""
         if cls == "interval":
-            return ["handleIntervalOp", "handleConversionOp"]
+            return ["handleRandPointOp", "handleIntervalOp", "handleConversionOp"]
         if cls == "zonotope":
-            return ["handleZonotopeOp", "handleLegacyZonotope", "handleConversionOp"]
+            return ["handleRandPointOp", "handleZonotopeOp", "handleLegacyZonotope", "handleConversionOp"]
         if not cls:
             return ["handleOp", "handleLegacyZonotope", "handleIntervalOp", "handleZonotopeOp"]
         body = self.bodies["handleClassOp"][0][1] if self.bodies.get("handleClassOp") else ""

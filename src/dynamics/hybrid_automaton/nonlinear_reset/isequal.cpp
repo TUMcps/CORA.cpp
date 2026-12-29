@@ -12,8 +12,8 @@
 // Inputs:
 //           reset - a nonlinear reset
 //           other - a nonlinear or a linear reset
-//           tol - the tolerance of the constants and values; optional, default: the repository
-//             tolerance; 0: only functions that are proved to be equal
+//           tol - the tolerance of the numbers in the functions; optional, default: the repository
+//             tolerance; 0: the same functions
 //
 // Outputs:
 //           res - whether the resets are equal

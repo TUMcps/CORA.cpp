@@ -13,8 +13,8 @@
 // Inputs:
 //           sys - a nonlinear system
 //           other - a nonlinear or a linear system
-//           tol - the tolerance of the constants and values; optional, default: the repository
-//             tolerance; 0: only functions that are proved to be equal
+//           tol - the tolerance of the numbers in the functions; optional, default: the repository
+//             tolerance; 0: the same functions
 //
 // Outputs:
 //           res - whether the systems are equal

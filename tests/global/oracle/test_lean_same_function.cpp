@@ -1,23 +1,24 @@
 // test_lean_same_function - nonlinear systems, resets and level sets that are proved to be equal
 //
-// At tolerance 0 two functions are equal only with a proof: node by node, multiplied out over the
-// rationals, or operation by operation. The verdicts are those of CORALean's DynExpr.sameFunction
-// (sameFunction_eval); a level set is compared, and freed of a redundant constraint, by
-// LevelSet.isequalTrees (isequalTrees_exact) and compactTrees (compactTrees_exact).
+// Two functions are equal only with a proof: node by node, multiplied out over the rationals, or
+// operation by operation, their numbers up to the tolerance. The verdicts are those of CORALean's
+// DynExpr.sameFunction (sameFunction_within; at tolerance 0 sameFunction_eval); a level set is
+// compared, and freed of a redundant constraint, by LevelSet.isequalTrees (isequalTrees_exact) and
+// compactTrees (compactTrees_exact) at tolerance 0.
 //
 // See also: NonlinearSys::isequal, NonlinearReset::isequal, LevelSet::isequal, LevelSet::compact
 
 // Authors:       Claude Opus 5.6
 // Written:       29-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/isequal.m [one-sided]
-// ORACLE: contDynamics/@nonlinearSys/eq.m
-// ORACLE: contDynamics/@nonlinearSys/ne.m
+// ORACLE: contDynamics/@nonlinearSys/eq.m [one-sided]
+// ORACLE: contDynamics/@nonlinearSys/ne.m [one-sided]
 // ORACLE: hybridDynamics/@nonlinearReset/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@nonlinearReset/eq.m
-// ORACLE: hybridDynamics/@nonlinearReset/ne.m
+// ORACLE: hybridDynamics/@nonlinearReset/eq.m [one-sided]
+// ORACLE: hybridDynamics/@nonlinearReset/ne.m [one-sided]
 // ORACLE: contSet/@levelSet/isequal.m [one-sided]
 // ORACLE: contSet/@levelSet/compact_.m
 
@@ -28,6 +29,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/scalars.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/level_set/level_set.h"
@@ -38,6 +40,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -88,22 +91,26 @@ void aux_same(const std::string &what, bool mine, const Json &reply) {
     (theirs ? count_true : count_false) += 1;
 }
 
-/// Two lists of functions of two states and one input, as systems and as resets.
-void aux_functions(const std::string &what, const std::vector<Expr> &f,
-                   const std::vector<Expr> &g) {
-    const ToleranceScope exact(0.0);
+/// Two lists of functions of two states and one input, as systems and as resets,
+/// at the tolerance, == and != where it is the default one.
+void aux_functions(const std::string &what, const std::vector<Expr> &f, const std::vector<Expr> &g,
+                   double tol) {
+    const bool by_default = tol == resolve_tol(std::nullopt);
     const auto ask = [&](const std::string &op) {
         return aux_ask(op, Json::object()
                                .set("n", 2)
                                .set("m", 1)
+                               .set("tol", lean::wire_scalar(tol))
                                .set("f", aux_trees(f, 2))
                                .set("g", aux_trees(g, 2)));
     };
     const NonlinearReset r(f, 2, 1), s(g, 2, 1);
     const Json resets = ask("nonlinearReset.isequalExact");
-    aux_same(what + ", resets", r.isequal(s, 0.0), resets);
-    aux_same(what + ", resets ==", r == s, resets);
-    aux_same(what + ", resets !=", !(r != s), resets);
+    aux_same(what + ", resets", r.isequal(s, tol), resets);
+    if (by_default) {
+        aux_same(what + ", resets ==", r == s, resets);
+        aux_same(what + ", resets !=", !(r != s), resets);
+    }
     // a system has a function per state
     if (f.size() != 2 || g.size() != 2) {
         return;
@@ -118,9 +125,11 @@ void aux_functions(const std::string &what, const std::vector<Expr> &f,
     };
     const NonlinearSys a = fields(f), b = fields(g);
     const Json systems = ask("nonlinearSys.isequalExact");
-    aux_same(what + ", systems", a.isequal(b, 0.0), systems);
-    aux_same(what + ", systems ==", a == b, systems);
-    aux_same(what + ", systems !=", !(a != b), systems);
+    aux_same(what + ", systems", a.isequal(b, tol), systems);
+    if (by_default) {
+        aux_same(what + ", systems ==", a == b, systems);
+        aux_same(what + ", systems !=", !(a != b), systems);
+    }
 }
 
 /// Two level sets of space, and each without a redundant constraint.
@@ -157,25 +166,40 @@ void aux_level_sets(const std::string &what, const LevelSet &S, const LevelSet &
 std::vector<std::pair<Expr, Expr>> aux_pairs(oracle::Random &rnd) {
     const Expr x = Expr::var(0), y = Expr::var(1), u = Expr::var(2);
     const double a = rnd.uniform(-2, 2), b = rnd.uniform(0.1, 2);
-    return {{x * y + a, x * y + a},
-            {pow(x + y, 2), x * x + 2.0 * x * y + pow(y, 2)},
-            {(x + a) * (x - a), x * x - Expr(a) * Expr(a)},
-            {pow(x * 0.5 + u, 3) - y, -y + pow(u + x / 2.0, 3)},
-            // a tenth is not the number 0.1
-            {x / 10.0, x * 0.1},
-            {x / b, x * (1.0 / b)},
-            {sin(x + y), sin(y + x)},
-            {sin(x) + exp(y * y - x), sin(x) + exp(-x + pow(y, 2))},
-            {sin(x) * y, y * sin(x)},
-            {pow(sin(x), 2) + pow(cos(x), 2), Expr(1.0)},
-            {sqrt(x + y + 4.0), sqrt(4.0 + x + y)},
-            {x / (y + 5.0), x / (5.0 + y)},
-            {pow(y + 5.0, -2), pow(5.0 + y, -2)},
-            {x * y, x * y + 1e-12},
-            {x + -x, Expr(0.0)},
-            {pow(x + y, 20), pow(y + x, 20)},
-            {atan(x) - log(y + 4.0), atan(x) - log(4.0 + y) + u},
-            {pow(x + y + u + 1.0, 9), pow(pow(1.0 + u + y + x, 3), 3)}};
+    return {
+        {x * y + a, x * y + a},
+        {pow(x + y, 2), x * x + 2.0 * x * y + pow(y, 2)},
+        {(x + a) * (x - a), x * x - Expr(a) * Expr(a)},
+        {pow(x * 0.5 + u, 3) - y, -y + pow(u + x / 2.0, 3)},
+        // a tenth is not the number 0.1
+        {x / 10.0, x * 0.1},
+        {x / b, x * (1.0 / b)},
+        {sin(x + y), sin(y + x)},
+        {sin(x) + exp(y * y - x), sin(x) + exp(-x + pow(y, 2))},
+        {sin(x) * y, y * sin(x)},
+        {pow(sin(x), 2) + pow(cos(x), 2), Expr(1.0)},
+        {sqrt(x + y + 4.0), sqrt(4.0 + x + y)},
+        {x / (y + 5.0), x / (5.0 + y)},
+        {pow(y + 5.0, -2), pow(5.0 + y, -2)},
+        {x * y, x * y + 1e-12},
+        {x + -x, Expr(0.0)},
+        {pow(x + y, 20), pow(y + x, 20)},
+        {atan(x) - log(y + 4.0), atan(x) - log(4.0 + y) + u},
+        {pow(x + y + u + 1.0, 9), pow(pow(1.0 + u + y + x, 3), 3)},
+        // other operations in the terms, in another order, twice, or of one side only
+        {sin(x) + y * exp(u), exp(u) * y + sin(x)},
+        {pow(sin(x * y) + a, 2), sin(y * x) * (sin(x * y) + 2.0 * a) + Expr(a) * Expr(a)},
+        {sin(x) + sin(x) * 1e-9, sin(x)},
+        {cos(x) - cos(x) + u, u},
+        {x / (y * y + 5.0) - sin(x / (5.0 + y * y)), -sin(x / (y * y + 5.0)) + x / (5.0 + y * y)},
+        // numbers a little off: in a term, relatively, below an operation, in an exponent
+        {x * y, x * y + 1e-8},
+        {1e6 * x + y, (1e6 + 1e-7) * x + y},
+        {1e6 * x + y, 1e6 * (1.0 + 1e-8) * x + y},
+        {sin(a * x) + y, y + sin(a * (1.0 + 1e-10) * x)},
+        {sin(a * x) + y, y + sin(a * (1.0 + 1e-3) * x)},
+        {sin(a * x) + sin(b * x), sin(b * x) + sin(a * x)},
+        {pow(x + a, 3), pow(x + a * (1.0 + 1e-13), 3)}};
 }
 
 void aux_all_functions(oracle::Random &rnd) {
@@ -183,10 +207,13 @@ void aux_all_functions(oracle::Random &rnd) {
     for (std::size_t i = 0; i < pairs.size(); ++i) {
         const auto &[f, g] = pairs[i];
         const auto &[p, q] = pairs[(i + 1) % 3];
-        aux_functions("pair " + std::to_string(i), {f, p}, {g, q});
+        for (const double tol : {0.0, resolve_tol(std::nullopt), 1e-6}) {
+            aux_functions("pair " + std::to_string(i) + " at " + std::to_string(tol), {f, p},
+                          {g, q}, tol);
+        }
     }
     // another number of components
-    aux_functions("a component more", {pairs[0].first}, {pairs[0].first, pairs[1].first});
+    aux_functions("a component more", {pairs[0].first}, {pairs[0].first, pairs[1].first}, 0.0);
 }
 
 void aux_all_level_sets(oracle::Random &rnd) {

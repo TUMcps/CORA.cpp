@@ -12,7 +12,7 @@
 // Inputs:
 //           ls - a level set
 //           other - a level set
-//           tol - the tolerance of the constants and values; optional, default: the repository
+//           tol - the tolerance of the numbers in the functions; optional, default: the repository
 //             tolerance
 //
 // Outputs:
