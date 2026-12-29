@@ -36,6 +36,7 @@
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <string>
@@ -106,6 +107,24 @@ bool linprog_checked() {
     const Check check = aux_current();
     // 2. "auto": on lean, NOLINTNEXTLINE(backend): certificates come from lean
     return check == Check::automatic ? backend().name() == "lean" : check == Check::on;
+}
+
+bool linprog_badly_scaled(std::initializer_list<Tensor> data) {
+    // 1. the largest entry of a tensor beyond the range of the solver's tolerances
+    return std::any_of(data.begin(), data.end(), [](const Tensor &t) {
+        const double largest = t.numel() > 0 ? t.detach().abs().max().item() : 0.0;
+        return largest > 0x1p40 || (largest > 0 && largest < 0x1p-40);
+    });
+}
+
+bool linprog_checked_if(bool badly_scaled) {
+    // 1. as the setting says, or under "auto" for badly scaled data
+    return linprog_checked() || (aux_current() == Check::automatic && badly_scaled);
+}
+
+bool linprog_checked_for(std::initializer_list<Tensor> data) {
+    // 1. by the scale of the data
+    return linprog_checked_if(linprog_badly_scaled(data));
 }
 
 void set_default_linprog_check(const std::string &check) {

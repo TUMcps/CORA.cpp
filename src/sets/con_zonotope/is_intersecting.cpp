@@ -79,6 +79,23 @@ bool aux_meets(const ConZonotope &cz, const ConZonotope &S, const std::string &m
     return !priv_is_empty(priv_host_con_zonotope(cz.intersect(S)));
 }
 
+/// The flags of the points p (..., n) that contains does not hold, for badly scaled data: a point
+/// is apart only where the intersection with it is proved empty.
+Mask aux_points_apart(const ConZonotope &cz, const Tensor &p, const Mask &held) {
+    if (held.all() || !linprog_badly_scaled({cz.c(), cz.generators(), cz.A(), p})) {
+        return held;
+    }
+    const int64_t n = cz.dim();
+    const Tensor rows = p.reshape({p.numel() / n, n});
+    std::vector<double> flags = held.tensor().reshape({rows.shape()[0]}).data();
+    for (std::size_t k = 0; k < flags.size(); ++k) {
+        const Tensor point = rows.slice(0, int64_t(k), int64_t(k) + 1).reshape({n});
+        const ConZonotope S(Zonotope(point, point.zeros_like({0, n})));
+        flags[k] = flags[k] != 0 || aux_meets(cz, S, "exact") ? 1.0 : 0.0;
+    }
+    return Mask(Tensor::like(p, flags, held.tensor().shape()));
+}
+
 /// Raises if two sets are refused: the method and batch, then the dimension.
 void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S, const std::string &method) {
     priv_check_intersecting(method, cz.c().expand_dims(-1), S.c().expand_dims(-1));
@@ -198,7 +215,9 @@ Mask ConZonotope::is_intersecting(const Tensor &p, const std::string &method, To
     const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, p);
 
     // 2. a point meets if contained
-    return contains(p, "exact", tol);
+    const Mask held = contains(p, "exact", tol);
+    // 3. badly scaled, "not contained" may mean "not proved"
+    return aux_points_apart(*this, p, held);
 }
 
 } // namespace cora::sets

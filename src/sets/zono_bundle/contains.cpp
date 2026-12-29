@@ -47,6 +47,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -97,12 +98,23 @@ void aux_check_points(const ZonoBundle &bundle, const Tensor &p) {
 
 // Members -----------------------------------------------------------------------------------------
 
+/// The tolerance of the bundle: a default one of the size of its first member.
+double aux_tolerance(const std::vector<Zonotope> &Z, const Tol &tol_arg) {
+    const Zonotope &first = Z.front();
+    return tol_of_data(resolve_tol(tol_arg, first.center().dtype()), tol_arg,
+                       {first.center(), first.generators()});
+}
+
 /// Whether every member contains the set S (by the member's own exact test).
 template <class S>
 bool aux_all_members(const ZonoBundle &bundle, const S &set, double tol) {
     // at a distance: every member at rounding, else the corners against the intersection
     const bool distance = distance_beyond_rounding(tol) > 0;
-    const double member = distance ? default_tol(bundle.zonotopes().front().center().dtype()) : tol;
+    // badly scaled, the rounded test of a member can hold what lies outside: the exact one
+    const Zonotope &first = bundle.zonotopes().front();
+    const double member =
+        distance ? default_tol(first.center().dtype())
+                 : (linprog_badly_scaled({first.center(), first.generators()}) ? 0.0 : tol);
     bool all = true;
     for (const Zonotope &Z : bundle.zonotopes()) {
         all = all && Z.contains(set, "exact", member);
@@ -175,7 +187,7 @@ Mask ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
     }
 
     // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    const double tol = aux_tolerance(Z_, tol_arg);
 
     // 2. every member holds the points; at a distance that would not be one to the intersection
     if (method == "exact:zonotope" && distance_beyond_rounding(tol) == 0) {
@@ -200,7 +212,7 @@ bool ZonoBundle::contains(const Zonotope &S, const std::string &method, Tol tol_
     }
 
     // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    const double tol = aux_tolerance(Z_, tol_arg);
 
     // 2. the polytope of the bundle decides
     if (method == "exact:polytope") {
@@ -218,7 +230,7 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
     }
 
     // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    const double tol = aux_tolerance(Z_, tol_arg);
 
     // 2. the empty interval is in every set
     if (I.is_empty()) {
@@ -240,7 +252,7 @@ bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol to
     }
 
     // 1. the tolerance
-    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+    const double tol = aux_tolerance(Z_, tol_arg);
 
     // 2. the polytope of the bundle decides
     if (method == "exact:polytope") {
