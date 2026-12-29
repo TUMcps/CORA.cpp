@@ -34,6 +34,7 @@
 #endif
 
 #include <atomic>
+#include <cstddef>
 
 namespace test {
 
@@ -41,12 +42,14 @@ namespace test {
 /// the least number above 0. Without effect where the program has no new of its own.
 inline std::atomic<bool> fresh_ones{false};
 
+/// With fresh_ones, the size of the blocks that hold the double 1.0 instead (0: none).
+inline std::atomic<std::size_t> fresh_doubles{0};
+
 } // namespace test
 
 #if defined(CORA_TEST_OWN_NEW)
 
 #include <algorithm>
-#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <malloc.h>
@@ -86,7 +89,9 @@ void *operator new(std::size_t n) {
     int64_t peak = test::held_peak;
     while (held > peak && !test::held_peak.compare_exchange_weak(peak, held)) {
     }
-    if (test::fresh_ones) {
+    if (test::fresh_ones && n == test::fresh_doubles) {
+        std::fill_n(static_cast<double *>(at), n / sizeof(double), 1.0);
+    } else if (test::fresh_ones) {
         std::fill_n(static_cast<int64_t *>(at), n / sizeof(int64_t), 1);
     }
     return at;

@@ -161,27 +161,35 @@ void aux_check_rows(oracle::Random &rnd) {
                 "memory ends in the second pass of the slopes: no table");
 }
 
-/// The bounds of three roots, one pass each, in lists with room for four: what lies in the memory
-/// behind the third bound, a bound of polytope 1 above the margin, verifies nothing.
+/// The bounds of five roots, three and two per pass, in a list with room for six (the owners' has
+/// room for eight): what lies in the memory behind the fifth bound, a 1 above the margin, and
+/// behind the fifth owner, polytope 1, verifies nothing.
 void aux_check_behind(oracle::Random &rnd) {
     std::map<std::string, int> seen;
     int open = 0;
     for (int trial = 0; trial < 20; ++trial) {
-        Problem c = aux_problem(rnd, 3);
+        Problem c = aux_problem(rnd, 5);
         c.p.b = c.p.b + 0.29;
         NnVerifyOptions o = aux_crown_options();
         o.crown_bab_root_steps = 0;
         o.relu_bab_crown_rounds = 0;
-        o.crown_bab_memory_budget = 1;
+        // three rows per pass, of 32 numbers per entry of the layers
+        int64_t entries = 2;
+        for (const Layer &layer : c.nn.pairs().layers) {
+            entries += layer.outputs() + layer.work();
+        }
+        o.crown_bab_memory_budget = 3 * 8 * 32 * entries;
         o.verified_margin = 0;
         std::vector<NnVerifyGuide> guides;
         priv_trace_guides(&guides);
+        test::fresh_doubles = 6 * sizeof(double);
         test::fresh_ones = true;
         const NnVerifyResult r = c.nn.verify(c.p, 1e6, o);
         test::fresh_ones = false;
+        test::fresh_doubles = 0;
         priv_trace_guides(nullptr);
-        // the runs that bound all three roots, polytope 1 below the margin
-        if (guides.empty() || guides[0].root.size() != 3 || guides[0].root[1] > 0) {
+        // the runs that bound all five roots, polytope 1 below the margin
+        if (guides.empty() || guides[0].root.size() != 5 || guides[0].root[1] > 0) {
             continue;
         }
         ++open;
