@@ -78,7 +78,7 @@ Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower
 // Steps -------------------------------------------------------------------------------------------
 
 /// The slabs of the rows [T; -T] y <= [1 - p0; 1 + p0], each row normalized, one zonotope per
-/// factor (m of them).
+/// factor that is not fixed (the constraints fix a factor where its row of T is zero).
 std::vector<Zonotope> aux_slabs(const Tensor &c, const Tensor &T, const Tensor &p0, int64_t m) {
     const int64_t p = T.shape()[1];
     const Tensor rows = Tensor::concat({T, T * -1.0}, 0);
@@ -87,7 +87,12 @@ std::vector<Zonotope> aux_slabs(const Tensor &c, const Tensor &T, const Tensor &
     const std::vector<double> a = rows.divide(length).data(), u = offsets.divide(length).data();
     std::vector<Zonotope> slabs;
     slabs.reserve(static_cast<std::size_t>(m));
+    const std::vector<double> lengths = length.data();
     for (int64_t i = 0; i < m; ++i) {
+        // a row of rounding residue bounds no direction of y
+        if (lengths[std::size_t(i)] <= 1e-12) {
+            continue;
+        }
         slabs.push_back(aux_slab(c.expand_dims(-1),
                                  std::vector<double>(a.begin() + i * p, a.begin() + (i + 1) * p),
                                  u[std::size_t(m + i)], u[std::size_t(i)], std::sqrt(double(m))));
