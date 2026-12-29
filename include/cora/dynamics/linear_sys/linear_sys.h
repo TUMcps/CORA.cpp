@@ -196,14 +196,14 @@ struct OneStep {
     sets::Zonotope input_curvature;
 };
 
-/// What trajectory_error returns: the set that encloses the error
-/// of the linearized trajectory, and the boxes of the coefficients and the offset it gives n' x.
+/// What trajectory_error returns: the set of the errors of the constant flow, and the bounds of the
+/// error c' x0 - d along the normal of a halfspace, from every start x0.
 struct TrajectoryError {
-    /// The error set of the step.
+    /// The set of the errors for the starts in R0.
     sets::Zonotope error;
-    /// The interval c-tilde of the Krylov error bound.
+    /// The box of the coefficient c.
     sets::Interval c_tilde;
-    /// The interval d-tilde of the Krylov error bound.
+    /// The interval of the offset d.
     sets::Interval d_tilde;
 };
 
@@ -560,9 +560,9 @@ class LinearSys : public ContDynamics {
     ReachSet<sets::Set> reach_backward(const BackwardProblem &,
                                        const AlgorithmThatDoesNotFitThisOperation &) const = delete;
 
-    /// The error of the trajectories of x' = A x + u from R0 against their linearization at t_c,
-    /// for t in [t_min, t_max]; f holds the flow (dim) at the start and
-    /// the end (one entry: the same), the series stops at `order` >= 1; u and n are vectors (dim).
+    /// The error of the trajectories of x' = A x + u from R0 to the constant flow exact at t_c,
+    /// for t in [t_min, t_max], t_min >= 0; f holds the flows (dim) that both follow in addition
+    /// (one entry: the same); the series stops at `order` >= 1; u and n are vectors (dim).
     TrajectoryError trajectory_error(const std::vector<Tensor> &f, const Tensor &u,
                                      const sets::Zonotope &R0, double t_min, double t_max,
                                      double t_c, int order, const Tensor &n) const;
