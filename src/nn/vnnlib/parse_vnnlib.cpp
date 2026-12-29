@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -265,17 +265,18 @@ struct Linear {
     double constant = 0;
 };
 
-/// The number of an atom, none if it is no number.
+/// The number of an atom, none if it is no decimal number of the range of a double.
 std::optional<double> aux_number(std::string_view atom) {
     // a copy that ends: strtod reads up to a zero
     std::array<char, 64> buffer{};
-    if (atom.empty() || atom.size() >= buffer.size()) {
+    if (atom.empty() || atom.size() >= buffer.size() ||
+        atom.find_first_not_of("0123456789+-.eE") != std::string_view::npos) {
         return std::nullopt;
     }
     atom.copy(buffer.data(), atom.size());
     char *end = nullptr;
     const double value = std::strtod(buffer.data(), &end);
-    if (end != buffer.data() + atom.size() || std::isnan(value)) {
+    if (end != buffer.data() + atom.size() || !std::isfinite(value)) {
         return std::nullopt;
     }
     return value;
@@ -383,8 +384,9 @@ struct Atom {
 
 /// The atom of lhs - rhs <= 0.
 Atom aux_form(Linear &&form) {
-    std::sort(form.terms.begin(), form.terms.end(),
-              [](const auto &a, const auto &b) { return a.first < b.first; });
+    // stable: equal variables are added in the order of the text
+    std::stable_sort(form.terms.begin(), form.terms.end(),
+                     [](const auto &a, const auto &b) { return a.first < b.first; });
     if (form.terms.empty() || form.terms.front().first.first != form.terms.back().first.first) {
         CORA_FAIL(Error::not_supported, std::string("a constraint that mixes inputs and outputs"));
     }
@@ -397,6 +399,11 @@ Atom aux_form(Linear &&form) {
         }
     }
     std::erase_if(atom.row, [](const auto &entry) { return entry.second == 0; });
+    if (!std::isfinite(atom.constant) ||
+        !std::all_of(atom.row.begin(), atom.row.end(),
+                     [](const auto &entry) { return std::isfinite(entry.second); })) {
+        CORA_FAIL(Error::not_supported, std::string("a constraint beyond the range of a double"));
+    }
     return atom;
 }
 
@@ -508,6 +515,9 @@ void aux_add(Draft &draft, const Atom &atom, int64_t n, int64_t m) {
     } else {
         const auto [i, a] = atom.row.front();
         const double bound = 0.0 - atom.constant / a;
+        if (!std::isfinite(bound)) {
+            CORA_FAIL(Error::not_supported, std::string("a bound beyond the range of a double"));
+        }
         double &at = a > 0 ? draft.hi[std::size_t(i)] : draft.lo[std::size_t(i)];
         at = a > 0 ? std::min(at, bound) : std::max(at, bound);
         if (draft.lo[std::size_t(i)] > draft.hi[std::size_t(i)]) {
