@@ -1,7 +1,8 @@
-// test_lean_prob_zonotope_means - the polytope and the vertices of a ProbZonotope against the oracle
+// test_lean_prob_zonotope_means - the polytope and the vertices of a ProbZonotope against the
+// oracle
 //
-// Both are of the zonotope of the means (CORA's polytope and vertices_ take probZ.Z): the facet rows
-// bit for bit with zonotope.polytope, the corners in the plane with zonotope.vertices.
+// Both are of the zonotope of the means (CORA's polytope and vertices_ take probZ.Z): the facet
+// rows bit for bit with zonotope.polytope, the corners in the plane with zonotope.vertices.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026

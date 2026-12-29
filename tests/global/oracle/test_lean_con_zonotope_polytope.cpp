@@ -39,8 +39,8 @@ int main() {
 
     oracle::run("conZonotope.polytope", [](oracle::Random &rnd) {
         // n dimensions, m generators and q constraints
-        for (const auto &[n, m, q] : {std::array<int, 3>{1, 3, 1}, {2, 4, 1}, {2, 6, 2}, {3, 5, 1},
-                                      {3, 7, 2}, {4, 7, 2}}) {
+        for (const auto &[n, m, q] :
+             {std::array<int, 3>{1, 3, 1}, {2, 4, 1}, {2, 6, 2}, {3, 5, 1}, {3, 7, 2}, {4, 7, 2}}) {
             const Zonotope Z = rnd.zonotope(n, m);
             const ConZonotope cz(Z.center(), Z.generators(), rnd.matrix(q, m), rnd.point(q) * 0.1);
             oracle::check("n = " + std::to_string(n) + ", q = " + std::to_string(q), cz.polytope(),

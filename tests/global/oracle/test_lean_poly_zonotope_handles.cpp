@@ -133,8 +133,7 @@ int main() {
         for (const int h : {1, 4, 7}) {
             const PolyZonotope S = aux_set(rnd, 1, h);
             aux_check(rnd, "hessianHandle", S, S.hessian_handle(), all, 3, 0.0, 3);
-            aux_check(rnd, "hessianHandle", S, S.hessian_handle(diff, param, 0.3), vars, 2, 0.3,
-                      3);
+            aux_check(rnd, "hessianHandle", S, S.hessian_handle(diff, param, 0.3), vars, 2, 0.3, 3);
         }
     });
     oracle::run("polyZonotope.addedTermsHessian", [&](oracle::Random &rnd) {
@@ -145,8 +144,8 @@ int main() {
             // the points hold the variables and after them the two weights
             const PolyZonotope S = aux_set(rnd, 2, h);
             aux_check(rnd, "addedTermsHessian", S, S.added_terms_hessian(), all, 3, 0.0, 5);
-            aux_check(rnd, "addedTermsHessian", S, S.added_terms_hessian(diff, param, 0.3), vars,
-                      2, 0.3, 5);
+            aux_check(rnd, "addedTermsHessian", S, S.added_terms_hessian(diff, param, 0.3), vars, 2,
+                      0.3, 5);
         }
     });
     return test::finish("lean poly zonotope handles");

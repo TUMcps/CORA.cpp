@@ -103,9 +103,11 @@ void aux_check(const std::string &what, const Vars &f,
     for (const std::vector<double> &pt : points) {
         pts.push(cora::lean::wire_scalars(pt));
     }
-    const Json reply =
-        cora::lean::call(Json::object().set("op", "global.expr").set("dtype", "nearest")
-                             .set("program", p.steps).set("points", pts));
+    const Json reply = cora::lean::call(Json::object()
+                                            .set("op", "global.expr")
+                                            .set("dtype", "nearest")
+                                            .set("program", p.steps)
+                                            .set("points", pts));
     const std::vector<double> got = mine.data();
     for (std::size_t i = 0; i < f.size(); ++i) {
         const std::vector<double> lean =
@@ -166,8 +168,7 @@ int main() {
             return; // the values are compared on lean
         }
         const auto vdp = aux_points(rnd, 5, 3, -2.0, 2.0);
-        const NonlinearSys sys(
-            [](const Vars &x, const Vars &u) { return aux_field(x, u); }, 2, 1);
+        const NonlinearSys sys([](const Vars &x, const Vars &u) { return aux_field(x, u); }, 2, 1);
         aux_check("nonlinearSys van der Pol", aux_field(aux_vars(0, 2), aux_vars(2, 1)), vdp,
                   sys.dynamics(aux_slice(vdp, 0, 2), aux_slice(vdp, 2, 1)));
         const auto points = aux_points(rnd, 5, 4, -1.0, 1.0);
@@ -197,8 +198,8 @@ int main() {
         const Tensor x = aux_slice(dae, 0, 2), y = aux_slice(dae, 2, 1), u = aux_slice(dae, 3, 1);
         aux_check("nonlinDASys dynamics", f(aux_vars(0, 2), aux_vars(2, 1), aux_vars(3, 1)), dae,
                   D.dynamics(x, y, u));
-        aux_check("nonlinDASys constraints", g(aux_vars(0, 2), aux_vars(2, 1), aux_vars(3, 1)),
-                  dae, D.constraints(x, y, u));
+        aux_check("nonlinDASys constraints", g(aux_vars(0, 2), aux_vars(2, 1), aux_vars(3, 1)), dae,
+                  D.constraints(x, y, u));
     });
     return test::finish("lean getfcn");
 }
