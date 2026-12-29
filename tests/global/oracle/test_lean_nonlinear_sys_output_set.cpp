@@ -51,7 +51,8 @@ using Vars = std::vector<Expr>;
 
 /// The outputs g(x, u) of r = 3 rows: nonlinear in the states and inputs, and a constant one.
 Vars aux_outputs(const Vars &x, const Vars &u) {
-    const Expr a = x[0], b = x[x.size() - 1];
+    const Expr &a = x[0];
+    const Expr &b = x[x.size() - 1];
     const Expr v = u.empty() ? Expr(1.0) : u[0];
     return {a * b + sin(v), exp(a * 0.25) * cos(b) - v * v, Expr(0.5)};
 }
@@ -61,8 +62,8 @@ lean::Zonotope aux_theirs(const NonlinearSys &g, const Zonotope &R, const Zonoto
     const int64_t n = g.dim();
     Json trees = Json::array();
     for (const Expr &e : g.expressions()) {
-        trees.push(Json::parse(
-            e.to_json(int(n), [](double v) { return cora::lean::Tensor::encode(v); })));
+        trees.push(
+            Json::parse(e.to_json(int(n), [](double v) { return cora::lean::Tensor::encode(v); })));
     }
     Json request = Json::object();
     request.set("op", "nonlinearSys.outputSet")

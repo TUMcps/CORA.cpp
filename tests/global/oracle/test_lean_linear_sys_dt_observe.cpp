@@ -55,7 +55,6 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -190,6 +189,7 @@ Tensor aux_adaptive_gain(const Case &c, const Data &d, const Zonotope &R) {
     const Tensor S = C.matmul(PC) + FF;
     return S.solve(A.matmul(PC).matrix_transpose()).matrix_transpose();
 }
+
 
 // The comparisons ---------------------------------------------------------------------------------
 

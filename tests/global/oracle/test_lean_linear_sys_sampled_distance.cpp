@@ -19,7 +19,6 @@
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
-#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "sampled_oracle_testing.h"

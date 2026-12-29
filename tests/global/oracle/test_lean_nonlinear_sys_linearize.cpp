@@ -43,12 +43,14 @@ namespace {
 
 using Vars = std::vector<Expr>;
 
-/// n states, two inputs: products, a quotient, a root, sin and cos (at directed rounding the oracle has no exp).
+/// n states, two inputs: products, a quotient, a root, sin and cos (at directed rounding the oracle
+/// has no exp).
 Vars aux_field(const Vars &x, const Vars &u) {
     Vars out;
     for (std::size_t i = 0; i < x.size(); ++i) {
         const Expr &next = x[(i + 1) % x.size()];
-        out.push_back(sin(x[i]) * next + sqrt(next * next + 2.0) * u[i % 2] - cos(u[1]) / (x[i] + 4.0));
+        const Expr root = sqrt(next * next + 2.0);
+        out.push_back(sin(x[i]) * next + root * u[i % 2] - cos(u[1]) / (x[i] + 4.0));
     }
     return out;
 }
@@ -63,11 +65,11 @@ void aux_case(oracle::Random &rnd, int64_t n) {
     const Zonotope U(rnd.point(2), Tensor::eye(2));
     const Linearized L = sys.linearize(R, U, 0.05);
     const Tensor B = L.U.generators().matrix_transpose();
-    // 2. the oracle's distance from the exact ones at the same point
+    // 2. the oracle's distance from the exact ones at the same point, the field as trees
     Json trees = Json::array();
     for (const Expr &e : sys.expressions()) {
-        trees.push(Json::parse(
-            e.to_json(int(n), [](double v) { return cora::lean::Tensor::encode(v); })));
+        trees.push(
+            Json::parse(e.to_json(int(n), [](double v) { return cora::lean::Tensor::encode(v); })));
     }
     // the distance is proven at directed rounding only
     const cora::lean::DTypeScope directed("binary64");
@@ -83,12 +85,14 @@ void aux_case(oracle::Random &rnd, int64_t n) {
         .set("f0", aux_wire(L.f0))
         .set("A", aux_wire(L.sys.A()))
         .set("B", aux_wire(B));
+    // 3. a distance of rounding size; -1 where the oracle does not certify the trees
     const Json reply = cora::lean::call(request);
     const std::string name = "linearize, n = " + std::to_string(n);
     const double d =
         reply.at("d").is_null() ? -1.0 : cora::lean::Tensor::decode(reply.at("d").text);
-    test::check(d >= 0 && d <= 1e-12, name + ": within rounding errors of the exact value and "
-                                             "Jacobians, distance " +
+    test::check(d >= 0 && d <= 1e-12, name +
+                                          ": within rounding errors of the exact value and "
+                                          "Jacobians, distance " +
                                           std::to_string(d));
 }
 

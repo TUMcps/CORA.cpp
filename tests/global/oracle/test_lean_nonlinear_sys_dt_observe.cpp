@@ -26,6 +26,7 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
@@ -81,6 +82,7 @@ struct Case {
 
 /// The request of the oracle: the trees of the field and the output matrices.
 Json aux_request(const Case &c, const char *cut, int64_t order) {
+    // the field as trees, each constant exact
     Json trees = Json::array();
     for (const Expr &e : aux_field({Expr::var(0), Expr::var(1)}, {Expr::var(2)})) {
         trees.push(
@@ -97,6 +99,7 @@ Json aux_request(const Case &c, const char *cut, int64_t order) {
         .set("kout", aux_wire(Tensor::from_data({0.125, -0.5}, {2})))
         .set("u", aux_wire(c.u))
         .set("y", aux_wire(c.y))
+        // the sets, the cut and the orders of the run
         .set("X0", aux_wire(c.X0))
         .set("W", aux_wire(c.W))
         .set("V", aux_wire(c.V))
@@ -108,6 +111,7 @@ Json aux_request(const Case &c, const char *cut, int64_t order) {
 
 /// The estimates of CORA.cpp against those of the oracle.
 void aux_compare(const std::string &what, const ReachSet<Set> &R, const Json &reply) {
+    // one zonotope per measurement, none if the model failed
     const Json &out = reply.at("R");
     test::check(!out.is_null() && out.size() == R.time_point.size(),
                 what + ": one estimate per measurement");
@@ -144,8 +148,8 @@ int main() {
     oracle::run("nonlinearSysDT.observeStripBased", [](oracle::Random &rnd) {
         const NonlinearSysDT sys(aux_field, 2, 1, 0.1, aux_output, 2);
         const int64_t K = 5;
-        const Case c{rnd.zonotope(2, 3) * 0.2, rnd.zonotope(2, 2) * 0.02,
-                     rnd.zonotope(2, 2) * 0.05, rnd.matrix(K, 1), rnd.matrix(K, 2)};
+        const Case c{rnd.zonotope(2, 3) * 0.2, rnd.zonotope(2, 2) * 0.02, rnd.zonotope(2, 2) * 0.05,
+                     rnd.matrix(K, 1), rnd.matrix(K, 2)};
         const ObserveProblem problem{c.X0, c.W, c.V, c.y, c.u};
         // FRad-A, its gains formed by the oracle
         const ReachSet<Set> RA = sys.observe(problem, alg::FRadA{.zonotope_order = 3});
@@ -158,8 +162,8 @@ int main() {
         for (std::size_t k = 0; k < RB.time_point.size(); ++k) {
             const Tensor G = aux_cut_zonotope(sys, c, RB, k, 3).generators().matrix_transpose();
             const Tensor P = G.matmul(G.matrix_transpose());
-            const Tensor S = C.matmul(P).matmul(C.matrix_transpose()) +
-                             F.matmul(F.matrix_transpose());
+            const Tensor S =
+                C.matmul(P).matmul(C.matrix_transpose()) + F.matmul(F.matrix_transpose());
             gains.push(aux_wire(P.matmul(C.matrix_transpose()).matmul(S.inv())));
         }
         Json wang = aux_request(c, "gain", 3);
@@ -167,10 +171,12 @@ int main() {
         aux_compare("FRad-B", RB, cora::lean::call(wang));
         // VolMin-B: the choice of each strip from the zonotope it cuts
         const ReachSet<Set> RV = sys.observe(problem, alg::VolMinB{.zonotope_order = 3});
+        // the strips of the box of V, and the output without D u + k + the center of V
         const Tensor sigma = c.V.generators().abs().sum(0);
         const Tensor D = Tensor::from_data({0.25, 0.0}, {2, 1});
         const Tensor offset = Tensor::from_data({0.125, -0.5}, {2});
         Json choices = Json::array();
+        // the choice of every step, strip after strip
         for (std::size_t k = 0; k < RV.time_point.size(); ++k) {
             Zonotope Z = aux_cut_zonotope(sys, c, RV, k, 3);
             const Tensor u = c.u.slice(0, int64_t(k), int64_t(k) + 1).squeeze(0);
