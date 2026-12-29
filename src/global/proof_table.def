@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("3dfed1e8a44fa81e3094743d02f37675fdf8de97")
+PROOF_COMMIT("9684b3d1083b0e5abe2622ceff5d27b57b820a9f")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3654,11 +3654,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.consistentTimeStep",
-    unproven,
-    "served at nearest only: the windows are rounded to nearest (refused at guaranteed dtypes; "
-    "no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.sat_of_sat_scaleTimeFloat",
+    "except for rounding errors")
 PROOF_OP(
     "stl.convert2set",
     proven,

@@ -90,6 +90,20 @@
   "capsule.randPoint": {"status": "reals", "reason": "at the reals with the exact root, the point of draws in their range lies in the capsule", "lean": ["Float.Capsule.randPointFloat"], "theorems": ["Float.Capsule.randPointFloat_mem"]},
   "polyZonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope", "lean": ["Float.PolyZonotope.randPointFloat"], "theorems": ["Float.PolyZonotope.randPointFloat_mem"]},
   "emptySet.randPoint": {"status": "reals", "reason": "the empty set has no points and none are returned", "lean": ["Real.EmptySet.randPoint"], "theorems": ["Real.EmptySet.randPoint_exact"]},
+  "stl.consistentTimeStep": {
+   "status": "reals",
+   "reason": "where the step counting of the bounds is exact, a trace that satisfies the result satisfies the formula",
+   "lean": [
+    "STL.Tree.scaleTimeFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "STL.Tree.sat_of_sat_scaleTimeFloat"
+   ]
+  },
   "stl.convert2set": {
    "status": "reals",
    "reason": "at the reals, every state satisfying the linear predicate lies in the polytope",
