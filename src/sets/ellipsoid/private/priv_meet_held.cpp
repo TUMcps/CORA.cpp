@@ -147,31 +147,14 @@ std::vector<double> aux_nearest(const std::vector<double> &u, const std::vector<
 
 // Exact forms -------------------------------------------------------------------------------------
 
-Qs aux_rationals(const std::vector<double> &v) {
-    Qs out;
-    out.reserve(v.size());
-    for (const double x : v) {
-        out.push_back(Q::from_double(x));
-    }
-    return out;
-}
-
-Q aux_dot(const Qs &a, const Qs &b) {
-    Q sum;
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        sum = sum + a[i] * b[i];
-    }
-    return sum;
-}
-
 /// Adds w times the form (x - c)' P (x - c) - 1 in (1, x) to D.
 void aux_add_ellipsoid(std::vector<Qs> &D, const Q &w, const std::vector<Qs> &P, const Qs &c) {
     Qs moved;
     moved.reserve(P.size());
     for (const Qs &row : P) {
-        moved.push_back(aux_dot(row, c));
+        moved.push_back(priv_exact_dot(row, c));
     }
-    D[0][0] = D[0][0] + w * (aux_dot(moved, c) - Q(1));
+    D[0][0] = D[0][0] + w * (priv_exact_dot(moved, c) - Q(1));
     for (std::size_t i = 0; i < c.size(); ++i) {
         D[0][i + 1] = D[0][i + 1] - w * moved[i];
         D[i + 1][0] = D[i + 1][0] - w * moved[i];
@@ -183,7 +166,7 @@ void aux_add_ellipsoid(std::vector<Qs> &D, const Q &w, const std::vector<Qs> &P,
 
 /// Adds w times the form (a'x - lo) (a'x - hi) in (1, x) to D.
 void aux_add_cut(std::vector<Qs> &D, const Q &w, const MeetCut &cut) {
-    const Qs a = aux_rationals(cut.a);
+    const Qs a = priv_exact_vector(cut.a);
     const Q lo = Q::from_double(cut.lo), hi = Q::from_double(cut.hi);
     const Q middle = (lo + hi) * Q::pow2(-1);
     D[0][0] = D[0][0] + w * lo * hi;
@@ -196,26 +179,17 @@ void aux_add_cut(std::vector<Qs> &D, const Q &w, const MeetCut &cut) {
     }
 }
 
-/// The value a' S a.
-Q aux_square(const std::vector<Qs> &S, const Qs &a) {
-    Q out;
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        out = out + a[i] * aux_dot(S[i], a);
-    }
-    return out;
-}
-
 
 // Checks ------------------------------------------------------------------------------------------
 
 /// Whether no point of E is below the least values of the cuts.
 bool aux_all_above(const Ellipsoid &E, const std::vector<MeetCut> &cuts) {
     const std::vector<Qs> S = priv_exact_shape(E.Q(), 0.0).S;
-    const Qs q = aux_rationals(E.q().data());
+    const Qs q = priv_exact_vector(E.q().data());
     return std::ranges::all_of(cuts, [&](const MeetCut &cut) {
-        const Qs a = aux_rationals(cut.a);
-        const Q reach = aux_dot(a, q) - Q::from_double(cut.lo);
-        return reach.sign() >= 0 && aux_square(S, a) <= reach * reach;
+        const Qs a = priv_exact_vector(cut.a);
+        const Q reach = priv_exact_dot(a, q) - Q::from_double(cut.lo);
+        return reach.sign() >= 0 && priv_exact_form(S, a) <= reach * reach;
     });
 }
 
@@ -230,7 +204,7 @@ std::optional<std::vector<Qs>> aux_difference(const Ellipsoid &R, const std::vec
             return std::nullopt;
         }
         aux_add_ellipsoid(D, k == Es.size() ? Q(-1) : w[k], shape.inverse,
-                          aux_rationals(E.q().data()));
+                          priv_exact_vector(E.q().data()));
     }
     for (std::size_t k = 0; k < cuts.size(); ++k) {
         aux_add_cut(D, w[Es.size() + k], cuts[k]);
@@ -240,7 +214,7 @@ std::optional<std::vector<Qs>> aux_difference(const Ellipsoid &R, const std::vec
 
 /// The rows w_j with w_j' g_k = 1 for k = j, else 0, of the n generators g_k; none if they depend.
 std::vector<Qs> aux_factor_rows(const std::vector<double> &G, std::size_t n) {
-    const Qs all = aux_rationals(G);
+    const Qs all = priv_exact_vector(G);
     std::vector<Qs> M, W;
     M.reserve(n);
     W.reserve(n);
@@ -320,7 +294,8 @@ bool priv_meet_proved(const Ellipsoid &R, const std::vector<Ellipsoid> &Es,
         return false;
     }
     // 2. the form of R off the weighted ones
-    const std::optional<std::vector<Qs>> D = aux_difference(R, Es, cuts, aux_rationals(weights));
+    const std::optional<std::vector<Qs>> D =
+        aux_difference(R, Es, cuts, priv_exact_vector(weights));
     // 3. nowhere negative
     return D && !exact_negative_direction(*D);
 }
@@ -364,7 +339,7 @@ bool priv_box_proved(const Zonotope &Z, const Ellipsoid &E) {
     // 3. no factor exceeds one over the ellipsoid
     const std::vector<Qs> S = priv_exact_shape(E.Q(), 0.0).S;
     return !W.empty() &&
-           std::ranges::all_of(W, [&](const Qs &w) { return aux_square(S, w) <= Q(1); });
+           std::ranges::all_of(W, [&](const Qs &w) { return priv_exact_form(S, w) <= Q(1); });
 }
 
 } // namespace cora::sets

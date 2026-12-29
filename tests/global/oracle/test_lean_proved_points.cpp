@@ -148,7 +148,9 @@ bool aux_proved(const ConZonotope &cz, const Rows &points) {
                      points);
 }
 
+/// By factors of all members.
 bool aux_proved(const ZonoBundle &B, const Rows &points) {
+    // the members, zonotopes without constraints
     Json members = Json::array();
     for (const Zonotope &Z : B.zonotopes()) {
         members.push(aux_wire(Z.center(), Z.generators(), Tensor::zeros({0, Z.nr_generators()}),
