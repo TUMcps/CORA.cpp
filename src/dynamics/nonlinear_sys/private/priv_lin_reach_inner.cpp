@@ -1,14 +1,13 @@
 // priv_lin_reach_inner - one step of the inner approximation of a nonlinear system
 //
 // The step linearizes at the center of the box around R, moved half a step along the flow, and
-// solves the affine system x' = A x + u over one step: the solution at the end is the polytope
-// e^{A dt} (R - x*) + x* + T u. The error of the linearization is guessed as 1.1 times that of the
-// step before, solved over the step by the series of the time-varying input (summed until the
-// terms vanish in floating point), and enlarged until the Lagrange remainder over the window fits.
-// The set at the end of the step is the Minkowski difference of the affine solution and the
-// solution of the error. There is no set over the step: CORA takes the convex hull of two such
-// differences, which holds states that are not reachable (x' = (x2, 0) from [-0.1, 0.1] x [-1, 1]
-// with dt = 1: the hull holds (-0.6, 0), but x2 = 0 keeps x1 in [-0.1, 0.1]).
+// solves the affine system over it; the set at the end is the Minkowski difference of that solution
+// and the solution of the linearization error. At tensor order 2 (priv_inner_parts) the error is
+// all that a run adds to e^{A dt} (x(0) - x*), taken over a set that holds every run of the step,
+// and the difference is computed with directed rounding (priv_inner_cut): while linear programs
+// are checked, which proves the boxes of the polytopes, every state is reached. At tensor order 3
+// the error is guessed as 1.1 times that of the step before, solved by the series of the
+// time-varying input, and enlarged until the remainder over the window fits.
 //
 // Syntax:
 //           std::optional<InnerStep> s = priv_lin_reach_inner(sys, R, error, U, alg);
@@ -50,10 +49,12 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
+#include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_inner.h"
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <optional>
 #include <string>
@@ -205,30 +206,119 @@ AbstractionError aux_error(const NonlinearSys &sys, Affine &affine, const Tensor
     return *out;
 }
 
+
+// The proven step ---------------------------------------------------------------------------------
+
+/// The rows A x <= b of a polytope, an equality as two of them, on the host.
+std::pair<Vec, Vec> aux_rows(const Polytope &R) {
+    const Polytope::Constraints H = R.constraints();
+    Vec C = H.A.data(), d = H.b.data();
+    const Vec Ce = H.Ae.data(), de = H.be.data();
+    for (const double sign : {1.0, -1.0}) {
+        for (const double v : Ce) {
+            C.push_back(sign * v);
+        }
+        for (const double v : de) {
+            d.push_back(sign * v);
+        }
+    }
+    return {C, d};
+}
+
+/// The polytope with the normals N, row by row, and the offsets d, on the tensors of `like`.
+Polytope aux_polytope(const Vec &N, const Vec &d, const Tensor &like) {
+    const int64_t k = int64_t(d.size());
+    return Polytope(Tensor::like(like, N, {k, int64_t(N.size()) / k}), Tensor::like(like, d, {k}));
+}
+
+/// The input a run holds: the center of U, 0 without a set, none for a system without inputs.
+std::optional<Tensor> aux_constant_input(const NonlinearSys &sys, const std::optional<Zonotope> &U,
+                                         const Tensor &like) {
+    if (sys.input_dim() == 0) {
+        return std::nullopt;
+    }
+    return U ? U->center() : like.zeros_like({sys.input_dim()});
+}
+
+/// The box wider by 2^-40 of its numbers, so that its proof needs no certificate exact to the last
+/// bit.
+Interval aux_widened(const Interval &I) {
+    const Tensor w = (I.inf().abs() + I.sup().abs()) * 0x1p-40;
+    return {I.inf() - w, I.sup() + w};
+}
+
+/// Sets the offsets of the cut over the box of its polytope, and returns that box. Raises if the
+/// exponential has no enclosure or its inverse is not near enough.
+Interval aux_corrected(const InnerCutData &data, std::optional<InnerCut> &cut) {
+    if (cut) {
+        const Interval tight = aux_polytope(cut->normal, cut->offset0, data.A).interval();
+        if (tight.is_empty()) {
+            cut->offset = cut->offset0;
+            return tight;
+        }
+        const Interval Y = aux_widened(tight);
+        if (priv_inner_correct(data, {Y.inf().data(), Y.sup().data()}, *cut)) {
+            return Y;
+        }
+    }
+    CORA_FAIL(Error::not_converged,
+              "time_step is too large for the exponential of the linearized system");
+}
+
+/// The step at tensor order 3: the solution of the affine system from R, minus that of the error.
+InnerStep aux_affine_step(const NonlinearSys &sys, const Polytope &R, const Interval &box,
+                          const Tensor &error, const std::optional<Zonotope> &U,
+                          const alg::InnerMinkdiff &alg) {
+    Affine affine = aux_affine(sys, R, box, U, alg.time_step);
+    const AbstractionError err = aux_error(sys, affine, error, U, alg);
+    const Zonotope R_error = aux_time_varying(affine.taylor, err.set, alg.time_step);
+    return {aux_mink_diff(affine.time_point.plus(affine.lin.x_star), R_error), err.bound};
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+InnerParts priv_inner_parts(const NonlinearSys &sys, const Polytope &R, const Interval &tight,
+                            const Tensor &error, const std::optional<Zonotope> &U, double dt) {
+    // 1. the constant input, and what a run adds to the linear image
+    const Interval box = aux_widened(tight);
+    const std::optional<Tensor> u = aux_constant_input(sys, U, error);
+    const InnerError e = priv_inner_error(sys, box, error, u, dt);
+    // 2. the image of R less that
+    const auto rows = aux_rows(R);
+    InnerCutData data{e.A,
+                      (e.A * dt).expm(),
+                      (e.A * -dt).expm(),
+                      dt,
+                      rows.first,
+                      rows.second,
+                      {box.inf().data(), box.sup().data()},
+                      e.xs,
+                      e.error};
+    std::optional<InnerCut> cut = priv_inner_cut(data);
+    // 3. less the rounding of its normals, over its box; an empty polytope stays as it is
+    const Interval Y = aux_corrected(data, cut);
+    return {std::move(data), std::move(*cut), Y, e.bound};
+}
+
 std::optional<InnerStep> priv_lin_reach_inner(const NonlinearSys &sys, const Polytope &R,
                                               const Tensor &error, const std::optional<Zonotope> &U,
                                               const alg::InnerMinkdiff &alg) {
-    // 1. the box around the start set
+    // 1. the box around the start set, proven while linear programs are checked
     const Interval box = R.interval();
     // 2. an empty box ends the run
     if (box.is_empty()) {
         return std::nullopt;
     }
-    // 3. the affine system and its solution from R over the step
-    Affine affine = aux_affine(sys, R, box, U, alg.time_step);
-    // 4. the error that holds over the step
-    const AbstractionError err = aux_error(sys, affine, error, U, alg);
-    // 5. the solution of the error
-    const Zonotope R_error = aux_time_varying(affine.taylor, err.set, alg.time_step);
-    // 6. the set at the end of the step: the Minkowski difference
-    const Polytope R_tp = aux_mink_diff(affine.time_point.plus(affine.lin.x_star), R_error);
-    // 7. the step
-    return InnerStep{R_tp, err.bound};
+    // 3. at tensor order 2 the proven step
+    if (alg.tensor_order == 2) {
+        const InnerParts p = priv_inner_parts(sys, R, box, error, U, alg.time_step);
+        return InnerStep{aux_polytope(p.cut.normal, p.cut.offset, error), p.bound};
+    }
+    // 4. at order 3 the Minkowski difference of the affine solution and that of the error
+    return aux_affine_step(sys, R, box, error, U, alg);
 }
 
 } // namespace cora::dynamics

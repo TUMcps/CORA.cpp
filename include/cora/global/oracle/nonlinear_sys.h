@@ -212,6 +212,9 @@ class NonlinearSys {
     /// The system of sys's expressions.
     explicit NonlinearSys(const cora::dynamics::NonlinearSys &sys);
 
+    /// The members every op on the dynamics reads: n, m, f and p.
+    std::vector<Operand> system() const;
+
     /// CORA's lin-adaptive from R0 with the input set U (none: no input) to t_final, or the first
     /// max_steps steps of it (0: all; they do not depend on max_steps); t is the exact sum of the
     /// steps, rounded to nearest.
@@ -306,9 +309,6 @@ class NonlinearSys {
                                       int minorder);
 
   private:
-    /// The members every op on the dynamics reads: n, m, f and p.
-    std::vector<Operand> system() const;
-
     int64_t n_, m_;
     Json f_;
 };

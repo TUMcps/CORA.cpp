@@ -28,12 +28,26 @@
 
 #include "cora/dynamics/lin_prob_sys/algorithms/prob_standard.h"
 #include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/prob_zonotope/prob_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <optional>
 
 namespace cora::dynamics {
+
+/// The boxes of the covariance N(t) of the noise and of the flow e^(A t).
+struct Noise {
+    sets::Interval covariance; ///< N(t) (n, n)
+    sets::Interval flow;       ///< e^(A t) (n, n)
+};
+
+/// The noise and the flow of x' = A x + C w over the time t.
+Noise priv_noise(const Tensor &A, const Tensor &C, double t);
+
+/// A symmetric matrix D (n, n) with D - S positive semidefinite for every symmetric S of the box.
+Tensor priv_covariance_above(const sets::Interval &S);
 
 /// One step of alg::ProbStandard from the laws R.
 ProbStep priv_prob_step(const LinProbSys &sys, const sets::ProbZonotope &R,

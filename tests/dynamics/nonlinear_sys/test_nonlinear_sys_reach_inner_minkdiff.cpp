@@ -1,8 +1,8 @@
 // test_nonlinear_sys_reach_inner_minkdiff - the algorithm "inner_minkdiff" of NonlinearSys::reach
 //
-// MATLAB CORA's sets of the jet engine (reachInner with algInner 'minkdiff'), points of the inner
-// sets that run backward into the initial set, the inner sets inside the outer ones of the same
-// times, the exact result for a linear system, an input set, and the refused arguments.
+// The sets just inside MATLAB CORA's of the jet engine (reachInner, 'minkdiff'), points of the
+// inner sets that run backward into the initial set, the inner sets inside the outer ones of the
+// same times, the exact result for a linear system, an input set, and the refused arguments.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
@@ -78,6 +78,14 @@ bool box_is(const Set &S, const Tensor &lo, const Tensor &hi, double tol) {
     return ok;
 }
 
+/// Whether the box of S lies in [lo, hi] and is at most 5e-4 smaller on each side.
+bool lies_just_in(const Set &S, const Tensor &lo, const Tensor &hi) {
+    const Interval I = S->interval();
+    const bool in = Interval(lo, hi).contains(I.inf(), "exact", 1e-9).all() &&
+                    Interval(lo, hi).contains(I.sup(), "exact", 1e-9).all();
+    return in && box_is(S, lo, hi, 5e-4);
+}
+
 /// The points in the rows of V (p, n) simulated for time t by the system sys, the last states.
 Tensor aux_simulate(const NonlinearSys &sys, const Tensor &V, double t) {
     return sys.simulate({.initial_state = V, .t_final = t}, alg::RungeKutta4{.time_step = 1e-3})
@@ -85,23 +93,24 @@ Tensor aux_simulate(const NonlinearSys &sys, const Tensor &V, double t) {
         .back();
 }
 
-/// MATLAB CORA's boxes of the jet engine, dt = 0.01, tensor order 2 (reachInner, 'minkdiff').
+/// MATLAB CORA's boxes of the jet engine, dt = 0.01, tensor order 2 (reachInner, 'minkdiff'), whose
+/// error is not proven: the proven sets lie inside and lose at most 5e-4, half a percent of them.
 void the_sets_match_matlab_cora(const std::string &b) {
     const NonlinearSys sys = jet_engine();
     const alg::InnerMinkdiff alg{.time_step = 0.01};
     // after 10 steps
     const ReachSet<Set> R1 = sys.reach(jet_problem(0.1), alg);
     check(R1.time_point.size() == 11 && R1.time_interval.empty() && R1.completed, b + ": 10 steps");
-    check(box_is(R1.time_point[1], Tensor({0.8694602647426922, 0.9175074413323299}),
-                 Tensor({1.0618806992391885, 1.1212602199488517}), 1e-9),
+    check(lies_just_in(R1.time_point[1], Tensor({0.8694602647426922, 0.9175074413323299}),
+                       Tensor({1.0618806992391885, 1.1212602199488517})),
           b + ": the first set");
-    check(box_is(R1.time_point.back(), Tensor({0.6290960185776145, 1.0337394490549632}),
-                 Tensor({0.7770002593635851, 1.2563177882289032}), 1e-9),
+    check(lies_just_in(R1.time_point.back(), Tensor({0.6290960185776145, 1.0337394490549632}),
+                       Tensor({0.7770002593635851, 1.2563177882289032})),
           b + ": the set at 0.1");
     // after 50 steps
     const ReachSet<Set> R5 = sys.reach(jet_problem(0.5), alg);
-    check(box_is(R5.time_point.back(), Tensor({-0.10524330207646121, 0.9431658254099973}),
-                 Tensor({-0.0021571427579909707, 1.1231151092122236}), 1e-9),
+    check(lies_just_in(R5.time_point.back(), Tensor({-0.10524330207646121, 0.9431658254099973}),
+                       Tensor({-0.0021571427579909707, 1.1231151092122236})),
           b + ": the set at 0.5");
 }
 
@@ -142,7 +151,7 @@ void orders_and_inputs_match_matlab_cora(const std::string &b) {
     check(support_is(RU.time_point.back(),
                      {2.0109656197830894, 0.6384329731175703, 2.5896532367838558,
                       1.4861744993754966, -0.67435431743114504, 0.24211220123865551},
-                     1e-9),
+                     5e-4),
           b + ": the forced system, the set at 0.4");
 }
 
@@ -225,6 +234,27 @@ void an_input_set_is_the_center_input(const std::string &b) {
     const ReachSet<> out = sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.4},
                                      alg::Linearization{.time_step = 0.01});
     check(out.time_point.back().contains(V, "exact", 1e-9).all(), b + ": in the outer set");
+}
+
+/// The states are reached under the center of the input set, whatever its size.
+void the_size_of_the_input_set_does_not_matter(const std::string &b) {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1], (1 - x[0] * x[0]) * x[1] - x[0] + u[0]};
+        },
+        2, 1);
+    const auto last = [&](double radius) {
+        const Zonotope U(Tensor({0.1}), Tensor({{radius}}));
+        const ReachSet<Set> R = sys.reach(
+            {.initial_set = Polytope(Interval(Tensor({1.35, 2.25}), Tensor({1.45, 2.35}))),
+             .input_set = U,
+             .t_final = 0.1},
+            alg::InnerMinkdiff{.time_step = 0.01});
+        return R.time_point.back()->interval();
+    };
+    const Interval small = last(0.0), large = last(0.5);
+    check(test::close(small.inf(), large.inf(), 0.0) && test::close(small.sup(), large.sup(), 0.0),
+          b + ": the center of the inputs alone");
 }
 
 /// A set that shrinks to nothing stops the run: the sets until then are returned.
@@ -357,6 +387,7 @@ int main() {
         the_inner_sets_lie_in_the_outer_ones(b);
         a_linear_system_gives_the_exact_set(b);
         an_input_set_is_the_center_input(b);
+        the_size_of_the_input_set_does_not_matter(b);
         an_empty_set_stops_the_run(b);
         names_and_checks(b);
         the_algorithm_checks_its_problem(b);

@@ -1,25 +1,30 @@
 // trajectory_error - the error of the linearized trajectories of x' = A x + u over a time interval
 //
-// The trajectory x(t) = e^{A t} x0 + (integral_0^t e^{A s} ds) u for x0 in R0 is expanded around
-// t_c. The terms i >= 2 of the Taylor series, with the time powers over the interval [t_min, t_max]
-// enclosed by [t_min^i, t_max^i], the remainder of the series (expm_remainder at t_max, applied to
-// R0 and to t_max u) and the gap f1 - f2 of the flow at the start and at the end of the interval,
-// scaled by the time interval, add up to the zonotope E_err. For the halfspace with the normal n
-// the terms contribute the interval c_tilde, the coefficient n' A_tilde, and d_tilde = -n' u_tilde.
-// A single system. Raises Error::wrong_value if A is a batch of matrices, order < 1, t_min > t_max,
-// or f has not one or two entries; Error::dimension_mismatch if R0, f, u or n do not have the
-// dimension dim.
+// The trajectory x(t) = e^{A t} x0 + (integral_0^t e^{A s} ds) u from x0 is compared with the
+// constant flow y(t) = x0 + (A x0 + b) t, where b is the input that makes y exact at t_c for the
+// center of R0. The error x(t) + t f1 - (y(t) + t f2), t in [t_min, t_max], is enclosed by the
+// Taylor series, whose time powers range over [t_min^i, t_max^i], and by its remainder at t_max
+// (expm_remainder). For x0 in R0 it lies in the zonotope E_err; along the normal n of a halfspace
+// it is n' (x(t) + t f1 - y(t) - t f2) = c' x0 - d for every x0, with one c in c_tilde and one d
+// in d_tilde.
+//
+// The terms of E_err share one time where they share it in the series, and the box of the
+// remainders has one generator per axis. A single system.
+//
+// Raises Error::wrong_value if A is a batch of matrices, order < 1, t_min < 0, t_min > t_max, or f
+// has not one or two entries; Error::dimension_mismatch if R0, f, u or n do not have the dimension
+// dim.
 //
 // Syntax:
 //           TrajectoryError e = sys.trajectory_error(f, u, R0, t_min, t_max, t_c, order, n);
 //
 // Inputs:
 //           sys - a linear system, A a single matrix (dim, dim)
-//           f - the flow at the start and at the end of the interval, a list of two vectors (dim);
+//           f - the flows f1 and f2 that x and y follow in addition, a list of two vectors (dim);
 //             a list of one vector counts for both
 //           u - the constant input (dim)
 //           R0 - the initial set, a zonotope of dimension dim
-//           t_min - the start of the time interval
+//           t_min - the start of the time interval, at least 0
 //           t_max - the end of the time interval, at least t_min
 //           t_c - the expansion point
 //           order - the number of terms of the series, at least 1
@@ -27,18 +32,19 @@
 //
 // Outputs:
 //           e.error - the error set E_err, a zonotope of dimension dim
-//           e.c_tilde - the interval of the coefficients c_tilde, of dimension dim
-//           e.d_tilde - the interval of the offset d_tilde, of dimension 1
+//           e.c_tilde - the box of the coefficient c, of dimension dim
+//           e.d_tilde - the interval of the offset d, of dimension 1
 //
 // See also: homogeneous_solution, expm_remainder
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@linearSys/trajectoryError.m
+// CORALean: HybridDynamics/Operations/TrajectoryErrorFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -48,10 +54,12 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -61,118 +69,130 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Numbers in an interval --------------------------------------------------------------------------
 
-/// The scalar interval [mid - rad, mid + rad] times a zonotope: the center mid c, the generators
-/// mid G, rad c and rad G.
-Zonotope aux_scale(const Zonotope &Z, double mid, double rad) {
+/// The numbers in [low, high].
+struct Span {
+    double low, high;
+};
+
+/// Every s Z for one s in [t.low, t.high]: the middle m of t times Z, and [-1, 1] times the radius
+/// r of t times Z, as the center m c and the generators m G, r c and r G.
+Zonotope aux_scale(const Zonotope &Z, const Span &t) {
+    const double m = 0.5 * (t.low + t.high), r = std::max(t.high - m, m - t.low);
     const Tensor &c = Z.center(), &G = Z.generators();
-    return {c * mid, Tensor::concat({G * mid, (c * rad).expand_dims(-2), G * rad}, -2)};
+    return {c * m, Tensor::concat({G * m, (c * r).expand_dims(-2), G * r}, -2)};
+}
+
+/// The interval t times the values v, entry by entry: the lower and the upper ends.
+std::pair<Tensor, Tensor> aux_ends(const Tensor &v, const Span &t) {
+    const Tensor a = v * t.low, b = v * t.high;
+    return {a.minimum(b), a.maximum(b)};
 }
 
 
-// Time powers -------------------------------------------------------------------------------------
+// The series --------------------------------------------------------------------------------------
 
-/// The time powers t_min^i and t_max^i as midpoint and radius, for i = 1..order.
-struct TimePowers {
-    std::vector<double> mid, rad;
+/// The powers and the matrices of the series: t^(m+1) over the time interval and at t_c, and
+/// A^(m+1) and A^(m+2) over (m + 2)!, for m = 0, 1, ...
+struct Terms {
+    std::vector<Span> time;     ///< t^(m+1), one more than the matrices
+    std::vector<Span> moved;    ///< t^(m+1) - t_c^(m+1)
+    std::vector<double> center; ///< t_c^(m+1)
+    std::vector<Tensor> state;  ///< A^(m+2) / (m+2)!, for m = 0 .. order-2
+    std::vector<Tensor> input;  ///< A^(m+1) / (m+2)!, for m = 0 .. order-1
 };
 
-TimePowers aux_time_powers(double t_min, double t_max, int order) {
-    TimePowers t;
-    double low = t_min, high = t_max;
-    for (int i = 1; i <= order; ++i) {
-        t.mid.push_back(0.5 * (high + low));
-        t.rad.push_back(0.5 * (high - low));
+Terms aux_terms(const Tensor &A, double t_min, double t_max, double t_c, int order) {
+    Terms s;
+    double low = t_min, high = t_max, mid = t_c, factorial = 1;
+    Tensor power = A;
+    for (int m = 0; m < order; ++m) {
+        s.time.push_back({low, high});
+        s.moved.push_back({low - mid, high - mid});
+        s.center.push_back(mid);
+        factorial *= m + 2;
+        s.input.push_back(power * (1 / factorial));
+        power = A.matmul(power);
+        if (m + 1 < order) {
+            s.state.push_back(power * (1 / factorial));
+        }
         low *= t_min;
         high *= t_max;
+        mid *= t_c;
     }
-    return t;
-}
-
-
-// The steps ---------------------------------------------------------------------------------------
-
-/// The sets of the expansion: the start point, the centered set, the origin, the input as a point.
-struct Sets {
-    Zonotope x0, Y, origin, u_set;
-};
-
-/// The sets of the expansion of the initial set R0 and the input u.
-Sets aux_sets(const Zonotope &R0, const Tensor &u, int64_t dim) {
-    const Tensor &c0 = R0.center();
-    return {Zonotope(c0, c0.zeros_like({0, dim})), Zonotope(c0.zeros_like(), R0.generators()),
-            Zonotope(c0.zeros_like(), c0.zeros_like({0, dim})),
-            Zonotope(u, u.zeros_like({0, dim}))};
-}
-
-/// The series past the linear term: for the set, the input and the offset.
-struct Series {
-    Zonotope E_err, E_err_u, u_tilde;
-    Tensor c_center;
-    std::vector<Tensor> c_generators;
-};
-
-/// The series of the expansion at t_c up to the order, over the time interval of t.
-Series aux_series(const LinearSys &sys, const Sets &sets, const TimePowers &t, double t_c,
-                  int order) {
-    TaylorLinSys taylor(sys.A());
-    // powers of the expansion point, t_c^i
-    std::vector<double> tc(order + 1, 1.0);
-    for (int i = 1; i <= order; ++i) {
-        tc[i] = tc[i - 1] * t_c;
-    }
-    Series s{sets.origin, sets.origin, sets.origin, sys.A().zeros_like({sys.dim(), sys.dim()}), {}};
-    double factorial = 1.0;
-    for (int i = 1; i <= order; ++i) {
-        factorial *= i;
-        const Tensor Ai = taylor.Apower(i);
-        // the terms of the linearization error start at the square of A
-        if (i >= 2) {
-            const Zonotope moved =
-                aux_scale(sets.Y, t.mid[i - 2], t.rad[i - 2])
-                    .plus(aux_scale(sets.x0, t.mid[i - 2] - tc[i - 1], t.rad[i - 2]));
-            s.E_err = s.E_err.plus(moved.linear_map(Ai / factorial));
-            s.u_tilde =
-                s.u_tilde.plus(aux_scale(sets.x0, t.mid[0] * -tc[i - 1], t.rad[0] * -tc[i - 1])
-                                   .linear_map(Ai / factorial));
-            s.c_center = s.c_center + Ai * (t.mid[i - 1] / factorial);
-            s.c_generators.push_back(Ai * (t.rad[i - 1] / factorial));
-        }
-        // the input enters from the first power on
-        s.E_err_u = s.E_err_u.plus(aux_scale(sets.u_set, t.mid[i - 1] - tc[i], t.rad[i - 1])
-                                       .linear_map(Ai / (factorial * (i + 1))));
-    }
-    s.E_err = aux_scale(s.E_err.plus(s.E_err_u), t.mid[0], t.rad[0]);
-    s.u_tilde = s.u_tilde.plus(aux_scale(s.E_err_u, t.mid[0], t.rad[0]));
     return s;
 }
 
-/// The remainder of the series of e^{|A| t_max}, and the flow gap f1 - f2 scaled by the time
-/// interval, enter the errors; returns the remainder.
-Interval aux_remainders(const LinearSys &sys, Series &s, const Sets &sets, const Zonotope &R0,
-                        const std::vector<Tensor> &f, const TimePowers &t, double t_max,
-                        int order) {
-    const Interval E = sys.expm_remainder(t_max, order);
-    const Zonotope flow_gap((f[0] - f.back()), f[0].zeros_like({0, sys.dim()}));
-    const Zonotope gap = aux_scale(flow_gap, t.mid[0], t.rad[0]);
-    const Zonotope remainder_u = sets.u_set.linear_map(t_max * E);
-    s.E_err = s.E_err.plus(R0.linear_map(E)).plus(remainder_u).plus(gap);
-    s.u_tilde = s.u_tilde.plus(remainder_u).plus(gap);
-    return E;
+/// What the bounds of the remainder of the series, |R(t)| <= W for t in [0, t_max], make of the
+/// start and of the input.
+struct Remainder {
+    Tensor W;     ///< the bound of the entries
+    Tensor input; ///< that of the solution of the input, W t_max |u|
+};
+
+
+// The three outputs -------------------------------------------------------------------------------
+
+/// The error set: the series over the time interval, the gap f1 - f2 of the flow, and the box of
+/// the remainders.
+Zonotope aux_error(const Terms &s, const Remainder &r, const Zonotope &R0, const Tensor &u,
+                   const Tensor &gap) {
+    const int64_t n = u.size(0);
+    const Tensor none = u.zeros_like({0, n});
+    const Zonotope start(R0.center(), none), centered(u.zeros_like(), R0.generators());
+    // 1. the terms of the start, from the square of A on, and those of the input
+    Zonotope state(u.zeros_like(), none), input = state;
+    for (std::size_t m = 0; m < s.state.size(); ++m) {
+        const Zonotope moved = aux_scale(centered, s.time[m]).plus(aux_scale(start, s.moved[m]));
+        state = state.plus(moved.linear_map(s.state[m]));
+    }
+    for (std::size_t m = 0; m < s.input.size(); ++m) {
+        input = input.plus(aux_scale(Zonotope(u, none), s.moved[m]).linear_map(s.input[m]));
+    }
+    // 2. all of it times one time of the interval
+    const Zonotope series = aux_scale(state.plus(input).plus(Zonotope(gap, none)), s.time[0]);
+    // 3. the box of the remainders
+    const Interval box = R0.interval();
+    const Tensor reach = box.inf().abs().maximum(box.sup().abs()).expand_dims(-1);
+    const Tensor radius = r.W.matmul(reach) + r.input;
+    return series.plus(Zonotope(u.zeros_like(), u.eye_like(n).multiply(radius)));
 }
 
-/// The errors with c_tilde = A_tilde' n (the center maps, each generator keeps its sign, the rest
-/// adds up) and d_tilde, for the normal n as a column.
-TrajectoryError aux_tilde(const Series &s, const Interval &E, const Tensor &n) {
-    const Tensor n_col = n.expand_dims(-1);
-    const Tensor center = s.c_center.matrix_transpose().matmul(n_col);
-    Tensor radius = E.sup().matrix_transpose().matmul(n_col.abs());
-    for (const Tensor &G : s.c_generators) {
-        radius = radius + G.matrix_transpose().matmul(n_col).abs();
+/// The bounds of n' (e^{A t} - I - A t): the error along n is this times the start, less the
+/// offset.
+Interval aux_coefficient(const Terms &s, const Remainder &r, const Tensor &n_row) {
+    Tensor low = n_row.zeros_like(), high = low;
+    for (std::size_t m = 0; m < s.state.size(); ++m) {
+        const auto [a, b] = aux_ends(n_row.matmul(s.state[m]), s.time[m + 1]);
+        low = low + a;
+        high = high + b;
     }
-    const Interval c_tilde{(center - radius).squeeze(-1), (center + radius).squeeze(-1)};
-    const Interval d_tilde = (s.u_tilde.linear_map(n_col.matrix_transpose()) * -1.0).interval();
-    return {s.E_err, c_tilde, d_tilde};
+    const Tensor rest = n_row.abs().matmul(r.W);
+    return {(low - rest).squeeze(-2), (high + rest).squeeze(-2)};
+}
+
+/// The bounds of the offset: -n' times the error from the start 0.
+Interval aux_offset(const Terms &s, const Remainder &r, const Tensor &n_row, const Tensor &c0,
+                    const Tensor &u, const Tensor &gap) {
+    // 1. the terms of the expansion point c0, those of the input and the gap of the flow
+    const Tensor zero = n_row.zeros_like({1, 1});
+    Tensor of_start = zero, low = zero, high = zero;
+    for (std::size_t m = 0; m < s.state.size(); ++m) {
+        of_start = of_start + n_row.matmul(s.state[m]).matmul(c0.expand_dims(-1)) * -s.center[m];
+    }
+    for (std::size_t m = 0; m < s.input.size(); ++m) {
+        const auto [a, b] =
+            aux_ends(n_row.matmul(s.input[m]).matmul(u.expand_dims(-1)), s.moved[m]);
+        low = low + a;
+        high = high + b;
+    }
+    const Tensor flow = n_row.matmul(gap.expand_dims(-1));
+    // 2. all of it times one time of the interval, and the remainder of the input
+    const Tensor lower = aux_ends(of_start + low + flow, s.time[0]).first;
+    const Tensor upper = aux_ends(of_start + high + flow, s.time[0]).second;
+    const Tensor rest = n_row.abs().matmul(r.input);
+    return {((upper + rest) * -1.0).squeeze(-1), ((lower - rest) * -1.0).squeeze(-1)};
 }
 
 
@@ -182,9 +202,9 @@ TrajectoryError aux_tilde(const Series &s, const Interval &E, const Tensor &n) {
 void aux_check_inputs(const LinearSys &self, int order, double t_min, double t_max,
                       const std::vector<Tensor> &f, const Zonotope &R0, const Tensor &u,
                       const Tensor &n) {
-    if (!(self.A().ndim() == 2 && order >= 1 && t_min <= t_max)) {
+    if (!(self.A().ndim() == 2 && order >= 1 && t_min >= 0 && t_min <= t_max)) {
         CORA_FAIL(Error::wrong_value, std::string("needs a single system, order >= 1 and "
-                                                  "t_min <= t_max"));
+                                                  "0 <= t_min <= t_max"));
     }
     if (!(f.size() == 1 || f.size() == 2)) {
         CORA_FAIL(Error::wrong_value, std::string("f holds one or two flow values"));
@@ -214,16 +234,15 @@ TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const 
         aux_check_inputs(*this, order, t_min, t_max, f, R0, u, n);
     }
 
-    // 1. the sets of the expansion: the centered set, the start point and the input as a point
-    const Sets sets = aux_sets(R0, u, dim());
-    // 2. the powers of the time interval
-    const TimePowers t = aux_time_powers(t_min, t_max, order);
-    // 3. the series past the linear term: for the set, the input and the offset
-    Series series = aux_series(*this, sets, t, t_c, order);
-    // 4. the remainder of the series, and the flow gap
-    const Interval E = aux_remainders(*this, series, sets, R0, f, t, t_max, order);
-    // 5. the errors for the normal as a column
-    return aux_tilde(series, E, n);
+    // 1. the powers of the time and of A
+    const Terms terms = aux_terms(A(), t_min, t_max, t_c, order);
+    // 2. the bounds of the remainder of the series up to t_max
+    const Tensor W = expm_remainder(t_max, order).sup();
+    const Remainder remainder{W, (W * t_max).matmul(u.abs().expand_dims(-1))};
+    // 3. the error set, and the error along the normal
+    const Tensor gap = f[0] - f.back(), n_row = n.expand_dims(-2);
+    return {aux_error(terms, remainder, R0, u, gap), aux_coefficient(terms, remainder, n_row),
+            aux_offset(terms, remainder, n_row, R0.center(), u, gap)};
 }
 
 } // namespace cora::dynamics

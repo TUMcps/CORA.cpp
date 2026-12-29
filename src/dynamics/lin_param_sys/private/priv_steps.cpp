@@ -1,7 +1,8 @@
 // priv_steps - the mappings and the steps of a linear parametric system
 //
 // The steps of varying parameters and of more than one generator, and those of a location of a
-// hybrid automaton, which have no theorem; one constant parameter takes priv_one_param.
+// hybrid automaton; one constant parameter takes priv_one_param. The steps of
+// constant parameters are proven to enclose every run; those of varying parameters are not.
 //
 // The first step maps R by M1 = eZ + mid(eI) and M2 = eI - mid(eI), encloses R and its image
 // shifted by Rtrans, adds F R, inputCorr and -Rtrans and the input solution, and reduces. A later
