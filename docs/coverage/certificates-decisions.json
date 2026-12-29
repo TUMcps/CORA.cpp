@@ -44,6 +44,8 @@
   }
  },
  "overrides": {
+  "road.vehicleBody": {"status": "reals", "reason": "at the reals, the new cells keep the total probability if they cover the widened old ones", "lean": ["Road.vehicleBodyFloat"], "theorems": ["Road.vehicleBodyFloat_mass"]},
+  "road.deviationProbability": {"status": "reals", "reason": "at the reals, both the 16 probabilities and the displayed ones keep the total of the states' probabilities", "lean": ["Road.deviationProbabilityFloat"], "theorems": ["Road.deviationProbabilityFloat_mass"]},
   "road.rectangle": {"status": "one-sided", "reason": "at the reals, rectangles reported apart are disjoint", "lean": ["Road.rectangleIsIntersecting"], "flags": ["dtype:elemOverride"], "theorems": ["Road.rectangleIsIntersecting_disjoint"]},
   "road.rot2d": {"status": "reals", "reason": "at the reals, the point is turned by the angle and keeps its length", "lean": ["Road.rot2dFloat"], "flags": ["dtype:elemOverride"], "theorems": ["Road.rot2dFloat_rotates"]},
   "road.segCenter": {"status": "reals", "reason": "at the reals, the center lies across the middle of the chord, inside the lane", "lean": ["Road.segCenterFloat"], "theorems": ["Road.segCenterFloat_in_lane"]},
@@ -4094,6 +4096,7 @@
   ]
  },
  "row_limits": {
+  "others/ProbOccupancyPrediction/vehicleBodyDistribution": "the total probability is kept only where the new cells cover every widened old cell",
   "specification/stl/combineAtomicPropositions": "formulas whose predicates are linear comparisons: the polytope of each proposition (an outer set for strict comparisons); level sets of nonlinear ones are not compared",
   "contDynamics/contDynamics/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
   "hybridDynamics/hybridAutomaton/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",

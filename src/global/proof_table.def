@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("94d939a8f3a4c34b6f84256707c2fb86b3163f25")
+PROOF_COMMIT("9bdec41d694187dfe4218be5b74133a320dd31d2")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3183,6 +3183,13 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "road.deviationProbability",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, both the 16 probabilities and the "
+    "displayed ones keep the total of the states' probabilities",
+    "",
+    "")
+PROOF_OP(
     "road.rectangle",
     conditional,
     "a certificate of the kind `one-sided` only: at the reals, rectangles reported apart are "
@@ -3215,6 +3222,13 @@ PROOF_OP(
     conditional,
     "a certificate of the kind `reals` only: at the reals, the corners lie across the lane, "
     "inside it and one segment apart",
+    "",
+    "")
+PROOF_OP(
+    "road.vehicleBody",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the new cells keep the total "
+    "probability if they cover the widened old ones",
     "",
     "")
 PROOF_OP("rtl.and", proven, "", "CORALean.Rtl.and?_spec", "")
@@ -6663,22 +6677,27 @@ PROOF_ROW(
 PROOF_ROW(
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
     "",
-    "road.convertInteractionMatrix road.createPath road.rot2d road.segCenter road.segData road."
-    "segPolytope",
+    "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
+    "segCenter road.segData road.segPolytope road.vehicleBody",
     "")
 PROOF_ROW("others/ProbOccupancyPrediction/rot2d", "", "road.rot2d", "")
 PROOF_ROW(
     "others/ProbOccupancyPrediction/segmentCenter",
     "",
-    "road.convertInteractionMatrix road.createPath road.rot2d road.segCenter road.segData road."
-    "segPolytope",
+    "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
+    "segCenter road.segData road.segPolytope road.vehicleBody",
     "")
 PROOF_ROW(
     "others/ProbOccupancyPrediction/segmentData",
     "",
-    "road.convertInteractionMatrix road.createPath road.rot2d road.segCenter road.segData road."
-    "segPolytope",
+    "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
+    "segCenter road.segData road.segPolytope road.vehicleBody",
     "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution",
+    "",
+    "road.vehicleBody",
+    "the total probability is kept only where the new cells cover every widened old cell")
 PROOF_ROW("others/intervalMatrix/abs", "", "intervalMatrix.abs", "")
 PROOF_ROW("others/intervalMatrix/center", "", "intervalMatrix.center", "")
 PROOF_ROW("others/intervalMatrix/contains", "", "intervalMatrix.contains", "")
@@ -6856,6 +6875,7 @@ PROOF_ROW(
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "given dividers; the even cuts of a box are not compared with a construction of CORALean")
 PROOF_ROW("others/road/createPath", "", "road.createPath", "")
+PROOF_ROW("others/road/deviationProbability", "", "road.deviationProbability", "")
 PROOF_ROW("others/road/segCenter", "", "road.segCenter", "")
 PROOF_ROW("others/road/segData", "", "road.segData", "")
 PROOF_ROW("others/road/segPolytope", "", "road.segPolytope", "")

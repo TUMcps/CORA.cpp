@@ -1,5 +1,5 @@
 {
- "coralean_commit": "94d939a8f3a4c34b6f84256707c2fb86b3163f25",
+ "coralean_commit": "9bdec41d694187dfe4218be5b74133a320dd31d2",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -18086,6 +18086,29 @@
     "others/road/createPath"
    ]
   },
+  "road.deviationProbability": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.deviationProbabilityFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.deviationProbabilityFloat_mass",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, both the 16 probabilities and the displayed ones keep the total of the states' probabilities",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/deviationProbability"
+   ]
+  },
   "road.rectangle": {
    "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
    "lean": [
@@ -18196,6 +18219,29 @@
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segPolytope"
+   ]
+  },
+  "road.vehicleBody": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.vehicleBodyFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.vehicleBodyFloat_mass",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the new cells keep the total probability if they cover the widened old ones",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution"
    ]
   },
   "rtl.and": {
@@ -35217,10 +35263,12 @@
    "ops": [
     "road.convertInteractionMatrix",
     "road.createPath",
+    "road.deviationProbability",
     "road.rot2d",
     "road.segCenter",
     "road.segData",
-    "road.segPolytope"
+    "road.segPolytope",
+    "road.vehicleBody"
    ],
    "certified": true,
    "rows": {
@@ -35235,10 +35283,12 @@
      "ops": [
       "road.convertInteractionMatrix",
       "road.createPath",
+      "road.deviationProbability",
       "road.rot2d",
       "road.segCenter",
       "road.segData",
-      "road.segPolytope"
+      "road.segPolytope",
+      "road.vehicleBody"
      ],
      "certified": true,
      "kind": "reals"
@@ -35254,10 +35304,12 @@
      "ops": [
       "road.convertInteractionMatrix",
       "road.createPath",
+      "road.deviationProbability",
       "road.rot2d",
       "road.segCenter",
       "road.segData",
-      "road.segPolytope"
+      "road.segPolytope",
+      "road.vehicleBody"
      ],
      "certified": true,
      "kind": "reals"
@@ -35266,10 +35318,19 @@
      "ops": [
       "road.convertInteractionMatrix",
       "road.createPath",
+      "road.deviationProbability",
       "road.rot2d",
       "road.segCenter",
       "road.segData",
-      "road.segPolytope"
+      "road.segPolytope",
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution": {
+     "ops": [
+      "road.vehicleBody"
      ],
      "certified": true,
      "kind": "reals"
@@ -35277,6 +35338,13 @@
     "others/road/createPath": {
      "ops": [
       "road.createPath"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/deviationProbability": {
+     "ops": [
+      "road.deviationProbability"
      ],
      "certified": true,
      "kind": "reals"

@@ -4,8 +4,10 @@
 // rot2d turns by the angle (`Road.rot2dFloat_rotates`), the centers of the segments lie across the
 // lane inside it (`Road.segCenterFloat_in_lane`, `Road.segDataFloat_in_lane`), the corners cut the
 // lane into segments of one width (`Road.segPolytopeFloat_tiles`), a created path steps by the
-// segment length (`Road.createPathFloat_steps`) and the interaction matrix holds every block entry
-// (`Road.convertInteractionMatrix_entry`). Certificates of the kind `reals`.
+// segment length (`Road.createPathFloat_steps`), the interaction matrix holds every block entry
+// (`Road.convertInteractionMatrix_entry`) and the vehicle body keeps the probability on cells that
+// cover it (`Road.vehicleBodyFloat_mass`), as do the deviation probabilities of a lane change
+// (`Road.deviationProbabilityFloat_mass`). Certificates of the kind `reals`.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
@@ -21,15 +23,19 @@
 // ORACLE: discrDynamics/ProbOccupancyPrediction/getPolytopeForSegment.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/@road/createPath.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/interaction/convertInteractionMatrix.m [reals]
+// ORACLE: discrDynamics/ProbOccupancyPrediction/vehicleBodyDistribution.m [reals]
+// ORACLE: discrDynamics/ProbOccupancyPrediction/@road/deviationProbability.m [reals]
 
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/partition/partition.h"
 #include "cora/dynamics/road/occupancy.h"
 #include "cora/dynamics/road/road.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -123,6 +129,66 @@ void aux_convert(oracle::Random &rnd) {
                        {{"blocks", lean::Wire(blocks)}, {"Uf", Uf}, {"Ul", Ul}, {"Nf", Nf}, {"Nl", Nl}}));
 }
 
+/// The body over random old cells, onto new cells that cover them or not.
+void aux_vehicle_body(oracle::Random &rnd) {
+    for (const double half_width : {3.0, 0.8}) {
+        const Partition old_cells(sets::Interval(Tensor({-2.0}), Tensor({1.9})), {7});
+        const Partition new_cells(sets::Interval(Tensor({-half_width}), Tensor({half_width})), {9});
+        const double stretch = rnd.uniform(0.1, 1.5);
+        std::vector<double> p(7);
+        for (double &x : p) {
+            x = rnd.uniform(0.0, 1.0);
+        }
+        p[2] = 0.0;
+        const Tensor probabilities = Tensor::from_data(p, {7});
+        aux_same("vehicleBodyDistribution",
+                 vehicle_body_distribution(old_cells, new_cells, stretch, probabilities)
+                     .reshape({9, 1}),
+                 lean::ask("road.vehicleBody",
+                           {{"old", lean::Wire(Tensor::from_data(old_cells.dividers()[0], {8}))},
+                            {"new", lean::Wire(Tensor::from_data(new_cells.dividers()[0], {10}))},
+                            {"stretch", stretch},
+                            {"p", lean::Wire(probabilities)}}));
+    }
+}
+
+/// The dividers of n cells of [a, b].
+Tensor aux_dividers(double a, double b, int64_t n) {
+    const Partition cells(sets::Interval(Tensor({a}), Tensor({b})), {n});
+    return Tensor::from_data(cells.dividers()[0], {n + 1});
+}
+
+/// A lane change over random probabilities of its states, and constant driving.
+void aux_deviation(oracle::Random &rnd) {
+    const Road road(2.0, 1.0, 8);
+    const int64_t T = 3;
+    std::vector<double> weights(std::size_t(11 * T));
+    for (double &x : weights) {
+        x = rnd.uniform(0.0, 0.2);
+    }
+    weights[4] = 0.0;
+    const Tensor lc = Tensor::from_data(weights, {T, 11});
+    const DeviationProbability mine = road.deviation_probability(lc);
+    const lean::Reply r = lean::ask("road.deviationProbability",
+                                    {{"std", lean::Wire(aux_dividers(-2.0, 2.0, 8))},
+                                     {"field", lean::Wire(aux_dividers(-4.0, 4.0, 16))},
+                                     {"body", lean::Wire(aux_dividers(-4.0, 4.0, 14))},
+                                     {"lc", lean::Wire(lc)}});
+    aux_same("deviationProbability lanes",
+             Tensor::concat({mine.left, mine.right}, 1), r);
+    aux_same("deviationProbability shown",
+             Tensor::concat({mine.displayed_left, mine.displayed_right}, 1), r, "shown");
+    // constant driving: the fixed weights, spread as by the vehicle body
+    const DeviationProbability constant = road.deviation_probability(int64_t{1});
+    const Tensor standard({0.0, 0.0, 1.0 / 6, 2.0 / 6, 2.0 / 6, 1.0 / 6, 0.0, 0.0});
+    test::check(constant.left.data() == standard.data(), "deviationProbability: the weights");
+    aux_same("deviationProbability constant", constant.displayed_left.reshape({7, 1}),
+             lean::ask("road.vehicleBody", {{"old", lean::Wire(aux_dividers(-2.0, 2.0, 8))},
+                                            {"new", lean::Wire(aux_dividers(-2.0, 2.0, 7))},
+                                            {"stretch", 2.0},
+                                            {"p", lean::Wire(standard)}}));
+}
+
 } // namespace
 
 
@@ -136,6 +202,8 @@ int main() {
     oracle::run("road.createPath", aux_create_path);
     oracle::run("road.segPolytope", aux_segments);
     oracle::run("road.convertInteractionMatrix", aux_convert);
+    oracle::run("road.vehicleBody", aux_vehicle_body);
+    oracle::run("road.deviationProbability", aux_deviation);
     return test::finish("lean road geometry");
 }
 
