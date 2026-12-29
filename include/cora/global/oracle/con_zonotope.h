@@ -40,8 +40,6 @@
 
 namespace cora::lean {
 
-class Polytope;
-
 /// A constrained zonotope of exact values, computed by CORALean.
 class ConZonotope {
   public:
@@ -71,10 +69,6 @@ class ConZonotope {
 
     /// Whether every error interval is empty and there are no inequality rows.
     bool exact() const;
-
-    /// The facets of the lifted zonotope cut at 0 (`conZonotope.polytope`); p is the steps of the
-    /// oracle's root.
-    Polytope polytope(int p = 20) const;
 
     /// The interval the oracle proves to enclose the set (`conZonotope.interval`).
     Interval interval() const;
