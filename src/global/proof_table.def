@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("f0b3f952ba009eb1b11b7455bfe78aef4bbd2a27")
+PROOF_COMMIT("e08e36cf7e61ea43f618544f11b1857f39e84fcd")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1570,6 +1570,8 @@ PROOF_OP(
     "CORALean.LinearReset.synchronizeFloat_offset_outer;CORALean.LinearReset.synchronizeFloat_"
     "outer",
     "")
+PROOF_OP("linearSys.backReachPoint", proven, "", "CORALean.LinearSys.backReachPointFloat_outer", "")
+PROOF_OP("linearSys.backReachRows", proven, "", "CORALean.LinearSys.backReachRowsFloat_sound", "")
 PROOF_OP(
     "linearSys.balanceScale",
     unproven,
@@ -2548,6 +2550,21 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSys.falsifyTreesFloat_sound",
     "only the answer 'falsified' is proven")
+PROOF_OP("nonlinearSys.innerBoxHeld", proven, "", "CORALean.Float.Interval.holdsRows_sound", "")
+PROOF_OP(
+    "nonlinearSys.innerCut",
+    proven,
+    "",
+    "CORALean.NonlinearSys.innerCutFloat_mem;CORALean.NonlinearSys.innerReachFloat_subset_"
+    "reachSetExact;CORALean.NonlinearSys.innerStepFloat_subset_reachSetExact",
+    "")
+PROOF_OP(
+    "nonlinearSys.innerError",
+    proven,
+    "",
+    "CORALean.NonlinearSys.innerErrorFloat_mem;CORALean.NonlinearSys.innerReachFloat_subset_"
+    "reachSetExact;CORALean.NonlinearSys.innerStepFloat_subset_reachSetExact",
+    "")
 PROOF_OP(
     "nonlinearSys.isequalExact",
     proven,
@@ -4415,6 +4432,13 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/contDynamics/linReachInner",
+    "",
+    "nonlinearSys.innerBoxHeld nonlinearSys.innerCut nonlinearSys.innerError",
+    "tensor order 2 (the default), while linear programs are checked (on lean): every state of "
+    "the set at the end of the step is reached under the center of the input set; no set over "
+    "the step")
+PROOF_ROW(
     "contDynamics/contDynamics/observe",
     "",
     "nonlinearSysDT.observeStripBased",
@@ -4658,6 +4682,13 @@ PROOF_ROW(
     "linearSys.verifyZonotopeRun linearSys.verifyZonotopeWitnesses",
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
+PROOF_ROW(
+    "contDynamics/linearSys/reachBackward",
+    "",
+    "linearSys.backReachPoint linearSys.backReachRows nonlinearSys.innerBoxHeld",
+    "the default, the outer set at -t_final of backward_ae, for a bounded target, while linear "
+    "programs are checked (on lean): it holds every state that cannot avoid the target, or is "
+    "empty if there is none; not the inner sets, backward_ea and the sets over the steps")
 PROOF_ROW(
     "contDynamics/linearSys/reachInner",
     "",
@@ -5022,6 +5053,13 @@ PROOF_ROW(
     "",
     "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reachPolyAdaptive",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/reachInner",
+    "",
+    "nonlinearSys.innerBoxHeld nonlinearSys.innerCut nonlinearSys.innerError",
+    "the algorithm of the Minkowski difference (inner_minkdiff, the only one here) at tensor "
+    "order 2, while linear programs are checked (on lean): every state of the sets at the step "
+    "times is reached under the center of the input set; no sets over the steps")
 PROOF_ROW(
     "contDynamics/nonlinearSys/reach_adaptive",
     "",
@@ -9491,6 +9529,15 @@ PROOF_FILE(
     "src/dynamics/linear_sys/particular_solution_time_varying.cpp",
     "contDynamics/linearSys/particularSolution_timeVarying")
 PROOF_FILE("src/dynamics/linear_sys/post.cpp", "contDynamics/linearSys/post")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_back_reach_parts.cpp",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_back_reach_point.cpp",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_back_reach_point.h",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_block.cpp", "coracpp/linearSys/block_ops")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_canonical_input.cpp",
@@ -10008,6 +10055,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_error_radius_float.cpp",
     "contDynamics/nonlinearSys/linReach_adaptive")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/private/priv_inner_cut.cpp",
+    "contDynamics/contDynamics/linReachInner")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_lin_loop.h",
     "contDynamics/contDynamics/linReach")

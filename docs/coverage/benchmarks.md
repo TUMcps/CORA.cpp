@@ -22,10 +22,10 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 7090 | 6935 | 6922 | 36 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
-| NLN | 12 | 7035 | 6851 | 6838 | 35 | 37 | 112 | 0 | 0 | 0 | 208 | 395 |
-| AINNCS | 26 | 3562 | 3519 | 3519 | 5 | 12 | 26 | 0 | 0 | 0 | 227 | 376 |
-| VNN-COMP | 79 | 4044 | 3915 | 3915 | 7 | 63 | 59 | 0 | 0 | 0 | 412 | 101 |
+| AFF | 51 | 7089 | 6934 | 6921 | 36 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
+| NLN | 12 | 7034 | 6850 | 6837 | 35 | 37 | 112 | 0 | 0 | 0 | 208 | 395 |
+| AINNCS | 26 | 3561 | 3518 | 3518 | 5 | 12 | 26 | 0 | 0 | 0 | 227 | 376 |
+| VNN-COMP | 79 | 4044 | 3910 | 3910 | 12 | 63 | 59 | 0 | 0 | 0 | 412 | 101 |
 
 ### Lines that are not counted, by kind
 

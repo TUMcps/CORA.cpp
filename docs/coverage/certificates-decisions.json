@@ -44,6 +44,13 @@
   }
  },
  "overrides": {
+  "conZonotope.polytope": {"status": "proven", "reason": "the facet rows of the lifted zonotope, cut at 0 in the constraint coordinates, hold every point of the set on sound floats", "lean": ["Float.ConZonotope.hPolytopeFacets"], "theorems": ["Float.ConZonotope.hPolytopeFacets_contains"]},
+  "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
+  "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
+  "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "nonlinearSys.innerBoxHeld": {"status": "proven", "reason": "the handler runs `Interval.holdsRows` with the box, the normals and the offsets of the request: a true proves that the box holds the polytope", "lean": ["Float.Interval.holdsRows"], "theorems": ["Float.Interval.holdsRows_sound"]},
   "linProbSys.step": {
    "status": "proven",
    "reason": "the mean of every run lies in the sets of the step and its covariance below the returned one, over the step and at its end",
@@ -4576,6 +4583,12 @@
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+    "contSet/conZonotope/polytope": "generators of the lifted zonotope in general position, as the facet enumeration expects",
+    "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
+    "contSet/probZonotope/vertices_": "sets in the plane",
+  "contDynamics/nonlinearSys/reachInner": "the algorithm of the Minkowski difference (inner_minkdiff, the only one here) at tensor order 2, while linear programs are checked (on lean): every state of the sets at the step times is reached under the center of the input set; no sets over the steps",
+  "contDynamics/contDynamics/linReachInner": "tensor order 2 (the default), while linear programs are checked (on lean): every state of the set at the end of the step is reached under the center of the input set; no set over the step",
+  "contDynamics/linearSys/reachBackward": "the default, the outer set at -t_final of backward_ae, for a bounded target, while linear programs are checked (on lean): it holds every state that cannot avoid the target, or is empty if there is none; not the inner sets, backward_ea and the sets over the steps",
   "contDynamics/linParamSys/initReach": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms; the steps of several parameters that change arbitrarily have no theorem",
   "contDynamics/linParamSys/post": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms; the steps of several parameters that change arbitrarily have no theorem",
   "contDynamics/linParamSys/initReach_inputDependence": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms",
