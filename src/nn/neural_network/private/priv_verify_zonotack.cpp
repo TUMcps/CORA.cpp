@@ -40,6 +40,7 @@
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_layers.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "sets/con_zonotope/private/priv.h"
@@ -260,6 +261,9 @@ Tensor ConZonotopeBounding::aux_margins(const ZonoPropagation &out) const {
     Tensor lower = Ac - AG - b_.reshape({P_ * K_});
     if (out.dr.defined()) {
         lower = lower - out.dr.matmul(abs_at_);
+    }
+    if (net_->outward) {
+        lower = lower - priv_output_rounding(out.c, out.G, out.dr, abs_at_, b_.reshape({P_ * K_}));
     }
     return priv_sure_lower(lower).reshape({B, P_, K_});
 }

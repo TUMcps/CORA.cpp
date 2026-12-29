@@ -71,8 +71,10 @@ computed to nearest as well, and `N` operations behind one entry:
 
     e(k, M; N) = 2 (k + 4) u M + 4 N t        for (k + 4) u <= 2^-10; NaN counts as +inf
 
-The exact error is at most `g (|W| |x| + |b|) + N t` with `g = k u / (1 - k u)`. The factor 2 pays for
-the rounding of `M`, of `e` and of adding `e` to a sum of at most `M`. `up(S)` stands for
+The products are the usual sums of products (no fast, Strassen-like kernel). The exact error is at most
+`g (|W| |x| + |b|) + N t` with `g = k u / (1 - k u)`. The factor 2 pays for the rounding of `M`, of `e`
+and of adding `e` to a sum, which must be at most `M`: every step keeps this condition. Where
+`(k + 4) u <= 2^-10` is not true, or `M` is infinite or no number, `e` is `+inf`. `up(S)` stands for
 `S + e(k, S; k)`, the upper bound of a computed sum of `k` nonnegative numbers.
 
 **The set.** `(c, G, dr)` is `{c + G' beta + p : |beta| <= 1, |p| <= dr}` with `r` generators `G_i` and
@@ -113,7 +115,7 @@ at most the sum of its entries' errors, so everything goes to `d`.
 | Step | Computed | Added to `d` |
 |---|---|---|
 | the unsafe set `A y <= b` | `C = A G`, `d = b - A c + abs(A) dr + margin` | `e_out + e(3, abs(margin) + abs(d); 3)` |
-| a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none: both children take the same number, so they cover every `beta` |
+| a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none, provided that the split changes no line of a ReLU: then both children have the same set and take the same number, so they cover every `beta` |
 | a split that is remembered | the same `+ dr` | `e(3, abs(p) + abs(c) + dr; 3)`; `dr` is above 0 here, so the row is always raised (`remember_point_splits_only` has no point center left) |
 | the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
 | a factor's bound, `q` factors, box `[f_l, f_h]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 4, abs(d) + sum_k abs(C_k) max(abs(f_l), abs(f_h)); 2 q)` before the division, then the end one float64 step outward |

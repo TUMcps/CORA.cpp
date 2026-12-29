@@ -130,6 +130,8 @@ class ZonoNet {
     /// forward without a record: a layer's slots are the neurons of an error above 0 alone (at
     /// most slots[k], and while the generators stay within these bytes; 0: slots[k] always).
     int64_t dynamic_slot_bytes = 0;
+    /// whether forward adds what every step rounds to the radii (priv_outward.h)
+    bool outward = false;
     /// The deadline of the passes: evaluate, sensitivity, forward and the reverse and backward
     /// passes check it once per layer (check_deadline raises, is_deadline tells).
     double deadline = std::numeric_limits<double>::infinity();

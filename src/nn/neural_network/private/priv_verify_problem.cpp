@@ -187,6 +187,7 @@ aux_default_confirm(const NeuralNetwork &net, const NnProperty &prop, std::vecto
 
 // The problem -------------------------------------------------------------------------------------
 
+// NOLINT(length): one statement per member of the problem
 NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
                      const NnVerifyOptions &options, ConfirmFn confirm)
     : property_(property), options_(options), confirm_(std::move(confirm)) {
@@ -196,9 +197,9 @@ NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
     // 2. the network for the search, in the search dtype, which the options keep from here on
     const DType search = aux_search_dtype(options, *net_);
     options_.dtype = search;
-    options_.outward_rounding = aux_outward(options, *net_);
     net32_ = aux_network(net, search, options.device, options.native_conv);
-    // 3. the memory budgets: the options', else the default and the memory budget
+    // 3. outward rounding or not; the memory budgets: the options', else the default
+    options_.outward_rounding = aux_outward(options, *net_);
     memory_budget = options.memory_budget > 0 ? options.memory_budget : kBudget;
     batch_memory_budget =
         options.batch_memory_budget > 0 ? options.batch_memory_budget : memory_budget;
