@@ -18,7 +18,7 @@
 //
 // Inputs:
 //           lp - the program: cost, inequality and equality constraints, bounds
-//           check - optional: whether the answer is checked exactly; default: linprog_checked()
+//           check - optional: whether the answer is checked; default: see linprog.h
 //           costs - the costs (n) to minimize over the constraints of lp, one vector per result
 //           G - matrix, one row per entry of c, n columns, row-major
 //           c - offset vector
@@ -51,6 +51,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -133,6 +134,69 @@ std::vector<std::vector<double>> aux_hint_costs(const std::vector<double> &G,
     return costs;
 }
 
+
+// Whether to check --------------------------------------------------------------------------------
+
+/// Numbers beyond 2^40 and rows below 2^-40 are out of reach of the solver's absolute tolerances.
+constexpr int kSolverRange = 40;
+
+/// Whether some finite entry is larger than 2^kSolverRange.
+bool aux_has_huge(const std::vector<double> &v) {
+    return std::any_of(v.begin(), v.end(), [](double x) {
+        return std::isfinite(x) && std::abs(x) > std::ldexp(1.0, kSolverRange);
+    });
+}
+
+/// Whether a row of A x <= b (or =) has entries, all of them below 2^-kSolverRange.
+bool aux_has_tiny_row(const std::vector<double> &A, const std::vector<double> &b, std::size_t n) {
+    for (std::size_t i = 0; i < b.size() && (i + 1) * n <= A.size(); ++i) {
+        double largest = std::abs(b[i]);
+        for (std::size_t j = 0; j < n; ++j) {
+            largest = std::max(largest, std::abs(A[i * n + j]));
+        }
+        if (largest > 0 && largest < std::ldexp(1.0, -kSolverRange)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// Whether there are costs, all of them nonzero ones below 2^-kSolverRange.
+bool aux_has_tiny_cost(const std::vector<std::vector<double>> &costs) {
+    return std::any_of(costs.begin(), costs.end(), [](const std::vector<double> &f) {
+        double largest = 0;
+        for (const double x : f) {
+            largest = std::max(largest, std::abs(x));
+        }
+        return largest > 0 && largest < std::ldexp(1.0, -kSolverRange);
+    });
+}
+
+/// Whether the answer is checked: as said, else by the setting, which under "auto" also checks a
+/// program that is badly scaled.
+bool aux_checks(std::optional<bool> check, const LinProg &lp,
+                const std::vector<std::vector<double>> &costs) {
+    if (check) {
+        return *check;
+    }
+    const std::size_t n = std::size_t(lp.n);
+    return linprog_checked_if(
+        aux_has_huge(lp.Aineq) || aux_has_huge(lp.bineq) || aux_has_huge(lp.Aeq) ||
+        aux_has_huge(lp.beq) || aux_has_huge(lp.lb) || aux_has_huge(lp.ub) ||
+        std::any_of(costs.begin(), costs.end(), aux_has_huge) || aux_has_tiny_cost(costs) ||
+        aux_has_tiny_row(lp.Aineq, lp.bineq, n) || aux_has_tiny_row(lp.Aeq, lp.beq, n));
+}
+
+
+/// aux_checks of the functions d'(c + G x), whose G and c count as well.
+bool aux_checks_affine(std::optional<bool> check, const LinProg &lp, const std::vector<double> &G,
+                       const std::vector<double> &c,
+                       const std::vector<std::vector<double>> &directions) {
+    return aux_checks(check, lp, directions) ||
+           (!check && linprog_checked_if(aux_has_huge(G) || aux_has_huge(c)));
+}
+
+
 /// d'c in doubles.
 double aux_offset(const std::vector<double> &d, const std::vector<double> &c) {
     double offset = 0.0;
@@ -166,6 +230,17 @@ void aux_shift(std::vector<LinProgResult> &rs, const std::vector<std::vector<dou
     }
 }
 
+/// The answers of the functions d'(c + G x): checked against them exactly, and their values and,
+/// unchecked, their bounds shifted by d'c.
+void aux_finish(const LinProg &lp, const std::vector<std::vector<double>> &directions,
+                const std::vector<double> &G, const std::vector<double> &c,
+                std::vector<LinProgResult> &rs, bool check) {
+    if (check) {
+        detail::priv_linprog_certify(lp, directions, &G, &c, rs);
+    }
+    aux_shift(rs, directions, c, check);
+}
+
 } // namespace
 
 
@@ -173,15 +248,16 @@ void aux_shift(std::vector<LinProgResult> &rs, const std::vector<std::vector<dou
 
 // Linear programs ---------------------------------------------------------------------------------
 
-LinProgResult linprog(const LinProg &lp, bool check) {
+LinProgResult linprog(const LinProg &lp, std::optional<bool> check) {
     // 1. the program with its own cost
     return linprog(lp, {lp.f}, check).front();
 }
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vector<double>> &costs,
-                                   bool check) {
+                                   std::optional<bool> check_arg) {
     // 1. the messages of the solver name this call
     const detail::NamedCall call("linprog");
+    const bool check = aux_checks(check_arg, lp, costs);
     // 2. checked, data that is not finite claims nothing
     if (check && !aux_finite_data(lp, costs)) {
         return aux_nothing(costs.size());
@@ -201,9 +277,11 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vec
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> &G,
                                    const std::vector<double> &c,
-                                   const std::vector<std::vector<double>> &directions, bool check) {
+                                   const std::vector<std::vector<double>> &directions,
+                                   std::optional<bool> check_arg) {
     // 1. the messages of the solver name this call
     const detail::NamedCall call("linprog");
+    const bool check = aux_checks_affine(check_arg, lp, G, c, directions);
     // 2. data that is not finite claims nothing
     if (!aux_finite_data(lp, directions) || !aux_all_finite(G) || !aux_all_finite(c)) {
         return aux_nothing(directions.size());
@@ -215,11 +293,7 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> 
     // 4. the solver's answers to the costs G'd
     std::vector<LinProgResult> rs = aux_answers(lp, aux_hint_costs(G, directions, c.size(), lp.n));
     // 5. checked against the exact functions, else as they are
-    if (check) {
-        detail::priv_linprog_certify(lp, directions, &G, &c, rs);
-    }
-    // 6. the values and, unchecked, the bounds of d'(c + G x)
-    aux_shift(rs, directions, c, check);
+    aux_finish(lp, directions, G, c, rs, check);
     return rs;
 }
 

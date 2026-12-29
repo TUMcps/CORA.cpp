@@ -55,8 +55,9 @@ Tensor Interval::center() const {
     // check inputs
     InputChecks checks;
 
-    // 1. midpoints
-    const Tensor c = (inf_ + sup_) * 0.5;
+    // 1. midpoints, of the halves where the sum of two finite bounds overflows
+    const Tensor sum = (inf_ + sup_) * 0.5;
+    const Tensor c = Tensor::where(sum.isinf(), inf_ * 0.5 + sup_ * 0.5, sum);
     // 2. NaN
     const Tensor nan = c.full_like(c.shape(), std::numeric_limits<double>::quiet_NaN());
     // 3. empty: NaN

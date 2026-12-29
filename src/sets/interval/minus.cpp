@@ -38,6 +38,7 @@
 #include "cora/sets/interval/interval.h"
 #include "global/format.h"
 #include "sets/interval/private/priv_broadcastable.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <algorithm>
 #include <string>
@@ -98,8 +99,8 @@ Interval Interval::minus(const Interval &I2) const {
     }
 
     // 1. the difference
-    return {inf_ - I2.sup(), sup_ - I2.inf(), std::max(elem_rank_, I2.elem_rank_),
-            empty_.either(I2.empty_)};
+    const auto [lo, hi] = priv_real_ends(inf_ - I2.sup(), sup_ - I2.inf());
+    return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
 Interval Interval::minus(const Tensor &v) const {

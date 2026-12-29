@@ -21,6 +21,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
 #include "global/tensor/private/priv_backend_registry.h"
+#include "global/tensor/private/priv_check_expm_norm.h"
 #include "global/tensor/private/priv_default.h"
 #include "global/tensor/private/priv_device_types.h"
 #include "global/tensor/private/priv_text.h"
@@ -285,6 +286,7 @@ Tensor Tensor::cholesky() const { return Tensor(impl_->cholesky()); }
 Tensor Tensor::expm() const {
     // 1. the messages of the backend's expm name this call
     const detail::NamedCall call("Tensor.expm");
+    priv_check_expm_norm(*this);
     // 2. the backend's matrix exponential
     return Tensor(impl_->expm());
 }

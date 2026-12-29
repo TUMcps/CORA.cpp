@@ -43,6 +43,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <string>
 
 namespace cora::dynamics {
@@ -51,6 +52,14 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// Raises for more steps of the sampling time than a run can count.
+void aux_check_count(double count) {
+    if (!(count < double(std::numeric_limits<int32_t>::max()))) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("t_final asks for more than 2^31 steps of the sampling time"));
+    }
+}
 
 /// Whether the shape of a is one of the three forms of a signal.
 bool aux_has_signal_shape(const Tensor &a, int64_t M, int64_t length, int64_t dim) {
@@ -99,8 +108,10 @@ int64_t priv_steps(double dt, double t_final) {
     if (!(t_final >= 0) || !std::isfinite(t_final)) {
         CORA_FAIL(Error::wrong_value, std::string("t_final must be finite and >= 0"));
     }
-    // 2. the number of steps of the sampling time
-    const auto steps = int64_t(std::floor(t_final / dt + numerics::kStepCount));
+    // 2. the number of steps of the sampling time, which a run can count
+    const double count = std::floor(t_final / dt + numerics::kStepCount);
+    aux_check_count(count);
+    const auto steps = int64_t(count);
     // 3. the final time is a multiple of the sampling time
     if (std::abs(double(steps) * dt - t_final) > numerics::kStepCount * dt) {
         CORA_FAIL(Error::wrong_value,

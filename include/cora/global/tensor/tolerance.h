@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <initializer_list>
 #include <limits>
 #include <optional>
 
@@ -97,6 +98,12 @@ inline double outside_reach(double tol, double size) noexcept {
     return std::fmax(tol, rounding_share(tol) * size);
 }
 
+/// A default tol, meant for numbers of the size 1 as an absolute distance, for a set of the
+/// magnitude `size`: below 2^-20 it shrinks with the set, so that it does not swallow it.
+inline double tol_of_size(double tol, double size) noexcept {
+    return size > 0 && size < 0x1p-20 ? tol * size * 0x1p20 : tol;
+}
+
 /// outside_reach of every entry of `size`, the magnitudes of coordinates.
 inline Tensor outside_reach(double tol, const Tensor &size) {
     return (size * rounding_share(tol)).maximum(size.full_like(size.shape(), tol));
@@ -111,6 +118,19 @@ void set_default_tolerance(Tol tol) noexcept;
 
 /// `tol` if set, else current_tolerance(), else default_tol(dtype).
 double resolve_tol(Tol tol, DType dtype) noexcept;
+
+/// `tol` as resolved from `given`, and for a default one tol_of_size of the largest entry of the
+/// data of a set.
+inline double tol_of_data(double tol, const Tol &given, std::initializer_list<Tensor> data) {
+    if (given || current_tolerance()) {
+        return tol;
+    }
+    double size = 0.0;
+    for (const Tensor &t : data) {
+        size = t.numel() > 0 ? std::max(size, t.detach().abs().max().item()) : size;
+    }
+    return tol_of_size(tol, size);
+}
 
 /// Raises Error::wrong_value, "<operation>: tol must be nonnegative, got <tol>", if the tolerance
 /// that resolve_tol gives for the dtype (float64 without one) is negative or NaN.

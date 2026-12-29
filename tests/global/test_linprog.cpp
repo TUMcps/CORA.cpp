@@ -301,7 +301,8 @@ void shared_phase_one() {
 void no_variables() {
     check(test::refuses([] { linprog(LinProg{}); }, Error::wrong_value, "linprog"),
           "a program without variables");
-    check(test::refuses([] { linprog(LinProg{}, {{}}); }, Error::wrong_value, "linprog"),
+    check(test::refuses([] { linprog(LinProg{}, std::vector<std::vector<double>>{{}}); },
+                        Error::wrong_value, "linprog"),
           "a program without variables, with costs");
 }
 
