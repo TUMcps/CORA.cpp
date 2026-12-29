@@ -147,6 +147,10 @@ ConZonotope ConZonotope::from_json(const std::string &dtype, const Json &j) { re
 
 // Operations ---------------------------------------------------------------------------------
 
+Polytope ConZonotope::polytope(int p) const {
+    return ask("conZonotope.polytope", {{"cZ", *this}, {"p", int64_t(p)}}).get<Polytope>("P");
+}
+
 Interval ConZonotope::interval() const {
     return ask("conZonotope.interval", {{"cZ", *this}}).get<Interval>("I");
 }
