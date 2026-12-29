@@ -47,7 +47,8 @@ Not certificates: a comparison with a tolerance or by containment, a value up to
 without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed
 under `extended` in `status.json` with the status it has without them.
 
-All kinds count, in panel (a) and in panel (b): one legend, one meaning. [benchmarks.md](benchmarks.md) prints next
+All kinds count, in panel (a) and in panel (b); the figure shows `reals` and `one-sided` as partial
+certificates. [benchmarks.md](benchmarks.md) prints next
 to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
 weakest kind of the operations it needs (`constructor` before `reals` before `one-sided`) and says so: in
 `certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line

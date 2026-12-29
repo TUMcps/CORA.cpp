@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("8bc15c5b9f0203f8245e4d3a7d8028c6ea393a07")
+PROOF_COMMIT("b7b7910a8baaaa5b46600b03925b023249f24cac")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -929,8 +929,9 @@ PROOF_OP(
     "hybridAutomaton.isequal",
     proven,
     "",
-    "CORALean.StoredLocation.isequalListFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredLocation.isequalListFloat_within;CORALean.StoredLocation.isequalListFloat_"
+    "exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
 PROOF_OP(
     "hybridAutomaton.reachSound",
@@ -1812,8 +1813,8 @@ PROOF_OP(
     "location.isequal",
     proven,
     "",
-    "CORALean.StoredLocation.isequalFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredLocation.isequalFloat_within;CORALean.StoredLocation.isequalFloat_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
     "markovChain.build",
@@ -2410,9 +2411,9 @@ PROOF_OP(
     "nonlinearReset.isequalExact",
     proven,
     "",
-    "CORALean.DynExpr.sameFunction_eval",
-    "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out "
-    "or operation by operation")
+    "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
+    "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
+    "multiplied out or operation by operation")
 PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
@@ -2442,9 +2443,9 @@ PROOF_OP(
     "nonlinearSys.isequalExact",
     proven,
     "",
-    "CORALean.DynExpr.sameFunction_eval",
-    "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out "
-    "or operation by operation")
+    "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
+    "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
+    "multiplied out or operation by operation")
 PROOF_OP(
     "nonlinearSys.linReach",
     proven,
@@ -2587,8 +2588,9 @@ PROOF_OP(
     "parallelHybridAutomaton.isequal",
     proven,
     "",
-    "CORALean.StoredLocation.isequalParallelFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredLocation.isequalParallelFloat_within;CORALean.StoredLocation."
+    "isequalParallelFloat_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
     proven,
@@ -3027,7 +3029,7 @@ PROOF_OP(
     "polytope.containsRows",
     proven,
     "",
-    "CORALean.LinProg.containedCertified_subset;CORALean.LinProg.containedCertified_rows",
+    "CORALean.LinProg.containedCertified_within;CORALean.LinProg.containedCertified_subset",
     "only the answer 'contained' is proven")
 PROOF_OP("polytope.convHull", proven, "", "CORALean.Float.VPolytope.convHull_outer", "")
 PROOF_OP("polytope.empty", proven, "", "CORALean.Float.HPolytope.toSet_emptySet", "")
@@ -3070,8 +3072,8 @@ PROOF_OP(
     "polytope.isequalRows",
     proven,
     "",
-    "CORALean.LinProg.equalCertified_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.LinProg.equalCertified_within;CORALean.LinProg.equalCertified_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("polytope.keepRows", proven, "", "CORALean.LinProg.keepRowsCertified_exact", "")
 PROOF_OP("polytope.levelSet", proven, "", "CORALean.Float.HPolytope.levelSet_exact", "")
 PROOF_OP(
@@ -3304,8 +3306,8 @@ PROOF_OP(
     "spectraShadow.empty",
     proven,
     "",
-    "CORALean.Float.SpectraShadow.empty_exact;CORALean.Float.SpectraShadow.supportCertified_"
-    "outer",
+    "CORALean.Float.SpectraShadow.dualCertificate_outer;CORALean.Float.SpectraShadow.empty_"
+    "exact;CORALean.Float.SpectraShadow.supportCertified_outer",
     "")
 PROOF_OP("spectraShadow.enclose", proven, "", "CORALean.ContSet.enclose_outer", "")
 PROOF_OP(
@@ -3373,6 +3375,13 @@ PROOF_OP(
     "")
 PROOF_OP("spectraShadow.or", proven, "", "CORALean.Float.SpectraShadow.or_outer", "")
 PROOF_OP("spectraShadow.plus", proven, "", "CORALean.Float.SpectraShadow.plus_outer", "")
+PROOF_OP(
+    "spectraShadow.polytope",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.supportCertified_outer;CORALean.Float.SpectraShadow."
+    "containsCertified_near",
+    "")
 PROOF_OP("spectraShadow.project", proven, "", "CORALean.Float.SpectraShadow.project_outer", "")
 PROOF_OP(
     "spectraShadow.representsa",
@@ -3789,8 +3798,8 @@ PROOF_OP(
     "transition.isequal",
     proven,
     "",
-    "CORALean.StoredTransition.isequalFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredTransition.isequalFloat_within;CORALean.StoredTransition.isequalFloat_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP(
     "transition.jump",
     proven,
@@ -4530,11 +4539,10 @@ PROOF_ROW(
     "smooth on the run")
 PROOF_ROW(
     "contDynamics/nonlinearSys/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -4550,8 +4558,7 @@ PROOF_ROW(
     "contDynamics/nonlinearSys/isequal",
     "",
     "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
-    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
-    "by operation")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
@@ -4566,11 +4573,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/nonlinearSys",
     "",
@@ -5653,7 +5659,7 @@ PROOF_ROW(
     "contSet/polytope/isequal",
     "",
     "polytope.isequal",
-    "the answer 'equal' at tolerance 0; two polytopes given by halfspaces")
+    "the answer 'equal'; two polytopes given by halfspaces")
 PROOF_ROW(
     "contSet/polytope/le",
     "",
@@ -5770,16 +5776,14 @@ PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
 PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
 PROOF_ROW(
     "contSet/spectraShadow/conPolyZono",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/conZonotope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/contains_",
     "",
@@ -5789,18 +5793,8 @@ PROOF_ROW("contSet/spectraShadow/convHull_", "", "spectraShadow.convHull", "")
 PROOF_ROW("contSet/spectraShadow/empty", "", "spectraShadow.empty", "")
 PROOF_ROW("contSet/spectraShadow/enclose", "", "spectraShadow.enclose", "")
 PROOF_ROW("contSet/spectraShadow/generateESumRep", "", "spectraShadow.generateESumRep", "")
-PROOF_ROW(
-    "contSet/spectraShadow/interval",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
-    "spectraShadow.interval",
-    "")
-PROOF_ROW(
-    "contSet/spectraShadow/isBounded",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
-    "spectraShadow.isBounded",
-    "")
+PROOF_ROW("contSet/spectraShadow/interval", "", "spectraShadow.interval", "")
+PROOF_ROW("contSet/spectraShadow/isBounded", "", "spectraShadow.isBounded", "the answer 'bounded'")
 PROOF_ROW(
     "contSet/spectraShadow/isFullDim",
     "",
@@ -5815,23 +5809,20 @@ PROOF_ROW(
     "of two shadows; the sum with a vector is not compared")
 PROOF_ROW(
     "contSet/spectraShadow/polyZonotope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/polytope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
-    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "",
+    "spectraShadow.polytope",
+    "the points of the type 'inner' up to the tolerance of the solver")
 PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
 PROOF_ROW(
     "contSet/spectraShadow/representsa_",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.representsa",
-    "")
+    "the answer 'yes' for the empty set, the origin and a point")
 PROOF_ROW(
     "contSet/spectraShadow/spectraShadow",
     "",
@@ -5839,22 +5830,19 @@ PROOF_ROW(
     "matrices with a center and generators, all given")
 PROOF_ROW(
     "contSet/spectraShadow/supportFunc_",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.supportFunc",
-    "")
+    "the value, not the point where it is reached")
 PROOF_ROW(
     "contSet/spectraShadow/zonoBundle",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/zonotope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -6542,11 +6530,10 @@ PROOF_ROW("coracpp/zonotope/around_interval", "", "zonotope.isIntersectingExact"
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
@@ -6557,14 +6544,13 @@ PROOF_ROW(
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; locations as of location")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
@@ -6627,11 +6613,10 @@ PROOF_ROW(
     "test of location.checkFlow runs in no benchmark")
 PROOF_ROW(
     "hybridDynamics/location/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/guardIntersect",
     "",
@@ -6664,8 +6649,7 @@ PROOF_ROW(
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by "
-    "halfspaces")
+    "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/location",
     "",
@@ -6673,11 +6657,10 @@ PROOF_ROW(
     "linear flows without inputs, polytope invariant and guards, linear resets")
 PROOF_ROW(
     "hybridDynamics/location/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/potInt",
     "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
@@ -6692,11 +6675,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/evaluate",
     "",
@@ -6707,8 +6689,7 @@ PROOF_ROW(
     "hybridDynamics/nonlinearReset/isequal",
     "",
     "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
-    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
-    "by operation")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/lift",
     "",
@@ -6717,11 +6698,10 @@ PROOF_ROW(
     "constant")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/nonlinearReset",
     "",
@@ -6741,17 +6721,16 @@ PROOF_ROW(
     "constant")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/isequal",
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; locations as of location")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "",
@@ -6778,11 +6757,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock",
     "",
@@ -6797,17 +6775,16 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "hybridDynamics/transition/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/isequal",
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces")
+    "the answer 'equal'; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
     "",
@@ -6815,11 +6792,10 @@ PROOF_ROW(
     "a polytope guard and a linear reset")
 PROOF_ROW(
     "hybridDynamics/transition/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/synchronize",
     "",
@@ -10820,6 +10796,9 @@ PROOF_FILE(
     "src/sets/spectra_shadow/private/priv.cpp",
     "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE("src/sets/spectra_shadow/private/priv.h", "contSet/spectraShadow/priv_getCoeffMatrices")
+PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_dual_shadow.cpp",
+    "contSet/spectraShadow/representsa_ contSet/spectraShadow/supportFunc_")
 PROOF_FILE(
     "src/sets/spectra_shadow/private/priv_exact_shadow.cpp",
     "contSet/spectraShadow/contains_ contSet/spectraShadow/isFullDim contSet/spectraShadow/"
