@@ -27,10 +27,13 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -68,6 +71,36 @@ void norm_based(const std::string &b) {
         check(inner.volume().item() <= outer.volume().item(), b + ": inner is smaller");
         check(close(outer.q(), Z.center(), 0) && close(inner.q(), Z.center(), 0),
               b + ": the center");
+    }
+}
+
+/// The norm-based ellipsoids of generators of any direction: the outer ones hold every corner, the
+/// one by the exact norm touches one, and the inner one lies in the zonotope.
+void norm_based_corners(const std::string &b) {
+    Rng rng(20);
+    for (int k = 0; k < 20; ++k) {
+        const int64_t n = 2 + k % 2, m = n + 3;
+        const Tensor G = Tensor::from_data(rng.normal(std::size_t(n * m), 1.0), {m, n});
+        const Zonotope Z(Tensor::zeros({n}), G);
+        const auto farthest = [&](const Ellipsoid &E) {
+            const Tensor inverse = E.Q().pinv();
+            double most = 0.0;
+            for (int64_t signs = 0; signs < int64_t(1) << m; ++signs) {
+                std::vector<double> s;
+                for (int64_t j = 0; j < m; ++j) {
+                    s.push_back((signs >> j) % 2 == 0 ? 1.0 : -1.0);
+                }
+                const Tensor v = Tensor::from_data(s, {1, m}).matmul(G);
+                most = std::max(most, v.matmul(inverse).matmul(v.matrix_transpose()).item());
+            }
+            return most;
+        };
+        const double tight = farthest(Z.ellipsoid("outer:norm"));
+        check(tight <= 1.0 + 1e-9 && tight >= 1.0 - 1e-6, b + ": outer:norm holds and touches");
+        check(farthest(Z.ellipsoid("outer:norm_bnd")) <= 1.0 + 1e-9, b + ": outer:norm_bnd holds");
+        check(Z.contains(Z.ellipsoid("inner:norm").rand_point(40, "extreme", rng), "exact", 1e-7)
+                  .all(),
+              b + ": inner:norm lies in the zonotope");
     }
 }
 
@@ -121,6 +154,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         shape_matrix(b);
         norm_based(b);
+        norm_based_corners(b);
         exact_volumes(b);
     });
     checks_and_their_switch();

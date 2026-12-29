@@ -82,7 +82,8 @@ void aux_check_inputs(const Zonotope &Z, const std::string &method) {
 /// The inverse of the symmetric square root of the positive definite matrix Q.
 Tensor aux_inverse_root(const Tensor &Q) {
     const auto [values, vectors] = Q.eigh();
-    const Tensor scale = values.ones_like().divide(values.sqrt());
+    // the eigenvalues are a column: each scales its eigenvector
+    const Tensor scale = values.ones_like().divide(values.sqrt()).matrix_transpose();
     return vectors.multiply(scale).matmul(vectors.matrix_transpose());
 }
 
