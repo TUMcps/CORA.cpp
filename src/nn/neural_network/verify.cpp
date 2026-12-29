@@ -343,6 +343,7 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
     // 4. the verification
     NnVerifyResult result = aux_verify(problem, start, timeout);
     // 5. what the options asked for and another method replaced
+    result.stats["peak_rounding"] = problem.rounding;
     result.fallbacks = priv_fallbacks(result.stats);
     return result;
 }

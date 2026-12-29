@@ -197,6 +197,9 @@
   "coracpp/neurNetContrSys/split_rule": {
    "description": "The dimension a box of verify is cut at, by sensitivity: the halves cover the box for any dimension"
   },
+  "coracpp/neuralNetwork/activation_box": {
+   "description": "The image of an interval under an activation, neuron by neuron"
+  },
   "coracpp/neuralNetwork/crown_bab": {
    "description": "The ReLU splits of verify with CROWN's node bound (crown-bab) and on the root's affine form (affine-bab)"
   },
@@ -223,6 +226,9 @@
   },
   "coracpp/neuralNetwork/lean_root_check": {
    "description": "The check of the root by a zonotope of the moved inputs only"
+  },
+  "coracpp/neuralNetwork/rounding_margin": {
+   "description": "The rounding error of verify's bounds, by which its margin grows (a safeguard, no proof)"
   },
   "coracpp/neuralNetwork/zono_lines": {
    "description": "The line of an activation in the batched zonotope, picked by its name"

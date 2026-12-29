@@ -19,7 +19,7 @@ See also: docs/CONTRIBUTING.md (Python stubs), tests/python/test_stubs.py
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       04-November-2026
-# Last update:   07-December-2026
+# Last update:   29-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -381,6 +381,9 @@ def lacking(module=None, prefix=""):
         elif is_own(member, module.__name__):
             for attribute, item in vars(member).items():
                 if is_private(attribute) or attribute in INTERNAL or attribute.startswith("_pybind11"):
+                    continue
+                # before Python 3.12 the static properties of pybind11 cannot hold a docstring
+                if sys.version_info < (3, 12) and type(item).__name__ == "pybind11_static_property":
                     continue
                 dunder = attribute.startswith("__")
                 function = item.fget if isinstance(item, property) else getattr(item, "__func__", item)

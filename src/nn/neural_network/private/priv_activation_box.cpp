@@ -22,6 +22,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+// CORA.cpp: coracpp/neuralNetwork/activation_box
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

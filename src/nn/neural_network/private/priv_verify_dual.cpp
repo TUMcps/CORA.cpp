@@ -326,18 +326,24 @@ std::vector<int64_t> priv_farkas_open(const Tensor &zero_w, const PrivSplitTable
                                       const Tensor &s, const std::vector<int64_t> &nodes,
                                       int64_t steps, double step, double margin, DType dtype) {
     // 1. min_beta mu^T (C beta - d) over the box, the bound of the zero row
-    const Tensor farkas = priv_dual_lower_phases(zero_w, t, s, steps, step, dtype).squeeze(1);
+    Tensor mu;
+    const Tensor low =
+        priv_dual_lower_phases(zero_w, t, s, steps, step, dtype, {}, nullptr, nullptr, &mu);
 
-    // 2. a node whose bound is above the margin has no feasible factor
+    // 2. less the rounding of the rows, where it is known
+    const Tensor lost = t.rounding.defined() ? priv_rows_rounding(t, mu) : low.zeros_like();
+    const Tensor farkas = (low - lost).squeeze(1);
+
+    // 3. a node whose bound is above the margin has no feasible factor
     const Tensor empty = farkas.greater(farkas.full_like({1}, margin));
     std::vector<int64_t> open = priv_where(1.0 - empty);
 
-    // 3. their ids among all nodes
+    // 4. their ids among all nodes
     for (int64_t &v : open) {
         v = nodes[std::size_t(v)];
     }
 
-    // 4. the nodes that stay
+    // 5. the nodes that stay
     return open;
 }
 

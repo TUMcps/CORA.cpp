@@ -456,6 +456,13 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
     return o;
 }
 
+bool priv_moving_slopes(const NnVerifyOptions &o) {
+    // 1. steps on the open sets, but CROWN's, which keep the bounds, or at relu-bab's root
+    return o.bounding_method == "zonotope-alpha" &&
+           ((o.alpha_method != "crown" && o.alpha_iterations > 0) ||
+            o.relu_bab_alpha_iterations > 0);
+}
+
 } // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
