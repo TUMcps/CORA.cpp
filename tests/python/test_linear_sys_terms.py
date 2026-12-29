@@ -11,6 +11,7 @@ solution of a scalar system by hand.
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger
+# CORA: contDynamics/@contDynamics/contDynamics.m
 # CORA: contDynamics/@linearSys/linearSys.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
