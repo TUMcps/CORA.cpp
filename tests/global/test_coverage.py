@@ -345,6 +345,7 @@ class Checker(unittest.TestCase):
         name = "tests/global/oracle/test_lean_plus.cpp"
         tag = "// ORACLE: contSet/@zonotope/plus.m"
         text = (self.root / name).read_text().replace(f"{tag} [reals]", tag).replace(f"{tag} [constructor]", tag)
+        text = text.replace(f"{tag} [query]", tag)
         # an extended certificate without its mark fails
         write(self.root, name, text)
         self.assert_fails("mark the tag")
@@ -360,7 +361,14 @@ class Checker(unittest.TestCase):
         self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "constructor", "strict": "ported"}})
         self.assertEqual(cov.strict_status(status)["contSet/zonotope/plus"], "ported")
         self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
-        self.assertEqual(cov.kind_counts(status), {"rounded": 0, "constructor": 1, "reals": 0, "one-sided": 0})
+        counts = {"rounded": 0, "constructor": 1, "query": 0, "reals": 0, "one-sided": 0}
+        self.assertEqual(cov.kind_counts(status), counts)
+
+    def test_a_query_counts_as_certified(self):
+        status = self.certify_extended("query")
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
+        self.assertEqual(status["extended"]["contSet/zonotope/plus"]["kind"], "query")
+        self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
 
     # the switch of the kind `reals`
     def test_a_certificate_at_the_reals_counts_unless_switched_off(self):

@@ -5,7 +5,7 @@ on the path the nearest run takes. For every operation that a test names, the sc
 `Examples/Oracle/Ops/`, the definitions it evaluates and the theorems that mention them. It never guesses
 in favour of proven: a flagged operation is undecided until a reviewed override decides it, and a `proven`
 override names a theorem per definition and lists the flags it checked (certificates-decisions.json). The
-overrides `reals`, `one-sided` and `constructor` certify in that kind (docs/coverage/README.md). The flags:
+overrides `reals`, `one-sided`, `constructor` and `query` certify in that kind (docs/coverage/README.md). The flags:
           unmatched             no definition the handler evaluates is named like the operation
           interface             no definition found, only an interface instance
           no-theorem:<def>      no named theorem mentions the definition
@@ -23,7 +23,8 @@ Reads:
 
 Writes:
           docs/coverage/certificates.json: the rule, the CORALean commit, per operation its status
-          (proven, trivial, reals, one-sided, constructor, conditional, unproven), definitions, theorems or what is
+          (proven, trivial, reals, one-sided, constructor, query,
+          conditional, unproven), definitions, theorems or what is
           missing, tests and rows; per test its operations and whether all are certified in some kind, and per row
           the operations it depends on, whether certified and in which kind
 
@@ -32,7 +33,7 @@ Checks:
           without it: a proven override without a named theorem about its definitions, a flagged operation
           without a decision, a decision that answers a flag the script does not raise, that is redundant,
           contradicts the script or names no tested operation, an operation with variants without a named default,
-          an extended certificate without a theorem, a row of a `one-sided` operation without `row_limits`
+          an extended certificate without a theorem (a `query` needs none), a `one-sided` row without `row_limits`
 
 Exit code:
           0 if written (or current) with no problem, else 1 with each problem.
@@ -161,7 +162,7 @@ CERTIFIED = ("proven", "trivial")
 
 # the kinds of a certificate; a row of operations of several kinds takes the first extended one of this order
 ROUNDED = "rounded"
-EXTENDED = ("constructor", "reals", "one-sided")
+EXTENDED = ("constructor", "query", "reals", "one-sided")
 
 RULE = ("A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the "
         "CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a "
@@ -169,7 +170,8 @@ RULE = ("A test certifies a row (status oracle) only if the oracle operations th
         "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 "
         "Extended certificates, counted as such and marked: `reals` (the theorem is about the "
         "definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is "
-        "CORALean's own construction, and what is evaluated on it is proven).")
+        "CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off "
+        "or rearranged, compared with CORALean's answer; nothing to prove).")
 
 # the Lean declarations: kind and name, after attributes and modifiers
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|public)\s+)*"
@@ -808,8 +810,10 @@ def override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, f
     theorems about the definitions and the answered flags; a `reals` one may serve nearest only)."""
     out, where = [], f"{DECISIONS}: {op}"
     theorems = o.get("theorems", [])
-    # named theorems about each definition
-    if not theorems:
+    # named theorems about each definition; a query has nothing to prove
+    if o["status"] == "query":
+        pass
+    elif not theorems:
         out.append(f"{where} is proven without a named theorem: list it in `theorems`")
     else:
         # the construction has nothing to prove: one theorem about what is evaluated on the object is enough

@@ -135,6 +135,7 @@ CERTIFICATES = "certificates.json"
 # the kinds of certificates (certificates.py): all count, the extended ones are marked
 ROUNDED = "rounded"
 EXTENDED_TITLES = {"constructor": "the object is CORALean's own construction, field by field",
+                   "query": "stored data read off or rearranged: nothing to prove",
                    "reals": "the theorem is about the definition at the reals, the rounding is not covered",
                    "one-sided": "a theorem proves one of the two answers of the verdict"}
 EXTENDED = tuple(EXTENDED_TITLES)
@@ -190,6 +191,10 @@ would add:
   normalises or fills defaults). The inputs are raw fields, and the reply is the constructed object after at least one
   proven operation or evaluation of it (a support value, a point, the flow at a point), so that a swapped or lost field
   shows. An operation that only parses and prints the same text is not enough.
+- `query`: the function reads off or rearranges stored fields (a dimension, a size, a count, a field); its answer
+  is compared bit for bit with CORALean's, which reads it off the object it builds of the same raw data. There is
+  nothing to prove. A query with a theorem (which entry goes where, `isnan`, the matrix polytope without vertices)
+  is `rounded`; a function that computes its answer is no query.
 - `reals`: the definition that the oracle evaluates at `nearest` is generic in the scalar, a theorem at the reals says
   that it is right (exact, outer, inner or a sound verdict), and CORA.cpp agrees bit for bit with the float run. The
   rounding is not covered. A definition that exists only at the reals, or a theorem about another definition than
@@ -207,7 +212,7 @@ under `extended` in `status.json` with the status it has without them.
 
 All kinds count, in panel (a) and in panel (b): one legend, one meaning. [benchmarks.md](benchmarks.md) prints next
 to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
-weakest kind of the operations it needs (`constructor` before `reals` before `one-sided`) and says so: in
+weakest kind of the operations it needs (`constructor` before `query` before `reals` before `one-sided`) and says so: in
 `certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
 of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
 
