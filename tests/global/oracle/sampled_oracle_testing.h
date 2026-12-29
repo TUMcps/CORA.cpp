@@ -19,6 +19,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -35,6 +36,8 @@ namespace test::oracle {
 inline double check_sampled_distance(const cora::Tensor &A, const std::optional<cora::Tensor> &M,
                                      double dt, const cora::Tensor &S, const std::string &what) {
     const cora::Tensor terms = M ? *M : A.zeros_like(cora::Shape{A.size(0), 0});
+    // CORA.cpp's own distance, which linear_sys_dt, simulate and reach_inner check on lean
+    const std::optional<double> mine = cora::dynamics::priv_sampled_distance(A, terms, dt, S);
     // the distance is proven at directed rounding only
     const cora::lean::DTypeScope directed("binary64");
     const cora::lean::Reply reply =
@@ -45,6 +48,7 @@ inline double check_sampled_distance(const cora::Tensor &A, const std::optional<
     const auto d = reply.get<std::optional<double>>("d");
     const double size = S.abs().max().item();
     const bool near = d && *d <= 1e-12 * (1 + size);
+    test::check(mine && d && *mine == *d, what + ": the distance of CORA.cpp is the oracle's");
     test::check(near, what + ": within rounding errors of the exact matrices, distance " +
                           std::to_string(d ? *d : -1.0));
     if (d) {

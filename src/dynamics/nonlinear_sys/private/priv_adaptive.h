@@ -84,6 +84,12 @@ struct AdaptiveState {
 /// (priv_error_radius_float.cpp).
 Vec priv_error_radius_float(const Tensor &A, double dt, int eta, const sets::Zonotope &V);
 
+/// CORALean's LinearSys.errorSolutionAdaptiveFloat of one system, without zero generators: the
+/// terms of orders 0 to eta applied to Vdyn, the remainder's box, and for Vstat its integral.
+sets::Zonotope priv_error_solution_float(const Tensor &A, double dt, int eta,
+                                         const sets::Zonotope &Vdyn,
+                                         const std::optional<sets::Zonotope> &Vstat);
+
 /// Whether the main loop takes another step (CORALean's reachAdaptiveFloat, exactly): more than
 /// kHorizonEnd of the time is left, and it is at most 10^9 times the last ten steps (CORA's
 /// aux_checkForAbortion: the step sizes have not converged to 0).

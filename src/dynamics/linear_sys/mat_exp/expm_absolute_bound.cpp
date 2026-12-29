@@ -1,6 +1,6 @@
-// expm_absolute_bound - the bound of the absolute value of the exponential of an interval matrix
+// expm_absolute_bound - the bound of the deviation of the exponential of an interval matrix
 //
-//           B >= |exp(M t)|   entrywise, for every M in [A]
+//           B >= |exp(M t) - exp(C t)|   entrywise, for every M in [A], C the center of A
 //
 // With the center C and the radius S of A, B1 = |C| t / 2, B2 = (|C| + S) t / 2 and C21 = S t / 2:
 //

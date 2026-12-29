@@ -41,6 +41,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/dynamics/private/priv_linear_terms.h"
+#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 
 #include <cmath>
 #include <cstdint>
@@ -91,6 +92,8 @@ LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
     // 2. the matrix exponential of [A M; 0 0]: only its first rows are of use
     const bool only_A = top.shape()[1] == dim();
     const Tensor S = only_A ? (top * time_step).expm() : aux_first_rows(top, time_step);
+    // proven within rounding errors of the exact ones while programs are checked
+    priv_check_sampled(A(), top.slice(1, dim(), top.size(1)), time_step, S, "linear_sys_dt");
     // 3. the sampled terms
     const StateTerms sampled = priv_split_state_matrix(S, terms);
     // 4. the discrete-time system

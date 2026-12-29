@@ -43,6 +43,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "dynamics/dynamics/private/priv_linear_terms.h"
+#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 
 #include <cmath>
 #include <cstdint>
@@ -144,6 +145,10 @@ LinearSys LinearSysDT::linear_sys() const {
     const LinearTerms terms{B, c_, C_, D_, k_, E_, F_};
     // 2. the first rows of the principal logarithm of [A_d M_d; 0 I], over the sampling time
     const Tensor first = aux_log_rows(priv_state_matrix(A_, terms)) * (1.0 / time_step());
+    // the sampled matrices of the result are proven within rounding errors of the given ones
+    const Tensor sampled = priv_state_matrix(A_, terms);
+    priv_check_sampled(first.slice(1, 0, dim()), first.slice(1, dim(), first.size(1)), time_step(),
+                       sampled, "linear_sys");
     // 3. the terms A, B, c and E
     const StateTerms parts = priv_split_state_matrix(first, terms);
     // 4. the continuous-time system

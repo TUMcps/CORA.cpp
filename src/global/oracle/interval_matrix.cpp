@@ -134,6 +134,9 @@ std::optional<Interval> IntervalMatrix::exponential_remainder(int64_t max_order)
 double IntervalMatrix::infinity_norm() const {
     return ask("intervalMatrix.infNorm", {{"IM", bounds_}}).get<double>("value");
 }
+double IntervalMatrix::expm_norm_infinity(double t) const {
+    return ask("intervalMatrix.expmNormInf", {{"IM", bounds_}, {"t", t}}).get<double>("value");
+}
 double IntervalMatrix::norm(const std::string &type, int64_t steps) const {
     return ask("intervalMatrix.norm", {{"IM", bounds_}, {"type", type}, {"steps", steps}})
         .get<double>("value");

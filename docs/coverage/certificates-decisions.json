@@ -44,6 +44,11 @@
   }
  },
  "overrides": {
+  "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
+  "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
+  "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "query.isnan": {"status": "proven", "reason": "the answer is true exactly if a stored number is a NaN", "lean": ["Float.Interval.isnan", "Float.Capsule.isnan"], "theorems": ["Float.Interval.isnan_iff", "Float.Capsule.isnan_eq_false_iff"]},
   "query.hasNoVertex": {"status": "proven", "reason": "the answer is true exactly if the set of the vertices has no point", "lean": ["Float.VPolytope.hasNoVertex"], "theorems": ["Float.VPolytope.hasNoVertex_iff"]},
   "query.reshape": {"status": "proven", "reason": "every entry of the result is the entry of the argument at the same position of the order, nothing is rounded", "lean": ["Float.Interval.flatten", "Float.Interval.unflatten", "Float.Zonotope.reshape"], "theorems": ["Float.Interval.flatten_apply", "Float.Interval.unflatten_apply", "Float.Zonotope.reshape_apply"]},
@@ -4556,12 +4561,18 @@
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+    "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
+    "contSet/probZonotope/vertices_": "sets in the plane",
   "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
     "contDynamics/nonlinDASys/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
     "contDynamics/nonlinearSysDT/executeObserver": "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear program's",
     "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
-    "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points; the matrix exponential of a step is taken as computed",
-  "contDynamics/linearSys/reachInner": "the matrix exponential of a step is taken as computed",
+    "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points, of one system (not of a batch); the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+    "contDynamics/linearSys/errorSolution_adaptive": "one system; the order of the series is CORA's choice by the growth of the radius, refused where ||A time_step|| is too large for the remainder",
+    "contDynamics/linParamSys/errorSolution": "one generator with a constant parameter, or parameters that change arbitrarily; not several constant parameters",
+    "contDynamics/linearSys/linearSysDT": "the matrices of a step are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+    "contDynamics/linearSysDT/linearSys": "the matrices of a step of the returned system are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+  "contDynamics/linearSys/reachInner": "the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
   "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters is taken as computed",
   "contDynamics/contDynamics/derivatives": "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones",
   "others/ProbOccupancyPrediction/vehicleBodyDistribution": "the total probability is kept only where the new cells cover every widened old cell",
@@ -4842,8 +4853,6 @@
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
-  "contDynamics/linearSys/linearSysDT": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
-  "contDynamics/linearSysDT/linearSys": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
   "contDynamics/nonlinearSys/linearize": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
   "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
@@ -4856,7 +4865,6 @@
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
-  "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
   "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven",
   "specification/onlineReachSetAnalyzer/forcePropagation": "a forced propagation ends the observations early: no theorem speaks of the verdict after it (`observeSetFloat_sound` covers the observations alone)"

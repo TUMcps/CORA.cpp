@@ -10,7 +10,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contDynamics/@linearSys/linearSysDT.m
+// ORACLE: contDynamics/@linearSys/linearSysDT.m [reals]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
