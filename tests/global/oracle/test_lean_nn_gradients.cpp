@@ -30,6 +30,7 @@
 #include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/nn_results.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_graph_testing.h"
 #include "oracle_testing.h"

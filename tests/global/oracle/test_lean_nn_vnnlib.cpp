@@ -120,6 +120,7 @@ class Texts {
             return name(output, pick(output ? m_ : n_));
         case 1:
             return number();
+        // a product with one or two numbers, then sums, a negation and a difference
         case 2:
             return "(* " + number() + " " + part() + (pick(3) == 0 ? " " + number() : "") + ")";
         case 3:
@@ -317,39 +318,22 @@ int main() {
     // 2. what is read or refused by the letter
     oracle::run("vnnlib.parse", [&](oracle::Random &) {
         const std::string box = "(assert (<= X_0 1)) (assert (>= X_0 0)) ";
-        for (const char *more : {"",
-                                 "(assert (<= Y_0 1)",
-                                 "(assert (<= Y_0 1)))",
-                                 "(assert (<= X_0 Y_0))",
-                                 "(assert (<= (* Y_0 Y_0) 1))",
-                                 "(assert (<= (* 2 (+ Y_0 1) 3) 1))",
-                                 "(assert (<= Y_0 inf))",
-                                 "(assert (<= Y_0 0x10))",
-                                 "(assert (<= Y_0 1e999))",
-                                 "(assert (<= Y_0 1e-320))",
-                                 "(assert (<= Y_0 .5))",
-                                 "(assert (<= Y_0 5.))",
-                                 "(assert (<= Y_0 .))",
-                                 "(assert (<= Y_0 1.5.2))",
-                                 "(assert (<= Y_0 1e))",
-                                 "(assert (<= X_0 X_0))",
-                                 "(assert (>= X_0 2))",
-                                 "(assert (<= X_1 2))",
-                                 "(assert (and (<= Y_0 1) (or)))",
-                                 "(assert (or (and) (<= Y_0 1)))",
-                                 "(assert (<= Y_3 1))",
-                                 "(assert (<= Y_0 1 2))",
-                                 "(assert (= Y_0 1))",
-                                 "(assert ())",
-                                 "(assert Y_0)",
-                                 "(assert (<= (/ Y_0 2) 1))",
-                                 "(assert (<= (- ) 1))",
-                                 "(assert (<= (*) Y_0))",
-                                 "(check-sat)",
-                                 "(declare-const Z_0 Real)",
-                                 "(declare-const X_ Real)",
-                                 "(vnnlib-version <1.0>) (assert (<= Y_0 1))",
-                                 "(vnnlib-version <2.0>)"}) {
+        // one more statement behind the box: parentheses, products and numbers first
+        for (const char *more :
+             {"", "(assert (<= Y_0 1)", "(assert (<= Y_0 1)))", "(assert (<= X_0 Y_0))",
+              "(assert (<= (* Y_0 Y_0) 1))", "(assert (<= (* 2 (+ Y_0 1) 3) 1))",
+              "(assert (<= Y_0 inf))", "(assert (<= Y_0 0x10))", "(assert (<= Y_0 1e999))",
+              "(assert (<= Y_0 1e-320))", "(assert (<= Y_0 .5))", "(assert (<= Y_0 5.))",
+              "(assert (<= Y_0 .))", "(assert (<= Y_0 1.5.2))", "(assert (<= Y_0 1e))",
+              // relations, empty ranges, unknown variables, empty unions
+              "(assert (<= X_0 X_0))", "(assert (>= X_0 2))", "(assert (<= X_1 2))",
+              "(assert (and (<= Y_0 1) (or)))", "(assert (or (and) (<= Y_0 1)))",
+              "(assert (<= Y_3 1))",
+              // statements that are none
+              "(assert (<= Y_0 1 2))", "(assert (= Y_0 1))", "(assert ())", "(assert Y_0)",
+              "(assert (<= (/ Y_0 2) 1))", "(assert (<= (- ) 1))", "(assert (<= (*) Y_0))",
+              "(check-sat)", "(declare-const Z_0 Real)", "(declare-const X_ Real)",
+              "(vnnlib-version <1.0>) (assert (<= Y_0 1))", "(vnnlib-version <2.0>)"}) {
             aux_compare(box + more, 1, 1);
         }
         // the sizes from the declarations, the largest index first

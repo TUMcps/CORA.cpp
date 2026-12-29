@@ -1,5 +1,5 @@
 {
- "coralean_commit": "483545d1ec3d8df11e3e0de6d112edaa79d5d10c",
+ "coralean_commit": "102684b0bea3b418dd09965cbe9f5595d07cc7f4",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -6257,6 +6257,10 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "CORALean.NonlinearSys.innerCutFloat_mem",
+     "states": "inner approximation"
+    },
+    {
      "name": "Real.MatExp.aux_center_radius_le (private, ContDynamics/LinearSys/MatExp/Theorems/AffineDynamicsErrorLe.lean)",
      "states": "bound holds"
     },
@@ -7527,6 +7531,10 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "CORALean.NonlinearSys.innerCutFloat_mem",
+     "states": "inner approximation"
+    },
+    {
      "name": "Real.MatExp.aux_center_radius_le (private, ContDynamics/LinearSys/MatExp/Theorems/AffineDynamicsErrorLe.lean)",
      "states": "bound holds"
     }
@@ -8012,6 +8020,10 @@
     {
      "name": "CORALean.Float.Interval.transpose_exact",
      "states": "exact"
+    },
+    {
+     "name": "aux_mem_transpose (private, ContDynamics/LinProbSys/Theorems/NoiseCovarianceFloatMem.lean)",
+     "states": "encloses (membership)"
     }
    ],
    "status": "proven",
@@ -9762,6 +9774,29 @@
     "hybridDynamics/location/location"
    ]
   },
+  "linParamSys.initReachInputDependence": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ParamStepOps.lean: handleParamStepOp",
+   "lean": [
+    "LinParamSys.initReachInputDependenceFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinParamSys.initReachInputDependenceFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_param_steps.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/initReach",
+    "contDynamics/linParamSys/initReach_inputDependence",
+    "contDynamics/linParamSys/post",
+    "contDynamics/nonlinParamSys/initReach",
+    "contDynamics/nonlinParamSys/post"
+   ]
+  },
   "linParamSys.inputSeries": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinParamSysOps.lean: handleLinParamSysOp",
    "lean": [
@@ -9780,6 +9815,27 @@
    ],
    "rows": [
     "contDynamics/linParamSys/errorSolution",
+    "contDynamics/linParamSys/priv_inputSolution",
+    "contDynamics/linParamSys/priv_inputTie",
+    "contDynamics/linParamSys/priv_tie"
+   ]
+  },
+  "linParamSys.inputSeriesConst": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinParamSysOps.lean: handleLinParamSysOp",
+   "lean": [
+    "LinParamSys.inputSeriesConstFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinParamSys.mem_inputSeriesConstFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_lin_param_input.cpp"
+   ],
+   "rows": [
     "contDynamics/linParamSys/priv_inputSolution",
     "contDynamics/linParamSys/priv_inputTie",
     "contDynamics/linParamSys/priv_tie"
@@ -9822,6 +9878,27 @@
     "contDynamics/linParamSys/priv_inputTie",
     "contDynamics/linParamSys/priv_mappingMatrix",
     "contDynamics/linParamSys/priv_tie"
+   ]
+  },
+  "linParamSys.reachConst": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ParamStepOps.lean: handleParamStepOp",
+   "lean": [
+    "LinParamSys.reachConstFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinParamSys.reachConstFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_param_steps.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/initReach_inputDependence",
+    "contDynamics/linParamSys/post",
+    "contDynamics/nonlinParamSys/post"
    ]
   },
   "linParamSys.reachZono": {
@@ -9894,6 +9971,47 @@
     "contDynamics/linProbSys/linProbSys",
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "hybridDynamics/location/location"
+   ]
+  },
+  "linProbSys.noiseCovariance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinProbSysOps.lean: handleLinProbSysOp",
+   "lean": [
+    "LinProbSys.noiseCovarianceFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProbSys.mem_noiseCovarianceFloat",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_lin_prob_steps.cpp"
+   ],
+   "rows": [
+    "contDynamics/linProbSys/initReach",
+    "contDynamics/linProbSys/post"
+   ]
+  },
+  "linProbSys.step": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinProbSysOps.lean: handleLinProbSysOp",
+   "lean": [
+    "LinProbSys.probStepFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinProbSys.probStepFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the mean of every run lies in the sets of the step and its covariance below the returned one, over the step and at its end",
+   "tests": [
+    "tests/global/oracle/test_lean_lin_prob_steps.cpp"
+   ],
+   "rows": [
+    "contDynamics/linProbSys/initReach",
+    "contDynamics/linProbSys/post"
    ]
   },
   "linearARX.build": {
@@ -10130,6 +10248,44 @@
     "hybridDynamics/linearReset/synchronize",
     "hybridDynamics/nonlinearReset/synchronize",
     "hybridDynamics/transition/synchronize"
+   ]
+  },
+  "linearSys.backReachPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/BackReachOps.lean: handleBackReachOp",
+   "lean": [
+    "LinearSys.backReachPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.backReachPointFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/reachBackward"
+   ]
+  },
+  "linearSys.backReachRows": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/BackReachOps.lean: handleBackReachOp",
+   "lean": [
+    "LinearSys.backReachRowsFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.backReachRowsFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/reachBackward"
    ]
   },
   "linearSys.balanceScale": {
@@ -10922,6 +11078,25 @@
    "rows": [
     "contDynamics/linearSys/priv_expmRemainder",
     "contDynamics/linearSys/taylorMatrices"
+   ]
+  },
+  "linearSys.trajectoryError": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.trajectoryErrorFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.trajectoryErrorFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_trajectory_error.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/trajectoryError"
    ]
   },
   "linearSys.verifyCorrection": {
@@ -13880,10 +14055,12 @@
    "status": "proven",
    "note": "the handler runs `squareLineJacobianFloat`, `singhLineJacobianFloat` or `secantLineJacobianFloat` per neuron, tanh's from the sigmoid's on the doubled range, and refuses what the theorems exclude (`l < u` for sigmoid and tanh, a doubling that rounds). `..Float_outer`: the brackets hold the real numbers; `..isDerivativeOf`, `squareChordTangentRelaxation_lineJacobian`: those are the derivatives of the line's slope, offset and error in both bounds",
    "tests": [
+    "tests/global/oracle/test_lean_nn_gradients.cpp",
     "tests/global/oracle/test_lean_nn_line_jacobians.cpp"
    ],
    "rows": [
-    "coracpp/neuralNetwork/zono_line_jacobians"
+    "coracpp/neuralNetwork/zono_line_jacobians",
+    "coracpp/neuralNetwork/zonotope_gradients"
    ]
   },
   "nnLayer.mergeBuckets": {
@@ -14282,6 +14459,50 @@
     "hybridDynamics/nonlinearReset/nonlinearReset"
    ]
   },
+  "nonlinParamSys.linearize": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ParamStepOps.lean: handleParamStepOp",
+   "lean": [
+    "NonlinParamSys.linearizeParamFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinParamSys.linearizeParamFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_param_steps.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/initReach_inputDependence",
+    "contDynamics/linParamSys/post",
+    "contDynamics/nonlinParamSys/linearize",
+    "contDynamics/nonlinParamSys/post"
+   ]
+  },
+  "nonlinParamSys.step": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ParamStepOps.lean: handleParamStepOp",
+   "lean": [
+    "NonlinParamSys.paramStepFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinParamSys.dynModelFloat_paramStepFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "one step of the loop with the remainder, proven for every tree model at the boxes it asks",
+   "tests": [
+    "tests/global/oracle/test_lean_param_steps.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/initReach_inputDependence",
+    "contDynamics/linParamSys/post",
+    "contDynamics/nonlinParamSys/post"
+   ]
+  },
   "nonlinearARX.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
    "lean": [
@@ -14647,6 +14868,85 @@
     "contDynamics/nonlinearSysDT/falsify"
    ]
   },
+  "nonlinearSys.innerBoxHeld": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/InnerStepOps.lean: handleInnerStepOp",
+   "lean": [
+    "Float.Interval.holdsRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.holdsRows_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Interval.holdsRows` with the box, the normals and the offsets of the request: a true proves that the box holds the polytope",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp",
+    "tests/global/oracle/test_lean_nonlinear_sys_reach_inner.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/linReachInner",
+    "contDynamics/linearSys/reachBackward",
+    "contDynamics/nonlinearSys/reachInner"
+   ]
+  },
+  "nonlinearSys.innerCut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/InnerStepOps.lean: handleInnerStepOp",
+   "lean": [
+    "NonlinearSys.innerCutFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.innerCutFloat_mem",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.NonlinearSys.innerReachFloat_subset_reachSetExact",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.NonlinearSys.innerStepFloat_subset_reachSetExact",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_reach_inner.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/linReachInner",
+    "contDynamics/nonlinearSys/reachInner"
+   ]
+  },
+  "nonlinearSys.innerError": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/InnerStepOps.lean: handleInnerStepOp",
+   "lean": [
+    "NonlinearSys.innerErrorFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.innerErrorFloat_mem",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.NonlinearSys.innerReachFloat_subset_reachSetExact",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.NonlinearSys.innerStepFloat_subset_reachSetExact",
+     "states": "inner approximation"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_reach_inner.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/linReachInner",
+    "contDynamics/nonlinearSys/reachInner"
+   ]
+  },
   "nonlinearSys.isequalExact": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SameFunctionOps.lean: handleSameFunctionOp",
    "lean": [
@@ -14851,8 +15151,7 @@
   "nonlinearSys.ordersAdaptive": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
-    "NonlinearSys.adaptiveOrdersFloat",
-    "NonlinearSys.dynModelFloat"
+    "NonlinearSys.adaptiveOrdersFloat"
    ],
    "theorems": [],
    "status": "trivial",
@@ -23122,6 +23421,28 @@
     "hybridDynamics/transition/synchronize"
    ]
   },
+  "vnnlib.parse": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/VnnLibOps.lean: handleVnnLibOp",
+   "lean": [
+    "VnnLib.parse"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.VnnLib.parse_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, a point of inputs and outputs is of one of the cases exactly if it satisfies every assertion of the text",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_vnnlib.cpp"
+   ],
+   "rows": [
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1",
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v2",
+    "others/neuralnetwork2cora/vnnlib2cora"
+   ]
+  },
   "zonoBundle.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonoBundleOps.lean: handleZonoBundleOp",
    "lean": [
@@ -25084,6 +25405,10 @@
    "theorems": [
     {
      "name": "CORALean.Float.Zonotope.project_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinParamSys.StepSeries.Encloses.extendedStep_outer",
      "states": "encloses (outer)"
     }
    ],
@@ -31742,27 +32067,31 @@
   },
   "tests/global/oracle/test_lean_lin_param_input.cpp": {
    "ops": [
-    "linParamSys.inputSeries"
+    "linParamSys.inputSeries",
+    "linParamSys.inputSeriesConst"
    ],
    "certified": true,
    "rows": {
     "contDynamics/linParamSys/priv_inputSolution": {
      "ops": [
-      "linParamSys.inputSeries"
+      "linParamSys.inputSeries",
+      "linParamSys.inputSeriesConst"
      ],
      "certified": true,
      "kind": "rounded"
     },
     "contDynamics/linParamSys/priv_inputTie": {
      "ops": [
-      "linParamSys.inputSeries"
+      "linParamSys.inputSeries",
+      "linParamSys.inputSeriesConst"
      ],
      "certified": true,
      "kind": "rounded"
     },
     "contDynamics/linParamSys/priv_tie": {
      "ops": [
-      "linParamSys.inputSeries"
+      "linParamSys.inputSeries",
+      "linParamSys.inputSeriesConst"
      ],
      "certified": true,
      "kind": "rounded"
@@ -31876,6 +32205,31 @@
     "others/matZonotope/expmOneParam": {
      "ops": [
       "linParamSys.reachZono"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_lin_prob_steps.cpp": {
+   "ops": [
+    "linProbSys.noiseCovariance",
+    "linProbSys.step"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linProbSys/initReach": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/post": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
      ],
      "certified": true,
      "kind": "rounded"
@@ -32295,6 +32649,25 @@
     "contDynamics/linearSys/priv_reach_adaptive": {
      "ops": [
       "linearSys.reachAdaptiveSound"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp": {
+   "ops": [
+    "linearSys.backReachPoint",
+    "linearSys.backReachRows",
+    "nonlinearSys.innerBoxHeld"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/reachBackward": {
+     "ops": [
+      "linearSys.backReachPoint",
+      "linearSys.backReachRows",
+      "nonlinearSys.innerBoxHeld"
      ],
      "certified": true,
      "kind": "rounded"
@@ -34062,7 +34435,8 @@
    "ops": [
     "neuralNetwork.backpropZonotopeBatch",
     "neuralNetwork.evaluatePoint",
-    "neuralNetwork.slopeGradient:box"
+    "neuralNetwork.slopeGradient:box",
+    "nnLayer.lineJacobian"
    ],
    "certified": true,
    "rows": {
@@ -34070,7 +34444,8 @@
      "ops": [
       "neuralNetwork.backpropZonotopeBatch",
       "neuralNetwork.evaluatePoint",
-      "neuralNetwork.slopeGradient:box"
+      "neuralNetwork.slopeGradient:box",
+      "nnLayer.lineJacobian"
      ],
      "certified": true,
      "kind": "rounded"
@@ -34880,6 +35255,35 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_vnnlib.cpp": {
+   "ops": [
+    "vnnlib.parse"
+   ],
+   "certified": true,
+   "rows": {
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1": {
+     "ops": [
+      "vnnlib.parse"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v2": {
+     "ops": [
+      "vnnlib.parse"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/neuralnetwork2cora/vnnlib2cora": {
+     "ops": [
+      "vnnlib.parse"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_weights.cpp": {
    "ops": [
     "neuralNetwork.castWeights",
@@ -35587,7 +35991,8 @@
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
@@ -35674,7 +36079,8 @@
      "ops": [
       "nonlinearSys.linearizeDistance"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -35799,6 +36205,34 @@
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_reach_inner.cpp": {
+   "ops": [
+    "nonlinearSys.innerBoxHeld",
+    "nonlinearSys.innerCut",
+    "nonlinearSys.innerError"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/linReachInner": {
+     "ops": [
+      "nonlinearSys.innerBoxHeld",
+      "nonlinearSys.innerCut",
+      "nonlinearSys.innerError"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSys/reachInner": {
+     "ops": [
+      "nonlinearSys.innerBoxHeld",
+      "nonlinearSys.innerCut",
+      "nonlinearSys.innerError"
      ],
      "certified": true,
      "kind": "rounded"
@@ -36090,6 +36524,68 @@
      "ops": [
       "linearReset.lift",
       "nonlinearReset.lift"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_param_steps.cpp": {
+   "ops": [
+    "linParamSys.initReachInputDependence",
+    "linParamSys.reachConst",
+    "nonlinParamSys.linearize",
+    "nonlinParamSys.step"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/initReach": {
+     "ops": [
+      "linParamSys.initReachInputDependence"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linParamSys/initReach_inputDependence": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linParamSys/post": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinParamSys/initReach": {
+     "ops": [
+      "linParamSys.initReachInputDependence"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinParamSys/linearize": {
+     "ops": [
+      "nonlinParamSys.linearize"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinParamSys/post": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
      ],
      "certified": true,
      "kind": "rounded"
@@ -41336,6 +41832,21 @@
       "global.trajectory:uniform"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_trajectory_error.cpp": {
+   "ops": [
+    "linearSys.trajectoryError"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/trajectoryError": {
+     "ops": [
+      "linearSys.trajectoryError"
+     ],
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },

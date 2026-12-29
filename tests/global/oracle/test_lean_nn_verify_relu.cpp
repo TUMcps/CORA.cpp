@@ -24,7 +24,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/linear/conv2d.h" // IWYU pragma: keep (Conv2d, a use that the tool misses)
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
