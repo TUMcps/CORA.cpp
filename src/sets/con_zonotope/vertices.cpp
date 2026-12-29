@@ -33,6 +33,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_plane_hull.h"
 #include "sets/cont_set/private/priv_require_proved.h"
 
@@ -44,6 +45,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ConZonotope::vertices_impl() const {
+    priv_check_range({c_, G_, A(), b()});
     // 1. no constraint: the zonotope's
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).vertices();

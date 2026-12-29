@@ -69,6 +69,7 @@ Interval aux_box(const Tensor &c, const HostConZonotope &H) {
 Interval ConZonotope::interval_impl() const {
     // 1. data that is not finite proves nothing
     priv_check_data(*this);
+    priv_check_range({c_, G_, A(), b()});
     // 2. no constraint: the interval enclosure of the zonotope
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).interval();

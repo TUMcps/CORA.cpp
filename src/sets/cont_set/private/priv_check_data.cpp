@@ -13,6 +13,7 @@
 
 #include "sets/cont_set/private/priv_check_data.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
@@ -32,7 +33,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -163,6 +166,26 @@ double priv_finite_tol(Tol tol, DType dtype, const Tensor &points) {
     priv_check_points(points);
     // 2. the tolerance
     return resolve_tol(tol, dtype);
+}
+
+void priv_check_range(std::initializer_list<Tensor> data) {
+    // 1. checked programs refuse what they cannot prove
+    if (linprog_checked()) {
+        return;
+    }
+    // 2. the largest finite entry of the data
+    double largest = 0;
+    for (const Tensor &x : data) {
+        for (const double v : x.defined() ? x.detach().data() : std::vector<double>{}) {
+            largest = std::isfinite(v) ? std::max(largest, std::abs(v)) : largest;
+        }
+    }
+    // 3. within the range
+    if (largest > 0x1p60 || (largest > 0 && largest < 0x1p-60)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("the data is beyond 2^60 or below 2^-60, where this operation "
+                              "loses points of the set; scale the problem"));
+    }
 }
 
 bool priv_infeasible_offset(const std::vector<double> &b, const std::vector<double> &be) {

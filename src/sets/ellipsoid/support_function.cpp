@@ -39,6 +39,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <limits>
@@ -49,6 +50,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::support_function_impl(const Tensor &direction) const {
+    priv_check_range({q_, Q_.abs().sqrt()});
     // 1. the products of the column of the direction, (..., 1, 1), then (...)
     const Tensor d = direction.expand_dims(-1);
     // 2. the shape

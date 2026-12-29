@@ -30,6 +30,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/cont_set/private/priv_vertex_tensor.h"
 #include "sets/polytope/private/priv.h"
@@ -86,6 +87,7 @@ std::vector<double> aux_flat(const Rows &points) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polytope::vertices_impl() const {
+    priv_check_range({A_, b_, Ae_, be_, V_});
     // 1. the extreme points
     Rows points = aux_vertices(*this);
     // 2. checked: points of the set, a vertex form's are among the given ones
