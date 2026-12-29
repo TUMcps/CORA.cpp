@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("721e17eab9892ae9db7a89a1d612c9a96d33af05")
+PROOF_COMMIT("483545d1ec3d8df11e3e0de6d112edaa79d5d10c")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -631,7 +631,8 @@ PROOF_OP(
     "CORALean.FiniteSignal.at?_eq_valueAt;CORALean.FiniteSignal.at?_spec;CORALean.FiniteSignal."
     "combine?_spec;CORALean.FiniteSignal.cutoff?_spec;CORALean.FiniteSignal.indicator?_spec;"
     "CORALean.FiniteSignal.mk?_singleton_spec;CORALean.FiniteSignal.set?_spec;CORALean."
-    "FiniteSignal.until?_spec;CORALean.FiniteSignal.untilFloat?_inner",
+    "FiniteSignal.until?_spec;CORALean.FiniteSignal.untilCora?_sound;CORALean.FiniteSignal."
+    "untilFloat?_inner",
     "")
 PROOF_OP("finiteSignal.combine", proven, "", "CORALean.FiniteSignal.combine?_spec", "")
 PROOF_OP("finiteSignal.cutoff", proven, "", "CORALean.FiniteSignal.cutoff?_spec", "")
@@ -639,7 +640,8 @@ PROOF_OP(
     "finiteSignal.findIntervals",
     proven,
     "",
-    "CORALean.FiniteSignal.findIntervals_spec;CORALean.FiniteSignal.until?_spec",
+    "CORALean.FiniteSignal.findIntervals_spec;CORALean.FiniteSignal.until?_spec;CORALean."
+    "FiniteSignal.untilCora?_sound",
     "")
 PROOF_OP(
     "finiteSignal.finiteSignal",
@@ -660,6 +662,12 @@ PROOF_OP(
     "",
     "CORALean.FiniteSignal.set?_spec;CORALean.FiniteSignal.set?_mapTime",
     "")
+PROOF_OP(
+    "finiteSignal.until",
+    proven,
+    "",
+    "CORALean.FiniteSignal.untilCora?_sound",
+    "except for rounding errors")
 PROOF_OP(
     "floatPrimitives.calls",
     proven,
@@ -2491,6 +2499,12 @@ PROOF_OP(
     "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
     "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
     "multiplied out or operation by operation")
+PROOF_OP(
+    "nonlinearReset.jacobian",
+    proven,
+    "",
+    "CORALean.NonlinearReset.jacobianFloat_mem",
+    "except for rounding errors")
 PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
@@ -3646,11 +3660,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.consistentTimeStep",
-    unproven,
-    "served at nearest only: the windows are rounded to nearest (refused at guaranteed dtypes; "
-    "no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.sat_of_sat_scaleTimeFloat",
+    "except for rounding errors")
 PROOF_OP(
     "stl.convert2set",
     proven,
@@ -3758,11 +3771,10 @@ PROOF_OP("stl.minimumTime", proven, "", "CORALean.STL.Tree.minimumTimeFloat_oute
 PROOF_OP("stl.minus", proven, "", "CORALean.STL.Expr.minus_toReal;CORALean.STL.Expr.eval_minus", "")
 PROOF_OP(
     "stl.modelCheckTrace",
-    unproven,
-    "served at nearest only: the comparisons are decisions on rounded values (refused at "
-    "guaranteed dtypes; no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.modelCheckTraceFloat_iff",
+    "except for rounding errors")
 PROOF_OP(
     "stl.negationNormalForm",
     proven,
@@ -7363,6 +7375,11 @@ PROOF_ROW(
     "hybridAutomaton.reach",
     "")
 PROOF_ROW(
+    "hybridDynamics/nonlinearReset/derivatives",
+    "",
+    "nonlinearReset.jacobian",
+    "the Jacobians at points; the higher derivatives of CORA are not built")
+PROOF_ROW(
     "hybridDynamics/nonlinearReset/eq",
     "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
@@ -8022,6 +8039,11 @@ PROOF_ROW("specification/finiteSignal/finiteSignal", "", "finiteSignal.finiteSig
 PROOF_ROW("specification/finiteSignal/indicator", "", "finiteSignal.indicator", "")
 PROOF_ROW("specification/finiteSignal/max", "", "finiteSignal.max", "")
 PROOF_ROW("specification/finiteSignal/set", "", "finiteSignal.set", "")
+PROOF_ROW(
+    "specification/finiteSignal/until",
+    "",
+    "finiteSignal.until",
+    "proven: where the result is up there is a witness; not that every witness makes it up")
 PROOF_ROW("specification/fourValued/and", "", "fourValued.and kleene.and", "")
 PROOF_ROW("specification/fourValued/fromBool", "", "fourValued.fromBool kleene.fromBool", "")
 PROOF_ROW("specification/fourValued/fromKleene", "", "fourValued.fromKleene", "")
@@ -8321,7 +8343,11 @@ PROOF_ROW(
     "outer set for strict comparisons); level sets of nonlinear ones are not compared")
 PROOF_ROW("specification/stl/combineNext", "", "stl.combineNext", "")
 PROOF_ROW("specification/stl/conjunctiveNormalForm", "", "stl.conjunctiveNormalForm", "")
-PROOF_ROW("specification/stl/consistentTimeStep", "", "stl.consistentTimeStep", "")
+PROOF_ROW(
+    "specification/stl/consistentTimeStep",
+    "",
+    "stl.consistentTimeStep",
+    "time steps in which the bounds of the windows are counted without rounding")
 PROOF_ROW("specification/stl/convert2set", "", "stl.convert2set", "")
 PROOF_ROW("specification/stl/desugar", "", "stl.desugar", "")
 PROOF_ROW("specification/stl/disjunctiveNormalForm", "", "stl.disjunctiveNormalForm", "")
@@ -8343,7 +8369,11 @@ PROOF_ROW("specification/stl/lt", "", "stl.lt", "")
 PROOF_ROW("specification/stl/maximumTime", "", "stl.maximumTime", "")
 PROOF_ROW("specification/stl/minimumTime", "", "stl.minimumTime", "")
 PROOF_ROW("specification/stl/minus", "", "stl.minus", "")
-PROOF_ROW("specification/stl/modelCheckTrace", "", "stl.modelCheckTrace", "")
+PROOF_ROW(
+    "specification/stl/modelCheckTrace",
+    "",
+    "stl.modelCheckTrace",
+    "uniformly sampled traces that cover the windows of the formula")
 PROOF_ROW("specification/stl/negationNormalForm", "", "stl.negationNormalForm", "")
 PROOF_ROW("specification/stl/next", "", "stl.next", "")
 PROOF_ROW("specification/stl/not", "", "stl.not", "")
