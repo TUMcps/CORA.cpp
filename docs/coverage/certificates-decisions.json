@@ -4109,8 +4109,8 @@
     "contDynamics/nonlinDASys/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
     "contDynamics/nonlinearSysDT/executeObserver": "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear program's",
     "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
-    "contDynamics/nonlinearSys/linearize": "f0, A and B at the expansion point are within rounding errors of the exact ones, for fields of sums, products, quotients, roots, logarithms, sin, cos, atan and tan; not with exp, which the oracle does not enclose at directed rounding",
-    "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points",
+    "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points; the matrix exponential of a step is taken as computed",
+  "contDynamics/linearSys/reachInner": "the matrix exponential of a step is taken as computed",
   "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters is taken as computed",
   "contDynamics/contDynamics/derivatives": "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones",
   "others/ProbOccupancyPrediction/vehicleBodyDistribution": "the total probability is kept only where the new cells cover every widened old cell",
@@ -4296,6 +4296,9 @@
   "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
  },
  "rows": {
+  "contDynamics/linearSys/linearSysDT": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
+  "contDynamics/linearSysDT/linearSys": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
+  "contDynamics/nonlinearSys/linearize": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
   "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",

@@ -1651,6 +1651,13 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
+    "linearSys.splitStateMatrix",
+    conditional,
+    "a certificate of the kind `reals` only: with the rows of the exponential exact, a step of "
+    "the sampled system is the continuous solution after the sampling time for held inputs",
+    "",
+    "")
+PROOF_OP(
     "linearSys.standardSteps",
     unproven,
     "no theorem about `LinearSys.standardStepsFloat`; served at nearest only "
@@ -4261,7 +4268,12 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
-PROOF_ROW("contDynamics/linearSys/linearSysDT", "", "linearSys.sampledDistance", "")
+PROOF_ROW(
+    "contDynamics/linearSys/linearSysDT",
+    "the proven bound of the error is checked in the test only, so that it says nothing about "
+    "the matrices of a call",
+    "linearSys.sampledDistance linearSys.splitStateMatrix",
+    "")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4325,12 +4337,17 @@ PROOF_ROW(
     "linearSys.verifyZonotopeRun linearSys.verifyZonotopeWitnesses",
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
-PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
+PROOF_ROW(
+    "contDynamics/linearSys/reachInner",
+    "",
+    "linearSys.reachInner",
+    "the matrix exponential of a step is taken as computed")
 PROOF_ROW(
     "contDynamics/linearSys/simulate",
     "",
     "linearSys.simulateExact",
-    "the states, for inputs that are constant between the time points")
+    "the states, for inputs that are constant between the time points; the matrix exponential "
+    "of a step is taken as computed")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -4350,7 +4367,12 @@ PROOF_ROW(
     "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over "
     "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
     "constrained zonotopes")
-PROOF_ROW("contDynamics/linearSysDT/linearSys", "", "linearSys.sampledDistance", "")
+PROOF_ROW(
+    "contDynamics/linearSysDT/linearSys",
+    "the proven bound of the error is checked in the test only, so that it says nothing about "
+    "the matrices of a call",
+    "linearSys.sampledDistance",
+    "")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSysDT",
     "",
@@ -4554,11 +4576,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linearize",
-    "",
+    "the proven bound of the error is checked in the test only, so that it says nothing about "
+    "the matrices of a call",
     "nonlinearSys.linReach nonlinearSys.linearizeDistance nonlinearSys.reach",
-    "f0, A and B at the expansion point are within rounding errors of the exact ones, for "
-    "fields of sums, products, quotients, roots, logarithms, sin, cos, atan and tan; not with "
-    "exp, which the oracle does not enclose at directed rounding")
+    "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/nonlinearSys",
     "",

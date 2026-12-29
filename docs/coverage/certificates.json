@@ -30158,8 +30158,7 @@
      "ops": [
       "linearSys.splitStateMatrix"
      ],
-     "certified": true,
-     "kind": "reals"
+     "certified": false
     }
    }
   },
@@ -30173,15 +30172,13 @@
      "ops": [
       "linearSys.sampledDistance"
      ],
-     "certified": true,
-     "kind": "rounded"
+     "certified": false
     },
     "contDynamics/linearSysDT/linearSys": {
      "ops": [
       "linearSys.sampledDistance"
      ],
-     "certified": true,
-     "kind": "rounded"
+     "certified": false
     }
    }
   },
@@ -33321,8 +33318,7 @@
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": true,
-     "kind": "rounded"
+     "certified": false
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
@@ -33409,8 +33405,7 @@
      "ops": [
       "nonlinearSys.linearizeDistance"
      ],
-     "certified": true,
-     "kind": "rounded"
+     "certified": false
     }
    }
   },
