@@ -2,9 +2,9 @@
 //
 // A halfspace polytope holds a point if every row holds, decided exactly (priv_contains_points),
 // and a set if the set's bound along every row (an equality both ways), rounded up, is at most the
-// offset (priv_rows_hold, a proof where priv_takes_row_bounds). A given tol is a distance in the
-// max norm and outside the proof: a point is held if some point of P is at most tol from it (a
-// halfspace moved out by tol * |a|_1 refuses at once, a linear program decides the rest), and so
+// offset (priv_rows_hold, priv_contains_rows; a proof at tol 0). A given tol is a distance
+// in the max norm and outside the proof: a point is held if some point of P is at most tol from it
+// (a halfspace moved out by tol * |a|_1 refuses at once, a linear program decides the rest), and so
 // are the corners of an interval, a zonotope of at most 12 generators, a polygon or a vertex
 // polytope. Any other set is held if it keeps within the moved halfspaces; near a sharp corner
 // this can accept more than tol. A tol of rounding size (at most 100 eps) keeps |a x - b| <= tol.
@@ -38,9 +38,9 @@
 //
 // See also: Polytope::intersect, ConZonotope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   26-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
@@ -49,6 +49,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -201,6 +202,20 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
     }
 }
 
+/// Whether the rows of one halfspace polytope follow from those of another, for a tolerance of
+/// rounding size; nothing for other sets. The programs are checked on every backend, since the
+/// verdict rests on their bounds.
+std::optional<bool> aux_by_rows(const Polytope &P, const ContSet &S, const std::string &method,
+                                double tol) {
+    if (distance_beyond_rounding(tol) != 0 || !P.is_h_rep() || method == "exact:venum" ||
+        S.class_id() != ClassId::polytope || !static_cast<const Polytope &>(S).is_h_rep()) {
+        return std::nullopt;
+    }
+    const LinProgCheckScope checked("on");
+    const HostH inner = priv_host_h(static_cast<const Polytope &>(S).constraints());
+    return priv_contains_rows(priv_host_h(P.constraints()), inner, tol);
+}
+
 } // namespace
 
 
@@ -253,14 +268,16 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
     // 3. a single polytope
     aux_require_single(aux_like(*this));
     // 4. the clear cases
-    const std::optional<bool> trivial = aux_trivial(*this, S, method);
-    // 5. the answer, if clear
-    if (trivial) {
+    if (const std::optional<bool> trivial = aux_trivial(*this, S, method)) {
         return *trivial;
     }
-    // 6. at tolerance 0 the rows are proven by the directed bounds of the set
+    // 5. at tolerance 0 the rows are proven by the directed bounds of the set
     if (tol == 0 && is_h_rep() && method != "exact:venum" && priv_takes_row_bounds(S)) {
         return priv_rows_hold(priv_host_h(constraints()), S);
+    }
+    // 6. up to rounding, halfspaces by the certified programs of their rows
+    if (const std::optional<bool> held = aux_by_rows(*this, S, method, tol)) {
+        return *held;
     }
     // 7. else by the form of the polytope, without a proof
     return priv_contains_by_form(*this, S, method == "exact:venum", method == "exact:polymax", tol);

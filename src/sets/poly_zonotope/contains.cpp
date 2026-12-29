@@ -4,7 +4,8 @@
 // proven (an interval Newton test on the factor domain) and a false one is certain only when
 // contracting the factor domains disproves a set; otherwise false means unknown, which
 // contains_certified tells. Method "exact" decides a set that is one point or a zonotope, and
-// refuses the others.
+// refuses the others. While linprog checks its answers (the lean backend), and at tol 0, points
+// are held only with factors that exact arithmetic proves.
 //
 // Syntax:
 //           Mask res = pZ.contains(points);
@@ -28,9 +29,9 @@
 //
 // References: none (see private/priv_image.h)
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper

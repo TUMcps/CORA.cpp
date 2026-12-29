@@ -154,6 +154,23 @@ class Krylov {
 std::vector<int64_t> balance_scale(const cora::Tensor &A, const cora::Tensor &vectors,
                                    const cora::Tensor &C, double horizon);
 
+/// The data in the states S^-1 x, S = diag(2^exponents).
+struct ScaledSystem {
+    /// The matrix S^-1 A S (n, n).
+    cora::Tensor A;
+    /// The start vectors S^-1 v (k, n).
+    cora::Tensor vectors;
+    /// The rows C S (q, n).
+    cora::Tensor C;
+};
+
+/// S^-1 A S, the start vectors S^-1 v and the rows C S (`linearSys.scaledSystem`,
+/// `Krylov.scaledSystemFloat`), empty where an entry is not exact. What is returned carries no
+/// rounding (`Krylov.scaledSystemFloat_exact`): C' e^{tA'} v' = C e^{tA} v.
+std::optional<ScaledSystem> scaled_system(const cora::Tensor &A, const cora::Tensor &vectors,
+                                          const cora::Tensor &C,
+                                          const std::vector<int64_t> &exponents);
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

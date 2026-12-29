@@ -8,6 +8,8 @@
 // is sufficient only; not if it reaches out of the affine hull of a degenerate one. An unbounded
 // set is not contained, an empty one is; a point ellipsoid holds the points within tol of it, an
 // empty one only the empty set (docs/cora-differences.md). Not a batch.
+// While the programs are checked (linprog_checked), at a tolerance of rounding size, a set in an
+// ellipsoid with an interior is contained only with a proof in exact arithmetic (priv_exact_shape).
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -42,9 +44,9 @@
 //    [2] A. Kulmburg, L. Schaefer, M. Althoff. "Approximability of the containment problem for
 //        zonotopes and ellipsotopes", IEEE TAC, 2025.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   26-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
@@ -56,6 +58,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -65,6 +68,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
+#include "sets/ellipsoid/private/priv_exact_shape.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -223,6 +227,35 @@ bool aux_contains_ellipsoid(const Ellipsoid &E, const Ellipsoid &S, double tol) 
     return (std::sqrt(s) - 1.0) * radius <= aux_reach(S.q().expand_dims(-1), tol);
 }
 
+/// Whether the answer of E needs a proof: the programs are checked, the tolerance is of rounding
+/// size and E has an interior.
+bool aux_needs_proof(const Ellipsoid &E, double tol) {
+    return linprog_checked() && distance_beyond_rounding(tol) == 0 &&
+           priv_is_full_dim_tolerance(E, E.tol());
+}
+
+/// Whether the zonotope c + G [-1, 1]^m (c (n, 1), G (n, m)) is proved inside E by the weights of
+/// the semidefinite bound, scaled to a sum just below one.
+bool aux_proved_by_weights(const Ellipsoid &E, const ExactBody &B, const Tensor &c, const Tensor &G,
+                           double tol) {
+    const Tensor all = Tensor::concat({c - aux_center(E), G}, 1);
+    std::vector<double> d =
+        priv_norm_ub_dual(priv_range_factor(E).pinv().matmul(all).matrix_transpose());
+    const double sum = std::accumulate(d.begin(), d.end(), 0.0);
+    // a share of the sum on every entry, so that none is zero
+    for (double &x : d) {
+        x = (sum > 0 ? x / sum * (1.0 - 0x1p-30) : 0.0) + 0x1p-32 / double(d.size());
+    }
+    return priv_exact_contains(E, B, d, tol);
+}
+
+/// Whether the zonotope B = c + G [-1, 1]^m is proved inside E by the method.
+bool aux_proved(const Ellipsoid &E, const ExactBody &B, const Tensor &c, const Tensor &G,
+                const std::string &method, double tol) {
+    return method == "approx" ? aux_proved_by_weights(E, B, c, G, tol)
+                              : priv_exact_contains(E, B, tol);
+}
+
 /// One flag per point of p (..., n), 1 if the ellipsoid E contains it up to tol; an empty
 /// ellipsoid contains none, and no points violate nothing.
 Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
@@ -248,6 +281,13 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
                     const Tensor point = p.reshape({N, n}).slice(0, k, k + 1);
                     flags[k] = std::sqrt(squared) <= aux_reach(point, tol) ? 1.0 : 0.0;
                 }
+            }
+        } else if (aux_needs_proof(E, tol)) {
+            // proved
+            const Tensor points = p.reshape({N, n}), none = p.zeros_like({0, n});
+            for (int64_t k = 0; k < N; ++k) {
+                const ExactBody B = priv_exact_body(points.slice(0, k, k + 1), none);
+                flags[k] = priv_exact_contains(E, B, tol) ? 1.0 : 0.0;
             }
         } else {
             // else by the ellipsoid norm, and by the distance for a tol beyond rounding
@@ -338,6 +378,29 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
     }
 }
 
+/// The box S in an ellipsoid with an interior, with a proof.
+bool aux_proved_box(const Ellipsoid &E, const Interval &S, const std::string &method, double tol) {
+    // the generators of the box, one per side as the proof takes them
+    const Tensor half = ((S.sup() - S.inf()) * 0.5).expand_dims(-1);
+    return aux_proved(E, priv_exact_box(S.inf(), S.sup()), S.center().expand_dims(-1),
+                      E.Q().eye_like(E.dim()).multiply(half), method, tol);
+}
+
+/// The zonotope S in an ellipsoid that is neither empty nor degenerate: with a proof where one is
+/// asked for, else as a point, by the bound or by the search.
+bool aux_contains_proper(const Ellipsoid &E, const Zonotope &S, bool s_point,
+                         const std::string &method, double tol) {
+    const Tensor c = S.center().expand_dims(-1), G = S.generators().matrix_transpose();
+    if (aux_needs_proof(E, tol)) {
+        return aux_proved(E, priv_exact_body(S.center(), S.generators()), c, G, method, tol);
+    }
+    if (s_point) {
+        return aux_contains_points(E, c, tol);
+    }
+    return method == "approx" ? aux_surely_contains(E, c, G, tol)
+                              : aux_contains_zonotope(E, c, G, tol);
+}
+
 } // namespace
 
 
@@ -380,14 +443,8 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
     if (const auto done = aux_degenerate(*this, false, s_point ? &c : nullptr, tol)) {
         return *done;
     }
-    // 5. a point zonotope
-    if (s_point) {
-        return aux_contains_points(*this, c, tol);
-    }
-    // 6. the zonotope: by the bound, or by the search
-    const Tensor G = S.generators().matrix_transpose();
-    return method == "approx" ? aux_surely_contains(*this, c, G, tol)
-                              : aux_contains_zonotope(*this, c, G, tol);
+    // 5. proved, a point, or by the bound or the search
+    return aux_contains_proper(*this, S, s_point, method, tol);
 }
 
 bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_arg) const {
@@ -408,7 +465,13 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
     if (!S.is_bounded().all()) {
         return false;
     }
-    // 4. via the zonotope
+    // 4. the tolerance
+    const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 5. proved, of the box itself
+    if (!priv_is_empty(*this) && aux_needs_proof(*this, tol)) {
+        return aux_proved_box(*this, S, method, tol);
+    }
+    // 6. else via the zonotope
     return contains(S.zonotope(), method, tol_arg);
 }
 
@@ -434,12 +497,12 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
     if (priv_is_empty(S)) {
         return true;
     }
-    // 6. a point
-    if (s_point) {
-        return aux_contains_points(*this, c, tol);
+    // 6. proved
+    if (aux_needs_proof(*this, tol)) {
+        return priv_exact_contains(*this, priv_exact_body(S), tol);
     }
-    // 7. an ellipsoid in an ellipsoid
-    return aux_contains_ellipsoid(*this, S, tol);
+    // 7. a point, or an ellipsoid in an ellipsoid
+    return s_point ? aux_contains_points(*this, c, tol) : aux_contains_ellipsoid(*this, S, tol);
 }
 
 Mask Ellipsoid::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

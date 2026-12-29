@@ -2,7 +2,9 @@
 //
 // The constraints A alpha^EC = b are further rows of the map of the set, with the target zero, and
 // containment is that of the polynomial zonotope (priv_contains): true is proven, false is certain
-// only when disproven, otherwise unknown. There is no exact method.
+// only when disproven, otherwise unknown. There is no exact method. While linprog checks its
+// answers (the lean backend), and at tol 0, points are held only with factors that exact
+// arithmetic proves.
 //
 // Syntax:
 //           Mask res = cPZ.contains(points, "approx");
@@ -25,9 +27,9 @@
 //
 // References: none (see private/priv_image.h)
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper

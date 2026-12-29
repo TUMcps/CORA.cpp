@@ -62,6 +62,10 @@ class PolyZonotope {
     /// The polynomial zonotope of a zonotope or an interval (identity exponents, then the
     /// constructor).
     static PolyZonotope from_zonotope(const cora::sets::Zonotope &Z);
+    /// Whether every dependent generator is one factor of its own to the power one, so that the set
+    /// is its zonotope (`polyZonotope.isItsZonotope`, `PolyZonotope.toSet_of_isZonotopeExponents`);
+    /// exponents[i] holds the exponent of every factor in generator i.
+    static bool is_its_zonotope(int64_t factors, const std::vector<std::vector<int>> &exponents);
 
     /// The polynomial zonotope of an interval.
     static PolyZonotope from_interval(const cora::sets::Interval &I);

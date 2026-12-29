@@ -24,9 +24,9 @@
 //
 // References: none (the Krawczyk operator, see priv_image.cpp)
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,6 +36,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -230,6 +231,13 @@ void aux_add_constraints(PolyMap &f, const Tensor &A, const Tensor &b, const Exp
     f.n = n + m;
 }
 
+/// Whether a candidate of the search proves that y is a value of the map, exactly.
+bool aux_proved(const PolyMap &f, const std::vector<double> &y) {
+    const std::vector<ImageHint> hints = priv_image_hints(f, y);
+    return std::any_of(hints.begin(), hints.end(),
+                       [&](const ImageHint &h) { return priv_image_proved(f, y, h); });
+}
+
 /// Each point by the value at zero, else by the proof.
 Mask aux_contains_points(const PolyMap &f, int64_t n, const Tensor &p, const std::string &method,
                          Tol tol) {
@@ -270,9 +278,14 @@ Mask aux_contains_points(const PolyMap &f, int64_t n, const Tensor &p, const std
             const double target = r < std::size_t(n) ? y[r] : 0.0;
             center = center && std::abs(at[r] - target) <= eps;
         }
-        // 4. else the proof
+        // 4. else the proof, while the programs are checked in exact arithmetic
         y.resize(std::size_t(f.n), 0.0);
-        res[i] = center || (!single && priv_image_contains(f, y, y)) ? 1.0 : 0.0;
+        const bool exact = linprog_checked() && f.p > 0;
+        const bool held =
+            exact && eps == 0
+                ? aux_proved(f, y)
+                : center || (!single && (exact ? aux_proved(f, y) : priv_image_contains(f, y, y)));
+        res[i] = held ? 1.0 : 0.0;
     }
     Shape shape = p.shape();
     shape.pop_back();

@@ -17,6 +17,7 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace cora::lean {
@@ -200,6 +201,19 @@ std::vector<int64_t> balance_scale(const cora::Tensor &A, const cora::Tensor &ve
         "linearSys.balanceScale",
         {{"A", Tensor(A)}, {"vectors", Tensor(vectors)}, {"C", Tensor(C)}, {"horizon", horizon}});
     return r.get<std::vector<int64_t>>("exponents");
+}
+
+std::optional<ScaledSystem> scaled_system(const cora::Tensor &A, const cora::Tensor &vectors,
+                                          const cora::Tensor &C,
+                                          const std::vector<int64_t> &exponents) {
+    const Reply r = ask("linearSys.scaledSystem", {{"A", Tensor(A)},
+                                                   {"vectors", Tensor(vectors)},
+                                                   {"C", Tensor(C)},
+                                                   {"exponents", exponents}});
+    if (!r.get<bool>("exact")) {
+        return std::nullopt;
+    }
+    return ScaledSystem{aux_gather(r, "A"), aux_gather(r, "vectors"), aux_gather(r, "C")};
 }
 
 } // namespace cora::lean

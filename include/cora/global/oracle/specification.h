@@ -27,6 +27,7 @@
 #include "cora/global/oracle/zonotope.h"
 
 #include <string>
+#include <vector>
 
 namespace cora::lean {
 
@@ -47,6 +48,24 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
 /// The same check of a constrained polynomial zonotope.
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const ConPolyZono &S);
+
+/// The operations on lists of specifications (`specification.lists`): the joined list, whether
+/// the first is empty, and its parts of sets and of logic (`Specification.lists_spec`). Each
+/// specification stands for itself by a label, of which those of logic begin with "logic".
+struct SpecificationLists {
+    /// The labels of the joined list.
+    std::vector<std::string> added;
+    /// Whether the first list is empty.
+    bool isempty = false;
+    /// The labels of the first list that are sets.
+    std::vector<std::string> non_logic;
+    /// The labels of the first list that are temporal logic.
+    std::vector<std::string> logic;
+};
+
+/// The joined list of two lists of labels, and the parts of the first one.
+SpecificationLists specification_lists(const std::vector<std::string> &first,
+                                       const std::vector<std::string> &second);
 
 } // namespace cora::lean
 

@@ -40,6 +40,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::lean {
@@ -166,6 +167,12 @@ struct HybridAutomaton {
     reach_sound_poly(const cora::dynamics::HybridAutomaton &HA,
                      const cora::dynamics::HybridReachProblem &problem,
                      const cora::dynamics::alg::HybridStandard &alg, int64_t fuel = 100);
+
+    /// The locations that instant transitions enter from `start_location`, and whether one repeats,
+    /// a livelock (`hybridAutomaton.instantJumps`, `HybridAutomaton.instantJumps_spec`); targets[i]
+    /// is the target of the instant transition of location i, -1 without one.
+    static std::pair<std::vector<int64_t>, bool> instant_jumps(const std::vector<int64_t> &targets,
+                                                               int64_t start_location);
 };
 
 } // namespace cora::lean
