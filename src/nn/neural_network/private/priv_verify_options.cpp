@@ -111,6 +111,7 @@ void aux_check_switches(const NnVerifyOptions &o) {
     aux_one_of("neuron_split_position", o.neuron_split_position, {"zero", "middle"});
     aux_one_of("fourier_motzkin_order", o.fourier_motzkin_order, {"cora", "coralean"});
     aux_one_of("alpha_method", o.alpha_method, {"zonotope", "crown"});
+    aux_one_of("outward_rounding", o.outward_rounding, {"auto", "on", "off"});
 }
 
 /// The counts and the budgets must be at least their least.

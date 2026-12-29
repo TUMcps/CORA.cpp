@@ -88,8 +88,8 @@ void options_and_strategies() {
     check(test::raises([&] { o.validate(); }, Error::wrong_field_value),
           "neuron splits need the conzonotope bounding");
     // every other switch refuses an unknown value, each field set wrong on its own
-    for (const std::string field :
-         {"order", "dequeue", "enqueue", "refinement", "fm", "position", "affine_slopes"}) {
+    for (const std::string field : {"order", "dequeue", "enqueue", "refinement", "fm", "outward",
+                                    "position", "affine_slopes"}) {
         NnVerifyOptions w = vnncomp_options("x");
         if (field == "order") {
             w.falsification_order = "x";
@@ -105,6 +105,9 @@ void options_and_strategies() {
         }
         if (field == "fm") {
             w.fourier_motzkin_order = "x";
+        }
+        if (field == "outward") {
+            w.outward_rounding = "x";
         }
         if (field == "position") {
             w.neuron_split_position = "x";

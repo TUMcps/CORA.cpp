@@ -67,6 +67,15 @@ DType aux_search_dtype(const NnVerifyOptions &options, const NeuralNetwork &net)
     return net.pairs().layers[0].b.computes_as_lean() ? DType::float64 : DType::float32;
 }
 
+/// Whether the bounds round outward, "on" or "off": "auto" is on for a net on the lean backend.
+std::string aux_outward(const NnVerifyOptions &options, const NeuralNetwork &net) {
+    if (options.outward_rounding != "auto") {
+        return options.outward_rounding;
+    }
+    // NOLINTNEXTLINE(backend): certificates come from lean
+    return net.pairs().layers[0].b.computes_as_lean() ? "on" : "off";
+}
+
 /// The network with its weights in the dtype, on the device (empty: where they are).
 std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType dtype,
                                                  const std::string &device, bool native) {
@@ -187,6 +196,7 @@ NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
     // 2. the network for the search, in the search dtype, which the options keep from here on
     const DType search = aux_search_dtype(options, *net_);
     options_.dtype = search;
+    options_.outward_rounding = aux_outward(options, *net_);
     net32_ = aux_network(net, search, options.device, options.native_conv);
     // 3. the memory budgets: the options', else the default and the memory budget
     memory_budget = options.memory_budget > 0 ? options.memory_budget : kBudget;
