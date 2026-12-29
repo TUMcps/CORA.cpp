@@ -25,6 +25,8 @@
 // ORACLE: contSet/@ellipsoid/randPoint_.m
 // ORACLE: contSet/@conPolyZono/randPoint_.m
 // ORACLE: contSet/@polygon/randPoint_.m
+// ORACLE: contSet/@polygon/enclosePoints.m
+// ORACLE: contSet/@zonotope/enclosePoints.m
 // ORACLE: contSet/@spectraShadow/center.m
 // ORACLE: contSet/@spectraShadow/randPoint_.m
 
@@ -172,6 +174,10 @@ bool aux_proved(const SpectraShadow &S, const Rows &points) {
                      points);
 }
 
+bool aux_proved(const Polygon &P, const Rows &points) {
+    return aux_given("polygon.provedPoints", {{"pgon", lean::Wire(lean::Polygon(P)).json}}, points);
+}
+
 /// The points of a set are proved by the oracle, and one of them moved far away is not.
 template <class S>
 void aux_points(const std::string &what, const S &set, const Tensor &points) {
@@ -292,12 +298,22 @@ void aux_polygons(oracle::Random &rnd) {
                                               Polytope(rnd.zonotope(2, 3).vertices())});
         Rng rng(3);
         const Tensor X = P.rand_point(10, rng);
-        const auto proved = [&](const Tensor &points) {
-            return aux_given("polygon.provedPoints", {{"pgon", lean::Wire(lean::Polygon(P)).json}},
-                             aux_rows(points));
-        };
-        test::check(proved(X), "a polygon");
-        test::check(!proved(X + 100.0), "a polygon, points beside it");
+        aux_points("a polygon", P, X);
+    }
+}
+
+/// The zonotope and the polygon around a cloud hold every point of it.
+void aux_clouds(oracle::Random &rnd) {
+    for (const int64_t n : {2, 3}) {
+        const Tensor X = rnd.matrix(9, n);
+        for (const std::string method : {"maiga", "stursberg"}) {
+            aux_points("around points, " + method, ConZonotope(Zonotope::enclose_points(X, method)),
+                       X);
+        }
+    }
+    for (int k = 0; k < 10; ++k) {
+        const Tensor X = rnd.matrix(12, 2);
+        aux_points("a polygon around points", Polygon::enclose_points(X), X);
     }
 }
 
@@ -327,6 +343,7 @@ int main() {
     oracle::run("ellipsoid.provedPoints", aux_ellipsoids);
     oracle::run("conPolyZono.provedPoints", aux_con_poly_zonos);
     oracle::run("polygon.provedPoints", aux_polygons);
+    oracle::run("conZonotope.provedPoints", aux_clouds);
     oracle::run("spectraShadow.provedPoints", aux_shadows);
     return test::finish("lean proved points");
 }

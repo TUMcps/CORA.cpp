@@ -51,6 +51,7 @@
 #include "global/format.h"
 #include "sets/ellipsoid/private/priv.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -137,7 +138,14 @@ Ellipsoid Ellipsoid::unite(const std::vector<Ellipsoid> &list, const std::string
     // 2. empty sets and points inside this ellipsoid add nothing
     const std::vector<Ellipsoid> all = aux_that_count(*this, list);
     // 3. the ellipsoid of least volume around the others
-    return all.empty() ? *this : priv_or_ellipsoid_oa(all);
+    if (all.size() < 2) {
+        return all.empty() ? *this : all.front();
+    }
+    // 4. checked: it is proved to hold them
+    return priv_proved_around(priv_or_ellipsoid_oa(all), [&](const Ellipsoid &E) {
+        return std::ranges::all_of(all,
+                                   [&](const Ellipsoid &S) { return E.contains(S, "exact", 0.0); });
+    });
 }
 
 Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const {

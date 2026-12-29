@@ -23,6 +23,7 @@
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
 
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -88,6 +89,12 @@ std::vector<std::vector<double>> priv_point_solutions(const Ellipsoid &E, const 
 /// coordinate, in exact arithmetic.
 bool priv_points_proved(const Ellipsoid &E, const Tensor &points,
                         const std::vector<std::vector<double>> &solutions);
+
+/// While the programs are checked (linprog_checked), E with its shape matrix grown by at most 2^-20
+/// until holds() proves what it must contain; Error::solver_issue if that fails. E itself without
+/// the check, and where it has no interior.
+Ellipsoid priv_proved_around(const Ellipsoid &E,
+                             const std::function<bool(const Ellipsoid &)> &holds);
 
 /// The ellipsoid norm of the points p (..., n, 1), one per column, as (..., 1, 1): the kernel of
 /// Ellipsoid::ellipsoid_norm, which takes the points as rows.

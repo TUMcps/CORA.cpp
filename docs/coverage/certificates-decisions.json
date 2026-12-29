@@ -4750,7 +4750,14 @@
   "contDynamics/linearSysDT/confSynth_dyn": "that the sets hold every measurement, up to 1e-7 or that share of the largest output, where the linear programs are checked (backend lean or the check switched on); not that their cost is the least",
   "contDynamics/linearSysDT/confSynth_gray": "that the sets hold every measurement, up to 1e-7 or that share of the largest output, where the linear programs are checked (backend lean or the check switched on); not that their cost is the least, nor that the parameters are the best",
   "contDynamics/nonlinDASys/reach_adaptive": "that the sets of every step hold the solutions; not how the step sizes are chosen",
-  "contDynamics/nonlinDASys/linReach_adaptive": "that the sets of every step hold the solutions; not how the step sizes are chosen"
+  "contDynamics/nonlinDASys/linReach_adaptive": "that the sets of every step hold the solutions; not how the step sizes are chosen",
+  "contSet/ellipsoid/or": "that the ellipsoid holds both, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not that its volume is the least",
+  "contSet/ellipsoid/convHull_": "that the ellipsoid holds the hull of both, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not that its volume is the least",
+  "contSet/ellipsoid/enclose": "that the ellipsoid holds the hull of the first and the image of the second, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not that its volume is the least",
+  "contSet/zonotope/ellipsoid": "that the outer ellipsoids hold the zonotope, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner ones",
+  "contSet/capsule/ellipsoid": "that the outer ellipsoid holds the capsule, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner one",
+  "contSet/zonotope/enclosePoints": "that every point lies in the zonotope, up to 1e-8, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/polygon/enclosePoints": "that every point lies in the polygon, where the linear programs are checked (backend lean or the check switched on)"
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",

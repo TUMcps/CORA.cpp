@@ -146,6 +146,12 @@ Tensor aux_shape(const Tensor &G, const std::string &method) {
     return aux_norm_ellipsoid(G, method, Ellipsoid::empty(1).tol());
 }
 
+/// Whether E is proved to hold the zonotope: by the weights of the norm bound, else by its corners
+/// if it has at most ten generators.
+bool aux_held(const Ellipsoid &E, const Zonotope &Z) {
+    return E.contains(Z, "approx", 0.0) || (Z.nr_generators() <= 10 && E.contains(Z, "exact", 0.0));
+}
+
 } // namespace
 
 
@@ -168,9 +174,12 @@ Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
     }
     // 3. the dimension of their span
     const int64_t r = G.matrix_rank();
-    // 4. all of the space
+    // 4. all of the space; checked: an outer one is proved to hold the zonotope
     if (r == n) {
-        return Ellipsoid(c, aux_shape(G, method));
+        const Ellipsoid E(c, aux_shape(G, method));
+        return method.rfind("outer", 0) == 0
+                   ? priv_proved_around(E, [&](const Ellipsoid &R) { return aux_held(R, *this); })
+                   : E;
     }
     // 5. else in an orthonormal basis of their span
     const Tensor T = G.matrix_transpose().svd()[0].slice(1, 0, r);
