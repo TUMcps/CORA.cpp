@@ -19,6 +19,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <math.h>
 #include <string>
@@ -116,7 +117,7 @@ void run(const std::string &b) {
 void run_random(const std::string &b) {
     Rng rng(37);
     for (int trial = 0; trial < 1500; ++trial) {
-        const Stl phi = stl_exact::random_formula(rng, 1 + static_cast<int>(trial % 3));
+        const Stl phi = stl_exact::random_formula(rng, 1 + trial % 3);
         // samples every 1, 2 or 4 eighths, from a time on the grid of the samples
         const int64_t stride = int64_t{1} << (trial % 3);
         const int64_t m = stl_exact::units(phi.maximum_time()) / stride + 2 + 12;

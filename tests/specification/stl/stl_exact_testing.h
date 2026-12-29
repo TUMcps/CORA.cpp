@@ -60,6 +60,7 @@ inline bool holds(const Stl &phi, const Signal &x, int64_t i, int64_t stride = 1
         return holds(phi.lhs(), x, i, stride) && holds(phi.rhs(), x, i, stride);
     case StlKind::or_:
         return holds(phi.lhs(), x, i, stride) || holds(phi.rhs(), x, i, stride);
+    // the temporal operators over the samples
     case StlKind::next:
         return holds(phi.lhs(), x, i + up(units(phi.from()), stride), stride);
     case StlKind::comparison: {
@@ -131,6 +132,7 @@ inline Stl random_formula(Rng &rng, int depth) {
     const double from = static_cast<double>(pick(rng, 16)) / kUnits;
     const double to =
         from + (pick(rng, 3) == 0 ? 0.0 : static_cast<double>(pick(rng, 16)) / kUnits);
+    // one operator over the two operands
     switch (pick(rng, 8)) {
     case 0:
         return a.not_();

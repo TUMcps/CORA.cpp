@@ -96,7 +96,7 @@ void run_random(const std::string &b) {
     Rng rng(29);
     int64_t accepted = 0;
     for (int trial = 0; trial < 600; ++trial) {
-        const Stl phi = stl_exact::random_formula(rng, 1 + static_cast<int>(trial % 3));
+        const Stl phi = stl_exact::random_formula(rng, 1 + trial % 3);
         for (const double dt : {0.25, 0.5, 1.0}) {
             const Stl psi = phi.consistent_time_step(dt);
             const double horizon = std::max(phi.maximum_time(), psi.maximum_time());

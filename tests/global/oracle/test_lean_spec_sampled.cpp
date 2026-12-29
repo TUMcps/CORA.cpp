@@ -75,6 +75,7 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
         return aux_pick(rnd, 3) == 0 ? aux_leaf(rnd, x).and_(aux_leaf(rnd, x)) : aux_leaf(rnd, x);
     }
     const Stl a = aux_formula(rnd, x, depth - 1);
+    // one temporal operator, connective or negation
     switch (aux_pick(rnd, 8)) {
     case 7:
         return a.not_();

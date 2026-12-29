@@ -13,14 +13,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "constructor_testing.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
-#include "cora/global/oracle/oracle.h"
-#include "constructor_testing.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "oracle_testing.h"
 #include "testing.h"
 
 #include <cstdint>

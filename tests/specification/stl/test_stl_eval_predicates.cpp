@@ -110,14 +110,14 @@ void run_random(const std::string &b) {
     Rng rng(31);
     int64_t decided = 0;
     for (int trial = 0; trial < 2000; ++trial) {
-        const auto [phi, parts] =
-            random_steps(rng, 1 + static_cast<int>(trial % 3)).assign_identifiers();
+        const auto [phi, parts] = random_steps(rng, 1 + trial % 3).assign_identifiers();
         const int64_t steps = std::llround(phi.maximum_time()) + 1;
         const stl_exact::Signal s = stl_exact::random_signal(rng, steps * stl_exact::kUnits + 1);
         PredicateTable ti, tp;
         for (const Stl &part : parts) {
             ti.emplace_back();
             tp.emplace_back();
+            // all of a step, and its first time point
             for (int64_t k = 0; k < steps; ++k) {
                 const int64_t a = k * stl_exact::kUnits;
                 int64_t n = 0;
