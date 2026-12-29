@@ -35,7 +35,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -52,15 +52,19 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "global/exact_rational.h"
+#include "global/priv_linprog.h"
 #include "sets/polytope/private/priv.h"
+#include "sets/spectra_shadow/private/priv_dual_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -251,7 +255,12 @@ std::optional<std::pair<Qs, Qs>> aux_ranges(const SpectraShadow &S, const Shadow
     for (std::size_t l = 0; l < E.m; ++l) {
         identity[l * E.m + l] = 1.0;
     }
+    // the least sign beta_l that is proved, by the rows or by a matrix
     const auto lower = [&](std::size_t l, double sign) {
+        if (!rows.linear) {
+            const std::optional<ShadowDual> Y = priv_variable_dual(S, l, -sign);
+            return Y ? 0.0 - priv_variable_bound(S, *Y) : -std::numeric_limits<double>::infinity();
+        }
         std::vector<double> d(E.m, 0.0);
         d[l] = sign;
         return linprog(lp, identity, std::vector<double>(E.m, 0.0), {d}).front().lower;
@@ -346,8 +355,8 @@ std::optional<Image> aux_image(const Exact &E, const Qs &mid, const Qs &rad) {
             out.G[l * E.n + i] = aux_round(g);
             off = off + aux_abs(g - Q::from_double(out.G[l * E.n + i]));
         }
-        out.off.push_back(off.rat_up());
-        if (!(off <= Q::from_double(out.off.back()))) {
+        out.off.push_back(0.0 - cora::detail::priv_round_down(-off));
+        if (!std::isfinite(out.off.back())) {
             return std::nullopt;
         }
     }
@@ -395,6 +404,17 @@ std::vector<std::vector<double>> priv_shadow_hints(const SpectraShadow &S, const
     }
     // 4. all of them
     return hints;
+}
+
+double priv_shadow_reach(const std::vector<double> &p, double tol) {
+    // 1. the size of the point
+    double size = 0.0;
+    // 2. its largest coordinate
+    for (const double x : p) {
+        size = std::max(size, std::abs(x));
+    }
+    // 3. the accuracy there
+    return std::max(tol, numerics::kSemidefAccept * (1.0 + size));
 }
 
 bool priv_shadow_contains(const SpectraShadow &S, const ShadowRows &rows,
@@ -446,7 +466,7 @@ bool priv_shadow_interior(const SpectraShadow &S, const ShadowRows &rows,
 bool priv_shadow_point(const SpectraShadow &S, const ShadowRows &rows,
                        const std::vector<double> &hint, const std::vector<double> &p, double tol) {
     // 1. a point of the set near p
-    if (!priv_shadow_contains(S, rows, {hint}, p, tol)) {
+    if (!priv_shadow_contains(S, rows, priv_shadow_hints(S, rows, hint), p, tol)) {
         return false;
     }
     // 2. no point farther from it along an axis

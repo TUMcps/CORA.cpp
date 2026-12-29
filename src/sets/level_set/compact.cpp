@@ -81,8 +81,7 @@ LevelSet LevelSet::compacted(double tol) const {
         return op ? LevelSet(eq_[0], dim(), *op) : empty(dim());
     }
     // 4. opposite functions: f <= 0 and -f <= 0 is f == 0, a strict side leaves nothing
-    if (tol == 0 ? tensor::opposite_function(eq_[0], eq_[1])
-                 : tensor::isequal({eq_[0]}, {-eq_[1]}, tol)) {
+    if (tensor::opposite_function(eq_[0], eq_[1], tol)) {
         // the empty set or the equality
         return a == CompOp::lt || b == CompOp::lt ? empty(dim())
                                                   : LevelSet(eq_[0], dim(), CompOp::eq);

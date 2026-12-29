@@ -4,7 +4,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -25,6 +25,9 @@ namespace cora::sets {
 std::vector<std::vector<double>> priv_shadow_hints(const SpectraShadow &S, const ShadowRows &rows,
                                                    const std::vector<double> &beta);
 
+/// How far from the set a point counts as in it: tol, at least the accuracy of the solver at p.
+double priv_shadow_reach(const std::vector<double> &p, double tol);
+
 /// Whether one of the variables `hints` proves a point of S at most `reach` from p.
 bool priv_shadow_contains(const SpectraShadow &S, const ShadowRows &rows,
                           const std::vector<std::vector<double>> &hints,
@@ -38,12 +41,12 @@ std::optional<std::vector<double>> priv_shadow_middle(const SpectraShadow &S,
 bool priv_shadow_interior(const SpectraShadow &S, const ShadowRows &rows,
                           const std::vector<double> &hint, double tol);
 
-/// Whether a shadow of linear rows is proved to be p up to tol, with the variables of a point.
+/// Whether a shadow is proved to be p up to tol, with the variables of a point.
 bool priv_shadow_point(const SpectraShadow &S, const ShadowRows &rows,
                        const std::vector<double> &hint, const std::vector<double> &p, double tol);
 
-/// The center and the generators, row by row, of a zonotope that is proved to hold a shadow of
-/// linear rows; none without a proof that its variables are bounded.
+/// The center and the generators, row by row, of a zonotope that is proved to hold the
+/// shadow; none without a proof that its variables are bounded.
 std::optional<std::pair<std::vector<double>, std::vector<double>>>
 priv_shadow_zonotope(const SpectraShadow &S, const ShadowRows &rows);
 

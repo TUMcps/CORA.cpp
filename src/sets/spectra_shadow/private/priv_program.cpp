@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -41,6 +41,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "sets/polytope/private/priv.h"
+#include "sets/spectra_shadow/private/priv_dual_shadow.h"
 
 #include <algorithm>
 #include <cmath>
@@ -504,6 +505,29 @@ ShadowSupport aux_support_proved(const SpectraShadow &S, const ShadowRows &rows,
     return {-r.lower, priv_point(S, r.x), r.x};
 }
 
+/// Raises unless the inequality is proved to have no solution.
+void aux_require_empty(const SpectraShadow &S) {
+    if (!priv_empty_dual(S.A())) {
+        CORA_FAIL(Error::solver_issue,
+                  std::string("the shadow seems to be empty, but there is no proof of it"));
+    }
+}
+
+/// The largest d'x over a shadow with semidefinite blocks, checked: the solver's point, and the
+/// bound that a matrix over the rationals proves; infinite without one.
+ShadowSupport aux_support_dual(const SpectraShadow &S, const std::vector<double> &d) {
+    const ShadowOptimum r = priv_minimize(S.A(), aux_support_program(S, d).first);
+    if (r.status == Status::infeasible) {
+        aux_require_empty(S);
+        return {-kInf, {}, {}};
+    }
+    if (r.status == Status::unbounded) {
+        return {kInf, {}, {}};
+    }
+    const std::optional<ShadowDual> Y = priv_support_dual(S, d);
+    return {Y ? priv_support_bound(S, d, *Y) : kInf, priv_point(S, r.x), r.x};
+}
+
 } // namespace
 
 
@@ -586,12 +610,10 @@ std::vector<double> priv_point(const SpectraShadow &S, const std::vector<double>
 }
 
 ShadowSupport priv_support(const SpectraShadow &S, const std::vector<double> &d) {
-    // 1. checked, by linear rows alone: the proved bound
+    // 1. checked: the proved bound, by the rows or by a matrix
     if (linprog_checked() && S.num_generators() > 0) {
         const ShadowRows rows = priv_shadow_rows(S.A());
-        if (rows.linear) {
-            return aux_support_proved(S, rows, d);
-        }
+        return rows.linear ? aux_support_proved(S, rows, d) : aux_support_dual(S, d);
     }
     // 2. else the cost and the constant of d'x
     const auto [lp, offset] = aux_support_program(S, d);
@@ -612,7 +634,11 @@ std::optional<std::vector<double>> priv_feasible(const SpectraShadow &S) {
     lp.f.assign(std::size_t(lp.n), 0.0);
     // 2. solved
     const ShadowOptimum r = priv_minimize(S.A(), lp);
-    // 3. the variables, if there are any
+    // 3. checked, no solution needs a proof, which linear rows have
+    if (r.status == Status::infeasible && linprog_checked() && !priv_shadow_rows(S.A()).linear) {
+        aux_require_empty(S);
+    }
+    // 4. the variables, if there are any
     return r.status == Status::optimal ? std::optional<std::vector<double>>(r.x) : std::nullopt;
 }
 

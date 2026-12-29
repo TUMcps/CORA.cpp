@@ -3,6 +3,8 @@
 // The support function in directions spread over the circle or the sphere. "inner": the hull of
 // the points where d'x is largest. "outer": the halfspaces d'x <= rho(d), which hold the set.
 // Directions without a largest value are left out; without any, the whole space. Dimensions 1 to 3.
+// While the programs are checked (linprog_checked), the halfspaces are proved to hold the set, and
+// a point is left out unless it is proved to be in the set up to the accuracy of the solver.
 //
 // Syntax:
 //           Polytope P = S.polytope();
@@ -23,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -33,10 +35,12 @@
 
 #include "cora/sets/polytope/polytope.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "global/eq_point_set.h"
+#include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <cmath>
@@ -75,16 +79,34 @@ struct Bounds {
     std::vector<double> A, b, V;
 };
 
-/// The bounds of S in the directions.
-Bounds aux_bounds(const SpectraShadow &S, const std::vector<std::vector<double>> &directions) {
+/// Whether the point of s is proved to be in S up to the accuracy of the solver; checked programs
+/// alone need this.
+bool aux_is_inside(const SpectraShadow &S, const ShadowRows &rows, const ShadowSupport &s) {
+    return !linprog_checked() || S.num_generators() == 0 ||
+           priv_shadow_contains(S, rows, priv_shadow_hints(S, rows, s.beta), s.x,
+                                priv_shadow_reach(s.x, 0.0));
+}
+
+/// The bounds of S in the directions, `inner` those with a point of the set.
+Bounds aux_bounds(const SpectraShadow &S, const std::vector<std::vector<double>> &directions,
+                  bool inner) {
     Bounds out;
+    const ShadowRows rows = priv_shadow_rows(S.A());
+    bool dropped = false;
     for (const std::vector<double> &d : directions) {
         const ShadowSupport s = priv_support(S, d);
-        if (std::isfinite(s.value)) {
+        const bool kept = std::isfinite(s.value) && (!inner || aux_is_inside(S, rows, s));
+        dropped = dropped || (std::isfinite(s.value) && !kept);
+        if (kept) {
             out.A.insert(out.A.end(), d.begin(), d.end());
             out.b.push_back(s.value);
             out.V.insert(out.V.end(), s.x.begin(), s.x.end());
         }
+    }
+    if (dropped && out.b.empty()) {
+        CORA_FAIL(Error::solver_issue,
+                  std::string("no point of the shadow is proved to be in it: there is no polytope "
+                              "inside"));
     }
     return out;
 }
@@ -126,7 +148,7 @@ Polytope SpectraShadow::polytope(const std::string &type, int splits) const {
         return Polytope::empty(n);
     }
     // 3. the support function in every direction
-    const Bounds found = aux_bounds(*this, aux_directions(n, splits));
+    const Bounds found = aux_bounds(*this, aux_directions(n, splits), type == "inner");
     // 4. no direction is bounded
     if (found.b.empty()) {
         return Polytope::inf(n);

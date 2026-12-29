@@ -1,28 +1,29 @@
 // test_lean_hybrid_isequal - isequal, == and != of transitions, locations and hybrid automata
 //
 // For affine resets, linear flows and halfspace regions the verdict is that of CORALean's
-// StoredTransition.isequalFloat and StoredLocation.isequalFloat; true at the tolerance 0 is a proof
-// that the two are the same (StoredLocation.isequalFloat_exact and its siblings).
+// StoredTransition.isequalFloat and StoredLocation.isequalFloat: equal is a proof that every number
+// agrees up to the tolerance and that each region lies in the other one enlarged by it
+// (StoredLocation.isequalFloat_within and its siblings; isequalFloat_exact at tolerance 0).
 //
 // See also: Transition::isequal, Location::isequal, verdict_testing.h
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@transition/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@transition/eq.m
-// ORACLE: hybridDynamics/@transition/ne.m
+// ORACLE: hybridDynamics/@transition/eq.m [one-sided]
+// ORACLE: hybridDynamics/@transition/ne.m [one-sided]
 // ORACLE: hybridDynamics/@location/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@location/eq.m
-// ORACLE: hybridDynamics/@location/ne.m
+// ORACLE: hybridDynamics/@location/eq.m [one-sided]
+// ORACLE: hybridDynamics/@location/ne.m [one-sided]
 // ORACLE: hybridDynamics/@hybridAutomaton/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@hybridAutomaton/eq.m
-// ORACLE: hybridDynamics/@hybridAutomaton/ne.m
+// ORACLE: hybridDynamics/@hybridAutomaton/eq.m [one-sided]
+// ORACLE: hybridDynamics/@hybridAutomaton/ne.m [one-sided]
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/eq.m
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/ne.m
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/eq.m [one-sided]
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/ne.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -2,8 +2,8 @@
 //
 // The box of the variables beta of the matrix inequality, mapped by the generators and moved by
 // the center. Variables without a generator are left out; the others must be bounded.
-// While the programs are checked (linprog_checked) and the inequality is linear rows alone, the
-// zonotope is proved to hold the set (priv_exact_shadow).
+// While the programs are checked (linprog_checked), the zonotope is proved to hold the set
+// (priv_exact_shadow).
 //
 // Syntax:
 //           Zonotope Z = S.zonotope();
@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -91,17 +91,12 @@ std::pair<std::vector<double>, std::vector<double>> aux_image_of_box(const Spect
     return {c, G};
 }
 
-/// That image; while the programs are checked, for a shadow of linear rows, one that is proved to
-/// hold the set.
+/// That image; while the programs are checked, one that is proved to hold the set.
 std::pair<std::vector<double>, std::vector<double>> aux_image(const SpectraShadow &S) {
     if (!linprog_checked() || S.num_generators() == 0) {
         return aux_image_of_box(S);
     }
-    const ShadowRows rows = priv_shadow_rows(S.A());
-    if (!rows.linear) {
-        return aux_image_of_box(S);
-    }
-    const auto proved = priv_shadow_zonotope(S, rows);
+    const auto proved = priv_shadow_zonotope(S, priv_shadow_rows(S.A()));
     if (!proved) {
         CORA_FAIL(Error::not_supported,
                   std::string("a variable of the shadow is not proved bounded: there is no box of "

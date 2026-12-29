@@ -2,15 +2,15 @@
 //
 // A halfspace polytope holds a point if every row holds, decided exactly (priv_contains_points),
 // and a set if the set's bound along every row (an equality both ways), rounded up, is at most the
-// offset (priv_rows_hold, priv_contains_rows; a proof at tol 0). A given tol is a distance
-// in the max norm and outside the proof: a point is held if some point of P is at most tol from it
-// (a halfspace moved out by tol * |a|_1 refuses at once, a linear program decides the rest), and so
-// are the corners of an interval, a zonotope of at most 12 generators, a polygon or a vertex
-// polytope. Any other set is held if it keeps within the moved halfspaces; near a sharp corner
-// this can accept more than tol. A tol of rounding size (at most 100 eps) keeps |a x - b| <= tol.
-// Every other form (vertices, other sets) is decided by priv_contains_solver, without a proof. R^n
-// holds everything and is held only by itself; the empty set holds only the empty set. Points are
-// decided one by one; only the verdict is returned. Not a batch. Data that is not finite is
+// offset (priv_rows_hold, priv_contains_rows; a proof while the programs are checked). A given tol
+// is a distance in the max norm and outside the proof: a point is held if some point of P is at
+// most tol from it (a halfspace moved out by tol * |a|_1 refuses at once, a linear program decides
+// the rest), and so are the corners of an interval, a zonotope of at most 12 generators, a polygon
+// or a vertex polytope. Any other set is held if it keeps within the moved halfspaces; near a sharp
+// corner this can accept more than tol. A tol of rounding size (at most 100 eps) keeps |a x - b| <=
+// tol. Every other form (vertices, other sets) is decided by priv_contains_solver, without a proof.
+// R^n holds everything and is held only by itself; the empty set holds only the empty set. Points
+// are decided one by one; only the verdict is returned. Not a batch. Data that is not finite is
 // refused.
 //
 // Syntax:
