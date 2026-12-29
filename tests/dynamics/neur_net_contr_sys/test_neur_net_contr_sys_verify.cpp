@@ -12,6 +12,7 @@
 
 // CORA authors: Tobias Ladner
 // CORA: contDynamics/@neurNetContrSys/verify.m
+// PROPERTY: contDynamics/@neurNetContrSys/verify.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

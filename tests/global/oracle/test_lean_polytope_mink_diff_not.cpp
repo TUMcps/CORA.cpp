@@ -11,6 +11,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/minkDiff.m
+// ORACLE: contSet/@polytope/private/priv_minkDiff.m
 // ORACLE: contSet/@polytope/not.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

@@ -105,6 +105,26 @@ Interval IntervalMatrix::matmul(const Interval &B) const {
 Interval IntervalMatrix::expm_independent(int64_t max_order) const {
     return aux_matrix("intervalMatrix.expmInd", {{"IM", bounds_}, {"maxOrder", max_order}});
 }
+Interval IntervalMatrix::expm_dependent(int64_t max_order) const {
+    return aux_matrix("intervalMatrix.expmDependent", {{"IM", bounds_}, {"maxOrder", max_order}});
+}
+// The two parts of a split series.
+std::pair<Interval, Interval> IntervalMatrix::expm_split(bool dependent, int64_t order,
+                                                         int64_t max_order) const {
+    const Reply reply =
+        ask(dependent ? "intervalMatrix.expmMixedSum" : "intervalMatrix.expmIndMixedSum",
+            {{"IM", bounds_}, {"order", order}, {"maxOrder", max_order}});
+    return {reply.get<Interval>("IM"), reply.get<Interval>("IM2")};
+}
+std::optional<Interval> IntervalMatrix::expm_series(int64_t max_order, int64_t style,
+                                                    int64_t scaling) const {
+    return ask("intervalMatrix.expmSeries",
+               {{"IM", bounds_}, {"maxOrder", max_order}, {"style", style}, {"scaling", scaling}})
+        .get<std::optional<Interval>>("IM");
+}
+Interval IntervalMatrix::expm_sum(int64_t max_order) const {
+    return aux_matrix("intervalMatrix.expmSum", {{"IM", bounds_}, {"maxOrder", max_order}});
+}
 std::optional<Interval> IntervalMatrix::exponential_remainder(int64_t max_order) const {
     return ask("intervalMatrix.exponentialRemainder", {{"IM", bounds_}, {"maxOrder", max_order}})
         .get<std::optional<Interval>>("IM");

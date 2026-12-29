@@ -8,8 +8,8 @@ Checks:
           passes; a tag to a nonexistent row, a stale table, an operation without a tag, a status
           drop, a row becoming oracle debt, a test of an unimplemented row, a property test without a
           seed, an oracle test without the helper, an oracle test of an enclosure and an
-          out-of-scope row that is implemented each
-          fail with a clear message.
+          out-of-scope row that is implemented and a row
+          below property that an instance executes each fail with a clear message.
 
 Exit code:
           0 if all pass.
@@ -27,6 +27,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -179,6 +180,16 @@ class Checker(unittest.TestCase):
         write(self.root, "docs/coverage/coracpp-algorithms.json", json.dumps(ledger))
         self.assert_fails("the pattern `src/gone/*` of `threads` matches no source file")
 
+    # a row of a file that an instance executes is tested on random inputs or against CORALean
+    def test_an_executed_row_below_property_fails(self):
+        measured = {"A": {"lines": {"src/sets/zonotope/plus.cpp": [5]}}}
+        write(self.root, "docs/coverage/vnncomp.json", json.dumps({"instances": measured}))
+        cov.run(self.root, check=False)
+        self.assertEqual(self.check(), ([], []))
+        # without the test against CORALean the row is only ported
+        (self.root / "tests/global/oracle/test_lean_plus.cpp").unlink()
+        self.assert_fails("contSet/zonotope/plus: ported, but an ARCH-COMP or VNN-COMP instance executes")
+
     def test_a_status_drop_fails_unless_accepted(self):
         # a status drop
         (self.root / "tests/python/test_zonotope.py").write_text('"""test_zonotope - the class"""\n')
@@ -324,6 +335,45 @@ class Checker(unittest.TestCase):
         self.assertEqual(rows["contSet/zonotope/plus"], "oracle")
         self.assertIn("zonotope.plus", (self.root / "docs/coverage/certificates.md").read_text())
 
+    def certify_extended(self, kind):
+        certify(self.root, "proven")
+        data = json.loads((self.root / "docs/coverage/certificates.json").read_text())
+        data["operations"]["zonotope.plus"]["status"] = kind
+        row = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]["rows"]["contSet/zonotope/plus"]
+        row["kind"] = kind
+        write(self.root, "docs/coverage/certificates.json", json.dumps(data))
+        name = "tests/global/oracle/test_lean_plus.cpp"
+        tag = "// ORACLE: contSet/@zonotope/plus.m"
+        text = (self.root / name).read_text().replace(f"{tag} [reals]", tag).replace(f"{tag} [constructor]", tag)
+        # an extended certificate without its mark fails
+        write(self.root, name, text)
+        self.assert_fails("mark the tag")
+        write(self.root, name, text.replace(tag, f"{tag} [{kind}]"))
+        self.assertEqual(cov.run(self.root, check=False, accept_drop={"contSet/zonotope/plus"},
+                                 accept_debt=True)[0], [])
+        self.assertIn(f"## Kind `{kind}`", (self.root / "docs/coverage/certificates.md").read_text())
+        return json.loads((self.root / "docs/coverage/status.json").read_text())
+
+    def test_an_extended_certificate_counts_for_the_overview_only(self):
+        status = self.certify_extended("constructor")
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
+        self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "constructor", "strict": "ported"}})
+        self.assertEqual(cov.strict_status(status)["contSet/zonotope/plus"], "ported")
+        self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
+        self.assertEqual(cov.kind_counts(status), {"rounded": 0, "constructor": 1, "reals": 0, "one-sided": 0})
+
+    # the switch of the kind `reals`
+    def test_a_certificate_at_the_reals_counts_unless_switched_off(self):
+        status = self.certify_extended("reals")
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
+        self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
+        with mock.patch.object(cov, "REALS_COUNT", False):
+            status = self.certify_extended("reals")
+        self.assertEqual(status["rows"]["contSet/zonotope/plus"], "ported")
+        self.assertEqual(status["at_reals"], ["contSet/zonotope/plus"])
+        self.assertEqual(cov.certified_share(status), (0, 0, 2, 1))
+
+    # an operation list that is out of date
     def test_an_oracle_test_the_certificates_do_not_list_is_not_certified(self):
         certify(self.root, "proven", test="tests/global/oracle/test_lean_other.cpp")
         problems, warnings = self.check()

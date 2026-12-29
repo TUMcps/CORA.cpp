@@ -136,6 +136,8 @@ Interval Interval::sqrt_cora(int p) const {
 Interval Interval::exp(int p) const { return aux_box("interval.exp", {{"I", *this}, {"p", p}}); }
 Interval Interval::sin(int p) const { return aux_box("interval.sin", {{"I", *this}, {"p", p}}); }
 Interval Interval::cos(int p) const { return aux_box("interval.cos", {{"I", *this}, {"p", p}}); }
+Interval Interval::cos_extrema() const { return aux_box("interval.cosExtrema", {{"I", *this}}); }
+Interval Interval::sin_extrema() const { return aux_box("interval.sinExtrema", {{"I", *this}}); }
 Interval Interval::tan(int p) const { return aux_box("interval.tan", {{"I", *this}, {"p", p}}); }
 Interval Interval::sinh(int p) const { return aux_box("interval.sinh", {{"I", *this}, {"p", p}}); }
 Interval Interval::cosh(int p) const { return aux_box("interval.cosh", {{"I", *this}, {"p", p}}); }

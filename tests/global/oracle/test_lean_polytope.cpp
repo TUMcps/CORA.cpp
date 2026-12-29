@@ -15,6 +15,7 @@
 // ORACLE: contSet/@polytope/empty.m
 // ORACLE: contSet/@polytope/and_.m
 // ORACLE: contSet/@polytope/cartProd_.m
+// ORACLE: contSet/@polytope/private/priv_cartProd.m
 // ORACLE: contSet/@polytope/box.m
 // ORACLE: contSet/@polytope/center.m
 // ORACLE: contSet/@polytope/interval.m

@@ -17,7 +17,7 @@
 // Last update:   16-December-2026
 // Reviewed:      ---
 
-// ORACLE: nn/@neuralNetwork/computePGDAttack.m
+// ORACLE: nn/@neuralNetwork/computePGDAttack.m [reals]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

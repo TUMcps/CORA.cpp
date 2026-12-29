@@ -29,6 +29,7 @@
 // ORACLE: contSet/@capsule/lift_.m
 // ORACLE: contSet/@capsule/mtimes.m
 // ORACLE: contSet/@capsule/origin.m
+// ORACLE: contSet/@capsule/polyZonotope.m
 // ORACLE: contSet/@capsule/plus.m
 // ORACLE: contSet/@capsule/polytope.m
 // ORACLE: contSet/@capsule/radius.m
@@ -56,11 +57,13 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -190,6 +193,15 @@ int main() {
         // the generic entry too
         const ContSet &S = C;
         oracle::check(S.interval(), lean::Capsule(C).interval());
+    });
+    // the box of the capsule as a polynomial zonotope: the two operations in CORA.cpp's order
+    oracle::run("interval.polyZonotope", [](oracle::Random &rnd) {
+        for (const int64_t n : {1, 3, 4}) {
+            const Capsule C = rnd.capsule(n);
+            const auto [lo, hi] = lean::Capsule(C).interval().gather();
+            oracle::check_renamed(C.poly_zonotope(),
+                                  lean::PolyZonotope::from_interval(Interval(lo, hi)));
+        }
     });
     oracle::run("capsule.isBounded", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);

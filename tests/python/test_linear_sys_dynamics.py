@@ -11,6 +11,8 @@ point of another dimension raises.
 
 # CORA authors: Mark Wetzlinger
 # CORA: contDynamics/@linearSys/getfcn.m
+# CORA: contDynamics/@contDynamics/contDynamics.m
+# PROPERTY: contDynamics/@contDynamics/contDynamics.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -42,6 +44,17 @@ class Dynamics(unittest.TestCase):
         points = np.array([[1.0, 2.0], [3.0, 4.0]])
         got = sys.dynamics(points, np.array([[3.0], [5.0]]))
         np.testing.assert_allclose(np.asarray(got), [[2.0, 2.0], [4.0, 2.0]])
+
+    # random systems are named after their class, keep their dimensions and evaluate A x + B u
+    def test_random_systems(self):
+        rng = np.random.default_rng(5)
+        for n, m in [(1, 1), (2, 3), (3, 2)]:
+            A, B = rng.standard_normal((n, n)), rng.standard_normal((n, m))
+            sys = cora.dynamics.LinearSys(A, B)
+            self.assertEqual((sys.name, sys.dim, sys.input_dim), ("LinearSys", n, m))
+            x, u = rng.standard_normal((4, n)), rng.standard_normal((4, m))
+            got = np.asarray(sys.dynamics(x, u))
+            np.testing.assert_allclose(got, x @ A.T + u @ B.T, atol=1e-12)
 
     # a point of another dimension raises
     def test_refusal(self):

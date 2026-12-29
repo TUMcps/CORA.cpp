@@ -12,6 +12,7 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/normalizeConstraints.m
+// ORACLE: contSet/@polytope/private/priv_normalizeConstraints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

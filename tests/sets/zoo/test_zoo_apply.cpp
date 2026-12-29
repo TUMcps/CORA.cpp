@@ -7,6 +7,8 @@
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@zoo/zoo.m
+// PROPERTY: contSet/@zoo/zoo.m
+// CORA: contSet/@zoo/zoo.m
 // CORA: contSet/@zoo/private/priv_zooComputation.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -20,6 +22,7 @@
 #include "zoo_testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <string>
 #include <vector>
@@ -81,6 +84,17 @@ int main() {
                   test::zoo_hi(x.apply(ExprOp::acosh)) >= std::acosh(2.0) - 1e-12,
               b + ": acosh");
     });
+    // the coordinates of a random box: each holds the range of its own interval
+    Rng boxes(5);
+    for (int t = 0; t < 8; ++t) {
+        const std::vector<double> lo = boxes.uniform(3, -2, 0), hi = boxes.uniform(3, 0.1, 2);
+        const std::vector<Zoo> x = test::zoos(lo, hi, test::kZooMethods);
+        check(x.size() == 3, "zoo: a coordinate per dimension");
+        for (std::size_t i = 0; i < x.size(); ++i) {
+            check(close(test::zoo_lo(x[i]), lo[i], 1e-9) && close(test::zoo_hi(x[i]), hi[i], 1e-9),
+                  "zoo: the interval of a coordinate");
+        }
+    }
     const Zoo w = test::zoos({-1}, {1}, {"interval", "taylm(int)"})[0];
     check(test::raises([&] { w.apply(ExprOp::add); }, Error::wrong_value), "refused: no function");
     check(test::raises([&] { w.log(); }, Error::out_of_domain), "refused: a logarithm at 0");

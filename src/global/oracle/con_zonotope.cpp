@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -222,6 +222,18 @@ ConZonotope ConZonotope::con_intersect(const ConZonotope &cz2, const Tensor &R) 
 
 ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &cz2) const {
     return aux_set(ask("conZonotope.enclose", {{"cZ", *this}, {"M", M}, {"cZ2", cz2}}));
+}
+
+ConZonotope ConZonotope::quad_map_tri(const std::vector<Tensor> &Q) const {
+    return aux_set(ask("conZonotope.quadMapTri", {{"cZ", *this}, {"Q", Q}}));
+}
+
+ConZonotope ConZonotope::cub_map_merged(const std::vector<std::vector<Tensor>> &T) const {
+    return aux_set(ask("conZonotope.cubMapMerged", {{"cZ", *this}, {"T", T}}));
+}
+
+ConZonotope ConZonotope::enclose_shared(const ConZonotope &cz2) const {
+    return aux_set(ask("conZonotope.encloseShared", {{"cZ", *this}, {"cZ2", cz2}}));
 }
 
 // the strips and the maps carry their own operands

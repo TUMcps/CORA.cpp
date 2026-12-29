@@ -1,9 +1,10 @@
 // priv_tighten_other - the contractor of the constraints that CORALean trees do not cover
 //
-// The forward-backward pass over one constraint in doubles, for a constraint with an operation
-// without a tree of CORALean (asin, acos, the hyperbolic functions, their inverses, a real power
-// other than the square root) or a box with an infinite bound: an inverse per operation, a root or
-// a logarithm widened by one ulp. No theorem of CORALean covers it.
+// The forward-backward pass over one constraint in doubles, for a constraint that neither tree of
+// CORALean takes over the box (an inverse or hyperbolic function next to a quotient or outside the
+// range of its series, a real power other than the square root) or a box with an infinite bound: an
+// inverse per operation, a root or a logarithm widened by one ulp. No theorem of CORALean covers
+// it.
 //
 // Syntax:
 //           std::optional<std::vector<cora::Iv>> cut = priv_tighten_other(f, box);
@@ -19,18 +20,10 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   22-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
-// CORA: specification/syntaxTree.m:asin
-// CORA: specification/syntaxTree.m:acos
-// CORA: specification/syntaxTree.m:sinh
-// CORA: specification/syntaxTree.m:cosh
-// CORA: specification/syntaxTree.m:tanh
-// CORA: specification/syntaxTree.m:asinh
-// CORA: specification/syntaxTree.m:acosh
-// CORA: specification/syntaxTree.m:atanh
 // CORA: specification/syntaxTree.m:uplus
 // CORA.cpp: coracpp/levelSet/functions
 

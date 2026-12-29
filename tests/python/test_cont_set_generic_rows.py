@@ -12,6 +12,7 @@ and points come from fixed seeds.
 # Reviewed:      ---
 
 # CORA authors: Mark Wetzlinger, Niklas Kochdumper, Tobias Ladner
+# CORA: contSet/@contSet/reorder.m
 # CORA: contSet/@contSet/volume.m
 # CORA: contSet/@contSet/volume_.m
 # CORA: contSet/@contSet/representsa_.m
@@ -33,6 +34,7 @@ and points come from fixed seeds.
 # CORA: contSet/@contSet/enclosePoints.m
 # CORA: contSet/@contSet/quadMap.m
 # CORA: contSet/@contSet/cubMap.m
+# PROPERTY: contSet/@contSet/reorder.m
 # PROPERTY: contSet/@contSet/volume.m
 # PROPERTY: contSet/@contSet/volume_.m
 # PROPERTY: contSet/@contSet/representsa_.m
@@ -98,6 +100,20 @@ class GenericRows(unittest.TestCase):
     # every test runs on the Eigen backend
     def setUp(self):
         self.enterContext(cora.backend("eigen"))
+
+    def test_reorder(self):
+        # a commutative operation of two classes gives one result in either order
+        rng = np.random.default_rng(6)
+        for n in [1, 2, 3]:
+            Z = Zonotope(rng.random(n), np.eye(n) * rng.random())
+            box = Interval(-rng.random(n), np.ones(n))
+            a, b = cora.sets.plus(Z, box), cora.sets.plus(box, Z)
+            self.assertIsInstance(a, Zonotope)
+            self.assertIsInstance(b, Zonotope)
+            d = rng.standard_normal(n)
+            self.assertAlmostEqual(float(np.squeeze(a.support_function(d))),
+                                   float(np.squeeze(b.support_function(d))), places=12)
+            self.assertEqual(cora.sets.is_intersecting(Z, box), cora.sets.is_intersecting(box, Z))
 
     def test_volume(self):
         box = Interval(np.array([0.0, -1.0, 2.0]), np.array([2.0, 1.0, 5.0]))

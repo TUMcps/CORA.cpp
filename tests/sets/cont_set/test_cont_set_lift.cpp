@@ -8,10 +8,12 @@
 // CORA authors: Tobias Ladner
 // CORA: contSet/@contSet/lift.m
 // CORA: contSet/@contSet/lift_.m
+// PROPERTY: contSet/@contSet/lift_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
@@ -21,6 +23,7 @@
 #include "testing.h"
 #include "unregistered_set.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -76,6 +79,35 @@ void lift_the_extremes() {
     check(F.is<Fullspace>() && F->dim() == 4, "the whole space");
 }
 
+/// On random intervals, positions and points: the lifted interval holds a point of R^N exactly if
+/// its entries at the positions lie in the interval.
+void lifted_intervals_hold_the_lifted_points() {
+    Rng rng(41);
+    for (int t = 0; t < 12; ++t) {
+        const int64_t n = 1 + t % 3, N = n + t % 3;
+        const std::vector<double> lo = rng.uniform(std::size_t(n), -1, 0),
+                                  hi = rng.uniform(std::size_t(n), 0.5, 1);
+        // n different positions: from a random shift
+        std::vector<int64_t> proj;
+        proj.reserve(std::size_t(n));
+        for (int64_t i = 0; i < n; ++i) {
+            proj.push_back((i + t / 3) % N);
+        }
+        const Interval I(vec(lo), vec(hi));
+        const Set L = static_cast<const ContSet &>(I).lift(N, proj);
+        check(L->dim() == N, "lift: the dimension");
+        for (int k = 0; k < 6; ++k) {
+            const std::vector<double> x = rng.uniform(std::size_t(N), -1.5, 1.5);
+            bool inside = true;
+            for (std::size_t i = 0; i < lo.size(); ++i) {
+                const double v = x[std::size_t(proj[i])];
+                inside = inside && v >= lo[i] && v <= hi[i];
+            }
+            check(L.as<Interval>().contains(vec(x), "exact").all() == inside, "lift: the points");
+        }
+    }
+}
+
 /// CORA's checks (the same wrong_value for all), the class's own failure, noops, checks off.
 void errors_and_their_switch() {
     const Interval I(vec({0.0, 2.0}), vec({1.0, 3.0}));
@@ -106,6 +138,7 @@ void errors_and_their_switch() {
 int main() {
     test::for_each_backend(lift_by_class);
     lift_the_extremes();
+    lifted_intervals_hold_the_lifted_points();
     errors_and_their_switch();
     return test::finish("cont_set lift");
 }

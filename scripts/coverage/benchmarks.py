@@ -2,7 +2,8 @@
 
 The coverage build (GCC --coverage) runs every instance of the label `benchmark` on its own, and
 gcov says which lines of which library files (src/, include/) it executed. The `// CORA: <path>.m[:method]`
-tags of such a file name its rows; their status comes from docs/coverage/status.json, never re-derived.
+tags of such a file name its rows; their status comes from docs/coverage/status.json, never re-derived. Certificates
+of every kind count; the table of lines says beside them how many rest on the kind `rounded` alone.
 `oracle` is bit-exact on the inputs of the row's test, not on this benchmark's path.
 The README table counts rows per instance (file-level). `line_counts` counts the executed source lines of a
 set of instances (the union, keyed by file and line number) by the status of their file: certified lines
@@ -96,11 +97,13 @@ def main():
     # in the order of the committed file, not of ctest, so that the files do not depend on it
     measured = dict(sorted(measured.items()))
     inventory = cov.load_json(root / cov.FOLDER / "cora-inventory.json")
-    status = cov.load_json(root / cov.FOLDER / "status.json").get("rows", {})
+    data_status = cov.load_json(root / cov.FOLDER / "status.json")
+    status = data_status.get("rows", {})
     lean = cov.load_json(root / cov.FOLDER / "coralean-status.json").get("rows", {})
     apart, _ = cov.ledger_of(root, inventory["groups"], cov.APART)
     summary = summarize(measured, status, inventory["groups"], root, lean, apart)
-    table = lines_by_category(root, measured, status, inventory["groups"], lean, apart)
+    table = lines_by_category(root, measured, status, inventory["groups"], lean, apart,
+                              cov.strict_status(data_status))
     # the files to write, by path
     expected = {
         data: dump(measured),
@@ -372,34 +375,40 @@ def categories(names, root=None):
     return found
 
 
-def lines_by_category(root, measured, status, groups, lean=None, apart=None):
+def lines_by_category(root, measured, status, groups, lean=None, apart=None, rounded=None):
     """`{category: {"instances": n, **line_counts}}` for AFF, NLN, AINNCS (from the measured ARCH instances)
-    and VNN-COMP (the instances of docs/coverage/vnncomp.json), the executed lines counted once per category."""
+    and VNN-COMP (the instances of docs/coverage/vnncomp.json), the executed lines counted once per category.
+    With `rounded`, the statuses under that kind alone, also `"rounded"`: the certified lines resting on it."""
     which = categories(list(measured), root)
     evidence = certified_lines.load(root)
-    out = {}
-    for category in CATEGORIES:
-        done = {k: m for k, m in measured.items() if which[k] == category and "lines" in m}
-        out[category] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart, evidence)}
+    runs = {c: {k: m for k, m in measured.items() if which[k] == c and "lines" in m} for c in CATEGORIES}
     vnn = cov.load_json(Path(root) / cov.FOLDER / "vnncomp.json").get("instances", {})
-    done = {k: m for k, m in vnn.items() if "lines" in m}
-    if done:
-        out[VNN] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart, evidence)}
+    if done := {k: m for k, m in vnn.items() if "lines" in m}:
+        runs[VNN] = done
+    out = {}
+    for category, done in runs.items():
+        out[category] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart, evidence)}
+        if rounded is not None:
+            out[category]["rounded"] = line_counts(done, rounded, groups, root, lean, apart, evidence)["oracle"]
     return out
 
 
 def render_lines(table):
     """The section of docs/coverage/benchmarks.md with the executed source lines per category."""
     # the counted lines by status, then the lines of the excluded kinds
-    head = ["category", "instances", "counted lines", "certified", "proven, not run", "open miss", "property",
+    head = ["category", "instances", "counted lines", "certified", "of it `rounded`", "proven, not run",
+            "open miss", "property",
             "ported", "untested", "todo", "suggestions", "left out"]
     lines = ["## Executed source lines, by status", "",
              "The lines of `src/` and `include/` that the instances of a category execute (a line once), by the "
              "worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA "
              "included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) "
-             "of the status figure of the paper. `certified`: a theorem covers the row, a bit-exact certificate test "
+             "of the status figure of the paper. `certified`: a theorem covers the row, in any kind of certificate "
+             "([README](README.md)), a bit-exact certificate test "
              "on lean runs the line, and its function has no open known miss (`certified_lines.py`); `proven, not "
-             "run` and `open miss`: proven rows without the second or the third. `suggestions`: files whose answers "
+             "run` and `open miss`: proven rows without the second or the third. `of it `rounded``: the certified "
+             "lines whose rows need no extended kind. "
+             "`suggestions`: files whose answers "
              "other code checks, property tested and not counted ([coracpp-algorithms.md](coracpp-algorithms.md)). "
              "`left out`: files with only rows that "
              "are out of scope, plumbing or not comparable with CORALean. The kinds that are not counted are listed "
@@ -410,7 +419,8 @@ def render_lines(table):
     for name, c in table.items():
         # in the order of `head`
         numbers = [c[s] for s in ("oracle", "not_run", "open_miss", "property", "ported", "untested", "todo")]
-        lines.append(f"| {name} | {c['instances']} | {sum(numbers)} | " + " | ".join(map(str, numbers)) +
+        cells = [numbers[0], c.get("rounded", numbers[0]), *numbers[1:]]
+        lines.append(f"| {name} | {c['instances']} | {sum(numbers)} | " + " | ".join(map(str, cells)) +
                      f" | {c['suggestions']} | {c['left_out']} |")
     lines += ["", "### Lines that are not counted, by kind", "",
               "| category | " + " | ".join(kinds) + " | untagged |", "|" + "---|" * (len(kinds) + 2)]
@@ -572,6 +582,10 @@ def dump(instances):
     return re.sub(r"\[\s*(\d[\d,\s]*?)\s*\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text) + "\n"
 
 
+# Over the time limit under gcov: the same steps on a part (Docking: a quarter of the set's widths).
+MEASURE_ENVIRONMENT = {"Docking-constraint-polygon": {"CORACPP_DOCKING_PIECE": "0.25,1,1,0,0"}}
+
+
 def measure(root, build, names, timeout, committed):
     """`{instance: {"lines": {file: [...]}}}` or `{"skipped": reason}` from running each on its own. An
     instance that the machine is too small for (ctest: Skipped) keeps its committed measurement. With one
@@ -583,7 +597,8 @@ def measure(root, build, names, timeout, committed):
         # its own process group, so that a timeout stops the program and not only ctest
         process = subprocess.Popen(["ctest", "--test-dir", str(build), "-R", f"^benchmark/{name}$",
                                     "--timeout", str(timeout)], text=True, stdout=subprocess.PIPE,
-                                   start_new_session=True, env={**os.environ, "OMP_NUM_THREADS": "1"})
+                                   start_new_session=True,
+                                   env={**os.environ, "OMP_NUM_THREADS": "1", **MEASURE_ENVIRONMENT.get(name, {})})
         try:
             output, _ = process.communicate(timeout=timeout + 30)
             code = process.returncode

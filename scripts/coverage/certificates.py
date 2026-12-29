@@ -2,10 +2,10 @@
 
 A bit-exact ORACLE test certifies a row only if CORALean proves the definition the oracle evaluates sound,
 on the path the nearest run takes. For every operation that a test names, the script finds the handler in
-`Examples/Oracle/Ops/`, the CORALean definitions it evaluates and the theorems that mention them. The script
-never guesses in favour of proven: a flagged operation is undecided until a reviewed override decides it, and
-a `proven` override names a theorem per definition and lists the `dtype:`, `probe:` and `refusal` flags it
-checked (docs/coverage/certificates-decisions.json). The flags:
+`Examples/Oracle/Ops/`, the definitions it evaluates and the theorems that mention them. It never guesses
+in favour of proven: a flagged operation is undecided until a reviewed override decides it, and a `proven`
+override names a theorem per definition and lists the flags it checked (certificates-decisions.json). The
+overrides `reals`, `one-sided` and `constructor` certify in that kind (docs/coverage/README.md). The flags:
           unmatched             no definition the handler evaluates is named like the operation
           interface             no definition found, only an interface instance
           no-theorem:<def>      no named theorem mentions the definition
@@ -23,14 +23,16 @@ Reads:
 
 Writes:
           docs/coverage/certificates.json: the rule, the CORALean commit, per operation its status
-          (proven, trivial, conditional, unproven), definitions, theorems or what is missing, tests and
-          rows; per test its operations and per row the operations it depends on and whether certified
+          (proven, trivial, reals, one-sided, constructor, conditional, unproven), definitions, theorems or what is
+          missing, tests and rows; per test its operations and whether all are certified in some kind, and per row
+          the operations it depends on, whether certified and in which kind
 
 Checks:
           --check: the committed docs/coverage/certificates.json is what a regeneration writes. With and
           without it: a proven override without a named theorem about its definitions, a flagged operation
           without a decision, a decision that answers a flag the script does not raise, that is redundant,
-          contradicts the script or names no tested operation, an operation with variants without a named default
+          contradicts the script or names no tested operation, an operation with variants without a named default,
+          an extended certificate without a theorem, a row of a `one-sided` operation without `row_limits`
 
 Exit code:
           0 if written (or current) with no problem, else 1 with each problem.
@@ -124,9 +126,16 @@ def generate(lean, repo):
         if rows and not names:
             problems.append(f"{name}: no operation of the oracle found in this ORACLE test")
         for key, r in rows.items():
-            proven = bool(r["ops"]) and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
-            r["certified"] = key not in excluded and proven
-        out_tests[name] = {"ops": names, "certified": all(ops[o]["status"] in CERTIFIED for o in names),
+            statuses = {ops[o]["status"] for o in r["ops"]}
+            r["certified"] = key not in excluded and bool(statuses) and statuses <= set(CERTIFIED + EXTENDED)
+            if r["certified"]:
+                r["kind"] = next((k for k in EXTENDED if k in statuses), ROUNDED)
+            # which answer of a one-sided verdict is proven stands with the row
+            if r["certified"] and "one-sided" in statuses and key not in decisions.get("row_limits", {}):
+                problems.append(f"{DECISIONS}: `{key}` rests on a one-sided verdict: say in `row_limits` which "
+                                "answer is proven")
+        out_tests[name] = {"ops": names,
+                           "certified": all(ops[o]["status"] in CERTIFIED + EXTENDED for o in names),
                            "rows": rows}
     # 5. the tests and rows of each operation
     for op, e in ops.items():
@@ -150,10 +159,17 @@ DECISIONS = "certificates-decisions.json"
 
 CERTIFIED = ("proven", "trivial")
 
+# the kinds of a certificate; a row of operations of several kinds takes the first extended one of this order
+ROUNDED = "rounded"
+EXTENDED = ("constructor", "reals", "one-sided")
+
 RULE = ("A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the "
         "CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a "
         "sound verdict) that names it and covers the path the nearest run takes, or the operation computes "
-        "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641")
+        "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 "
+        "Extended certificates, counted as such and marked: `reals` (the theorem is about the "
+        "definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is "
+        "CORALean's own construction, and what is evaluated on it is proven).")
 
 # the Lean declarations: kind and name, after attributes and modifiers
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|public)\s+)*"
@@ -715,13 +731,13 @@ def apply_decisions(op, ops, decisions, decls, links=None, flags=(), asks=(), fo
         if unknown:
             raise SystemExit(f"certificates: {DECISIONS}: {op} names unknown theorems {unknown}")
         lean = o.get("lean", auto["lean"])
-        if o["status"] == "proven":
+        if o["status"] in ("proven",) + EXTENDED:
             problems = override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, found)
         elif o.get("flags"):
             problems.append(f"{where}: `flags` belong to a `proven` override: remove them")
         elif o["status"] == "trivial" and auto["status"] == "trivial" and op in decisions.get("trivial", {}):
             problems.append(f"{where} is no longer needed: the trivial list already has it")
-        status = "unproven" if problems and o["status"] == "proven" else o["status"]
+        status = "unproven" if problems and o["status"] in ("proven",) + EXTENDED else o["status"]
         e.update(status=status, note=o["reason"], lean=lean)
         e["theorems"] = [describe(t, decls) for t in theorems] if "theorems" in o else e["theorems"]
     elif flags:
@@ -734,7 +750,7 @@ def apply_decisions(op, ops, decisions, decls, links=None, flags=(), asks=(), fo
         e.update(note=reason) if reason else e.update(
             status="unproven", note="no CORALean definition found for the handler's result; not reviewed as trivial")
     # what is not certified lists no theorem, and says what is missing
-    if e["status"] not in CERTIFIED:
+    if e["status"] not in CERTIFIED + EXTENDED:
         e["theorems"] = []
         e["missing"] = e.get("note", "no theorem")
     for v in decisions.get("variants", {}).get(op, []):
@@ -788,14 +804,18 @@ def default_call(op, text):
 
 
 def override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, found):
-    """What is wrong with a `proven` override."""
+    """What is wrong with a `proven` override, or one of an extended certificate (the same duties: named
+    theorems about the definitions and the answered flags; a `reals` one may serve nearest only)."""
     out, where = [], f"{DECISIONS}: {op}"
     theorems = o.get("theorems", [])
     # named theorems about each definition
     if not theorems:
         out.append(f"{where} is proven without a named theorem: list it in `theorems`")
     else:
+        # the construction has nothing to prove: one theorem about what is evaluated on the object is enough
         bare = [d for d in lean if not named_about(d, theorems, links, decls)]
+        if o["status"] == "constructor" and len(bare) < len(lean):
+            bare = []
         if bare or not lean:
             out.append(f"{where}: no listed theorem mentions {bare or 'any definition'}: name the definition the "
                        "handler runs in `lean` and a theorem about it")
@@ -806,10 +826,10 @@ def override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, f
                    "decide unproven")
     if stale:
         out.append(f"{where} answers {stale}, which the script does not raise: remove them")
-    if found and found["unguaranteed"]:
+    if found and found["unguaranteed"] and o["status"] == "proven":
         out.append(f"{where} is proven, but the handler serves it at nearest only (requireUnguaranteed): that "
                    "contradicts the script; decide conditional or unproven")
-    if auto["status"] == "proven" and not flags and set(theorems) <= set(auto["names"]) \
+    if o["status"] == "proven" and auto["status"] == "proven" and not flags and set(theorems) <= set(auto["names"]) \
             and set(lean) <= set(auto["lean"]):
         out.append(f"{where} is no longer needed: the script establishes it without the override")
     return out
