@@ -60,11 +60,30 @@ class BackingReport(unittest.TestCase):
                   "contSet/zonotope/getPrintSetInfo": "untested", "contSet/zonotope/center": "property",
                   "contSet/contSet/plotRandPoint": "property", "contSet/zonotope/isequal": "out-of-scope"}
         counts = figure.count(status, status)
-        self.assertEqual(counts, {"oracle": 1, "property": 1, "ported": 1, "todo": 0, "display": 2})
+        self.assertEqual(counts, {"oracle": 1, "partial": 0, "property": 1, "ported": 1, "todo": 0, "display": 2})
         # the legend names what is not translated or tested only while a bar has it
         self.assertIn("ported", [s for s, *_ in figure.in_legend([counts])])
         named = [s for s, *_ in figure.in_legend([{**counts, "ported": 0}])]
-        self.assertEqual(named, ["oracle", "property", "display"])
+        self.assertEqual(named, ["oracle", "partial", "property", "display"])
+
+    # a certificate with a restriction has its own segment and still counts in the share
+    def test_partial_certificates_have_their_own_segment(self):
+        rows = [f"contSet/zonotope/{m}" for m in ("plus", "contains_", "randPoint_", "zonotope")]
+        kinds = {rows[1]: "one-sided", rows[2]: "reals", rows[3]: "constructor"}
+        counts = figure.count(rows, dict.fromkeys(rows, "oracle"), kinds)
+        self.assertEqual((counts["oracle"], counts["partial"], figure.share(counts)), (2, 2, 100.0))
+        # the data of the tree: every restricted certificate of a public function is in its group's segment
+        ledger = figure.cov.load_json(figure.REPO / figure.cov.FOLDER / "status.json")
+        partial = [k for k, e in ledger["extended"].items() if e["kind"] in figure.PARTIAL
+                   and ledger["rows"][k] == "oracle" and k.split("/")[0] in figure.cov.GROUP_ORDER
+                   and not figure.cov.cora_rows.is_private(k)]
+        totals = figure.load()["totals"].values()
+        self.assertEqual(sum(c["partial"] for c in totals), len(partial))
+        # the lines of (b): the certified ones less those with a full certificate
+        lines = {**dict.fromkeys((*figure.cov.STATUSES, "not_run", "open_miss"), 0), "oracle": 10, "rounded": 7,
+                 "instances": 1, "suggestions": 0, "untagged": 0, "left_out": 0, "excluded": {}}
+        entry = figure.tally(lines)
+        self.assertEqual((entry["oracle"], entry["partial"]), (7, 3))
 
     def test_lines_count_once_by_the_worst_status_of_their_file(self):
         # plus is oracle, center is property, plain has no tag; a line of two instances counts once
