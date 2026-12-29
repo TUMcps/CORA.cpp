@@ -67,8 +67,8 @@ std::string aux_activation(cora::nn::Activation a) {
 
 /// The network as the oracle's graph layers; the layers marked in none keep their errors in the
 /// error interval.
-std::vector<cora::lean::NnGraphLayer> aux_graph(const cora::nn::NeuralNetwork &nn,
-                                                const std::vector<bool> &none) {
+[[maybe_unused]] std::vector<cora::lean::NnGraphLayer> aux_graph(const cora::nn::NeuralNetwork &nn,
+                                                                 const std::vector<bool> &none) {
     std::vector<cora::lean::NnGraphLayer> graph;
     for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
         const cora::nn::Layer &layer = nn.pairs().layers[k];

@@ -14,6 +14,7 @@
 
 // CORA.cpp only: tests verify's backward lines (CORA has no backward pass through these layers)
 // ORACLE: coracpp/neuralNetwork/product_planes
+// ORACLE: coracpp/neuralNetwork/crown_product_planes
 // ORACLE: coracpp/neuralNetwork/softmax_upper_line
 // CORA.cpp: coracpp/neuralNetwork/backward_bounds
 // CORA.cpp: coracpp/neuralNetwork/slope_steps
@@ -160,6 +161,14 @@ void product_pass(oracle::Random &rnd) {
             opt.product_side = &sides;
             oracle::check("pass by planes" + at,
                           priv_backward_lower(out, net, Tensor(), xb, rb, rows, nullptr, &opt)
+                              .reshape({R, 1}),
+                          lean::Tensor(expected(mix, side)));
+            // the planes as crown-bab hands them to its pass
+            std::vector<Tensor> hmix = mixes, hside = sides;
+            ZonoBackward handed;
+            priv_set_planes(handed, hmix, hside, x.dtype(), nullptr, nullptr);
+            oracle::check("pass by planes handed over" + at,
+                          priv_backward_lower(out, net, Tensor(), xb, rb, rows, nullptr, &handed)
                               .reshape({R, 1}),
                           lean::Tensor(expected(mix, side)));
         }
