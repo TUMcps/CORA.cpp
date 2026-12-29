@@ -42,6 +42,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
+#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 #include "global/horizon_step.h"
 
 #include <cmath>
@@ -74,6 +75,7 @@ StepMatrices aux_step_matrices(const Tensor &A, double time_step) {
     const Tensor top = Tensor::concat({A, A.eye_like(n)}, 1);
     const Tensor M = Tensor::concat({top, A.zeros_like(Shape{n, 2 * n})}, 0);
     const Tensor E = (M * time_step).expm().slice(0, 0, n);
+    priv_check_sampled(A, A.eye_like(n), time_step, E, "reach_inner");
     return {E.slice(1, 0, n), E.slice(1, n, 2 * n)};
 }
 

@@ -30158,7 +30158,8 @@
      "ops": [
       "linearSys.splitStateMatrix"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -30172,13 +30173,15 @@
      "ops": [
       "linearSys.sampledDistance"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "contDynamics/linearSysDT/linearSys": {
      "ops": [
       "linearSys.sampledDistance"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
