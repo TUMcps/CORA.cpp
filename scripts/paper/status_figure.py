@@ -60,8 +60,10 @@ SEGMENTS = [
     ("property", "property tests", "CORAcolorReachSet!50!CORAcolorReachSet2", (0.4804, 0.7059, 1.0)),
     ("ported", "ported functionality", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
     ("todo", "not ported", "black!15", (0.85, 0.85, 0.85)),
-    ("display", "visualization", "white", (1.0, 1.0, 1.0)),
+    ("display", "visualization", "CORAcolorReachSet!50!CORAcolorReachSet2", (0.4804, 0.7059, 1.0)),
 ]
+# the segments with white stripes on their colour: property tested like their neighbour, but nothing to certify
+STRIPED = ("display",)
 # the segments that the legend names only while a bar has them: every function is translated and tested
 TRANSIENT = ("ported", "todo")
 # a status shown in another one's segment (the user, 2026-11-24: no untested segment); the lines of (b) that
@@ -163,6 +165,13 @@ def tally(counts):
     return entry
 
 
+def paint(segment_name, colour):
+    """The TikZ options that fill a segment, with stripes for those of STRIPED."""
+    if segment_name in STRIPED:
+        return f"preaction={{fill={colour}}}, pattern=north east lines, pattern color=white"
+    return f"fill={colour}"
+
+
 def bar(i, c, scale, half, sharp_left):
     """The TikZ of one stacked bar at row `i`: the fills clipped to one thin rounded outline, and the
     numbers of the segments wide enough for them; returns `(fills, numbers, end)`."""
@@ -179,7 +188,7 @@ def bar(i, c, scale, half, sharp_left):
     for s, _, colour, rgb in SEGMENTS:
         v, w = c[s], widths[s]
         if v:
-            fills.append(f"\\fill[{colour}] ({lo}{start:g},{i}) rectangle ({hi}{start + w:g},{i});")
+            fills.append(f"\\fill[{paint(s, colour)}] ({lo}{start:g},{i}) rectangle ({hi}{start + w:g},{i});")
         text = c.get("text", {}).get(s, str(v))
         if v and len(text) * CHAR_W + 0.06 <= w * scale:
             ink = "white" if 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] < 0.6 else "black"
@@ -210,8 +219,8 @@ def panel(name, entries, opts, width_cm, xmax, half, framed, legend=None, column
         head += [f"legend columns={columns}, legend to name={legend}", LEGEND]
     out = ["\\begin{axis}[" + ",\n    ".join(head) + "]",
            f"\\addplot[draw=none, forget plot] coordinates {{(0,0) (0,{n - 1})}};"]
-    for _, label, colour, _ in named if legend else []:
-        out += [f"\\addlegendimage{{fill={colour}}}", f"\\addlegendentry{{{label}}}"]
+    for s, label, colour, _ in named if legend else []:
+        out += [f"\\addlegendimage{{{paint(s, colour)}}}", f"\\addlegendentry{{{label}}}"]
     # the bars, and the text after each
     numbers = []
     for i, (_, c, tail) in enumerate(entries):
@@ -290,7 +299,7 @@ def overview(data):
     # the picture: (a), (b) and the legend under (b)
     return f"""{SOURCE}
 % (a) the public CORA functions per group by how CORA.cpp tests them, with the bit-identical share after each
-% bar (rows out of scope not shown; white: functions that only show an object, property tested);
+% bar (rows out of scope not shown; striped: functions that only show an object, property tested);
 % (b) the algorithmic source lines (src/, include/) that the ARCH-COMP
 % instances (and one VNN-COMP instance per benchmark) execute, per category (the union over its instances),
 % in percent, with "certified/all" lines after each bar; algorithmic: the files tagged to a CORA function
