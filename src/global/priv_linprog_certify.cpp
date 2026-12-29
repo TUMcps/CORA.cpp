@@ -5,7 +5,8 @@
 // multipliers by weak duality with the bounds of the variables, c'x >= -y'bineq - z'beq +
 // sum_j min r_j x_j, r = c + Aineq'y + Aeq'z (y clamped at 0); a column whose r_j has no bound to
 // pay it is first repaired to r_j = 0 over the rationals (Gauss-Jordan on the rows the multipliers
-// use, else with one more row, for a degenerate basis that misses a facet). The solver's point is
+// use, else with one more row, for a degenerate basis that misses a facet, else found over the
+// rationals (exact_simplex), for nearly equal rows). The solver's point is
 // kept if it is exactly feasible, its cost rounded up is the upper bound. Emptiness is the same
 // lower bound for the cost 0 from the multipliers of a phase-1 program (a Farkas certificate), if
 // positive, sought only where the solver found no point. A rational becomes a double by checked
@@ -39,6 +40,7 @@
 
 #include "cora/global/linprog.h"
 #include "global/exact_rational.h"
+#include "global/exact_simplex.h"
 #include "global/priv_linprog.h"
 
 #include <algorithm>
@@ -323,6 +325,69 @@ Multipliers aux_repair(const Exact &E, const Qs &c, Qs y, const Qs &z) {
         wider.push_back(i);
     }
     return aux_repair_on(E, c, y, z, r, wider).value_or(first);
+}
+
+/// The best multipliers of the cost c, found over the rationals (exact_simplex): a combination of
+/// the rows, those of y first, of the equalities both ways and of the finite bounds that is -c.
+/// For nearly equal rows, where the solver's multipliers are no combination; none if none is found.
+std::optional<Multipliers> aux_solve_multipliers(const Exact &E, const Qs &c, const Qs &y) {
+    std::vector<std::size_t> rows;
+    for (const bool used : {true, false}) {
+        for (std::size_t i = 0; i < E.mi; ++i) {
+            if ((y[i].sign() > 0) == used) {
+                rows.push_back(i);
+            }
+        }
+    }
+    // a column per row, per equality and sign, and per bound
+    std::vector<Qs> M(E.n);
+    Qs t, cost;
+    for (std::size_t j = 0; j < E.n; ++j) {
+        for (const std::size_t i : rows) {
+            M[j].push_back(E.A[i * E.n + j]);
+        }
+        for (const bool negated : {false, true}) {
+            for (std::size_t k = 0; k < E.me; ++k) {
+                M[j].push_back(negated ? -E.Ae[k * E.n + j] : E.Ae[k * E.n + j]);
+            }
+        }
+        t.push_back(-c[j]);
+    }
+    for (const std::size_t i : rows) {
+        cost.push_back(E.b[i]);
+    }
+    for (const bool negated : {false, true}) {
+        for (std::size_t k = 0; k < E.me; ++k) {
+            cost.push_back(negated ? -E.be[k] : E.be[k]);
+        }
+    }
+    // the lower bounds, then the upper ones
+    for (const bool upper : {false, true}) {
+        for (std::size_t b = 0; b < E.n; ++b) {
+            const std::optional<Q> &side = upper ? E.hi[b] : E.lo[b];
+            if (!side) {
+                continue;
+            }
+            for (std::size_t j = 0; j < E.n; ++j) {
+                M[j].push_back(j == b ? Q(upper ? 1 : -1) : Q());
+            }
+            cost.push_back(upper ? *side : -*side);
+        }
+    }
+    const std::optional<Qs> u = exact_simplex(M, t, cost, 20 * (E.n + 5));
+    if (!u) {
+        return std::nullopt;
+    }
+    // the multipliers of the rows and of the equalities
+    Multipliers m{Qs(E.mi), Qs(E.me), {}};
+    for (std::size_t a = 0; a < rows.size(); ++a) {
+        m.y[rows[a]] = (*u)[a];
+    }
+    for (std::size_t k = 0; k < E.me; ++k) {
+        m.z[k] = (*u)[E.mi + k] - (*u)[E.mi + E.me + k];
+    }
+    m.r = aux_residual(E, c, m.y, m.z);
+    return m;
 }
 
 
@@ -672,9 +737,13 @@ std::optional<Q> aux_lower(const LinProg &lp, std::optional<Exact> &E, const Fun
     if (!E) {
         E = aux_exact(lp);
     }
-    const Multipliers yz =
-        aux_repair(*E, aux_coefficients(F, E->n), aux_rationals(r.dual_ineq, E->mi),
-                   aux_rationals(r.dual_eq, E->me));
+    const Qs c = aux_coefficients(F, E->n), y = aux_rationals(r.dual_ineq, E->mi),
+             z = aux_rationals(r.dual_eq, E->me);
+    Multipliers yz = aux_repair(*E, c, y, z);
+    // nearly equal rows
+    if (aux_has_bad_column(*E, yz.r)) {
+        yz = aux_solve_multipliers(*E, c, y).value_or(yz);
+    }
     const std::optional<Q> v = aux_dual_value(*E, yz.r, yz.y, yz.z);
     return v ? std::optional<Q>(aux_offset(F) + *v) : std::nullopt;
 }

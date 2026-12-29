@@ -16,6 +16,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -24,6 +25,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -83,6 +85,36 @@ void tilted(const std::string &b) {
     check(bounded, b + ": the polytope of a zonotope and its projections are bounded");
 }
 
+/// Rows of eight directions in space, each eight times up to 1e-9, all at distance one: of nearly
+/// equal rows the solver may weigh two that no combination of theirs makes the cost.
+Polytope nearly_equal_rows(std::uint64_t seed) {
+    Rng rng(seed);
+    const std::vector<double> base = rng.normal(24, 1.0), noise = rng.normal(192, 1e-9);
+    std::vector<double> A;
+    for (std::size_t i = 0; i < 64; ++i) {
+        std::vector<double> a(3);
+        for (std::size_t j = 0; j < 3; ++j) {
+            a[j] = base[3 * (i % 8) + j] + noise[3 * i + j];
+        }
+        const double length = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        for (const double x : a) {
+            A.push_back(x / length);
+        }
+    }
+    return {Tensor::from_data(A, {64, 3}), Tensor::ones({64})};
+}
+
+/// While the programs are checked, the bounds of a polytope with nearly equal rows are proved too.
+void nearly_equal() {
+    for (std::uint64_t seed = 1640; seed < 1650; ++seed) {
+        const Polytope P = nearly_equal_rows(seed);
+        const bool bounded = P.is_bounded();
+        const LinProgCheckScope checked("on");
+        check(P.is_bounded() == bounded,
+              "is_bounded: nearly equal rows, seed " + std::to_string(seed));
+    }
+}
+
 } // namespace
 
 
@@ -94,6 +126,7 @@ int main() {
         properties(b);
         tilted(b);
     });
+    nearly_equal();
     // a batch of halfspaces needs a program per member
     check(test::raises([] { Polytope(Tensor::ones({3, 2, 2}), Tensor::ones({3, 2})).is_bounded(); },
                        Error::not_supported),
