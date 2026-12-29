@@ -7,10 +7,10 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
-// ORACLE: specification/@stl/consistentTimeStep.m
+// ORACLE: specification/@stl/consistentTimeStep.m [reals]
 // ORACLE: specification/@stl/sampledTime.m
 // ORACLE: specification/@stl/stl2rtl.m
 
@@ -28,6 +28,7 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
 #include <exception>
 #include <iostream>
 #include <string>
@@ -74,7 +75,10 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
         return aux_pick(rnd, 3) == 0 ? aux_leaf(rnd, x).and_(aux_leaf(rnd, x)) : aux_leaf(rnd, x);
     }
     const Stl a = aux_formula(rnd, x, depth - 1);
-    switch (aux_pick(rnd, 7)) {
+    // one temporal operator, connective or negation
+    switch (aux_pick(rnd, 8)) {
+    case 7:
+        return a.not_();
     case 0:
         return a.until(aux_formula(rnd, x, depth - 1), aux_window(rnd));
     case 1:
@@ -89,6 +93,36 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
         return a.and_(aux_formula(rnd, x, depth - 1));
     default:
         return a.or_(aux_formula(rnd, x, depth - 1));
+    }
+}
+
+/// The formula with every window on multiples of 1/8 below 2, negations included; the steps of the
+/// bounds must be exact, as the theorem of consistentTimeStep asks.
+Stl aux_exact_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth, double dt) {
+    if (depth == 0) {
+        return aux_leaf(rnd, x);
+    }
+    const Stl a = aux_exact_formula(rnd, x, depth - 1, dt);
+    const double from = aux_pick(rnd, 16) / 8.0, to = from + aux_pick(rnd, 16) / 8.0;
+    // the theorem's hypotheses: the steps of a bound and the whole counts next to them are exact
+    for (const double t : {from, to}) {
+        const double v = (1.0 / dt) * t;
+        test::check(v * dt == t && std::floor(v) * dt <= t && std::ceil(v) * dt >= t,
+                    "consistentTimeStep: the steps are exact");
+    }
+    switch (aux_pick(rnd, 6)) {
+    case 0:
+        return a.not_();
+    case 1:
+        return a.until(aux_exact_formula(rnd, x, depth - 1, dt), {from, to});
+    case 2:
+        return a.release(aux_exact_formula(rnd, x, depth - 1, dt), {from, to});
+    case 3:
+        return a.finally({from, to});
+    case 4:
+        return a.globally({from, to});
+    default:
+        return a.next(from);
     }
 }
 
@@ -123,6 +157,16 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
+    // consistentTimeStep where its theorem applies: steps and bounds on powers of two
+    oracle::run("stl.consistentTimeStep", [](oracle::Random &rnd) {
+        const std::vector<StlExpr> x = StlExpr::variables("x", 2);
+        for (int trial = 0; trial < 60; ++trial) {
+            const double dt = std::vector<double>{0.25, 0.5, 1.0}[aux_pick(rnd, 3)];
+            const Stl phi = aux_exact_formula(rnd, x, 1 + aux_pick(rnd, 2), dt);
+            aux_same("consistentTimeStep", lean::stl_json(phi.consistent_time_step(dt)),
+                     aux_ask("stl.consistentTimeStep", phi, dt).get<cora::Json>("phi"));
+        }
+    });
     oracle::run("stl.stl2rtl", [](oracle::Random &rnd) {
         const std::vector<StlExpr> x = StlExpr::variables("x", 2);
         for (int trial = 0; trial < 40; ++trial) {

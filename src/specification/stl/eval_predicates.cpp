@@ -7,9 +7,10 @@
 // next by a steps reads its operand a steps later. G[a, b] of a part is true if the sets over the
 // steps a, ..., b-1 all satisfy it, false if one of those or of the time points a, ..., b
 // violates it (in this order); F[a, b] is true if one of the time points satisfies it, false if
-// all sets over the steps violate it. Other operators keep their operands. Steps outside a table
-// count as unknown. After a replacement eliminate_true_false simplifies the formula. A window
-// that is no whole number of steps raises Error::wrong_value.
+// all sets over the steps violate it. A
+// window [a, a] is true or false as the time point a says. Other operators keep their operands.
+// Steps outside a table count as unknown. After a replacement eliminate_true_false simplifies the
+// formula. A window that is no whole number of steps raises Error::wrong_value.
 //
 // Syntax:
 //           psi = phi.eval_predicates(time_int);
@@ -27,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -89,6 +90,12 @@ void aux_each(const PredicateTable &T, int64_t id, int64_t first, int64_t last, 
 Stl aux_window(const Stl &phi, int64_t time, const Tables &t, bool &mod) {
     const int64_t id = phi.lhs().id(), a = time + aux_steps(phi.from());
     const int64_t b = time + aux_steps(phi.to());
+    // a window of length 0 holds no step: the operand at its time point decides
+    if (a == b) {
+        const Kleene v = aux_at(t.time_point, id, a);
+        mod = mod || v != Kleene::unknown;
+        return v == Kleene::true_ ? Stl(true) : v == Kleene::false_ ? Stl(false) : phi;
+    }
     // how many sets over the steps a, ..., b-1 are true or false, and the time points a, ..., b
     int64_t n_true = 0, n_false = 0, p_true = 0, p_false = 0;
     aux_each(t.time_int, id, a, b - 1, [&](Kleene v) {
@@ -101,7 +108,7 @@ Stl aux_window(const Stl &phi, int64_t time, const Tables &t, bool &mod) {
     });
     // globally: all over the steps; finally: one time point
     const bool globally = phi.kind() == StlKind::globally;
-    // all of the steps a, ..., b-1 (none: true, as MATLAB's all); a step past the table is unknown
+    // all of the steps a, ..., b-1; a step past the table is unknown
     const bool all_true = n_true == b - a, all_false = n_false == b - a;
     const bool holds = globally ? all_true : p_true > 0;
     const bool fails = globally ? n_false + p_false > 0 : all_false;
