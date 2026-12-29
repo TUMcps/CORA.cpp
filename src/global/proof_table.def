@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("66f4571e131aa7719b7a951a8227d88a12616eb9")
+PROOF_COMMIT("82350f849e3db6ce718a5506ddd6fa13daf73e1a")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1636,19 +1636,18 @@ PROOF_OP(
     "timePoint_subset_reachFloat;CORALean.LinearSys.zero_mem_discretizeEnclosureFloat_reach_"
     "error",
     "")
+PROOF_OP(
+    "linearSys.sampledDistance",
+    proven,
+    "",
+    "CORALean.LinearSys.sampledDistanceFloat_sound",
+    "")
 PROOF_OP("linearSys.scaledSystem", proven, "", "CORALean.Krylov.scaledSystemFloat_exact", "")
 PROOF_OP(
     "linearSys.simulateExact",
     conditional,
     "a certificate of the kind `reals` only: with the exponential of a step exact, every point "
     "is the exact solution at its time for the constant input",
-    "",
-    "")
-PROOF_OP(
-    "linearSys.splitStateMatrix",
-    conditional,
-    "a certificate of the kind `reals` only: with the rows of the exponential exact, a step of "
-    "the sampled system is the continuous solution after the sampling time for held inputs",
     "",
     "")
 PROOF_OP(
@@ -2494,6 +2493,12 @@ PROOF_OP(
     "dynamics of +, -, *, /, integer powers, sqrt, exp, log, sin, cos, tan and atan (no other "
     "real powers, inverse sine and cosine or hyperbolic functions)")
 PROOF_OP(
+    "nonlinearSys.linearizeDistance",
+    proven,
+    "",
+    "CORALean.NonlinearSys.linearizeDistanceFloat_sound",
+    "")
+PROOF_OP(
     "nonlinearSys.ordersAdaptive",
     proven,
     "nothing to prove: picks the tensor orders only; `NonlinearSys.FloatHessModel.Encloses."
@@ -2501,6 +2506,7 @@ PROOF_OP(
     "choice",
     "",
     "")
+PROOF_OP("nonlinearSys.outputSet", proven, "", "CORALean.NonlinearSys.outputSetFloat_outer", "")
 PROOF_OP(
     "nonlinearSys.polyWindow",
     proven,
@@ -2560,6 +2566,12 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSysDT.generalOutputDynExpr_outer",
     "expressions certified smooth on the boxes of the run")
+PROOF_OP(
+    "nonlinearSysDT.observeStripBased",
+    proven,
+    "",
+    "CORALean.NonlinearSysDT.observeStripBasedCoraFloat_outer",
+    "")
 PROOF_OP(
     "nonlinearSysDT.reach",
     proven,
@@ -4127,11 +4139,23 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/contDynamics/observe",
+    "",
+    "nonlinearSysDT.observeStripBased",
+    "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear "
+    "output equations")
+PROOF_ROW(
     "contDynamics/contDynamics/observe_stripBased",
     "",
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
     "for linear systems: FRad-A and B, PRad-A to D and VolMin-B; not VolMin-A, whose gain is a "
     "linear program's")
+PROOF_ROW(
+    "contDynamics/contDynamics/outputSet",
+    "",
+    "nonlinearSys.outputSet",
+    "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp "
+    "and the other operations of the trees, smooth on the boxes")
 PROOF_ROW(
     "contDynamics/contDynamics/priv_abstrerr_lin",
     "no proven path calls it and the test does not execute it",
@@ -4188,7 +4212,7 @@ PROOF_ROW(
     "",
     "linearSys.simulateExact",
     "the states, for inputs that are constant between the time points; the matrix of the drawn "
-    "parameters and its exponential are taken as computed")
+    "parameters is taken as computed")
 PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
@@ -4237,12 +4261,7 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
-PROOF_ROW(
-    "contDynamics/linearSys/linearSysDT",
-    "the test takes the matrix exponential from CORA.cpp and proves how it is split; the "
-    "exponential is what the function computes",
-    "linearSys.splitStateMatrix",
-    "")
+PROOF_ROW("contDynamics/linearSys/linearSysDT", "", "linearSys.sampledDistance", "")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4306,17 +4325,12 @@ PROOF_ROW(
     "linearSys.verifyZonotopeRun linearSys.verifyZonotopeWitnesses",
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
-PROOF_ROW(
-    "contDynamics/linearSys/reachInner",
-    "",
-    "linearSys.reachInner",
-    "the matrix exponential of a step is taken as computed")
+PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
 PROOF_ROW(
     "contDynamics/linearSys/simulate",
     "",
     "linearSys.simulateExact",
-    "the states, for inputs that are constant between the time points; the matrix exponential "
-    "of a step is taken as computed")
+    "the states, for inputs that are constant between the time points")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -4336,6 +4350,7 @@ PROOF_ROW(
     "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over "
     "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
     "constrained zonotopes")
+PROOF_ROW("contDynamics/linearSysDT/linearSys", "", "linearSys.sampledDistance", "")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSysDT",
     "",
@@ -4463,6 +4478,12 @@ PROOF_ROW(
     "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
 PROOF_ROW(
+    "contDynamics/nonlinDASys/outputSet",
+    "",
+    "nonlinearSys.outputSet",
+    "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp "
+    "and the other operations of the trees, smooth on the boxes")
+PROOF_ROW(
     "contDynamics/nonlinDASys/post",
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
@@ -4533,9 +4554,11 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linearize",
-    "only unproven steps call it, no test compares its result",
-    "nonlinearSys.linReach nonlinearSys.reach",
-    "")
+    "",
+    "nonlinearSys.linReach nonlinearSys.linearizeDistance nonlinearSys.reach",
+    "f0, A and B at the expansion point are within rounding errors of the exact ones, for "
+    "fields of sums, products, quotients, roots, logarithms, sin, cos, atan and tan; not with "
+    "exp, which the oracle does not enclose at directed rounding")
 PROOF_ROW(
     "contDynamics/nonlinearSys/nonlinearSys",
     "",
@@ -4572,6 +4595,13 @@ PROOF_ROW(
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
 PROOF_ROW(
+    "contDynamics/nonlinearSysDT/executeObserver",
+    "",
+    "nonlinearSysDT.observeStripBased",
+    "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over "
+    "zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear "
+    "program's")
+PROOF_ROW(
     "contDynamics/nonlinearSysDT/linReach",
     "",
     "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
@@ -4601,6 +4631,21 @@ PROOF_ROW(
     "contDynamics/nonlinearSysDT/priv_linearize",
     "",
     "nonlinearARX.reach nonlinearSysDT.reach nonlinearSysDT.reachPoly",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA",
+    "",
+    "nonlinearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_observe_FRadB",
+    "",
+    "nonlinearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB",
+    "",
+    "nonlinearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/reach",

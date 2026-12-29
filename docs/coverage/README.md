@@ -44,8 +44,8 @@ would add:
   empty, ...).
 
 A function whose matrices come from a matrix exponential or logarithm is certified by the oracle's bound of their
-distance to the exact ones (`linearSys.sampledDistance`, proven): CORA.cpp's own matrices are handed to it, and the test
-checks that the distance is of rounding size.
+distance to the exact ones (`linearSys.sampledDistance`, proven): CORA.cpp's own matrices are handed to it, and the
+test checks that the distance is of rounding size.
 
 Not certificates: a comparison with a tolerance or by containment, a value up to the accuracy of a solver, a definition
 without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed

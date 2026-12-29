@@ -1,5 +1,5 @@
 {
- "coralean_commit": "66f4571e131aa7719b7a951a8227d88a12616eb9",
+ "coralean_commit": "82350f849e3db6ce718a5506ddd6fa13daf73e1a",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -10239,6 +10239,28 @@
     "coracpp/linearSys/reach_standard_sound"
    ]
   },
+  "linearSys.sampledDistance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.sampledDistanceFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.sampledDistanceFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_inner.cpp",
+    "tests/global/oracle/test_lean_linear_sys_sampled_distance.cpp",
+    "tests/global/oracle/test_lean_linear_sys_simulate.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/linearSysDT",
+    "contDynamics/linearSysDT/linearSys"
+   ]
+  },
   "linearSys.scaledSystem": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -14051,6 +14073,25 @@
     "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
+  "nonlinearSys.linearizeDistance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
+   "lean": [
+    "NonlinearSys.linearizeDistanceFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.linearizeDistanceFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_linearize.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinearSys/linearize"
+   ]
+  },
   "nonlinearSys.ordersAdaptive": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
@@ -14066,6 +14107,26 @@
    "rows": [
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
+   ]
+  },
+  "nonlinearSys.outputSet": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
+   "lean": [
+    "NonlinearSys.outputSetFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.outputSetFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_output_set.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/outputSet",
+    "contDynamics/nonlinDASys/outputSet"
    ]
   },
   "nonlinearSys.polyWindow": {
@@ -14315,6 +14376,29 @@
     "contDynamics/linearSysDT/computeGO",
     "contDynamics/nonlinearARX/computeGO",
     "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
+  "nonlinearSysDT.observeStripBased": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearReachDTOps.lean: handleNonlinearReachDTOp",
+   "lean": [
+    "NonlinearSysDT.observeStripBasedCoraFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.observeStripBasedCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_dt_observe.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/observe",
+    "contDynamics/nonlinearSysDT/executeObserver",
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA",
+    "contDynamics/nonlinearSysDT/priv_observe_FRadB",
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB"
    ]
   },
   "nonlinearSysDT.reach": {
@@ -30021,6 +30105,7 @@
   "tests/global/oracle/test_lean_linear_sys_reach_inner.cpp": {
    "ops": [
     "linearSys.reachInner",
+    "linearSys.sampledDistance",
     "zonotope.reduceUnderApproxSum"
    ],
    "certified": true,
@@ -30073,12 +30158,36 @@
      "ops": [
       "linearSys.splitStateMatrix"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linear_sys_sampled_distance.cpp": {
+   "ops": [
+    "linearSys.sampledDistance"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/linearSysDT": {
+     "ops": [
+      "linearSys.sampledDistance"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/linearSys": {
+     "ops": [
+      "linearSys.sampledDistance"
+     ],
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
   "tests/global/oracle/test_lean_linear_sys_simulate.cpp": {
    "ops": [
+    "linearSys.sampledDistance",
     "linearSys.simulateExact"
    ],
    "certified": true,
@@ -33055,6 +33164,49 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nonlinear_sys_dt_observe.cpp": {
+   "ops": [
+    "nonlinearSysDT.observeStripBased"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/observe": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/executeObserver": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_FRadB": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nonlinear_sys_dt_reach.cpp": {
    "ops": [
     "nonlinearARX.reach",
@@ -33169,7 +33321,8 @@
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
@@ -33240,6 +33393,43 @@
     "coracpp/nonlinearSys/poly_steps": {
      "ops": [
       "nonlinearSys.reachPoly"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_linearize.cpp": {
+   "ops": [
+    "nonlinearSys.linearizeDistance"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinearSys/linearize": {
+     "ops": [
+      "nonlinearSys.linearizeDistance"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_output_set.cpp": {
+   "ops": [
+    "nonlinearSys.outputSet"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/outputSet": {
+     "ops": [
+      "nonlinearSys.outputSet"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinDASys/outputSet": {
+     "ops": [
+      "nonlinearSys.outputSet"
      ],
      "certified": true,
      "kind": "rounded"
