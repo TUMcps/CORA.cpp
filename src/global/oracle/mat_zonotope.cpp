@@ -125,6 +125,13 @@ std::pair<MatZonotope, Interval> MatZonotope::expm_split(int64_t order, int64_t 
     return {reply.get<MatZonotope>("mZ"), reply.get<Interval>("IM")};
 }
 
+std::pair<MatZonotope, Interval> MatZonotope::expm_mixed_sum(double r, int64_t order,
+                                                             int64_t max_order) const {
+    const Reply reply = ask("matZonotope.expmMixedSum",
+                            {{"mZ", *this}, {"r", r}, {"order", order}, {"maxOrder", max_order}});
+    return {reply.get<MatZonotope>("mZ"), reply.get<Interval>("IM")};
+}
+
 // The norm of the interval, and the exact test of a point or the origin.
 double MatZonotope::norm(const std::string &type, int64_t steps) const {
     return ask("matZonotope.norm", {{"mZ", *this}, {"type", type}, {"steps", steps}})

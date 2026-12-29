@@ -94,6 +94,11 @@ class MatZonotope {
     /// the interval matrix of the tail.
     std::pair<MatZonotope, Interval> expm_split(int64_t order, int64_t max_order) const;
 
+    /// CORA.cpp's expm_mixed at the step r (`matZonotope.expmMixedSum`): the matrix zonotope of
+    /// the terms up to `order` and the interval matrix of the rest.
+    std::pair<MatZonotope, Interval> expm_mixed_sum(double r, int64_t order,
+                                                    int64_t max_order) const;
+
     /// An upper bound of the norm "1", "inf" or "fro" of every matrix of the set; `steps` tunes the
     /// square root of the Frobenius norm (CORA has no such argument).
     double norm(const std::string &type, int64_t steps = 20) const;
