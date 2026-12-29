@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("6f3cce6b6c407b4ab66802d8ae077ab2ac73f07a")
+PROOF_COMMIT("ec628664c66fa0ccde0bb417bffdd41ed3539d10")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -351,6 +351,12 @@ PROOF_OP(
     "Interval.contractHalfspaceRowSum_outer",
     "")
 PROOF_OP(
+    "conZonotope.heldCertified",
+    proven,
+    "",
+    "CORALean.ExactConZonotope.heldCertified_near",
+    "")
+PROOF_OP(
     "conZonotope.intersectStrip",
     proven,
     "",
@@ -463,6 +469,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("ellipsoid.enclosePoints", proven, "", "CORALean.Float.Ellipsoid.enclosePointsCov_mem", "")
+PROOF_OP("ellipsoid.heldByBox", proven, "", "CORALean.Float.Ellipsoid.heldByBox_sound", "")
 PROOF_OP("ellipsoid.interval", proven, "", "CORALean.Float.Ellipsoid.interval_contains", "")
 PROOF_OP(
     "ellipsoid.isBadDirExact",
@@ -497,6 +504,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("ellipsoid.lift", proven, "", "CORALean.Float.Ellipsoid.reindex_exact", "")
+PROOF_OP(
+    "ellipsoid.meetHeld",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.meetHeld_sound;CORALean.Float.Ellipsoid.liesAbove_sound",
+    "")
 PROOF_OP("ellipsoid.minkDiff", proven, "", "CORALean.Float.Ellipsoid.minkDiffPoint_outer", "")
 PROOF_OP("ellipsoid.mtimesCora", proven, "", "CORALean.Float.Ellipsoid.mtimesCora_outer", "")
 PROOF_OP("ellipsoid.origin", proven, "", "CORALean.Float.Ellipsoid.origin_exact", "")
@@ -4782,6 +4795,12 @@ PROOF_ROW("contSet/capsule/center", "", "capsule.center", "")
 PROOF_ROW("contSet/capsule/conPolyZono", "", "capsule.conPolyZono", "")
 PROOF_ROW("contSet/capsule/contains_", "", "capsule.contains", "")
 PROOF_ROW("contSet/capsule/convHull_", "", "capsule.convHull", "")
+PROOF_ROW(
+    "contSet/capsule/ellipsoid",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the outer ellipsoid holds the capsule, for a result with an interior, where the "
+    "linear programs are checked (backend lean or the check switched on); not the inner one")
 PROOF_ROW("contSet/capsule/empty", "", "capsule.empty", "")
 PROOF_ROW("contSet/capsule/enclose", "", "capsule.enclose capsule.enclosePoints", "")
 PROOF_ROW("contSet/capsule/enclosePoints", "", "capsule.enclose capsule.enclosePoints", "")
@@ -5004,7 +5023,22 @@ PROOF_ROW(
 PROOF_ROW("contSet/conZonotope/isIntersecting_", "", "conZonotope.isIntersecting", "")
 PROOF_ROW("contSet/conZonotope/isequal", "", "conZonotope.isequal", "")
 PROOF_ROW("contSet/conZonotope/lift_", "", "conZonotope.lift", "")
+PROOF_ROW(
+    "contSet/conZonotope/minkDiff",
+    "",
+    "conZonotope.heldCertified",
+    "that the difference moved by every corner of the subtrahend lies in the set, up to 1e-8 "
+    "or that share of its size, where the linear programs are checked (backend lean or the "
+    "check switched on), for the method exact and a subtrahend of at most 6 generators; not "
+    "that it is the largest")
 PROOF_ROW("contSet/conZonotope/mtimes", "", "conZonotope.mtimes", "")
+PROOF_ROW(
+    "contSet/conZonotope/or",
+    "",
+    "conZonotope.heldCertified",
+    "that the set holds every set, up to 1e-8 or that share of its size, where the linear "
+    "programs are checked (backend lean or the check switched on); the generators may be "
+    "longer than without the check")
 PROOF_ROW("contSet/conZonotope/origin", "", "conZonotope.origin", "")
 PROOF_ROW("contSet/conZonotope/plus", "", "conZonotope.plus", "")
 PROOF_ROW(
@@ -5012,6 +5046,12 @@ PROOF_ROW(
     "",
     "polytope.polyZonotope",
     "relative to the vertices of the polytope, computed without a certificate")
+PROOF_ROW(
+    "contSet/conZonotope/polytope",
+    "",
+    "conZonotope.heldCertified",
+    "that every halfspace holds the set, where the linear programs are checked (backend lean "
+    "or the check switched on); not that no halfspace is missing")
 PROOF_ROW(
     "contSet/conZonotope/priv_ksi_iterative",
     "",
@@ -5032,6 +5072,13 @@ PROOF_ROW(
     "that every point lies in the set, up to 1e-8, where the linear programs are checked "
     "(backend lean or the check switched on), not how the points are distributed")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
+PROOF_ROW(
+    "contSet/conZonotope/reduceConstraints",
+    "",
+    "conZonotope.heldCertified",
+    "that the set holds the given one, up to 1e-8 or that share of its size, where the linear "
+    "programs are checked (backend lean or the check switched on); a reduced set without a "
+    "proof is replaced by the given one with its first constraints")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
 PROOF_ROW(
@@ -5057,6 +5104,19 @@ PROOF_ROW(
     "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
     "that every vertex lies in the set, up to 1e-8, where the linear programs are checked "
     "(backend lean or the check switched on), not that no vertex is missing")
+PROOF_ROW(
+    "contSet/conZonotope/zonoBundle",
+    "",
+    "conZonotope.heldCertified",
+    "that every member holds the set, up to 1e-8 or that share of its size, where the linear "
+    "programs are checked (backend lean or the check switched on)")
+PROOF_ROW(
+    "contSet/conZonotope/zonotope",
+    "",
+    "conZonotope.heldCertified",
+    "that the zonotope holds the set, up to 1e-8 or that share of its size, where the linear "
+    "programs are checked (backend lean or the check switched on); the generators may be "
+    "longer than without the check")
 PROOF_ROW("contSet/contSet/Inf", "", "fullspace.Inf interval.Inf polytope.Inf", "")
 PROOF_ROW(
     "contSet/contSet/and",
@@ -5361,6 +5421,14 @@ PROOF_ROW(
     "capsule.zonotope interval.zonotope matZonotope.zonotope polyZonotope.zonotope zonoBundle."
     "zonotope",
     "sets of Capsule, Interval, PolyZonotope, ZonoBundle and Zonotope (matrices)")
+PROOF_ROW(
+    "contSet/ellipsoid/and_",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the outer ellipsoid holds the common points with another ellipsoid or with a "
+    "polytope, one halfspace after the other, for a result with an interior, where the linear "
+    "programs are checked (backend lean or the check switched on); not that its volume is the "
+    "least, not the inner one, not equality constraints")
 PROOF_ROW("contSet/ellipsoid/cartProd_", "", "ellipsoid.cartProd", "")
 PROOF_ROW("contSet/ellipsoid/center", "", "ellipsoid.center", "")
 PROOF_ROW("contSet/ellipsoid/conPolyZono", "", "ellipsoid.conPolyZono", "")
@@ -5369,6 +5437,13 @@ PROOF_ROW(
     "",
     "ellipsoid.containsExact",
     "the answer 'contained' in an ellipsoid with an interior, at a tolerance of rounding size")
+PROOF_ROW(
+    "contSet/ellipsoid/convHull_",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the ellipsoid holds the hull of both, for a result with an interior, where the "
+    "linear programs are checked (backend lean or the check switched on); not that its volume "
+    "is the least")
 PROOF_ROW("contSet/ellipsoid/dim", "", "ellipsoid.dim", "")
 PROOF_ROW(
     "contSet/ellipsoid/ellipsoid",
@@ -5376,6 +5451,13 @@ PROOF_ROW(
     "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
     "matZonotope.build zonoBundle.build zonotope.build",
     "")
+PROOF_ROW(
+    "contSet/ellipsoid/enclose",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the ellipsoid holds the hull of the first and the image of the second, for a result "
+    "with an interior, where the linear programs are checked (backend lean or the check "
+    "switched on); not that its volume is the least")
 PROOF_ROW("contSet/ellipsoid/enclosePoints", "", "ellipsoid.enclosePoints", "")
 PROOF_ROW("contSet/ellipsoid/interval", "", "ellipsoid.interval", "")
 PROOF_ROW("contSet/ellipsoid/isBadDir", "", "ellipsoid.isBadDirExact", "the answer 'bad'")
@@ -5392,6 +5474,12 @@ PROOF_ROW("contSet/ellipsoid/isnan", "", "ellipsoid.isnan", "")
 PROOF_ROW("contSet/ellipsoid/lift_", "", "ellipsoid.lift", "")
 PROOF_ROW("contSet/ellipsoid/minkDiff", "", "ellipsoid.minkDiff", "")
 PROOF_ROW("contSet/ellipsoid/mtimes", "", "ellipsoid.mtimesCora", "")
+PROOF_ROW(
+    "contSet/ellipsoid/or",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the ellipsoid holds both, for a result with an interior, where the linear programs "
+    "are checked (backend lean or the check switched on); not that its volume is the least")
 PROOF_ROW("contSet/ellipsoid/origin", "", "ellipsoid.origin", "")
 PROOF_ROW(
     "contSet/ellipsoid/plus",
@@ -5426,6 +5514,13 @@ PROOF_ROW(
     "",
     "ellipsoid.vertices",
     "dimension 1, the only one that CORA has")
+PROOF_ROW(
+    "contSet/ellipsoid/zonotope",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the outer zonotope of as many generators as dimensions (the default) holds the "
+    "ellipsoid, for a result with an interior, where the linear programs are checked (backend "
+    "lean or the check switched on); not the inner ones")
 PROOF_ROW("contSet/emptySet/and_", "", "emptySet.and", "")
 PROOF_ROW("contSet/emptySet/center", "", "emptySet.center", "")
 PROOF_ROW("contSet/emptySet/contains_", "", "emptySet.contains", "")
@@ -5736,6 +5831,13 @@ PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.reachPoly polyZonot
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains", "")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull", "")
 PROOF_ROW("contSet/polygon/empty", "", "polygon.empty", "")
+PROOF_ROW(
+    "contSet/polygon/enclosePoints",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point lies in the polygon, where the linear programs are checked (backend lean "
+    "or the check switched on)")
 PROOF_ROW("contSet/polygon/interval", "", "polygon.interval", "")
 PROOF_ROW("contSet/polygon/isBounded", "", "polygon.isBounded", "")
 PROOF_ROW("contSet/polygon/isConvex", "", "polygon.isConvex", "")
@@ -5775,6 +5877,13 @@ PROOF_ROW("contSet/polytope/and_", "", "conZonotope.and polytope.and", "")
 PROOF_ROW("contSet/polytope/box", "", "polytope.box", "")
 PROOF_ROW("contSet/polytope/cartProd_", "", "polytope.cartProd", "")
 PROOF_ROW("contSet/polytope/center", "", "polytope.center", "")
+PROOF_ROW(
+    "contSet/polytope/compact_",
+    "",
+    "polytope.isequalRows",
+    "for a polytope given by halfspaces: that the rows give the same set, up to 1e-8 in the "
+    "units of a row, where the linear programs are checked (backend lean or the check switched "
+    "on); if this is not proven, the rows stay as they are")
 PROOF_ROW(
     "contSet/polytope/conPolyZono",
     "",
@@ -5903,6 +6012,13 @@ PROOF_ROW(
     "that every point lies in the set, up to 1e-8, where the linear programs are checked "
     "(backend lean or the check switched on), not how the points are distributed; a polytope "
     "given by its halfspaces")
+PROOF_ROW(
+    "contSet/polytope/reduce",
+    "",
+    "conZonotope.heldCertified",
+    "for a polytope given by halfspaces: that every halfspace holds it, where the linear "
+    "programs are checked (backend lean or the check switched on); not how the directions are "
+    "chosen")
 PROOF_ROW("contSet/polytope/reduceOverDomain", "", "polytope.reduceOverDomain", "")
 PROOF_ROW(
     "contSet/polytope/representsa_",
@@ -5929,6 +6045,18 @@ PROOF_ROW(
     "that every vertex lies in the set, up to 1e-8, where the linear programs are checked "
     "(backend lean or the check switched on), not that no vertex is missing; of a polytope "
     "given by its vertices, the hull stays the same")
+PROOF_ROW(
+    "contSet/polytope/zonoBundle",
+    "",
+    "conZonotope.heldCertified",
+    "for a polytope given by halfspaces: that every member holds it, up to 1e-8 or that share "
+    "of its size, where the linear programs are checked (backend lean or the check switched on)")
+PROOF_ROW(
+    "contSet/polytope/zonotope",
+    "",
+    "conZonotope.heldCertified",
+    "for a polytope given by halfspaces: that the zonotope holds it, up to 1e-8 or that share "
+    "of its size, where the linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs", "")
 PROOF_ROW(
     "contSet/probZonotope/center",
@@ -6108,8 +6236,20 @@ PROOF_ROW(
     "",
     "zonotope.containsFacets",
     "zonotope and box operands, without a tolerance")
+PROOF_ROW(
+    "contSet/zonoBundle/convHull_",
+    "",
+    "conZonotope.heldCertified",
+    "that every member holds both bundles, up to 1e-8 or that share of its size, where the "
+    "linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW("contSet/zonoBundle/empty", "", "zonoBundle.empty", "")
 PROOF_ROW("contSet/zonoBundle/enclose", "", "zonoBundle.encloseCora", "")
+PROOF_ROW(
+    "contSet/zonoBundle/encloseTight",
+    "",
+    "conZonotope.heldCertified",
+    "that every member holds both bundles, up to 1e-8 or that share of its size, where the "
+    "linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW("contSet/zonoBundle/enlarge", "", "zonoBundle.enlarge", "")
 PROOF_ROW("contSet/zonoBundle/interval", "", "zonoBundle.interval", "")
 PROOF_ROW("contSet/zonoBundle/isBounded", "", "zonoBundle.isBounded", "")
@@ -6127,6 +6267,13 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonoBundle/isequal", "", "zonoBundle.isequal", "")
 PROOF_ROW("contSet/zonoBundle/lift_", "", "zonoBundle.lift", "")
 PROOF_ROW("contSet/zonoBundle/mtimes", "", "zonoBundle.mtimes", "")
+PROOF_ROW(
+    "contSet/zonoBundle/or",
+    "",
+    "conZonotope.heldCertified",
+    "that the bundle holds both, up to 1e-8 or that share of its size, where the linear "
+    "programs are checked (backend lean or the check switched on); the generators may be "
+    "longer than without the check")
 PROOF_ROW("contSet/zonoBundle/origin", "", "zonoBundle.origin", "")
 PROOF_ROW("contSet/zonoBundle/plus", "", "zonoBundle.plus", "")
 PROOF_ROW(
@@ -6180,6 +6327,13 @@ PROOF_ROW(
     "")
 PROOF_ROW("contSet/zonoBundle/zonotope", "", "zonoBundle.zonotope", "")
 PROOF_ROW("contSet/zonotope/abs", "", "zonotope.abs", "")
+PROOF_ROW(
+    "contSet/zonotope/and_",
+    "",
+    "conZonotope.heldCertified",
+    "that the zonotope holds the intersection, up to 1e-8 or that share of its size, where the "
+    "linear programs are checked (backend lean or the check switched on); the generators may "
+    "be longer than without the check")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box", "")
 PROOF_ROW("contSet/zonotope/cartProd_", "", "zonotope.cartProd", "")
 PROOF_ROW("contSet/zonotope/center", "", "interval.center zonotope.center", "")
@@ -6207,15 +6361,22 @@ PROOF_ROW(
     "the map of one zonotope with every column in every output (no ind); the map of three "
     "zonotopes has no theorem")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections", "")
+PROOF_ROW(
+    "contSet/zonotope/ellipsoid",
+    "",
+    "ellipsoid.containsExact ellipsoid.heldByBox ellipsoid.meetHeld",
+    "that the outer ellipsoids hold the zonotope, for a result with an interior, where the "
+    "linear programs are checked (backend lean or the check switched on); not the inner ones")
 PROOF_ROW("contSet/zonotope/enclose", "", "zonotope.enclose", "")
 PROOF_ROW("contSet/zonotope/encloseMany", "", "zonotope.encloseMany", "")
 PROOF_ROW(
     "contSet/zonotope/enclosePoints",
-    "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not "
-    "give, the default 'maiga' has no theorem, and no caller in the library passes an exact "
-    "frame",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints "
     "zonotope.enclosePoints",
-    "")
+    "that every point lies in the zonotope, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on)")
 PROOF_ROW("contSet/zonotope/exactPlus", "", "zonotope.exactPlus", "")
 PROOF_ROW("contSet/zonotope/filterOut", "", "zonotope.filterOut", "")
 PROOF_ROW("contSet/zonotope/generatorLength", "", "zonotope.generatorLength", "")
@@ -6233,6 +6394,14 @@ PROOF_ROW("contSet/zonotope/isequal", "", "zonotope.isequal", "")
 PROOF_ROW("contSet/zonotope/lift_", "", "zonotope.lift", "")
 PROOF_ROW("contSet/zonotope/matZonotope", "", "zonotope.matZonotope", "")
 PROOF_ROW(
+    "contSet/zonotope/minkDiff",
+    "",
+    "conZonotope.heldCertified",
+    "that the difference plus the subtrahend lies in the minuend, up to 1e-8 or that share of "
+    "its size, where the linear programs are checked (backend lean or the check switched on); "
+    "not for the outer methods, nor that it is the largest; the generators may be shorter than "
+    "without the check")
+PROOF_ROW(
     "contSet/zonotope/minnorm",
     "",
     "zonotope.minnorm",
@@ -6243,6 +6412,13 @@ PROOF_ROW(
     "linearSys.oneStepClosedForm matZonotope.mtimes zonotope.mtimes zonotope.mtimesInterval",
     "")
 PROOF_ROW("contSet/zonotope/norm_", "", "zonotope.norm", "")
+PROOF_ROW(
+    "contSet/zonotope/or",
+    "",
+    "conZonotope.heldCertified",
+    "that the zonotope holds every set, up to 1e-8 or that share of its size, where the linear "
+    "programs are checked (backend lean or the check switched on); the generators may be "
+    "longer than without the check")
 PROOF_ROW("contSet/zonotope/origin", "", "zonotope.origin", "")
 PROOF_ROW("contSet/zonotope/plus", "", "zonotope.plus zonotope.plusBox", "")
 PROOF_ROW("contSet/zonotope/polyZonotope", "", "interval.polyZonotope zonotope.polyZonotope", "")

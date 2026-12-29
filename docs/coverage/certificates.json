@@ -1,5 +1,5 @@
 {
- "coralean_commit": "6f3cce6b6c407b4ab66802d8ae077ab2ac73f07a",
+ "coralean_commit": "ec628664c66fa0ccde0bb417bffdd41ed3539d10",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -1335,6 +1335,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -1342,7 +1343,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "conPolyZono.quadMap": {
@@ -1875,6 +1877,40 @@
     "contSet/conZonotope/approximateBoundsWithGPU"
    ]
   },
+  "conZonotope.heldCertified": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
+   "lean": [
+    "ExactConZonotope.heldCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ExactConZonotope.heldCertified_near",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "a set is given only if it is proven to hold the others, or to lie in them, up to 1e-8 or that share of its size",
+   "tests": [
+    "tests/global/oracle/test_lean_held_sets.cpp"
+   ],
+   "rows": [
+    "contSet/conZonotope/minkDiff",
+    "contSet/conZonotope/or",
+    "contSet/conZonotope/polytope",
+    "contSet/conZonotope/reduceConstraints",
+    "contSet/conZonotope/zonoBundle",
+    "contSet/conZonotope/zonotope",
+    "contSet/polytope/reduce",
+    "contSet/polytope/zonoBundle",
+    "contSet/polytope/zonotope",
+    "contSet/zonoBundle/convHull_",
+    "contSet/zonoBundle/encloseTight",
+    "contSet/zonoBundle/or",
+    "contSet/zonotope/and_",
+    "contSet/zonotope/minkDiff",
+    "contSet/zonotope/or"
+   ]
+  },
   "conZonotope.intersectHPolytopeFactors": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeOps.lean: handleConZonotopeOp",
    "lean": [
@@ -2181,6 +2217,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -2188,7 +2225,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "conZonotope.quadMapTri": {
@@ -2432,10 +2470,18 @@
    "status": "one-sided",
    "note": "only the answer 'contained' is proven",
    "tests": [
-    "tests/global/oracle/test_lean_ellipsoid_verdicts.cpp"
+    "tests/global/oracle/test_lean_ellipsoid_verdicts.cpp",
+    "tests/global/oracle/test_lean_held_by_ellipsoid.cpp"
    ],
    "rows": [
-    "contSet/ellipsoid/contains_"
+    "contSet/capsule/ellipsoid",
+    "contSet/ellipsoid/and_",
+    "contSet/ellipsoid/contains_",
+    "contSet/ellipsoid/convHull_",
+    "contSet/ellipsoid/enclose",
+    "contSet/ellipsoid/or",
+    "contSet/ellipsoid/zonotope",
+    "contSet/zonotope/ellipsoid"
    ]
   },
   "ellipsoid.dim": {
@@ -2468,6 +2514,31 @@
    ],
    "rows": [
     "contSet/ellipsoid/enclosePoints"
+   ]
+  },
+  "ellipsoid.heldByBox": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidVerdictOps.lean: handleEllipsoidVerdictOp",
+   "lean": [
+    "Float.Ellipsoid.heldByBox"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.heldByBox_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_held_by_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/ellipsoid",
+    "contSet/ellipsoid/and_",
+    "contSet/ellipsoid/convHull_",
+    "contSet/ellipsoid/enclose",
+    "contSet/ellipsoid/or",
+    "contSet/ellipsoid/zonotope",
+    "contSet/zonotope/ellipsoid"
    ]
   },
   "ellipsoid.interval": {
@@ -2637,6 +2708,37 @@
     "contSet/ellipsoid/lift_"
    ]
   },
+  "ellipsoid.meetHeld": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidVerdictOps.lean: handleEllipsoidVerdictOp",
+   "lean": [
+    "Float.Ellipsoid.meetHeld",
+    "Float.Ellipsoid.liesAbove"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.meetHeld_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.Ellipsoid.liesAbove_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "an ellipsoid is given only if it is proven to hold the common points",
+   "tests": [
+    "tests/global/oracle/test_lean_held_by_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/ellipsoid",
+    "contSet/ellipsoid/and_",
+    "contSet/ellipsoid/convHull_",
+    "contSet/ellipsoid/enclose",
+    "contSet/ellipsoid/or",
+    "contSet/ellipsoid/zonotope",
+    "contSet/zonotope/ellipsoid"
+   ]
+  },
   "ellipsoid.minkDiff": {
    "handler": "src/CORALean/Examples/Oracle/Ops/EllipsoidOps.lean: handleEllipsoidOp",
    "lean": [
@@ -2773,6 +2875,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -2780,7 +2883,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "ellipsoid.reduce": {
@@ -17160,6 +17264,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -17167,7 +17272,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "polygon.representsa": {
@@ -17908,9 +18014,11 @@
    "status": "one-sided",
    "note": "only the answer 'equal' is proven, up to the tolerance",
    "tests": [
+    "tests/global/oracle/test_lean_polytope_compact_checked.cpp",
     "tests/global/oracle/test_lean_polytope_isequal_rows.cpp"
    ],
    "rows": [
+    "contSet/polytope/compact_",
     "contSet/polytope/isequal",
     "contSet/polytope/le"
    ]
@@ -18278,6 +18386,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -18285,7 +18394,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "polytope.reduceOverDomain": {
@@ -19834,6 +19944,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -19841,7 +19952,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "spectraShadow.representsa": {
@@ -22701,6 +22813,7 @@
     "contSet/conZonotope/randPoint_",
     "contSet/conZonotope/vertices_",
     "contSet/ellipsoid/randPoint_",
+    "contSet/polygon/enclosePoints",
     "contSet/polygon/randPoint_",
     "contSet/polytope/randPoint_",
     "contSet/polytope/vertices_",
@@ -22708,7 +22821,8 @@
     "contSet/spectraShadow/randPoint_",
     "contSet/zonoBundle/center",
     "contSet/zonoBundle/randPoint_",
-    "contSet/zonoBundle/vertices_"
+    "contSet/zonoBundle/vertices_",
+    "contSet/zonotope/enclosePoints"
    ]
   },
   "zonoBundle.quadMapCora": {
@@ -28174,6 +28288,192 @@
     "contSet/fullspace/volume_": {
      "ops": [
       "fullspace.volume"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_held_by_ellipsoid.cpp": {
+   "ops": [
+    "ellipsoid.containsExact",
+    "ellipsoid.heldByBox",
+    "ellipsoid.meetHeld"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/ellipsoid": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/and_": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/convHull_": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/enclose": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/or": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/zonotope": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/zonotope/ellipsoid": {
+     "ops": [
+      "ellipsoid.containsExact",
+      "ellipsoid.heldByBox",
+      "ellipsoid.meetHeld"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_held_sets.cpp": {
+   "ops": [
+    "conZonotope.heldCertified"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conZonotope/minkDiff": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/conZonotope/or": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/conZonotope/polytope": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/conZonotope/reduceConstraints": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/conZonotope/zonoBundle": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/conZonotope/zonotope": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/polytope/reduce": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/polytope/zonoBundle": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/polytope/zonotope": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonoBundle/convHull_": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonoBundle/encloseTight": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonoBundle/or": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonotope/and_": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonotope/minkDiff": {
+     "ops": [
+      "conZonotope.heldCertified"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonotope/or": {
+     "ops": [
+      "conZonotope.heldCertified"
      ],
      "certified": true,
      "kind": "rounded"
@@ -35921,6 +36221,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_polytope_compact_checked.cpp": {
+   "ops": [
+    "polytope.isequalRows"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/compact_": {
+     "ops": [
+      "polytope.isequalRows"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_polytope_compact_rows.cpp": {
    "ops": [
     "polytope.compactRows:compactToEquality",
@@ -36671,6 +36986,19 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contSet/polygon/enclosePoints": {
+     "ops": [
+      "conPolyZono.provedPoints",
+      "conZonotope.provedPoints",
+      "ellipsoid.provedPoints",
+      "polygon.provedPoints",
+      "polytope.provedPoints",
+      "spectraShadow.provedPoints",
+      "zonoBundle.provedPoints"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contSet/polygon/randPoint_": {
      "ops": [
       "conPolyZono.provedPoints",
@@ -36763,6 +37091,19 @@
      "kind": "rounded"
     },
     "contSet/zonoBundle/vertices_": {
+     "ops": [
+      "conPolyZono.provedPoints",
+      "conZonotope.provedPoints",
+      "ellipsoid.provedPoints",
+      "polygon.provedPoints",
+      "polytope.provedPoints",
+      "spectraShadow.provedPoints",
+      "zonoBundle.provedPoints"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonotope/enclosePoints": {
      "ops": [
       "conPolyZono.provedPoints",
       "conZonotope.provedPoints",
@@ -40022,7 +40363,8 @@
      "ops": [
       "zonotope.enclosePoints"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "contSet/zonotope/exactPlus": {
      "ops": [

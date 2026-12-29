@@ -12,13 +12,13 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@ellipsoid/or.m
-// ORACLE: contSet/@ellipsoid/convHull_.m
-// ORACLE: contSet/@ellipsoid/enclose.m
-// ORACLE: contSet/@zonotope/ellipsoid.m
-// ORACLE: contSet/@capsule/ellipsoid.m
-// ORACLE: contSet/@ellipsoid/and_.m
-// ORACLE: contSet/@ellipsoid/zonotope.m
+// ORACLE: contSet/@ellipsoid/or.m [one-sided]
+// ORACLE: contSet/@ellipsoid/convHull_.m [one-sided]
+// ORACLE: contSet/@ellipsoid/enclose.m [one-sided]
+// ORACLE: contSet/@zonotope/ellipsoid.m [one-sided]
+// ORACLE: contSet/@capsule/ellipsoid.m [one-sided]
+// ORACLE: contSet/@ellipsoid/and_.m [one-sided]
+// ORACLE: contSet/@ellipsoid/zonotope.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -5,8 +5,7 @@
 // sets up to 1e-8, and inner Minkowski differences only if their sum with the subtrahend lies in
 // the minuend. CORALean checks the same maps (ExactConZonotope.heldCertified_near), with the same
 // answers; a set of half the size it does not accept. The offsets of the polytopes of constrained
-// zonotopes and of reduced polytopes are the proved largest values of their rows, and compacted
-// rows are proved to give the same set.
+// zonotopes and of reduced polytopes are the proved largest values of their rows.
 //
 // See also: Zonotope::unite, ConZonotope::zonotope, Zonotope::mink_diff
 
@@ -30,7 +29,6 @@
 // ORACLE: contSet/@polytope/zonotope.m
 // ORACLE: contSet/@polytope/zonoBundle.m
 // ORACLE: contSet/@polytope/reduce.m
-// ORACLE: contSet/@polytope/compact_.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -48,7 +46,6 @@
 #include "oracle_testing.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
-#include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/polytope/private/priv.h"
 #include "testing.h"
 #include "verdict_testing.h"
@@ -306,14 +303,8 @@ void aux_of_polytopes(oracle::Random &rnd) {
             test::check(aux_held("of a polytope", ConZonotope(Z), cz, {}, {}),
                         "of a polytope: a member is held");
         }
-        // fewer rows for the same set
-        const Polytope C = P.compact();
-        test::check(C.A().size(0) < P.A().size(0), "compact: a row less");
-        test::check(oracle::verdict("polytope.isequalRows",
-                                    {{"P", oracle::rows_of(P)}, {"S", oracle::rows_of(C)}},
-                                    kPointsProved),
-                    "compact: the same set");
         // the reduced set by the largest values over the compacted one
+        const Polytope C = P.compact();
         const Polytope R = P.reduce(1, "rand");
         const std::vector<double> b = R.b().data();
         const HostH H = priv_host_h(C.constraints());

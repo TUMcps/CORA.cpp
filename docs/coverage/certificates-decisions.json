@@ -4285,16 +4285,6 @@
     "Float.Ellipsoid.meetHeld_sound",
     "Float.Ellipsoid.liesAbove_sound"
    ]
-  },
-  "ellipsoid.heldByBox": {
-   "status": "proven",
-   "reason": "a zonotope is given only if it is proven to hold the ellipsoid",
-   "lean": [
-    "Float.Ellipsoid.heldByBox"
-   ],
-   "theorems": [
-    "Float.Ellipsoid.heldByBox_sound"
-   ]
   }
  },
  "trivial": {
