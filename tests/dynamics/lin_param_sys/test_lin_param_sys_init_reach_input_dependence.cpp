@@ -3,11 +3,13 @@
 //   HAND       x' = p (x - 1) rests in x = 1 for every p; with an input that does not depend on the
 //              matrix the set grows by the step size
 //   STATED PROPERTY  the exact states of x' = p (x - 1) + v lie in the sets, both kinds of
-//   parameters ERROR      a constant input with another number of generators
+//              parameters; also for inputs v that are never 0, whose set over the step holds the
+//              start
+//   ERROR      a constant input with another number of generators
 
 // Authors:       Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -92,6 +94,20 @@ int main() {
             check(over.contains(vec({aux_exact(r[0], x, v, t)}), "exact", 1e-12) &&
                       end.contains(vec({aux_exact(r[0], x, v, kStep)}), "exact", 1e-12),
                   "the exact states are inside");
+        }
+    }
+    // inputs around 3: the set over the step holds the start as well
+    const Zonotope away(vec({3.0}), Tensor({{0.2}}));
+    for (const ParamType type : {ParamType::constant, ParamType::varying}) {
+        const auto [over, end] =
+            aux_system(type).init_reach_input_dependence(R0, away, kConstant, kAlg);
+        for (int k = 0; k < 40; ++k) {
+            const std::vector<double> r = rng.uniform(4, -1.0, 1.0);
+            const double x = 2 + 0.5 * r[1], v = 3 + 0.2 * r[2], t = kStep * 0.5 * (r[3] + 1);
+            check(over.contains(vec({x}), "exact", 1e-12) &&
+                      over.contains(vec({aux_exact(r[0], x, v, t)}), "exact", 1e-12) &&
+                      end.contains(vec({aux_exact(r[0], x, v, kStep)}), "exact", 1e-12),
+                  "inputs away from the origin: the start and the exact states are inside");
         }
     }
     const auto call = [&] {
