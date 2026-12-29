@@ -96,8 +96,10 @@ Zonotope Zonotope::reduce_meth_b(int order, std::optional<int> filter_length) co
     // 3. the choice of the directions is made on detached values, generators as columns
     const Tensor Gr = picked.detach().matrix_transpose(), Gz = G_.detach().matrix_transpose();
     // 4. the longest picked generators, and all n-subsets of them
-    const int length = std::min<int>(filter_length.value_or(int(dim()) + 8), int(Gr.shape()[1]));
-    const Tensor members = priv_subsets(priv_longest_generators(Gr, length), dim());
+    const Tensor members = priv_subsets(
+        priv_longest_generators(
+            Gr, std::min<int>(filter_length.value_or(int(dim()) + 8), int(Gr.shape()[1]))),
+        dim());
     // 5. their matrices, the subset whose parallelotope has the least volume
     const Tensor candidates = priv_column_subsets(Gr, members);
     const Tensor chosen =
