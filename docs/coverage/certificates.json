@@ -1,5 +1,5 @@
 {
- "coralean_commit": "102684b0bea3b418dd09965cbe9f5595d07cc7f4",
+ "coralean_commit": "d2b362287b88478a65a3418de8a2faf10cb0c388",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -12701,7 +12701,10 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/elementary_activations",
     "coracpp/neuralNetwork/evaluate_points",
+    "coracpp/neuralNetwork/product_layer",
+    "coracpp/neuralNetwork/trig_layers",
     "nn/neuralNetwork/backprop",
     "nn/neuralNetwork/backpropIntervalBatch"
    ]
@@ -12784,6 +12787,7 @@
     "coracpp/neuralNetwork/backward_bounds",
     "coracpp/neuralNetwork/crown_bab",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_product_planes",
     "coracpp/neuralNetwork/product_planes",
     "coracpp/neuralNetwork/slope_steps",
     "coracpp/neuralNetwork/softmax_upper_line",
@@ -13116,8 +13120,11 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/elementary_activations",
     "coracpp/neuralNetwork/evaluate_points",
     "coracpp/neuralNetwork/lean_root_check",
+    "coracpp/neuralNetwork/product_layer",
+    "coracpp/neuralNetwork/trig_layers",
     "nn/layers/evaluateZonotopeBatch",
     "nn/layers/nnCompositeLayer",
     "nn/layers/nnMaxPool2DLayer",
@@ -13145,7 +13152,10 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/activation_slopes",
+    "coracpp/neuralNetwork/elementary_activations",
     "coracpp/neuralNetwork/evaluate_points",
+    "coracpp/neuralNetwork/product_layer",
+    "coracpp/neuralNetwork/trig_layers",
     "coracpp/neuralNetwork/zonotope_gradients",
     "nn/neuralNetwork/evaluate"
    ]
@@ -13749,6 +13759,26 @@
     "coracpp/neuralNetwork/crown_windows"
    ]
   },
+  "nnLayer.activationImage": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
+   "lean": [
+    "ActivationName.image"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ActivationName.image_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `ActivationName.image` at each neuron's interval; `ActivationName.image_mem`: the activation at every point of the interval is in the reply",
+   "tests": [
+    "tests/global/oracle/test_lean_nn_activation_box.cpp"
+   ],
+   "rows": [
+    "coracpp/neuralNetwork/activation_box"
+   ]
+  },
   "nnLayer.backpropZonotopeBatch": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNnLayerOp",
    "lean": [
@@ -13799,7 +13829,10 @@
    ],
    "rows": [
     "coracpp/neuralNetwork/activation_slopes",
-    "coracpp/neuralNetwork/evaluate_points"
+    "coracpp/neuralNetwork/elementary_activations",
+    "coracpp/neuralNetwork/evaluate_points",
+    "coracpp/neuralNetwork/product_layer",
+    "coracpp/neuralNetwork/trig_layers"
    ]
   },
   "nnLayer.evaluatePolyZonotope:poly": {
@@ -14122,6 +14155,7 @@
     "tests/global/oracle/test_lean_nn_backward_lines.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/crown_product_planes",
     "coracpp/neuralNetwork/product_planes",
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
@@ -14168,6 +14202,7 @@
    "rows": [
     "coracpp/neuralNetwork/backward_bounds",
     "coracpp/neuralNetwork/crown_bounds",
+    "coracpp/neuralNetwork/crown_product_planes",
     "coracpp/neuralNetwork/product_planes",
     "coracpp/neuralNetwork/slope_steps",
     "coracpp/neuralNetwork/softmax_upper_line"
@@ -14317,6 +14352,7 @@
     "tests/global/oracle/test_lean_nn_backward_lines.cpp"
    ],
    "rows": [
+    "coracpp/neuralNetwork/crown_product_planes",
     "coracpp/neuralNetwork/product_planes",
     "coracpp/neuralNetwork/softmax_upper_line"
    ]
@@ -22781,6 +22817,52 @@
    ],
    "rows": [
     "contSet/taylm/prod"
+   ]
+  },
+  "taylm.rangePow": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Taylm.rangePow"
+   ],
+   "theorems": [
+    {
+     "name": "Float.Taylm.aux_foldl_mem (private, ContSet/Taylm/Float/Theorems/PolyBoundsOnMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Float.Taylm.aux_inRange_powNeg (private, ContSet/Taylm/Float/Theorems/TaylorCoefRangeMem.lean)",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Taylm.rangePow_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_peak_ranges.cpp"
+   ],
+   "rows": [
+    "coracpp/expr/peak_ranges"
+   ]
+  },
+  "taylm.rangeTrig": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/TaylmOps.lean: handleTaylmOp",
+   "lean": [
+    "Float.Taylm.rangeTrig"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Taylm.rangeTrig_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_peak_ranges.cpp"
+   ],
+   "rows": [
+    "coracpp/expr/peak_ranges"
    ]
   },
   "taylm.rdivide": {
@@ -33853,6 +33935,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_activation_box.cpp": {
+   "ops": [
+    "nnLayer.activationImage"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/neuralNetwork/activation_box": {
+     "ops": [
+      "nnLayer.activationImage"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_activation_layers.cpp": {
    "ops": [
     "neuralNetwork.evaluate",
@@ -33960,6 +34057,16 @@
    ],
    "certified": true,
    "rows": {
+    "coracpp/neuralNetwork/crown_product_planes": {
+     "ops": [
+      "neuralNetwork.backwardBound",
+      "nnLayer.productBackward",
+      "nnLayer.productPlanes",
+      "nnLayer.softmaxUpperLine"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "coracpp/neuralNetwork/product_planes": {
      "ops": [
       "neuralNetwork.backwardBound",
@@ -34729,7 +34836,37 @@
      "certified": true,
      "kind": "rounded"
     },
+    "coracpp/neuralNetwork/elementary_activations": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "coracpp/neuralNetwork/evaluate_points": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "coracpp/neuralNetwork/product_layer": {
+     "ops": [
+      "neuralNetwork.backprop",
+      "neuralNetwork.evaluateGraph",
+      "neuralNetwork.evaluatePoint",
+      "nnLayer.derivative"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "coracpp/neuralNetwork/trig_layers": {
      "ops": [
       "neuralNetwork.backprop",
       "neuralNetwork.evaluateGraph",
@@ -36649,6 +36786,23 @@
     "others/partition/nrOfCells": {
      "ops": [
       "partition.nrOfCells"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_peak_ranges.cpp": {
+   "ops": [
+    "taylm.rangePow",
+    "taylm.rangeTrig"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/expr/peak_ranges": {
+     "ops": [
+      "taylm.rangePow",
+      "taylm.rangeTrig"
      ],
      "certified": true,
      "kind": "rounded"

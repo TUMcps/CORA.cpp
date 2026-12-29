@@ -25,7 +25,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | AFF | 51 | 7083 | 6928 | 6915 | 36 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
 | NLN | 12 | 7029 | 6859 | 6846 | 21 | 37 | 112 | 0 | 0 | 0 | 208 | 395 |
 | AINNCS | 26 | 3558 | 3521 | 3521 | 6 | 12 | 19 | 0 | 0 | 0 | 227 | 376 |
-| VNN-COMP | 79 | 4601 | 4304 | 4072 | 18 | 0 | 279 | 0 | 0 | 0 | 425 | 105 |
+| VNN-COMP | 79 | 4601 | 4299 | 4067 | 23 | 0 | 279 | 0 | 0 | 0 | 425 | 105 |
 
 ### Lines that are not counted, by kind
 

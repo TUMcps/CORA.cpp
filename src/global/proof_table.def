@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("102684b0bea3b418dd09965cbe9f5595d07cc7f4")
+PROOF_COMMIT("d2b362287b88478a65a3418de8a2faf10cb0c388")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2373,6 +2373,7 @@ PROOF_OP(
     "CORALean.Float.CrownNet.windowBounds_holds",
     "chains of convolutions with ReLU between them; no other activation, no products, no "
     "softmax, no residuals")
+PROOF_OP("nnLayer.activationImage", proven, "", "CORALean.ActivationName.image_mem", "")
 PROOF_OP(
     "nnLayer.backpropZonotopeBatch",
     proven,
@@ -3997,6 +3998,8 @@ PROOF_OP(
 PROOF_OP("taylm.polyZonotope", proven, "", "CORALean.Float.Taylm.polyZonotopeCora_contains", "")
 PROOF_OP("taylm.power", proven, "", "CORALean.Float.Taylm.powBinary_outer", "")
 PROOF_OP("taylm.prod", proven, "", "CORALean.Float.Taylm.prodMerged_outer", "")
+PROOF_OP("taylm.rangePow", proven, "", "CORALean.Float.Taylm.rangePow_mem", "")
+PROOF_OP("taylm.rangeTrig", proven, "", "CORALean.Float.Taylm.rangeTrig_mem", "")
 PROOF_OP("taylm.rdivide", proven, "", "CORALean.Float.Taylm.rdivideLagrange_outer", "")
 PROOF_OP("taylm.reexpand", proven, "", "CORALean.Float.Taylm.reexpandMerged_outer", "")
 PROOF_OP(
@@ -7056,6 +7059,11 @@ PROOF_ROW(
     "global.expr:points",
     "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; "
     "the ranges over boxes are not certified")
+PROOF_ROW(
+    "coracpp/expr/peak_ranges",
+    "",
+    "taylm.rangePow taylm.rangeTrig",
+    "sine, cosine and powers of at least 0; not negative powers and roots")
 PROOF_ROW("coracpp/expr/range_arithmetic", "", "interval.power", "")
 PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
 PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
@@ -7161,6 +7169,11 @@ PROOF_ROW(
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(
+    "coracpp/neuralNetwork/activation_box",
+    "",
+    "nnLayer.activationImage",
+    "every activation with a box but inverse, softplus, root and inv_sqrt_root")
+PROOF_ROW(
     "coracpp/neuralNetwork/activation_slopes",
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
@@ -7191,6 +7204,12 @@ PROOF_ROW(
     "chains of dense and convolution layers with ReLU between them; no other activation, no "
     "products, no softmax, no residuals")
 PROOF_ROW(
+    "coracpp/neuralNetwork/crown_product_planes",
+    "",
+    "neuralNetwork.backwardBound nnLayer.productBackward nnLayer.productPlanes nnLayer."
+    "softmaxUpperLine",
+    "")
+PROOF_ROW(
     "coracpp/neuralNetwork/crown_same_forms",
     "",
     "neuralNetwork.crownBounds neuralNetwork.sameForms",
@@ -7201,6 +7220,13 @@ PROOF_ROW(
     "neuralNetwork.crownBounds neuralNetwork.windowBounds",
     "chains of convolutions with ReLU between them, the only ones with windows; no other "
     "activation, no products, no softmax, no residuals")
+PROOF_ROW(
+    "coracpp/neuralNetwork/elementary_activations",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
+    "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; "
+    "not the softplus, root and inverse layers")
 PROOF_ROW(
     "coracpp/neuralNetwork/evaluate_points",
     "",
@@ -7217,6 +7243,12 @@ PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
     "",
     "neuralNetwork.evaluateGraph neuralNetwork.rootCheck",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/product_layer",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/product_planes",
@@ -7247,6 +7279,12 @@ PROOF_ROW(
     "coracpp/neuralNetwork/split_memory",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/trig_layers",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
