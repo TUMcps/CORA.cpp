@@ -496,13 +496,33 @@ auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification
 }
 
 /// HybridAutomaton `falsify` for Python.
-dynamics::FalsifyResult aux_hybrid_falsify(
-    const HybridAutomaton &HA, const std::vector<specification::Specification> &specs,
-    const py::object &initial_set, double t_final, const py::object &input_set, double t_start,
-    const py::object &input, const std::string &algorithm, double max_time,
-    std::optional<int64_t> n_const_inp, std::optional<double> time_step, int64_t start_location) {
-    return dynamics::falsify(HA, falsify_problem(initial_set, t_final, input_set, t_start, input),
-                             specs, {algorithm, max_time, n_const_inp, time_step}, start_location);
+dynamics::FalsifyResult aux_hybrid_falsify(const HybridAutomaton &HA,
+                                           const std::vector<specification::Specification> &specs,
+                                           const py::object &initial_set, double t_final,
+                                           const py::object &input_set, double t_start,
+                                           const py::object &input, const std::string &algorithm,
+                                           double max_time, std::optional<int64_t> n_const_inp,
+                                           std::optional<double> time_step, int64_t start_location,
+                                           double big_m, const std::string &dynamics_choice) {
+    return dynamics::falsify(
+        HA, falsify_problem(initial_set, t_final, input_set, t_start, input), specs,
+        {algorithm, max_time, n_const_inp, time_step, big_m, dynamics_choice}, start_location);
+}
+
+/// HybridAutomaton `dynamics_encoding_milp` for Python: the sets and inputs one per location.
+auto aux_hybrid_dynamics_encoding_milp(const HybridAutomaton &HA, const std::vector<double> &t,
+                                       const py::object &initial_set, int64_t start_location,
+                                       const py::object &input_set, const py::object &input,
+                                       double state_bound, double guard_gap) {
+    HybridMilpProblem p{
+        .t = t, .initial_set = set_of(initial_set), .start_location = start_location};
+    if (!input_set.is_none()) {
+        p.input_set = {set_of(input_set)};
+    }
+    if (!input.is_none()) {
+        p.input = {point_of(input, "input")};
+    }
+    return HA.dynamics_encoding_milp(p, {state_bound, guard_gap});
 }
 
 /// HybridAutomaton `simulate` for Python.
@@ -763,6 +783,13 @@ void bind_hybrid(py::module_ &m) {
 
     // HybridReachSet ------------------------------------------------------------------------------
 
+    py::class_<HybridMilp>(m, "HybridMilp", docs::HybridMilp)
+        .def_readonly("program", &HybridMilp::program, docs::HybridMilp_program)
+        .def_readonly("states", &HybridMilp::states, docs::HybridMilp_states)
+        .def_readonly("states_after", &HybridMilp::states_after, docs::HybridMilp_states_after)
+        .def_readonly("inputs", &HybridMilp::inputs, docs::HybridMilp_inputs)
+        .def_readonly("locations", &HybridMilp::locations, docs::HybridMilp_locations);
+
     py::class_<HybridReachSet>(m, "HybridReachSet", docs::HybridReachSet)
         .def_readonly("branches", &HybridReachSet::branches, docs::HybridReachSet_branches)
         .def_readonly("verified", &HybridReachSet::verified, docs::HybridReachSet_verified)
@@ -800,7 +827,14 @@ void bind_hybrid(py::module_ &m) {
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
              py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(),
              py::arg("time_step") = py::none(), py::arg("start_location") = 0,
+             py::arg("big_m") = 1000.0, py::arg("dynamics") = "lin",
              docs::falsify_HybridAutomaton_FalsifyProblem_vectorSpecification_FalsifyOptions_int64t)
+        .def("dynamics_encoding_milp", &aux_hybrid_dynamics_encoding_milp, py::arg("t"),
+             py::arg("initial_set"), py::arg("start_location") = 0,
+             py::arg("input_set") = py::none(), py::arg("input") = py::none(),
+             py::arg("state_bound") = HybridMilpOptions{}.state_bound,
+             py::arg("guard_gap") = HybridMilpOptions{}.guard_gap,
+             docs::HybridAutomaton_dynamics_encoding_milp)
         .def("simulate", &aux_hybrid_automaton_simulate, py::arg("initial_state"),
              py::arg("t_final"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("time_step") = 0.01,

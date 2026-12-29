@@ -72,6 +72,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
+#include "dynamics/dynamics/private/priv_falsify_mix_int.h"
 #include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
@@ -363,7 +364,7 @@ FalsifyGrid aux_grid(const Sampled &s, const FalsifyProblem &p, const std::vecto
         P.at(i, i) = 1.0;
     }
     std::vector<double> x(z_bar.begin(), z_bar.begin() + s.n);
-    FalsifyGrid grid{{}, vars};
+    FalsifyGrid grid{{}, vars, s.dt};
     for (int64_t k = 0; k <= K; ++k) {
         // the output at the time, the last one with the input of the last step
         const int64_t j = std::min(k, K - 1);
@@ -408,17 +409,20 @@ double aux_replay(const Sampled &s, const FalsifyProblem &p, const std::vector<F
     std::vector<double> x = run.x0.data();
     const std::vector<double> u = run.u.data();
     double least = std::numeric_limits<double>::infinity();
+    std::vector<double> times, ys;
     for (int64_t k = 0; k <= K; ++k) {
         const int64_t j = std::min(k, K - 1);
         const std::vector<double> uk(u.begin() + std::ptrdiff_t(j * s.m),
                                      u.begin() + std::ptrdiff_t((j + 1) * s.m));
-        least = std::min(least, priv_falsify_robustness(specs, p.t_start + double(k) * s.dt, eps,
-                                                        s.output(x, uk, false).y));
+        const std::vector<double> y = s.output(x, uk, false).y;
+        times.push_back(p.t_start + double(k) * s.dt);
+        ys.insert(ys.end(), y.begin(), y.end());
+        least = std::min(least, priv_falsify_robustness(specs, times.back(), eps, y));
         if (k < K) {
             x = s.step(k, x, uk, false).next;
         }
     }
-    return least;
+    return std::min(least, priv_falsify_formulas(specs, p.t_start, s.dt, times, ys));
 }
 
 /// The unknowns at the centers of the sets, or those of `from` (with M intervals) spread over N.
@@ -506,7 +510,8 @@ void aux_check_noise(const std::optional<Tensor> &E, const std::optional<Tensor>
 }
 
 /// Raises if the problem, the options or the sizes of the sets do not fit the system.
-void aux_check_inputs(int64_t n, int64_t m, const FalsifyProblem &p, const FalsifyOptions &o) {
+void aux_check_inputs(int64_t n, int64_t m, const FalsifyProblem &p, const FalsifyOptions &o,
+                      bool hybrid = false) {
     if (!p.initial_set) {
         CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial set"));
     }
@@ -514,6 +519,14 @@ void aux_check_inputs(int64_t n, int64_t m, const FalsifyProblem &p, const Falsi
         CORA_FAIL(Error::wrong_value, std::string("t_final must be finite and after t_start"));
     }
     priv_falsify_check_algorithm(o);
+    if (o.dynamics != "lin" && !(hybrid && o.dynamics == "mix_int")) {
+        CORA_FAIL(Error::not_supported,
+                  "dynamics must be 'lin', for a HybridAutomaton also 'mix_int', not '" +
+                      o.dynamics + "'");
+    }
+    if (!(o.big_m > 0 && std::isfinite(o.big_m))) {
+        CORA_FAIL(Error::wrong_value, std::string("big_m must be positive and finite"));
+    }
     if (!(o.max_time >= 0) || (o.n_const_inp && *o.n_const_inp < 1)) {
         CORA_FAIL(Error::wrong_value, std::string("max_time must be >= 0 and n_const_inp >= 1"));
     }
@@ -526,15 +539,13 @@ void aux_check_inputs(int64_t n, int64_t m, const FalsifyProblem &p, const Falsi
 
 /// The halfspaces and windows of the specifications on the q outputs.
 std::vector<FalsifySpec> aux_specs(const std::vector<Specification> &specs, const FalsifyProblem &p,
-                                   int64_t q) {
+                                   int64_t q, double big_m) {
     std::vector<FalsifySpec> out;
     out.reserve(specs.size());
     for (const Specification &s : specs) {
         out.push_back(priv_falsify_spec(s, p.t_start, p.t_final));
-        if (int64_t(out.back().rows.front().a.size()) != q) {
-            CORA_FAIL(Error::dimension_mismatch, "a specification must have " + std::to_string(q) +
-                                                     " dimensions, the output's");
-        }
+        out.back().big_m = big_m;
+        priv_falsify_check_dim(out.back(), q);
     }
     return out;
 }
@@ -585,7 +596,7 @@ FalsifyResult aux_falsify(const Sampled &s, const FalsifyProblem &p,
     if (priv_falsify_is_random(o)) {
         return aux_random(s, p, specs, o, like, K);
     }
-    const std::vector<FalsifySpec> sets = aux_specs(specs, p, s.q);
+    const std::vector<FalsifySpec> sets = aux_specs(specs, p, s.q, o.big_m);
     const FalsifyModel model{
         s.n, s.m,
         [&](const std::vector<double> &z, int64_t N) { return aux_run(s, p, like, z, N, K); },
@@ -609,7 +620,7 @@ FalsifyResult aux_falsify(const Sampled &s, const FalsifyProblem &p,
 void aux_check_hybrid(const HybridAutomaton &HA, const FalsifyProblem &p, const FalsifyOptions &o,
                       int64_t start) {
     const int64_t m = HA.locations().front().input_dim();
-    aux_check_inputs(HA.dim(), m, p, o);
+    aux_check_inputs(HA.dim(), m, p, o, true);
     for (const Location &location : HA.locations()) {
         if (location.input_dim() != m) {
             CORA_FAIL(Error::not_supported,
@@ -620,6 +631,9 @@ void aux_check_hybrid(const HybridAutomaton &HA, const FalsifyProblem &p, const 
         CORA_FAIL(Error::wrong_value, "no location " + std::to_string(start));
     }
 }
+
+
+// The Discrete Systems ----------------------------------------------------------------------------
 
 /// Raises if a discrete-time system gets a time_step, which is its own.
 void aux_check_step(const FalsifyOptions &o) {
@@ -797,7 +811,7 @@ HybridTrace aux_simulate_run(const HybridAutomaton &HA, const FalsifyProblem &p,
 
 /// The least robustness of a trace of states over the halfspaces.
 double aux_trace_robustness(const std::vector<FalsifySpec> &specs, const FalsifyProblem &p,
-                            const Trajectory &T) {
+                            const Trajectory &T, double dt) {
     const std::vector<double> x = T.x()->data();
     const int64_t n = T.x()->shape().back();
     const double eps = numerics::kStepCount * (p.t_final - p.t_start);
@@ -807,7 +821,7 @@ double aux_trace_robustness(const std::vector<FalsifySpec> &specs, const Falsify
                                     x.begin() + std::ptrdiff_t(int64_t(k + 1) * n));
         least = std::min(least, priv_falsify_robustness(specs, T.t()[k], eps, y));
     }
-    return least;
+    return std::min(least, priv_falsify_formulas(specs, p.t_start, dt, T.t(), x));
 }
 
 /// The unknowns of the best of 20 random runs, the first linearization of the programs.
@@ -855,10 +869,29 @@ FalsifyResult aux_falsify_hybrid(const HybridAutomaton &HA, const FalsifyProblem
         o.n_const_inp = std::min(options.n_const_inp.value_or(10), K);
         return priv_falsify_random({HA.dim(), m, run, trace}, problem, specs, o);
     }
-    // 3. the programs linearize along the locations of a run
-    const std::vector<FalsifySpec> sets = aux_specs(specs, problem, HA.dim());
+    // 3. the mixed-integer encoding chooses the locations, its runs judged by simulation
+    const std::vector<FalsifySpec> sets = aux_specs(specs, problem, HA.dim(), options.big_m);
+    if (options.dynamics == "mix_int") {
+        return priv_falsify_mix_int(HA, problem, sets, options, start_location, [&](int64_t N) {
+            // the simulation's steps, a multiple of the N of the encoding
+            const int64_t fine = N * ((K + N - 1) / N);
+            return FalsifyModel{
+                HA.dim(), m,
+                [&, fine](const std::vector<double> &z, int64_t M) {
+                    return aux_run(Sampled{HA.dim(), m, HA.dim(), T / double(fine), false, {}, {}},
+                                   problem, like, z, M, fine);
+                },
+                [&, fine](const FalsifyRun &r) {
+                    return aux_trace_robustness(
+                        sets, problem, aux_simulate_run(HA, problem, start_location, r, fine).trace,
+                        T / double(fine));
+                }};
+        });
+    }
+    // 4. else the programs linearize along the locations of a run
     const FalsifyModel model{HA.dim(), m, run, [&](const FalsifyRun &r) {
-                                 return aux_trace_robustness(sets, problem, trace(r));
+                                 return aux_trace_robustness(sets, problem, trace(r),
+                                                             T / double(K));
                              }};
     const int64_t first = std::min<int64_t>(options.n_const_inp.value_or(5), K);
     const Warm start = aux_first_runs(sizes, problem, model, first);

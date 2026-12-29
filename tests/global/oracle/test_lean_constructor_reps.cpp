@@ -104,8 +104,12 @@ void aux_taylm(oracle::Random &rnd) {
             for (const lean::Reply &term : built[i].list("terms")) {
                 const double c = lean::Tensor::decode(term.get<std::string>("c"));
                 const auto e = term.get<std::vector<int64_t>>("e");
+                Taylm::Monomial exponents;
+                for (const int64_t k : e) {
+                    exponents.push_back(static_cast<int>(k));
+                }
                 if (c != 0.0) {
-                    terms.emplace(Taylm::Monomial(e.begin(), e.end()), c);
+                    terms.emplace(exponents, c);
                 }
             }
             test::check(T[i].get_coef() == terms, "taylm: the terms");

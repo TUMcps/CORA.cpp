@@ -10,6 +10,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/reach.m
+// PROPERTY: contDynamics/@linearSys/reach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

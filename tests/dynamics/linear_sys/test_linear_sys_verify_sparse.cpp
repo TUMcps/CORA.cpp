@@ -13,6 +13,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/verify.m
+// PROPERTY: contDynamics/@linearSys/verify.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -20,6 +21,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/message.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -165,6 +167,12 @@ int main() {
         no_wrong_verdict_beside_growth(a, 1.0, 0.0);
         no_wrong_verdict_beside_growth(a, 0.0, 1.0);
         no_wrong_verdict_beside_growth(a, 0.5, 0.5);
+    }
+    // random input sets with center + radius = 1, so that d stays the largest state
+    Rng rng(8);
+    for (int t = 0; t < 2; ++t) {
+        const double radius = rng.uniform(0.0, 0.5);
+        no_wrong_verdict_beside_growth(0.0, 1.0 - radius, radius);
     }
     return test::finish("linear_sys verify sparse");
 }

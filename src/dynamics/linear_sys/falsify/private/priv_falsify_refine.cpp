@@ -28,6 +28,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
 #include <algorithm>
@@ -105,19 +106,51 @@ CORA_FROM_NUMBERS std::vector<double> aux_moved_in(int64_t n, int64_t m, const F
     return z;
 }
 
+/// The points (k, n) of z from the entry `first` on as center plus factors times the generators, so
+/// that rounding leaves no point beside a flat zonotope.
+CORA_FROM_NUMBERS void aux_onto(const sets::Set &S, int64_t first, int64_t k, int64_t n,
+                                std::vector<double> &z) {
+    if (!S.is<sets::Zonotope>() || S.as<sets::Zonotope>().generators().size(0) == 0) {
+        return;
+    }
+    const sets::Zonotope &Z = S.as<sets::Zonotope>();
+    const auto from = z.begin() + std::ptrdiff_t(first);
+    const Tensor x = Tensor::from_data({from, from + std::ptrdiff_t(k * n)}, Shape{k, n});
+    // the factors of least squares, kept in [-1, 1]
+    const Tensor beta = (x - Z.center()).matmul(Z.generators().pinv()).clip(-1.0, 1.0);
+    const std::vector<double> on = (Z.center() + beta.matmul(Z.generators())).data();
+    std::copy(on.begin(), on.end(), from);
+}
+
+/// The initial state and the deviations of z on their zonotopes.
+std::vector<double> aux_on_sets(int64_t n, int64_t m, const FalsifyProblem &p,
+                                std::vector<double> z, int64_t N) {
+    aux_onto(*p.initial_set, 0, 1, n, z);
+    if (m > 0 && p.input_set) {
+        aux_onto(*p.input_set, n, N, m, z);
+    }
+    return z;
+}
+
 /// A violating candidate that is admissible, moved slightly into the sets if needed; else out.
 FalsifyCandidate aux_confirm(const FalsifyModel &model, const FalsifyProblem &problem,
                              const std::vector<double> &z, int64_t N, FalsifyCandidate out) {
-    for (const double s : {0.0, 0x1p-40, 0x1p-30, 0x1p-20}) {
-        const std::vector<double> inner =
-            s == 0 ? z : aux_moved_in(model.n, model.m, problem, z, N, s);
-        if (!aux_admissible(model.n, model.m, problem, inner, N)) {
-            continue;
-        }
-        const FalsifyRun run = model.run(inner, N);
-        const double robustness = model.replay(run);
-        if (robustness < 0) {
-            return {true, true, robustness, run};
+    // as they are, then moved in; then again on the generators of their zonotopes
+    for (const bool snap : {false, true}) {
+        for (const double s : {0.0, 0x1p-40, 0x1p-30, 0x1p-20}) {
+            std::vector<double> inner =
+                s == 0 ? z : aux_moved_in(model.n, model.m, problem, z, N, s);
+            if (snap) {
+                inner = aux_on_sets(model.n, model.m, problem, std::move(inner), N);
+            }
+            if (!aux_admissible(model.n, model.m, problem, inner, N)) {
+                continue;
+            }
+            const FalsifyRun run = model.run(inner, N);
+            const double robustness = model.replay(run);
+            if (robustness < 0) {
+                return {true, true, robustness, run};
+            }
         }
     }
     return out;

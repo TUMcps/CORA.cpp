@@ -138,7 +138,8 @@ MCP server, reads as easily as a person reads `cora.help`.
   gradient of a Tensor operation from `ops.def`.
 - A guarantee is the docstring's claim, `proof` is what is proven. A function's page holds `proof`:
   `status` (`proven`, `conditional`, `unproven`, `none`), `reason`, `limits` (what a proven result
-  is restricted to, from the `limits` of the decisions), the CORALean `theorems` and
+  is restricted to, from the `limits` of the decisions; "except for rounding errors" where the theorem
+  is about exact arithmetic), the CORALean `theorems` and
   `coralean_commit`, per row of the coverage table (with its oracle operations) and per variant (an algorithm, a
   value of `method` or `type`).
   The status of the whole is the weakest, so that one proven variant does not make an operation
@@ -340,8 +341,14 @@ CORA writes MATLAB files. PSS/E files and case files that change `mpc` by code a
 **Sampled systems are falsified by one method.** `falsify` of a `LinearSysDT`, `NonlinearSysDT` or
 `NonlinearSys` linearizes along a run and solves one linear program per step
 (`dynamics/dynamics/falsify`); it shares the confirmation of a violation and the refinement
-of the grid with `falsify` of a `LinearSys`. Only `single_opt` and safe or unsafe sets; the
-hybrid automata, `multi_opt`, `koopman`, `monte_carlo` and STL formulas are refused or absent.
+of the grid with `falsify` of a `LinearSys`, its algorithms, and its safe sets, unsafe sets and
+temporal-logic formulas.
+
+**Mixed-integer programs** (`milinprog`, branch and bound on `linprog`) carry the formulas
+(`Stl::robustness_encoding_milp`), the choice of locations of a hybrid automaton
+(`HybridAutomaton::dynamics_encoding_milp`, `falsify` with `dynamics = "mix_int"`) and the
+outliers of conformance (`"MILP"`). Their verdicts hold within tolerances and certify nothing:
+a counterexample counts only once its simulation violates the specification.
 
 **Sets are immutable values.**
 - An operation returns a new set, and the members are private behind accessors (`center()`,

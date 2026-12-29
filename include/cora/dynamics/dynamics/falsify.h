@@ -5,7 +5,8 @@
 // system is linearized about the last solution while the simulated robustness falls, a
 // HybridAutomaton along the locations of a run (a jump takes effect at the next step time), from
 // the best of 20 random runs; its specifications are on the states, with one input set for all
-// locations and no mixed-integer encoding. A violation is confirmed by simulating the run alone; a
+// locations. With dynamics = "mix_int" the solver chooses the locations instead, on the encoding
+// of N steps whose jumps fall on the steps. A violation is confirmed by simulating the run alone; a
 // continuous-time system is integrated by Runge-Kutta with time_step, so it is not a proof.
 // "multi_opt", "monte_carlo" and "koopman" are those of the LinearSys; the random ones also take a
 // black box.
@@ -20,8 +21,8 @@
 //           sys - a LinearSysDT (without disturbance and noise), a NonlinearSysDT, or a
 //             NonlinearSys, whose options need time_step
 //           problem - initial_set, input_set, t_start, t_final (a multiple of the step) and input
-//           specs - the safe and unsafe sets on the output (NonlinearSys: the state); monte_carlo
-//             also temporal-logic formulas
+//           specs - the safe and unsafe sets on the output (NonlinearSys: the state) and
+//             temporal-logic formulas
 //           simulate - a black box: x0 and the inputs of equal intervals to the trajectory
 //           options - algorithm, max_time, n_const_inp, time_step; optional, default: single_opt
 //             (a black box: koopman)

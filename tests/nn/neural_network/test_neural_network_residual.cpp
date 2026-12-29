@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: graph networks (CORA's verify takes a chain of layers).
+// PROPERTY: coracpp/neuralNetwork/verify_points
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

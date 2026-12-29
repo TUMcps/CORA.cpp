@@ -98,6 +98,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/global/milinprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -306,6 +307,20 @@ struct StlTimes {
     std::vector<std::vector<StlInterval>> time_int;
     /// The time points of the formula.
     std::vector<std::vector<double>> time_point;
+};
+
+/// The robustness of a formula as a mixed-integer program (robustness_encoding_milp).
+struct StlMilp {
+    /// The constraints and integer variables; the cost is zero.
+    MiLinProg program;
+    /// The variable of component i at sample k: states[k][i].
+    std::vector<std::vector<int>> states;
+    /// The variable that equals the robustness.
+    int robustness = -1;
+    /// The names of the state components, the columns of a trace.
+    std::vector<std::string> variables;
+    /// The sample times.
+    std::vector<double> t;
 };
 
 /// A formula of signal temporal logic.
@@ -525,6 +540,11 @@ class Stl {
     /// to the states: least and greatest values are replaced by softmin and softmax.
     std::pair<double, Tensor> gradient_robustness(const Tensor &x,
                                                   const std::vector<double> &t) const;
+
+    /// The robustness on the samples x(k dt) as mixed-integer rows with the big-M constant M:
+    /// that of robustness on the trace, the largest row violation in place of the distance to an
+    /// unsafe set of several rows.
+    StlMilp robustness_encoding_milp(double dt, double M = 1000) const;
 
     /// The sampled-time formula of step dt: windows scaled to steps and rewritten (Roehm et al.,
     /// Lemma 4 and Table 1) to next and windows [0, 1]; predicates that the tables decide become

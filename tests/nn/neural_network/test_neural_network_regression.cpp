@@ -14,6 +14,7 @@
 // CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 // CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
 // CORA: nn/layers/nonlinear/nnTanhLayer.m
+// PROPERTY: nn/layers/nonlinear/nnLeakyReLULayer.m
 // PROPERTY: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -96,6 +97,22 @@ void the_line_encloses_with_the_exact_error(const std::string &b) {
     }
 }
 
+/// The ReLU, CORA's leaky ReLU at alpha = 0: on random ranges the line encloses max(x, 0).
+void the_relu_line_encloses_on_random_ranges(const std::string &b) {
+    cora::Rng rng(12);
+    for (int t = 0; t < 20; ++t) {
+        const double l = rng.uniform(-3.0, 1.0), u = l + rng.uniform(0.01, 4.0);
+        const Line line = aux_line(Activation::relu, l, u);
+        bool encloses = true;
+        for (int k = 0; k <= 200; ++k) {
+            const double x = l + (u - l) * k / 200.0;
+            encloses = encloses && std::abs(std::max(x, 0.0) - (line.slope * x + line.offset)) <=
+                                       line.radius + 1e-12;
+        }
+        check(encloses, b + ": leaky ReLU at alpha 0 on a random range");
+    }
+}
+
 /// The regression line of a range of one point is the tangent without error, and its slope is the
 /// normal-equation slope of the 20 points.
 void special_ranges(const std::string &b) {
@@ -164,6 +181,7 @@ void the_regression_enclosure_holds_the_outputs(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         the_line_encloses_with_the_exact_error(b);
+        the_relu_line_encloses_on_random_ranges(b);
         special_ranges(b);
         the_regression_enclosure_holds_the_outputs(b);
     });

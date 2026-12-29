@@ -24,8 +24,9 @@
 //           num_rotations - random rotations added to the "interval" cost; >= 0; default: 0
 //           seed - the seed of the rotations; default: 0
 //           num_outliers - test cases that may lie outside the sets; >= 0; default: 0
-//           outlier_method - "rmse", "search" or "greedy"; "rmse", "search" or "greedy"; default:
-//             "rmse"
+//           outlier_method - "rmse", "search", "greedy" or "MILP" (one mixed-integer program,
+//             needs constraints "gen" and cost "interval", refused if not solved to optimality);
+//             default: "rmse"
 //           recursive - "", "alpha" or "unsico": batches of test cases [6]; "", "alpha" or
 //             "unsico"; default: ""
 //           batch_size - the test cases of a batch; >= 1; default: 50
@@ -83,7 +84,7 @@ struct ConformWhite {
     int num_rotations = 0;      ///< random rotations added to the "interval" cost
     int seed = 0;               ///< the seed of the rotations
     int num_outliers = 0;       ///< test cases that may lie outside the sets
-    std::string outlier_method = "rmse"; ///< "rmse", "search" or "greedy"
+    std::string outlier_method = "rmse"; ///< "rmse", "search", "greedy" or "MILP"
     std::string recursive = "";          ///< "", "alpha" or "unsico": batches of test cases [6]
     int batch_size = 50;                 ///< the test cases of a batch
     double forgetting = 1;               ///< the factor of the bounds of the earlier batches
@@ -119,7 +120,7 @@ struct ConformWhite {
             field("seed", &ConformWhite::seed),
             field("num_outliers", &ConformWhite::num_outliers, options::at_least(0)),
             field("outlier_method", &ConformWhite::outlier_method,
-                  options::one_of("rmse|search|greedy")),
+                  options::one_of("rmse|search|greedy|MILP")),
             field("recursive", &ConformWhite::recursive, options::one_of("|alpha|unsico")),
             field("batch_size", &ConformWhite::batch_size, options::at_least(1)),
             field("forgetting", &ConformWhite::forgetting,

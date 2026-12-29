@@ -104,7 +104,9 @@ std::pair<bool, FalsifyCandidate> aux_solve(const FalsifyPrograms &s, const Fals
         const bool warm = !s.linear && !cell.z.empty();
         const FalsifyGrid own = warm ? s.grid(N, cell.z, cell.N) : FalsifyGrid{};
         const FalsifyGrid &from = warm ? own : grid;
-        const FalsifyGrid one{{from.outputs[j]}, from.variables};
+        // a formula reads the whole grid, a set one time
+        const FalsifyGrid one =
+            spec.formula ? from : FalsifyGrid{{from.outputs[j]}, from.variables, from.step};
         const FalsifySolution sol = priv_falsify_solve(s.n, s.m, s.eps, p, one, {spec}, N);
         if (!sol.found) {
             break;
@@ -161,7 +163,8 @@ FalsifyResult aux_multi(const FalsifyPrograms &programs, const FalsifyProblem &p
             std::vector<Cell> next;
             for (std::size_t j = 0; j < grid.outputs.size(); ++j) {
                 const double t = grid.outputs[j].t;
-                if (t < specs[i].t_lo - programs.eps || t > specs[i].t_hi + programs.eps) {
+                if (t < specs[i].t_lo - programs.eps || t > specs[i].t_hi + programs.eps ||
+                    (specs[i].formula && !next.empty())) {
                     continue;
                 }
                 // 3. the program of the cell, unless it is finished

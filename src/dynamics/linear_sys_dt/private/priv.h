@@ -150,6 +150,11 @@ struct ConformSolved {
 ConformSolved priv_conform_solve(const ConformData &data, const alg::ConformWhite &alg,
                                  const ConformRun &run, bool gradient);
 
+/// The at most num_outliers test cases that "MILP" leaves out: those that give the least cost.
+std::vector<int64_t> priv_conform_milp_outliers(const ConformData &data,
+                                                const alg::ConformWhite &alg,
+                                                const ConformRun &run);
+
 
 // The Results -------------------------------------------------------------------------------------
 
@@ -217,6 +222,7 @@ Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int
 /// Levenberg-Marquardt; residuals(theta, J) returns r (N) and, if J is given, its Jacobian (N, P).
 Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
                                 const std::function<Tensor(const Tensor &, Tensor *)> &residuals);
+
 
 // The set-based observers ------------------------------------------------------------------------
 

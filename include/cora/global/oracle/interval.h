@@ -139,6 +139,7 @@ class Interval {
     /// CORA.cpp's cosine and sine from the machine's cosine at round-to-nearest
     /// (`interval.cosExtrema`, `sinExtrema`): dtype nearest only.
     Interval cos_extrema() const;
+    /// The oracle's range of the sine over the interval, in CORA.cpp's order.
     Interval sin_extrema() const;
 
     /// The tangent of the interval, enclosed with order p.
