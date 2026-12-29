@@ -7234,6 +7234,12 @@ PROOF_ROW(
 PROOF_ROW("specification/specification/splitLogic", "", "specification.lists", "")
 PROOF_ROW("specification/stl/and", "", "stl.and", "")
 PROOF_ROW("specification/stl/assignIdentifiers", "", "stl.assignIdentifiers", "")
+PROOF_ROW(
+    "specification/stl/combineAtomicPropositions",
+    "",
+    "stl.convert2set",
+    "formulas whose predicates are linear comparisons: the polytope of each proposition (an "
+    "outer set for strict comparisons); level sets of nonlinear ones are not compared")
 PROOF_ROW("specification/stl/combineNext", "", "stl.combineNext", "")
 PROOF_ROW("specification/stl/conjunctiveNormalForm", "", "stl.conjunctiveNormalForm", "")
 PROOF_ROW("specification/stl/consistentTimeStep", "", "stl.consistentTimeStep", "")

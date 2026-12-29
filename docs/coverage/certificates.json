@@ -19016,9 +19016,11 @@
    "status": "reals",
    "note": "at the reals, every state satisfying the linear predicate lies in the polytope",
    "tests": [
-    "tests/global/oracle/test_lean_spec_analyzers.cpp"
+    "tests/global/oracle/test_lean_spec_analyzers.cpp",
+    "tests/global/oracle/test_lean_spec_combine.cpp"
    ],
    "rows": [
+    "specification/stl/combineAtomicPropositions",
     "specification/stl/convert2set",
     "specification/trajectoryAnalyzer/trajectoryAnalyzer"
    ]
@@ -36038,6 +36040,21 @@
       "stl.in",
       "stl.polytope2stl",
       "trajectoryAnalyzer.analyze"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spec_combine.cpp": {
+   "ops": [
+    "stl.convert2set"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/stl/combineAtomicPropositions": {
+     "ops": [
+      "stl.convert2set"
      ],
      "certified": true,
      "kind": "reals"

@@ -4094,6 +4094,7 @@
   ]
  },
  "row_limits": {
+  "specification/stl/combineAtomicPropositions": "formulas whose predicates are linear comparisons: the polytope of each proposition (an outer set for strict comparisons); level sets of nonlinear ones are not compared",
   "contDynamics/contDynamics/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
   "hybridDynamics/hybridAutomaton/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
   "hybridDynamics/parallelHybridAutomaton/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
