@@ -157,7 +157,8 @@ std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
             aux_relu_bab_alpha(xi, ri, ci, si, in, given, excluded, out);
         }
         // 2.c the crossing neurons, split in the order of their lines' errors (largest first)
-        const PrivSplitTable table = priv_split_table(out, net);
+        PrivSplitTable table = priv_split_table(out, net);
+        table.rounding = priv_table_rounding(problem, i, out, net, table);
         const std::vector<double> er = table.er.data();
         std::vector<int64_t> order(er.size());
         for (std::size_t j = 0; j < order.size(); ++j) {
@@ -256,10 +257,11 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         t.dr_out = table.dr_out.take(j, 0);
         t.l = table.l.take(j, 0);
         t.u = table.u.take(j, 0);
+        t.rounding = table.rounding.take(j, 0);
         return t;
     };
 
-    // 10. the nodes' signs (0 for the faces), their dual bound (priv_dual_lower_phases)
+    // 10. the nodes' signs (0 for the faces), their dual bound less the rounding of its rows
     const auto signs = [&](const Tensor &sg, int64_t m) {
         return m == 0 ? sg : Tensor::concat({sg, sg.zeros_like({sg.shape()[0], m})}, 1);
     };
@@ -267,14 +269,14 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
                            Tensor *best, int64_t steps) {
         const StepTimer timer(&stats, "relu_bab_bound_seconds");
         Tensor mu;
-        const Tensor low = priv_sure_lower(
-            base.expand_dims(0) +
-            priv_dual_lower_phases(w, sub, signs(sg, m), steps, o_.dual_step_size, dtype, l0, best,
-                                   nullptr, priv_relu_guide_trace() ? &mu : nullptr));
+        const Tensor low =
+            priv_sure_lower(base.expand_dims(0) +
+                            priv_dual_lower_phases(w, sub, signs(sg, m), steps, o_.dual_step_size,
+                                                   dtype, l0, best, nullptr, &mu));
         if (priv_relu_guide_trace()) {
             aux_record_nodes(sg, low, mu, sg.shape()[1] + m);
         }
-        return low;
+        return priv_sure_lower(low - priv_rows_rounding(sub, mu));
     };
     Tensor L;
 

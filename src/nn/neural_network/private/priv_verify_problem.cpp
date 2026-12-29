@@ -34,6 +34,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_verify.h"
 
 #include <algorithm>
 #include <cmath>
@@ -193,6 +194,9 @@ NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
         options.batch_memory_budget > 0 ? options.batch_memory_budget : memory_budget;
     // 4. the property's tensors
     aux_set_property(property);
+    // 5. no bound counts within its own rounding: the margin of a verified row is at least that
+    rounding = priv_rounding_margin(*this);
+    options_.verified_margin = std::max(options_.verified_margin, rounding);
 }
 
 // NOLINT(length): the property's tensors on both dtypes, one statement per member

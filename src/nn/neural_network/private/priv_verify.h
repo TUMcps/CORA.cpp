@@ -47,6 +47,7 @@ namespace cora::nn {
 class ZonoNet;
 struct ZonoBounds;
 struct ZonoPropagation;
+struct PrivSplitTable;
 
 
 // The strategies and the parts of the verifier ----------------------------------------------------
@@ -80,6 +81,18 @@ void priv_inject_oom(const std::string &site, int64_t skip, int64_t count);
 /// check; the first that passes goes into result (true).
 bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
                        AttackResult &result);
+
+/// The largest rounding error of a row A y - b on the intervals of the problem's cases, in the
+/// double precision of verify's bounds; inf where a value may leave the float range.
+double priv_rounding_margin(const NnProblem &problem);
+
+/// Whether the search optimizes the slopes of the zonotope's lines, which moves every later bound:
+/// a neuron that is off at the usual slopes may cross 0 at others.
+bool priv_moving_slopes(const NnVerifyOptions &o);
+
+/// The rounding error of the input of every neuron of the table (U), on interval i of the problem.
+Tensor priv_table_rounding(const NnProblem &problem, int64_t i, const ZonoPropagation &out,
+                           const ZonoNet &net, const PrivSplitTable &table);
 
 /// The rows of polytopes per chunk of cases at most (NnProblem::case_chunks).
 inline constexpr int64_t kCaseChunkRows = 256;

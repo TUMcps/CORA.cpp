@@ -390,12 +390,17 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         out.in_c = out.in_dr = out.in_G = std::vector<Tensor>(W.size());
     }
 
-    // 3. whether there are splits; pending errors (no record: diagonal until the next linear map)
+    // 3. so are the bounds of the activations' inputs
+    if (record_bounds) {
+        out.bounds.l = out.bounds.u = std::vector<Tensor>(W.size());
+    }
+
+    // 4. whether there are splits; pending errors (no record: diagonal until the next linear map)
     const bool split = splits.defined() && splits.shape()[1] > 0;
     Tensor pending_values, pending_neurons;
     bool pending_all = false;
 
-    // 4. the pending errors as rows of the next layer's map
+    // 5. the pending errors as rows of the next layer's map
     const auto take_pending = [&](std::size_t k) {
         const int64_t B = pending_values.shape()[0], dn = pending_values.shape()[1];
         // a convolution or a gather maps the error block (B, dn, n) itself
@@ -414,29 +419,29 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         return pending_values.expand_dims(-1).multiply(rows) + 0.0;
     };
 
-    // 5. a graph's outputs that more than the next layer read (states[j + 1]; 0: the input)
+    // 6. a graph's outputs that more than the next layer read (states[j + 1]; 0: the input)
     struct State {
         Tensor c, dr, G;
     };
     std::vector<State> states(chain ? 0 : W.size() + 1);
 
-    // 6. the graph's states start with the input
+    // 7. the graph's states start with the input
     if (!chain) {
         states[0] = {c, dr, G};
     }
 
-    // 7. a layer's output interval at its clamped bounds, for a sole reader (aux_reads_range)
+    // 8. a layer's output interval at its clamped bounds, for a sole reader (aux_reads_range)
     std::vector<std::pair<Tensor, Tensor>> ranges(W.size());
     std::vector<bool> range_read(W.size(), false);
 
-    // 8. the layers whose output interval a later layer reads
+    // 9. the layers whose output interval a later layer reads
     for (std::size_t k = 0; k < W.size(); ++k) {
         if (aux_reads_range(*this, k)) {
             range_read[std::size_t(sources[k])] = true;
         }
     }
 
-    // 9. the layers in turn: the linear layer, the activation's lines and the new error generators
+    // 10. the layers in turn: the linear layer, the activation's lines and the new error generators
     for (std::size_t k = 0; k < W.size(); ++k) {
         check_deadline(deadline);
         // the linear layer, exactly; an earlier source's rows are the first factors of all so far
@@ -514,6 +519,10 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             held_u = ok.multiply(gu.less(u));
             l = Tensor::where(held_l, gl, l);
             u = Tensor::where(held_u, gu, u);
+        }
+        if (record_bounds) {
+            out.bounds.l[k] = l;
+            out.bounds.u[k] = u;
         }
         const auto [lc, uc] = split ? clamp(first_ids[k], l, u, splits) : std::pair{l, u};
         if (range_read[k]) {
@@ -623,12 +632,12 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         }
     }
 
-    // 10. the output's center, radius and generators
+    // 11. the output's center, radius and generators
     out.c = c;
     out.dr = dr;
     out.G = G;
 
-    // 11. the propagation
+    // 12. the propagation
     return out;
 }
 

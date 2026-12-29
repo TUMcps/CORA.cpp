@@ -10349,6 +10349,9 @@ PROOF_FILE(
     "nn/neuralNetwork/getInputNeuronOrder nn/neuralNetwork/getNormalForm")
 PROOF_FILE("src/nn/neural_network/neural_network.cpp", "nn/neuralNetwork/neuralNetwork")
 PROOF_FILE(
+    "src/nn/neural_network/private/priv_activation_box.cpp",
+    "coracpp/neuralNetwork/activation_box")
+PROOF_FILE(
     "src/nn/neural_network/private/priv_activation_derivative.cpp",
     "nn/neuralNetwork/calcSensitivity")
 PROOF_FILE(
@@ -10450,6 +10453,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_relu_bab.cpp",
     "coracpp/neuralNetwork/verify_relu_bab")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_verify_rounding.cpp",
+    "coracpp/neuralNetwork/rounding_margin")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_verify_zonotack.cpp",
     "coracpp/neuralNetwork/verify_loop")

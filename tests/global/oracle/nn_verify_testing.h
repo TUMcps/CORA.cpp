@@ -347,6 +347,16 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     }
 }
 
+/// The oracle's options for the run r of CORA.cpp at o: the margin that verify decided with, raised
+/// to the rounding error that it estimates (priv_rounding_margin; the oracle has no such estimate).
+[[maybe_unused]] NnVerifyOptions aux_at_margin(NnVerifyOptions o, const NnVerifyResult &r) {
+    const auto at = r.stats.find("peak_rounding");
+    if (at != r.stats.end()) {
+        o.verified_margin = std::max(o.verified_margin, at->second);
+    }
+    return o;
+}
+
 /// The run of CORA.cpp against the oracle's: the verdict, the point, the batches, the counts.
 /// The oracle runs at `theirs_o` and `theirs_p` (every b finite), default o and p; `open_end`: an
 /// error ended the search, the batches and the queue have no count. Returns CORA.cpp's verdict.
@@ -362,8 +372,10 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     if (o.refinement_method != "naive") {
         aux_check_choices(what, nn, o, trace);
     }
+    // the oracle's run, at the margin that this one decided with
+    const NnVerifyOptions same = aux_at_margin(theirs_o ? *theirs_o : o, mine);
     const lean::NnVerifyRun theirs =
-        lean::verify_zonotack(nn, theirs_p ? *theirs_p : p, theirs_o ? *theirs_o : o,
+        lean::verify_zonotack(nn, theirs_p ? *theirs_p : p, same,
                               o.refinement_method == "naive" ? nullptr : &trace.choices);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
@@ -399,7 +411,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
             test::check(int64_t(cases[std::size_t(j)]) == sets[std::size_t(j)].box_case,
                         at + ": the oracle's case");
             aux_check_excluded(at, trace, i, j, sets[std::size_t(j)], p.poly_case,
-                               o.verified_margin);
+                               same.verified_margin);
             aux_check_alpha_lower(at, trace, i, j, sets[std::size_t(j)].alpha_lower,
                                   o.alpha_method == "crown");
         }
@@ -447,7 +459,8 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     priv_trace_guides(nullptr);
     priv_trace_layer_bounds(nullptr);
     test::check(!guides.empty() && !guides[0].bounds.empty(), what + ": a search with nodes");
-    const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, o, &guides);
+    const lean::NnCrownBabRun theirs =
+        lean::verify_crown_bab(nn, p, aux_at_margin(o, mine), &guides);
     aux_check_layer_bounds(what, layers, theirs.layer_bounds);
     test::check(guides.size() == theirs.searches.size(), what + ": the oracle's searches");
     // the nodes of each search, its root behind them
@@ -521,13 +534,12 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_guides(nullptr);
     priv_trace_layer_bounds(nullptr);
-    const lean::NnCrownBabRun theirs =
-        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, &guides, frontier);
+    const NnVerifyOptions same = aux_at_margin(theirs_o ? *theirs_o : o, mine);
+    const lean::NnCrownBabRun theirs = lean::verify_crown_bab(nn, p, same, &guides, frontier);
     ++seen[theirs.status];
     aux_check_layer_bounds(what, layers, theirs.layer_bounds);
     aux_check_searches(what, guides, theirs.searches);
-    aux_check_own_roots(what, guides,
-                        lean::verify_crown_bab(nn, p, theirs_o ? *theirs_o : o, nullptr, frontier));
+    aux_check_own_roots(what, guides, lean::verify_crown_bab(nn, p, same, nullptr, frontier));
     test::check(mine.status == theirs.status ||
                     (theirs.status == "unknown" && mine.status == "sat"),
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
@@ -607,7 +619,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_relu_guides(nullptr);
     priv_trace_layer_bounds(nullptr);
-    const lean::NnReluBabRun theirs = lean::verify_relu_bab(nn, p, o, guides);
+    const lean::NnReluBabRun theirs = lean::verify_relu_bab(nn, p, aux_at_margin(o, mine), guides);
     ++seen[theirs.status];
     // the oracle leaves out the points CORA.cpp checks on the way
     test::check(mine.status == theirs.status ||
