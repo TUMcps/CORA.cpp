@@ -4111,6 +4111,7 @@
     "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
     "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points, of one system (not of a batch); the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1e-7 (1 + the largest entry) of the exact ones",
     "contDynamics/linearSys/errorSolution_adaptive": "one system; the order of the series is CORA's choice by the growth of the radius, refused where ||A time_step|| is too large for the remainder",
+    "contDynamics/linParamSys/errorSolution": "one generator with a constant parameter, or parameters that change arbitrarily; not several constant parameters",
     "contDynamics/linearSys/linearSysDT": "the matrices of a step are, while linear programs are checked (on lean), refused unless proven within 1e-7 (1 + the largest entry) of the exact ones",
     "contDynamics/linearSysDT/linearSys": "the matrices of a step of the returned system are, while linear programs are checked (on lean), refused unless proven within 1e-7 (1 + the largest entry) of the exact ones",
   "contDynamics/linearSys/reachInner": "the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1e-7 (1 + the largest entry) of the exact ones",

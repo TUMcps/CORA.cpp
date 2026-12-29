@@ -4174,6 +4174,12 @@ PROOF_ROW(
     "which are the result",
     "zonotope.randPoint",
     "")
+PROOF_ROW(
+    "contDynamics/linParamSys/errorSolution",
+    "",
+    "linParamSys.inputSeries",
+    "one generator with a constant parameter, or parameters that change arbitrarily; not "
+    "several constant parameters")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",

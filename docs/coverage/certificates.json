@@ -9249,9 +9249,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_lin_param_error_solution.cpp",
     "tests/global/oracle/test_lean_lin_param_input.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/errorSolution",
     "contDynamics/linParamSys/priv_inputSolution",
     "contDynamics/linParamSys/priv_inputTie",
     "contDynamics/linParamSys/priv_tie"
@@ -29571,6 +29573,21 @@
     "specification/syntaxTree/uplus": {
      "ops": [
       "levelSet.tightenDomain"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_lin_param_error_solution.cpp": {
+   "ops": [
+    "linParamSys.inputSeries"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/errorSolution": {
+     "ops": [
+      "linParamSys.inputSeries"
      ],
      "certified": true,
      "kind": "rounded"

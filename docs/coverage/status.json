@@ -1074,7 +1074,7 @@
   "contDynamics/contDynamics/symVariables": "out-of-scope",
   "contDynamics/contDynamics/verify": "property",
   "contDynamics/linParamSys/display": "property",
-  "contDynamics/linParamSys/errorSolution": "property",
+  "contDynamics/linParamSys/errorSolution": "oracle",
   "contDynamics/linParamSys/getPrintSystemInfo": "property",
   "contDynamics/linParamSys/getfcn": "property",
   "contDynamics/linParamSys/initReach": "oracle",
