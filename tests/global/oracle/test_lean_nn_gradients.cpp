@@ -659,6 +659,7 @@ int main() {
         if (oracle::pass() == "lean") {
             aux_check_frads(rnd);
             aux_check_biases(rnd);
+            // the lines of the other activations: held, and moving with the bounds
             for (const Activation a :
                  {Activation::sign, Activation::floor, Activation::exp, Activation::reciprocal,
                   Activation::cube, Activation::inverse, Activation::sin, Activation::cos,
