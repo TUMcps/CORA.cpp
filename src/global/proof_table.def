@@ -4115,7 +4115,11 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "")
-PROOF_ROW("contDynamics/contDynamics/derivatives", "", "nonlinearSys.thirdOrder", "")
+PROOF_ROW(
+    "contDynamics/contDynamics/derivatives",
+    "",
+    "nonlinearSys.thirdOrder",
+    "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones")
 PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
@@ -4179,7 +4183,12 @@ PROOF_ROW(
     "at constant parameters a matrix zonotope A with one generator (the dependent series of "
     "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
     "taylor_terms")
-PROOF_ROW("contDynamics/linParamSys/simulate", "", "linearSys.simulateExact", "")
+PROOF_ROW(
+    "contDynamics/linParamSys/simulate",
+    "",
+    "linearSys.simulateExact",
+    "the states, for inputs that are constant between the time points; the matrix of the drawn "
+    "parameters and its exponential are taken as computed")
 PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
@@ -4228,7 +4237,12 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
-PROOF_ROW("contDynamics/linearSys/linearSysDT", "", "linearSys.splitStateMatrix", "")
+PROOF_ROW(
+    "contDynamics/linearSys/linearSysDT",
+    "the test takes the matrix exponential from CORA.cpp and proves how it is split; the "
+    "exponential is what the function computes",
+    "linearSys.splitStateMatrix",
+    "")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4292,8 +4306,17 @@ PROOF_ROW(
     "linearSys.verifyZonotopeRun linearSys.verifyZonotopeWitnesses",
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
-PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
-PROOF_ROW("contDynamics/linearSys/simulate", "", "linearSys.simulateExact", "")
+PROOF_ROW(
+    "contDynamics/linearSys/reachInner",
+    "",
+    "linearSys.reachInner",
+    "the matrix exponential of a step is taken as computed")
+PROOF_ROW(
+    "contDynamics/linearSys/simulate",
+    "",
+    "linearSys.simulateExact",
+    "the states, for inputs that are constant between the time points; the matrix exponential "
+    "of a step is taken as computed")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
