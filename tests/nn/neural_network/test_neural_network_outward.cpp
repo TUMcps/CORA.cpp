@@ -389,6 +389,200 @@ Outside aux_check_activation(Random &rnd) {
     return count;
 }
 
+/// The exact output of the network at x, and whether its ReLUs' inputs keep the signs (-1: at
+/// least 0, 1: at most 0).
+bool aux_output(const NeuralNetwork &nn, Point &z, const std::vector<Tensor> &signs) {
+    bool kept = true;
+    const std::size_t L = nn.pairs().layers.size();
+    for (std::size_t k = 0; k < L; ++k) {
+        z = aux_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
+        for (std::size_t j = 0; j < z.size() && k + 1 < L; ++j) {
+            kept = kept && (signs.empty() || signs[k].data()[j] * z[j].sign() <= 0);
+            z[j] = z[j].sign() < 0 ? Exact{} : z[j];
+        }
+    }
+    return kept;
+}
+
+/// The network of one input with the first two neurons zero at x, up to the rounding.
+NeuralNetwork aux_on_border(const NeuralNetwork &nn, double x) {
+    std::vector<Layer> layers = nn.pairs().layers;
+    const Tensor &W = layers[0].W;
+    Vec b = layers[0].b.data();
+    b[0] = -W.data()[0] * x;
+    b[1] = -W.data()[1] * x;
+    layers[0] = {W, Tensor::from_data(b, {4})};
+    return {cora::nn::detail::Pairs{}, layers, nn.pairs().activations};
+}
+
+/// The backward passes on networks of one input: their bounds of random rows are at most the exact
+/// values at both ends of the interval, where a chord is tight. `mode` 0: CROWN, 1: a node of
+/// splits with multipliers (at the ends on its sides), 2: the optimized slopes.
+Outside aux_check_backward(Random &rnd, int mode) {
+    Outside count;
+    for (int trial = 0; trial < 150; ++trial) {
+        NeuralNetwork nn = aux_network(rnd, {1, 4, 4, 2});
+        const Tensor x = rnd.matrix(1, 1), rad = rnd.matrix(1, 1).abs() * (trial % 2 ? 1.0 : 1e-6);
+        const Tensor rows = rnd.matrix(3, 2);
+        // a node: two neurons that cross zero at the interval's end are split there (no slack)
+        std::vector<Tensor> signs, beta;
+        if (mode == 1) {
+            nn = aux_on_border(nn, x.item() + rad.item());
+            Point end(1);
+            end[0].add(x.item());
+            end[0].add(rad.item());
+            const Point z = aux_linear(nn.pairs().layers[0].W, nn.pairs().layers[0].b, end);
+            signs = {Tensor({{z[0].sign() > 0 ? -1.0 : 1.0, z[1].sign() > 0 ? -1.0 : 1.0, 0, 0}}),
+                     Tensor::zeros({1, 4}), Tensor::zeros({1, 2})};
+            beta = {rnd.matrix(3, 4).abs().expand_dims(0), Tensor(), Tensor()};
+        }
+        for (const bool outward : {true, false}) {
+            const ZonoNet net = aux_net(nn, kInf, outward);
+            const ZonoInput in = net.input_zonotope(x, rad);
+            const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+            // the bounds of the pass
+            ZonoBackward opt;
+            opt.split_sign = mode == 1 ? &signs : nullptr;
+            opt.beta = mode == 1 ? &beta : nullptr;
+            const Tensor none = x.zeros_like({1, 0});
+            const Vec low =
+                (mode == 2 ? priv_backward_alpha(out, net, none, x, rad, rows, 3, 0.1)
+                           : priv_backward_lower(out, net, none, x, rad, rows, nullptr, &opt))
+                    .data();
+            for (const double side : {1.0, -1.0}) {
+                // the exact values of the rows at this end
+                Point y(1);
+                y[0].add(x.item());
+                y[0].add(side * rad.item());
+                if (!aux_output(nn, y, signs)) {
+                    continue;
+                }
+                const Point value = aux_linear(rows, rows.zeros_like({3}), y);
+                for (std::size_t i = 0; i < 3; ++i) {
+                    Exact gap = value[i];
+                    gap.add(-low[i]);
+                    (outward ? count.on : count.off) += gap.sign() < 0;
+                }
+            }
+        }
+    }
+    return count;
+}
+
+/// Whether |exact - (coefficients z + constant)| is above `lost`.
+bool aux_beyond(Exact exact, const Vec &coefficients, double constant, const Vec &z, double lost) {
+    exact.add(-constant);
+    for (std::size_t j = 0; j < z.size(); ++j) {
+        exact.add(-coefficients[j], Exact{{z[j]}});
+    }
+    const double sign = exact.sign() > 0 ? 1.0 : -1.0;
+    Exact gap{{-lost}};
+    gap.add(sign, exact);
+    return gap.sign() > 0;
+}
+
+/// The steps of a backward pass one by one, each with its own share alone: `step` 0: a linear
+/// layer, 1: the lines, 2: a split's multipliers, 3: the constants, 4: the input interval.
+Outside aux_check_shares(Random &rnd, int step) {
+    Outside count;
+    const Tensor zero = Tensor::zeros({1, 1, 4}), none = Tensor::zeros({1, 4});
+    for (int trial = 0; trial < 200; ++trial) {
+        const NeuralNetwork nn = aux_network(rnd, step == 0 ? std::vector<int64_t>{4, 4}
+                                                            : std::vector<int64_t>{4, 4, 1});
+        const Tensor x = rnd.matrix(1, 4), L = rnd.matrix(1, 4).expand_dims(0);
+        const Tensor a = rnd.matrix(1, 4), o = rnd.matrix(1, 4), s = rnd.matrix(1, 4).sign();
+        const ZonoNet net = aux_net(nn, kInf, true);
+        PrivBackwardRounding pass(net, 1, x, none, {{x.abs().negative(), x.abs()}});
+        Exact exact;
+        Tensor coefficients = zero;
+        double constant = 0;
+        // the computed coefficients and constant, and the exact value at x
+        if (step == 0) {
+            const Layer &layer = nn.pairs().layers[0];
+            coefficients = L.matmul(layer.W);
+            constant = L.squeeze(1).multiply(layer.b).sum().item();
+            pass.linear(0, L);
+            Point z(4);
+            for (std::size_t j = 0; j < 4; ++j) {
+                z[j].add(x.data()[j]);
+            }
+            exact = aux_linear(L.squeeze(1), Tensor({0.0}), aux_linear(layer.W, layer.b, z))[0];
+        } else if (step == 1 || step == 2) {
+            // the lines' slopes a and offsets o, or the multipliers L beside the slopes' product
+            const Tensor beta = L.abs();
+            coefficients = L.multiply(a.expand_dims(1));
+            constant = step == 1 ? L.squeeze(1).multiply(o).sum().item() : 0;
+            for (std::size_t j = 0; j < 4; ++j) {
+                const double l = L.data()[j], z = x.data()[j];
+                Exact line;
+                line.add(a.data()[j], Exact{{z}});
+                line.add(step == 1 ? o.data()[j] : 0.0);
+                exact.add(step == 1 ? l : l * 0x1p-60, line);
+                exact.add(step == 1 ? 0.0 : std::abs(l) * s.data()[j], Exact{{z}});
+            }
+            coefficients = step == 1 ? coefficients
+                                     : (L * 0x1p-60).multiply(a.expand_dims(1)) +
+                                           beta.multiply(s.expand_dims(1));
+            pass.activation(0, step == 1 ? L : L * 0x1p-60, a.abs(), step == 1 ? o.abs() : none,
+                            step == 1 ? Tensor() : beta);
+        } else if (step == 3) {
+            // the sum of four numbers
+            for (const double c : o.data()) {
+                constant += c;
+                exact.add(c);
+                pass.constant(Tensor({{c}}));
+            }
+        } else {
+            // L x to nearest, against no coefficients
+            constant = L.squeeze(1).multiply(x).sum().item();
+            for (std::size_t j = 0; j < 4; ++j) {
+                exact.add(L.data()[j], Exact{{x.data()[j]}});
+            }
+        }
+        // what the step loses, with the input's own error for the last one alone
+        const double lost = pass.lost(step == 4 ? L : zero).item();
+        const Vec v = coefficients.data();
+        count.on += aux_beyond(exact, v, constant, x.data(), lost);
+        count.off += aux_beyond(exact, v, constant, x.data(), 0.0);
+    }
+    return count;
+}
+
+/// The offsets of the chords in the pass: at least relu(z) - a z at both ends of the bounds.
+Outside aux_check_chords(Random &rnd) {
+    Outside count;
+    for (int trial = 0; trial < 100; ++trial) {
+        const NeuralNetwork nn = aux_network(rnd, {3, 6, 2});
+        const Tensor x = rnd.matrix(1, 3), rad = rnd.matrix(1, 3).abs();
+        for (const bool outward : {true, false}) {
+            const ZonoNet net = aux_net(nn, kInf, outward);
+            const ZonoInput in = net.input_zonotope(x, rad);
+            const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+            // the chords of all neurons
+            const std::vector<std::vector<int64_t>> at{{0, 1, 2, 3, 4, 5}, {}};
+            ZonoAffineRows rows;
+            ZonoBackward opt;
+            opt.affine_at = &at;
+            opt.affine = &rows;
+            priv_backward_lower(out, net, x.zeros_like({1, 0}), x, rad, rnd.matrix(1, 2), nullptr,
+                                &opt);
+            const Vec a = rows.slope[0].data(), o = rows.offset[0].data();
+            const Vec l = out.layers[0].l.data(), u = out.layers[0].u.data();
+            for (std::size_t j = 0; j < 6; ++j) {
+                bool above = true;
+                for (const double z : {l[j], u[j]}) {
+                    Exact gap{{-std::max(z, 0.0)}};
+                    gap.add(a[j], Exact{{z}});
+                    gap.add(o[j]);
+                    above = above && gap.sign() >= 0;
+                }
+                (outward ? count.on : count.off) += !above;
+            }
+        }
+    }
+    return count;
+}
+
 /// Every bound of a layer's input and of the output is at least as wide with outward rounding.
 void aux_check_wider(Random &rnd) {
     bool wider = true;
@@ -456,6 +650,16 @@ int main() {
         step("a ReLU's line", aux_check_line(rnd));
         step("the step of an activation", aux_check_activation(rnd));
         step("the rows of the output", aux_check_rows(rnd));
+        // the backward pass: each step's own share, the chords, then whole passes
+        const std::vector<std::string> shares{"weights", "lines", "multipliers", "constants",
+                                              "input interval"};
+        for (std::size_t k = 0; k < shares.size(); ++k) {
+            step("the backward pass's " + shares[k], aux_check_shares(rnd, int(k)));
+        }
+        step("the backward pass's chords", aux_check_chords(rnd));
+        step("CROWN's backward pass", aux_check_backward(rnd, 0));
+        step("a node's backward pass", aux_check_backward(rnd, 1));
+        step("the optimized slopes", aux_check_backward(rnd, 2));
         aux_check_wider(rnd);
     }
     return test::finish("outward rounding of the network's sets");

@@ -62,8 +62,9 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
 `outward_rounding` `on` counts the rounding of every step against "unsat"; `auto`, the default, is on
 for a network on the backend lean alone. The products stay as they are (rounded to nearest, in any
 order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
-or an offset. Everything is in float64. **Status: the formulas below are derived by hand, the code
-does not follow them yet, and nothing here is proven.**
+or an offset. Everything is in float64. **Status: the formulas below are derived by hand, not proven.
+The code (`priv_outward.h`) has the sets, the output's rows and the backward pass, for ReLU networks; no
+option uses it yet.**
 
 **The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
 to zero). For a sum of `k` products (a bias counts as one), whose sizes `|W| |x| + |b|` add up to `M`,
@@ -102,10 +103,13 @@ of the activation's input on the set.
 
 | Step | Computed | Taken from the constant |
 |---|---|---|
-| lines `a_l, o_l` below, `a_h, o_h` above; a split's multiplier | `L+ a_l + L- a_h (+ s max(b, 0))`, `L+ o_l + L- o_h` | `up(abs(L) e(n + 6, a m_z + o; 4))` with `a, o` the larger sizes of the two lines (and `abs(b) m_z` with them) |
-| linear layer, `n` outputs | `L W`, `L b` | `up(abs(L) e(n + 4, abs(W) m_x + abs(b); n)) + 4 n t sum(m_x)` |
+| lines `a_l, o_l` below, `a_h, o_h` above; a split's multiplier | `L+ a_l + L- a_h (+ s max(b, 0))`, `L+ o_l + L- o_h` | `up(abs(L) e(n + 6, a m_z + o; 4) + abs(b) e(n + 6, m_z; 4)) + 4 (n + 4) n t + 4 (n + 4) t sum(m_z)` with `a, o` the larger sizes of the two lines |
+| linear layer, `n` outputs | `L W`, `L b` | `up(abs(L) e(n + 4, abs(W) m_x + abs(b); n)) + 4 n^2 t + 4 n t sum(m_x)`, `n` plus the number of layers (an output that several layers read) |
 | the sum of the constants, `j` of them | `C` | `e(j, sum abs(C_i); j)` |
 | the input interval, `n0` inputs | `L_0 x - abs(L_0) rad` | `e(2 n0 + 4, abs(L_0) (abs(x) + rad); 2 n0)` |
+
+The terms with `t` alone: a product `L a` or `L b` that is flushed to zero loses up to `t`, however
+small `L` is. The chord's offset has the `e` of a ReLU's line.
 
 A pass on converted records or on windows takes the same vectors, converted or gathered.
 

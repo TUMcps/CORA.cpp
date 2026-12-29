@@ -56,6 +56,7 @@
 #include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
@@ -331,9 +332,9 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
     // the products' planes in the pass's dtype
     std::vector<Tensor> mix = mix_, side = side_;
     priv_set_planes(opt, mix, side, p.x.dtype(), gm, gs);
-    return priv_backward_lower(*p.out, *p.net, p.x.zeros_like({N, 0}), xs, rs, p.rows, nullptr,
-                               &opt) -
-           p.offsets;
+    const Tensor bound =
+        priv_backward_lower(*p.out, *p.net, p.x.zeros_like({N, 0}), xs, rs, p.rows, nullptr, &opt);
+    return priv_lower_minus(bound, p.offsets, p.net->outward);
 }
 
 void CrownBab::tune_planes() const {

@@ -20,12 +20,14 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_layers.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -96,7 +98,8 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
     std::vector<Lines> lines(net.W.size());
     std::vector<Tensor> alpha(net.W.size()), m1(net.W.size()), m2(net.W.size());
 
-    // 3. the next record, counted from the last
+    // 3. the clamped bounds, and the next record, counted from the last
+    std::vector<std::pair<Tensor, Tensor>> bounds(net.W.size());
     std::size_t next = out.layers.size();
 
     // 4. the lines of each activation layer, from the last
@@ -106,6 +109,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         }
         const ZonoLayerRecord &rec = out.layers[--next];
         const auto [lc, uc] = net.clamp(rec.first_id, rec.l, rec.u, splits);
+        bounds[k] = {lc, uc};
         Lines &L = lines[k];
         if (net.activations[k] == Activation::relu) {
             // the chord above where the neuron crosses zero, the identity or zero elsewhere
@@ -115,6 +119,9 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
             L.su = Tensor::where(L.cross, chord, on).expand_dims(1);
             L.bu =
                 Tensor::where(L.cross, priv_relu_chord_offset(lc, uc, chord), zero).expand_dims(1);
+            if (net.outward) {
+                L.bu = L.bu + priv_relu_ends_rounding(L.su.squeeze(1), lc, uc).expand_dims(1);
+            }
             L.sl = Tensor::where(L.cross, zero, on).expand_dims(1);
             L.bl = zero.expand_dims(1);
             // CROWN's start: 1 where u > -l, per row
@@ -140,6 +147,10 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         std::vector<Tensor> lams(net.W.size()), acc(net.W.size() + 1);
         acc.back() = lam0;
         Tensor constant = x.zeros_like({B, R});
+        std::optional<PrivBackwardRounding> rounding;
+        if (net.outward) {
+            rounding.emplace(net, net.W.size(), x, rad, bounds);
+        }
         for (std::size_t k = net.W.size(); k-- > 0;) {
             // late: the best bound so far, none before the end of the first pass
             if (!best.defined()) {
@@ -154,19 +165,32 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
                 const Tensor sl =
                     alpha[k].defined() ? Tensor::where(L.cross, alpha[k], L.sl) : L.sl;
                 const Tensor pos = lam.maximum(0.0), neg = lam.minimum(0.0);
-                constant = constant + pos.multiply(L.bl).sum(-1) + neg.multiply(L.bu).sum(-1);
+                const Tensor below = pos.multiply(L.bl).sum(-1), above = neg.multiply(L.bu).sum(-1);
+                constant = constant + below + above;
+                if (rounding) {
+                    // (every slope is in [0, 1])
+                    rounding->activation(k, lam, L.su.squeeze(1).ones_like(),
+                                         L.bl.abs().maximum(L.bu.abs()).squeeze(1), Tensor());
+                    rounding->constant(below);
+                    rounding->constant(above);
+                }
                 lam = net.activations[k] != Activation::product
                           ? pos.multiply(sl) + neg.multiply(L.su)
                           : priv_slope_times_t(Activation::product, L.su, lam);
             }
             // the bias, then back to the inputs
-            constant = constant + lam.multiply(net.b[k]).sum(-1);
+            const Tensor offset = lam.multiply(net.b[k]).sum(-1);
+            constant = constant + offset;
+            if (rounding) {
+                rounding->linear(k, lam);
+                rounding->constant(offset);
+            }
             net.linear_t(k, lam, acc);
         }
         // the bound over the input interval
         const Tensor &lam = acc[0];
-        const Tensor value = priv_sure_lower(lam.matmul(xe).squeeze(-1) -
-                                             lam.abs().matmul(re).squeeze(-1) + constant);
+        Tensor value = lam.matmul(xe).squeeze(-1) - lam.abs().matmul(re).squeeze(-1) + constant;
+        value = priv_sure_lower(rounding ? value - rounding->lost(lam) : value);
         best = best.defined() ? best.maximum(value) : value;
         // (every step's bound holds: the best so far at the deadline)
         if (t == iterations || now_seconds() >= std::min(deadline, net.deadline)) {

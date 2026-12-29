@@ -16,14 +16,17 @@
 
 #include "nn/neural_network/private/priv_outward.h"
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "nn/layer/private/priv_linear_plan.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <utility>
 #include <vector>
 
 namespace cora::nn {
@@ -35,6 +38,13 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kUnit = 0x1p-53;    ///< the relative error of an operation to nearest
 constexpr double kLeast = 0x1p-1022; ///< the least normal number: what is lost by a flush to zero
+
+/// Raises unless M is in float64, whose unit the formulas have.
+void aux_check_dtype(const Tensor &M) {
+    if (M.dtype() != DType::float64) { // NOLINT(backend): kUnit is float64's
+        CORA_FAIL(Error::not_supported, "outward rounding is in float64");
+    }
+}
 
 /// The products behind an entry of the layer's map, at most.
 double aux_terms(const Layer &layer) {
@@ -58,6 +68,32 @@ Tensor aux_size(const Tensor &c, const Tensor &G, const Tensor &dr, const Tensor
     return size;
 }
 
+/// The sizes behind an entry of a layer's linear part, and the terms that they sum.
+struct LinearSize {
+    Tensor size;
+    double terms;
+};
+
+/// |W| sizes[0] + |b| and the residuals' shares |R_i| sizes[i + 1] of layer k.
+LinearSize aux_linear_size(const ZonoNet &net, std::size_t k, const std::vector<Tensor> &sizes) {
+    LinearSize s{net.map_abs(k, sizes[0]) + net.b[k].abs(), aux_terms(net.maps[k]) + 1.0};
+    for (std::size_t i = 0; i < net.residuals[k].size(); ++i) {
+        s.size = s.size + net.residual(k, i, sizes[i + 1], true, false);
+        const auto &map = net.residuals[k][i].map;
+        s.terms += map ? aux_terms(*map) : 1.0;
+    }
+    return s;
+}
+
+/// The entries of `sizes` (of each output, the input first) that layer k reads.
+std::vector<Tensor> aux_read(const ZonoNet &net, std::size_t k, const std::vector<Tensor> &sizes) {
+    std::vector<Tensor> read{sizes[std::size_t(net.sources[k] + 1)]};
+    for (const auto &r : net.residuals[k]) {
+        read.push_back(sizes[std::size_t(r.source + 1)]);
+    }
+    return read;
+}
+
 } // namespace
 
 
@@ -66,7 +102,8 @@ Tensor aux_size(const Tensor &c, const Tensor &G, const Tensor &dr, const Tensor
 // The helper --------------------------------------------------------------------------------------
 
 Tensor priv_rounding(double terms, double operations, const Tensor &M) {
-    // 1. the relative error of the sums, without the factor 2
+    // 1. in float64 alone; the relative error of the sums, without the factor 2
+    aux_check_dtype(M);
     const double share = (terms + 4.0) * kUnit;
 
     // 2. the formula holds for so many terms only
@@ -96,20 +133,12 @@ Tensor priv_set_size(const Tensor &c, const Tensor &G, const Tensor &dr, const T
 
 Tensor priv_linear_rounding(const ZonoNet &net, std::size_t k, const std::vector<Tensor> &sizes,
                             int64_t rows) {
-    // 1. the sizes through |W|, and the bias
-    Tensor M = net.map_abs(k, sizes[0]) + net.b[k].abs();
-    double terms = aux_terms(net.maps[k]) + 1.0;
+    // 1. the sizes through the weights, and the bias
+    const LinearSize s = aux_linear_size(net, k, sizes);
 
-    // 2. those of the residuals
-    for (std::size_t i = 0; i < net.residuals[k].size(); ++i) {
-        M = M + net.residual(k, i, sizes[i + 1], true, false);
-        const auto &map = net.residuals[k][i].map;
-        terms += map ? aux_terms(*map) : 1.0;
-    }
-
-    // 3. the center, each generator and the radius have so many terms each
+    // 2. the center, each generator and the radius have so many terms each
     const auto r = double(rows);
-    return priv_rounding(terms + r + 4.0, terms * (r + 2.0), M);
+    return priv_rounding(s.terms + r + 4.0, s.terms * (r + 2.0), s.size);
 }
 
 Tensor priv_interval_rounding(const Tensor &c, const Tensor &G, const Tensor &dr) {
@@ -118,14 +147,18 @@ Tensor priv_interval_rounding(const Tensor &c, const Tensor &G, const Tensor &dr
     return priv_rounding(terms, terms, aux_size(c, G, dr, Tensor()));
 }
 
-PrivLine priv_rounded_relu_line(const PrivLine &line, const Tensor &l, const Tensor &u) {
+Tensor priv_relu_ends_rounding(const Tensor &a, const Tensor &l, const Tensor &u) {
     // 1. the ends of relu(z) - a z at l, 0 and u
-    const Tensor size = (line.slope.abs() + 1.0).multiply(l.abs().maximum(u.abs()));
+    const Tensor size = (a.abs() + 1.0).multiply(l.abs().maximum(u.abs()));
     const Tensor e = priv_rounding(8.0, 8.0, size);
 
-    // 2. a stable neuron's slope is 0 or 1 and its line exact
-    const Tensor cross = priv_crossing(l, u);
-    return {line.slope, line.offset, line.radius + Tensor::where(cross, e, e.zeros_like())};
+    // 2. a stable neuron's line is exact
+    return Tensor::where(priv_crossing(l, u), e, e.zeros_like());
+}
+
+PrivLine priv_rounded_relu_line(const PrivLine &line, const Tensor &l, const Tensor &u) {
+    // 1. the error to the radius
+    return {line.slope, line.offset, line.radius + priv_relu_ends_rounding(line.slope, l, u)};
 }
 
 Tensor priv_activation_rounding(const PrivLine &line, const Tensor &c, const Tensor &G,
@@ -150,6 +183,101 @@ Tensor priv_output_rounding(const Tensor &c, const Tensor &G, const Tensor &dr,
     // 2. the sums over the outputs and the generators
     const auto n = double(abs_AT.shape()[0]), r = double(G.shape()[1]);
     return priv_rounding(n + r + 4.0, n * (r + 2.0), M);
+}
+
+Tensor priv_lower_minus(const Tensor &v, const Tensor &b, bool outward) {
+    // 1. to nearest
+    const Tensor lower = v - b;
+
+    // 2. less the error of this subtraction and the next
+    return outward ? lower - priv_rounding(2.0, 2.0, v.abs() + b.abs()) : lower;
+}
+
+
+// The backward pass -------------------------------------------------------------------------------
+
+PrivBackwardRounding::PrivBackwardRounding(const ZonoNet &net, std::size_t top, const Tensor &x,
+                                           const Tensor &rad,
+                                           const std::vector<std::pair<Tensor, Tensor>> &bounds)
+    : net_(net), reach_(x.abs() + rad) {
+    // 1. the input's sizes
+    sizes_.push_back(priv_rounded_up(2.0, reach_));
+
+    // 2. those of each layer's output: a ReLU's at most its input's, else the linear part's
+    for (std::size_t k = 0; k < top; ++k) {
+        if (net.activations[k] == Activation::relu) {
+            sizes_.push_back(bounds[k].first.abs().maximum(bounds[k].second.abs()));
+        } else if (net.activations[k] == Activation::identity) {
+            const LinearSize s = aux_linear_size(net, k, aux_read(net, k, sizes_));
+            sizes_.push_back(priv_rounded_up(s.terms, s.size));
+        } else {
+            CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
+        }
+    }
+}
+
+void PrivBackwardRounding::activation(std::size_t k, const Tensor &lam, const Tensor &a,
+                                      const Tensor &o, const Tensor &beta) {
+    // 1. the slopes' products at the sizes of the layer's input, and the offsets' sum
+    const Tensor &m = sizes_[k + 1];
+    const auto n = double(lam.shape()[2]);
+    aux_add(lam, priv_rounding(n + 6.0, 4.0, a.abs().multiply(m) + o.abs()), n + 4.0, {m});
+
+    // 2. the multipliers beside them
+    if (beta.defined()) {
+        aux_add(beta, priv_rounding(n + 6.0, 4.0, m), 1.0, {m});
+    }
+}
+
+void PrivBackwardRounding::linear(std::size_t k, const Tensor &lam) {
+    // 1. the sizes of what the layer reads
+    const std::vector<Tensor> read = aux_read(net_, k, sizes_);
+
+    // 2. a coefficient sums over the outputs, and over the layers that read the same output
+    const double n = double(lam.shape()[2]) + double(net_.W.size());
+    aux_add(lam, priv_rounding(n + 4.0, n, aux_linear_size(net_, k, read).size), n, read);
+}
+
+void PrivBackwardRounding::constant(const Tensor &c) {
+    // 1. its size
+    constants_ = constants_.defined() ? constants_ + c.abs() : c.abs();
+    count_ += 1.0;
+}
+
+Tensor PrivBackwardRounding::lost(const Tensor &lam) const {
+    // 1. the sizes of the input interval's sum and of the constants
+    const auto n = double(lam.shape()[2]);
+    Tensor M = lam.abs().matmul(reach_.expand_dims(-1)).squeeze(-1);
+    M = constants_.defined() ? M + constants_ : M;
+
+    // 2. their rounding
+    const Tensor e = priv_rounding(2.0 * n + count_ + 4.0, 2.0 * n + count_, M);
+
+    // 3. with the shares of the steps, rounded up
+    return priv_rounded_up(widest_ + n + count_ + 8.0, lost_.defined() ? lost_ + e : e);
+}
+
+void PrivBackwardRounding::aux_add(const Tensor &lam, const Tensor &e, double n,
+                                   const std::vector<Tensor> &m) {
+    // 1. the relative errors
+    Tensor share = lam.abs().matmul(e.expand_dims(-1)).squeeze(-1);
+
+    // 2. a flush to zero: at most `least` in each coefficient, and in each term of the constant
+    for (const Tensor &size : m) {
+        share = share + (size.sum(-1, true) + double(lam.shape()[2])) * (4.0 * n * kLeast);
+    }
+
+    // 3. the sum and its additions
+    lost_ = lost_.defined() ? lost_ + share : share;
+    count_ += 1.0 + double(m.size());
+
+    // 4. the most terms of one of its entries: of the coefficients' product
+    widest_ = std::max(widest_, double(lam.shape()[2]));
+
+    // 5. and of the sums of the sizes
+    for (const Tensor &size : m) {
+        widest_ = std::max(widest_, double(size.shape()[1]));
+    }
 }
 
 } // namespace cora::nn

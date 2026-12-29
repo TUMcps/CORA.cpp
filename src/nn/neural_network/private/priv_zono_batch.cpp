@@ -555,6 +555,9 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         if (const Tensor *a = priv_alpha_of(*this, alpha, k)) {
             line = priv_alpha_line(line, lc, uc, *a);
         }
+        if (outward && activations[k] != Activation::relu) {
+            CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
+        }
         if (outward) {
             line = priv_rounded_relu_line(line, lc, uc);
         }

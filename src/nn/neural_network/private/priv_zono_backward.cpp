@@ -21,11 +21,13 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_layers.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -164,8 +166,37 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
                      : net.clamp(rec.first_id, rec.l, rec.u, splits);
     };
     std::vector<Tensor> soft_lam(top);
+    const auto split_bounds = [&](std::size_t k, const ZonoLayerRecord &rec) {
+        // a split neuron's bounds on its side: [max(l, 0), u] or [l, min(u, 0)] (clamp)
+        auto [lc, uc] = bounds_of(k, rec);
+        if (const Tensor *sign = sign_of(k)) {
+            const Tensor zero = lc.zeros_like();
+            lc = Tensor::where(sign->less(zero), lc.maximum(uc.minimum(zero)), lc);
+            uc = Tensor::where(sign->greater(zero), uc.minimum(lc.maximum(zero)), uc);
+        }
+        return std::pair{lc, uc};
+    };
 
-    // 11. back through the layers: the lines' coefficients
+    // 11. what the pass rounds, by the sizes of the layers' values
+    std::optional<PrivBackwardRounding> rounding;
+
+    // 12. with outward rounding alone
+    if (net.outward) {
+        std::vector<std::pair<Tensor, Tensor>> bounds(top);
+        for (std::size_t k = 0, at = 0; k < top; ++k) {
+            if (net.activations[k] != Activation::identity) {
+                bounds[k] = split_bounds(k, out.layers[at++]);
+            }
+        }
+        rounding.emplace(net, top, x, rad, bounds);
+        if (inner) {
+            const Tensor lam = rows.expand_dims(0).broadcast_to({B, R, rows.shape()[1]});
+            rounding->linear(top, lam);
+            rounding->constant(constant);
+        }
+    }
+
+    // 13. back through the layers: the lines' coefficients
     for (std::size_t k = top; k-- > 0;) {
         check_deadline(net.deadline);
         const bool active = net.activations[k] != Activation::identity;
@@ -175,14 +206,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
             continue; // an output that no layer of the pass reads
         }
         if (active) {
-            auto [lc, uc] = bounds_of(k, *rec);
+            const auto [lc, uc] = split_bounds(k, *rec);
             const Tensor *sign = sign_of(k);
-            if (sign) {
-                // a split neuron's bounds on its side: [max(l, 0), u] or [l, min(u, 0)] (clamp)
-                const Tensor zero = lc.zeros_like();
-                lc = Tensor::where(sign->less(zero), lc.maximum(uc.minimum(zero)), lc);
-                uc = Tensor::where(sign->greater(zero), uc.minimum(lc.maximum(zero)), uc);
-            }
             Tensor sl, su, bl, bu, cross;
             if (net.activations[k] == Activation::relu) {
                 // the chord above, a slope in [0, 1] below (alpha, else CROWN's 0 or 1)
@@ -206,6 +231,9 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
                     }
                     sl = su = Tensor::where(cross, slope, on);
                     bu = Tensor::where(cross, priv_relu_chord_offset(lc, uc, slope), zero);
+                }
+                if (rounding) {
+                    bu = bu + priv_relu_ends_rounding(su, lc, uc);
                 }
                 // the rows' Lambda, the chord's slope and offset at the asked neurons
                 if (opt && opt->affine && opt->affine_at && k < opt->affine_at->size() &&
@@ -289,6 +317,15 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
                            sign && beta ? *sign : Tensor(),
                            planes};
             }
+            // what the lines and the split's multipliers round
+            const bool held = sign && beta && k < beta->size() && (*beta)[k].defined();
+            if (rounding) {
+                rounding->activation(k, lam, su.abs().maximum(slr.abs().max(1)),
+                                     bl.abs().maximum(bu.abs()),
+                                     held ? (*beta)[k].maximum(0.0) : Tensor());
+                rounding->constant(pos.matmul(bl.abs().expand_dims(-1)).squeeze(-1));
+                rounding->constant(neg.matmul(bu.abs().expand_dims(-1)).squeeze(-1));
+            }
             // a product's one slope: Lambda through the line's transpose (or its planes')
             if (planes.ly.defined()) {
                 lam = Tensor::concat({planes.ly.multiply(planes.sa), planes.ly.multiply(planes.sb)},
@@ -302,60 +339,70 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
                 lam = lam + soft_lam[k];
             }
             // a split's Lagrangian term max(beta, 0) sigma z: sigma z <= 0 on the node's inputs
-            if (sign && beta && k < beta->size() && (*beta)[k].defined()) {
+            if (held) {
                 lam = lam + (*beta)[k].maximum(0.0).multiply(sign->expand_dims(1));
             }
         }
         // the linear layer
-        constant = constant + lam.multiply(net.b[k]).sum(-1);
+        const Tensor offset = lam.multiply(net.b[k]).sum(-1);
+        constant = constant + offset;
+        if (rounding) {
+            rounding->linear(k, lam);
+            rounding->constant(offset);
+        }
         net.linear_t(k, lam, lams);
     }
 
-    // 12. the bound over the input interval
+    // 14. the bound over the input interval
     const Tensor &lam = lams[0];
-    const Tensor value = lam.matmul(x.expand_dims(-1)).squeeze(-1) -
-                         lam.abs().matmul(rad.expand_dims(-1)).squeeze(-1) + constant;
+    Tensor value = lam.matmul(x.expand_dims(-1)).squeeze(-1) -
+                   lam.abs().matmul(rad.expand_dims(-1)).squeeze(-1) + constant;
 
-    // 13. the corner of the minimum, if asked for
+    // 15. less what the pass rounds
+    if (rounding) {
+        value = value - rounding->lost(lam);
+    }
+
+    // 16. the corner of the minimum, if asked for
     if (opt && opt->corner) {
         *opt->corner = x.expand_dims(1) - lam.sign().multiply(rad.expand_dims(1));
     }
 
-    // 14. the input's coefficients, if asked for
+    // 17. the input's coefficients, if asked for
     if (opt && opt->affine) {
         opt->affine->input = lam;
     }
 
-    // 15. the bound itself, if no gradient follows
+    // 18. the bound itself, if no gradient follows
     if (!reverse) {
         return priv_sure_lower(value);
     }
 
-    // 16. storage for the gradient in the slopes: one entry per layer
+    // 19. storage for the gradient in the slopes: one entry per layer
     if (g_alpha) {
         g_alpha->assign(top, Tensor());
     }
 
-    // 17. storage for the gradient in a node's multipliers
+    // 20. storage for the gradient in a node's multipliers
     if (g_beta) {
         g_beta->assign(top, Tensor());
     }
 
-    // 18. storage for the gradient in the products' mix
+    // 21. storage for the gradient in the products' mix
     if (g_mix) {
         g_mix->assign(top, Tensor());
     }
 
-    // 19. storage for the gradient in the products' side
+    // 22. storage for the gradient in the products' side
     if (g_side) {
         g_side->assign(top, Tensor());
     }
 
-    // 20. the corner of the minimum, and the input of an exp layer that a softmax's line reads
+    // 23. the corner of the minimum, and the input of an exp layer that a softmax's line reads
     std::vector<Tensor> gs{x.expand_dims(1) - lam.sign().multiply(rad.expand_dims(1))};
     Tensor d_in; // the input of an exp layer that a softmax's upper line reads
 
-    // 21. the reverse through the layers: each layer's input at the corner, and the gradients
+    // 24. the reverse through the layers: each layer's input at the corner, and the gradients
     for (std::size_t k = 0; k < top; ++k) {
         check_deadline(net.deadline);
         // layer k's input at the corner, through its linear part
@@ -413,7 +460,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
         }
     }
 
-    // 22. the bound
+    // 25. the bound
     return priv_sure_lower(value);
 }
 

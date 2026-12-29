@@ -32,6 +32,7 @@
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -259,7 +260,8 @@ Tensor ConZonotopeBounding::aux_crown_lower(const ZonoPropagation &out, const Te
                                : priv_backward_lower(out, *net_, si, xi, ri, R, nullptr, &soft);
 
     // 6. the bound relative to the polytopes' offsets
-    const Tensor crown = bound - b_.reshape({P_ * K_}).take(rows, 0);
+    const Tensor crown =
+        priv_lower_minus(bound, b_.reshape({P_ * K_}).take(rows, 0), net_->outward);
     const Tensor flat = lower.reshape({B, P_ * K_}).matrix_transpose();
 
     // 7. the better of the two bounds on those rows, the others as they are
