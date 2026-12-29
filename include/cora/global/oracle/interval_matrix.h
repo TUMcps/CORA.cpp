@@ -141,6 +141,10 @@ class IntervalMatrix {
     /// A bound of the norm of the interval matrix.
     double norm(const std::string &type, int64_t steps = 20) const;
 
+    /// CORA.cpp's bound of the infinity norm of exp(M t) - exp(C t), C the center
+    /// (`intervalMatrix.expmNormInf`).
+    double expm_norm_infinity(double t) const;
+
   private:
     Interval bounds_;
 };

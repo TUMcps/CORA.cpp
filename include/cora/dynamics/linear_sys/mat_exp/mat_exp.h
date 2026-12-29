@@ -126,7 +126,7 @@ std::optional<sets::Interval> expm_different_algorithms(const sets::Interval &A,
 /// square A.
 Tensor expm_norm_infinity(const sets::Interval &A, double t);
 
-/// The bound of the absolute value of the matrix exponential of an interval matrix at time t.
+/// The bound |exp(M t) - exp(C t)| of every matrix M of an interval matrix with center C.
 Tensor expm_absolute_bound(const sets::Interval &A, double t);
 
 
