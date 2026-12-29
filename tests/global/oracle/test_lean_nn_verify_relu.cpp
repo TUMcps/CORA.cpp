@@ -7,7 +7,8 @@
 // one and two of an interval, two intervals, limited input generators (the rest in the interval
 // center's radius), either order of the splits, few and no faces, the root with and without CROWN's
 // bounds and its backward bound. The table of the splits holds every neuron that crosses zero, with
-// chords that are steep enough.
+// chords that are steep enough. Convolutions with a residual, an earlier layer's output or no ReLU
+// between them, with CROWN's windows asked for, as they are.
 //
 // Not compared: a node's rows below its best one, and a counterexample that CORA.cpp's witnesses
 // find on the way (the oracle has none; each is checked on the network). Polytopes of one, two and
@@ -22,6 +23,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "nn_verify_testing.h"
 #include "oracle_testing.h"
@@ -185,6 +188,44 @@ void aux_check_mixes(oracle::Random &rnd) {
                 "relu-bab on a mix of rows: both answers");
 }
 
+/// Convolutions with CROWN's windows asked for, against the oracle's run on the network as it is:
+/// a chain has windows, the others do not. The property holds by far, so the runs are short.
+void aux_check_windows(oracle::Random &rnd) {
+    std::map<std::string, int> seen;
+    // convolutions that keep the image's size
+    const auto layers = [&] {
+        std::vector<Layer> list;
+        list.reserve(4);
+        for (int k = 0; k < 4; ++k) {
+            list.push_back(Conv2d(rnd.matrix(1, 9).reshape({1, 1, 3, 3}) * 0.4, rnd.point(9) * 0.1,
+                                  {1, 3, 3}, {{1, 1}, {1, 1}, {1, 1, 1, 1}, 1}));
+        }
+        return list;
+    };
+    const auto run = [&](const std::string &what, const std::vector<Layer> &list,
+                         Activation first) {
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, list,
+                               {first, Activation::relu, Activation::relu, Activation::identity});
+        NnProperty p = aux_property(rnd, 9, 9, 1, 0.5, 1, 0.0);
+        p.b = p.b.full_like(p.b.shape(), aux_least_row(rnd, nn, p) - 4.0);
+        // the layers' bounds are what is compared
+        NnVerifyOptions o = aux_relu_options();
+        o.relu_bab_crown_iterations = 2;
+        o.relu_bab_crown_windows = true;
+        aux_check_relu_run("windows, " + what, nn, p, o, seen);
+    };
+    // the chain, then one change each
+    run("a chain", layers(), Activation::relu);
+    run("no ReLU between", layers(), Activation::identity);
+    std::vector<Layer> list = layers();
+    list[1].residuals = {{-1, nullptr}};
+    run("a residual", list, Activation::relu);
+    list = layers();
+    list[2].source = 0;
+    list[3].residuals = {{1, nullptr}}; // the last layer reads the second
+    run("an earlier layer's output", list, Activation::relu);
+}
+
 /// The table of the splits: every neuron whose input crosses zero, however little, and chords at
 /// least as steep as u / (u - l), which holds at any slope from there on.
 void aux_check_table(oracle::Random &rnd) {
@@ -235,6 +276,7 @@ int main() {
             aux_check_margins(rnd);
             aux_check_polytopes(rnd);
             aux_check_mixes(rnd);
+            aux_check_windows(rnd);
             aux_check_table(rnd);
         }
     });
