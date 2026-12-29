@@ -1,20 +1,28 @@
-// test_lean_getfcn - the right-hand sides of the nonlinear systems against the CORALean oracle
+// test_lean_getfcn - the right-hand sides of the systems against the CORALean oracle
 //
 // Bit for bit at points: dynamics of a NonlinearSys, of a NonlinParamSys at parameters (at) and
 // the dynamics and constraints of a NonlinDASys against CORALean's evaluation of the same
-// expressions (global.expr, ExprData.evalFloat).
+// expressions (global.expr, ExprData.evalFloat). The fields A x + B u + c of LinearSys, LinProbSys
+// and LinParamSys at parameters against the oracle's linear maps and sums of points, A(p) the same
+// way.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@linearSys/getfcn.m
+// ORACLE: contDynamics/@linParamSys/getfcn.m
+// ORACLE: contDynamics/@linProbSys/getfcn.m
 // ORACLE: contDynamics/@nonlinearSys/getfcn.m
 // ORACLE: contDynamics/@nonlinParamSys/getfcn.m
 // ORACLE: contDynamics/@nonlinDASys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -22,7 +30,9 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/scalars.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "expr_program.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -34,7 +44,9 @@
 #include <vector>
 
 using cora::Json;
+using cora::Shape;
 using cora::Tensor;
+using cora::sets::Zonotope;
 using namespace cora::tensor;
 using namespace cora::dynamics;
 namespace oracle = test::oracle;
@@ -158,6 +170,54 @@ Vars aux_functions(const Vars &x, const Vars &u) {
             sqrt(x[2] + 4.0) * 0.3 - x[0] * x[1] * x[2]};
 }
 
+// Linear systems ----------------------------------------------------------------------------------
+
+/// The oracle's point zonotope of the vector v.
+cora::lean::Zonotope aux_point_set(const Tensor &v) {
+    return cora::lean::Zonotope(v.expand_dims(-1), v.zeros_like({v.size(0), 0}));
+}
+
+/// A x + B u + c at one point by the oracle's linear maps and sums of point zonotopes, each with
+/// its enclosure theorem, against the field's value.
+void aux_linear(const std::string &what, const Tensor &A, const Tensor &B, const Tensor &x,
+                const Tensor &u, const std::optional<Tensor> &c, const Tensor &mine) {
+    cora::lean::Zonotope f = aux_point_set(x).linear_map(A).plus(aux_point_set(u).linear_map(B));
+    if (c) {
+        f = f.plus(aux_point_set(*c));
+    }
+    oracle::check(what, mine.expand_dims(-1), f.center());
+}
+
+/// The fields of the linear systems: LinearSys, LinProbSys and LinParamSys at parameters.
+void aux_linear_systems(oracle::Random &rnd) {
+    for (const int64_t n : {1, 3, 5}) {
+        const std::string name = ", n = " + std::to_string(n);
+        const Tensor A = rnd.matrix(n, n), B = rnd.matrix(n, 2), c = rnd.point(n);
+        const Tensor x = rnd.point(n), u = rnd.point(2);
+        aux_linear("linearSys" + name, A, B, x, u, c,
+                   LinearSys(A, B, c, std::nullopt).dynamics(x, u));
+        aux_linear("linProbSys" + name, A, B, x, u, std::nullopt,
+                   LinProbSys(A, B, rnd.matrix(n, 2)).dynamics(x, u));
+        // a batch of points, one per row
+        const Tensor X = rnd.matrix(3, n), U = rnd.matrix(3, 2);
+        const Tensor F = LinearSys(A, B, c, std::nullopt).dynamics(X, U);
+        for (int64_t k = 0; k < 3; ++k) {
+            aux_linear("linearSys batch" + name, A, B, X.slice(0, k, k + 1).squeeze(0),
+                       U.slice(0, k, k + 1).squeeze(0), c, F.slice(0, k, k + 1).squeeze(0));
+        }
+        // A(p) = A_c + sum_i p_i G_i: the map of the point p by the generators, then the center
+        const Zonotope M = rnd.mat_zonotope(n, n, 3);
+        const Tensor p({rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)});
+        const Tensor G = M.generators().reshape(Shape{3, n * n}).matrix_transpose();
+        const cora::lean::Zonotope Ap =
+            aux_point_set(p).linear_map(G).plus(aux_point_set(M.center().reshape(Shape{n * n})));
+        const LinearSys at = LinParamSys(M, B, c).at(p);
+        oracle::check("linParamSys A(p)" + name, at.A().reshape(Shape{n * n}).expand_dims(-1),
+                      Ap.center());
+        aux_linear("linParamSys" + name, at.A(), B, x, u, c, at.dynamics(x, u));
+    }
+}
+
 } // namespace
 
 
@@ -206,6 +266,7 @@ int main() {
         aux_check("nonlinDASys constraints", g(aux_vars(0, 2), aux_vars(2, 1), aux_vars(3, 1)), dae,
                   D.constraints(x, y, u));
     });
+    oracle::run("linearMaps", aux_linear_systems);
     return test::finish("lean getfcn");
 }
 
