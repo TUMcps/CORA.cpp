@@ -24,7 +24,6 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
-#include <cstddef>
 #include <string>
 #include <vector>
 

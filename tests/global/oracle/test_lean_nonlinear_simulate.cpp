@@ -16,10 +16,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
@@ -27,9 +30,10 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -62,22 +66,24 @@ Vars aux_vars(int64_t from, int64_t count) {
 /// The oracle's run of the trees from x0 under u on the grid, against the points of the trajectory.
 void aux_compare(const std::string &what, const Vars &f, const Tensor &x0, const Tensor &u,
                  const SimulationGrid &grid, const Trajectory &mine, int64_t run) {
+    // the request: the trees, the start, the input and the grid
     const int64_t n = x0.shape()[0], m = u.shape()[0];
     Json trees = Json::array();
     for (const Expr &e : f) {
         trees.push(
             Json::parse(e.to_json(int(n), [](double v) { return lean::Tensor::encode(v); })));
     }
-    const lean::Reply reply = lean::ask(
-        "nonlinearSys.simulateRk4", {{"n", n},
-                                     {"m", m},
-                                     {"f", lean::Wire(trees, lean::dtype())},
-                                     {"p", 20},
-                                     {"x0", lean::Tensor(x0.expand_dims(-1))},
-                                     {"u", lean::Tensor(u.expand_dims(-1))},
-                                     {"h", grid.h},
-                                     {"substeps", grid.substeps},
-                                     {"steps", grid.steps}});
+    const lean::Reply reply =
+        lean::ask("nonlinearSys.simulateRk4", {{"n", n},
+                                               {"m", m},
+                                               {"f", lean::Wire(trees, lean::dtype())},
+                                               {"p", 20},
+                                               {"x0", lean::Tensor(x0.expand_dims(-1))},
+                                               {"u", lean::Tensor(u.expand_dims(-1))},
+                                               {"h", grid.h},
+                                               {"substeps", grid.substeps},
+                                               {"steps", grid.steps}});
+    // bit for bit at every point
     const std::vector<lean::Tensor> states = reply.get<std::vector<lean::Tensor>>("x");
     test::check(states.size() == std::size_t(mine.num_steps()), what + ": the number of points");
     for (std::size_t k = 0; k < states.size() && int64_t(k) < mine.num_steps(); ++k) {

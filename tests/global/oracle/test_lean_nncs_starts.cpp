@@ -22,6 +22,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -29,7 +30,9 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -53,16 +56,17 @@ bool aux_compare(const Zonotope &X0, const Tensor &point, bool box, const std::s
     const bool mine = priv_in_initial_set(X0, point);
     const bool theirs = box ? lean::Zonotope(X0).contains_box(lean::Zonotope(P))
                             : lean::Zonotope(X0).contains_facets(lean::Zonotope(P));
-    test::check(mine == theirs, what + ": " + std::to_string(mine) + " against " +
-                                    std::to_string(theirs));
+    test::check(mine == theirs,
+                what + ": " + std::to_string(mine) + " against " + std::to_string(theirs));
     return mine;
 }
 
 /// The sampled starts of a box and of a tilted set, moved inwards, and points off the sets.
 void aux_starts(oracle::Random &rnd) {
+    // a plant and a controller that only give the sizes
     const NonlinearSys plant(aux_field, 2, 1);
-    const nn::NeuralNetwork net{nn::detail::Pairs{}, {{rnd.matrix(1, 2), rnd.point(1)}},
-                                {nn::Activation::identity}};
+    const nn::NeuralNetwork net{
+        nn::detail::Pairs{}, {{rnd.matrix(1, 2), rnd.point(1)}}, {nn::Activation::identity}};
     const NeurNetContrSys sys(plant, net, 0.1);
     Rng rng(5);
     int inside = 0, total = 0;
@@ -74,8 +78,8 @@ void aux_starts(oracle::Random &rnd) {
         const Tensor y = priv_inward_starts(X0, x0);
         for (int64_t j = 0; j < 8; ++j) {
             const Tensor p = y.slice(0, j, j + 1).squeeze(0);
-            const std::string what = std::string(box ? "box" : "tilted") + " start " +
-                                     std::to_string(j);
+            const std::string what =
+                std::string(box ? "box" : "tilted") + " start " + std::to_string(j);
             inside += aux_compare(X0, p, box, what) ? 1 : 0;
             aux_compare(X0, c + (p - c) * 1.5, box, what + " pushed out");
             ++total;
@@ -86,14 +90,19 @@ void aux_starts(oracle::Random &rnd) {
 
 /// Polynomial zonotopes of distinct factors, of a product, a square and a repeated factor.
 void aux_exponents() {
-    const std::vector<Exponents> cases{{{1, 0}, {0, 1}}, {{0, 1}, {1, 0}}, {{1, 0}, {1, 1}},
-                                       {{2, 0}, {0, 1}}, {{1, 0}, {1, 0}}, {{0, 0}, {0, 1}},
+    const std::vector<Exponents> cases{{{1, 0}, {0, 1}},
+                                       {{0, 1}, {1, 0}},
+                                       {{1, 0}, {1, 1}},
+                                       {{2, 0}, {0, 1}},
+                                       {{1, 0}, {1, 0}},
+                                       {{0, 0}, {0, 1}},
                                        {}};
     int holds = 0;
     for (const Exponents &E : cases) {
         const auto h = static_cast<int64_t>(E.size());
         // generators that differ, so that none is merged or dropped
         std::vector<double> g;
+        g.reserve(std::size_t(2 * h));
         for (int64_t k = 0; k < 2 * h; ++k) {
             g.push_back(double(k + 1) / 8);
         }

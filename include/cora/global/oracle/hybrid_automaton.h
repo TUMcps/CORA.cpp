@@ -168,13 +168,11 @@ struct HybridAutomaton {
                      const cora::dynamics::HybridReachProblem &problem,
                      const cora::dynamics::alg::HybridStandard &alg, int64_t fuel = 100);
 
-    /// The locations that instant transitions enter from `start_location`, in order, and whether
-    /// the last one had been left before (`hybridAutomaton.instantJumps`); targets[i] is the
-    /// target of the instant transition of location i, -1 without one. A livelock makes jumps
-    /// without end, else no location repeats and the last has no instant transition
-    /// (`HybridAutomaton.instantJumps_spec`).
-    static std::pair<std::vector<int64_t>, bool>
-    instant_jumps(const std::vector<int64_t> &targets, int64_t start_location);
+    /// The locations that instant transitions enter from `start_location`, and whether one repeats,
+    /// a livelock (`hybridAutomaton.instantJumps`, `HybridAutomaton.instantJumps_spec`); targets[i]
+    /// is the target of the instant transition of location i, -1 without one.
+    static std::pair<std::vector<int64_t>, bool> instant_jumps(const std::vector<int64_t> &targets,
+                                                               int64_t start_location);
 };
 
 } // namespace cora::lean

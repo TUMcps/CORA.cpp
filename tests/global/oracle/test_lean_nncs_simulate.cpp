@@ -17,8 +17,10 @@
 
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
@@ -29,6 +31,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -46,9 +49,7 @@ namespace {
 
 using Vars = std::vector<Expr>;
 
-Vars aux_field(const Vars &x, const Vars &u) {
-    return {x[1], u[0] - sin(x[0]) - 0.2 * x[1]};
-}
+Vars aux_field(const Vars &x, const Vars &u) { return {x[1], u[0] - sin(x[0]) - 0.2 * x[1]}; }
 
 Json aux_trees(const Vars &f, int64_t n) {
     Json trees = Json::array();
@@ -60,6 +61,7 @@ Json aux_trees(const Vars &f, int64_t n) {
 }
 
 void aux_loop(oracle::Random &rnd) {
+    // a controller of one linear layer, a horizon that cuts the last period and inner step
     const Tensor W = rnd.matrix(1, 2), b = rnd.point(1);
     const NeuralNetwork nn({Linear(W, b)});
     const double dt = 0.1, t_final = 0.25, time_step = 0.04;
@@ -85,17 +87,18 @@ void aux_loop(oracle::Random &rnd) {
             substeps.push(int64_t(grid.substeps));
         }
     }
-    const lean::Reply reply = lean::ask(
-        "neurNetContrSys.simulateRk4",
-        {{"n", 2},
-         {"m", 1},
-         {"f", lean::Wire(aux_trees(aux_field(x, {Expr::var(2)}), 2), lean::dtype())},
-         {"ctrl", lean::Wire(aux_trees(control, 2), lean::dtype())},
-         {"p", 20},
-         {"x0", lean::Tensor(x0.matrix_transpose())},
-         {"lengths", lean::Wire(lengths, lean::dtype())},
-         {"h", lean::Tensor(Tensor::from_data(h, {int64_t(h.size()), 1}))},
-         {"substeps", lean::Wire(substeps, lean::dtype())}});
+    // the run of the oracle over these periods
+    const lean::Reply reply =
+        lean::ask("neurNetContrSys.simulateRk4",
+                  {{"n", 2},
+                   {"m", 1},
+                   {"f", lean::Wire(aux_trees(aux_field(x, {Expr::var(2)}), 2), lean::dtype())},
+                   {"ctrl", lean::Wire(aux_trees(control, 2), lean::dtype())},
+                   {"p", 20},
+                   {"x0", lean::Tensor(x0.matrix_transpose())},
+                   {"lengths", lean::Wire(lengths, lean::dtype())},
+                   {"h", lean::Tensor(Tensor::from_data(h, {int64_t(h.size()), 1}))},
+                   {"substeps", lean::Wire(substeps, lean::dtype())}});
     const std::vector<lean::Tensor> states = reply.get<std::vector<lean::Tensor>>("x");
     test::check(states.size() == std::size_t(mine.num_steps()), "the number of points");
     for (std::size_t k = 0; k < states.size() && int64_t(k) < mine.num_steps(); ++k) {

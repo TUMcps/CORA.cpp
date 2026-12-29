@@ -18,6 +18,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <string>
 
 using namespace cora;

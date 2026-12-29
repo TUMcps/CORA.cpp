@@ -2,8 +2,8 @@
 //
 // Where priv_krylov_scale moves a system, its matrix, start vectors and rows are the ones of
 // linearSys.scaledSystem (Krylov.scaledSystemFloat) at the same exponents, entry by entry, and the
-// run of the oracle says that they are exact: then they are S^-1 A S, S^-1 v and C S without rounding
-// and C' e^{tA'} v' = C e^{tA} v (Krylov.scaledSystemFloat_exact).
+// run of the oracle says that they are exact: then they are S^-1 A S, S^-1 v and C S without
+// rounding and C' e^{tA'} v' = C e^{tA} v (Krylov.scaledSystemFloat_exact).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
@@ -57,6 +57,7 @@ Vec aux_dense(const std::vector<int64_t> &start, const std::vector<int64_t> &col
 /// The data of CORA.cpp in the states S^-1 x against the oracle's; whether there is a scaling.
 bool aux_compare(const std::string &what, const Tensor &A, const std::vector<Vec> &starts,
                  const Tensor &C, double horizon) {
+    // the sparse form of A that the Krylov projection takes
     const int64_t n = A.shape()[0];
     HostMatVec M{n, std::make_shared<cora::SparseMatrix>(cora::SparseMatrix::from_dense(A)),
                  std::nullopt};
@@ -71,9 +72,10 @@ bool aux_compare(const std::string &what, const Tensor &A, const std::vector<Vec
         flat.insert(flat.end(), starts[v].begin(), starts[v].end());
         mine.insert(mine.end(), vectors[v].begin(), vectors[v].end());
     }
-    const auto theirs = cora::lean::scaled_system(
-        A, Tensor::from_data(flat, {int64_t(starts.size()), n}), C,
-        std::vector<int64_t>(e.begin(), e.end()));
+    // the same scaling by the oracle, on CORA.cpp's exponents
+    const auto theirs =
+        cora::lean::scaled_system(A, Tensor::from_data(flat, {int64_t(starts.size()), n}), C,
+                                  std::vector<int64_t>(e.begin(), e.end()));
     test::check(theirs.has_value(), what + ": exact");
     if (!theirs) {
         return true;

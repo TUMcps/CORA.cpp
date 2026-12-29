@@ -19,6 +19,8 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/hybrid_automaton.h"
@@ -65,19 +67,20 @@ HybridAutomaton aux_automaton(const std::vector<int64_t> &targets) {
 
 /// The branches of reach from `start` against the oracle's locations; whether it is a livelock.
 bool aux_compare(const std::vector<int64_t> &targets, int64_t start, const std::string &what) {
+    // one time step: the instant transitions fire before any time passes
     alg::HybridStandard options;
     options.time_step = {0.5};
     options.flow = {alg::Standard{}};
     options.guard_intersect = alg::ZonoGirard{};
-    const Specification safe =
-        Specification::safe_set(Polytope(Tensor({{1.0}}), Tensor({100.0})));
-    const HybridReachSet R = aux_automaton(targets).reach(
-        {.initial_set = Zonotope(Tensor({0.0}), Tensor::eye(1) * 0.1),
-         .start_location = start,
-         .t_final = 1.0},
-        options, {{safe}});
+    const Specification safe = Specification::safe_set(Polytope(Tensor({{1.0}}), Tensor({100.0})));
+    const HybridReachSet R =
+        aux_automaton(targets).reach({.initial_set = Zonotope(Tensor({0.0}), Tensor::eye(1) * 0.1),
+                                      .start_location = start,
+                                      .t_final = 1.0},
+                                     options, {{safe}});
     const auto [locations, livelock] = cora::lean::HybridAutomaton::instant_jumps(targets, start);
     std::vector<int64_t> mine;
+    mine.reserve(R.branches.size());
     for (const auto &branch : R.branches) {
         mine.push_back(branch.location);
     }

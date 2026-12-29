@@ -24,17 +24,19 @@
 #include "constructor_testing.h"
 #include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -184,6 +186,7 @@ void aux_reset(oracle::Random &rnd) {
 /// The level set of two constraints: the values of its functions at a point, the dimension and the
 /// comparisons.
 void aux_level_set(oracle::Random &rnd) {
+    // two constraints, an inequality and an equality
     const Vars x = aux_vars(0, 2);
     const Vars f = {x[0] * x[0] + x[1] - 1.0, sin(x[1]) - x[0]};
     const LevelSet L(f, 2, {CompOp::le, CompOp::eq});
@@ -193,19 +196,20 @@ void aux_level_set(oracle::Random &rnd) {
     for (const CompOp op : L.comp_ops()) {
         ops.push(Json(int(op)));
     }
-    const lean::Reply reply = lean::ask(
-        "levelSet.build", {{"n", L.dim()},
-                           {"m", 0},
-                           {"f", lean::Wire(aux_trees(f, 2), oracle::dtype())},
-                           {"x", lean::Tensor(at.expand_dims(-1))},
-                           {"u", lean::Tensor(Tensor::zeros({0, 1}))},
-                           {"ops", lean::Wire(ops, "")}});
+    // the build from the trees of the constraints and their comparisons
+    const lean::Reply reply =
+        lean::ask("levelSet.build", {{"n", L.dim()},
+                                     {"m", 0},
+                                     {"f", lean::Wire(aux_trees(f, 2), oracle::dtype())},
+                                     {"x", lean::Tensor(at.expand_dims(-1))},
+                                     {"u", lean::Tensor(Tensor::zeros({0, 1}))},
+                                     {"ops", lean::Wire(ops, "")}});
     test::check(reply.get<int64_t>("n") == 2, "levelSet: the dimension");
     test::check(reply.get<std::vector<int64_t>>("ops") == std::vector<int64_t>{0, 2},
                 "levelSet: the comparisons");
     const std::vector<double> p = at.data();
-    aux_same_values("levelSet: f",
-                    Tensor({L.equations()[0].eval(p), L.equations()[1].eval(p)}), reply, "y");
+    aux_same_values("levelSet: f", Tensor({L.equations()[0].eval(p), L.equations()[1].eval(p)}),
+                    reply, "y");
 }
 
 /// The closed loop of a plant and a network: the plant at a point, the sampling period and the
@@ -217,14 +221,14 @@ void aux_neur_net(oracle::Random &rnd) {
     const NeurNetContrSys sys(plant, net, 0.1);
     const Tensor x = rnd.point(2), u = rnd.point(1);
     const Vars xs = aux_vars(0, 2), us = aux_vars(2, 1);
-    const lean::Reply reply = lean::ask(
-        "neurNetContrSys.build",
-        {{"n", 2},
-         {"m", 1},
-         {"f", lean::Wire(aux_trees(aux_field(xs, us), 2), oracle::dtype())},
-         {"x", lean::Tensor(x.expand_dims(-1))},
-         {"u", lean::Tensor(u.expand_dims(-1))},
-         {"dt", sys.dt()}});
+    const lean::Reply reply =
+        lean::ask("neurNetContrSys.build",
+                  {{"n", 2},
+                   {"m", 1},
+                   {"f", lean::Wire(aux_trees(aux_field(xs, us), 2), oracle::dtype())},
+                   {"x", lean::Tensor(x.expand_dims(-1))},
+                   {"u", lean::Tensor(u.expand_dims(-1))},
+                   {"dt", sys.dt()}});
     test::check(reply.get<int64_t>("n") == sys.plant().dim() &&
                     reply.get<int64_t>("m") == sys.plant().input_dim(),
                 "neurNetContrSys: the sizes");

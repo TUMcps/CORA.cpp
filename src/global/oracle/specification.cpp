@@ -21,6 +21,8 @@
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/request.h"
 
+#include <vector>
+
 namespace cora::lean {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -39,6 +41,7 @@ Wire aux_polytope(const Tensor &A, const Tensor &b) {
 
 // ===========================================  MAIN  =========================================== //
 
+// specification.check, one overload per class of the set
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Interval &I) {
     return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"I", I}})
@@ -51,6 +54,7 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
         .get<bool>("value");
 }
 
+// a capsule and a constrained polynomial zonotope
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Capsule &C) {
     return ask("specification.check", {{"set", aux_polytope(A, b)}, {"kind", kind}, {"C", C}})

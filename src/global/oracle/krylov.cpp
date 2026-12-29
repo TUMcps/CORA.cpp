@@ -17,6 +17,7 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace cora::lean {

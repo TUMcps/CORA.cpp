@@ -381,6 +381,7 @@ Json PolyZonotope::to_json() const {
 }
 
 PolyZonotope PolyZonotope::from_json(const std::string &dtype, const Json &j) {
+    // the sparse exponents first: the number of factors is read with them
     cora::sets::Exponents Exp = aux_exponents_of(j.at("Exp"));
     // a reply without identifiers numbers the factors of the exponent matrix 1, ..., p
     std::vector<int64_t> id;
@@ -393,6 +394,7 @@ PolyZonotope PolyZonotope::from_json(const std::string &dtype, const Json &j) {
             id.push_back(k);
         }
     }
+    // the set, its sparse exponents and identifiers as read
     return {Tensor::from_json(dtype, j.at("c")),
             Tensor::from_json(dtype, j.at("G")),
             Tensor::from_json(dtype, j.at("GI")),
@@ -408,8 +410,7 @@ bool PolyZonotope::is_its_zonotope(int64_t factors,
     for (const std::vector<int> &column : exponents) {
         columns.emplace_back(column.begin(), column.end());
     }
-    return ask("polyZonotope.isItsZonotope",
-               {{"factors", factors}, {"exponents", Wire(columns)}})
+    return ask("polyZonotope.isItsZonotope", {{"factors", factors}, {"exponents", Wire(columns)}})
         .get<bool>("value");
 }
 
