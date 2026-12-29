@@ -5,7 +5,8 @@
 // the same backend call, hands it to the oracle (linearSys.simulateExact:
 // LinearSys.simulateExact) and compares every point: bit for bit on lean, within 1e-12 on
 // the other backends; with an input and without one. A parametric linear system at given
-// parameters p is the linear system of its member A(p).
+// parameters p is the linear system of its member A(p). The exponential is certified by
+// linearSys.sampledDistance: it is within a distance of rounding size of the exact one.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
@@ -28,6 +29,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
+#include "sampled_oracle_testing.h"
 #include "testing.h"
 
 #include <cmath>
@@ -83,6 +85,7 @@ void aux_case(oracle::Random &rnd, int64_t n, int64_t m) {
         z = Tensor::concat({z, u->expand_dims(-1)}, -2);
     }
     const Tensor E = (M * dt).expm();
+    oracle::check_sampled_distance(M, std::nullopt, dt, E, "simulate, n = " + std::to_string(n));
     // 4. the oracle's points begin with CORA.cpp's states
     const cora::Json theirs =
         lean::ask("linearSys.simulateExact",
@@ -115,9 +118,11 @@ void aux_parametric(oracle::Random &rnd, int64_t n, int64_t m) {
     const Tensor A = sys.at(p).A();
     const Tensor M = Tensor::concat({Tensor::concat({A, B}, -1), A.zeros_like({m, n + m})}, -2);
     const Tensor z = Tensor::concat({x0.matrix_transpose(), u.expand_dims(-1)}, -2);
+    const Tensor E = (M * dt).expm();
+    oracle::check_sampled_distance(M, std::nullopt, dt, E, "parametric, n = " + std::to_string(n));
     const cora::Json theirs =
         lean::ask("linearSys.simulateExact",
-                  {{"E", lean::Tensor((M * dt).expm())}, {"z", lean::Tensor(z)}, {"steps", steps}})
+                  {{"E", lean::Tensor(E)}, {"z", lean::Tensor(z)}, {"steps", steps}})
             .get<cora::Json>("points");
     test::check(theirs.size() == points.size(), "parametric: the number of points");
     for (std::size_t k = 0; k < points.size() && k < theirs.size(); ++k) {

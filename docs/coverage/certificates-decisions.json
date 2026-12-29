@@ -4105,9 +4105,8 @@
   ]
  },
  "row_limits": {
-  "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points; the matrix exponential of a step is taken as computed",
-  "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters and its exponential are taken as computed",
-  "contDynamics/linearSys/reachInner": "the matrix exponential of a step is taken as computed",
+  "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points",
+  "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters is taken as computed",
   "contDynamics/contDynamics/derivatives": "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones",
   "others/ProbOccupancyPrediction/vehicleBodyDistribution": "the total probability is kept only where the new cells cover every widened old cell",
   "specification/stl/combineAtomicPropositions": "formulas whose predicates are linear comparisons: the polytope of each proposition (an outer set for strict comparisons); level sets of nonlinear ones are not compared",
@@ -4292,7 +4291,6 @@
   "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
  },
  "rows": {
-  "contDynamics/linearSys/linearSysDT": "the test takes the matrix exponential from CORA.cpp and proves how it is split; the exponential is what the function computes",
   "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
