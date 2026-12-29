@@ -156,6 +156,7 @@ bool aux_proved(const ZonoBundle &B, const Rows &points) {
         members.push(aux_wire(Z.center(), Z.generators(), Tensor::zeros({0, Z.nr_generators()}),
                               Tensor::zeros({0})));
     }
+    // one vector of factors for all members
     return aux_given("zonoBundle.provedPoints",
                      {{"n", Json(B.dim())},
                       {"members", members},
@@ -164,7 +165,9 @@ bool aux_proved(const ZonoBundle &B, const Rows &points) {
                      points);
 }
 
+/// By the solutions of the matrix inequality next to the points.
 bool aux_proved(const SpectraShadow &S, const Rows &points) {
+    // the largest distance is the bound that is asked for
     const ShadowRows rows = priv_shadow_rows(S.A());
     Json hints = Json::array();
     double reach = 0.0;
