@@ -1,5 +1,5 @@
 {
- "coralean_commit": "256a4502696c2500c1a14f88b4aa53702eb74ade",
+ "coralean_commit": "8bc15c5b9f0203f8245e4d3a7d8028c6ea393a07",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -416,10 +416,13 @@
    "status": "proven",
    "note": "the handler runs `Float.Capsule.reindex`; `Float.Capsule.reindex_exact` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_capsule.cpp"
+    "tests/global/oracle/test_lean_capsule.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
-    "contSet/capsule/lift_"
+    "contSet/capsule/lift_",
+    "contSet/contSet/lift",
+    "contSet/contSet/lift_"
    ]
   },
   "capsule.mtimes": {
@@ -548,6 +551,34 @@
     "contSet/capsule/radius"
    ]
   },
+  "capsule.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Capsule.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals with the exact root, the point of draws in their range lies in the capsule",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
+   ]
+  },
   "capsule.reduce": {
    "handler": "src/CORALean/Examples/Oracle/Ops/CapsuleOps.lean: handleCapsuleOp",
    "lean": [
@@ -630,10 +661,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_capsule.cpp"
+    "tests/global/oracle/test_lean_capsule.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
-    "contSet/capsule/volume_"
+    "contSet/capsule/volume_",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_"
    ]
   },
   "capsule.zonotope": {
@@ -1998,10 +2032,13 @@
    "status": "proven",
    "note": "the handler runs `Float.ConZonotope.reindex`; `Float.ConZonotope.reindex_exact` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_con_zonotope_maps.cpp"
+    "tests/global/oracle/test_lean_con_zonotope_maps.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
-    "contSet/conZonotope/lift_"
+    "contSet/conZonotope/lift_",
+    "contSet/contSet/lift",
+    "contSet/contSet/lift_"
    ]
   },
   "conZonotope.mtimes": {
@@ -3055,6 +3092,34 @@
    ],
    "rows": [
     "contSet/emptySet/radius"
+   ]
+  },
+  "emptySet.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Real.EmptySet.randPoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Real.EmptySet.randPoint_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "reals",
+   "note": "the empty set has no points and none are returned",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
    ]
   },
   "emptySet.representsa": {
@@ -7107,6 +7172,52 @@
     "contSet/interval/radius"
    ]
   },
+  "interval.randCorner": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Interval.randCornerFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.randCornerFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, every entry of the corner is a bound of the interval",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": []
+  },
+  "interval.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Interval.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point of fractions in [0, 1] lies in the interval",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
+   ]
+  },
   "interval.rdivide": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalOps.lean: handleIntervalOp",
    "lean": [
@@ -7672,9 +7783,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp"
    ],
    "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
     "contSet/interval/volume_"
    ]
   },
@@ -16144,6 +16258,34 @@
     "contSet/polyZonotope/quadMap"
    ]
   },
+  "polyZonotope.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.PolyZonotope.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
+   ]
+  },
   "polyZonotope.reduce": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
    "lean": [
@@ -18358,6 +18500,210 @@
     "specification/trajectoryAnalyzer/trajectoryAnalyzer"
    ]
   },
+  "road.convertInteractionMatrix": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.convertInteractionMatrix"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.convertInteractionMatrix_entry",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "every block entry stands at the place of its states and inputs",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/convertInteractionMatrix",
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData"
+   ]
+  },
+  "road.createPath": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.createPathFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.createPathFloat_steps",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, consecutive points lie one segment length apart along the heading",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/createPath"
+   ]
+  },
+  "road.deviationProbability": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.deviationProbabilityFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.deviationProbabilityFloat_mass",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, both the 16 probabilities and the displayed ones keep the total of the states' probabilities",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/deviationProbability"
+   ]
+  },
+  "road.rectangle": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.rectangleIsIntersecting"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.rectangleIsIntersecting_disjoint",
+     "states": "states the result"
+    }
+   ],
+   "status": "one-sided",
+   "note": "at the reals, rectangles reported apart are disjoint",
+   "tests": [
+    "tests/global/oracle/test_lean_road_rectangle.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/Rectangle"
+   ]
+  },
+  "road.rot2d": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.rot2dFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.rot2dFloat_rotates",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point is turned by the angle and keeps its length",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/rot2d",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData"
+   ]
+  },
+  "road.segCenter": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.segCenterFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.segCenterFloat_in_lane",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the center lies across the middle of the chord, inside the lane",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/segCenter"
+   ]
+  },
+  "road.segData": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.segDataFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.segDataFloat_in_lane",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the center lies across the middle of the chord, inside the lane",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/segData"
+   ]
+  },
+  "road.segPolytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.segPolytopeFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.segPolytopeFloat_tiles",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the corners lie across the lane, inside it and one segment apart",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/road/segPolytope"
+   ]
+  },
+  "road.vehicleBody": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RoadOps.lean: handleRoadOp",
+   "lean": [
+    "Road.vehicleBodyFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Road.vehicleBodyFloat_mass",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the new cells keep the total probability if they cover the widened old ones",
+   "tests": [
+    "tests/global/oracle/test_lean_road_geometry.cpp"
+   ],
+   "rows": [
+    "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/segmentCenter",
+    "others/ProbOccupancyPrediction/segmentData",
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution"
+   ]
+  },
   "rtl.and": {
    "handler": "src/CORALean/Examples/Oracle/Ops/RtlOps.lean: handleRtlOp",
    "lean": [
@@ -19340,9 +19686,11 @@
    "status": "reals",
    "note": "at the reals, every state satisfying the linear predicate lies in the polytope",
    "tests": [
-    "tests/global/oracle/test_lean_spec_analyzers.cpp"
+    "tests/global/oracle/test_lean_spec_analyzers.cpp",
+    "tests/global/oracle/test_lean_spec_combine.cpp"
    ],
    "rows": [
+    "specification/stl/combineAtomicPropositions",
     "specification/stl/convert2set",
     "specification/trajectoryAnalyzer/trajectoryAnalyzer"
    ]
@@ -22789,9 +23137,12 @@
    "status": "proven",
    "note": "the handler runs `Float.Zonotope.reindex`; `Float.Zonotope.reindex_exact` states what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_zonotope_measures.cpp"
    ],
    "rows": [
+    "contSet/contSet/lift",
+    "contSet/contSet/lift_",
     "contSet/zonotope/lift_"
    ]
   },
@@ -23567,6 +23918,38 @@
    ],
    "rows": [
     "contSet/zonotope/radius"
+   ]
+  },
+  "zonotope.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Zonotope.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point of factors in [-1, 1] lies in the zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp",
+    "tests/global/oracle/test_lean_simulate_random.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/simulateRandom",
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "hybridDynamics/hybridAutomaton/simulateRandom",
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
    ]
   },
   "zonotope.reduce": {
@@ -26043,6 +26426,50 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_cont_set_dispatch.cpp": {
+   "ops": [
+    "capsule.lift",
+    "capsule.volume",
+    "conZonotope.lift",
+    "interval.volume",
+    "zonotope.lift"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/contSet/lift": {
+     "ops": [
+      "capsule.lift",
+      "conZonotope.lift",
+      "zonotope.lift"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/lift_": {
+     "ops": [
+      "capsule.lift",
+      "conZonotope.lift",
+      "zonotope.lift"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/volume": {
+     "ops": [
+      "capsule.volume",
+      "interval.volume"
+     ],
+     "certified": false
+    },
+    "contSet/contSet/volume_": {
+     "ops": [
+      "capsule.volume",
+      "interval.volume"
+     ],
+     "certified": false
     }
    }
   },
@@ -35680,6 +36107,246 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_rand_point.cpp": {
+   "ops": [
+    "capsule.randPoint",
+    "emptySet.randPoint",
+    "interval.randCorner",
+    "interval.randPoint",
+    "polyZonotope.randPoint",
+    "zonotope.randPoint"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/contSet/randPoint": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/contSet/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/emptySet/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/interval/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/polyZonotope/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/zonotope/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/intervalMatrix/randPoint": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/matZonotope/randPoint": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_road_geometry.cpp": {
+   "ops": [
+    "road.convertInteractionMatrix",
+    "road.createPath",
+    "road.deviationProbability",
+    "road.rot2d",
+    "road.segCenter",
+    "road.segData",
+    "road.segPolytope",
+    "road.vehicleBody"
+   ],
+   "certified": true,
+   "rows": {
+    "others/ProbOccupancyPrediction/convertInteractionMatrix": {
+     "ops": [
+      "road.convertInteractionMatrix"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/getPolytopeForSegment": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.deviationProbability",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope",
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/rot2d": {
+     "ops": [
+      "road.rot2d"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/segmentCenter": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.deviationProbability",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope",
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/segmentData": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.deviationProbability",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope",
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/ProbOccupancyPrediction/vehicleBodyDistribution": {
+     "ops": [
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/createPath": {
+     "ops": [
+      "road.createPath"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/deviationProbability": {
+     "ops": [
+      "road.deviationProbability"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/segCenter": {
+     "ops": [
+      "road.segCenter"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/segData": {
+     "ops": [
+      "road.segData"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/road/segPolytope": {
+     "ops": [
+      "road.segPolytope"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_road_rectangle.cpp": {
+   "ops": [
+    "road.rectangle"
+   ],
+   "certified": true,
+   "rows": {
+    "others/ProbOccupancyPrediction/Rectangle": {
+     "ops": [
+      "road.rectangle"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_same_function.cpp": {
    "ops": [
     "levelSet.compactExact",
@@ -36304,6 +36971,32 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_simulate_random.cpp": {
+   "ops": [
+    "zonotope.randPoint"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/simulateRandom": {
+     "ops": [
+      "zonotope.randPoint"
+     ],
+     "certified": false
+    },
+    "hybridDynamics/hybridAutomaton/simulateRandom": {
+     "ops": [
+      "zonotope.randPoint"
+     ],
+     "certified": false
+    },
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom": {
+     "ops": [
+      "zonotope.randPoint"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_sparse_matrix.cpp": {
    "ops": [
     "sparseMatrix.ops"
@@ -36453,6 +37146,21 @@
       "stl.in",
       "stl.polytope2stl",
       "trajectoryAnalyzer.analyze"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spec_combine.cpp": {
+   "ops": [
+    "stl.convert2set"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/stl/combineAtomicPropositions": {
+     "ops": [
+      "stl.convert2set"
      ],
      "certified": true,
      "kind": "reals"
