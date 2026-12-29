@@ -12,6 +12,7 @@
 //           bool res = priv_point_proved(H, p, tol);
 //           bool res = priv_interior_proved(H, tol);
 //           bool res = priv_interior_proved(members, H, tol);
+//           ExactVector y = priv_repaired_factors(M, t, noise, x);
 //
 // Inputs:
 //           H - a single constrained zonotope on the host
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -43,6 +44,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "sets/con_zonotope/private/priv_exact_factors.h"
 #include "cora/global/linprog.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/exact_rational.h"
@@ -260,24 +262,13 @@ std::optional<Qs> aux_middle_hint(const HostConZonotope &H) {
     return mean;
 }
 
-/// The factors x moved onto the rows M x = t: those within `noise` of a face on it, the others by
-/// a solution of what is missing; x on the faces where there is none.
-Qs aux_repaired(const std::vector<Qs> &M, const Qs &t, const Q &noise, Qs x) {
+/// The factors, those within `noise` of a face of the unit box on it.
+Qs aux_on_faces(Qs x, const Q &noise) {
     for (Q &v : x) {
         if (Q(1) - noise <= v) {
             v = Q(1);
         } else if (v <= noise - Q(1)) {
             v = Q(-1);
-        }
-    }
-    const std::vector<std::size_t> free = aux_free(x);
-    Qs miss;
-    for (std::size_t k = 0; k < t.size(); ++k) {
-        miss.push_back(t[k] - aux_dot(M[k], x));
-    }
-    if (const std::optional<Qs> d = exact_solve(aux_columns(M, free), miss, free.size())) {
-        for (std::size_t a = 0; a < free.size(); ++a) {
-            x[free[a]] = x[free[a]] + (*d)[a];
         }
     }
     return x;
@@ -324,8 +315,8 @@ std::pair<std::vector<Qs>, Qs> aux_point_rows(const Exact &S, const Qs &q) {
 /// the point p.
 bool aux_near_repaired(const Exact &S, const Qs &reach, const Qs &p, const std::vector<Qs> &M,
                        const Qs &t, const Qs &x) {
-    return aux_near(S, reach, p, aux_repaired(M, t, Q(), x)) ||
-           aux_near(S, reach, p, aux_repaired(M, t, Q::pow2(-40), x));
+    return aux_near(S, reach, p, priv_repaired_factors(M, t, Q(), x)) ||
+           aux_near(S, reach, p, priv_repaired_factors(M, t, Q::pow2(-40), x));
 }
 
 /// Whether a direction of the factors off the faces keeps the constraints, moves the point along
@@ -351,7 +342,7 @@ bool aux_moves(const Exact &S, const Qs &y, const std::vector<std::size_t> &free
 
 /// Whether the factors x, moved onto the constraints, prove an interior point.
 bool aux_interior(const Exact &S, double tol, const Qs &x) {
-    const Qs y = aux_repaired(S.A, S.b, Q::pow2(-30), x);
+    const Qs y = priv_repaired_factors(S.A, S.b, Q::pow2(-30), x);
     if (!aux_is_factor(S, y)) {
         return false;
     }
@@ -368,6 +359,29 @@ bool aux_interior(const Exact &S, double tol, const Qs &x) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+ExactVector priv_repaired_factors(const std::vector<ExactVector> &M, const ExactVector &t,
+                                  const ExactRational &noise, ExactVector x) {
+    // 1. the factors near a face on it
+    x = aux_on_faces(std::move(x), noise);
+    // 2. the others
+    const std::vector<std::size_t> free = aux_free(x);
+    // 3. room for what the equations miss
+    Qs miss;
+    miss.reserve(t.size());
+    // 4. of every equation
+    for (std::size_t k = 0; k < t.size(); ++k) {
+        miss.push_back(t[k] - aux_dot(M[k], x));
+    }
+    // 5. met by the others, if they can
+    if (const std::optional<Qs> d = exact_solve(aux_columns(M, free), miss, free.size())) {
+        for (std::size_t a = 0; a < free.size(); ++a) {
+            x[free[a]] = x[free[a]] + (*d)[a];
+        }
+    }
+    // 6. the moved factors
+    return x;
+}
 
 bool priv_point_proved(const HostConZonotope &H, const std::vector<double> &p, double tol) {
     // 1. the solver's factors of the point

@@ -3977,6 +3977,86 @@
     "Float.SpectraShadow.supportCertified_outer",
     "Float.SpectraShadow.pointCertified_sound"
    ]
+  },
+  "nonlinearSys.isequalExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "lean": [
+    "DynExpr.sameFunction"
+   ],
+   "theorems": [
+    "DynExpr.sameFunction_eval"
+   ]
+  },
+  "nonlinearReset.isequalExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "lean": [
+    "DynExpr.sameFunction"
+   ],
+   "theorems": [
+    "DynExpr.sameFunction_eval"
+   ]
+  },
+  "levelSet.isequalExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "lean": [
+    "Float.LevelSet.isequalTrees"
+   ],
+   "theorems": [
+    "Float.LevelSet.isequalTrees_exact"
+   ]
+  },
+  "levelSet.compactExact": {
+   "status": "proven",
+   "reason": "the handler runs `LevelSet.compactTrees`: the points stay the same",
+   "lean": [
+    "Float.LevelSet.compactTrees"
+   ],
+   "theorems": [
+    "Float.LevelSet.compactTrees_exact"
+   ]
+  },
+  "polyZonotope.containsExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven",
+   "lean": [
+    "Float.PolyZonotope.containsCertified"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.containsCertified_sound"
+   ]
+  },
+  "conPolyZono.containsExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven",
+   "lean": [
+    "Float.ConPolyZono.containsCertified"
+   ],
+   "theorems": [
+    "Float.ConPolyZono.containsCertified_sound"
+   ]
+  },
+  "linearSysDT.conformExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'conformant' is proven",
+   "lean": [
+    "LinearSysDT.conformCertified"
+   ],
+   "theorems": [
+    "LinearSysDT.conformCertified_sound"
+   ]
+  },
+  "polyZonotope.isPolytope": {
+   "status": "one-sided",
+   "reason": "only the answer 'is a polytope' is proven",
+   "lean": [
+    "Float.PolyZonotope.isPolytope"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.isPolytope_sound"
+   ]
   }
  },
  "trivial": {
@@ -4417,7 +4497,20 @@
   "contSet/spectraShadow/contains_": "the answer 'contained' for points",
   "contSet/spectraShadow/isBounded": "the answer 'bounded', a set that linear inequalities of its variables describe",
   "contSet/spectraShadow/isFullDim": "the answer 'full-dimensional'",
-  "contSet/spectraShadow/representsa_": "the answer 'yes' for the empty set, the origin and a point, a set that linear inequalities of its variables describe"
+  "contSet/spectraShadow/representsa_": "the answer 'yes' for the empty set, the origin and a point, a set that linear inequalities of its variables describe",
+  "contDynamics/nonlinearSys/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/ne": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/ne": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contSet/levelSet/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contSet/levelSet/compact_": "tolerance 0",
+  "contSet/polyZonotope/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
+  "contSet/conPolyZono/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
+  "contDynamics/linearSysDT/isconform_dyn": "the answer that a measurement is inside, up to the tolerance",
+  "contDynamics/contDynamics/isconform": "linear discrete-time systems, the algorithm 'dyn', the answer that a measurement is inside",
+  "contSet/polyZonotope/isPolytope": "the answer 'is a polytope'"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

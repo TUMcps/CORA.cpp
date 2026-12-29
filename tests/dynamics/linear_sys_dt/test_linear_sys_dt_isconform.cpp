@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-November-2026
-// Last update:   25-December-2026
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -24,6 +24,7 @@
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -176,6 +177,21 @@ void measurements_on_the_boundary(const std::string &b) {
 }
 
 
+/// While the programs are checked, exact factors decide: x+ = x / 2 from [-1, 1] at tolerance 0.
+void proofs_at_the_boundary(const std::string &b) {
+    const LinProgCheckScope checked("on");
+    const LinearSysDT sys(Tensor({{0.5}}), 0.1);
+    ReachProblem<> P;
+    P.initial_set = Zonotope(test::vec({0.0}), Tensor({{1.0}}));
+    const double above = std::nextafter(0.25, 1.0);
+    const Tensor y = Tensor::from_data({1.0, 0.5, 0.25, -1.0, -0.5, above}, Shape{1, 2, 3, 1});
+    const Trajectory suite(std::nullopt, Tensor::zeros({1, 1, 1, 1}), y, {}, 0.1);
+    check(sys.isconform(suite, P, 0.0).inside.data() ==
+              std::vector<double>{1.0, 1.0, 1.0, 1.0, 1.0, 0.0},
+          b + ": the last output is above its bound");
+    check(sys.isconform(suite, P, 1e-12).conform, b + ": up to a tolerance");
+}
+
 /// Wrong problems are refused.
 void wrong_problems_are_refused(const std::string &b) {
     const LinearSysDT sys = aux_system();
@@ -204,6 +220,7 @@ int main() {
         known_sets_conform(b);
         the_infinite_horizon(b);
         measurements_on_the_boundary(b);
+        proofs_at_the_boundary(b);
         wrong_problems_are_refused(b);
     });
     return test::finish("linearSysDT isconform");

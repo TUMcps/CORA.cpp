@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("26f6c5efe0342b0d117d3251671325b64e43aa6d")
+PROOF_COMMIT("ae8069f77422bb1f4ff4bb1f1258b5d13d9ba354")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -154,6 +154,12 @@ PROOF_OP("capsule.zonotope", proven, "", "CORALean.Float.Capsule.zonotope_contai
 PROOF_OP("conPolyZono.and", proven, "", "CORALean.Float.ConPolyZono.intersection_outer", "")
 PROOF_OP("conPolyZono.cartProd", proven, "", "CORALean.Float.ConPolyZono.cartProd_exact", "")
 PROOF_OP("conPolyZono.compact", proven, "", "CORALean.Float.ConPolyZono.compact_outer", "")
+PROOF_OP(
+    "conPolyZono.containsExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'contained' is proven",
+    "",
+    "")
 PROOF_OP("conPolyZono.convHull", proven, "", "CORALean.Float.ConPolyZono.convHull_outer", "")
 PROOF_OP(
     "conPolyZono.dim",
@@ -1364,6 +1370,7 @@ PROOF_OP(
     "sound",
     "")
 PROOF_OP("krylov.windows", proven, "", "CORALean.Float.Krylov.windowsFloat_outer", "")
+PROOF_OP("levelSet.compactExact", proven, "", "CORALean.Float.LevelSet.compactTrees_exact", "")
 PROOF_OP("levelSet.complement", proven, "", "CORALean.Float.ExprLevelSet.complement_exact", "")
 PROOF_OP(
     "levelSet.decideBox",
@@ -1377,6 +1384,13 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.LevelSet.intersectSoundFloat_outer",
+    "")
+PROOF_OP(
+    "levelSet.isequalExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven, for functions that agree multiplied out or operation by operation",
+    "",
     "")
 PROOF_OP("levelSet.lift", proven, "", "CORALean.Float.ExprLevelSet.lift_exact", "")
 PROOF_OP(
@@ -1717,6 +1731,12 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("linearSysDT.computeGO", proven, "", "CORALean.LinearSysDT.generalOutputFloat_outer", "")
+PROOF_OP(
+    "linearSysDT.conformExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'conformant' is proven",
+    "",
+    "")
 PROOF_OP(
     "linearSysDT.observeInterval",
     proven,
@@ -2392,6 +2412,13 @@ PROOF_OP(
     "",
     "CORALean.NonlinearReset.FloatModel.ofDynExpr_encloses",
     "")
+PROOF_OP(
+    "nonlinearReset.isequalExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven, for functions that agree multiplied out or operation by operation",
+    "",
+    "")
 PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
@@ -2418,6 +2445,13 @@ PROOF_OP(
     proven,
     "",
     "CORALean.NonlinearReset.FloatModel.Encloses.synchronize",
+    "")
+PROOF_OP(
+    "nonlinearSys.isequalExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'equal' at tolerance 0 is "
+    "proven, for functions that agree multiplied out or operation by operation",
+    "",
     "")
 PROOF_OP(
     "nonlinearSys.linReach",
@@ -2725,6 +2759,12 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.constructor", proven, "", "CORALean.Float.PolyZonotope.construct_outer", "")
 PROOF_OP(
+    "polyZonotope.containsExact",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'contained' is proven",
+    "",
+    "")
+PROOF_OP(
     "polyZonotope.convHull",
     proven,
     "",
@@ -2764,6 +2804,12 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.PolyZonotope.isIntersectingHPolytope_sound",
+    "")
+PROOF_OP(
+    "polyZonotope.isPolytope",
+    conditional,
+    "a certificate of the kind `one-sided` only: only the answer 'is a polytope' is proven",
+    "",
     "")
 PROOF_OP("polyZonotope.isequal", proven, "", "CORALean.Float.PolyZonotope.isequal_sound", "")
 PROOF_OP("polyZonotope.jacobian", proven, "", "CORALean.Float.PolyZonotope.jacobian_outer", "")
@@ -4058,6 +4104,11 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 // the rows: key, why it is not certified whatever its operations say, its operations, what a
 // certified one is restricted to
 PROOF_ROW(
+    "contDynamics/contDynamics/isconform",
+    "",
+    "linearSysDT.conformExact",
+    "linear discrete-time systems, the algorithm 'dyn', the answer that a measurement is inside")
+PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
     "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly "
@@ -4241,6 +4292,11 @@ PROOF_ROW(
     "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
     "constrained zonotopes")
 PROOF_ROW(
+    "contDynamics/linearSysDT/isconform_dyn",
+    "",
+    "linearSysDT.conformExact",
+    "the answer that a measurement is inside, up to the tolerance")
+PROOF_ROW(
     "contDynamics/linearSysDT/linearSysDT",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
@@ -4410,6 +4466,13 @@ PROOF_ROW(
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
 PROOF_ROW(
+    "contDynamics/nonlinearSys/eq",
+    "",
+    "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
+    "isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
+PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
     "neurNetContrSys.reach neurNetContrSys.reachPoly nonlinearSys.linReach nonlinearSys.reach "
@@ -4420,6 +4483,12 @@ PROOF_ROW(
     "",
     "nonlinearSys.linReachAdaptive nonlinearSys.reachAdaptive",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/isequal",
+    "",
+    "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
@@ -4432,6 +4501,13 @@ PROOF_ROW(
     "only unproven steps call it, no test compares its result",
     "nonlinearSys.linReach nonlinearSys.reach",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/ne",
+    "",
+    "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
+    "isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/nonlinearSys",
     "",
@@ -4570,6 +4646,11 @@ PROOF_ROW(
     "conPolyZono.linComb conPolyZono.mtimes conPolyZono.ofZonotope conPolyZono.plus "
     "conPolyZono.project conPolyZono.reduce",
     "")
+PROOF_ROW(
+    "contSet/conPolyZono/contains_",
+    "",
+    "conPolyZono.containsExact polyZonotope.containsExact",
+    "the answer 'contained' for points with the method 'approx', without a tolerance")
 PROOF_ROW("contSet/conPolyZono/convHull_", "", "conPolyZono.convHull", "")
 PROOF_ROW("contSet/conPolyZono/dim", "", "conPolyZono.dim", "")
 PROOF_ROW(
@@ -5268,9 +5349,16 @@ PROOF_ROW("contSet/interval/zonoBundle", "", "interval.zonoBundle zonotope.zonoB
 PROOF_ROW("contSet/interval/zonotope", "", "interval.zonotope", "")
 PROOF_ROW("contSet/levelSet/Inf", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/and_", "", "levelSet.intersectSound", "")
+PROOF_ROW("contSet/levelSet/compact_", "", "levelSet.compactExact", "tolerance 0")
 PROOF_ROW("contSet/levelSet/contains_", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/empty", "", "levelSet.decideBox", "")
 PROOF_ROW("contSet/levelSet/isIntersecting_", "", "levelSet.decideBox", "")
+PROOF_ROW(
+    "contSet/levelSet/isequal",
+    "",
+    "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
 PROOF_ROW("contSet/levelSet/lift_", "", "levelSet.lift", "")
 PROOF_ROW(
     "contSet/levelSet/not",
@@ -5287,6 +5375,11 @@ PROOF_ROW("contSet/polyZonotope/cartProd_", "", "polyZonotope.cartProd", "")
 PROOF_ROW("contSet/polyZonotope/center", "", "polyZonotope.center", "")
 PROOF_ROW("contSet/polyZonotope/compact_", "", "polyZonotope.compact", "")
 PROOF_ROW("contSet/polyZonotope/conPolyZono", "", "conPolyZono.ofPolyZonotope", "")
+PROOF_ROW(
+    "contSet/polyZonotope/contains_",
+    "",
+    "conPolyZono.containsExact polyZonotope.containsExact",
+    "the answer 'contained' for points with the method 'approx', without a tolerance")
 PROOF_ROW("contSet/polyZonotope/convHull_", "", "polyZonotope.convHull", "")
 PROOF_ROW("contSet/polyZonotope/cubMap", "", "polyZonotope.cubMap", "")
 PROOF_ROW("contSet/polyZonotope/dim", "", "polyZonotope.dim", "")
@@ -5297,6 +5390,11 @@ PROOF_ROW("contSet/polyZonotope/interval", "", "polyZonotope.interval", "")
 PROOF_ROW("contSet/polyZonotope/isBounded", "", "polyZonotope.isBounded", "")
 PROOF_ROW("contSet/polyZonotope/isFullDim", "", "polyZonotope.isFullDim", "")
 PROOF_ROW("contSet/polyZonotope/isIntersecting_", "", "polyZonotope.isIntersecting", "")
+PROOF_ROW(
+    "contSet/polyZonotope/isPolytope",
+    "",
+    "polyZonotope.isPolytope",
+    "the answer 'is a polytope'")
 PROOF_ROW("contSet/polyZonotope/isequal", "", "polyZonotope.isequal", "")
 PROOF_ROW("contSet/polyZonotope/jacobian", "", "polyZonotope.jacobian", "")
 PROOF_ROW("contSet/polyZonotope/lift_", "", "polyZonotope.lift", "")
@@ -6430,17 +6528,37 @@ PROOF_ROW(
     "hybridAutomaton.reach",
     "")
 PROOF_ROW(
+    "hybridDynamics/nonlinearReset/eq",
+    "",
+    "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
+    "isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
+PROOF_ROW(
     "hybridDynamics/nonlinearReset/evaluate",
     "",
     "nonlinearReset.evaluateBox",
     "at points, for expressions of sums, differences, products and quotients by a constant; "
     "not for sets")
 PROOF_ROW(
+    "hybridDynamics/nonlinearReset/isequal",
+    "",
+    "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
+PROOF_ROW(
     "hybridDynamics/nonlinearReset/lift",
     "",
     "nonlinearReset.liftBox",
     "its values at points, for expressions of sums, differences, products and quotients by a "
     "constant")
+PROOF_ROW(
+    "hybridDynamics/nonlinearReset/ne",
+    "",
+    "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
+    "isequalExact",
+    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
+    "by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/nonlinearReset",
     "",
@@ -8562,6 +8680,9 @@ PROOF_FILE("src/dynamics/linear_sys_dt/linear_sys_dt.cpp", "contDynamics/linearS
 PROOF_FILE("src/dynamics/linear_sys_dt/observe.cpp", "contDynamics/linearSysDT/executeObserver")
 PROOF_FILE("src/dynamics/linear_sys_dt/output_set.cpp", "contDynamics/linearSysDT/outputSet")
 PROOF_FILE(
+    "src/dynamics/linear_sys_dt/private/priv_conform_proved.cpp",
+    "contDynamics/linearSysDT/isconform_dyn")
+PROOF_FILE(
     "src/dynamics/linear_sys_dt/private/priv_conform_setup.cpp",
     "contDynamics/contDynamics/conform contDynamics/linearSysDT/priv_conform_unifyTrajectories")
 PROOF_FILE(
@@ -10197,6 +10318,7 @@ PROOF_FILE(
     "src/sets/poly_zonotope/private/priv_image.cpp",
     "contSet/polyZonotope/containsPointSet contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_image.h", "contSet/polyZonotope/contains_")
+PROOF_FILE("src/sets/poly_zonotope/private/priv_image_proved.cpp", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_plane_pieces.cpp", "contSet/polyZonotope/polygon")
 PROOF_FILE("src/sets/poly_zonotope/project.cpp", "contSet/polyZonotope/project")
 PROOF_FILE("src/sets/poly_zonotope/quad_map.cpp", "contSet/polyZonotope/quadMap")

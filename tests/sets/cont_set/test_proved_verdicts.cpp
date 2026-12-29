@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -16,9 +16,11 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
@@ -55,6 +57,22 @@ void aux_con_zonotopes(const std::string &b) {
     check(ZonoBundle({square, Zonotope(vec({1.5, 0.0}), eye)}).is_full_dim() &&
               !ZonoBundle({square, Zonotope(vec({2.0, 0.0}), eye)}).is_full_dim(),
           b + ": bundles");
+}
+
+/// The set {(a + a b / 5, b + a b / 5)} and its part with |a - b| <= 1/2.
+void aux_poly_zonotopes(const std::string &b) {
+    const PolyZonotope S(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.2, 0.2}}),
+                         Tensor::zeros({0, 2}), {{1, 0}, {0, 1}, {1, 1}}, {1, 2});
+    const Tensor points({{0.0, 0.0}, {0.55, 0.55}, {-0.45, -0.45}, {0.3, -0.6}, {1.3, 0.0}});
+    check(S.contains(points, "approx").tensor().data() ==
+              std::vector<double>{1.0, 1.0, 1.0, 1.0, 0.0},
+          b + ": points of a polynomial zonotope");
+    const ConPolyZono near(S.center(), S.generators(), {{1, 0, 0}, {0, 1, 0}, {1, 1, 0}},
+                           Tensor({{1.0, -1.0, -0.5}}), vec({0.0}),
+                           {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, Tensor::zeros({0, 2}), {1, 2, 3});
+    check(near.contains(points, "approx").tensor().data() ==
+              std::vector<double>{1.0, 1.0, 1.0, 0.0, 0.0},
+          b + ": points with a constraint");
 }
 
 /// The unit disk and the ellipse with the half axes 2 and 1.
@@ -129,6 +147,7 @@ int main() {
             const LinProgCheckScope scope(mode);
             const std::string name = b + ", check " + mode;
             aux_con_zonotopes(name);
+            aux_poly_zonotopes(name);
             aux_ellipsoids(name);
             aux_polytopes(name);
             aux_shadows(name);

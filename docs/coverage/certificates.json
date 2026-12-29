@@ -1,5 +1,5 @@
 {
- "coralean_commit": "26f6c5efe0342b0d117d3251671325b64e43aa6d",
+ "coralean_commit": "ae8069f77422bb1f4ff4bb1f1258b5d13d9ba354",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -746,6 +746,27 @@
     "contSet/contSet/compact_",
     "contSet/interval/conPolyZono",
     "contSet/zonotope/conPolyZono"
+   ]
+  },
+  "conPolyZono.containsExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.ConPolyZono.containsCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.containsCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'contained' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_contains.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/contains_",
+    "contSet/polyZonotope/contains_"
    ]
   },
   "conPolyZono.convHull": {
@@ -8937,6 +8958,30 @@
     "coracpp/linearSys/krylov_lyapunov"
    ]
   },
+  "levelSet.compactExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SameFunctionOps.lean: handleSameFunctionOp",
+   "lean": [
+    "Float.LevelSet.compactTrees"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.LevelSet.compactTrees_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `LevelSet.compactTrees`: the points stay the same",
+   "tests": [
+    "tests/global/oracle/test_lean_same_function.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinearSys/eq",
+    "contDynamics/nonlinearSys/ne",
+    "contSet/levelSet/compact_",
+    "hybridDynamics/nonlinearReset/eq",
+    "hybridDynamics/nonlinearReset/ne"
+   ]
+  },
   "levelSet.complement": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LevelSetOps.lean: handleLevelSetOp",
    "lean": [
@@ -9009,6 +9054,32 @@
    "rows": [
     "contSet/levelSet/and_",
     "coracpp/expr/enclose"
+   ]
+  },
+  "levelSet.isequalExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SameFunctionOps.lean: handleSameFunctionOp",
+   "lean": [
+    "Float.LevelSet.isequalTrees"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.LevelSet.isequalTrees_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "tests": [
+    "tests/global/oracle/test_lean_same_function.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinearSys/eq",
+    "contDynamics/nonlinearSys/isequal",
+    "contDynamics/nonlinearSys/ne",
+    "contSet/levelSet/isequal",
+    "hybridDynamics/nonlinearReset/eq",
+    "hybridDynamics/nonlinearReset/isequal",
+    "hybridDynamics/nonlinearReset/ne"
    ]
   },
   "levelSet.lift": {
@@ -10491,6 +10562,27 @@
     "contDynamics/linearSysDT/computeGO",
     "contDynamics/nonlinearARX/computeGO",
     "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
+  "linearSysDT.conformExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
+   "lean": [
+    "LinearSysDT.conformCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.conformCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'conformant' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_dt_isconform.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/isconform",
+    "contDynamics/linearSysDT/isconform_dyn"
    ]
   },
   "linearSysDT.observeInterval": {
@@ -13582,6 +13674,32 @@
     "hybridDynamics/nonlinearReset/evaluate"
    ]
   },
+  "nonlinearReset.isequalExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SameFunctionOps.lean: handleSameFunctionOp",
+   "lean": [
+    "DynExpr.sameFunction"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.DynExpr.sameFunction_eval",
+     "states": "states the result"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "tests": [
+    "tests/global/oracle/test_lean_same_function.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinearSys/eq",
+    "contDynamics/nonlinearSys/isequal",
+    "contDynamics/nonlinearSys/ne",
+    "contSet/levelSet/isequal",
+    "hybridDynamics/nonlinearReset/eq",
+    "hybridDynamics/nonlinearReset/isequal",
+    "hybridDynamics/nonlinearReset/ne"
+   ]
+  },
   "nonlinearReset.lift": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleNonlinearResetOp",
    "lean": [
@@ -13690,6 +13808,32 @@
     "hybridDynamics/linearReset/synchronize",
     "hybridDynamics/nonlinearReset/synchronize",
     "hybridDynamics/transition/synchronize"
+   ]
+  },
+  "nonlinearSys.isequalExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SameFunctionOps.lean: handleSameFunctionOp",
+   "lean": [
+    "DynExpr.sameFunction"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.DynExpr.sameFunction_eval",
+     "states": "states the result"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "tests": [
+    "tests/global/oracle/test_lean_same_function.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinearSys/eq",
+    "contDynamics/nonlinearSys/isequal",
+    "contDynamics/nonlinearSys/ne",
+    "contSet/levelSet/isequal",
+    "hybridDynamics/nonlinearReset/eq",
+    "hybridDynamics/nonlinearReset/isequal",
+    "hybridDynamics/nonlinearReset/ne"
    ]
   },
   "nonlinearSys.linReach": {
@@ -15212,6 +15356,27 @@
     "coracpp/polyZonotope/exponents"
    ]
   },
+  "polyZonotope.containsExact": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
+   "lean": [
+    "Float.PolyZonotope.containsCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.containsCertified_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'contained' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_contains.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/contains_",
+    "contSet/polyZonotope/contains_"
+   ]
+  },
   "polyZonotope.convHull": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
    "lean": [
@@ -15456,6 +15621,26 @@
    ],
    "rows": [
     "contSet/polyZonotope/isIntersecting_"
+   ]
+  },
+  "polyZonotope.isPolytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
+   "lean": [
+    "Float.PolyZonotope.isPolytope"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.isPolytope_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "only the answer 'is a polytope' is proven",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_is_polytope.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/isPolytope"
    ]
   },
   "polyZonotope.isequal": {
@@ -29476,6 +29661,28 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linear_sys_dt_isconform.cpp": {
+   "ops": [
+    "linearSysDT.conformExact"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/isconform": {
+     "ops": [
+      "linearSysDT.conformExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contDynamics/linearSysDT/isconform_dyn": {
+     "ops": [
+      "linearSysDT.conformExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp": {
    "ops": [
     "linearSysDT.observeInterval",
@@ -33579,6 +33786,31 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_poly_zonotope_contains.cpp": {
+   "ops": [
+    "conPolyZono.containsExact",
+    "polyZonotope.containsExact"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conPolyZono/contains_": {
+     "ops": [
+      "conPolyZono.containsExact",
+      "polyZonotope.containsExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polyZonotope/contains_": {
+     "ops": [
+      "conPolyZono.containsExact",
+      "polyZonotope.containsExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_poly_zonotope_exponents.cpp": {
    "ops": [
     "polyZonotope.compact",
@@ -33773,6 +34005,21 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_poly_zonotope_is_polytope.cpp": {
+   "ops": [
+    "polyZonotope.isPolytope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polyZonotope/isPolytope": {
+     "ops": [
+      "polyZonotope.isPolytope"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -35104,6 +35351,91 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_same_function.cpp": {
+   "ops": [
+    "levelSet.compactExact",
+    "levelSet.isequalExact",
+    "nonlinearReset.isequalExact",
+    "nonlinearSys.isequalExact"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinearSys/eq": {
+     "ops": [
+      "levelSet.compactExact",
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contDynamics/nonlinearSys/isequal": {
+     "ops": [
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contDynamics/nonlinearSys/ne": {
+     "ops": [
+      "levelSet.compactExact",
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/levelSet/compact_": {
+     "ops": [
+      "levelSet.compactExact"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/levelSet/isequal": {
+     "ops": [
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/nonlinearReset/eq": {
+     "ops": [
+      "levelSet.compactExact",
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/nonlinearReset/isequal": {
+     "ops": [
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "hybridDynamics/nonlinearReset/ne": {
+     "ops": [
+      "levelSet.compactExact",
+      "levelSet.isequalExact",
+      "nonlinearReset.isequalExact",
+      "nonlinearSys.isequalExact"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },

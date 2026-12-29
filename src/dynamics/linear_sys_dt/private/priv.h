@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of linear_sys_dt.
@@ -179,6 +179,15 @@ Tensor priv_conform_contains(const sets::Zonotope &Z, const Tensor &points, Tol 
 
 /// The flags (M, S, K) of the measurements inside their output set (NaN measurements inside).
 Tensor priv_conform_inside(const ConformData &data, Tol tol);
+
+/// The factors of the sets that the solver finds for each measurement (M S K), none where it finds
+/// none (priv_conform_proved.cpp).
+using ConformFactors = std::vector<std::optional<std::vector<double>>>;
+ConformFactors priv_conform_factors(const ConformSetup &setup, const ConformData &data);
+
+/// The flags (M, S, K) of the measurements that such factors prove, in exact arithmetic; NaN
+/// measurements count as proved.
+Tensor priv_conform_proved(const ConformSetup &setup, const ConformData &data, double tol);
 
 /// isconform by the reachable output sets of every test case (alg::IsconformBruteForce).
 ConformCheck priv_isconform_brute_force(const LinearSysDT &sys, const Trajectory &suite,

@@ -14,16 +14,16 @@
 //           sys - a nonlinear system
 //           other - a nonlinear or a linear system
 //           tol - the tolerance of the constants and values; optional, default: the repository
-//             tolerance
+//             tolerance; 0: only functions that are proved to be equal
 //
 // Outputs:
 //           res - whether the systems are equal
 //
 // See also: LinearSys::isequal, display
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Victor Gassmann

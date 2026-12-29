@@ -21,9 +21,9 @@
 //
 // See also: LevelSet::isequal
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -36,6 +36,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/set.h"
+#include "global/expr/same_function.h"
 
 #include <optional>
 #include <string>
@@ -80,7 +81,8 @@ LevelSet LevelSet::compacted(double tol) const {
         return op ? LevelSet(eq_[0], dim(), *op) : empty(dim());
     }
     // 4. opposite functions: f <= 0 and -f <= 0 is f == 0, a strict side leaves nothing
-    if (tensor::isequal({eq_[0]}, {-eq_[1]}, tol)) {
+    if (tol == 0 ? tensor::opposite_function(eq_[0], eq_[1])
+                 : tensor::isequal({eq_[0]}, {-eq_[1]}, tol)) {
         // the empty set or the equality
         return a == CompOp::lt || b == CompOp::lt ? empty(dim())
                                                   : LevelSet(eq_[0], dim(), CompOp::eq);
