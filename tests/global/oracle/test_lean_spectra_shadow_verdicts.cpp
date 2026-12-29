@@ -120,6 +120,7 @@ void aux_kinds(const std::string &what, const SpectraShadow &S) {
     if (!beta) {
         return;
     }
+    // a point: the solver's own, or the origin
     const std::vector<double> origin(std::size_t(S.dim()), 0.0);
     for (const std::string type : {"origin", "point"}) {
         aux_same(

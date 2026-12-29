@@ -32,7 +32,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -47,6 +46,7 @@ namespace {
 /// The rows of a matrix.
 std::vector<std::vector<double>> aux_rows(const Tensor &M) {
     std::vector<std::vector<double>> rows;
+    rows.reserve(std::size_t(M.size(0)));
     for (int64_t k = 0; k < M.size(0); ++k) {
         rows.push_back(M.slice(0, k, k + 1).data());
     }

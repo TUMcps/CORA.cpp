@@ -51,7 +51,6 @@
 #include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

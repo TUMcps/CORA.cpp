@@ -106,6 +106,18 @@ void aux_polytopes(const std::string &b) {
     const Polytope cut(A, vec({1.0, 1.0, 1.0, 1.0, 0.5}));
     check(square.isequal(redundant) && !square.isequal(cut), b + ": equal polytopes");
     check(square.contains(cut) && !cut.contains(square), b + ": a polytope in another");
+    // rows in other units, off by less than the tolerance or by more, also over an unbounded set
+    const Tensor row({{3.0, 5.0}}), one = vec({1.0});
+    const auto moved = [&](double by) {
+        return Polytope(Tensor({{3e6, 5e6 * (1.0 + by)}}), vec({1e6}));
+    };
+    check(Polytope(row, one).isequal(moved(1e-12), 1e-9) &&
+              !Polytope(row, one).isequal(moved(1e-6), 1e-9) &&
+              !Polytope(row, one).isequal(moved(1e-12), 0.0),
+          b + ": halfplanes up to a tolerance");
+    check(square.isequal(Polytope(A.slice(0, 0, 4), Tensor::ones({4}) * (1.0 + 1e-12)), 1e-9) &&
+              !square.isequal(Polytope(A.slice(0, 0, 4), Tensor::ones({4}) * (1.0 + 1e-6)), 1e-9),
+          b + ": squares up to a tolerance");
 }
 
 /// The bounds of the unit disk and of what is made of it: semidefinite constraints.

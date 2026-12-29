@@ -3782,41 +3782,45 @@
   },
   "transition.isequal": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "reason": "only the answer 'equal' is proven, up to the tolerance",
    "lean": [
     "StoredTransition.isequalFloat"
    ],
    "theorems": [
+    "StoredTransition.isequalFloat_within",
     "StoredTransition.isequalFloat_exact"
    ]
   },
   "location.isequal": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "reason": "only the answer 'equal' is proven, up to the tolerance",
    "lean": [
     "StoredLocation.isequalFloat"
    ],
    "theorems": [
+    "StoredLocation.isequalFloat_within",
     "StoredLocation.isequalFloat_exact"
    ]
   },
   "hybridAutomaton.isequal": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "reason": "only the answer 'equal' is proven, up to the tolerance",
    "lean": [
     "StoredLocation.isequalListFloat"
    ],
    "theorems": [
+    "StoredLocation.isequalListFloat_within",
     "StoredLocation.isequalListFloat_exact"
    ]
   },
   "parallelHybridAutomaton.isequal": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "reason": "only the answer 'equal' is proven, up to the tolerance",
    "lean": [
     "StoredLocation.isequalParallelFloat"
    ],
    "theorems": [
+    "StoredLocation.isequalParallelFloat_within",
     "StoredLocation.isequalParallelFloat_exact"
    ]
   },
@@ -3827,17 +3831,18 @@
     "LinProg.containedCertified"
    ],
    "theorems": [
-    "LinProg.containedCertified_subset",
-    "LinProg.containedCertified_rows"
+    "LinProg.containedCertified_within",
+    "LinProg.containedCertified_subset"
    ]
   },
   "polytope.isequalRows": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "reason": "only the answer 'equal' is proven, up to the tolerance",
    "lean": [
     "LinProg.equalCertified"
    ],
    "theorems": [
+    "LinProg.equalCertified_within",
     "LinProg.equalCertified_exact"
    ]
   },
@@ -3992,21 +3997,23 @@
   },
   "nonlinearSys.isequalExact": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "reason": "only the answer 'equal' is proven, up to the tolerance, for functions that agree multiplied out or operation by operation",
    "lean": [
     "DynExpr.sameFunction"
    ],
    "theorems": [
+    "DynExpr.sameFunction_within",
     "DynExpr.sameFunction_eval"
    ]
   },
   "nonlinearReset.isequalExact": {
    "status": "one-sided",
-   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "reason": "only the answer 'equal' is proven, up to the tolerance, for functions that agree multiplied out or operation by operation",
    "lean": [
     "DynExpr.sameFunction"
    ],
    "theorems": [
+    "DynExpr.sameFunction_within",
     "DynExpr.sameFunction_eval"
    ]
   },
@@ -4477,19 +4484,19 @@
   "hybridDynamics/hybridAutomaton/hybridAutomaton": "locations as of location",
   "contDynamics/linParamSys/linParamSys": "matrix zonotope, B and c, all given",
   "contDynamics/linProbSys/linProbSys": "A, B and C, all given",
-  "hybridDynamics/transition/isequal": "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces",
-  "hybridDynamics/location/isequal": "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by halfspaces",
-  "hybridDynamics/hybridAutomaton/isequal": "the answer 'equal' at tolerance 0; locations as of location",
-  "hybridDynamics/parallelHybridAutomaton/isequal": "the answer 'equal' at tolerance 0; locations as of location",
-  "hybridDynamics/transition/eq": "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces",
-  "hybridDynamics/location/eq": "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by halfspaces",
-  "hybridDynamics/hybridAutomaton/eq": "the answer 'equal' at tolerance 0; locations as of location",
-  "hybridDynamics/parallelHybridAutomaton/eq": "the answer 'equal' at tolerance 0; locations as of location",
-  "hybridDynamics/transition/ne": "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces",
-  "hybridDynamics/location/ne": "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by halfspaces",
-  "hybridDynamics/hybridAutomaton/ne": "the answer 'equal' at tolerance 0; locations as of location",
-  "hybridDynamics/parallelHybridAutomaton/ne": "the answer 'equal' at tolerance 0; locations as of location",
-  "contSet/polytope/isequal": "the answer 'equal' at tolerance 0; two polytopes given by halfspaces",
+  "hybridDynamics/transition/isequal": "the answer 'equal'; affine resets, guards given by halfspaces",
+  "hybridDynamics/location/isequal": "the answer 'equal'; linear flows, affine resets, regions given by halfspaces",
+  "hybridDynamics/hybridAutomaton/isequal": "the answer 'equal'; locations as of location",
+  "hybridDynamics/parallelHybridAutomaton/isequal": "the answer 'equal'; locations as of location",
+  "hybridDynamics/transition/eq": "the answer 'equal'; affine resets, guards given by halfspaces",
+  "hybridDynamics/location/eq": "the answer 'equal'; linear flows, affine resets, regions given by halfspaces",
+  "hybridDynamics/hybridAutomaton/eq": "the answer 'equal'; locations as of location",
+  "hybridDynamics/parallelHybridAutomaton/eq": "the answer 'equal'; locations as of location",
+  "hybridDynamics/transition/ne": "the answer 'equal'; affine resets, guards given by halfspaces",
+  "hybridDynamics/location/ne": "the answer 'equal'; linear flows, affine resets, regions given by halfspaces",
+  "hybridDynamics/hybridAutomaton/ne": "the answer 'equal'; locations as of location",
+  "hybridDynamics/parallelHybridAutomaton/ne": "the answer 'equal'; locations as of location",
+  "contSet/polytope/isequal": "the answer 'equal'; two polytopes given by halfspaces",
   "contSet/polytope/le": "the answer 'contained'; two polytopes given by halfspaces",
   "contSet/conZonotope/contains_": "the answer 'contained' for points, at a tolerance of rounding size",
   "contSet/conZonotope/isFullDim": "the answer 'full-dimensional'",
@@ -4509,12 +4516,12 @@
   "contSet/spectraShadow/isBounded": "the answer 'bounded'",
   "contSet/spectraShadow/isFullDim": "the answer 'full-dimensional'",
   "contSet/spectraShadow/representsa_": "the answer 'yes' for the empty set, the origin and a point",
-  "contDynamics/nonlinearSys/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
-  "hybridDynamics/nonlinearReset/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
-  "contDynamics/nonlinearSys/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
-  "hybridDynamics/nonlinearReset/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
-  "contDynamics/nonlinearSys/ne": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
-  "hybridDynamics/nonlinearReset/ne": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/isequal": "the answer 'equal', for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/isequal": "the answer 'equal', for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/eq": "the answer 'equal', for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/eq": "the answer 'equal', for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/ne": "the answer 'equal', for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/ne": "the answer 'equal', for functions that agree multiplied out or operation by operation",
   "contSet/levelSet/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
   "contSet/levelSet/compact_": "tolerance 0",
   "contSet/polyZonotope/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
@@ -4524,18 +4531,6 @@
   "contSet/polyZonotope/isPolytope": "the answer 'is a polytope'"
  },
  "rows": {
-  "hybridDynamics/transition/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/transition/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/location/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/location/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/hybridAutomaton/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/hybridAutomaton/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/parallelHybridAutomaton/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/parallelHybridAutomaton/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "contDynamics/nonlinearSys/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "contDynamics/nonlinearSys/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/nonlinearReset/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "hybridDynamics/nonlinearReset/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
