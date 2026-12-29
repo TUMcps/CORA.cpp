@@ -242,7 +242,7 @@ void proof_fields() {
     check(reach["proof"]["status"].text != "proven" &&
               aux_any(reach["proof"]["variants"], "name", "standard"),
           "reach is not proven as a whole: " + reach["proof"].dump());
-    const Json entry = help_json("LinearSys.reach", "alg", "inner");
+    const Json entry = help_json("LinearSys.reach", "alg", "wrapping_free");
     check(entry["proof"]["status"].text == "unproven" && !entry["proof"]["rows"].items.empty(),
           "an unproven algorithm: " + entry["proof"].dump());
     const Json krylov = help_json("LinearSys.reach", "alg", "krylov")["proof"];
@@ -255,7 +255,7 @@ void proof_fields() {
     check(help_text("Zonotope.plus").find("\nProof: proven") != std::string::npos,
           "the line of the text of a function");
     check(help_text("LinearSys.reach", "alg").find("Proof: ") != std::string::npos &&
-              help_text("LinearSys.reach", "alg", "inner").find("Proof: unproven") !=
+              help_text("LinearSys.reach", "alg", "wrapping_free").find("Proof: unproven") !=
                   std::string::npos &&
               help_text("LinearSys.reach", "alg", "krylov").find("Proof: proven") !=
                   std::string::npos,

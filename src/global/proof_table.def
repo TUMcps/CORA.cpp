@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("b7b7910a8baaaa5b46600b03925b023249f24cac")
+PROOF_COMMIT("ceef68c2e1cb1f41b75ab0899e87b6cc7301f929")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -876,6 +876,12 @@ PROOF_OP(
     "ExprData.eval_powIntFloat;CORALean.ExprData.eval_powRealFloat;CORALean.ExprData.diffFloat_"
     "hasDerivAt",
     "")
+PROOF_OP(
+    "global.exprAffine",
+    proven,
+    "",
+    "CORALean.ExprData.affineFloat_eval",
+    "except for rounding errors")
 PROOF_OP("global.exprSubstitute", proven, "", "CORALean.ExprData.eval_substituteFloat", "")
 PROOF_OP("global.horizonStep", proven, "", "CORALean.Reach.horizonStep_covers", "")
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
@@ -886,6 +892,20 @@ PROOF_OP(
     "",
     "CORALean.scalarPlusFloat_mem;CORALean.scalarTimesFloat_mem",
     "")
+PROOF_OP("global.spaceexCondition", proven, "", "CORALean.SpaceEx.conditionFloat_holds", "")
+PROOF_OP(
+    "global.spaceexInitial",
+    proven,
+    "",
+    "CORALean.SpaceEx.initialSetFloat_mem",
+    "except for rounding errors")
+PROOF_OP("global.spaceexProduct", proven, "", "CORALean.SpaceEx.productModes_runs", "")
+PROOF_OP(
+    "global.spaceexRegion",
+    proven,
+    "",
+    "CORALean.SpaceEx.polytopeFloat_mem;CORALean.SpaceEx.levelSetFloat_mem",
+    "except for rounding errors")
 PROOF_OP(
     "global.timeSetdiff",
     proven,
@@ -1608,11 +1628,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linearSys.reachInner",
-    unproven,
-    "no theorem about `LinearSys.reachInnerCora`, `LinearSys.reachInnerStatesCora`; served at "
-    "nearest only (requireUnguaranteed)",
+    proven,
     "",
-    "")
+    "CORALean.LinearSys.reachInnerCora_inner",
+    "except for rounding errors")
 PROOF_OP(
     "linearSys.reachKrylovSound",
     proven,
@@ -1645,6 +1664,18 @@ PROOF_OP(
     "error",
     "")
 PROOF_OP("linearSys.scaledSystem", proven, "", "CORALean.Krylov.scaledSystemFloat_exact", "")
+PROOF_OP(
+    "linearSys.simulateExact",
+    proven,
+    "",
+    "CORALean.LinearSys.simulateExact_closedForm",
+    "except for rounding errors")
+PROOF_OP(
+    "linearSys.splitStateMatrix",
+    proven,
+    "",
+    "CORALean.LinearSys.splitStateMatrix_step",
+    "except for rounding errors")
 PROOF_OP(
     "linearSys.standardSteps",
     unproven,
@@ -2583,6 +2614,13 @@ PROOF_OP(
     "CORALean.OnlineReachSetAnalyzer.mk?_spec;CORALean.OnlineReachSetAnalyzer.observeSetFloat_"
     "sound;CORALean.OnlineReachSetAnalyzer.observeSet_correct;CORALean.OnlineReachSetAnalyzer."
     "getVerdict_toRealAnalyzer",
+    "")
+PROOF_OP(
+    "onlineReachSetAnalyzer.node",
+    proven,
+    "",
+    "CORALean.OnlineAnalyzerNode.mk?_spec;CORALean.OnlineAnalyzerNode.observeSetFloat_"
+    "toRealNode;CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.isequal",
@@ -4156,6 +4194,16 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 // the rows: key, why it is not certified whatever its operations say, its operations, what a
 // certified one is restricted to
 PROOF_ROW(
+    "contDynamics/contDynamics/contDynamics",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "")
+PROOF_ROW(
+    "contDynamics/contDynamics/derivatives",
+    "",
+    "nonlinearSys.thirdOrder",
+    "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones")
+PROOF_ROW(
     "contDynamics/contDynamics/isconform",
     "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of "
     "linearSysDT isconform_dyn), not for the other systems and algorithms",
@@ -4225,6 +4273,12 @@ PROOF_ROW(
     "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
     "taylor_terms")
 PROOF_ROW(
+    "contDynamics/linParamSys/simulate",
+    "",
+    "linearSys.simulateExact",
+    "the states, for inputs that are constant between the time points; the matrix of the drawn "
+    "parameters and its exponential are taken as computed")
+PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
@@ -4272,6 +4326,12 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
+PROOF_ROW(
+    "contDynamics/linearSys/linearSysDT",
+    "the test takes the matrix exponential from CORA.cpp and proves how it is split; the "
+    "exponential is what the function computes",
+    "linearSys.splitStateMatrix",
+    "")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4335,7 +4395,17 @@ PROOF_ROW(
     "linearSys.verifyZonotopeRun linearSys.verifyZonotopeWitnesses",
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
-PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
+PROOF_ROW(
+    "contDynamics/linearSys/reachInner",
+    "",
+    "linearSys.reachInner",
+    "the matrix exponential of a step is taken as computed")
+PROOF_ROW(
+    "contDynamics/linearSys/simulate",
+    "",
+    "linearSys.simulateExact",
+    "the states, for inputs that are constant between the time points; the matrix exponential "
+    "of a step is taken as computed")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -7239,6 +7309,29 @@ PROOF_ROW(
 PROOF_ROW("others/simulation/simulate", "", "markovChain.simulate", "")
 PROOF_ROW("others/simulation/simulateOptimized", "", "markovChain.simulate", "")
 PROOF_ROW("others/simulation/simulation", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW("others/spaceex2cora/AssignTemplate", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/InstantiateBC", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/InstantiateComponents", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/InstantiateNC", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/ProductMerge", "", "global.spaceexProduct", "")
+PROOF_ROW("others/spaceex2cora/applyMappingToCondition", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/applyMappingToEquation", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/applyRenames", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/applySymMapping", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/automatonProduct", "", "global.spaceexProduct", "")
+PROOF_ROW("others/spaceex2cora/eq2linSys", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/eq2linSysFlat", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/eq2set", "", "global.spaceexInitial global.spaceexRegion", "")
+PROOF_ROW("others/spaceex2cora/outputMatrices", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/outputMatricesComp2Comp", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/parseCondition", "", "global.spaceexCondition", "")
+PROOF_ROW(
+    "others/spaceex2cora/parseForbidden",
+    "",
+    "global.spaceexInitial global.spaceexRegion",
+    "")
+PROOF_ROW("others/spaceex2cora/parseInitial", "", "global.spaceexInitial global.spaceexRegion", "")
+PROOF_ROW("others/spaceex2cora/resolveBinds", "", "global.exprSubstitute", "")
 PROOF_ROW(
     "specification/atomicProposition/atomicProposition",
     "",
@@ -7467,6 +7560,13 @@ PROOF_ROW(
     "",
     "fourValuedSignal.or kleeneSignal.or pointSegmentSignal.or",
     "")
+PROOF_ROW("specification/onlineAnalyzerNode/observeSet", "", "onlineReachSetAnalyzer.node", "")
+PROOF_ROW(
+    "specification/onlineAnalyzerNode/onlineAnalyzerNode",
+    "",
+    "onlineReachSetAnalyzer.node",
+    "")
+PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "a forced propagation ends the observations early: no theorem speaks of the verdict after "
