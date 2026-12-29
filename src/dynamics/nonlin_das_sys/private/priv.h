@@ -73,6 +73,20 @@ DaeStep priv_dae_reach_step(const NonlinDASys &sys, const sets::Zonotope &R, con
                             const Tensor &error_y, const std::optional<sets::Zonotope> &U,
                             const Tensor &u_trans, const alg::DaeLinearization &alg);
 
+/// A pass of the adaptive algorithm: the set, the guess of y, the relation (none before the first
+/// step) and the errors that it starts from, its step size and its step.
+struct DaePassRecord {
+    sets::Zonotope R;
+    Tensor y;
+    std::optional<DaeRelation> relation;
+    Tensor error_x, error_y;
+    double time_step = 0;
+    DaeStep step;
+};
+
+/// Where this thread records its passes, for the tests; none by default.
+std::vector<DaePassRecord> *&priv_dae_pass_record();
+
 /// The constant input of step k (0-based): none, the one given, or the row of step k (the last
 /// row if one row serves all steps).
 inline Tensor priv_dae_input(const ReachProblem<> &problem, const Tensor &like, int64_t m, int k) {

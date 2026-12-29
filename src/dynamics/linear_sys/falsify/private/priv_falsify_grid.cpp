@@ -382,32 +382,52 @@ FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &proble
     const std::vector<double> t = aux_times(sys, problem, N, extra_times);
     // 2. the outputs at the times, as affine maps of the unknowns (x0, w_0, ..., w_{N-1})
     FalsifyGrid grid = aux_outputs(sys, problem, N, t);
+    // 3. the step of the horizon
     grid.step = (problem.t_final - problem.t_start) / double(N);
+    // 4. the grid
     return grid;
 }
 
-double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
-                           const FalsifyRun &run, const std::vector<FalsifySpec> &specs,
-                           const FalsifyGrid &grid) {
+FalsifySamples priv_falsify_samples(const LinearSys &sys, const FalsifyProblem &problem,
+                                    const FalsifyRun &run, const FalsifyGrid &grid) {
     // 1. the initial state and the start of the horizon
-    const double eps = priv_time_tol(sys, problem);
     std::vector<double> x = run.x0.data();
-    double t = problem.t_start, least = std::numeric_limits<double>::infinity();
-    // 2. the outputs of the run, kept for the formulas
-    std::vector<double> times, ys;
-    // 3. from one time of the grid to the next, with the specifications that are active there
+    double t = problem.t_start; // the time of x
+    // 2. the outputs, from one time of the grid to the next
+    FalsifySamples out;
+    // 3. each after the one before
     for (const FalsifyOutput &o : grid.outputs) {
         // a. the simulation to the time
         x = aux_simulate(sys, run, x, t, o.t);
         t = std::max(t, o.t);
         // b. the output there
         const std::vector<double> y = aux_output_of(sys, x, aux_input_at(run, o.t).data());
-        times.push_back(o.t);
-        ys.insert(ys.end(), y.begin(), y.end());
-        least = std::min(least, priv_falsify_robustness(specs, o.t, eps, y));
+        out.times.push_back(o.t);
+        out.ys.insert(out.ys.end(), y.begin(), y.end());
     }
-    // 4. the least robustness, the formulas on the whole run
-    return std::min(least, priv_falsify_formulas(specs, problem.t_start, grid.step, times, ys));
+    // 4. the outputs
+    return out;
+}
+
+double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
+                           const FalsifyRun &run, const std::vector<FalsifySpec> &specs,
+                           const FalsifyGrid &grid) {
+    // 1. the outputs of the run
+    const FalsifySamples s = priv_falsify_samples(sys, problem, run, grid);
+    // 2. how far a time may be off its interval
+    const double eps = priv_time_tol(sys, problem);
+    // 3. the least robustness of the sets that are active at each time
+    double least = std::numeric_limits<double>::infinity();
+    // 4. over the times
+    for (std::size_t k = 0; k < s.times.size(); ++k) {
+        // the outputs of the time
+        const std::size_t q = s.ys.size() / s.times.size();
+        const std::vector<double> y(s.ys.begin() + std::ptrdiff_t(k * q),
+                                    s.ys.begin() + std::ptrdiff_t((k + 1) * q));
+        least = std::min(least, priv_falsify_robustness(specs, s.times[k], eps, y));
+    }
+    // 5. the formulas on the whole run
+    return std::min(least, priv_falsify_formulas(specs, problem.t_start, grid.step, s.times, s.ys));
 }
 
 } // namespace cora::dynamics

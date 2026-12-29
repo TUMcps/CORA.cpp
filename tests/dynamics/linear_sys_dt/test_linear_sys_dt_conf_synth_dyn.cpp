@@ -25,6 +25,7 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/isconform_brute_force.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
@@ -141,6 +142,9 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         synthesis(b);
         impossible(b);
+        // while the programs are checked the sets are proved to hold the data
+        const LinProgCheckScope checked("on");
+        synthesis(b + ", checked");
     });
     return test::finish("linearSysDT confSynth_dyn");
 }

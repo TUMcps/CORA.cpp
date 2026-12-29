@@ -4153,6 +4153,116 @@
    "theorems": [
     "Float.PolyZonotope.isPolytope_sound"
    ]
+  },
+  "polytope.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to hold every halfspace, up to 1e-8 in the size of its numbers",
+   "lean": [
+    "HalfspaceRows.pointsCertified"
+   ],
+   "theorems": [
+    "HalfspaceRows.pointsCertified_within"
+   ]
+  },
+  "conZonotope.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to lie in the set, up to 1e-8 or that share of a coordinate",
+   "lean": [
+    "ExactConZonotope.pointsCertified"
+   ],
+   "theorems": [
+    "ExactConZonotope.pointsCertified_near"
+   ]
+  },
+  "zonoBundle.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to lie in the set, up to 1e-8 or that share of a coordinate",
+   "lean": [
+    "ExactConZonotope.pointsCertified"
+   ],
+   "theorems": [
+    "ExactConZonotope.pointsCertified_near"
+   ]
+  },
+  "ellipsoid.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to lie in the set, up to 1e-8 or that share of a coordinate",
+   "lean": [
+    "Float.Ellipsoid.pointsCertified"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.pointsCertified_near"
+   ]
+  },
+  "conPolyZono.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to lie in the set, up to 1e-8 or that share of a coordinate",
+   "lean": [
+    "Float.ConPolyZono.pointsCertified"
+   ],
+   "theorems": [
+    "Float.ConPolyZono.pointsCertified_near"
+   ]
+  },
+  "polygon.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to lie in the polygon",
+   "lean": [
+    "Float.Polygon.pointsCertified"
+   ],
+   "theorems": [
+    "Float.Polygon.pointsCertified_sound"
+   ]
+  },
+  "spectraShadow.provedPoints": {
+   "status": "proven",
+   "reason": "the points are given only if they are proven to lie in the set, up to the tolerance of the solver",
+   "lean": [
+    "Float.SpectraShadow.pointsCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.pointsCertified_near"
+   ]
+  },
+  "linearSysDT.falsifyRun": {
+   "status": "one-sided",
+   "reason": "only the answer 'falsified' is proven",
+   "lean": [
+    "LinearSysDT.falsifyExact"
+   ],
+   "theorems": [
+    "LinearSysDT.falsifyExact_sound"
+   ]
+  },
+  "nonlinearSysDT.falsifyRun": {
+   "status": "one-sided",
+   "reason": "only the answer 'falsified' is proven",
+   "lean": [
+    "NonlinearSysDT.falsifyDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.falsifyDynExpr_sound"
+   ]
+  },
+  "nonlinearSys.falsifyRun": {
+   "status": "one-sided",
+   "reason": "only the answer 'falsified' is proven",
+   "lean": [
+    "NonlinearSys.falsifyTreesFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.falsifyTreesFloat_sound"
+   ]
+  },
+  "nonlinDASys.newtonTest": {
+   "status": "proven",
+   "reason": "the point is given only if exactly one solution is proven near it",
+   "lean": [
+    "NonlinDASys.newtonTestTrees"
+   ],
+   "theorems": [
+    "NonlinDASys.newtonTestTrees_root"
+   ]
   }
  },
  "trivial": {
@@ -4617,7 +4727,30 @@
   "contSet/polyZonotope/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
   "contSet/conPolyZono/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
   "contDynamics/linearSysDT/isconform_dyn": "the answer that a measurement is inside, up to the tolerance",
-  "contSet/polyZonotope/isPolytope": "the answer 'is a polytope'"
+  "contSet/polyZonotope/isPolytope": "the answer 'is a polytope'",
+  "contSet/polytope/vertices_": "that every vertex lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not that no vertex is missing; of a polytope given by its vertices, the hull stays the same",
+  "contSet/polytope/randPoint_": "that every point lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not how the points are distributed; a polytope given by its halfspaces",
+  "contSet/conZonotope/center": "that the point lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/conZonotope/vertices_": "that every vertex lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not that no vertex is missing",
+  "contSet/conZonotope/randPoint_": "that every point lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not how the points are distributed",
+  "contSet/zonoBundle/center": "that the point lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/zonoBundle/vertices_": "that every vertex lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not that no vertex is missing",
+  "contSet/zonoBundle/randPoint_": "that every point lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not how the points are distributed",
+  "contSet/ellipsoid/randPoint_": "that every point lies in the set, up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not how the points are distributed",
+  "contSet/polygon/randPoint_": "that every point of the type 'standard' lies in the polygon, where the linear programs are checked (backend lean or the check switched on), not how the points are distributed",
+  "contSet/conPolyZono/randPoint_": "that every point belongs to factors that hold the constraints, both up to 1e-8, where the linear programs are checked (backend lean or the check switched on), not how the points are distributed",
+  "contSet/spectraShadow/center": "that the point lies in the set, up to the tolerance of the solver, where the programs are checked (backend lean or the check switched on)",
+  "contSet/spectraShadow/randPoint_": "that every point lies in the set, up to the tolerance of the solver, where the programs are checked (backend lean or the check switched on), not how the points are distributed",
+  "contDynamics/linearSys/falsify": "that the run found violates a safe or unsafe set and starts and is driven inside its sets, where the linear programs are checked (backend lean or the check switched on); not that no violation exists, not violations of formulas alone, nor those of the random algorithms",
+  "contDynamics/linearSysDT/falsify": "that the run found violates a safe or unsafe set and starts and is driven inside its sets, where the linear programs are checked (backend lean or the check switched on); not that no violation exists, not violations of formulas alone, nor those of the random algorithms",
+  "contDynamics/nonlinearSys/falsify": "that the run found violates a safe or unsafe set and starts and is driven inside its sets, where the linear programs are checked (backend lean or the check switched on); not that no violation exists, not violations of formulas alone, nor those of the random algorithms",
+  "contDynamics/nonlinearSysDT/falsify": "that the run found violates a safe or unsafe set and starts and is driven inside its sets, where the linear programs are checked (backend lean or the check switched on); not that no violation exists, not violations of formulas alone, nor those of the random algorithms",
+  "contDynamics/nonlinDASys/steadyState": "that exactly one solution lies within 1e-8 of the point (or that share of its largest entry), where the linear programs are checked (backend lean or the check switched on)",
+  "contDynamics/nonlinDASys/consistentInitialState": "for the algebraic variables: that exactly one solution lies within 1e-8 of the point (or that share of its largest entry), where the linear programs are checked (backend lean or the check switched on)",
+  "contDynamics/linearSysDT/confSynth_dyn": "that the sets hold every measurement, up to 1e-7 or that share of the largest output, where the linear programs are checked (backend lean or the check switched on); not that their cost is the least",
+  "contDynamics/linearSysDT/confSynth_gray": "that the sets hold every measurement, up to 1e-7 or that share of the largest output, where the linear programs are checked (backend lean or the check switched on); not that their cost is the least, nor that the parameters are the best",
+  "contDynamics/nonlinDASys/reach_adaptive": "that the sets of every step hold the solutions; not how the step sizes are chosen",
+  "contDynamics/nonlinDASys/linReach_adaptive": "that the sets of every step hold the solutions; not how the step sizes are chosen"
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",

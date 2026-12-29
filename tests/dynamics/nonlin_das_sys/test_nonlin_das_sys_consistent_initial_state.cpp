@@ -16,6 +16,7 @@
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
@@ -60,6 +61,19 @@ void newton_solves_the_constraint(const std::string &b) {
           b + ": y = sqrt(2)");
 }
 
+/// While results are checked, a solution is proved to exist near the point; not where the Jacobian
+/// is singular, as at the double root of (y - x)^2.
+void a_solution_is_proved(const std::string &b) {
+    const LinProgCheckScope checked("on");
+    newton_solves_the_constraint(b + ", checked");
+    const NonlinDASys twice =
+        with_constraint([](const Expr &x, const Expr &y) { return pow(y - x, 2); });
+    check(test::raises(
+              [&] { twice.consistent_initial_state(col(1.0), col(2.0), Tensor::zeros({0})); },
+              Error::not_converged),
+          b + ": a double root is not proved");
+}
+
 /// Wrong arguments are described, and the checks can be switched off.
 void wrong_arguments_are_described(const std::string &b) {
     const NonlinDASys sys = with_constraint([](const Expr &x, const Expr &y) { return y - x; });
@@ -89,6 +103,7 @@ void wrong_arguments_are_described(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         newton_solves_the_constraint(b);
+        a_solution_is_proved(b);
         wrong_arguments_are_described(b);
     });
     return test::finish("nonlinDASys consistentInitialState");

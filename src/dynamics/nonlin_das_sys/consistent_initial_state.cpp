@@ -34,6 +34,7 @@
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "dynamics/nonlin_das_sys/private/priv_newton_proved.h"
 
 namespace cora::dynamics {
 
@@ -49,8 +50,14 @@ Tensor NonlinDASys::consistent_initial_state(const Tensor &x0, const Tensor &y0,
     }
 
     // 1. Newton's method runs on columns
-    return newton_algebraic(x0.expand_dims(-1), y0.expand_dims(-1), u0.expand_dims(-1), true)
-        .squeeze(-1);
+    const Tensor y =
+        newton_algebraic(x0.expand_dims(-1), y0.expand_dims(-1), u0.expand_dims(-1), true)
+            .squeeze(-1);
+    // 2. while results are checked, a solution is proved to exist near the point
+    const Tensor inputs = Tensor::concat({x0, u0}, 0);
+    // 3. of the constraints alone
+    priv_require_zero(priv_algebraic_system(*this), y, y.data(), inputs.data());
+    return y;
 }
 
 } // namespace cora::dynamics

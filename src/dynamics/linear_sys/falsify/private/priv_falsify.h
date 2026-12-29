@@ -33,8 +33,10 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/specification/stl.h"
+#include "dynamics/dynamics/private/priv_refuted_run.h"
 #include "global/priv_milp_builder.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -82,6 +84,7 @@ struct FalsifySpec {
     std::vector<FalsifyRow> rows;
     std::optional<specification::Stl> formula = std::nullopt;
     double big_m = 1000; ///< of the formula's mixed-integer program
+    RefutedSet set = {}; ///< the halfspaces as given, for the proof
 };
 
 /// The least robustness of the programs and the variables that attain it.
@@ -115,6 +118,26 @@ FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &proble
 double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
                            const FalsifyRun &run, const std::vector<FalsifySpec> &specs,
                            const FalsifyGrid &grid);
+
+/// The outputs of a run at some times, q entries per time.
+struct FalsifySamples {
+    std::vector<double> times, ys;
+};
+
+/// Those of the run at the grid times, by a simulation on its own.
+FalsifySamples priv_falsify_samples(const LinearSys &sys, const FalsifyProblem &problem,
+                                    const FalsifyRun &run, const FalsifyGrid &grid);
+
+/// Whether a violation of a set that the samples show is proved by prove(t, k, set), k the number
+/// of the time: the three clearest are tried. A run that violates formulas alone is not proved,
+/// and accepted.
+bool priv_falsify_proved(
+    const std::vector<FalsifySpec> &specs, double eps, const FalsifySamples &samples,
+    const std::function<bool(double t, std::size_t k, const RefutedSet &)> &prove);
+
+/// Whether a violation by the run of the linear system is proved.
+bool priv_falsify_proved(const LinearSys &sys, const FalsifyProblem &problem, const FalsifyRun &run,
+                         const std::vector<FalsifySpec> &specs, const FalsifyGrid &grid);
 
 /// The least robustness over the specifications on the outputs of the grid, under the constraints
 /// and integers of base.
@@ -162,6 +185,8 @@ struct FalsifyModel {
     int64_t n = 0, m = 0;
     std::function<FalsifyRun(const std::vector<double> &z, int64_t N)> run;
     std::function<double(const FalsifyRun &run)> replay;
+    /// Whether a violation by the run is proved; read while results are checked. None: not proved.
+    std::function<bool(const FalsifyRun &run)> proved = nullptr;
 };
 
 /// The run that the programs of one grid suggest, and what its simulation shows.
@@ -181,6 +206,9 @@ FalsifyCandidate priv_falsify_candidate(const FalsifyModel &model, const Falsify
 /// solved by solve_grid until a violation is found, the optimum has converged or the time is up.
 FalsifyResult priv_falsify_refine(const std::function<FalsifyCandidate(int64_t N)> &solve_grid,
                                   const FalsifyOptions &options, int64_t max_N);
+
+
+// The Algorithms ----------------------------------------------------------------------------------
 
 /// What multi_opt needs of a system: its sizes, the outputs at the grid times of N intervals,
 /// linearized about the unknowns z_bar of M intervals (empty: the centres), and the candidate of z.

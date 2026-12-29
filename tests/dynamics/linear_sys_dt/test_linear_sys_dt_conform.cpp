@@ -26,6 +26,7 @@
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -233,6 +234,10 @@ int main() {
         the_sets_hold_the_data(b);
         matches_matlab_cora(b);
         wrong_problems_are_refused(b);
+        // while the programs are checked the sets are proved to hold the data
+        const LinProgCheckScope checked("on");
+        the_sets_hold_the_data(b + ", checked");
+        matches_matlab_cora(b + ", checked");
     });
     conform_refusals();
     return test::finish("linearSysDT conform");

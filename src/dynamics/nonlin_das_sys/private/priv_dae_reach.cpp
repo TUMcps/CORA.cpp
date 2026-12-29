@@ -682,6 +682,12 @@ DaeStep priv_dae_step(const NonlinDASys &sys, const DaePoint &P, const Zonotope 
     return aux_result(like, P, found, alg);
 }
 
+std::vector<DaePassRecord> *&priv_dae_pass_record() {
+    // 1. nothing is recorded unless a test asks for it
+    thread_local std::vector<DaePassRecord> *record = nullptr;
+    return record;
+}
+
 DaeStep priv_dae_reach_step(const NonlinDASys &sys, const Zonotope &R, const Tensor &y0,
                             const DaeRelation *relation, const Tensor &error_x,
                             const Tensor &error_y, const std::optional<Zonotope> &U,

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("8bc15c5b9f0203f8245e4d3a7d8028c6ea393a07")
+PROOF_COMMIT("6f3cce6b6c407b4ab66802d8ae077ab2ac73f07a")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -230,6 +230,12 @@ PROOF_OP(
 PROOF_OP("conPolyZono.ofZonotope", proven, "", "CORALean.Float.Zonotope.conPolyZono_contains", "")
 PROOF_OP("conPolyZono.plus", proven, "", "CORALean.Float.ConPolyZono.plus_outer", "")
 PROOF_OP("conPolyZono.project", proven, "", "CORALean.Float.ConPolyZono.project_outer", "")
+PROOF_OP(
+    "conPolyZono.provedPoints",
+    proven,
+    "",
+    "CORALean.Float.ConPolyZono.pointsCertified_near",
+    "")
 PROOF_OP("conPolyZono.quadMap", proven, "", "CORALean.Float.ConPolyZono.quadMapCora_outer", "")
 PROOF_OP("conPolyZono.reduce", proven, "", "CORALean.Float.ConPolyZono.reduce_outer", "")
 PROOF_OP(
@@ -396,6 +402,12 @@ PROOF_OP(
 PROOF_OP("conZonotope.origin", proven, "", "CORALean.Float.ConZonotope.origin_exact", "")
 PROOF_OP("conZonotope.plus", proven, "", "CORALean.Float.ConZonotope.plus_outer", "")
 PROOF_OP("conZonotope.project", proven, "", "CORALean.Float.ConZonotope.project_outer", "")
+PROOF_OP(
+    "conZonotope.provedPoints",
+    proven,
+    "",
+    "CORALean.ExactConZonotope.pointsCertified_near",
+    "")
 PROOF_OP("conZonotope.quadMapTri", proven, "", "CORALean.Float.ConZonotope.quadMapTri_outer", "")
 PROOF_OP(
     "conZonotope.reduce",
@@ -497,6 +509,7 @@ PROOF_OP(
     "",
     "")
 PROOF_OP("ellipsoid.project", proven, "", "CORALean.Float.Ellipsoid.project_outer", "")
+PROOF_OP("ellipsoid.provedPoints", proven, "", "CORALean.Float.Ellipsoid.pointsCertified_near", "")
 PROOF_OP(
     "ellipsoid.reduce",
     proven,
@@ -929,8 +942,9 @@ PROOF_OP(
     "hybridAutomaton.isequal",
     proven,
     "",
-    "CORALean.StoredLocation.isequalListFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredLocation.isequalListFloat_within;CORALean.StoredLocation.isequalListFloat_"
+    "exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("hybridAutomaton.reach", proven, "", "CORALean.HybridAutomaton.reachQueueFloat_outer", "")
 PROOF_OP(
     "hybridAutomaton.reachSound",
@@ -1745,6 +1759,12 @@ PROOF_OP(
     "CORALean.LinearSysDT.conformCertified_sound",
     "only the answer 'conformant' is proven")
 PROOF_OP(
+    "linearSysDT.falsifyRun",
+    proven,
+    "",
+    "CORALean.LinearSysDT.falsifyExact_sound",
+    "only the answer 'falsified' is proven")
+PROOF_OP(
     "linearSysDT.observeInterval",
     proven,
     "",
@@ -1812,8 +1832,8 @@ PROOF_OP(
     "location.isequal",
     proven,
     "",
-    "CORALean.StoredLocation.isequalFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredLocation.isequalFloat_within;CORALean.StoredLocation.isequalFloat_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
     "markovChain.build",
@@ -2354,6 +2374,7 @@ PROOF_OP(
     "",
     "CORALean.NonlinDASys.DecompositionIn.ownsAll_owns",
     "")
+PROOF_OP("nonlinDASys.newtonTest", proven, "", "CORALean.NonlinDASys.newtonTestTrees_root", "")
 PROOF_OP(
     "nonlinDASys.reach",
     proven,
@@ -2410,9 +2431,9 @@ PROOF_OP(
     "nonlinearReset.isequalExact",
     proven,
     "",
-    "CORALean.DynExpr.sameFunction_eval",
-    "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out "
-    "or operation by operation")
+    "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
+    "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
+    "multiplied out or operation by operation")
 PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
@@ -2439,12 +2460,18 @@ PROOF_OP(
     "CORALean.NonlinearReset.FloatModel.Encloses.synchronize",
     "")
 PROOF_OP(
+    "nonlinearSys.falsifyRun",
+    proven,
+    "",
+    "CORALean.NonlinearSys.falsifyTreesFloat_sound",
+    "only the answer 'falsified' is proven")
+PROOF_OP(
     "nonlinearSys.isequalExact",
     proven,
     "",
-    "CORALean.DynExpr.sameFunction_eval",
-    "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out "
-    "or operation by operation")
+    "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
+    "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
+    "multiplied out or operation by operation")
 PROOF_OP(
     "nonlinearSys.linReach",
     proven,
@@ -2547,6 +2574,12 @@ PROOF_OP(
     "CORALean.NonlinearSysDT.generalOutputDynExpr_outer",
     "expressions certified smooth on the boxes of the run")
 PROOF_OP(
+    "nonlinearSysDT.falsifyRun",
+    proven,
+    "",
+    "CORALean.NonlinearSysDT.falsifyDynExpr_sound",
+    "only the answer 'falsified' is proven")
+PROOF_OP(
     "nonlinearSysDT.reach",
     proven,
     "",
@@ -2587,8 +2620,9 @@ PROOF_OP(
     "parallelHybridAutomaton.isequal",
     proven,
     "",
-    "CORALean.StoredLocation.isequalParallelFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredLocation.isequalParallelFloat_within;CORALean.StoredLocation."
+    "isequalParallelFloat_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
     proven,
@@ -2951,6 +2985,7 @@ PROOF_OP("polygon.or", proven, "", "CORALean.Float.Polygon.or_exact", "")
 PROOF_OP("polygon.plus", proven, "", "CORALean.Float.Polygon.plus_outer", "")
 PROOF_OP("polygon.polytope", proven, "", "CORALean.Float.Polygon.convHull_outer", "")
 PROOF_OP("polygon.project", proven, "", "CORALean.Float.Polygon.project_outer", "")
+PROOF_OP("polygon.provedPoints", proven, "", "CORALean.Float.Polygon.pointsCertified_sound", "")
 PROOF_OP("polygon.representsa", proven, "", "CORALean.Float.Polygon.representsaEmptySet_sound", "")
 PROOF_OP(
     "polygon.splitIntoConvexSets",
@@ -3027,7 +3062,7 @@ PROOF_OP(
     "polytope.containsRows",
     proven,
     "",
-    "CORALean.LinProg.containedCertified_subset;CORALean.LinProg.containedCertified_rows",
+    "CORALean.LinProg.containedCertified_within;CORALean.LinProg.containedCertified_subset",
     "only the answer 'contained' is proven")
 PROOF_OP("polytope.convHull", proven, "", "CORALean.Float.VPolytope.convHull_outer", "")
 PROOF_OP("polytope.empty", proven, "", "CORALean.Float.HPolytope.toSet_emptySet", "")
@@ -3070,8 +3105,8 @@ PROOF_OP(
     "polytope.isequalRows",
     proven,
     "",
-    "CORALean.LinProg.equalCertified_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.LinProg.equalCertified_within;CORALean.LinProg.equalCertified_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("polytope.keepRows", proven, "", "CORALean.LinProg.keepRowsCertified_exact", "")
 PROOF_OP("polytope.levelSet", proven, "", "CORALean.Float.HPolytope.levelSet_exact", "")
 PROOF_OP(
@@ -3120,6 +3155,7 @@ PROOF_OP(
     "CORALean.Float.HPolytope.projectHighDim_exact;CORALean.Float.VPolytope.projectHighDim_"
     "outer",
     "")
+PROOF_OP("polytope.provedPoints", proven, "", "CORALean.HalfspaceRows.pointsCertified_within", "")
 PROOF_OP(
     "polytope.reduceOverDomain",
     proven,
@@ -3304,8 +3340,8 @@ PROOF_OP(
     "spectraShadow.empty",
     proven,
     "",
-    "CORALean.Float.SpectraShadow.empty_exact;CORALean.Float.SpectraShadow.supportCertified_"
-    "outer",
+    "CORALean.Float.SpectraShadow.dualCertificate_outer;CORALean.Float.SpectraShadow.empty_"
+    "exact;CORALean.Float.SpectraShadow.supportCertified_outer",
     "")
 PROOF_OP("spectraShadow.enclose", proven, "", "CORALean.ContSet.enclose_outer", "")
 PROOF_OP(
@@ -3373,7 +3409,20 @@ PROOF_OP(
     "")
 PROOF_OP("spectraShadow.or", proven, "", "CORALean.Float.SpectraShadow.or_outer", "")
 PROOF_OP("spectraShadow.plus", proven, "", "CORALean.Float.SpectraShadow.plus_outer", "")
+PROOF_OP(
+    "spectraShadow.polytope",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.supportCertified_outer;CORALean.Float.SpectraShadow."
+    "containsCertified_near",
+    "")
 PROOF_OP("spectraShadow.project", proven, "", "CORALean.Float.SpectraShadow.project_outer", "")
+PROOF_OP(
+    "spectraShadow.provedPoints",
+    proven,
+    "",
+    "CORALean.Float.SpectraShadow.pointsCertified_near",
+    "")
 PROOF_OP(
     "spectraShadow.representsa",
     proven,
@@ -3789,8 +3838,8 @@ PROOF_OP(
     "transition.isequal",
     proven,
     "",
-    "CORALean.StoredTransition.isequalFloat_exact",
-    "only the answer 'equal' at tolerance 0 is proven")
+    "CORALean.StoredTransition.isequalFloat_within;CORALean.StoredTransition.isequalFloat_exact",
+    "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP(
     "transition.jump",
     proven,
@@ -3877,6 +3926,12 @@ PROOF_OP(
     "")
 PROOF_OP("zonoBundle.polytope", proven, "", "CORALean.Float.ZonoBundle.hPolytopeAll_contains", "")
 PROOF_OP("zonoBundle.project", proven, "", "CORALean.Float.ZonoBundle.project_outer", "")
+PROOF_OP(
+    "zonoBundle.provedPoints",
+    proven,
+    "",
+    "CORALean.ExactConZonotope.pointsCertified_near",
+    "")
 PROOF_OP("zonoBundle.quadMapCora", proven, "", "CORALean.Float.ZonoBundle.quadMapCora_outer", "")
 PROOF_OP(
     "zonoBundle.reduce",
@@ -4248,6 +4303,14 @@ PROOF_ROW(
     "only a radius that the tuning reads is compared",
     "linearSys.errorSolution_adaptive",
     "")
+PROOF_ROW(
+    "contDynamics/linearSys/falsify",
+    "",
+    "linearSysDT.falsifyRun nonlinearSys.falsifyRun nonlinearSysDT.falsifyRun",
+    "that the run found violates a safe or unsafe set and starts and is driven inside its "
+    "sets, where the linear programs are checked (backend lean or the check switched on); not "
+    "that no violation exists, not violations of formulas alone, nor those of the random "
+    "algorithms")
 PROOF_ROW("contDynamics/linearSys/homogeneousSolution", "", "linearSys.stepSolutions", "")
 PROOF_ROW(
     "contDynamics/linearSys/initReach",
@@ -4340,12 +4403,34 @@ PROOF_ROW(
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "")
 PROOF_ROW(
+    "contDynamics/linearSysDT/confSynth_dyn",
+    "",
+    "linearSysDT.conformExact",
+    "that the sets hold every measurement, up to 1e-7 or that share of the largest output, "
+    "where the linear programs are checked (backend lean or the check switched on); not that "
+    "their cost is the least")
+PROOF_ROW(
+    "contDynamics/linearSysDT/confSynth_gray",
+    "",
+    "linearSysDT.conformExact",
+    "that the sets hold every measurement, up to 1e-7 or that share of the largest output, "
+    "where the linear programs are checked (backend lean or the check switched on); not that "
+    "their cost is the least, nor that the parameters are the best")
+PROOF_ROW(
     "contDynamics/linearSysDT/executeObserver",
     "",
     "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
     "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over "
     "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
     "constrained zonotopes")
+PROOF_ROW(
+    "contDynamics/linearSysDT/falsify",
+    "",
+    "linearSysDT.falsifyRun nonlinearSys.falsifyRun nonlinearSysDT.falsifyRun",
+    "that the run found violates a safe or unsafe set and starts and is driven inside its "
+    "sets, where the linear programs are checked (backend lean or the check switched on); not "
+    "that no violation exists, not violations of formulas alone, nor those of the random "
+    "algorithms")
 PROOF_ROW(
     "contDynamics/linearSysDT/isconform_dyn",
     "",
@@ -4462,6 +4547,13 @@ PROOF_ROW(
     "'verified' is proven; 'falsified' is a simulated run whose reach from its start point "
     "does not verify, which proves no violation")
 PROOF_ROW(
+    "contDynamics/nonlinDASys/consistentInitialState",
+    "",
+    "nonlinDASys.newtonTest",
+    "for the algebraic variables: that exactly one solution lies within 1e-8 of the point (or "
+    "that share of its largest entry), where the linear programs are checked (backend lean or "
+    "the check switched on)")
+PROOF_ROW(
     "contDynamics/nonlinDASys/initReach",
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
@@ -4471,6 +4563,11 @@ PROOF_ROW(
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/linReach_adaptive",
+    "",
+    "nonlinDASys.reach",
+    "that the sets of every step hold the solutions; not how the step sizes are chosen")
 PROOF_ROW(
     "contDynamics/nonlinDASys/nonlinDASys",
     "",
@@ -4492,6 +4589,17 @@ PROOF_ROW(
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/reach_adaptive",
+    "",
+    "nonlinDASys.reach",
+    "that the sets of every step hold the solutions; not how the step sizes are chosen")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/steadyState",
+    "",
+    "nonlinDASys.newtonTest",
+    "that exactly one solution lies within 1e-8 of the point (or that share of its largest "
+    "entry), where the linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW(
     "contDynamics/nonlinParamSys/nonlinParamSys",
     "",
@@ -4530,11 +4638,18 @@ PROOF_ROW(
     "smooth on the run")
 PROOF_ROW(
     "contDynamics/nonlinearSys/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/falsify",
+    "",
+    "linearSysDT.falsifyRun nonlinearSys.falsifyRun nonlinearSysDT.falsifyRun",
+    "that the run found violates a safe or unsafe set and starts and is driven inside its "
+    "sets, where the linear programs are checked (backend lean or the check switched on); not "
+    "that no violation exists, not violations of formulas alone, nor those of the random "
+    "algorithms")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -4550,8 +4665,7 @@ PROOF_ROW(
     "contDynamics/nonlinearSys/isequal",
     "",
     "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
-    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
-    "by operation")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linReach_adaptive",
     "",
@@ -4566,11 +4680,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "contDynamics/nonlinearSys/nonlinearSys",
     "",
@@ -4606,6 +4719,14 @@ PROOF_ROW(
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/falsify",
+    "",
+    "linearSysDT.falsifyRun nonlinearSys.falsifyRun nonlinearSysDT.falsifyRun",
+    "that the run found violates a safe or unsafe set and starts and is driven inside its "
+    "sets, where the linear programs are checked (backend lean or the check switched on); not "
+    "that no violation exists, not violations of formulas alone, nor those of the random "
+    "algorithms")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/linReach",
     "",
@@ -4788,6 +4909,14 @@ PROOF_ROW(
     "")
 PROOF_ROW("contSet/conPolyZono/project", "", "conPolyZono.project", "")
 PROOF_ROW("contSet/conPolyZono/quadMap", "", "conPolyZono.quadMap", "")
+PROOF_ROW(
+    "contSet/conPolyZono/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point belongs to factors that hold the constraints, both up to 1e-8, where the "
+    "linear programs are checked (backend lean or the check switched on), not how the points "
+    "are distributed")
 PROOF_ROW("contSet/conPolyZono/reduce", "", "conPolyZono.reduce", "")
 PROOF_ROW(
     "contSet/conPolyZono/representsa_",
@@ -4820,6 +4949,13 @@ PROOF_ROW(
     "conZonotope.fourierMotzkinBounds",
     "")
 PROOF_ROW("contSet/conZonotope/cartProd_", "", "conZonotope.cartProd", "")
+PROOF_ROW(
+    "contSet/conZonotope/center",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that the point lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on)")
 PROOF_ROW("contSet/conZonotope/compact_", "", "conZonotope.compact", "")
 PROOF_ROW("contSet/conZonotope/conIntersect", "", "conZonotope.conIntersect", "")
 PROOF_ROW(
@@ -4888,6 +5024,13 @@ PROOF_ROW(
     "")
 PROOF_ROW("contSet/conZonotope/project", "", "conZonotope.project", "")
 PROOF_ROW("contSet/conZonotope/quadMap", "", "conZonotope.quadMapTri", "")
+PROOF_ROW(
+    "contSet/conZonotope/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not how the points are distributed")
 PROOF_ROW("contSet/conZonotope/reduce", "", "conZonotope.reduce", "")
 PROOF_ROW("contSet/conZonotope/representsa_", "", "conZonotope.representsa", "")
 PROOF_ROW("contSet/conZonotope/rescale", "", "conZonotope.rescale conZonotope.rescaleIter", "")
@@ -4907,6 +5050,13 @@ PROOF_ROW(
     "conZonotope.factorPrograms",
     "the value for one direction, a bound of the linear program proved where the programs are "
     "checked (backend lean or the check switched on); not the maximizer")
+PROOF_ROW(
+    "contSet/conZonotope/vertices_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every vertex lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not that no vertex is missing")
 PROOF_ROW("contSet/contSet/Inf", "", "fullspace.Inf interval.Inf polytope.Inf", "")
 PROOF_ROW(
     "contSet/contSet/and",
@@ -5252,6 +5402,13 @@ PROOF_ROW(
 PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
 PROOF_ROW("contSet/ellipsoid/priv_plusEllipsoid", "", "ellipsoid.plus", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
+PROOF_ROW(
+    "contSet/ellipsoid/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not how the points are distributed")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
 PROOF_ROW("contSet/ellipsoid/representsa_", "", "ellipsoid.representsa", "")
 PROOF_ROW(
@@ -5601,6 +5758,13 @@ PROOF_ROW("contSet/polygon/plus", "", "polygon.plus", "")
 PROOF_ROW("contSet/polygon/polytope", "", "polygon.polytope", "")
 PROOF_ROW("contSet/polygon/project", "", "polygon.project", "")
 PROOF_ROW("contSet/polygon/projectHighDim_", "", "polygon.project", "")
+PROOF_ROW(
+    "contSet/polygon/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point of the type 'standard' lies in the polygon, where the linear programs "
+    "are checked (backend lean or the check switched on), not how the points are distributed")
 PROOF_ROW("contSet/polygon/representsa_", "", "polygon.representsa", "")
 PROOF_ROW("contSet/polygon/splitIntoConvexSets", "", "polygon.splitIntoConvexSets", "")
 PROOF_ROW("contSet/polygon/supportFunc_", "", "polygon.supportFunc", "")
@@ -5653,7 +5817,7 @@ PROOF_ROW(
     "contSet/polytope/isequal",
     "",
     "polytope.isequal",
-    "the answer 'equal' at tolerance 0; two polytopes given by halfspaces")
+    "the answer 'equal'; two polytopes given by halfspaces")
 PROOF_ROW(
     "contSet/polytope/le",
     "",
@@ -5731,6 +5895,14 @@ PROOF_ROW(
     "recorded benchmark runs take in all but NAV-standard and NAV-robust")
 PROOF_ROW("contSet/polytope/project", "", "polytope.project polytope.projectHighDim", "")
 PROOF_ROW("contSet/polytope/projectHighDim", "", "polytope.project polytope.projectHighDim", "")
+PROOF_ROW(
+    "contSet/polytope/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not how the points are distributed; a polytope "
+    "given by its halfspaces")
 PROOF_ROW("contSet/polytope/reduceOverDomain", "", "polytope.reduceOverDomain", "")
 PROOF_ROW(
     "contSet/polytope/representsa_",
@@ -5749,6 +5921,14 @@ PROOF_ROW(
     "spectraShadow.ofZonotope spectraShadow.or spectraShadow.plus spectraShadow.project",
     "a polytope given by its halfspaces and equalities")
 PROOF_ROW("contSet/polytope/supportFunc_", "", "polytope.supportFunc", "")
+PROOF_ROW(
+    "contSet/polytope/vertices_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every vertex lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not that no vertex is missing; of a polytope "
+    "given by its vertices, the hull stays the same")
 PROOF_ROW("contSet/probZonotope/abs", "", "probZonotope.abs", "")
 PROOF_ROW(
     "contSet/probZonotope/center",
@@ -5769,17 +5949,22 @@ PROOF_ROW("contSet/spectraShadow/Inf", "", "spectraShadow.inf", "")
 PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
 PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
 PROOF_ROW(
+    "contSet/spectraShadow/center",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that the point lies in the set, up to the tolerance of the solver, where the programs are "
+    "checked (backend lean or the check switched on)")
+PROOF_ROW(
     "contSet/spectraShadow/conPolyZono",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/conZonotope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/contains_",
     "",
@@ -5789,18 +5974,8 @@ PROOF_ROW("contSet/spectraShadow/convHull_", "", "spectraShadow.convHull", "")
 PROOF_ROW("contSet/spectraShadow/empty", "", "spectraShadow.empty", "")
 PROOF_ROW("contSet/spectraShadow/enclose", "", "spectraShadow.enclose", "")
 PROOF_ROW("contSet/spectraShadow/generateESumRep", "", "spectraShadow.generateESumRep", "")
-PROOF_ROW(
-    "contSet/spectraShadow/interval",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
-    "spectraShadow.interval",
-    "")
-PROOF_ROW(
-    "contSet/spectraShadow/isBounded",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
-    "spectraShadow.isBounded",
-    "")
+PROOF_ROW("contSet/spectraShadow/interval", "", "spectraShadow.interval", "")
+PROOF_ROW("contSet/spectraShadow/isBounded", "", "spectraShadow.isBounded", "the answer 'bounded'")
 PROOF_ROW(
     "contSet/spectraShadow/isFullDim",
     "",
@@ -5815,23 +5990,27 @@ PROOF_ROW(
     "of two shadows; the sum with a vector is not compared")
 PROOF_ROW(
     "contSet/spectraShadow/polyZonotope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/polytope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
-    "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "",
+    "spectraShadow.polytope",
+    "the points of the type 'inner' up to the tolerance of the solver")
 PROOF_ROW("contSet/spectraShadow/project", "", "spectraShadow.project", "")
 PROOF_ROW(
+    "contSet/spectraShadow/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point lies in the set, up to the tolerance of the solver, where the programs "
+    "are checked (backend lean or the check switched on), not how the points are distributed")
+PROOF_ROW(
     "contSet/spectraShadow/representsa_",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.representsa",
-    "")
+    "the answer 'yes' for the empty set, the origin and a point")
 PROOF_ROW(
     "contSet/spectraShadow/spectraShadow",
     "",
@@ -5839,22 +6018,19 @@ PROOF_ROW(
     "matrices with a center and generators, all given")
 PROOF_ROW(
     "contSet/spectraShadow/supportFunc_",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.supportFunc",
-    "")
+    "the value, not the point where it is reached")
 PROOF_ROW(
     "contSet/spectraShadow/zonoBundle",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.interval spectraShadow.supportFunc spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW(
     "contSet/spectraShadow/zonotope",
-    "proven only for a set that linear inequalities of its variables describe, not for a "
-    "semidefinite constraint, which is what the class is for",
+    "",
     "spectraShadow.zonotope",
-    "")
+    "a set whose variables are bounded, else an error")
 PROOF_ROW("contSet/taylm/acos", "", "taylm.acos", "")
 PROOF_ROW("contSet/taylm/asin", "", "taylm.asin", "")
 PROOF_ROW("contSet/taylm/atan", "", "taylm.atan", "")
@@ -5911,6 +6087,13 @@ PROOF_ROW("contSet/taylm/uplus", "", "taylm.uplus", "")
 PROOF_ROW("contSet/zonoBundle/and_", "", "zonoBundle.and", "")
 PROOF_ROW("contSet/zonoBundle/cartProd_", "", "zonoBundle.cartProd", "")
 PROOF_ROW(
+    "contSet/zonoBundle/center",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that the point lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on)")
+PROOF_ROW(
     "contSet/zonoBundle/conPolyZono",
     "",
     "conPolyZono.ofConZonotope conZonotope.A conZonotope.G conZonotope.b conZonotope.c "
@@ -5954,6 +6137,13 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonoBundle/polytope", "", "zonoBundle.polytope", "")
 PROOF_ROW("contSet/zonoBundle/project", "", "zonoBundle.project", "")
 PROOF_ROW("contSet/zonoBundle/quadMap", "", "zonoBundle.quadMapCora", "")
+PROOF_ROW(
+    "contSet/zonoBundle/randPoint_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every point lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not how the points are distributed")
 PROOF_ROW("contSet/zonoBundle/reduce", "", "zonoBundle.reduce", "")
 PROOF_ROW("contSet/zonoBundle/reduceCombined", "", "zonoBundle.reduceCombined", "")
 PROOF_ROW("contSet/zonoBundle/replace", "", "zonoBundle.replace", "")
@@ -5975,6 +6165,13 @@ PROOF_ROW(
     "conZonotope.factorPrograms",
     "the value for one direction, a bound of the linear program proved where the programs are "
     "checked (backend lean or the check switched on); not the maximizer")
+PROOF_ROW(
+    "contSet/zonoBundle/vertices_",
+    "",
+    "conPolyZono.provedPoints conZonotope.provedPoints ellipsoid.provedPoints polygon."
+    "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
+    "that every vertex lies in the set, up to 1e-8, where the linear programs are checked "
+    "(backend lean or the check switched on), not that no vertex is missing")
 PROOF_ROW(
     "contSet/zonoBundle/zonoBundle",
     "",
@@ -6542,11 +6739,10 @@ PROOF_ROW("coracpp/zonotope/around_interval", "", "zonotope.isIntersectingExact"
 PROOF_ROW("coracpp/zonotope/separates", "", "zonotope.separates", "")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
@@ -6557,14 +6753,13 @@ PROOF_ROW(
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; locations as of location")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/reach",
     "",
@@ -6627,11 +6822,10 @@ PROOF_ROW(
     "test of location.checkFlow runs in no benchmark")
 PROOF_ROW(
     "hybridDynamics/location/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/guardIntersect",
     "",
@@ -6664,8 +6858,7 @@ PROOF_ROW(
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by "
-    "halfspaces")
+    "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/location",
     "",
@@ -6673,11 +6866,10 @@ PROOF_ROW(
     "linear flows without inputs, polytope invariant and guards, linear resets")
 PROOF_ROW(
     "hybridDynamics/location/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/potInt",
     "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
@@ -6692,11 +6884,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/evaluate",
     "",
@@ -6707,8 +6898,7 @@ PROOF_ROW(
     "hybridDynamics/nonlinearReset/isequal",
     "",
     "levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys.isequalExact",
-    "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation "
-    "by operation")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/lift",
     "",
@@ -6717,11 +6907,10 @@ PROOF_ROW(
     "constant")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "levelSet.compactExact levelSet.isequalExact nonlinearReset.isequalExact nonlinearSys."
     "isequalExact",
-    "")
+    "the answer 'equal', for functions that agree multiplied out or operation by operation")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/nonlinearReset",
     "",
@@ -6741,17 +6930,16 @@ PROOF_ROW(
     "constant")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/isequal",
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; locations as of location")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/locationProduct",
     "",
@@ -6778,11 +6966,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; locations as of location")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock",
     "",
@@ -6797,17 +6984,16 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "hybridDynamics/transition/eq",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/isequal",
     "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces")
+    "the answer 'equal'; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
     "",
@@ -6815,11 +7001,10 @@ PROOF_ROW(
     "a polytope guard and a linear reset")
 PROOF_ROW(
     "hybridDynamics/transition/ne",
-    "the operator compares at the default tolerance; proven is only the answer 'equal' at "
-    "tolerance 0, which isequal can be asked for",
+    "",
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
-    "")
+    "the answer 'equal'; affine resets, guards given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/transition/synchronize",
     "",
@@ -9983,6 +10168,7 @@ PROOF_FILE("src/sets/con_poly_zono/private/priv_compact_all.cpp", "contSet/conPo
 PROOF_FILE(
     "src/sets/con_poly_zono/private/priv_constrained_plane_pieces.cpp",
     "contSet/conPolyZono/vertices_")
+PROOF_FILE("src/sets/con_poly_zono/private/priv_rand_factors.cpp", "contSet/conPolyZono/randPoint_")
 PROOF_FILE("src/sets/con_poly_zono/quad_map.cpp", "contSet/conPolyZono/quadMap")
 PROOF_FILE("src/sets/con_poly_zono/rand_point.cpp", "contSet/conPolyZono/randPoint_")
 PROOF_FILE("src/sets/con_poly_zono/reduce.cpp", "contSet/conPolyZono/reduce")
@@ -10820,6 +11006,9 @@ PROOF_FILE(
     "src/sets/spectra_shadow/private/priv.cpp",
     "contSet/spectraShadow/priv_getCoeffMatrices")
 PROOF_FILE("src/sets/spectra_shadow/private/priv.h", "contSet/spectraShadow/priv_getCoeffMatrices")
+PROOF_FILE(
+    "src/sets/spectra_shadow/private/priv_dual_shadow.cpp",
+    "contSet/spectraShadow/representsa_ contSet/spectraShadow/supportFunc_")
 PROOF_FILE(
     "src/sets/spectra_shadow/private/priv_exact_shadow.cpp",
     "contSet/spectraShadow/contains_ contSet/spectraShadow/isFullDim contSet/spectraShadow/"
