@@ -1,5 +1,5 @@
 {
- "coralean_commit": "9684b3d1083b0e5abe2622ceff5d27b57b820a9f",
+ "coralean_commit": "257cd75066a300195a33d93e5132df57a75603a2",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -14492,6 +14492,26 @@
     "hybridDynamics/nonlinearReset/eq",
     "hybridDynamics/nonlinearReset/isequal",
     "hybridDynamics/nonlinearReset/ne"
+   ]
+  },
+  "nonlinearReset.jacobian": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SystemBuildOps.lean: handleSystemBuildOp",
+   "lean": [
+    "NonlinearReset.jacobianFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearReset.jacobianFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "the boxes of the derivative trees hold the partial derivatives of the reset's trees",
+   "tests": [
+    "tests/global/oracle/test_lean_reset_jacobians.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/nonlinearReset/derivatives"
    ]
   },
   "nonlinearReset.lift": {
@@ -38657,6 +38677,21 @@
       "interval.randPoint",
       "polyZonotope.randPoint",
       "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_reset_jacobians.cpp": {
+   "ops": [
+    "nonlinearReset.jacobian"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/nonlinearReset/derivatives": {
+     "ops": [
+      "nonlinearReset.jacobian"
      ],
      "certified": true,
      "kind": "reals"

@@ -3805,6 +3805,16 @@
     "NonlinearSysDT.mem_simulateDynExpr"
    ]
   },
+  "nonlinearReset.jacobian": {
+   "status": "reals",
+   "reason": "the boxes of the derivative trees hold the partial derivatives of the reset's trees",
+   "lean": [
+    "NonlinearReset.jacobianFloat"
+   ],
+   "theorems": [
+    "NonlinearReset.jacobianFloat_mem"
+   ]
+  },
   "nonlinearReset.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
@@ -4644,6 +4654,7 @@
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",
+  "hybridDynamics/nonlinearReset/derivatives": "the Jacobians at points; the higher derivatives of CORA are not built",
   "hybridDynamics/nonlinearReset/evaluate": "at points, for expressions of sums, differences, products and quotients by a constant; not for sets",
   "hybridDynamics/nonlinearReset/lift": "its values at points, for expressions of sums, differences, products and quotients by a constant",
   "hybridDynamics/nonlinearReset/resolve": "its values at points, for expressions of sums, differences and products",

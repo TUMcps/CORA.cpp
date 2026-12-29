@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("9684b3d1083b0e5abe2622ceff5d27b57b820a9f")
+PROOF_COMMIT("257cd75066a300195a33d93e5132df57a75603a2")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2499,6 +2499,12 @@ PROOF_OP(
     "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
     "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
     "multiplied out or operation by operation")
+PROOF_OP(
+    "nonlinearReset.jacobian",
+    proven,
+    "",
+    "CORALean.NonlinearReset.jacobianFloat_mem",
+    "except for rounding errors")
 PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
@@ -7368,6 +7374,11 @@ PROOF_ROW(
     "benchmarks run the default options",
     "hybridAutomaton.reach",
     "")
+PROOF_ROW(
+    "hybridDynamics/nonlinearReset/derivatives",
+    "",
+    "nonlinearReset.jacobian",
+    "the Jacobians at points; the higher derivatives of CORA are not built")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/eq",
     "",
