@@ -44,6 +44,7 @@
 #include "cora/dynamics/linear_sys/backward_problem.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -51,6 +52,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_back_reach_point.h"
 
 #include <cmath>
 #include <cstdint>
@@ -293,6 +295,43 @@ Set aux_assemble(const LinearSys &sys, const BackwardProblem &problem, double ti
         priv_finite_backward(cz.plus(-aux_set_sum(e_adt, steps, *parts.shift)).linear_map(back)));
 }
 
+/// The terms and the shift of AE. The input shrinks the target: its inner solution for the outer
+/// set, its outer one else. The disturbance enlarges it, or is shifted for the inner set.
+Parts aux_ae_parts(const LinearSys &sys, const BackwardProblem &problem, double time_step,
+                   int taylor_terms, bool inner) {
+    const std::optional<Zonotope> &W = problem.disturbance_set;
+    Parts parts;
+    parts.polytope = !inner;
+    aux_add_term(parts, sys, aux_state_input(sys, problem),
+                 {time_step, taylor_terms, !inner, 1.0, -1.0});
+    if (!inner) {
+        aux_add_term(parts, sys, W, {time_step, taylor_terms, false, -1.0, 1.0});
+    }
+    parts.shift = aux_shift(sys, W, time_step, taylor_terms, true);
+    return parts;
+}
+
+/// The proven outer set of AE; none if it has no proof, which is an error while linear programs are
+/// checked.
+std::optional<Set> aux_proven_outer(const LinearSys &sys, const BackwardProblem &problem,
+                                    double time_step) {
+    if (const std::optional<BackReachParts> p = priv_back_reach_parts(sys, problem, time_step)) {
+        if (p->z.empty()) {
+            return Set(Polytope::empty(sys.dim()));
+        }
+        const int64_t k = int64_t(p->offset.size());
+        return Set(Polytope(Tensor::like(sys.A(), p->rows.normal, {k, sys.dim()}),
+                            Tensor::like(sys.A(), p->offset, {k})));
+    }
+    if (linprog_checked()) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("the outer backward set has no proof: it is flat or unbounded, "
+                              "or e^{A t} is too far from its computed value; lower time_step or "
+                              "t_final, or use a bounded target"));
+    }
+    return std::nullopt;
+}
+
 } // namespace
 
 
@@ -308,17 +347,15 @@ void priv_check_backward(const LinearSys &sys, const BackwardProblem &problem, d
 
 Set priv_reach_backward_ae_timepoint(const LinearSys &sys, const BackwardProblem &problem,
                                      double time_step, int taylor_terms, bool inner) {
-    // 1. the input in the state space and the disturbance
-    const std::optional<Zonotope> U = aux_state_input(sys, problem);
-    const std::optional<Zonotope> &W = problem.disturbance_set;
-    // 2. the input shrinks the target: its inner solution for the outer set, its outer one else
-    Parts parts;
-    parts.polytope = !inner;
-    aux_add_term(parts, sys, U, {time_step, taylor_terms, !inner, 1.0, -1.0});
-    // 3. the disturbance enlarges it: its outer solution for the outer set, shifted for the inner
-    const std::optional<Zonotope> W_term = inner ? std::nullopt : W;
-    aux_add_term(parts, sys, W_term, {time_step, taylor_terms, false, -1.0, 1.0});
-    parts.shift = aux_shift(sys, W, time_step, taylor_terms, true);
+    // 1. the outer set with proven halfspaces
+    const std::optional<Set> outer =
+        inner ? std::nullopt : aux_proven_outer(sys, problem, time_step);
+    // 2. it is the result if there is a proof
+    if (outer) {
+        return *outer;
+    }
+    // 3. else the terms that change the offsets, and the shift
+    const Parts parts = aux_ae_parts(sys, problem, time_step, taylor_terms, inner);
     // 4. the set at -t_final
     return aux_assemble(sys, problem, time_step, parts);
 }

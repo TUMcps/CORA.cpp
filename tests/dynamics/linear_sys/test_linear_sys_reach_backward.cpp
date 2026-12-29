@@ -30,6 +30,7 @@
 #include "cora/dynamics/linear_sys/backward_problem.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -40,6 +41,7 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -247,6 +249,28 @@ void a_disturbance_moves_the_sets(const std::string &b) {
     }
 }
 
+/// The outer AE set of a target the input always avoids is empty; a halfspace as the target gives a
+/// halfspace, as long as its rounding need not be proven.
+void ae_outer_of_special_targets(const std::string &b) {
+    // 1. the double integrator, whose input moves every state further than the target is wide
+    const LinearSys sys(Tensor({{0.0, 1.0}, {0.0, 0.0}}), sys_B());
+    BackwardProblem p{.target_set =
+                          Polytope(target().constraints().A, Tensor({0.1, 0.1, 0.1, 0.1})),
+                      .input_set = input_set(),
+                      .t_final = 0.5};
+    const ReachSet<Set> none = sys.reach_backward(p, alg::BackwardAe{.time_step = kDt});
+    check(none.time_point[0].as<Polytope>().representsa("emptySet"), b + ": no state is forced");
+    // 2. x_1 <= 1 after 0.5 without an input: x_1 + 0.5 x_2 <= 1
+    const cora::LinProgCheckScope off("off");
+    const BackwardProblem half{.target_set = Polytope(Tensor({{1.0, 0.0}}), Tensor({1.0})),
+                               .t_final = 0.5};
+    const ReachSet<Set> R = sys.reach_backward(half, alg::BackwardAe{.time_step = kDt});
+    const Polytope::Constraints H = R.time_point[0].as<Polytope>().constraints();
+    const std::vector<double> A = H.A.data(), d = H.b.data();
+    check(A.size() == 2 && std::abs(A[1] - 0.5 * A[0]) < 1e-9 && std::abs(d[0] - A[0]) < 1e-9,
+          b + ": a halfspace");
+}
+
 /// Without input and disturbance the time-interval sets are the union of the target mapped back
 /// over the step: AE (outer) holds the mapped points of every time in the step, and the points of
 /// EA (inner) reach the target at some time of the step.
@@ -393,6 +417,7 @@ int main() {
         ae_input_soundness(b);
         ea_input_membership(b);
         a_disturbance_moves_the_sets(b);
+        ae_outer_of_special_targets(b);
         the_time_intervals_cover_the_mapped_target(b);
         a_large_disturbance_ends_the_ea_sets(b);
         an_overflow_is_refused(b);

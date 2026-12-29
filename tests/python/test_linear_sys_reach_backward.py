@@ -111,8 +111,13 @@ class ReachBackward(unittest.TestCase):
                 target(), 0.5, input_set=U, disturbance_set=W, alg=name, time_step=0.05, approximation=approx
             )
             values = [R.time_point[0].support_function(d) for d in DIRS]
-            # taylor_terms 10 against CORA's adaptive series: 1e-8 at most
-            np.testing.assert_allclose(values, ref, atol=2e-8)
+            # 3. the series of CORA is adaptive: 1e-8 at most
+            if not (w and k == 0):
+                np.testing.assert_allclose(values, ref, atol=2e-8)
+                continue
+            # 4. the outer AE set bounds a disturbance by its values at the ends of a step: tighter
+            self.assertTrue(np.all(np.array(values) <= np.array(ref) + 1e-4))
+            np.testing.assert_allclose(values, ref, atol=6e-3)
 
     def test_the_time_intervals_match_matlab_cora(self):
         # 1. the sets over the steps [-t_k, -t_{k-1}] of AE (outer) and EA (inner), t_final 0.3

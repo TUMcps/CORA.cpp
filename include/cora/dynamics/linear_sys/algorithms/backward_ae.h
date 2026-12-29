@@ -7,6 +7,10 @@
 // the time-point variants give the set at -t_final, the time-interval variant one set per step.
 // Choose it to find the states from which the target is unavoidable, whatever the input does.
 //
+// The outer set at -t_final has proven halfspaces while linear programs are checked (linprog_check,
+// "auto": on the lean backend); Error::not_supported there without a proof, as for an unbounded
+// target or a set without interior that is not empty.
+//
 // Syntax:
 //           sys.reach_backward(problem, alg::BackwardAe{.time_step = 0.01});
 //
