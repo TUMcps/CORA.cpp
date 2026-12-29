@@ -4263,6 +4263,38 @@
    "theorems": [
     "NonlinDASys.newtonTestTrees_root"
    ]
+  },
+  "conZonotope.heldCertified": {
+   "status": "proven",
+   "reason": "a set is given only if it is proven to hold the others, or to lie in them, up to 1e-8 or that share of its size",
+   "lean": [
+    "ExactConZonotope.heldCertified"
+   ],
+   "theorems": [
+    "ExactConZonotope.heldCertified_near"
+   ]
+  },
+  "ellipsoid.meetHeld": {
+   "status": "proven",
+   "reason": "an ellipsoid is given only if it is proven to hold the common points",
+   "lean": [
+    "Float.Ellipsoid.meetHeld",
+    "Float.Ellipsoid.liesAbove"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.meetHeld_sound",
+    "Float.Ellipsoid.liesAbove_sound"
+   ]
+  },
+  "ellipsoid.heldByBox": {
+   "status": "proven",
+   "reason": "a zonotope is given only if it is proven to hold the ellipsoid",
+   "lean": [
+    "Float.Ellipsoid.heldByBox"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.heldByBox_sound"
+   ]
   }
  },
  "trivial": {
@@ -4757,7 +4789,25 @@
   "contSet/zonotope/ellipsoid": "that the outer ellipsoids hold the zonotope, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner ones",
   "contSet/capsule/ellipsoid": "that the outer ellipsoid holds the capsule, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner one",
   "contSet/zonotope/enclosePoints": "that every point lies in the zonotope, up to 1e-8, where the linear programs are checked (backend lean or the check switched on)",
-  "contSet/polygon/enclosePoints": "that every point lies in the polygon, where the linear programs are checked (backend lean or the check switched on)"
+  "contSet/polygon/enclosePoints": "that every point lies in the polygon, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/zonotope/or": "that the zonotope holds every set, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); the generators may be longer than without the check",
+  "contSet/zonotope/and_": "that the zonotope holds the intersection, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); the generators may be longer than without the check",
+  "contSet/conZonotope/or": "that the set holds every set, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); the generators may be longer than without the check",
+  "contSet/conZonotope/zonotope": "that the zonotope holds the set, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); the generators may be longer than without the check",
+  "contSet/zonoBundle/or": "that the bundle holds both, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); the generators may be longer than without the check",
+  "contSet/conZonotope/reduceConstraints": "that the set holds the given one, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); a reduced set without a proof is replaced by the given one with its first constraints",
+  "contSet/zonotope/minkDiff": "that the difference plus the subtrahend lies in the minuend, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on); not for the outer methods, nor that it is the largest; the generators may be shorter than without the check",
+  "contSet/conZonotope/minkDiff": "that the difference moved by every corner of the subtrahend lies in the set, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on), for the method exact and a subtrahend of at most 6 generators; not that it is the largest",
+  "contSet/conZonotope/zonoBundle": "that every member holds the set, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/conZonotope/polytope": "that every halfspace holds the set, where the linear programs are checked (backend lean or the check switched on); not that no halfspace is missing",
+  "contSet/zonoBundle/convHull_": "that every member holds both bundles, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/zonoBundle/encloseTight": "that every member holds both bundles, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/polytope/zonotope": "for a polytope given by halfspaces: that the zonotope holds it, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/polytope/zonoBundle": "for a polytope given by halfspaces: that every member holds it, up to 1e-8 or that share of its size, where the linear programs are checked (backend lean or the check switched on)",
+  "contSet/polytope/compact_": "for a polytope given by halfspaces: that the rows give the same set, up to 1e-8 in the units of a row, where the linear programs are checked (backend lean or the check switched on); if this is not proven, the rows stay as they are",
+  "contSet/polytope/reduce": "for a polytope given by halfspaces: that every halfspace holds it, where the linear programs are checked (backend lean or the check switched on); not how the directions are chosen",
+  "contSet/ellipsoid/and_": "that the outer ellipsoid holds the common points with another ellipsoid or with a polytope, one halfspace after the other, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not that its volume is the least, not the inner one, not equality constraints",
+  "contSet/ellipsoid/zonotope": "that the outer zonotope of as many generators as dimensions (the default) holds the ellipsoid, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner ones"
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
@@ -4770,7 +4820,6 @@
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
-  "contSet/zonotope/enclosePoints": "the theorem needs an exactly orthogonal frame, which the svd of 'stursberg' does not give, the default 'maiga' has no theorem, and no caller in the library passes an exact frame",
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
   "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",

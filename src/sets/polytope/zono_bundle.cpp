@@ -28,12 +28,15 @@
 
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/gram_schmidt.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/polytope/private/priv.h"
 
 #include <string>
@@ -50,6 +53,12 @@ Zonotope aux_strip(const Tensor &V, const Tensor &B) {
     const Tensor coordinates = B.matrix_transpose().matmul(V);
     const Interval box(coordinates.min(-1), coordinates.max(-1));
     return box.zonotope().linear_map(B);
+}
+
+
+/// A polytope in halfspace form as a constrained zonotope that holds it.
+std::vector<HeldSet> aux_held(const Polytope &P) {
+    return {{priv_host_con_zonotope(P.con_zonotope("exact:supportFunc"))}};
 }
 
 
@@ -105,7 +114,9 @@ ZonoBundle Polytope::zono_bundle() const {
             aux_strip(V, priv_points_tensor(like, dim(), gram_schmidt(a)).matrix_transpose()));
     }
     // 8. the bundle
-    return ZonoBundle(strips);
+    const ZonoBundle B(strips);
+    // 9. checked: each strip is proved to hold the halfspace form
+    return linprog_checked() && is_h_rep() ? priv_proved_to_hold(B, aux_held(*this)) : B;
 }
 
 } // namespace cora::sets

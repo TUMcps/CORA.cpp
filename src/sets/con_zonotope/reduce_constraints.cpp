@@ -37,10 +37,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <algorithm>
 #include <cmath>
@@ -221,6 +223,39 @@ std::optional<ConZonotope> aux_drop_one(const ConZonotope &cz) {
 }
 
 
+/// The set with fewer constraints.
+ConZonotope aux_reduced(const ConZonotope &given, std::optional<int64_t> nr_con) {
+    // without zero rows and generators, then without the redundant constraints
+    ConZonotope cz = aux_without_redundant(priv_compact(given));
+    // down to nr_con constraints
+    while (nr_con && cz.b().numel() > *nr_con) {
+        const std::optional<ConZonotope> smaller = aux_drop_one(cz);
+        if (!smaller) {
+            break;
+        }
+        cz = priv_compact(*smaller);
+    }
+    // without the zeros that the eliminations left
+    return priv_compact(cz);
+}
+
+/// The reduced set R if it is proved to hold cz; else cz with the constraints that are kept, the
+/// first nr_con, which holds it by the same factors.
+ConZonotope aux_checked(const ConZonotope &cz, ConZonotope R, std::optional<int64_t> nr_con) {
+    const HostConZonotope S = priv_host_con_zonotope(cz);
+    if (priv_holds(priv_host_con_zonotope(R), {S})) {
+        return R;
+    }
+    const int64_t kept = std::min(nr_con.value_or(S.p), S.p);
+    ConZonotope first(cz.c(), cz.generators(), cz.A().slice(0, 0, kept), cz.b().slice(0, 0, kept));
+    const HostConZonotope T = priv_host_con_zonotope(first);
+    if (!priv_held_proved({S}, T, priv_held_reach(T), priv_identity_map(S, std::size_t(kept)))) {
+        CORA_FAIL(Error::solver_issue, "the reduced set is not proved to hold the set");
+    }
+    return first;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::reduce_constraints are wrong.
@@ -245,18 +280,10 @@ ConZonotope ConZonotope::reduce_constraints(std::optional<int64_t> nr_con) const
         aux_check_inputs(*this, nr_con);
     }
 
-    // 1. without zero rows and generators, then without the redundant constraints
-    ConZonotope cz = aux_without_redundant(priv_compact(*this));
-    // 2. down to nr_con constraints
-    while (nr_con && cz.b().numel() > *nr_con) {
-        const std::optional<ConZonotope> smaller = aux_drop_one(cz);
-        if (!smaller) {
-            break;
-        }
-        cz = priv_compact(*smaller);
-    }
-    // 3. without the zeros that the eliminations left
-    return priv_compact(cz);
+    // 1. the reduced set
+    ConZonotope cz = aux_reduced(*this, nr_con);
+    // 2. checked: it is proved to hold this one
+    return linprog_checked() ? aux_checked(*this, std::move(cz), nr_con) : cz;
 }
 
 } // namespace cora::sets

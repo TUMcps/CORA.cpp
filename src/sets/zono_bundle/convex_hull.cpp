@@ -29,9 +29,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <string>
 
@@ -40,6 +43,13 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The bundles as sets that another one is to hold.
+std::vector<HeldSet> aux_held(const ZonoBundle &B1, const ZonoBundle &B2) {
+    return {{priv_host_con_zonotope(B1.con_zonotope()), B1.zonotopes()},
+            {priv_host_con_zonotope(B2.con_zonotope()), B2.zonotopes()}};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::convex_hull are wrong.
@@ -72,7 +82,9 @@ ZonoBundle ZonoBundle::convex_hull(const ZonoBundle &S) const {
         return *this;
     }
     // 3. the hull of the polytopes, as a bundle
-    return ZonoBundle(polytope().convex_hull(S.polytope()));
+    const ZonoBundle B(polytope().convex_hull(S.polytope()));
+    // 4. checked: each member is proved to hold both
+    return linprog_checked() ? priv_proved_to_hold(B, aux_held(*this, S)) : B;
 }
 
 } // namespace cora::sets

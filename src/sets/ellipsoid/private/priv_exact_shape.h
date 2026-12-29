@@ -28,6 +28,15 @@ struct ExactBody {
     std::optional<Tensor> S;
 };
 
+/// The shape matrix of an ellipsoid and, if it is positive definite, its inverse.
+struct ExactShape {
+    std::vector<std::vector<ExactRational>> S;
+    std::vector<std::vector<ExactRational>> inverse;
+};
+
+/// The shape S (n, n) made symmetric and grown by the tolerance, with its inverse.
+ExactShape priv_exact_shape(const Tensor &S, double tol);
+
 /// The zonotope of the center c (n) and the generators G (m, n), one per row.
 ExactBody priv_exact_body(const Tensor &c, const Tensor &G);
 

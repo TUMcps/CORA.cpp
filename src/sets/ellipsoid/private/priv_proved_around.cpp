@@ -34,6 +34,7 @@
 
 namespace cora::sets {
 
+
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid priv_proved_around(const Ellipsoid &E,

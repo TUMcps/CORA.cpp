@@ -12,23 +12,26 @@
 //           ExactBody B = priv_exact_body(c, G);
 //           ExactBody B = priv_exact_box(lower, upper);
 //           ExactBody B = priv_exact_body(S);
-//           bool res = priv_exact_contains(E, B, tol);
-//           bool res = priv_exact_contains(E, B, weights, tol);
-//           bool res = priv_exact_meets(E1, E2, tol);
-//           bool res = priv_exact_bad_dir(E1, E2, l, tol);
+//           ExactShape shape = priv_exact_shape(S, tol);
+//           bool verdict = priv_exact_contains(E, B, tol);
+//           bool verdict = priv_exact_contains(E, B, weights, tol);
+//           bool verdict = priv_exact_meets(E1, E2, tol);
+//           bool verdict = priv_exact_bad_dir(E1, E2, l, tol);
 //
 // Inputs:
 //           E - a single ellipsoid, not empty
 //           B - the center c and the generators G (one per row) of a zonotope, or of a box between
 //             two corners, or the center and the shape matrix S of an ellipsoid
+//           S - an ellipsoid, or its shape matrix (n, n)
 //           weights - the dual solution of the semidefinite bound of the zonotope, one number per
 //             offset and generator, positive and of sum at most one
 //           l - a direction (n values)
 //           tol - the tolerance
 //
 // Outputs:
-//           res - contains, bad_dir: true only with a proof; meets: false only with a proof that
-//             they are more than tol apart
+//           shape - the shape matrix over the rationals and its inverse, none if there is none
+//           verdict - contains, bad_dir: true only with a proof; meets: false only with a proof
+//             that they are more than tol apart
 //
 // See also: Ellipsoid::contains, Ellipsoid::is_intersecting, Ellipsoid::is_bad_dir
 //
@@ -145,15 +148,9 @@ std::vector<Qs> aux_less(std::vector<Qs> M, const F &f) {
 
 // Points and corners ------------------------------------------------------------------------------
 
-/// An ellipsoid about 0 and, if its shape is invertible, the inverse, by which a point is measured.
-struct Shape {
-    std::vector<Qs> S;
-    std::vector<Qs> inverse;
-};
-
 /// The shape with its inverse; without one where it is not positive definite.
-Shape aux_measured(std::vector<Qs> S) {
-    Shape out{std::move(S), {}};
+ExactShape aux_measured(std::vector<Qs> S) {
+    ExactShape out{std::move(S), {}};
     if (exact_negative_direction(out.S)) {
         return out;
     }
@@ -171,7 +168,7 @@ Shape aux_measured(std::vector<Qs> S) {
 }
 
 /// Whether the ellipsoid holds the point d: d d' <= S, by the inverse where there is one.
-bool aux_holds(const Shape &E, const Qs &d) {
+bool aux_holds(const ExactShape &E, const Qs &d) {
     if (!E.inverse.empty()) {
         return aux_form(E.inverse, d) <= Q(1);
     }
@@ -180,7 +177,7 @@ bool aux_holds(const Shape &E, const Qs &d) {
 }
 
 /// A number no less than the norm sqrt(d' S^-1 d), infinite without an inverse.
-double aux_norm_up(const Shape &E, const Qs &d) {
+double aux_norm_up(const ExactShape &E, const Qs &d) {
     if (E.inverse.empty()) {
         return std::numeric_limits<double>::infinity();
     }
@@ -192,7 +189,7 @@ double aux_norm_up(const Shape &E, const Qs &d) {
 
 /// Whether the ellipsoid holds every corner d +- g_k +- ... +- g_m. rest[k] is no less than the sum
 /// of the norms of g_k, ..., g_m.
-bool aux_holds_corners(const Shape &E, const Qs &d, const std::vector<Qs> &gs, const Qs &rest,
+bool aux_holds_corners(const ExactShape &E, const Qs &d, const std::vector<Qs> &gs, const Qs &rest,
                        std::size_t k) {
     // the point d is a mean of the corners
     if (!aux_holds(E, d)) {
@@ -212,7 +209,7 @@ bool aux_holds_corners(const Shape &E, const Qs &d, const std::vector<Qs> &gs, c
 
 /// Whether the ellipsoid holds the zonotope d + sum [-1, 1] g_k: its corners, the longest
 /// generators first.
-bool aux_holds_zonotope(const Shape &E, const Qs &d, const std::vector<Qs> &gs) {
+bool aux_holds_zonotope(const ExactShape &E, const Qs &d, const std::vector<Qs> &gs) {
     std::vector<double> norms;
     norms.reserve(gs.size());
     for (const Qs &g : gs) {
@@ -352,6 +349,11 @@ Weighted aux_weighted(const std::vector<Qs> &Q1, const std::vector<Qs> &Q2, cons
 
 
 // ===========================================  MAIN  =========================================== //
+
+ExactShape priv_exact_shape(const Tensor &S, double tol) {
+    // 1. the inverse of the exact shape
+    return aux_measured(aux_shape(S, tol));
+}
 
 ExactBody priv_exact_body(const Tensor &c, const Tensor &G) {
     // 1. the center and the generators

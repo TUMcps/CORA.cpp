@@ -33,10 +33,12 @@
 
 #include "cora/sets/polytope/polytope.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <string>
@@ -46,6 +48,19 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The offsets d of the rows C (h, n), raised to the proved largest values over the set.
+Tensor aux_proved_offsets(const ConZonotope &cz, const Tensor &C, const Tensor &d) {
+    std::vector<double> offsets = d.data();
+    const HostConZonotope H = priv_host_con_zonotope(cz);
+    for (std::size_t i = 0; i < offsets.size(); ++i) {
+        const Tensor row = C.slice(0, int64_t(i), int64_t(i) + 1).squeeze(0);
+        const std::optional<PrivSupport> best = priv_support(H, row.data());
+        offsets[i] = best ? std::max(offsets[i], best->value) : offsets[i];
+    }
+    return Tensor::like(d, offsets, d.shape());
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::polytope are wrong.
@@ -74,7 +89,9 @@ Polytope ConZonotope::polytope() const {
     // 2. the facets
     const auto [C, d] = priv_zonotope_halfspaces(lifted);
     // 3. cut at 0
-    return {C.slice(-1, 0, dim()), d.squeeze(-1)};
+    const Tensor rows = C.slice(-1, 0, dim()), offsets = d.squeeze(-1);
+    // 4. checked: no offset is below the largest value of its row over the set
+    return {rows, linprog_checked() ? aux_proved_offsets(*this, rows, offsets) : offsets};
 }
 
 } // namespace cora::sets

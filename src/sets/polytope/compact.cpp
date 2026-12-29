@@ -3,7 +3,8 @@
 // The halfspace methods return the empty set or R^n if the rows say so. A polytope that also holds
 // vertices keeps them. "V" keeps the extreme vertices in their order (in one dimension the least
 // and the greatest, as two columns). "Ae" and the equalities of "aligned" compare up to machine
-// precision, tol is not used there. Not a batch.
+// precision, tol is not used there. Not a batch. While the programs are checked (linprog_checked),
+// rows that are not proved to give the same set stay as they are.
 //
 // Syntax:
 //           Pres = P.compact();
@@ -40,11 +41,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>
@@ -125,6 +128,15 @@ Tensor aux_extreme_vertices(const Tensor &V, int64_t n) {
                   : V.take(priv_extreme_points(points), -2);
 }
 
+/// The compacted set R if it is proved to be P, up to kPointsProved in the units of the rows; else
+/// P as it is.
+Polytope aux_checked(const Polytope &P, Polytope R) {
+    const HostH H = priv_host_h(P.constraints()), G = priv_host_h(R.constraints());
+    const bool same =
+        priv_contains_rows(H, G, kPointsProved) && priv_contains_rows(G, H, kPointsProved);
+    return same ? R : P;
+}
+
 /// The polytope with the halfspaces compacted by the method: a contradiction is the empty set, no
 /// row left is R^n. The method "V" leaves the halfspaces to the polytope as it is.
 Compacted aux_compacted(const Polytope &P, const std::string &method, double tol) {
@@ -140,7 +152,8 @@ Compacted aux_compacted(const Polytope &P, const std::string &method, double tol
         return {Polytope::inf(P.dim()), false};
     }
     const Polytope::Constraints C = priv_tensors_h(P.is_h_rep() ? P.A() : P.V(), H);
-    return {Polytope(C.A, C.b, C.Ae, C.be), P.is_v_rep()};
+    const Polytope R(C.A, C.b, C.Ae, C.be);
+    return {linprog_checked() ? aux_checked(P, R) : R, P.is_v_rep()};
 }
 
 

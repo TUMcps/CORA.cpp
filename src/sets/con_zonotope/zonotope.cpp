@@ -45,6 +45,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <cmath>
 #include <cstddef>
@@ -164,12 +165,13 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
     aux_require_points(*this);
     // 3. the null space of the constraints
     if (method == "nullSpace") {
-        return aux_null_space(*this);
+        return priv_proved_to_hold(aux_null_space(*this), {{priv_host_con_zonotope(*this)}});
     }
     // 4. else the reduced set
     const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
     // 5. its zonotope
-    return Zonotope(reduced.c(), reduced.generators());
+    return priv_proved_to_hold(Zonotope(reduced.c(), reduced.generators()),
+                               {{priv_host_con_zonotope(*this)}});
 }
 
 } // namespace cora::sets

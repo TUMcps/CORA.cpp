@@ -50,12 +50,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -142,7 +144,13 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
         return Tensor::like(A, d, {k, 1});
     };
     const Zonotope Z = priv_union_linprog(iterative, support);
-    return {Z.center(), Z.generators()};
+    // checked: it is proved to hold every set
+    std::vector<HeldSet> held;
+    for (const HostConZonotope &H : hosts) {
+        held.push_back({H});
+    }
+    const Zonotope R = priv_proved_to_hold(Z, held);
+    return {R.center(), R.generators()};
 }
 
 } // namespace
