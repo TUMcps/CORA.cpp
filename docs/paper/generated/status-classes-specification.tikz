@@ -32,7 +32,7 @@
 \addlegendimage{fill=CORAcolorReachSet2}
 \addlegendentry{property tests}
 \addlegendimage{preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white}
-\addlegendentry{visualization}
+\addlegendentry{visualizations etc.}
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,1) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:5,1) -- ([yshift=2.5pt]axis cs:5,1) [sharp corners] -- ([yshift=2.5pt]axis cs:0,1) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,1) rectangle ([yshift=2.5pt]axis cs:5,1);
 \end{scope}
