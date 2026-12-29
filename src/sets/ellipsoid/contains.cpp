@@ -97,22 +97,27 @@ int aux_magnification(const Ellipsoid &E) {
     return size > 0 && size < 0x1p-40 ? -(std::ilogb(size) / 2) : 0;
 }
 
-/// Raises for a shape matrix beyond 2^80 with a diagonal entry that vanishes next to the largest
-/// one: the rank decisions of the rounded tests treat that direction, itself long, as flat.
+/// Raises for a shape matrix beyond 2^80 or below 2^-40 with a diagonal entry that vanishes next
+/// to the largest one: the rounded tests treat that direction, of any length, as flat.
 void aux_check_condition(const Ellipsoid &E) {
-    if (linprog_checked() || E.Q().ndim() != 2 || E.Q().numel() == 0 ||
-        !(E.Q().abs().max().item() > 0x1p80)) {
+    if (linprog_checked() || E.Q().ndim() != 2 || E.Q().numel() == 0) {
+        return;
+    }
+    const double largest = E.Q().abs().max().item();
+    const bool huge = largest > 0x1p80;
+    if (!huge && !(largest > 0 && largest < 0x1p-40)) {
         return;
     }
     const std::vector<double> Q = E.Q().data();
     const std::size_t n = std::size_t(E.dim());
-    const double largest = E.Q().abs().max().item();
     for (std::size_t i = 0; i < n; ++i) {
         const double d = Q[i * n + i];
-        if (d > 0 && d < largest * 0x1p-52) {
-            CORA_FAIL(Error::not_supported,
-                      std::string("containment cannot be decided for an ellipsoid with radii "
-                                  "beyond 2^40 that differ by more than 2^26"));
+        // in a huge shape also an exactly flat direction: the other set may be long in it
+        if ((huge || d > 0) && d < largest * 0x1p-52) {
+            CORA_FAIL(
+                Error::not_supported,
+                std::string("containment cannot be decided for an ellipsoid this large or small "
+                            "whose radii differ by more than 2^26"));
         }
     }
 }
