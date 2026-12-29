@@ -569,6 +569,10 @@ class Polytope : public ContSet {
     /// returned. "zonotope" and "parallelotope" are Error::not_supported, as in CORA. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
+    /// Whether the polytope holds no constraint and no vertex: R^n in halfspace form, or a set
+    /// without vertices. This reads the data, it does not test the set.
+    bool is_empty_object() const;
+
     /// {y | mid + diag(rad) y in P} for mid, rad (..., n): the rows
     /// A diag(rad) (scale_cols) and the offsets b - A mid.
     Polytope rescale_cols(const Tensor &mid, const Tensor &rad) const;

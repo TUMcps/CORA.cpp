@@ -11,6 +11,7 @@
 // Syntax:
 //           res = P.representsa(type);
 //           res = P.representsa(type, tol);
+//           res = P.is_empty_object();
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
@@ -71,14 +72,6 @@ namespace cora::sets {
 namespace {
 // The empty object --------------------------------------------------------------------------------
 
-/// Whether the polytope has no constraint and no vertex in the forms it holds: R^n in halfspace
-/// form, or a set without vertices.
-bool aux_empty_object(const Polytope &P) {
-    const bool no_rows = !P.is_h_rep() || (P.b().numel() == 0 && P.be().numel() == 0);
-    const bool no_vertices = !P.is_v_rep() || P.V().numel() == 0;
-    return no_rows && no_vertices;
-}
-
 /// The answer for an empty object, by the table of the empty object.
 bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
     // without rows the set is R^n: a polytope, convex set and level set, and no hyperplane
@@ -103,7 +96,7 @@ bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
 /// The answer that needs no test of the set: the table of an empty object, and the types that
 /// every set answers alike; nothing for the others.
 std::optional<bool> aux_clear_answer(const Polytope &P, const std::string &type) {
-    if (aux_empty_object(P)) {
+    if (P.is_empty_object()) {
         return aux_empty_object_answer(P, type);
     }
     if (type == "polytope" || type == "convexSet" || type == "levelSet") {
@@ -135,6 +128,16 @@ void aux_check_inputs(const Polytope &self, const std::string &type, const Tol &
 
 
 // ===========================================  MAIN  =========================================== //
+
+bool Polytope::is_empty_object() const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the constraints of the halfspace form and the vertices of the vertex form
+    const bool no_rows = !is_h_rep() || (b_.numel() == 0 && be_.numel() == 0);
+    const bool no_vertices = !is_v_rep() || V_.numel() == 0;
+    return no_rows && no_vertices;
+}
 
 bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
