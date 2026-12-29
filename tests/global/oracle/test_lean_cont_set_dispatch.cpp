@@ -57,6 +57,7 @@ int main() {
         return 0;
     }
     const std::vector<int64_t> dims{1, 2, 0};
+    // lift through the base class
     oracle::run("zonotope.lift", [&](oracle::Random &rnd) {
         const Zonotope Z = rnd.zonotope(3, 4);
         const ContSet &S = Z;
@@ -72,6 +73,7 @@ int main() {
         const ContSet &S = C;
         oracle::check(S.lift(3, dims).as<Capsule>(), lean::Capsule(C).lift(3, dims));
     });
+    // volume through the base class
     oracle::run("capsule.volume", [](oracle::Random &rnd) {
         for (const int64_t n : {1, 2, 3}) {
             const Capsule C = rnd.capsule(n);

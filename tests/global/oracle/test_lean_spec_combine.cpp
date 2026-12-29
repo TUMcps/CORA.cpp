@@ -18,9 +18,7 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
-#include "cora/specification/atomic_proposition.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
 #include "oracle_testing.h"
@@ -49,22 +47,23 @@ void aux_combine(oracle::Random &rnd) {
     const std::vector<StlExpr> x = StlExpr::variables("x", 3);
     for (int trial = 0; trial < 5; ++trial) {
         std::vector<Stl> c;
+        c.reserve(4);
         for (int k = 0; k < 4; ++k) {
             c.push_back(aux_comparison(rnd, x, trial + k));
         }
         // every operator over the four comparisons
-        const Stl phi = c[0].globally(StlInterval(1, 2)).and_(c[1].not_()).until(
-            c[2].next(1).or_(c[3].finally(StlInterval(0, 1))), StlInterval(0, 2));
+        const Stl phi =
+            c[0].globally(StlInterval(1, 2))
+                .and_(c[1].not_())
+                .until(c[2].next(1).or_(c[3].finally(StlInterval(0, 1))), StlInterval(0, 2));
         const auto [psi, propositions] = phi.combine_atomic_propositions();
         test::check(psi.to_string() == phi.to_string() && propositions.size() == c.size(),
                     "combineAtomicPropositions: the formula keeps its text");
         for (const Stl &comparison : c) {
-            const Polytope P =
-                propositions.at(comparison.to_string()).set().as<Polytope>();
+            const Polytope P = propositions.at(comparison.to_string()).set().as<Polytope>();
             const cora::Json theirs =
-                lean::ask("stl.convert2set",
-                          {{"n", lean::Wire(3)},
-                           {"phi", lean::Wire(lean::stl_json(comparison), "")}})
+                lean::ask("stl.convert2set", {{"n", lean::Wire(3)},
+                                              {"phi", lean::Wire(lean::stl_json(comparison), "")}})
                     .get<cora::Json>("P");
             // the coefficients round, so bit for bit on lean
             if (oracle::pass() == "lean") {

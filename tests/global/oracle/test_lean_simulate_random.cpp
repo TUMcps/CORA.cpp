@@ -1,8 +1,8 @@
 // test_lean_simulate_random - the drawn start states and inputs of simulate_random
 //
-// simulate_random of a linear or nonlinear system, a hybrid and a parallel hybrid automaton draws one start
-// state and one constant input per run from their zonotopes. The test repeats the draws and
-// compares the states and inputs that the runs record with CORALean's points, bit for bit; that
+// simulate_random of a linear or nonlinear system, a hybrid and a parallel hybrid automaton draws
+// one start state and one constant input per run from their zonotopes. The test repeats the draws
+// and compares the states and inputs that the runs record with CORALean's points, bit for bit; that
 // they lie in the sets is `Zonotope.randPointFloat_mem` at the reals (a certificate of the kind
 // `reals`). The runs themselves have no certificate here.
 
@@ -21,19 +21,24 @@
 #include "../../dynamics/hybrid_automaton/hybrid_testing.h"
 #include "../../dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton_testing.h"
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/global/expr.h"
+#include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/expr.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -50,8 +55,7 @@ constexpr int64_t kRuns = 6;
 /// The points of Z at the next factors of `rng`, computed by the oracle, one per row.
 lean::Tensor aux_points(const Zonotope &Z, Rng &rng) {
     const int64_t m = Z.nr_generators();
-    const Tensor B =
-        Tensor::from_data(rng.uniform(std::size_t(m * kRuns), -1.0, 1.0), {m, kRuns});
+    const Tensor B = Tensor::from_data(rng.uniform(std::size_t(m * kRuns), -1.0, 1.0), {m, kRuns});
     return lean::ask("zonotope.randPoint", {{"c", lean::Wire(Z.center())},
                                             {"G", lean::Wire(Z.generators().matrix_transpose())},
                                             {"B", lean::Wire(B)}})
@@ -75,11 +79,14 @@ void aux_linear(oracle::Random &rnd) {
     const LinearSys sys(rnd.matrix(3, 3) * 0.3, rnd.matrix(3, 2));
     const Zonotope X0 = rnd.zonotope(3, 4), U = rnd.zonotope(2, 3);
     Rng rng(21), draws(21);
+    // one start state and one constant input per run
     const Trajectory traj =
         sys.simulate_random({.initial_set = X0, .input_set = U, .t_final = 0.2}, kRuns, rng);
+    // the drawn start states against the recorded ones
     const Tensor x0 = aux_points(X0, draws).gather(), u = aux_points(U, draws).gather();
     oracle::check("linearSys start states", traj.initial_state().reshape({kRuns, 3}),
                   lean::Tensor::from(x0));
+    // simulate the drawn states and inputs again, and compare the runs
     const Trajectory again = sys.simulate({.initial_state = x0, .input = u, .t_final = 0.2},
                                           alg::LinearSimulate{alg::Exact{}});
     // bit for bit on lean, up to rounding on the other backends
@@ -96,12 +103,14 @@ void aux_nonlinear(oracle::Random &rnd) {
         },
         2, 2);
     const Zonotope X0 = rnd.zonotope(2, 3), U = rnd.zonotope(2, 3);
+    // the runs from the drawn states and inputs are repeated
     Rng rng(24), draws(24);
     const Trajectory traj =
         sys.simulate_random({.initial_set = X0, .input_set = U, .t_final = 0.2}, kRuns, rng);
     const Tensor x0 = aux_points(X0, draws).gather(), u = aux_points(U, draws).gather();
     oracle::check("nonlinearSys start states", traj.initial_state().reshape({kRuns, 2}),
                   lean::Tensor::from(x0));
+    // the drawn states and inputs, simulated again
     const Trajectory again = sys.simulate({.initial_state = x0, .input = u, .t_final = 0.2},
                                           alg::NonlinearSimulate{alg::RungeKutta4{}});
     const double tol = oracle::pass() == "lean" ? 0.0 : 1e-12;
@@ -110,13 +119,13 @@ void aux_nonlinear(oracle::Random &rnd) {
 }
 
 void aux_hybrid() {
+    // a hybrid automaton of two rooms
     const Zonotope X0(Tensor({20.5, 20.5}), Tensor({{0.05, 0.0}, {0.01, 0.05}}));
     const Zonotope U(Tensor({4.0}), Tensor({{0.05}, {0.02}}));
     HybridReachProblem problem{.initial_set = X0, .t_final = 0.1};
     problem.input_set = {U};
     Rng rng(22);
-    const Trajectory traj =
-        test::hybrid::room_heating().simulate_random(problem, kRuns, rng, 0.05);
+    const Trajectory traj = test::hybrid::room_heating().simulate_random(problem, kRuns, rng, 0.05);
     aux_runs("hybridAutomaton", traj, X0, U, 22);
 }
 

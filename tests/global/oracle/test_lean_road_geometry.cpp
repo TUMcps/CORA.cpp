@@ -32,14 +32,15 @@
 #include "cora/dynamics/partition/partition.h"
 #include "cora/dynamics/road/occupancy.h"
 #include "cora/dynamics/road/road.h"
-#include "cora/global/json.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -74,6 +75,7 @@ void aux_rot2d(oracle::Random &rnd) {
 }
 
 void aux_create_path(oracle::Random &rnd) {
+    // a path of turns and steps, its points and headings
     const Road empty(2.0, 1.5, 4);
     const Tensor start = rnd.point(3);
     const std::vector<double> turns{0.1, -0.25, 0.0};
@@ -99,6 +101,7 @@ lean::Reply aux_segment(const char *op, const Road &road, int64_t i, int64_t d) 
 }
 
 void aux_segments(oracle::Random &rnd) {
+    // every segment and deviation of roads of several widths
     for (const int64_t deviations : {1, 4, 8}) {
         const Road road = aux_road(rnd, deviations);
         const int64_t last = road.nr_of_segments() - 1;
@@ -109,6 +112,7 @@ void aux_segments(oracle::Random &rnd) {
                     aux_same("segCenter " + at, road.segment_centers({i}, {d}),
                              aux_segment("road.segCenter", road, i, d));
                 }
+                // the pose and the polytope of the segment
                 const auto [center, heading] = road.segment_pose(i, d);
                 aux_same("segData " + at, center.reshape({1, 2}),
                          aux_segment("road.segData", road, i, d));
@@ -125,8 +129,9 @@ void aux_convert(oracle::Random &rnd) {
     const Tensor blocks = rnd.matrix(Uf * Ul, Nf * Nl);
     aux_same("convertInteractionMatrix",
              convert_interaction_matrix(blocks.reshape({Uf, Ul, Nf, Nl})),
-             lean::ask("road.convertInteractionMatrix",
-                       {{"blocks", lean::Wire(blocks)}, {"Uf", Uf}, {"Ul", Ul}, {"Nf", Nf}, {"Nl", Nl}}));
+             lean::ask(
+                 "road.convertInteractionMatrix",
+                 {{"blocks", lean::Wire(blocks)}, {"Uf", Uf}, {"Ul", Ul}, {"Nf", Nf}, {"Nl", Nl}}));
 }
 
 /// The body over random old cells, onto new cells that cover them or not.
@@ -141,14 +146,14 @@ void aux_vehicle_body(oracle::Random &rnd) {
         }
         p[2] = 0.0;
         const Tensor probabilities = Tensor::from_data(p, {7});
-        aux_same("vehicleBodyDistribution",
-                 vehicle_body_distribution(old_cells, new_cells, stretch, probabilities)
-                     .reshape({9, 1}),
-                 lean::ask("road.vehicleBody",
-                           {{"old", lean::Wire(Tensor::from_data(old_cells.dividers()[0], {8}))},
-                            {"new", lean::Wire(Tensor::from_data(new_cells.dividers()[0], {10}))},
-                            {"stretch", stretch},
-                            {"p", lean::Wire(probabilities)}}));
+        aux_same(
+            "vehicleBodyDistribution",
+            vehicle_body_distribution(old_cells, new_cells, stretch, probabilities).reshape({9, 1}),
+            lean::ask("road.vehicleBody",
+                      {{"old", lean::Wire(Tensor::from_data(old_cells.dividers()[0], {8}))},
+                       {"new", lean::Wire(Tensor::from_data(new_cells.dividers()[0], {10}))},
+                       {"stretch", stretch},
+                       {"p", lean::Wire(probabilities)}}));
     }
 }
 
@@ -169,13 +174,12 @@ void aux_deviation(oracle::Random &rnd) {
     weights[4] = 0.0;
     const Tensor lc = Tensor::from_data(weights, {T, 11});
     const DeviationProbability mine = road.deviation_probability(lc);
-    const lean::Reply r = lean::ask("road.deviationProbability",
-                                    {{"std", lean::Wire(aux_dividers(-2.0, 2.0, 8))},
-                                     {"field", lean::Wire(aux_dividers(-4.0, 4.0, 16))},
-                                     {"body", lean::Wire(aux_dividers(-4.0, 4.0, 14))},
-                                     {"lc", lean::Wire(lc)}});
-    aux_same("deviationProbability lanes",
-             Tensor::concat({mine.left, mine.right}, 1), r);
+    const lean::Reply r =
+        lean::ask("road.deviationProbability", {{"std", lean::Wire(aux_dividers(-2.0, 2.0, 8))},
+                                                {"field", lean::Wire(aux_dividers(-4.0, 4.0, 16))},
+                                                {"body", lean::Wire(aux_dividers(-4.0, 4.0, 14))},
+                                                {"lc", lean::Wire(lc)}});
+    aux_same("deviationProbability lanes", Tensor::concat({mine.left, mine.right}, 1), r);
     aux_same("deviationProbability shown",
              Tensor::concat({mine.displayed_left, mine.displayed_right}, 1), r, "shown");
     // constant driving: the fixed weights, spread as by the vehicle body

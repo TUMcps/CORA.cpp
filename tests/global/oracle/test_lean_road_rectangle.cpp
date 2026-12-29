@@ -29,22 +29,24 @@ namespace oracle = test::oracle;
 namespace {
 
 Tensor aux_wire(const Rectangle &R) {
-    return Tensor::from_data(
-        {R.width, R.height, R.orientation, R.position[0], R.position[1]}, {5});
+    return Tensor::from_data({R.width, R.height, R.orientation, R.position[0], R.position[1]}, {5});
 }
 
 void aux_rectangles(oracle::Random &rnd) {
     int apart = 0;
     for (int trial = 0; trial < 60; ++trial) {
         const auto draw = [&rnd] {
-            return Rectangle{rnd.uniform(0.2, 2.0), rnd.uniform(0.2, 2.0), rnd.scalar(),
+            return Rectangle{rnd.uniform(0.2, 2.0),
+                             rnd.uniform(0.2, 2.0),
+                             rnd.scalar(),
                              {rnd.scalar(), rnd.scalar()}};
         };
         const Rectangle a = draw(), b = draw();
         const bool mine = a.is_intersecting(b);
         apart += mine ? 0 : 1;
         oracle::check("rectangle", mine,
-                      lean::ask("road.rectangle", {{"a", lean::Wire(aux_wire(a))}, {"b", lean::Wire(aux_wire(b))}})
+                      lean::ask("road.rectangle",
+                                {{"a", lean::Wire(aux_wire(a))}, {"b", lean::Wire(aux_wire(b))}})
                           .get<bool>("value"));
     }
     test::check(apart > 0, "rectangle: no pair apart");

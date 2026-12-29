@@ -25,9 +25,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
@@ -39,6 +39,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -80,6 +81,7 @@ void aux_zonotope(oracle::Random &rnd) {
     const int64_t n = 3, m = 5;
     const Tensor c = rnd.point(n), G = rnd.matrix(m, n);
     const Zonotope Z(c, G);
+    // both types that draw factors, through the class and the base class
     for (const bool extreme : {false, true}) {
         const std::string type = extreme ? "extreme" : "standard";
         const Tensor B = aux_factors(11, m, extreme);
@@ -124,15 +126,18 @@ void aux_interval(oracle::Random &rnd) {
     const Interval I(lo, hi);
     Rng own(13), draws(13);
     const Tensor U = aux_draw(draws, n, kPoints, 0.0, 1.0);
-    aux_same("interval standard", I.rand_point(kPoints, "standard", own), "interval.randPoint",
-             {{"lo", lean::Wire(lo)}, {"hi", lean::Wire(hi)}, {"U", lean::Wire(U)}, {"snap", false}});
+    aux_same(
+        "interval standard", I.rand_point(kPoints, "standard", own), "interval.randPoint",
+        {{"lo", lean::Wire(lo)}, {"hi", lean::Wire(hi)}, {"U", lean::Wire(U)}, {"snap", false}});
     std::vector<double> width(std::size_t(n), 1.0);
     width[1] = 0.0;
     const Interval unit(lo.zeros_like(), Tensor::from_data(width, {n}));
+    // the corners of the unit box snap to the bounds
     Rng extreme(14), corners(14);
     const Tensor W = unit.rand_point(kPoints, "extreme", corners).matrix_transpose();
-    aux_same("interval extreme", I.rand_point(kPoints, "extreme", extreme), "interval.randPoint",
-             {{"lo", lean::Wire(lo)}, {"hi", lean::Wire(hi)}, {"U", lean::Wire(W)}, {"snap", true}});
+    aux_same(
+        "interval extreme", I.rand_point(kPoints, "extreme", extreme), "interval.randPoint",
+        {{"lo", lean::Wire(lo)}, {"hi", lean::Wire(hi)}, {"U", lean::Wire(W)}, {"snap", true}});
 }
 
 void aux_interval_matrix(oracle::Random &rnd) {
@@ -147,6 +152,7 @@ void aux_interval_matrix(oracle::Random &rnd) {
         A.rand_point(kPoints, "standard", own).matrix_transpose().reshape({kPoints, n});
     aux_same("intervalMatrix standard", standard, "interval.randPoint",
              {{"lo", lean::Wire(l)}, {"hi", lean::Wire(u)}, {"U", lean::Wire(U)}, {"snap", false}});
+    // the corners, from the standard points as their draws
     const Tensor corner =
         A.rand_point(kPoints, "extreme", extreme).matrix_transpose().reshape({kPoints, n});
     aux_same("intervalMatrix extreme", corner, "interval.randCorner",
@@ -158,6 +164,7 @@ void aux_capsule(oracle::Random &rnd) {
     const Tensor c = rnd.point(n), g = rnd.point(n);
     const double r = 0.7;
     const Capsule C(c, g, r);
+    // the directions are drawn for both types, the two radii for the standard one only
     for (const bool is_extreme : {false, true}) {
         const std::string type = is_extreme ? "extreme" : "standard";
         Rng own(16), draws(16);
@@ -167,6 +174,7 @@ void aux_capsule(oracle::Random &rnd) {
             s = aux_draw(draws, 1, kPoints, -1.0, 1.0);
             t = aux_draw(draws, 1, kPoints, 0.0, 1.0);
         }
+        // the point of the draws
         aux_same("capsule " + type, C.rand_point(kPoints, type, own), "capsule.randPoint",
                  {{"c", lean::Wire(c)},
                   {"g", lean::Wire(g)},
@@ -192,11 +200,10 @@ void aux_poly_zonotope(oracle::Random &rnd) {
     // extreme: extreme points of the box of all factors
     const Tensor one = A.full_like({p + q}, 1.0);
     Rng extreme(18), corners(18);
-    const Tensor F =
-        Interval(-one, one).rand_point(kPoints, "extreme", corners).matrix_transpose();
-    aux_same("polyZonotope extreme", S.rand_point(kPoints, "extreme", extreme),
-             "polyZonotope.randPoint",
-             {{"Z", Z}, {"A", lean::Wire(F.slice(0, 0, p))}, {"B", lean::Wire(F.slice(0, p, p + q))}});
+    const Tensor F = Interval(-one, one).rand_point(kPoints, "extreme", corners).matrix_transpose();
+    aux_same(
+        "polyZonotope extreme", S.rand_point(kPoints, "extreme", extreme), "polyZonotope.randPoint",
+        {{"Z", Z}, {"A", lean::Wire(F.slice(0, 0, p))}, {"B", lean::Wire(F.slice(0, p, p + q))}});
 }
 
 void aux_empty_set(oracle::Random &) {
