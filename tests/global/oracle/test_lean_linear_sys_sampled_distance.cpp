@@ -19,6 +19,7 @@
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "sampled_oracle_testing.h"
@@ -81,6 +82,13 @@ void aux_case(oracle::Random &rnd, int64_t n, int64_t m, bool offset, int64_t r)
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    // a result whose bound is too wide is refused while answers are checked
+    {
+        const cora::LinProgCheckScope on("on");
+        const LinearSys skew(Tensor::from_data({-1.0, 1e6, 0.0, -2.0}, {2, 2}));
+        test::check(test::throws([&] { (void)skew.linear_sys_dt(1.0); }),
+                    "linear_sys_dt: refused without a proof of rounding size");
+    }
     if (oracle::available()) {
         oracle::run("linearSys.sampledDistance", [](oracle::Random &rnd) {
             for (const int64_t n : {1, 2, 4}) {

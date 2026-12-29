@@ -47,9 +47,9 @@ would add:
   and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
   empty, ...).
 
-A function whose matrices come from a matrix exponential or logarithm is certified by the oracle's bound of their
-distance to the exact ones (`linearSys.sampledDistance`, proven): CORA.cpp's own matrices are handed to it, and the
-test checks that the distance is of rounding size.
+A function whose matrices come from a matrix exponential or logarithm computes, while programs are checked (on lean),
+a proven bound of their distance to the exact ones (CORALean's `sampledDistanceFloat`, at directed rounding) and
+refuses them unless it is of rounding size; the test checks that the bound is that of the oracle bit for bit.
 
 Not certificates: a comparison with a tolerance or by containment, a value up to the accuracy of a solver, a definition
 without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed

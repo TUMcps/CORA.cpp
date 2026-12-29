@@ -64,6 +64,7 @@
 #include "dynamics/dynamics/private/priv_linear_terms.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
+#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -80,6 +81,9 @@ namespace {
 /// e^{A k dt} x0 for k = 0..steps; the identity map broadcasts x0 to a batch of systems.
 std::vector<Tensor> aux_autonomous(const Tensor &A, const Tensor &x0, double time_step, int steps) {
     const Tensor e_adt = (A * time_step).expm();
+    if (A.ndim() == 2) {
+        priv_check_sampled(A, A.zeros_like(Shape{A.size(0), 0}), time_step, e_adt, "simulate");
+    }
     Tensor x = A.eye_like().matmul(x0);
     std::vector<Tensor> trajectory{x};
     for (int k = 0; k < steps; ++k) {
@@ -99,6 +103,9 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
     const Tensor top = Tensor::concat({A, B}, -1);
     const Tensor zeros = A.zeros_like({m, n + m});
     const Tensor E = (Tensor::concat({top, zeros}, -2) * time_step).expm();
+    if (A.ndim() == 2) {
+        priv_check_sampled(A, B, time_step, E.slice(0, 0, n), "simulate");
+    }
     const Tensor ones = A.ones_like({1, N});
     const Tensor u_n = u.shape().back() == N ? u : u.matmul(ones);
     std::vector<int64_t> state_rows(n);

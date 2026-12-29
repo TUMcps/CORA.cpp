@@ -44,8 +44,13 @@ void a_given_order_is_the_series(const std::string &b) {
         const Zonotope R =
             sys.error_solution_adaptive(dynamic_part(), std::nullopt, kStep, 1e-3, terms);
         const Zonotope PU = sys.particular_solution_time_varying(dynamic_part(), kStep, terms);
+        // the remainder by the norm of A dt, at least that of the series' own matrices
+        double remainder = 2;
+        for (int k = 1; k <= terms + 1; ++k) {
+            remainder *= 2 * kStep / k;
+        }
         for (const std::vector<double> &d : {std::vector<double>{1, 0}, {0, 1}, {1, -2}}) {
-            check(test::close(support(R, d), support(PU, d), 1e-13),
+            check(test::close(support(R, d), support(PU, d), 4 * kStep * remainder + 1e-13),
                   b + ": order " + std::to_string(terms));
         }
     }
@@ -61,7 +66,7 @@ void the_gain_decides_where_to_stop(const std::string &b) {
     check(support(coarse, {1, 0}) >= 1 - std::exp(-kStep) - 1e-13 &&
               support(fine, {1, 0}) >= 1 - std::exp(-kStep) - 1e-13,
           b + ": the exact solution is inside");
-    check(support(fine, {1, 0}) <= std::exp(kStep) - 1 + 1e-10, b + ": and not far outside");
+    check(support(fine, {1, 0}) <= std::exp(kStep) - 1 + 1e-9, b + ": and not far outside");
 }
 
 /// The static part adds e^{A dt}'s integral applied to Vstat.

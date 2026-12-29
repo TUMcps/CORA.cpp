@@ -23,7 +23,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AFF | 51 | 7095 | 6940 | 6927 | 36 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
-| NLN | 12 | 7040 | 6851 | 6838 | 17 | 37 | 135 | 0 | 0 | 0 | 208 | 395 |
+| NLN | 12 | 7037 | 6848 | 6835 | 17 | 37 | 135 | 0 | 0 | 0 | 208 | 395 |
 | AINNCS | 26 | 3564 | 3521 | 3521 | 5 | 12 | 26 | 0 | 0 | 0 | 227 | 376 |
 | VNN-COMP | 79 | 4044 | 3915 | 3915 | 7 | 63 | 59 | 0 | 0 | 0 | 412 | 101 |
 

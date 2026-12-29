@@ -17,6 +17,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
@@ -52,6 +53,13 @@ Vec aux_radius(const Zonotope &Z) {
     return radius;
 }
 
+/// The sets of CORA.cpp and of the oracle, bit for bit.
+void aux_same(const Zonotope &mine, const Zonotope &theirs, int n) {
+    test::check(mine.center().data() == theirs.center().data() &&
+                    mine.generators().data() == theirs.generators().data(),
+                "errorSolution_adaptive: the set, n = " + std::to_string(n));
+}
+
 } // namespace
 
 
@@ -71,6 +79,18 @@ int main() {
                                                 .error_solution_adaptive(V, std::nullopt, dt, eta)
                                                 .gather()
                                                 .first;
+                    // the public function, with and without a static part
+                    const Zonotope W = rnd.zonotope(n, 2);
+                    const LinearSys sys(A);
+                    const lean::LinearSys oracle(A);
+                    for (const std::optional<Zonotope> &Vstat :
+                         {std::optional<Zonotope>(), std::optional<Zonotope>(W)}) {
+                        aux_same(sys.error_solution_adaptive(V, Vstat, dt, 0.0, eta),
+                                 oracle.error_solution_adaptive(V, Vstat, dt, eta)
+                                     .gather()
+                                     .first.compact("zeros", 0.0),
+                                 n);
+                    }
                     test::check(priv_error_radius_float(A, dt, eta, V) == aux_radius(theirs),
                                 "errorSolution_adaptive: the radius, n = " + std::to_string(n) +
                                     ", eta = " + std::to_string(eta));

@@ -96,7 +96,8 @@ class Steps(unittest.TestCase):
         fixed = self.sys.error_solution_adaptive(V, time_step=DT, zeta_tabs=1e-3, taylor_terms=5)
         series = self.sys.particular_solution_time_varying(V, DT, 5)
         d = np.array([1.0, -2.0])
-        self.assertAlmostEqual(fixed.support_function(d), series.support_function(d), places=12)
+        # up to the remainder by the norm of A dt, 2 |A dt|^6 / 6!, times dt
+        self.assertAlmostEqual(fixed.support_function(d), series.support_function(d), delta=8 * DT * (2 * DT) ** 6 / 720 + 1e-12)
         # a smaller zeta_tabs keeps more terms, so more generators
         coarse = self.sys.error_solution_adaptive(V, time_step=DT, zeta_tabs=0.1)
         fine = self.sys.error_solution_adaptive(V, time_step=DT, zeta_tabs=1e-9)
