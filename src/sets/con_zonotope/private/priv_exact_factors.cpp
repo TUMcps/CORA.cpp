@@ -10,8 +10,11 @@
 //
 // Syntax:
 //           bool res = priv_point_proved(H, p, tol);
+//           bool res = priv_points_proved(H, points);
+//           bool res = priv_points_proved(members, H, points);
 //           bool res = priv_interior_proved(H, tol);
 //           bool res = priv_interior_proved(members, H, tol);
+//           x = priv_point_factors(H, p);
 //           ExactVector y = priv_repaired_factors(M, t, noise, x);
 //
 // Inputs:
@@ -19,6 +22,7 @@
 //           members - the zonotopes of a bundle, H their intersection (its offsets are rounded,
 //             the proof takes the differences of the centers exactly)
 //           p - a point (n values)
+//           points - points (N, n)
 //           tol - how far a coordinate of the point may lie from the set, outside_reach at a
 //             tolerance of rounding size; the thickness that is refused
 //
@@ -40,7 +44,7 @@
 // CORA: contSet/@conZonotope/contains_.m
 // CORA: contSet/@conZonotope/isFullDim.m
 // CORALean: Global/LinProg/Certify/Operations/HostContainsCertified.lean, MemberCertified.lean,
-// CORALean: HostIsFullDimCertified.lean, InteriorCertified.lean
+// CORALean: HostIsFullDimCertified.lean, InteriorCertified.lean, PointsCertified.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -49,6 +53,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/exact_rational.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -216,21 +221,8 @@ LinProg aux_box_program(std::size_t m, std::vector<double> A, std::vector<double
 
 /// Factors of the point p as the solver finds them, none if it finds none.
 std::optional<Qs> aux_point_hint(const HostConZonotope &H, const std::vector<double> &p) {
-    if (H.m == 0) {
-        return Qs{};
-    }
-    // the constraints, then the rows G x = p - c
-    std::vector<double> A = H.A(), b = H.b();
-    A.insert(A.end(), H.G.begin(), H.G.end());
-    for (std::size_t i = 0; i < p.size(); ++i) {
-        b.push_back(p[i] - H.c[i]);
-    }
-    const LinProgResult r =
-        linprog(aux_box_program(std::size_t(H.m), std::move(A), std::move(b)), false);
-    if (r.status != LinProgResult::Status::optimal) {
-        return std::nullopt;
-    }
-    return aux_rationals(r.x);
+    const std::optional<std::vector<double>> x = priv_point_factors(H, p);
+    return x ? std::optional(aux_rationals(*x)) : std::nullopt;
 }
 
 /// The mean of the factors that minimize and maximize every factor, none if there are none.
@@ -355,6 +347,34 @@ bool aux_interior(const Exact &S, double tol, const Qs &x) {
     return true;
 }
 
+/// Whether the factors x, moved onto the constraints and the point p or onto the constraints
+/// alone, prove a point of S within `reach` of p.
+bool aux_member(const Exact &S, const Qs &reach, const Qs &p, const Qs &x) {
+    const auto [rows, offsets] = aux_point_rows(S, p);
+    return aux_near_repaired(S, reach, p, rows, offsets, x) ||
+           aux_near_repaired(S, reach, p, S.A, S.b, x);
+}
+
+/// Whether every point (N, n) is proved near S by the solver's factors in H.
+bool aux_members(const Exact &S, const HostConZonotope &H, const Tensor &points) {
+    const std::vector<double> all = points.data();
+    const Q tol = Q::from_double(kPointsProved);
+    for (auto at = all.begin(); at != all.end(); at += H.n) {
+        const std::vector<double> p(at, at + H.n);
+        const std::optional<Qs> x = aux_point_hint(H, p);
+        const Qs q = aux_rationals(p);
+        // the tolerance, or that share of a coordinate
+        Qs reach;
+        for (const Q &v : q) {
+            reach.push_back(tol * std::max(Q(1), aux_abs(v)));
+        }
+        if (!x || !aux_member(S, reach, q, *x)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 
@@ -383,20 +403,43 @@ ExactVector priv_repaired_factors(const std::vector<ExactVector> &M, const Exact
     return x;
 }
 
+std::optional<std::vector<double>> priv_point_factors(const HostConZonotope &H,
+                                                      const std::vector<double> &p) {
+    // 1. a set without factors
+    if (H.m == 0) {
+        return std::vector<double>{};
+    }
+    // 2. the constraints, then the rows G x = p - c
+    std::vector<double> A = H.A(), b = H.b();
+    A.insert(A.end(), H.G.begin(), H.G.end());
+    // 3. their offsets
+    for (std::size_t i = 0; i < p.size(); ++i) {
+        b.push_back(p[i] - H.c[i]);
+    }
+    // 4. the solver's factors
+    LinProgResult r = linprog(aux_box_program(std::size_t(H.m), std::move(A), std::move(b)), false);
+    return r.status == LinProgResult::Status::optimal ? std::optional(std::move(r.x))
+                                                      : std::nullopt;
+}
+
 bool priv_point_proved(const HostConZonotope &H, const std::vector<double> &p, double tol) {
     // 1. the solver's factors of the point
     const std::optional<Qs> x = aux_point_hint(H, p);
-    // 2. without any, no proof
-    if (!x) {
-        return false;
-    }
-    // 3. how far each coordinate may miss the set
-    const Exact S = aux_exact(H);
-    const Qs q = aux_rationals(p), reach = aux_reach(q, Q::from_double(tol));
-    // 4. the factors moved onto the constraints and the point, or onto the constraints alone
-    const auto [rows, offsets] = aux_point_rows(S, q);
-    return aux_near_repaired(S, reach, q, rows, offsets, *x) ||
-           aux_near_repaired(S, reach, q, S.A, S.b, *x);
+    // 2. how far each coordinate may miss the set
+    const Qs q = aux_rationals(p);
+    // 3. what the factors prove
+    return x && aux_member(aux_exact(H), aux_reach(q, Q::from_double(tol)), q, *x);
+}
+
+bool priv_points_proved(const HostConZonotope &H, const Tensor &points) {
+    // 1. the points of the set, read exactly
+    return aux_members(aux_exact(H), H, points);
+}
+
+bool priv_points_proved(const std::vector<Zonotope> &members, const HostConZonotope &H,
+                        const Tensor &points) {
+    // 1. the points of the intersection of the members, read exactly
+    return aux_members(aux_exact(members), H, points);
 }
 
 bool priv_interior_proved(const HostConZonotope &H, double tol) {

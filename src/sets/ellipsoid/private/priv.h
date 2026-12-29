@@ -80,6 +80,15 @@ Tensor priv_generator_columns(const Tensor &Q);
 /// G G' = Q, one generator per column (no columns for a point).
 Tensor priv_range_factor(const Ellipsoid &E);
 
+/// For every point (N, n) a w with w' Q w <= 1 up to rounding and q + Q w near the point, n values
+/// each.
+std::vector<std::vector<double>> priv_point_solutions(const Ellipsoid &E, const Tensor &points);
+
+/// Whether the solutions prove every point (N, n) at most kPointsProved from E, or that share of a
+/// coordinate, in exact arithmetic.
+bool priv_points_proved(const Ellipsoid &E, const Tensor &points,
+                        const std::vector<std::vector<double>> &solutions);
+
 /// The ellipsoid norm of the points p (..., n, 1), one per column, as (..., 1, 1): the kernel of
 /// Ellipsoid::ellipsoid_norm, which takes the points as rows.
 Tensor priv_ellipsoid_norm(const Ellipsoid &E, const Tensor &p);

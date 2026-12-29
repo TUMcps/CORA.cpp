@@ -70,6 +70,10 @@ bool priv_bundle_is_empty(const ZonoBundle &bundle);
 /// false where nothing is proved.
 bool priv_bundle_proved_disjoint(const ZonoBundle &bundle);
 
+/// Fails while the programs are checked unless the points (N, n) or (n) are proved to lie in the
+/// intersection of the members up to rounding.
+void priv_require_in_bundle(const ZonoBundle &bundle, const Tensor &points);
+
 /// Whether the constrained zonotope A lies in the zonotope B (plus tol, as within_tol): the
 /// support function of A along every facet normal of B stays below the facet's offset. An empty A
 /// lies in everything.
