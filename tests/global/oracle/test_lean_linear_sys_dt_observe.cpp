@@ -1,14 +1,14 @@
 // test_lean_linear_sys_dt_observe - the set-based observers of LinearSysDT against CORALean
 //
 // LinearSysDT::observe on the lean backend against the oracle's linearSysDT.observeStripBased,
-// observePropagation and observeInterval (CORA.cpp's order at nearest), bit for bit: every
-// estimate, for a system with all of c, k, D, E and F and a noise set not centered at the origin.
-// The oracle forms the data (the measurements without D u + k, B u + c, W through E and V through
-// F), the strips, FRad-A's gains and every set operation. Inputs are what CORA.cpp computes outside
-// that arithmetic, recomputed here by CORA.cpp's own operations from its estimates: FRad-B's gains
-// (a matrix inverse), FRad-C's (a linear solve), VolMin-A's (a linear program) and VolMin-B's
-// choice of the generator (singular values): every gain gives an enclosure. The gains of PRad-A to
-// PRad-E, Nom-G and Hinf-G are given, as the user gives them.
+// observePropagation, observeCzn (CZN-A and CZN-B) and observeInterval (CORA.cpp's order at
+// nearest), bit for bit: every estimate, for a system with all of c, k, D, E and F and a noise set
+// not centered at the origin. The oracle forms the data (the measurements without D u + k, B u + c,
+// W through E and V through F), the strips, FRad-A's gains and every set operation. Inputs are what
+// CORA.cpp computes outside that arithmetic, recomputed here by CORA.cpp's own operations from its
+// estimates: FRad-B's gains (a matrix inverse), FRad-C's (a linear solve), VolMin-A's (a linear
+// program) and VolMin-B's choice of the generator (singular values): every gain gives an enclosure.
+// The gains of PRad-A to PRad-E, Nom-G and Hinf-G are given, as the user gives them.
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
@@ -32,12 +32,16 @@
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_intersectionFreeAdaptive.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_volMinB.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_volMinA.m
+// ORACLE: contDynamics/@linearSysDT/private/priv_observe_CZN_A.m
+// ORACLE: contDynamics/@linearSysDT/private/priv_observe_CZN_B.m
 // ORACLE: contDynamics/@contDynamics/private/priv_observe_intersectionMethod_I.m
 // ORACLE: contDynamics/@contDynamics/private/priv_observe_intersectionMethod_II.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/czn_a.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/czn_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_c.h"
@@ -54,12 +58,14 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -232,6 +238,75 @@ Json aux_gains(const std::vector<Tensor> &L) {
     return out;
 }
 
+/// c with the measurements of the run from x0, the disturbance and the noise at their centers, so
+/// that no cut is empty.
+Case aux_measured(Case c, const Tensor &x0) {
+    const LinearSysDT &s = c.sys;
+    const auto column = [](const Tensor &v) { return v.expand_dims(-1); };
+    const Tensor w = s.E()->matmul(column(c.W.center()));
+    const Tensor v = s.F()->matmul(column(c.V.center())) + column(*s.k());
+    Tensor x = column(x0);
+    std::vector<double> y;
+    for (int64_t k = 0; k < c.y.shape()[0]; ++k) {
+        const Tensor u = column(c.u.slice(0, k, k + 1).squeeze(0));
+        const std::vector<double> yk = (s.C()->matmul(x) + s.D()->matmul(u) + v).data();
+        y.insert(y.end(), yk.begin(), yk.end());
+        x = s.A().matmul(x) + s.B()->matmul(u) + column(*s.c()) + w;
+    }
+    c.y = Tensor::from_data(y, {c.y.shape()[0], c.y.shape()[1]});
+    return c;
+}
+
+/// CZN-B's gain from the generators of R, the set that the step cuts, and those of W and V.
+Tensor aux_czn_gain(const Case &c, const Data &d, const ConZonotope &R) {
+    const Tensor &A = c.sys.A(), &C = *c.sys.C(), &G = R.generators();
+    const Tensor Qw = d.W.generators().matrix_transpose().matmul(d.W.generators());
+    const Tensor Qv = d.V.generators().matrix_transpose().matmul(d.V.generators());
+    const Tensor Rb = A.matmul(G.matrix_transpose().matmul(G)).matmul(A.matrix_transpose()) + Qw;
+    const Tensor RC = Rb.matmul(C.matrix_transpose());
+    const Tensor S = C.matmul(RC) + Qv;
+    return S.solve(RC.matrix_transpose()).matrix_transpose();
+}
+
+/// The observer CZN-A (exact) or CZN-B from the initial set X0 against the oracle's recursion.
+void aux_czn(const std::string &what, const Case &c, const Set &X0, int order, bool exact) {
+    const ObserveProblem problem{X0, c.W, c.V, c.y, c.u};
+    const ReachSet<Set> R = exact ? c.sys.observe(problem, alg::CznA{.zonotope_order = order})
+                                  : c.sys.observe(problem, alg::CznB{.zonotope_order = order});
+    Json request = aux_request("linearSysDT.observeCzn", c);
+    request.set("order", int64_t(order));
+    const bool constrained = X0.is<ConZonotope>();
+    if (constrained) {
+        request.set("cZ0", cora::lean::Wire(cora::lean::ConZonotope(X0.as<ConZonotope>())).json);
+    }
+    // CZN-B: the gain of each step from the set that it cuts, X0 and then the predictions
+    if (!exact) {
+        const Data d = aux_data(c);
+        std::vector<Tensor> gains;
+        gains.reserve(R.time_point.size());
+        for (std::size_t k = 0; k < R.time_point.size(); ++k) {
+            const ConZonotope cut =
+                k == 0 ? (constrained ? X0.as<ConZonotope>() : ConZonotope(X0.as<Zonotope>()))
+                       : R.time_point[k - 1]
+                             .as<ConZonotope>()
+                             .linear_map(c.sys.A())
+                             .plus(d.drift[k - 1])
+                             .plus(d.W);
+            gains.push_back(aux_czn_gain(c, d, cut));
+        }
+        request.set("gains", aux_gains(gains));
+    }
+    const Json reply = cora::lean::call(request);
+    const Json &out = reply.at("R");
+    test::check(out.size() == R.time_point.size(), what + ": one estimate per measurement");
+    for (std::size_t k = 0; k < out.size() && k < R.time_point.size(); ++k) {
+        const std::string tag = what + ", estimate " + std::to_string(k);
+        test::check(oracle::agree(tag, R.time_point[k].as<ConZonotope>(),
+                                  cora::lean::ConZonotope::from_json(cora::lean::dtype(), out[k])),
+                    tag);
+    }
+}
+
 } // namespace
 
 
@@ -332,6 +407,22 @@ int main() {
                                       cora::lean::Interval::from_json(cora::lean::dtype(), out[k])),
                         tag);
         }
+    });
+    oracle::run("linearSysDT.observeCzn", [](oracle::Random &rnd) {
+        // a small order, so that the estimates are reduced; X0 a zonotope and a constrained one.
+        // Three measurements: the oracle's equality rows grow by two per step and cost it dearly
+        const Case r = aux_case(rnd, 3);
+        const Case c = aux_measured(r, r.X0.center());
+        const Set Z(c.X0);
+        aux_czn("CZN-A", c, Z, 3, true);
+        aux_czn("CZN-B", c, Z, 3, false);
+        // X0 with the constraint that its first two factors are equal, which its center meets
+        const Tensor G = rnd.matrix(5, 3) * 0.5;
+        const Set P(
+            ConZonotope(c.X0.center(), G, Tensor({{1.0, -1.0, 0.0, 0.0, 0.0}}), Tensor({0.0})));
+        const Case s = aux_measured(aux_case(rnd, 2), c.X0.center());
+        aux_czn("CZN-A, constrained X0", s, P, 2, true);
+        aux_czn("CZN-B, constrained X0", s, P, 2, false);
     });
     return test::finish("lean linear_sys_dt observe");
 }
