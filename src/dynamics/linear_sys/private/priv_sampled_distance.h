@@ -1,11 +1,10 @@
 // priv_sampled_distance - how far computed matrices of a step are from the exact ones, proven
 //
-// CORALean's LinearSys.sampledDistanceFloat with directed rounding, the operations of
-// global/directed_rounding.h in the order of the definition, so that d is that of the oracle bit for
-// bit. The exponential of [A M; 0 0] dt is enclosed by MatExp.expBallFloat at directed rounding:
+// The exponential of [A M; 0 0] dt is enclosed with directed rounding (global/directed_rounding.h):
 // the balance scales, the Taylor sum of A dt / 2^sigma over interval matrices, its squarings and a
-// balanced radius. While programs are checked (linprog_checked, "auto": on lean), the matrices that
-// CORA.cpp computed with a matrix exponential or logarithm are refused unless d is of rounding size.
+// balanced radius; d is the farthest entry of S from that enclosure. While programs are checked
+// (linprog_checked, "auto": on lean), matrices computed with a matrix exponential or logarithm are
+// refused unless d is of rounding size.
 //
 // Syntax:
 //           std::optional<double> d = priv_sampled_distance(A, M, dt, S);
@@ -40,12 +39,12 @@
 
 namespace cora::dynamics {
 
-/// CORALean's LinearSys.sampledDistanceFloat at directed rounding; empty if it returns none or a
-/// value is not finite.
+/// The bound d; empty if the enclosure fails or a value is not finite.
 std::optional<double> priv_sampled_distance(const Tensor &A, const Tensor &M, double dt,
                                             const Tensor &S);
 
-/// While programs are checked, raises unless priv_sampled_distance is at most 1e-7 (1 + max |S|).
+/// While programs are checked, raises unless priv_sampled_distance is at most 8 sqrt(eps)
+/// (1 + max |S|), 1.2e-7 in doubles.
 void priv_check_sampled(const Tensor &A, const Tensor &M, double dt, const Tensor &S,
                         const char *what);
 

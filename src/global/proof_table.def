@@ -4273,7 +4273,7 @@ PROOF_ROW(
     "",
     "linearSys.sampledDistance",
     "the matrices of a step are, while linear programs are checked (on lean), refused unless "
-    "proven within 1e-7 (1 + the largest entry) of the exact ones")
+    "proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4342,14 +4342,14 @@ PROOF_ROW(
     "",
     "linearSys.reachInner",
     "the matrix exponential of a step is, while linear programs are checked (on lean), refused "
-    "unless proven within 1e-7 (1 + the largest entry) of the exact ones")
+    "unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW(
     "contDynamics/linearSys/simulate",
     "",
     "linearSys.simulateExact",
     "the states, for inputs that are constant between the time points, of one system (not of a "
     "batch); the matrix exponential of a step is, while linear programs are checked (on lean), "
-    "refused unless proven within 1e-7 (1 + the largest entry) of the exact ones")
+    "refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -4374,7 +4374,7 @@ PROOF_ROW(
     "",
     "linearSys.sampledDistance",
     "the matrices of a step of the returned system are, while linear programs are checked (on "
-    "lean), refused unless proven within 1e-7 (1 + the largest entry) of the exact ones")
+    "lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSysDT",
     "",

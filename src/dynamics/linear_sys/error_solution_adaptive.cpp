@@ -6,12 +6,11 @@
 // The terms of the series are added to Vdyn one by one. Without taylor_terms the series is cut
 // after the term where the sum of the generator lengths at the coordinate that was largest after
 // the terms 0 and 1 grows by less than the fraction zeta_tabs (or has not grown at all), but not
-// before ||A dt|| <= (k + 2) / 2 and the remainder is at most zeta_tabs; with taylor_terms it is cut
-// after that term. The set is CORALean's LinearSys.errorSolutionAdaptiveFloat of that order, without
-// zero generators: W = 2 ||A dt||^(k+1) / (k+1)! bounds the remainder. A single system. Raises
-// Error::dimension_mismatch if Vdyn or Vstat is not of dimension n; Error::wrong_value if
-// time_step <= 0, zeta_tabs is outside [0, 1), taylor_terms < 2 or ||A dt|| is too large for the
-// remainder; Error::not_supported if A is a batch of matrices.
+// before ||A dt|| <= (k + 2) / 2 and the remainder is at most zeta_tabs; with taylor_terms it is
+// cut after that term. The set has no zero generators; W = 2 ||A dt||^(k+1) / (k+1)! bounds the
+// remainder. A single system. Raises Error::dimension_mismatch if Vdyn or Vstat is not of dimension
+// n; Error::wrong_value if time_step <= 0, zeta_tabs is outside [0, 1), taylor_terms < 2 or ||A
+// dt|| is too large for the remainder; Error::not_supported if A is a batch of matrices.
 //
 // Syntax:
 //           Zonotope R = sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs);
@@ -47,6 +46,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
@@ -71,10 +71,9 @@ Tensor aux_radius(const Zonotope &Z) { return Z.generators().abs().sum(-2).expan
 double aux_entry(const Tensor &r, const Tensor &at) { return r.take_along_axis(at, -2).item(); }
 
 
-/// The order of the series of the dynamic part: the terms A^eta dt^(eta+1) / (eta+1)! are summed
-/// until the radius of the sum stops growing (zeta_tabs), or up to taylor_terms. CORALean's
-/// remainder holds from the order with ||A dt|| <= (eta + 2) / 2; without taylor_terms the series
-/// also goes on until that remainder is at most zeta_tabs.
+/// The order of the series of the dynamic part: the terms are summed until the radius of the sum
+/// stops growing (zeta_tabs) and the remainder applies and is at most zeta_tabs, or up to
+/// taylor_terms.
 int aux_order(const LinearSys &sys, const Zonotope &Vdyn, double time_step, double zeta_tabs,
               const std::optional<int> &taylor_terms) {
     TaylorLinSys taylor(sys.A());
@@ -84,10 +83,9 @@ int aux_order(const LinearSys &sys, const Zonotope &Vdyn, double time_step, doub
     const double norm = sys.A().abs().sum(-1).max().item() * time_step;
     const int last = taylor_terms ? *taylor_terms : 150;
     if (!(2 * norm <= last + 2) || !(norm <= 30 || taylor_terms)) {
-        CORA_FAIL(Error::wrong_value,
-                  "errorSolution_adaptive: time_step is too large for the remainder of the series, "
-                  "||A time_step|| = " +
-                      std::to_string(norm));
+        CORA_FAIL(Error::wrong_value, "time_step is too large for the remainder of the series, "
+                                      "||A time_step|| = " +
+                                          std::to_string(norm));
     }
     double remainder = 2; // 2 norm^(k + 1) / (k + 1)! from k = -1
     for (int k = 0; k <= 1; ++k) {
@@ -95,8 +93,9 @@ int aux_order(const LinearSys &sys, const Zonotope &Vdyn, double time_step, doub
     }
     for (int eta = 1;; ++eta) {
         remainder *= eta > 1 ? norm / (eta + 1) : 1.0;
-        radius = radius + aux_radius(Vdyn.linear_map(taylor.Apower(eta) *
-                                                     taylor.dtoverfac(time_step, eta + 1)));
+        radius =
+            radius +
+            aux_radius(Vdyn.linear_map(taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1)));
         if (eta == 1) {
             // the coordinate that the gain is measured at is the largest after the first term
             critical = radius.argmax(-2, true);
@@ -104,10 +103,11 @@ int aux_order(const LinearSys &sys, const Zonotope &Vdyn, double time_step, doub
             continue;
         }
         const double gain = 1 - former / aux_entry(radius, critical);
-        const bool enough = 2 * norm <= eta + 2 && remainder <= std::max(zeta_tabs, 1e-14);
-        const bool stop =
-            taylor_terms ? eta == *taylor_terms
-                         : eta == last || (enough && (gain < zeta_tabs || former == 0));
+        const bool enough =
+            2 * norm <= eta + 2 && remainder <= std::max(zeta_tabs, machine_eps(sys.A().dtype()));
+        const bool stop = taylor_terms
+                              ? eta == *taylor_terms
+                              : eta == last || (enough && (gain < zeta_tabs || former == 0));
         if (stop) {
             return eta;
         }

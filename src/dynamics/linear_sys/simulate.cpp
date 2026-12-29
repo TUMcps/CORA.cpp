@@ -62,9 +62,9 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/dynamics/private/priv_linear_terms.h"
-#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
+#include "dynamics/linear_sys/private/priv_sampled_distance.h"
 #include "global/format.h"
 
 #include <cstdint>

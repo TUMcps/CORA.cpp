@@ -1,4 +1,16 @@
 // priv_sampled_distance - see priv_sampled_distance.h
+//
+// Syntax:
+//           std::optional<double> d = priv_sampled_distance(A, M, dt, S);
+//
+// Inputs:
+//           A - (n, n) continuous state matrix
+//           M - (n, q) continuous terms
+//           dt - the time step, at least 0
+//           S - (n, n + q) computed rows of the exponential of a step
+//
+// Outputs:
+//           d - the bound, empty if the enclosure fails
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
@@ -13,12 +25,13 @@
 #include "dynamics/linear_sys/private/priv_sampled_distance.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/directed_rounding.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -37,16 +50,19 @@ using cora::detail::mul_down;
 using cora::detail::mul_up;
 using cora::detail::sub_up;
 
+
+// Matrices and their products ---------------------------------------------------------------------
+
 /// A row-major square matrix.
 using Mat = std::vector<double>;
 
 /// The least double at least a / b for b > 0.
 double aux_div_up(double a, double b) { return -div_down(-a, b); }
 
-/// CORALean's maximum: b if a <= b, else a.
+/// b if a <= b, else a.
 double aux_max(double a, double b) { return a <= b ? b : a; }
 
-/// CORALean's minimum: a if a <= b, else b.
+/// a if a <= b, else b.
 double aux_min(double a, double b) { return a <= b ? a : b; }
 
 /// An interval matrix.
@@ -56,9 +72,9 @@ struct Box {
 
 /// The ends of the product of the intervals [a, b] and [c, d].
 std::pair<double, double> aux_mul(double a, double b, double c, double d) {
-    return {aux_min(aux_min(mul_down(a, c), mul_down(a, d)),
-                    aux_min(mul_down(b, c), mul_down(b, d))),
-            aux_max(aux_max(mul_up(a, c), mul_up(a, d)), aux_max(mul_up(b, c), mul_up(b, d)))};
+    return {
+        aux_min(aux_min(mul_down(a, c), mul_down(a, d)), aux_min(mul_down(b, c), mul_down(b, d))),
+        aux_max(aux_max(mul_up(a, c), mul_up(a, d)), aux_max(mul_up(b, c), mul_up(b, d)))};
 }
 
 /// Interval.matMul: each entry sums its products from the last index down.
@@ -80,6 +96,9 @@ Box aux_mat_mul(const Box &A, const Box &B, std::size_t n) {
     }
     return out;
 }
+
+
+// The norm and the balancing ----------------------------------------------------------------------
 
 /// MatExp.scaledNormUpFloat: max(0, max_j sum_k |m_jk| s_k / s_j), rounded up.
 double aux_scaled_norm(const Mat &m, const Mat &s) {
@@ -133,6 +152,9 @@ Mat aux_balance(const Mat &A, std::size_t n) {
     }
     return s;
 }
+
+
+// The ball of the exponential ---------------------------------------------------------------------
 
 /// MatExp.expRemainderBound: 2 nrm^(K+1) / (K+1)!, rounded up.
 double aux_remainder(double nrm, int order) {
@@ -223,16 +245,25 @@ bool aux_finite(const Mat &m) {
     return std::all_of(m.begin(), m.end(), [](double v) { return std::isfinite(v); });
 }
 
-} // namespace
 
+// The distance ------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// aux_ball for scales that are positive; empty unless it is finite.
+std::optional<std::pair<Mat, double>> aux_scaled_ball(const Mat &B, const Mat &s, double dt) {
+    if (!std::all_of(s.begin(), s.end(), [](double v) { return v > 0 && std::isfinite(v); })) {
+        return std::nullopt;
+    }
+    auto ball = aux_ball(B, s, dt);
+    if (!ball || !aux_finite(ball->first) || !std::isfinite(ball->second)) {
+        return std::nullopt;
+    }
+    return ball;
+}
 
-std::optional<double> priv_sampled_distance(const Tensor &A, const Tensor &M, double dt,
-                                            const Tensor &S) {
-    // 1. the matrices on the host, and [A M; 0 0]
+/// [A M; 0 0] on the host, row-major.
+Mat aux_augmented(const Tensor &A, const Tensor &M) {
     const std::size_t n = std::size_t(A.size(0)), q = std::size_t(M.size(1)), size = n + q;
-    const Mat a = A.data(), m = M.data(), sampled = S.data();
+    const Mat a = A.data(), m = M.data();
     Mat B(size * size, 0.0);
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
@@ -242,27 +273,45 @@ std::optional<double> priv_sampled_distance(const Tensor &A, const Tensor &M, do
             B[i * size + n + j] = m[i * q + j];
         }
     }
-    if (!(dt >= 0) || !aux_finite(B) || !aux_finite(sampled)) {
-        return std::nullopt;
-    }
-    // 2. the ball of its exponential in the balanced norm
-    const Mat s = aux_balance(B, size);
-    if (!std::all_of(s.begin(), s.end(), [](double v) { return v > 0 && std::isfinite(v); })) {
-        return std::nullopt;
-    }
-    const auto ball = aux_ball(B, s, dt);
-    if (!ball || !aux_finite(ball->first) || !std::isfinite(ball->second)) {
-        return std::nullopt;
-    }
-    // 3. the farthest entry: |S - D| plus r s_i / s_k
+    return B;
+}
+
+/// The farthest entry of the computed rows S from the ball: |S - D| plus r s_i / s_k.
+double aux_farthest(const Mat &S, const std::pair<Mat, double> &ball, const Mat &s, std::size_t n) {
+    const std::size_t size = s.size();
     double d = 0;
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t k = 0; k < size; ++k) {
-            const double D = ball->first[i * size + k], v = sampled[i * size + k];
+            const double D = ball.first[i * size + k], v = S[i * size + k];
             const double gap = aux_max(sub_up(v, D), sub_up(D, v));
-            d = aux_max(d, add_up(gap, aux_div_up(mul_up(ball->second, s[i]), s[k])));
+            d = aux_max(d, add_up(gap, aux_div_up(mul_up(ball.second, s[i]), s[k])));
         }
     }
+    return d;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::optional<double> priv_sampled_distance(const Tensor &A, const Tensor &M, double dt,
+                                            const Tensor &S) {
+    // 1. the matrices on the host, and [A M; 0 0]
+    const Mat B = aux_augmented(A, M), sampled = S.data();
+    // 2. nothing is proven of values that are not finite
+    if (!(dt >= 0) || !aux_finite(B) || !aux_finite(sampled)) {
+        return std::nullopt;
+    }
+    // 3. the ball of its exponential in the balanced norm
+    const Mat s = aux_balance(B, std::size_t(A.size(0) + M.size(1)));
+    const auto ball = aux_scaled_ball(B, s, dt);
+    // 4. none without a finite ball
+    if (!ball) {
+        return std::nullopt;
+    }
+    // 5. the farthest entry from it
+    const double d = aux_farthest(sampled, *ball, s, std::size_t(A.size(0)));
     return std::isfinite(d) ? std::optional<double>(d) : std::nullopt;
 }
 
@@ -275,10 +324,12 @@ void priv_check_sampled(const Tensor &A, const Tensor &M, double dt, const Tenso
     // 2. the proven distance, of rounding size
     const std::optional<double> d = priv_sampled_distance(A, M, dt, S);
     const double size = S.numel() == 0 ? 0.0 : S.abs().max().item();
-    if (!d || !(*d <= 1e-7 * (1 + size))) {
+    // 3. refused if it is missing or too large
+    if (!d || !(*d <= 8 * std::sqrt(machine_eps(S.dtype())) * (1 + size))) {
         CORA_FAIL(Error::not_supported,
-                  std::string(what) + ": the computed matrices of the step are not proven within "
-                                      "rounding errors of the exact ones (distance " +
+                  std::string(what) +
+                      ": the computed matrices of the step are not proven within rounding errors "
+                      "of the exact ones (distance " +
                       (d ? std::to_string(*d) : std::string("unbounded")) + ")");
     }
 }
