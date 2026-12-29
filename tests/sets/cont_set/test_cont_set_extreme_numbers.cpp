@@ -23,6 +23,7 @@
 
 #include <cmath>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -139,6 +140,28 @@ void aux_scales(const std::string &b) {
           b + ": a small point ellipsoid holds no other point");
 }
 
+/// Sets that a set does not contain, of sizes the absolute tolerances cannot judge.
+void aux_containment(const std::string &b) {
+    // radii of 1e-50: a point 1e6 radii away, and a set around it
+    const Ellipsoid dot(Tensor({2.2420775429197073e-43, 4.484155085839415e-44}),
+                        Tensor({{0.0, 0.0}, {0.0, 4.5719495651291e-100}}));
+    const Tensor far({4.484155085839415e-43, 0.0});
+    check(aux_says_or_refuses([&] { return dot.contains(far).all(); }, false),
+          b + ": a tiny ellipsoid and a far point");
+    check(aux_says_or_refuses([&] { return dot.contains(Zonotope(far, Tensor::zeros({0, 2}))); },
+                              false),
+          b + ": a tiny ellipsoid and a far set");
+    check(dot.contains(dot.q()).all(), b + ": a tiny ellipsoid holds its center");
+    // bundles in bundles, entries of 1e291
+    const Zonotope box(Tensor({0.0, 0.0}),
+                       Tensor({{8.108101257484801e+291, 0.0}, {0.0, 8.108101257484801e+291}}));
+    const std::vector<Zonotope> narrow{
+        Zonotope(Tensor({0.0, 0.0}), Tensor({{1.0e+200, 0.0}, {0.0, 1.0e+200}}))};
+    const std::vector<Zonotope> wide{box};
+    check(aux_says_or_refuses([&] { return ZonoBundle(narrow).contains(ZonoBundle(wide)); }, false),
+          b + ": a bundle and a far larger one");
+}
+
 } // namespace
 
 
@@ -150,6 +173,7 @@ int main() {
         aux_sets(b);
         aux_intervals(b);
         aux_scales(b);
+        aux_containment(b);
     });
     return test::finish("cont_set extreme numbers");
 }

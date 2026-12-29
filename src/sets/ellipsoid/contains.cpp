@@ -85,6 +85,53 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Scale -------------------------------------------------------------------------------------------
+
+/// The power of two 2^k that brings E to unit size where its radii are below 2^-20 (the absolute
+/// tolerances of the tests cannot judge it there); 0 for every other E, a point and a batch.
+int aux_magnification(const Ellipsoid &E) {
+    if (E.Q().ndim() != 2 || E.Q().numel() == 0) {
+        return 0;
+    }
+    const double size = E.Q().abs().max().item();
+    return size > 0 && size < 0x1p-40 ? -(std::ilogb(size) / 2) : 0;
+}
+
+/// Raises for a shape matrix beyond 2^80 with a diagonal entry that vanishes next to the largest
+/// one: the rank decisions of the rounded tests treat that direction, itself long, as flat.
+void aux_check_condition(const Ellipsoid &E) {
+    if (linprog_checked() || E.Q().ndim() != 2 || E.Q().numel() == 0 ||
+        !(E.Q().abs().max().item() > 0x1p80)) {
+        return;
+    }
+    const std::vector<double> Q = E.Q().data();
+    const std::size_t n = std::size_t(E.dim());
+    const double largest = E.Q().abs().max().item();
+    for (std::size_t i = 0; i < n; ++i) {
+        const double d = Q[i * n + i];
+        if (d > 0 && d < largest * 0x1p-52) {
+            CORA_FAIL(Error::not_supported,
+                      std::string("containment cannot be decided for an ellipsoid with radii "
+                                  "beyond 2^40 that differ by more than 2^26"));
+        }
+    }
+}
+
+/// x times 2^k, exact.
+Tensor aux_times(const Tensor &x, int k) { return x * std::ldexp(1.0, k); }
+
+/// E times 2^k: containment does not change if the other set is scaled by 2^k as well.
+Ellipsoid aux_times(const Ellipsoid &E, int k) {
+    return {aux_times(E.q(), k), aux_times(aux_times(E.Q(), k), k), E.tol()};
+}
+
+/// The tolerance for the scaled sets: a tol beyond rounding is a distance and is scaled too.
+Tol aux_times(const Tol &tol_arg, DType dtype, int k) {
+    const double tol = resolve_tol(tol_arg, dtype);
+    return distance_beyond_rounding(tol) > 0 ? Tol(std::ldexp(tol, k)) : tol_arg;
+}
+
+
 // Search ------------------------------------------------------------------------------------------
 
 // The search works on columns: points and generators are the columns of P and G (n, N).
@@ -430,6 +477,13 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
         aux_check_inputs(*this, tol_arg, Q_, p, method);
     }
 
+    // 0. a tiny ellipsoid: the same question at unit size; an unjudgeable one: refused
+    aux_check_condition(*this);
+    if (const int k = aux_magnification(*this); k != 0) {
+        return aux_times(*this, k).contains(aux_times(p, k), method,
+                                            aux_times(tol_arg, Q_.dtype(), k));
+    }
+
     // 1. the tolerance, of finite data only
     const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, p);
 
@@ -444,6 +498,14 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, tol_arg, Q_, S, method);
+    }
+
+    // 0. a tiny ellipsoid: the same question at unit size; an unjudgeable one: refused
+    aux_check_condition(*this);
+    if (const int k = aux_magnification(*this); k != 0) {
+        return aux_times(*this, k).contains(
+            Zonotope(aux_times(S.center(), k), aux_times(S.generators(), k)), method,
+            aux_times(tol_arg, Q_.dtype(), k));
     }
 
     // 1. the tolerance, of finite data only
@@ -466,6 +528,13 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, tol_arg, Q_, S, method);
+    }
+
+    // 0. a tiny ellipsoid: the same question at unit size; an unjudgeable one: refused
+    aux_check_condition(*this);
+    if (const int k = aux_magnification(*this); k != 0) {
+        return aux_times(*this, k).contains(Interval(aux_times(S.inf(), k), aux_times(S.sup(), k)),
+                                            method, aux_times(tol_arg, Q_.dtype(), k));
     }
 
     // 1. data that is not finite proves nothing
@@ -494,6 +563,13 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, tol_arg, Q_, S, method);
+    }
+
+    // 0. a tiny ellipsoid: the same question at unit size; an unjudgeable one: refused
+    aux_check_condition(*this);
+    if (const int k = aux_magnification(*this); k != 0) {
+        return aux_times(*this, k).contains(aux_times(S, k), method,
+                                            aux_times(tol_arg, Q_.dtype(), k));
     }
 
     // 1. the tolerance, of finite data only
