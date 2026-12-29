@@ -186,7 +186,8 @@ Tensor priv_held_positive(int64_t first_id, const Tensor &l, const Tensor &split
 
 /// The sets (B, 1) that contain no input on the sides they hold (splits (B, s), signed ids), by the
 /// records of a pass with every side held: the side's row a beta <= e has e + sum |a| < 0.
-Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits);
+Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits,
+                        bool outward = false);
 
 /// The clamps of the layer's bounds by the remembered splits and their derivatives (splits
 /// undefined or empty: the bounds themselves).

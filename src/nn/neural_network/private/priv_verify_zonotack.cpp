@@ -41,6 +41,7 @@
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_outward_rows.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "sets/con_zonotope/private/priv.h"
@@ -345,8 +346,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     if (o_.lean_root_check && aux_lean_root(problem, stats)) {
         return "unsat";
     }
-    Tensor xs = (problem.outer_lo + problem.outer_hi) * 0.5;
-    Tensor rs = (problem.outer_hi - problem.outer_lo) * 0.5;
+    auto [xs, rs] = priv_center_radius(problem.outer_lo, problem.outer_hi, net_->outward);
     Tensor cases = problem.box_case;
     Tensor splits = xs.zeros_like({xs.shape()[0], 0});
     int64_t iteration = 0, verified = 0, unresolved = 0, nonfinite = 0, queue_peak = xs.shape()[0];
@@ -455,7 +455,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         ZonoPropagation out =
             net.forward(in.c, in.dr, in.G, si_, nullptr, o_.backward_bound || crown || sides);
         // the sets without an input on the sides they hold
-        const Tensor beyond = sides ? priv_sides_empty(out.layers, si_) : Tensor();
+        const Tensor beyond = sides ? priv_sides_empty(out.layers, si_, net.outward) : Tensor();
         // CROWN's bounds of the layers' inputs, the zonotope's lines at the intersection
         if (crown) {
             aux_check_crown(in, xi_, ri_, si_, out);
@@ -664,6 +664,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
             scores.push_back(
                 priv_compute_heuristic(o_.neuron_split_heuristic, in, si, rec.first_id, true));
         }
+        // none left: padding behind all neurons
         scores.push_back(xi.full_like({B, k}, -1.0));
         const Tensor all = Tensor::concat(scores, 1);
         const Tensor top = heuristic(o_.neuron_split_heuristic).look_ahead
@@ -689,6 +690,7 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
                                       .multiply(top.less(top.full_like({1}, double(start + n))));
             const Tensor j = (top - double(start)).clip(0.0, double(n - 1));
             R = Tensor::where(inside.expand_dims(-1), aux_pad(aux_columns(rec.G_in, j), q), R);
+            // the cuts, then the split's id and the raise of its rows
             const Tensor pieces_at =
                 aux_pieces_offsets(aux_at(rec.l, j), aux_at(rec.u, j), aux_at(rec.c_in, j), pieces,
                                    o_.neuron_split_position);
@@ -697,6 +699,9 @@ SplitRows ConZonotopeBounding::aux_split_constraints(const Tensor &xi, const Ten
                 priv_remember_splits(nid, raise, inside, j, rec.dr_in, rec.first_id, pieces,
                                      o_.remember_point_splits_only);
             start += n;
+        }
+        if (net.outward) {
+            raise = priv_raised_split(raise, off);
         }
         rows.push_back(R);
         offsets.push_back(off);
@@ -790,10 +795,19 @@ std::pair<Tensor, Tensor> ConZonotopeBounding::aux_relu_constraints(const Tensor
         const Tensor ci_l = rec->dr_in.defined() ? aux_at(rec->c_in, j) - aux_at(rec->dr_in, j)
                                                  : aux_at(rec->c_in, j);
         const Tensor hit = inside.expand_dims(-1);
+        Tensor d1 = co_u, d2 = co_u - ci_l;
+        if (net.outward) {
+            // the centers, the radii and the 1-norms of both rows
+            const Tensor sizes = aux_at(rec->c_out, j).abs() + aux_at(rec->dr_out, j) +
+                                 aux_at(rec->c_in, j).abs() + aux_at(rec->dr_in, j) +
+                                 go.abs().sum(2) + gi.abs().sum(2);
+            d1 = priv_raised_relu(d1, sizes, q);
+            d2 = priv_raised_relu(d2, sizes, q);
+        }
         A1 = Tensor::where(hit, go, A1);
         A2 = Tensor::where(hit, go + gi, A2);
-        b1 = Tensor::where(inside, co_u, b1);
-        b2 = Tensor::where(inside, co_u - ci_l, b2);
+        b1 = Tensor::where(inside, d1, b1);
+        b2 = Tensor::where(inside, d2, b2);
         start += n;
     }
     return aux_compact(Tensor::concat({A1, A2}, 1), Tensor::concat({b1, b2}, 1));
@@ -864,7 +878,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     // the input and output sets, cases, splits and sensitivities of the children
     const int64_t n_ch = int64_t(parent.size());
     Tensor cx = art.in.c.take(parent, 0), Gx = art.in.G.take(parent, 0);
-    const Tensor drx = art.in.dr.defined() ? art.in.dr.take(parent, 0) : Tensor();
+    Tensor drx = art.in.dr.defined() ? art.in.dr.take(parent, 0) : Tensor();
     const Tensor cases = ci.take(parent, 0);
     const Tensor splits = aux_cat_splits(si.take(parent, 0), ids_all.take(keep, 0), true);
     std::vector<Tensor> layer_sens;
@@ -884,7 +898,10 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     }
     // per child: 1 empty, 2 its bounds are not a number (aux_bound_children)
     std::vector<double> state(static_cast<std::size_t>(n_ch), 0.0);
-    Tensor cx_all = cx, Gx_all = Gx;
+    if (net.outward && !drx.defined()) {
+        drx = cx.zeros_like(); // the rescaling's rounding goes there
+    }
+    Tensor cx_all = cx, Gx_all = Gx, drx_all = drx;
     Tensor splits_a = splits, drx_a = drx;
     for (int64_t it = 1; it < o_.refinement_max_iter && !act.empty(); ++it) {
         if (aux_late()) {
@@ -899,19 +916,18 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
         if (timed_out_) {
             return {};
         }
-        const Tensor bc = (bu + bl) * 0.5, br = (bu - bl) * 0.5;
+        // (a half width is at most 1: the bounds are in [-1, 1])
+        const auto [bc, half] = priv_center_radius(bl, bu, net.outward);
+        const Tensor br = net.outward ? half.minimum(1.0) : half;
         // the input set and the rows to the new interval (aux_scaleAndOffsetZonotope)
         const Tensor bc0 = bc.slice(1, 0, q0), br0 = br.slice(1, 0, q0);
-        cx = cx + bc0.expand_dims(1).matmul(Gx).squeeze(1);
-        Gx = Gx.multiply(br0.expand_dims(-1));
-        // d - C beta_c over all factors (the error factors' rows are real at the first pass)
-        d = d - C.matmul(bc.expand_dims(-1)).squeeze(-1);
-        C = C.multiply(br.expand_dims(1));
-        if (q > q0) {
-            // every pass: the rows keep the input factors, the error factors' share in d
-            d = d + C.slice(2, q0, q).abs().sum(2);
-            C = Tensor::concat({C.slice(2, 0, q0), C.slice(2, q0, q).zeros_like()}, 2);
-        }
+        // (the rows keep the input factors, the error factors' share in d; real at the first pass)
+        const PrivRefined moved = priv_rescaled({cx, Gx, drx_a, C, d}, bc, br, net.outward);
+        cx = moved.c;
+        Gx = moved.G;
+        drx_a = moved.dr;
+        C = moved.C;
+        d = moved.d;
         // an empty child is verified, one that is not a number stays open: both end here
         const std::vector<double> gone = child_state.data();
         for (std::size_t i = 0; i < act.size(); ++i) {
@@ -943,6 +959,7 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
             }
             cx_all = priv_put_rows(cx_all, at, cx.take(done, 0));
             Gx_all = priv_put_rows(Gx_all, at, Gx.take(done, 0));
+            drx_all = net.outward ? priv_put_rows(drx_all, at, drx_a.take(done, 0)) : drx_all;
             if (stay.empty()) {
                 act.clear();
                 break;
@@ -988,14 +1005,11 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
     if (!act.empty()) {
         cx_all = priv_put_rows(cx_all, act, cx);
         Gx_all = priv_put_rows(Gx_all, act, Gx);
+        drx_all = net.outward ? priv_put_rows(drx_all, act, drx_a) : drx_all;
     }
     (*stats_)["refined_children"] += double(n_ch);
     // the intervals of the refined input sets
-    Tensor rad = Gx_all.abs().sum(1);
-    if (drx.defined()) {
-        rad = rad + drx;
-    }
-    const Tensor lo = cx_all - rad, hi = cx_all + rad;
+    const auto [lo, hi] = priv_set_interval(cx_all, Gx_all, drx_all, net.outward);
     const std::vector<double> crossed = lo.greater(hi).any(1).data(),
                               finite = lo.isfinite().multiply(hi.isfinite()).all(1).data();
     // empty or crossed: verified; not finite (state 2: all its bounds are NaN): open, and dropped
@@ -1010,8 +1024,8 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
             live.push_back(int64_t(i));
         }
     }
-    Children out{((hi + lo) * 0.5).take(live, 0), ((hi - lo) * 0.5).take(live, 0),
-                 cases.take(live, 0), splits.take(live, 0)};
+    const auto [x, r] = priv_center_radius(lo, hi, net.outward);
+    Children out{x.take(live, 0), r.take(live, 0), cases.take(live, 0), splits.take(live, 0)};
     return {out, n_empty, n_nonfinite};
 }
 
@@ -1025,6 +1039,11 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
     // the members in chunks that the memory budget holds
     const int64_t chunk = std::max<int64_t>(1, problem_->memory_budget / (8 * 8 * rows * q));
     std::vector<Tensor> lows, ups;
+    // what the unsafe rows of every member round
+    const Tensor lost = net_->outward
+                            ? priv_output_rounding(cy, Gy, dry, abs_at_, b_.reshape({P_ * K_}))
+                                  .reshape({children * P_, K_})
+                            : Tensor();
     for (int64_t s = 0; s < M; s += chunk) {
         if (aux_late()) {
             return {};
@@ -1042,10 +1061,14 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
         if (dry.defined()) {
             du = du + abs_a_.take(mp, 0).matmul(dry.take(mc, 0).expand_dims(-1)).squeeze(-1);
         }
+        if (lost.defined()) {
+            const std::vector<int64_t> at(member.begin() + s,
+                                          member.begin() + s + int64_t(mc.size()));
+            du = priv_raised_offsets(du, o_.verified_margin) + lost.take(at, 0);
+        }
         du = Tensor::where(real_row_.take(mp, 0), du, du.full_like(du.shape(), kInf));
         const Tensor Am = Tensor::concat({Cu, C.take(mc, 0)}, 1);
         const Tensor bm = Tensor::concat({du, d.take(mc, 0)}, 1);
-        const int64_t m = int64_t(mc.size());
         // a row beyond the float range bounds nothing: NaN, also the hull, so never empty
         const Tensor usable = Am.abs_sum()
                                   .squeeze(-1)
@@ -1053,8 +1076,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
                                   .multiply(bm.greater(bm.full_like({1}, -kInf)))
                                   .all(1, true);
         auto [bl, bu] =
-            priv_fourier_motzkin(Am, bm, Am.full_like({m, q}, -1.0), Am.full_like({m, q}, 1.0),
-                                 o_.polytope_bound_approx_max_iter, order, 0.0);
+            priv_factor_bounds(Am, bm, o_.polytope_bound_approx_max_iter, order, net_->outward);
         const Tensor crossed = bl.greater(bu).any(1, true);
         const Tensor nan = bl.full_like(bl.shape(), kNaN);
         lows.push_back(
@@ -1097,10 +1119,10 @@ Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor 
         const Tensor dim = priv_compute_heuristic(o_.input_split_heuristic, in, Tensor(), 0, false)
                                .argmax(1, true);
         const Tensor hot = priv_onehot(dim, n0).squeeze(1);
-        const Tensor base = x - r, width = r / double(k);
+        const auto [centers, width] = priv_pieces(x, r, k, net_->outward);
         std::vector<Tensor> xs, rs;
-        for (int64_t p = 0; p < k; ++p) {
-            xs.push_back(Tensor::where(hot, base + width * double(2 * p + 1), x));
+        for (const Tensor &center : centers) {
+            xs.push_back(Tensor::where(hot, center, x));
             rs.push_back(Tensor::where(hot, width, r));
         }
         // the pieces of each interval next to each other

@@ -20,6 +20,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "nn/layer/private/priv_linear_plan.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <algorithm>

@@ -63,8 +63,9 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
 for a network on the backend lean alone. The products stay as they are (rounded to nearest, in any
 order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
 or an offset. Everything is in float64. **Status: the formulas below are derived by hand, not proven.
-The code (`priv_outward.h`) has the sets, the output's rows and the backward pass, for ReLU networks; no
-option uses it yet.**
+The code (`priv_outward.h`, `priv_outward_rows.h`) has the sets, the output's rows, the backward pass
+and the constraints, for ReLU networks; no option uses it yet.** The network is the one that is stored:
+what its construction rounds (a residual's bias added to the layer's) comes before.
 
 **The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
 to zero). For a sum of `k` products (a bias counts as one), whose sizes `|W| |x| + |b|` add up to `M`,
@@ -108,8 +109,10 @@ of the activation's input on the set.
 | the sum of the constants, `j` of them | `C` | `e(j, sum abs(C_i); j)` |
 | the input interval, `n0` inputs | `L_0 x - abs(L_0) rad` | `e(2 n0 + 4, abs(L_0) (abs(x) + rad); 2 n0)` |
 
-The terms with `t` alone: a product `L a` or `L b` that is flushed to zero loses up to `t`, however
-small `L` is. The chord's offset has the `e` of a ReLU's line.
+The terms with `t` alone: a product that is flushed to zero loses up to `t`, however small `L` is. Linear
+layer: `n` products in an entry of `L W`, times `m_x`, and the `n` products of `L b`. Lines: at most 3
+products of a neuron in the coefficient, times `m_z`, and as many in the constant. The products with
+`e` are in the same terms. The chord's offset has the `e` of a ReLU's line.
 
 A pass on converted records or on windows takes the same vectors, converted or gathered.
 
@@ -122,10 +125,11 @@ at most the sum of its entries' errors, so everything goes to `d`.
 | a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none, provided that the split changes no line of a ReLU: then both children have the same set and take the same number, so they cover every `beta` |
 | a split that is remembered | the same `+ dr` | `e(3, abs(p) + abs(c) + dr; 3)`; `dr` is above 0 here, so the row is always raised (`remember_point_splits_only` has no point center left) |
 | the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
-| a factor's bound, `q` factors, box `[f_l, f_h]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 4, abs(d) + sum_k abs(C_k) max(abs(f_l), abs(f_h)); 2 q)` before the division, then the end one float64 step outward |
-| the box as center and radius | `f_c`, `f_r` as an interval above | as above; within `[-1, 1]` |
+| a factor's bound, `q` factors in `[-1, 1]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 8, abs(d) + abs(C)_1; 4 q + 8)` to `d` once, before the passes: it covers the sums and the quotients of every pass |
+| the box as center and radius | `f_c`, `f_r` as an interval above | as above, `f_r` at most 1 |
 | the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q)` |
-| the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r); 2 q0)`, to the input's `dr` |
+| the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r) + dr; 2 q0)`, to the input's `dr`; none for an input without a generator |
+| `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; 6)`, none for a point |
 
 A child is empty only if some `f_l > f_h` after these steps, or a held side is out of reach:
 `c + dr + sum_i abs(G_i) + e(r + 3, ...) < 0`. A bound that is not finite is no bound; it never makes a

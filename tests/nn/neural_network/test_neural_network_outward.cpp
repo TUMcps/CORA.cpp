@@ -21,8 +21,13 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/linear/conv_transpose2d.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "exact_points.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_outward_rows.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "testing.h"
 
@@ -30,138 +35,32 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
+#include <memory>
 #include <string>
 #include <vector>
 
 using namespace cora;
 using namespace cora::nn;
 using test::check;
+using test::Exact;
+using test::exact_inside;
+using test::exact_linear;
+using test::exact_point;
+using test::Outside;
+using test::Point;
+using test::Random;
+using test::Vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-using Vec = std::vector<double>;
-
-
-// Exact numbers -----------------------------------------------------------------------------------
-
-/// A real number as a sum of doubles that do not overlap, the least first (Shewchuk's expansions):
-/// sums and products without rounding while nothing leaves the float range.
-struct Exact {
-    Vec parts;
-
-    /// Adds a double.
-    void add(double x) {
-        Vec out;
-        for (const double p : parts) {
-            const double s = x + p, t = s - x;
-            const double rest = (x - (s - t)) + (p - t);
-            if (rest != 0) {
-                out.push_back(rest);
-            }
-            x = s;
-        }
-        if (x != 0) {
-            out.push_back(x);
-        }
-        parts = out;
-    }
-
-    /// Adds a times the number z.
-    void add(double a, const Exact &z) {
-        for (const double p : z.parts) {
-            const double m = a * p;
-            add(std::fma(a, p, -m));
-            add(m);
-        }
-    }
-
-    /// The sign: that of the largest part (0 for a part of 0 alone).
-    double sign() const { return parts.empty() ? 0 : parts.back(); }
-};
-
-/// The points of a set are exact vectors.
-using Point = std::vector<Exact>;
-
-/// The rows W z + b.
-Point aux_linear(const Tensor &W, const Tensor &b, const Point &z) {
-    const Vec w = W.data(), offset = b.data();
-    Point y(offset.size());
-    for (std::size_t i = 0; i < y.size(); ++i) {
-        y[i].add(offset[i]);
-        for (std::size_t j = 0; j < z.size(); ++j) {
-            y[i].add(w[i * z.size() + j], z[j]);
-        }
-    }
-    return y;
-}
-
-/// The point c + sum_i beta_i G_i + side dr of the set (side per entry; undefined dr: none).
-Point aux_point(const Tensor &c, const Tensor &G, const Tensor &dr, const Vec &beta,
-                const Vec &side) {
-    const Vec cv = c.data(), g = G.data(), d = dr.defined() ? dr.data() : Vec(cv.size(), 0.0);
-    Point z(cv.size());
-    for (std::size_t j = 0; j < z.size(); ++j) {
-        z[j].add(cv[j]);
-        for (std::size_t i = 0; i < beta.size(); ++i) {
-            z[j].add(beta[i], Exact{{g[i * z.size() + j]}});
-        }
-        z[j].add(side[j], Exact{{d[j]}});
-    }
-    return z;
-}
-
-/// Whether z - c - sum_i beta_i G_i is within dr in every entry.
-bool aux_inside(const Point &z, const Tensor &c, const Tensor &G, const Tensor &dr,
-                const Vec &beta) {
-    const Point at = aux_point(c, G, dr, beta, Vec(z.size(), 0.0));
-    const Vec d = dr.defined() ? dr.data() : Vec(z.size(), 0.0);
-    for (std::size_t j = 0; j < z.size(); ++j) {
-        for (const double sign : {1.0, -1.0}) {
-            // sign (z - at) - dr <= 0
-            Exact gap;
-            gap.add(sign, z[j]);
-            gap.add(-sign, at[j]);
-            gap.add(-d[j]);
-            if (gap.sign() > 0) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
 
 
 // The networks ------------------------------------------------------------------------------------
-
-/// Random numbers; `wide`: of sizes 2^-20 to 2^20, so that sums cancel.
-struct Random {
-    Rng rng = Rng(4);
-    bool wide = false;
-
-    double number() {
-        const double x = rng.uniform(-1.0, 1.0);
-        return wide ? std::ldexp(x, int(std::floor(rng.uniform(-20.0, 21.0)))) : x;
-    }
-    Tensor matrix(int64_t m, int64_t n) {
-        Vec v(std::size_t(m * n));
-        for (double &x : v) {
-            x = number();
-        }
-        return Tensor::from_data(v, {m, n});
-    }
-    /// n signs.
-    Vec corner(std::size_t n) {
-        Vec v(n);
-        for (double &x : v) {
-            x = rng.uniform(-1.0, 1.0) > 0 ? 1.0 : -1.0;
-        }
-        return v;
-    }
-};
 
 /// A network of the sizes with ReLUs between its layers.
 NeuralNetwork aux_network(Random &rnd, const std::vector<int64_t> &sizes) {
@@ -185,11 +84,6 @@ ZonoNet aux_net(const NeuralNetwork &nn, double slots, bool outward) {
 
 // The checks --------------------------------------------------------------------------------------
 
-/// How many of the points lie outside, with outward rounding and without.
-struct Outside {
-    int on = 0, off = 0;
-};
-
 /// A linear layer on random stored sets.
 Outside aux_check_linear(Random &rnd) {
     Outside count;
@@ -202,13 +96,94 @@ Outside aux_check_linear(Random &rnd) {
                 aux_net(nn, kInf, outward).forward(c, dr, G, Tensor(), nullptr, false);
             for (int i = 0; i < 8; ++i) {
                 const Vec beta = rnd.corner(3);
-                const Point z = aux_point(c, G, dr, beta, rnd.corner(5));
-                const Point y = aux_linear(nn.pairs().layers[0].W, nn.pairs().layers[0].b, z);
-                (outward ? count.on : count.off) += !aux_inside(y, out.c, out.G, out.dr, beta);
+                const Point z = exact_point(c, G, dr, beta, rnd.corner(5));
+                const Point y = exact_linear(nn.pairs().layers[0].W, nn.pairs().layers[0].b, z);
+                (outward ? count.on : count.off) += !exact_inside(y, out.c, out.G, out.dr, beta);
             }
         }
     }
     return count;
+}
+
+/// A layer from 8 to 8 values by its kind: 0 a matrix, 1 a convolution, 2 a transposed one.
+Layer aux_layer(Random &rnd, int kind) {
+    const Tensor b = rnd.matrix(1, 8).reshape({8});
+    if (kind == 0) {
+        return {rnd.matrix(8, 8), b};
+    }
+    // 2 channels of 2 x 2 pixels, a kernel of 2 x 2 with a border of one pixel below and right
+    const Tensor kernel = rnd.matrix(2, 8).reshape({2, 2, 2, 2});
+    Conv2dOptions options;
+    options.pads = {0, 0, 1, 1};
+    return kind == 1 ? Layer(Conv2d(kernel, b, {2, 2, 2}, options))
+                     : Layer(ConvTranspose2d(kernel, b, {2, 2, 2}, options));
+}
+
+/// The most nonzero entries of a row.
+double aux_row_terms(const Tensor &W) {
+    return W.not_equal(W.zeros_like()).multiply(W.ones_like()).sum(1).max().item();
+}
+
+/// A layer of each kind with residuals: y = W1 z0 + b1 + R x + (x or nothing), z0 = W0 x + b0. The
+/// stored output set holds the images of the input set's points, and what a point input adds to the
+/// radius counts all terms: those of W1, the bias, those of R and the identity's one.
+Outside aux_check_graph(Random &rnd, int kind, bool native) {
+    // the points outside, and whether every term counts
+    Outside count;
+    bool counted = true;
+    for (int trial = 0; trial < 20; ++trial) {
+        // the graph: its last layer reads the first one's output and, twice, the input
+        Layer first = aux_layer(rnd, kind), last = aux_layer(rnd, kind),
+              skip = aux_layer(rnd, kind);
+        skip.b = skip.b * 0.0;
+        last.residuals = {{-1, std::make_shared<Layer>(skip)}, {-1, nullptr}};
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, {first, last},
+                               {Activation::identity, Activation::identity});
+        const Tensor c = rnd.matrix(1, 8), G = rnd.matrix(3, 8).expand_dims(0),
+                     dr = rnd.matrix(1, 8).abs() * 0x1p-60;
+        const Tensor W0 = first.dense(), W1 = last.dense(), R = skip.dense();
+        const Tensor none = last.b * 0.0;
+        // the stored output set and the exact images
+        for (const bool outward : {true, false}) {
+            const ZonoNet net = priv_zono_net_to(aux_net(nn, kInf, outward), c.dtype(), native);
+            const ZonoPropagation out = net.forward(c, dr, G, Tensor(), nullptr, false);
+            for (int i = 0; i < 8; ++i) {
+                const Vec beta = rnd.corner(3);
+                const Point x = exact_point(c, G, dr, beta, rnd.corner(8));
+                Point y = exact_linear(W1, last.b, exact_linear(W0, first.b, x));
+                const Point r = exact_linear(R, none, x);
+                for (std::size_t j = 0; j < 8; ++j) {
+                    y[j].add(1.0, r[j]);
+                    y[j].add(1.0, x[j]);
+                }
+                (outward ? count.on : count.off) += !exact_inside(y, out.c, out.G, out.dr, beta);
+            }
+        }
+        // the terms, on an input without a radius whose generators are 0
+        const ZonoNet net = aux_net(nn, kInf, true);
+        const Tensor m = c.abs() + 1.0;
+        const Tensor e = priv_linear_rounding(net, 1, {m, m, m}, 3);
+        const Tensor M = m.matmul(W1.abs().matrix_transpose()) + last.b.abs() +
+                         m.matmul(R.abs().matrix_transpose()) + m;
+        const double k = aux_row_terms(W1) + 1 + aux_row_terms(R) + 1;
+        counted = counted && (e - M * (2 * (k + 3 + 8) * 0x1p-53 * (1 - 1e-9))).min().item() >= 0;
+    }
+    check(counted, "the rounding of a graph's layer counts all its terms");
+    return count;
+}
+
+/// The errors that wait for the next layer count for its rounding as those that are generators:
+/// the pass without a record has the radius of the pass with one.
+void aux_check_pending(Random &rnd) {
+    bool same = true;
+    for (int trial = 0; trial < 20; ++trial) {
+        const ZonoNet net = aux_net(aux_network(rnd, {3, 6, 4}), kInf, true);
+        const ZonoInput in = net.input_zonotope(rnd.matrix(1, 3), rnd.matrix(1, 3).abs());
+        const Tensor a = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true).dr,
+                     b = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, false).dr;
+        same = same && ((a - b).abs() - a * 1e-9).max().item() <= 0;
+    }
+    check(same, "errors that wait for the next layer count for its rounding");
 }
 
 /// ReLU networks without error slots: every factor of the output set is one of the input's.
@@ -223,15 +198,15 @@ Outside aux_check_relu(Random &rnd) {
             const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, false);
             for (int i = 0; i < 8; ++i) {
                 const Vec beta = rnd.corner(3);
-                Point z = aux_point(in.c, in.G, in.dr, beta, Vec(3, 0.0));
+                Point z = exact_point(in.c, in.G, in.dr, beta, Vec(3, 0.0));
                 // the exact output
                 for (std::size_t k = 0; k < 3; ++k) {
-                    z = aux_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
+                    z = exact_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
                     for (Exact &x : z) {
                         x = k < 2 && x.sign() < 0 ? Exact{} : x;
                     }
                 }
-                (outward ? count.on : count.off) += !aux_inside(z, out.c, out.G, out.dr, beta);
+                (outward ? count.on : count.off) += !exact_inside(z, out.c, out.G, out.dr, beta);
             }
         }
     }
@@ -254,9 +229,9 @@ Outside aux_check_slots(Random &rnd) {
             const ZonoLayerRecord &rec = set.layers[0];
             for (int i = 0; i < 8; ++i) {
                 const Vec beta = rnd.corner(std::size_t(rec.G_out.shape()[1]));
-                const Point z = aux_point(rec.c_out, rec.G_out, rec.dr_out, beta, rnd.corner(6));
-                const Point y = aux_linear(nn.pairs().layers[1].W, nn.pairs().layers[1].b, z);
-                (outward ? count.on : count.off) += !aux_inside(y, out.c, out.G, out.dr, beta);
+                const Point z = exact_point(rec.c_out, rec.G_out, rec.dr_out, beta, rnd.corner(6));
+                const Point y = exact_linear(nn.pairs().layers[1].W, nn.pairs().layers[1].b, z);
+                (outward ? count.on : count.off) += !exact_inside(y, out.c, out.G, out.dr, beta);
             }
         }
     }
@@ -287,10 +262,10 @@ Outside aux_check_rows(Random &rnd) {
         for (std::size_t j = 0; j < 4; ++j) {
             side[j] = a[j] > 0 ? -1.0 : 1.0;
         }
-        const Point y = aux_point(c, G, dr, beta, side);
+        const Point y = exact_point(c, G, dr, beta, side);
         for (const bool outward : {true, false}) {
             // the value less the bound is at least 0
-            Exact gap = aux_linear(A, b.negative(), y)[0];
+            Exact gap = exact_linear(A, b.negative(), y)[0];
             gap.add(-(outward ? lower.item() - e : lower.item()));
             (outward ? count.on : count.off) += gap.sign() < 0;
         }
@@ -305,8 +280,7 @@ Outside aux_check_interval(Random &rnd) {
         const Tensor c = rnd.matrix(1, 4), G = rnd.matrix(3, 4).expand_dims(0),
                      dr = rnd.matrix(1, 4).abs();
         // the ends as forward computes them
-        const Tensor s = G.abs().sum(1), e = priv_interval_rounding(c, G, dr);
-        const Vec l = (c - s - dr).data(), u = (c + s + dr).data(), ev = e.data();
+        const auto on = priv_set_interval(c, G, dr, true), off = priv_set_interval(c, G, dr, false);
         const Vec cv = c.data(), g = G.data(), d = dr.data();
         for (std::size_t j = 0; j < 4; ++j) {
             // the exact radius, then what the center has beyond either end
@@ -317,9 +291,9 @@ Outside aux_check_interval(Random &rnd) {
             for (const bool outward : {true, false}) {
                 Exact above = radius, below = radius;
                 above.add(cv[j]);
-                above.add(-(outward ? u[j] + ev[j] : u[j]));
+                above.add(-(outward ? on : off).second.data()[j]);
                 below.add(-cv[j]);
-                below.add(outward ? l[j] - ev[j] : l[j]);
+                below.add((outward ? on : off).first.data()[j]);
                 (outward ? count.on : count.off) += above.sign() > 0 || below.sign() > 0;
             }
         }
@@ -375,7 +349,7 @@ Outside aux_check_activation(Random &rnd) {
         const Tensor image = line.slope.expand_dims(1).multiply(G);
         const Tensor radius = line.slope.multiply(dr) + reach;
         const Vec beta = rnd.corner(3), side = rnd.corner(4);
-        const Point z = aux_point(c, G, dr, beta, side);
+        const Point z = exact_point(c, G, dr, beta, side);
         const Vec a = line.slope.data(), o = line.offset.data(), d = line.radius.data();
         Point y(4);
         for (std::size_t j = 0; j < 4; ++j) {
@@ -383,8 +357,8 @@ Outside aux_check_activation(Random &rnd) {
             y[j].add(o[j]);
             y[j].add(side[j] * d[j]);
         }
-        count.on += !aux_inside(y, to, image, radius + e, beta);
-        count.off += !aux_inside(y, to, image, radius, beta);
+        count.on += !exact_inside(y, to, image, radius + e, beta);
+        count.off += !exact_inside(y, to, image, radius, beta);
     }
     return count;
 }
@@ -395,7 +369,7 @@ bool aux_output(const NeuralNetwork &nn, Point &z, const std::vector<Tensor> &si
     bool kept = true;
     const std::size_t L = nn.pairs().layers.size();
     for (std::size_t k = 0; k < L; ++k) {
-        z = aux_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
+        z = exact_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
         for (std::size_t j = 0; j < z.size() && k + 1 < L; ++j) {
             kept = kept && (signs.empty() || signs[k].data()[j] * z[j].sign() <= 0);
             z[j] = z[j].sign() < 0 ? Exact{} : z[j];
@@ -431,7 +405,7 @@ Outside aux_check_backward(Random &rnd, int mode) {
             Point end(1);
             end[0].add(x.item());
             end[0].add(rad.item());
-            const Point z = aux_linear(nn.pairs().layers[0].W, nn.pairs().layers[0].b, end);
+            const Point z = exact_linear(nn.pairs().layers[0].W, nn.pairs().layers[0].b, end);
             signs = {Tensor({{z[0].sign() > 0 ? -1.0 : 1.0, z[1].sign() > 0 ? -1.0 : 1.0, 0, 0}}),
                      Tensor::zeros({1, 4}), Tensor::zeros({1, 2})};
             beta = {rnd.matrix(3, 4).abs().expand_dims(0), Tensor(), Tensor()};
@@ -457,7 +431,7 @@ Outside aux_check_backward(Random &rnd, int mode) {
                 if (!aux_output(nn, y, signs)) {
                     continue;
                 }
-                const Point value = aux_linear(rows, rows.zeros_like({3}), y);
+                const Point value = exact_linear(rows, rows.zeros_like({3}), y);
                 for (std::size_t i = 0; i < 3; ++i) {
                     Exact gap = value[i];
                     gap.add(-low[i]);
@@ -506,7 +480,7 @@ Outside aux_check_shares(Random &rnd, int step) {
             for (std::size_t j = 0; j < 4; ++j) {
                 z[j].add(x.data()[j]);
             }
-            exact = aux_linear(L.squeeze(1), Tensor({0.0}), aux_linear(layer.W, layer.b, z))[0];
+            exact = exact_linear(L.squeeze(1), Tensor({0.0}), exact_linear(layer.W, layer.b, z))[0];
         } else if (step == 1 || step == 2) {
             // the lines' slopes a and offsets o, or the multipliers L beside the slopes' product
             const Tensor beta = L.abs();
@@ -631,7 +605,8 @@ void aux_check_helper() {
 
 int main() {
     aux_check_helper();
-    Random rnd;
+    Rng rng(4);
+    Random rnd{rng};
     for (const bool wide : {false, true}) {
         rnd.wide = wide;
         const std::string at = wide ? " (sizes from 2^-20 to 2^20)" : "";
@@ -644,6 +619,12 @@ int main() {
                    count.off);
         };
         step("a linear layer", aux_check_linear(rnd));
+        const std::vector<std::string> kinds{"matrix", "convolution", "transposed convolution"};
+        for (int kind = 0; kind < 3; ++kind) {
+            step("a graph, " + kinds[std::size_t(kind)], aux_check_graph(rnd, kind, false));
+        }
+        step("a graph, native convolution", aux_check_graph(rnd, 1, true));
+        aux_check_pending(rnd);
         step("a ReLU network", aux_check_relu(rnd));
         step("errors as generators", aux_check_slots(rnd));
         step("the interval of a layer's input", aux_check_interval(rnd));
