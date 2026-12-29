@@ -25,6 +25,24 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
   interval that also holds `lo` and `hi` rounded to the nearest float32, since the scoring compares
   a float32 input with the bound rounded to float32. So `unsat` covers both rules below; a property
   that only the rounding of `lo` or `hi` violates is `unknown` without a `confirm` callback.
+- **Rounding:** a row's bound decides "unsat" only above `verified_margin` (1e-4), a buffer for the
+  rounding of the bounds. With large weights or inputs the rounding is larger, so the margin becomes
+  at least the rounding error of a row (`priv_rounding_margin`, `result.stats["peak_rounding"]`). A
+  safeguard, not a proof: a derivation of the size of the rounding, checked by a random search. The
+  proven statement about bounds in floating point needs rounding outward.
+  - A sum of `K` products and a bias at values up to `m` is off by at most `8 (K + 2) u (|W| m +
+    |b|)`, Higham's bound with `u = 2^-53` for the 8 passes behind one bound. The values are those of
+    the relaxation (a ReLU's lower line goes below 0). Beyond the float range the margin is infinite:
+    "unknown".
+  - The errors reach the rows by `|W|` over all layers. Where that exceeds `verified_margin` it is
+    taken tighter, one interval at a time: by the range of the rows' slopes with the weights' signs;
+    the same within the bounds of a zonotope; by the slope of one line per neuron, where a neuron
+    also counts what its own error may add (estimated from 16 passes with random signs, times 4).
+    Where the search optimizes the slopes of the zonotope's lines (`alpha_method` "zonotope",
+    `relu_bab_alpha_iterations`), which moves every later bound, only the first of the three.
+  - A bound with multipliers of side conditions (`relu-bab`: the splits and the faces of the ReLUs)
+    also loses each multiplier times the rounding error of its condition: conditions that contradict
+    each other by their rounding alone make the multipliers, and the bound, grow without end.
 - **Counterexamples:** every candidate with a loss at most 0 goes through the `confirm` callback, the
   least loss first, at most `max_candidates` per step. From Python it is the scoring's check
   (onnxruntime, then VNN-COMP's checker of the written counterexample, then the robust check of
@@ -710,7 +728,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     Rounding: float64 nearest, as the backward bound. A known limit: the layer bounds can
     miss the true range by the rounding of the largest intermediate term (a bias of `2^20` that a
     later layer cancels: by `2^-34`). `verified_margin` is a buffer for that in the final decision,
-    not a proof.
+    not a proof; it grows where the values are large (Rounding above).
 - **crown-bab (`refinement_method`):** a ReLU-split branch and bound whose node bound is CROWN's
   backward pass with the splits as Lagrange multipliers (beta-CROWN), `priv_crown_bab`.
   - **Root:** as relu-bab's (its slots, CROWN's bounds of the layer inputs at

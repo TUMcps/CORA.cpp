@@ -54,7 +54,7 @@ See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 
 # Authors:       Claude Opus 5.5
 # Written:       25-November-2026
-# Last update:   14-December-2026 (the network as a list of steps)
+# Last update:   29-December-2026 (ends that are not a number)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -101,8 +101,8 @@ class NonlinearProperty:
         compared with constants alone (Y == 0.0, Y < 100.0, (- X[0,1]) >= 0.0) is split into its
         cells: each constant itself and the float32 values between two of them; the interval may
         hold if some product of cells may (then Y == 0 and Y != 0 never both may hold)."""
-        bounds = {self.input.name: [np.array(xlo, float), np.array(xhi, float)],
-                  self.output.name: [np.array(ylo, float), np.array(yhi, float)]}
+        bounds = {self.input.name: _bounded(np.array(xlo, float), np.array(xhi, float)),
+                  self.output.name: _bounded(np.array(ylo, float), np.array(yhi, float))}
         out = np.zeros(bounds[self.input.name][0].shape[0], dtype=bool)
         for cell in self._cells():
             alive = ~out
@@ -367,7 +367,13 @@ def _widen(lo, hi):
     """An interval widened outward by RELATIVE of each end's magnitude and the least subnormal
     float32 (an operation's float32 rounding is within half an ulp of its exact result, and
     rounding is monotone)."""
-    return lo - RELATIVE * np.abs(lo) - TINY32, hi + RELATIVE * np.abs(hi) + TINY32
+    return _bounded(lo - RELATIVE * np.abs(lo) - TINY32, hi + RELATIVE * np.abs(hi) + TINY32)
+
+
+def _bounded(lo, hi):
+    """The interval (lo, hi), unbounded at an end that is not a number (inf - inf beyond the float
+    range): every comparison with such an end is false, which would exclude the interval."""
+    return np.where(np.isnan(lo), -np.inf, lo), np.where(np.isnan(hi), np.inf, hi)
 
 
 def _interval(e, env):

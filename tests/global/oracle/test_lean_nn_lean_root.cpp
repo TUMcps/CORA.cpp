@@ -95,12 +95,16 @@ Tensor aux_oracle_margins(const NeuralNetwork &nn, const NnProperty &p) {
            dr.matmul(AT.abs());
 }
 
-/// The oracle's own verdict on the property (one polytope).
-bool aux_oracle_verdict(const NeuralNetwork &nn, const NnProperty &p) {
+/// The margin that the run decided with: the rounding error that verify estimates, as the options
+/// ask for 0.
+double aux_margin(const NnVerifyResult &r) { return r.stats.at("peak_rounding"); }
+
+/// The oracle's own verdict on the property (one polytope) at the margin.
+bool aux_oracle_verdict(const NeuralNetwork &nn, const NnProperty &p, double margin) {
     const int64_t n = p.lo.shape()[1], K = p.A.shape()[1], m = p.A.shape()[2];
     const std::vector<bool> none(nn.pairs().layers.size(), false);
     return lean::root_check(aux_graph(nn, none), p.lo.reshape({n, 1}), p.hi.reshape({n, 1}),
-                            p.A.reshape({K, m}), p.b.reshape({K, 1}), K, 0.0);
+                            p.A.reshape({K, m}), p.b.reshape({K, 1}), K, margin);
 }
 
 /// The margin and the verdict of the first check at the property.
@@ -114,13 +118,14 @@ void aux_check_margin(const std::string &what, const NeuralNetwork &nn, const Nn
     const double margin = r.stats.at("lean_root_margin");
     oracle::check(what + " margin", Tensor::like(p.lo, {margin}, {1, 1}),
                   aux_oracle_margins(nn, p).max(1).reshape({1, 1}));
-    test::check((r.stats.count("lean_root_verified") > 0) == (margin > 0),
-                what + ": it proves the property exactly at a positive margin");
-    test::check(!(margin > 0) || r.status == "unsat", what + ": the verdict is unsat");
-    test::check(aux_oracle_verdict(nn, p) == (margin > 0), what + ": the oracle's verdict");
+    const bool safe = margin > aux_margin(r);
+    test::check((r.stats.count("lean_root_verified") > 0) == safe,
+                what + ": it proves the property exactly above the margin");
+    test::check(!safe || r.status == "unsat", what + ": the verdict is unsat");
+    test::check(aux_oracle_verdict(nn, p, aux_margin(r)) == safe, what + ": the oracle's verdict");
 }
 
-/// The property (one row) moved to a margin of zero, and to the next numbers on both sides.
+/// The property (one row) moved to the margin that decides, and to the next numbers on both sides.
 void aux_check_edge(const std::string &what, const NeuralNetwork &nn, NnProperty p) {
     p.b = p.b * 0.0;
     const NnVerifyResult r = aux_first_check(nn, p);
@@ -129,15 +134,18 @@ void aux_check_edge(const std::string &what, const NeuralNetwork &nn, NnProperty
         return;
     }
     const double at = r.stats.at("lean_root_margin"), inf = std::numeric_limits<double>::infinity();
-    for (const double b : {std::nextafter(at, -inf), at, std::nextafter(at, inf)}) {
+    // the estimate grows with |b|: that at the edge itself
+    p.b = Tensor::like(p.b, {at}, p.b.shape());
+    const double edge = at - aux_margin(aux_first_check(nn, p));
+    for (const double b : {std::nextafter(edge, -inf), edge, std::nextafter(edge, inf), at}) {
         p.b = Tensor::like(p.b, {b}, p.b.shape());
         const NnVerifyResult e = aux_first_check(nn, p);
         const bool proved = e.stats.count("lean_root_verified") > 0;
-        test::check(proved == (b < at), what + ": at the edge only a margin above zero proves");
+        test::check(proved == (at - b > aux_margin(e)), what + ": only above the margin it proves");
         test::check(e.stats.at("lean_root_margin") == at - b, what + ": the margin at the edge");
         // another backend's margin differs in the last bits
         test::check(std::string(p.b.backend_name()) != "lean" ||
-                        proved == aux_oracle_verdict(nn, p),
+                        proved == aux_oracle_verdict(nn, p, aux_margin(e)),
                     what + ": the oracle's verdict at the edge");
     }
 }
@@ -192,7 +200,7 @@ void aux_check_boxes(oracle::Random &rnd, const std::string &what, const NeuralN
         for (int64_t j = k; j < P; j += boxes) {
             one.A = p.A.slice(0, j, j + 1);
             one.b = p.b.slice(0, j, j + 1);
-            const bool safe = aux_oracle_verdict(nn, one);
+            const bool safe = aux_oracle_verdict(nn, one, aux_margin(run));
             test::check(safe == (j != broken), what + ": the oracle's verdict on a polytope");
             holds = holds && safe;
         }

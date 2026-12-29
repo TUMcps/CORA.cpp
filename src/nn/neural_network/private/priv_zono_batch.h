@@ -83,6 +83,8 @@ struct ZonoPropagation {
     std::vector<ZonoLayerRecord> layers;
     /// with ZonoNet::record_inputs: the set that enters each layer (undefined dr: none)
     std::vector<Tensor> in_c, in_dr, in_G;
+    /// with ZonoNet::record_bounds: the bounds of each activation layer's input
+    ZonoBounds bounds;
 };
 
 /// The input zonotope: the set and the input dimension of each generator (B, q0).
@@ -123,6 +125,8 @@ class ZonoNet {
     bool hold_lines = false;
     /// whether forward records every layer's input set (for the weights' gradients)
     bool record_inputs = false;
+    /// whether forward records the bounds of every activation layer's input
+    bool record_bounds = false;
     /// forward without a record: a layer's slots are the neurons of an error above 0 alone (at
     /// most slots[k], and while the generators stay within these bytes; 0: slots[k] always).
     int64_t dynamic_slot_bytes = 0;
@@ -452,7 +456,13 @@ struct PrivSplitTable {
     Tensor col;                     ///< (U): the factor of its error's slot (-1: none)
     Tensor l, u;                    ///< (U): its input's bounds (the faces of an unsplit one)
     int64_t slotless = 0;           ///< crossing neurons whose error has no slot (only in dr)
+    Tensor rounding;                ///< (U): the rounding error of its input (none: undefined)
 };
+
+/// What the rounding of the table's rows adds to the bounds (N, K) at the multipliers (N, K, 3 D):
+/// a row takes a neuron's input and output, each with its center and its generators.
+/// Rows that contradict each other by their rounding alone let the multipliers grow without end.
+Tensor priv_rows_rounding(const PrivSplitTable &table, const Tensor &multipliers);
 
 /// The nodes (of `nodes`, their signs s) that Farkas' dual does not prove empty of factors.
 std::vector<int64_t> priv_farkas_open(const Tensor &zero_w, const PrivSplitTable &t,
