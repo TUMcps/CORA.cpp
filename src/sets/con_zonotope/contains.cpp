@@ -4,7 +4,9 @@
 // A), a linear program per point. A zonotope or an interval lies in it if its corners (the sign
 // combinations of its generators) do, which limits the generators to at most 12. An empty set
 // contains no point. tol also decides whether a set that is a single point holds a point. Not a
-// batch. Only the verdict is returned, no certificate and no scaling.
+// batch. Only the verdict is returned, no certificate and no scaling. While the programs are
+// checked (linprog_checked), at a tolerance of rounding size, a point is held only if exact factors
+// prove it (priv_point_proved).
 // Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
 //
 // Syntax:
@@ -41,9 +43,9 @@
 //    [3] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   26-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -52,6 +54,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -133,10 +136,25 @@ void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::str
 
 // Points ------------------------------------------------------------------------------------------
 
+/// The flags (N) of the points of P (n, N) that exact factors prove in the set.
+Tensor aux_flags_proved(const ConZonotope &cz, const Tensor &P, double tol) {
+    const HostConZonotope H = priv_host_con_zonotope(cz);
+    const std::vector<double> x = P.matrix_transpose().data();
+    std::vector<double> flags;
+    for (auto p = x.begin(); p != x.end(); p += H.n) {
+        flags.push_back(priv_point_proved(H, {p, p + H.n}, tol) ? 1.0 : 0.0);
+    }
+    return Tensor::like(P, flags, Shape{P.shape().back()});
+}
+
 /// The flags (N) of the points of P (n, N) against the single constrained zonotope: the zonotope
 /// of the centers and generators extended by the constraints holds the points extended by the
 /// offsets.
 Tensor aux_flags_points(const ConZonotope &cz, const Tensor &P, double tol) {
+    // up to rounding, checked: only with a proof
+    if (linprog_checked() && distance_beyond_rounding(tol) == 0 && P.numel() > 0) {
+        return aux_flags_proved(cz, P, tol);
+    }
     const ConZonotope compacted = priv_compact(cz);
     const int64_t N = P.shape().back(), p = compacted.A().shape()[0];
     const HostConZonotope H = priv_host_con_zonotope(compacted);

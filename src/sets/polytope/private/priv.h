@@ -13,9 +13,9 @@
 //
 // See also: polytope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   23-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -181,6 +181,10 @@ std::optional<Row> priv_chebyshev_center(const HostH &H);
 /// Whether exact weights on the points at the positions `support` prove x in the hull of the
 /// points.
 bool priv_hull_weights(const Rows &points, const Row &x, const std::vector<std::size_t> &support);
+
+/// Whether every row of S follows from the rows of P up to tol, so that P lies in S; at tol 0 a
+/// proof while the programs are checked.
+bool priv_contains_rows(const HostH &S, const HostH &P, double tol);
 
 /// Whether S is a zonotope, interval, capsule or (constrained) polynomial zonotope: a set with
 /// directed row bounds.

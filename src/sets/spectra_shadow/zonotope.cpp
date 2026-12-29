@@ -2,6 +2,8 @@
 //
 // The box of the variables beta of the matrix inequality, mapped by the generators and moved by
 // the center. Variables without a generator are left out; the others must be bounded.
+// While the programs are checked (linprog_checked) and the inequality is linear rows alone, the
+// zonotope is proved to hold the set (priv_exact_shadow).
 //
 // Syntax:
 //           Zonotope Z = S.zonotope();
@@ -17,7 +19,7 @@
 //
 // See also: spectra_shadow
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -38,6 +40,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <algorithm>
@@ -88,6 +91,25 @@ std::pair<std::vector<double>, std::vector<double>> aux_image_of_box(const Spect
     return {c, G};
 }
 
+/// That image; while the programs are checked, for a shadow of linear rows, one that is proved to
+/// hold the set.
+std::pair<std::vector<double>, std::vector<double>> aux_image(const SpectraShadow &S) {
+    if (!linprog_checked() || S.num_generators() == 0) {
+        return aux_image_of_box(S);
+    }
+    const ShadowRows rows = priv_shadow_rows(S.A());
+    if (!rows.linear) {
+        return aux_image_of_box(S);
+    }
+    const auto proved = priv_shadow_zonotope(S, rows);
+    if (!proved) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("a variable of the shadow is not proved bounded: there is no box of "
+                              "them, and so no zonotope"));
+    }
+    return *proved;
+}
+
 } // namespace
 
 
@@ -102,8 +124,8 @@ Zonotope SpectraShadow::zonotope() const {
         CORA_FAIL(Error::empty_set,
                   std::string("the shadow is empty, and there is no empty zonotope"));
     }
-    // 2. the image of the box of the variables
-    const auto [c, G] = aux_image_of_box(*this);
+    // 2. the image of the box of the variables, checked with what its rounding loses
+    const auto [c, G] = aux_image(*this);
     const auto count = dim() == 0 ? 0 : int64_t(G.size()) / dim();
     return Zonotope(Tensor::like(c_, c, {dim()}), Tensor::like(c_, G, {count, dim()}));
 }

@@ -2,8 +2,9 @@
 //
 // The free directions are those that the equalities and the unit box leave to the factors. CORA
 // tests rank(G null(A)) = n, which holds for a set that the unit box pins to a point and for an
-// empty one; the factors that the programs fix are left out here (docs/cora-differences.md). Not a
-// batch.
+// empty one; the factors that the programs fix are left out here (docs/cora-differences.md). While
+// the programs are checked, is_full_dim is true only with a proof of an interior point
+// (priv_interior_proved). Not a batch.
 //
 // Syntax:
 //           res = cz.is_full_dim();
@@ -20,9 +21,9 @@
 //
 // See also: is_bounded, Zonotope::is_full_dim
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Adrian Kulmburg
@@ -31,6 +32,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -136,7 +138,11 @@ bool ConZonotope::is_full_dim(Tol tol) const {
         aux_check_is_full_dim(tol, c_);
     }
 
-    // 1. the first part
+    // 1. checked: only with a proof of an interior point
+    if (linprog_checked()) {
+        return priv_interior_proved(priv_host_con_zonotope(*this), resolve_tol(tol, c_.dtype()));
+    }
+    // 2. else by the rank of the generators
     return is_full_dim_subspace(tol).first;
 }
 

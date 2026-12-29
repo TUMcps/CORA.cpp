@@ -51,10 +51,10 @@
     "STL.Tree.convert2setFloat"
    ],
    "flags": [
-      "dtype:dops.guaranteed",
-      "refusal"
-    ],
-    "theorems": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
     "STL.Tree.mem_convert2setFloat"
    ]
   },
@@ -3841,6 +3841,284 @@
    "theorems": [
     "MatExp.dependentTermsMatZonoFloat_outer"
    ]
+  },
+  "transition.isequal": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "lean": [
+    "StoredTransition.isequalFloat"
+   ],
+   "theorems": [
+    "StoredTransition.isequalFloat_exact"
+   ]
+  },
+  "location.isequal": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "lean": [
+    "StoredLocation.isequalFloat"
+   ],
+   "theorems": [
+    "StoredLocation.isequalFloat_exact"
+   ]
+  },
+  "hybridAutomaton.isequal": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "lean": [
+    "StoredLocation.isequalListFloat"
+   ],
+   "theorems": [
+    "StoredLocation.isequalListFloat_exact"
+   ]
+  },
+  "parallelHybridAutomaton.isequal": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "lean": [
+    "StoredLocation.isequalParallelFloat"
+   ],
+   "theorems": [
+    "StoredLocation.isequalParallelFloat_exact"
+   ]
+  },
+  "polytope.containsRows": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven",
+   "lean": [
+    "LinProg.containedCertified"
+   ],
+   "theorems": [
+    "LinProg.containedCertified_subset",
+    "LinProg.containedCertified_rows"
+   ]
+  },
+  "polytope.isequalRows": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven",
+   "lean": [
+    "LinProg.equalCertified"
+   ],
+   "theorems": [
+    "LinProg.equalCertified_exact"
+   ]
+  },
+  "conZonotope.containsExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven, up to the tolerance if it is of rounding size",
+   "lean": [
+    "HostConZonotope.containsCertified"
+   ],
+   "theorems": [
+    "HostConZonotope.containsCertified_sound",
+    "HostConZonotope.containsCertified_near"
+   ]
+  },
+  "conZonotope.isFullDimExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'full-dimensional' is proven",
+   "lean": [
+    "HostConZonotope.isFullDimCertified"
+   ],
+   "theorems": [
+    "HostConZonotope.isFullDimCertified_sound"
+   ]
+  },
+  "zonoBundle.isFullDimExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'full-dimensional' is proven",
+   "lean": [
+    "HostConZonotope.isFullDimCertified",
+    "HostConZonotope.exactBundle"
+   ],
+   "theorems": [
+    "HostConZonotope.isFullDimBundleCertified_sound"
+   ]
+  },
+  "conPolyZono.isFullDim": {
+   "status": "one-sided",
+   "reason": "only the answer 'full-dimensional' is proven",
+   "lean": [
+    "Float.ConPolyZono.isFullDimWith"
+   ],
+   "theorems": [
+    "Float.ConPolyZono.isFullDim_sound"
+   ]
+  },
+  "ellipsoid.containsExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven",
+   "lean": [
+    "Float.Ellipsoid.containsExact",
+    "Float.Ellipsoid.containsWeighted"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.containsExact_sound",
+    "Float.Ellipsoid.containsWeighted_sound",
+    "Float.Ellipsoid.shapeQ_zero"
+   ]
+  },
+  "ellipsoid.isIntersectingExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'no common point' is proven",
+   "lean": [
+    "Float.Ellipsoid.meetsShifted"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.meetsShifted_apart"
+   ]
+  },
+  "ellipsoid.isBadDirExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'bad' is proven",
+   "lean": [
+    "Float.Ellipsoid.isBadDirExact"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.isBadDirExact_sound"
+   ]
+  },
+  "spectraShadow.supportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `Float.SpectraShadow.supportCertified`: no point of the shadow lies above the value in the direction",
+   "lean": [
+    "Float.SpectraShadow.supportCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.supportCertified_outer"
+   ]
+  },
+  "spectraShadow.interval": {
+   "status": "proven",
+   "reason": "the handler runs `Float.SpectraShadow.supportCertified` along the axes: the box holds the shadow",
+   "lean": [
+    "Float.SpectraShadow.supportCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.supportCertified_outer"
+   ]
+  },
+  "spectraShadow.contains": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven, up to the tolerance of the solver",
+   "lean": [
+    "Float.SpectraShadow.containsCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.containsCertified_near"
+   ]
+  },
+  "spectraShadow.isBounded": {
+   "status": "one-sided",
+   "reason": "only the answer 'bounded' is proven",
+   "lean": [
+    "Float.SpectraShadow.boundedCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.boundedCertified_sound"
+   ]
+  },
+  "spectraShadow.isFullDim": {
+   "status": "one-sided",
+   "reason": "only the answer 'full-dimensional' is proven",
+   "lean": [
+    "Float.SpectraShadow.interiorCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.interiorCertified_sound"
+   ]
+  },
+  "spectraShadow.representsa": {
+   "status": "one-sided",
+   "reason": "only the answer 'yes' is proven, for the empty set, the origin and a point",
+   "lean": [
+    "Float.SpectraShadow.supportCertified",
+    "Float.SpectraShadow.pointCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.supportCertified_outer",
+    "Float.SpectraShadow.pointCertified_sound"
+   ]
+  },
+  "nonlinearSys.isequalExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "lean": [
+    "DynExpr.sameFunction"
+   ],
+   "theorems": [
+    "DynExpr.sameFunction_eval"
+   ]
+  },
+  "nonlinearReset.isequalExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "lean": [
+    "DynExpr.sameFunction"
+   ],
+   "theorems": [
+    "DynExpr.sameFunction_eval"
+   ]
+  },
+  "levelSet.isequalExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "lean": [
+    "Float.LevelSet.isequalTrees"
+   ],
+   "theorems": [
+    "Float.LevelSet.isequalTrees_exact"
+   ]
+  },
+  "levelSet.compactExact": {
+   "status": "proven",
+   "reason": "the handler runs `LevelSet.compactTrees`: the points stay the same",
+   "lean": [
+    "Float.LevelSet.compactTrees"
+   ],
+   "theorems": [
+    "Float.LevelSet.compactTrees_exact"
+   ]
+  },
+  "polyZonotope.containsExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven",
+   "lean": [
+    "Float.PolyZonotope.containsCertified"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.containsCertified_sound"
+   ]
+  },
+  "conPolyZono.containsExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'contained' is proven",
+   "lean": [
+    "Float.ConPolyZono.containsCertified"
+   ],
+   "theorems": [
+    "Float.ConPolyZono.containsCertified_sound"
+   ]
+  },
+  "linearSysDT.conformExact": {
+   "status": "one-sided",
+   "reason": "only the answer 'conformant' is proven",
+   "lean": [
+    "LinearSysDT.conformCertified"
+   ],
+   "theorems": [
+    "LinearSysDT.conformCertified_sound"
+   ]
+  },
+  "polyZonotope.isPolytope": {
+   "status": "one-sided",
+   "reason": "only the answer 'is a polytope' is proven",
+   "lean": [
+    "Float.PolyZonotope.isPolytope"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.isPolytope_sound"
+   ]
   }
  },
  "trivial": {
@@ -4248,9 +4526,78 @@
   "hybridDynamics/location/location": "linear flows without inputs, polytope invariant and guards, linear resets",
   "hybridDynamics/hybridAutomaton/hybridAutomaton": "locations as of location",
   "contDynamics/linParamSys/linParamSys": "matrix zonotope, B and c, all given",
-  "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
+  "contDynamics/linProbSys/linProbSys": "A, B and C, all given",
+  "hybridDynamics/transition/isequal": "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces",
+  "hybridDynamics/location/isequal": "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by halfspaces",
+  "hybridDynamics/hybridAutomaton/isequal": "the answer 'equal' at tolerance 0; locations as of location",
+  "hybridDynamics/parallelHybridAutomaton/isequal": "the answer 'equal' at tolerance 0; locations as of location",
+  "hybridDynamics/transition/eq": "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces",
+  "hybridDynamics/location/eq": "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by halfspaces",
+  "hybridDynamics/hybridAutomaton/eq": "the answer 'equal' at tolerance 0; locations as of location",
+  "hybridDynamics/parallelHybridAutomaton/eq": "the answer 'equal' at tolerance 0; locations as of location",
+  "hybridDynamics/transition/ne": "the answer 'equal' at tolerance 0; affine resets, guards given by halfspaces",
+  "hybridDynamics/location/ne": "the answer 'equal' at tolerance 0; linear flows, affine resets, regions given by halfspaces",
+  "hybridDynamics/hybridAutomaton/ne": "the answer 'equal' at tolerance 0; locations as of location",
+  "hybridDynamics/parallelHybridAutomaton/ne": "the answer 'equal' at tolerance 0; locations as of location",
+  "contSet/polytope/isequal": "the answer 'equal' at tolerance 0; two polytopes given by halfspaces",
+  "contSet/polytope/le": "the answer 'contained'; two polytopes given by halfspaces",
+  "contSet/conZonotope/contains_": "the answer 'contained' for points, at a tolerance of rounding size",
+  "contSet/conZonotope/isFullDim": "the answer 'full-dimensional'",
+  "contSet/zonoBundle/isFullDim": "the answer 'full-dimensional'",
+  "contSet/conPolyZono/isFullDim": "the answer 'full-dimensional', without a tolerance",
+  "contSet/ellipsoid/contains_": "the answer 'contained' in an ellipsoid with an interior, at a tolerance of rounding size",
+  "contSet/ellipsoid/isIntersecting_": "'contained' for points, 'no common point' for two ellipsoids, both with an interior",
+  "contSet/ellipsoid/isBadDir": "the answer 'bad'",
+  "contSet/spectraShadow/supportFunc_": "a set that linear inequalities of its variables describe; the value, not the point where it is reached",
+  "contSet/spectraShadow/interval": "a set that linear inequalities of its variables describe",
+  "contSet/spectraShadow/polytope": "the type 'outer', a set that linear inequalities of its variables describe",
+  "contSet/spectraShadow/zonotope": "a set that linear inequalities of its variables describe, its variables bounded",
+  "contSet/spectraShadow/zonoBundle": "a set that linear inequalities of its variables describe, its variables bounded",
+  "contSet/spectraShadow/conZonotope": "a set that linear inequalities of its variables describe, its variables bounded",
+  "contSet/spectraShadow/polyZonotope": "a set that linear inequalities of its variables describe, its variables bounded",
+  "contSet/spectraShadow/conPolyZono": "a set that linear inequalities of its variables describe, its variables bounded",
+  "contSet/spectraShadow/contains_": "the answer 'contained' for points",
+  "contSet/spectraShadow/isBounded": "the answer 'bounded', a set that linear inequalities of its variables describe",
+  "contSet/spectraShadow/isFullDim": "the answer 'full-dimensional'",
+  "contSet/spectraShadow/representsa_": "the answer 'yes' for the empty set, the origin and a point, a set that linear inequalities of its variables describe",
+  "contDynamics/nonlinearSys/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contDynamics/nonlinearSys/ne": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "hybridDynamics/nonlinearReset/ne": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contSet/levelSet/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
+  "contSet/levelSet/compact_": "tolerance 0",
+  "contSet/polyZonotope/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
+  "contSet/conPolyZono/contains_": "the answer 'contained' for points with the method 'approx', without a tolerance",
+  "contDynamics/linearSysDT/isconform_dyn": "the answer that a measurement is inside, up to the tolerance",
+  "contDynamics/contDynamics/isconform": "linear discrete-time systems, the algorithm 'dyn', the answer that a measurement is inside",
+  "contSet/polyZonotope/isPolytope": "the answer 'is a polytope'"
  },
  "rows": {
+  "hybridDynamics/transition/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/transition/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/location/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/location/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/hybridAutomaton/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/hybridAutomaton/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/parallelHybridAutomaton/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/parallelHybridAutomaton/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "contDynamics/nonlinearSys/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "contDynamics/nonlinearSys/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/nonlinearReset/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "hybridDynamics/nonlinearReset/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
+  "contSet/spectraShadow/supportFunc_": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/interval": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/polytope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/zonotope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/zonoBundle": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/conZonotope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/polyZonotope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/conPolyZono": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/isBounded": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contSet/spectraShadow/representsa_": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
+  "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",

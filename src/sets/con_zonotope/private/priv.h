@@ -10,9 +10,9 @@
 //
 // See also: con_zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -23,6 +23,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -135,6 +136,15 @@ struct HostConZonotope {
 
 /// The values of a single (unbatched) constrained zonotope on the host.
 HostConZonotope priv_host_con_zonotope(const ConZonotope &cz);
+
+/// Whether exact factors prove the point p (n values) in H, up to a tolerance of rounding size.
+bool priv_point_proved(const HostConZonotope &H, const std::vector<double> &p, double tol);
+
+/// Whether exact factors and directions prove an interior point of H, a set thicker than tol; for
+/// a bundle of its members, H their intersection.
+bool priv_interior_proved(const HostConZonotope &H, double tol);
+bool priv_interior_proved(const std::vector<Zonotope> &members, const HostConZonotope &H,
+                          double tol);
 
 /// N points (N, n) of the uniform walk of that type from the point start of the set, not empty.
 Tensor priv_walk_points(const ConZonotope &cz, const Tensor &start, const std::string &type,

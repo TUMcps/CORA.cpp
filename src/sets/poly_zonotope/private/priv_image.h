@@ -52,6 +52,20 @@ struct PolyMap {
     Exponents E;                        ///< one exponent vector (p) per monomial
 };
 
+/// A candidate for a point x of [-1, 1]^p with f(x) = y: x itself, n factors with independent
+/// slopes and an approximate inverse of these slopes.
+struct ImageHint {
+    std::vector<double> x;    ///< the factors (p)
+    std::vector<int64_t> ind; ///< the factors that are free (n), none if there are not as many
+    std::vector<double> C;    ///< the approximate inverse (n, n), row by row
+};
+
+/// The candidates of the search for x with f(x) = y: zero first, then one per start that converged.
+std::vector<ImageHint> priv_image_hints(const PolyMap &f, const std::vector<double> &y);
+
+/// Whether exact arithmetic proves, from the candidate, an x of [-1, 1]^p with f(x) = y.
+bool priv_image_proved(const PolyMap &f, const std::vector<double> &y, const ImageHint &hint);
+
 /// Whether every point of the box [lower, upper] is proven to be a value of f on [-1, 1]^p; the
 /// search for a preimage starts at `start` (p) first, if given.
 bool priv_image_contains(const PolyMap &f, const std::vector<double> &lower,

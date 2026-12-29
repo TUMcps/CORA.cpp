@@ -23,7 +23,7 @@
 //
 // See also: cora/global/semidefprog.h, cora/global/linprog.h
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -38,12 +38,27 @@
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/polytope/private/priv.h"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 namespace cora::sets {
+
+/// The linear rows of the inequality of a shadow in its variables.
+struct ShadowRows {
+    /// The rows: A beta <= b, Ae beta = be.
+    HostH H;
+    /// Whether they are all of the inequality: no block of size 2 and more is left.
+    bool linear = false;
+};
+
+/// The rows into which the inequality A splits; one that cannot hold is kept.
+ShadowRows priv_shadow_rows(const Tensor &A);
+
+/// The program of the rows, without a cost.
+LinProg priv_shadow_program(const ShadowRows &rows);
 
 /// The answer of a program over the variables of a shadow.
 struct ShadowOptimum {
@@ -64,6 +79,9 @@ struct ShadowOptimum {
 /// The least lp.f'x over the x = (beta, z) that solve the inequality A in beta and the rows of lp.
 /// Error::solver_issue if the solver has no answer that passes its check.
 ShadowOptimum priv_minimize(const Tensor &A, LinProg lp);
+
+/// The least distance t in the infinity norm of a point of S from p, over (beta, t).
+ShadowOptimum priv_shadow_nearest(const SpectraShadow &S, const std::vector<double> &p);
 
 /// The largest d'x over a shadow.
 struct ShadowSupport {

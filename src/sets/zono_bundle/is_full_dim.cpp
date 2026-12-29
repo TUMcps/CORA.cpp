@@ -2,6 +2,7 @@
 //
 // Every member must be full-dimensional and so must the intersection, which is decided on its
 // constrained zonotope (CORA decides it on the polytope of the bundle; there is no Polytope yet).
+// While the programs are checked, true is a proof of an interior point (priv_interior_proved).
 //
 // Syntax:
 //           res = bundle.is_full_dim();
@@ -16,9 +17,9 @@
 //
 // See also: con_zonotope, ConZonotope::is_full_dim
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -26,10 +27,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_zonotope/private/priv.h"
 #include "sets/zono_bundle/private/priv.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -63,14 +66,18 @@ bool ZonoBundle::is_full_dim(Tol tol_arg) const {
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. every member must be full dimensional
+    // 2. checked: only with a proof of an interior point of the intersection
+    if (linprog_checked()) {
+        return priv_interior_proved(Z_, priv_host_con_zonotope(con_zonotope()), tol);
+    }
+    // 3. else every member must be full dimensional
     for (const Zonotope &Z : Z_) {
         if (!priv_zonotope_full_dim_tolerance(Z.generators(),
                                               resolve_tol(tol, Z.center().dtype()))) {
             return false;
         }
     }
-    // 3. and the intersection of the members
+    // 4. and the intersection of the members
     return con_zonotope().is_full_dim(tol);
 }
 

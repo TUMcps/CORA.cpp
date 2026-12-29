@@ -1,9 +1,9 @@
 // isequal - whether two lists of expressions describe the same functions
 //
-// The lists have one length and each pair agrees: by its tree (constants up to tol), else by its
-// values at random points, drawn with a fixed seed. The values are compared up to the larger of
-// tol and the rounding allowance 1e-8; a pair without a single point where both are finite is not
-// equal unless its trees are.
+// The lists have one length and each pair agrees: at tol 0 with a proof (same_function); at a
+// positive one by its tree (constants up to tol), else by its values at random points, drawn with a
+// fixed seed. The values are compared up to the larger of tol and the rounding allowance 1e-8; a
+// pair without a single point where both are finite is not equal unless its trees are.
 //
 // Syntax:
 //           bool res = tensor::isequal(f, g, tol);
@@ -11,16 +11,17 @@
 // Inputs:
 //           f - expressions of the variables
 //           g - expressions of the same variables
-//           tol - the tolerance of the constants and values, absolute or relative
+//           tol - the tolerance of the constants and values, absolute or relative; 0: only what
+//             is proved to be equal
 //
 // Outputs:
 //           res - whether the two lists are equal
 //
-// See also: NonlinearSys::isequal, LevelSet::isequal
+// See also: same_function, NonlinearSys::isequal, LevelSet::isequal
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB compares symbolic expressions with simplify
@@ -31,6 +32,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "global/expr/same_function.h"
 
 #include <algorithm>
 #include <cmath>
@@ -105,6 +107,15 @@ bool aux_same_values(const Expr &f, const Expr &g, int n, double tol) {
     return seen;
 }
 
+/// Whether a pair agrees: with a proof at tol 0, else by its tree or its values.
+bool aux_equal(const Expr &f, const Expr &g, double tol) {
+    if (tol == 0) {
+        return same_function(f, g);
+    }
+    const int n = aux_variables(g, aux_variables(f, 0));
+    return aux_same_tree(f, g, tol) || aux_same_values(f, g, n, tol);
+}
+
 } // namespace
 
 
@@ -115,10 +126,9 @@ bool isequal(const std::vector<Expr> &f, const std::vector<Expr> &g, double tol)
     if (f.size() != g.size()) {
         return false;
     }
-    // 2. every pair by its tree, else by its values
+    // 2. every pair
     for (std::size_t i = 0; i < f.size(); ++i) {
-        const int n = aux_variables(g[i], aux_variables(f[i], 0));
-        if (!aux_same_tree(f[i], g[i], tol) && !aux_same_values(f[i], g[i], n, tol)) {
+        if (!aux_equal(f[i], g[i], tol)) {
             return false;
         }
     }

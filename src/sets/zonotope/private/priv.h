@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -166,6 +166,10 @@ Tensor priv_norm_exact(const Tensor &c, const Tensor &G);
 /// An upper bound of the Euclidean norm of the points of the zonotope of center 0 and generators
 /// G (m, n), by a semidefinite program: at most sqrt(pi / 2) times the largest norm.
 double priv_norm_ub(const Tensor &G);
+
+/// The d of that bound, one number per generator, with diag(d) - G G' psd up to rounding; its sum
+/// is the square of the bound.
+std::vector<double> priv_norm_ub_dual(const Tensor &G);
 
 /// The centers (rem, n) of rem k-means clusters of the generators G (m, n), one per row.
 Tensor priv_kmeans_filter(const Tensor &G, int64_t rem);

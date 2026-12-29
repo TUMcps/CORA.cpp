@@ -1,9 +1,10 @@
 // isequal - whether a polytope equals a set or a point
 //
-// A different dimension is false. R^n equals only R^n. In one dimension the vertices decide. Two
-// vertex sets are equal if their extreme vertices agree up to order. Two full-dimensional sets are
-// equal if every non-redundant row of one is a row of the other (the rows normalized to unit
-// length); otherwise, and for any other set, each set must contain the other. A point is equal to a
+// A different dimension is false. R^n equals only R^n. Two halfspace sets are equal if every row of
+// one is a row of the other or follows from its rows, up to tol (priv_contains_rows); while the
+// programs are checked and at tol 0, true is a proof. In one dimension the bounds decide, two
+// vertex sets are equal if their extreme vertices agree up to order; a halfspace and a vertex set
+// by their rows too, else, as for any other set, each must contain the other. A point is equal to a
 // set that is that point. Not a batch.
 //
 // Syntax:
@@ -25,9 +26,9 @@
 //
 // See also: Polytope::contains, Polytope::compact
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
 // Written:       06-November-2026
-// Last update:   26-December-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
@@ -49,8 +50,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
-#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -60,10 +59,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-constexpr double kInf = std::numeric_limits<double>::infinity();
-
-
 // Comparisons of vertices -------------------------------------------------------------------------
 
 /// Whether the columns of M1 and M2 (n x k each) agree up to order: each column of M1 takes the
@@ -121,83 +116,6 @@ bool aux_equal_1d(const Row &v1, const Row &v2, double tol) {
     return aux_same_columns(a, b, tol);
 }
 
-// Full-dimensional sets by their rows -------------------------------------------------------------
-
-/// The rows [a, b] of the inequalities of H with unit normals.
-Rows aux_unit_rows(HostH H) {
-    priv_normalize_rows(H);
-    auto [A, b] = priv_equality_to_inequality(H);
-    Rows rows;
-    for (std::size_t i = 0; i < A.size(); ++i) {
-        Row row = A[i];
-        row.push_back(b[i]);
-        rows.push_back(row);
-    }
-    return rows;
-}
-
-/// Whether row j of the rows [a, b] is not implied by the others:
-/// the others reach beyond b_j along a_j.
-bool aux_nonredundant(const Rows &rows, std::size_t j, double tol) {
-    HostH others;
-    others.n = int64_t(rows[j].size()) - 1;
-    for (std::size_t i = 0; i < rows.size(); ++i) {
-        if (i == j) {
-            continue;
-        }
-        others.A.emplace_back(rows[i].begin(), rows[i].end() - 1);
-        others.b.push_back(rows[i].back());
-    }
-    const Row direction(rows[j].begin(), rows[j].end() - 1);
-    const Support s = priv_support(others, direction, true);
-    const double reach = s.status == Support::Status::infeasible ? -kInf : s.value;
-    return reach > rows[j].back() && !within_tol(reach, rows[j].back(), tol);
-}
-
-/// The rows without the repeats of an earlier row: a copy would make each of the two redundant.
-Rows aux_without_repeats(const Rows &rows, double tol) {
-    Rows out;
-    for (const Row &row : rows) {
-        const bool seen = std::any_of(out.begin(), out.end(), [&](const Row &r) {
-            for (std::size_t k = 0; k < r.size(); ++k) {
-                if (!within_tol(r[k], row[k], tol)) {
-                    return false;
-                }
-            }
-            return true;
-        });
-        if (!seen) {
-            out.push_back(row);
-        }
-    }
-    return out;
-}
-
-/// Whether every row of `rows` that no row of `other` repeats is redundant in `rows`.
-bool aux_rows_covered(const Rows &rows, const Rows &other, double tol) {
-    for (std::size_t j = 0; j < rows.size(); ++j) {
-        const bool found = std::any_of(other.begin(), other.end(), [&](const Row &r) {
-            for (std::size_t k = 0; k < r.size(); ++k) {
-                if (!within_tol(r[k], rows[j][k], tol)) {
-                    return false;
-                }
-            }
-            return true;
-        });
-        if (!found && aux_nonredundant(rows, j, tol)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/// Equality of two full-dimensional sets by their non-redundant rows.
-bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
-    const Rows rows_P = aux_without_repeats(aux_unit_rows(priv_host_h(P.constraints())), tol);
-    const Rows rows_S = aux_without_repeats(aux_unit_rows(priv_host_h(S.constraints())), tol);
-    return aux_rows_covered(rows_P, rows_S, tol) && aux_rows_covered(rows_S, rows_P, tol);
-}
-
 
 // Steps -------------------------------------------------------------------------------------------
 
@@ -213,23 +131,29 @@ std::optional<bool> aux_fullspace_cases(const Polytope &P, const Polytope &S) {
     return std::nullopt;
 }
 
-/// Whether two polytopes of dimension 2 and more, none of them R^n, are equal: two vertex sets by
-/// their extreme vertices up to order, else by their rows if full-dimensional, else by containment.
+/// Whether the rows of each of the two polytopes follow from those of the other.
+bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
+    const HostH H = priv_host_h(P.constraints()), G = priv_host_h(S.constraints());
+    return priv_contains_rows(H, G, tol) && priv_contains_rows(G, H, tol);
+}
+
+/// Whether two polytopes, none of them R^n, are equal: by their rows if both have halfspaces, a
+/// line by its bounds, two vertex sets by their extreme vertices up to order, else by the rows or
+/// by containment.
 bool aux_equal_general(const Polytope &P, const Polytope &S, double tol) {
+    if (P.is_h_rep() && S.is_h_rep()) {
+        return aux_equal_rows(P, S, tol);
+    }
+    if (P.dim() == 1) {
+        return aux_equal_1d(aux_bounds_1d(P), aux_bounds_1d(S), tol);
+    }
     if (P.is_v_rep() && S.is_v_rep()) {
         // never closer than the merging of the vertices itself resolves
         return aux_same_columns(priv_polytope_vertices(P), priv_polytope_vertices(S),
                                 std::max(tol, numerics::kPolytopeVertexMerge));
     }
-    const bool full = priv_polytope_full_dim_tolerance(P),
-               full_S = priv_polytope_full_dim_tolerance(S);
-    if (full != full_S) {
-        return false;
-    }
-    if (full) {
-        return aux_equal_rows(P, S, tol);
-    }
-    return P.contains(S, "exact", tol) && S.contains(P, "exact", tol);
+    return aux_equal_rows(P, S, tol) ||
+           (P.contains(S, "exact", tol) && S.contains(P, "exact", tol));
 }
 
 /// Whether the polytope equals a set of the same kind where that decides it: a polytope by its
@@ -304,11 +228,7 @@ bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
     if (fullspace) {
         return *fullspace;
     }
-    // 5. in 1D by the bounds
-    if (dim() == 1) {
-        return aux_equal_1d(aux_bounds_1d(*this), aux_bounds_1d(S), tol);
-    }
-    // 6. else by the vertices or the rows
+    // 5. else by the rows or the vertices
     return aux_equal_general(*this, S, tol);
 }
 

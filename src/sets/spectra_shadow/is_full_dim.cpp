@@ -2,7 +2,8 @@
 //
 // The affine span grows one direction at a time: from a point x0 of the set, the point x - x0 of
 // largest coordinate orthogonal to the span X found so far (within the unit box, so that the
-// programs are bounded), until none is longer than tol.
+// programs are bounded), until none is longer than tol. While the programs are checked
+// (linprog_checked) is_full_dim is true only with a proof in exact arithmetic (priv_exact_shadow).
 //
 // Syntax:
 //           bool res = S.is_full_dim();
@@ -19,7 +20,7 @@
 //
 // See also: spectra_shadow
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -34,6 +35,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <algorithm>
@@ -207,7 +209,14 @@ std::pair<bool, Tensor> SpectraShadow::is_full_dim_subspace(Tol tol) const {
 }
 
 bool SpectraShadow::is_full_dim_impl(Tol tol) const {
-    // 1. the span has all directions
+    // 1. checked: only with a proof of an interior point
+    if (linprog_checked() && num_generators() > 0) {
+        const ShadowRows rows = priv_shadow_rows(A_);
+        const std::optional<std::vector<double>> hint = priv_shadow_middle(*this, rows);
+        return hint &&
+               priv_shadow_interior(*this, rows, *hint, tol ? *tol : numerics::kShadowSubspace);
+    }
+    // 2. else the span has all directions
     return is_full_dim_subspace(tol).first;
 }
 

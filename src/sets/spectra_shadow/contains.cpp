@@ -2,8 +2,9 @@
 //
 // A point p is held if the program min t with |x - p| <= t over the points x of the set ends at
 // t <= max(tol, accuracy of the solver) and it is not held if the dual value shows t > tol;
-// else Error::solver_issue. A polytopic set is held if its vertices are ("exact"); "approx" asks
-// for the vertices of the box of the set, so that false means: not shown.
+// else Error::solver_issue. While the programs are checked (linprog_checked) it is held only with a
+// proof in exact arithmetic (priv_exact_shadow). A polytopic set is held if its vertices are
+// ("exact"); "approx" asks for the vertices of the box of the set, so that false means: not shown.
 //
 // Syntax:
 //           Mask inside = S.contains(p);
@@ -28,7 +29,7 @@
 //
 // See also: spectra_shadow
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -47,6 +48,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <algorithm>
@@ -63,32 +65,32 @@ namespace cora::sets {
 namespace {
 // The point ---------------------------------------------------------------------------------------
 
+/// Whether the variables of the point that the solver found, the last one the distance, prove p at
+/// most `reach` from S.
+bool aux_proved(const SpectraShadow &S, std::vector<double> x, const std::vector<double> &p,
+                double reach) {
+    x.pop_back();
+    const ShadowRows rows = priv_shadow_rows(S.A());
+    return priv_shadow_contains(S, rows, priv_shadow_hints(S, rows, x), p, reach);
+}
+
 /// Whether the point p (n) is in S.
 bool aux_holds(const SpectraShadow &S, const double *p, double tol) {
-    const std::vector<double> c = priv_host(S.c()), G = priv_host(S.generators());
-    const std::size_t n = c.size(), m = std::size_t(S.num_generators());
-    // the variables (beta, t): +-(c + G' beta - p) <= t
-    LinProg lp;
-    lp.n = int(m + 1);
-    lp.f.assign(m + 1, 0.0);
-    lp.f[m] = 1.0;
+    const std::size_t n = std::size_t(S.dim()), m = std::size_t(S.num_generators());
+    const std::vector<double> at(p, p + n);
     double size = 0.0;
-    for (std::size_t i = 0; i < n; ++i) {
-        size = std::max(size, std::abs(p[i]));
-        for (const double sign : {1.0, -1.0}) {
-            for (std::size_t j = 0; j < m; ++j) {
-                lp.Aineq.push_back(sign * G[j * n + i]);
-            }
-            lp.Aineq.push_back(-1.0);
-            lp.bineq.push_back(sign * (p[i] - c[i]));
-        }
+    for (const double x : at) {
+        size = std::max(size, std::abs(x));
     }
-    const ShadowOptimum r = priv_minimize(S.A(), lp);
+    const ShadowOptimum r = priv_shadow_nearest(S, at);
     // no point at all: the set is empty
     if (r.status != ShadowOptimum::Status::optimal) {
         return false;
     }
-    if (r.value <= std::max(tol, numerics::kSemidefAccept * (1.0 + size))) {
+    const double reach = std::max(tol, numerics::kSemidefAccept * (1.0 + size));
+    // checked: only with a proof
+    const bool proof = linprog_checked() && m > 0;
+    if (r.value <= reach && (!proof || aux_proved(S, r.x, at, reach))) {
         return true;
     }
     if (r.lower > tol) {

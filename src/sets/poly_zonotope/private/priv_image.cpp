@@ -11,15 +11,18 @@
 //
 // Syntax:
 //           bool proven = priv_image_contains(f, lower, upper);
+//           std::vector<ImageHint> hints = priv_image_hints(f, y);
 //           auto [first, second] = priv_halves(pZ);
 //
 // Inputs:
 //           f - the map
 //           lower - the lower corner of the box (n)
 //           upper - its upper corner (n)
+//           y - a point (n)
 //
 // Outputs:
 //           proven - true only with a proof; false says nothing
+//           hints - candidates for x with f(x) = y, for priv_image_proved
 //
 // See also: priv_image.h
 //
@@ -27,9 +30,9 @@
 //    [1] R. Krawczyk, "Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken",
 //        Computing 4, 1969
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -248,6 +251,21 @@ bool aux_krawczyk(const PolyMap &f, const std::vector<double> &lower,
 
 namespace {
 
+/// The starts of the search for a preimage: the given one, the origin, then random ones.
+std::vector<Eigen::VectorXd> aux_starts(const PolyMap &f, const std::vector<double> &start) {
+    std::vector<Eigen::VectorXd> out;
+    if (!start.empty()) {
+        out.emplace_back(Eigen::Map<const Eigen::VectorXd>(start.data(), f.p));
+    }
+    out.emplace_back(Eigen::VectorXd::Zero(f.p));
+    Rng rng(kSeed);
+    for (int k = 1; k < 8; ++k) {
+        const std::vector<double> u = rng.uniform(std::size_t(f.p), -0.9, 0.9);
+        out.emplace_back(Eigen::Map<const Eigen::VectorXd>(u.data(), f.p));
+    }
+    return out;
+}
+
 /// A preimage of the centre from several starts, then the Krawczyk test.
 bool aux_image_contains(const PolyMap &f, const std::vector<double> &lower,
                         const std::vector<double> &upper, const std::vector<double> &start) {
@@ -260,16 +278,8 @@ bool aux_image_contains(const PolyMap &f, const std::vector<double> &lower,
     for (int64_t i = 0; i < f.n; ++i) {
         y(i) = 0.5 * (lower[std::size_t(i)] + upper[std::size_t(i)]);
     }
-    // 3. from the given start, the origin and random starts: a preimage and the proof around it
-    Rng rng(kSeed);
-    for (int k = start.empty() ? 0 : -1; k < 8; ++k) {
-        Eigen::VectorXd x = Eigen::VectorXd::Zero(f.p);
-        if (k < 0) {
-            x = Eigen::Map<const Eigen::VectorXd>(start.data(), f.p);
-        } else if (k > 0) {
-            const std::vector<double> u = rng.uniform(std::size_t(f.p), -0.9, 0.9);
-            x = Eigen::Map<const Eigen::VectorXd>(u.data(), f.p);
-        }
+    // 3. from every start a preimage and the proof around it
+    for (const Eigen::VectorXd &x : aux_starts(f, start)) {
         const std::optional<Eigen::VectorXd> solution = aux_solve(f, y, x);
         if (!solution) {
             continue;
@@ -281,6 +291,32 @@ bool aux_image_contains(const PolyMap &f, const std::vector<double> &lower,
     }
     return false;
 }
+
+/// The candidate at a preimage: its pivots and the inverse of their slopes.
+ImageHint aux_hint(const PolyMap &f, const Eigen::VectorXd &x) {
+    ImageHint out{{x.data(), x.data() + x.size()}, {}, {}};
+    const std::optional<std::vector<int64_t>> ind = aux_pivots(f, x);
+    if (!ind) {
+        return out;
+    }
+    const Eigen::MatrixXd J = aux_point_jacobian(f, x);
+    Eigen::MatrixXd S(f.n, f.n);
+    for (int64_t j = 0; j < f.n; ++j) {
+        S.col(j) = J.col((*ind)[std::size_t(j)]);
+    }
+    const Eigen::FullPivLU<Eigen::MatrixXd> lu(S);
+    if (!lu.isInvertible()) {
+        return out;
+    }
+    // row by row
+    const Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor> C = lu.inverse();
+    out.ind = *ind;
+    out.C.assign(C.data(), C.data() + C.size());
+    return out;
+}
+
+
+// The Sets ----------------------------------------------------------------------------------------
 
 /// The halves along the longest dependent, else independent, generator.
 std::pair<PolyZonotope, PolyZonotope> aux_halves(const PolyZonotope &S) {
@@ -374,6 +410,25 @@ bool priv_image_contains(const PolyMap &f, const std::vector<double> &lower,
                          const std::vector<double> &upper, const std::vector<double> &start) {
     // 1. a preimage of the centre from several starts, then the Krawczyk test
     return aux_image_contains(f, lower, upper, start);
+}
+
+std::vector<ImageHint> priv_image_hints(const PolyMap &f, const std::vector<double> &y) {
+    // 1. zero, a candidate without a search
+    std::vector<ImageHint> hints{{std::vector<double>(std::size_t(f.p), 0.0), {}, {}}};
+    // 2. fewer factors than values: nothing to search
+    if (f.p < f.n) {
+        return hints;
+    }
+    // 3. the point
+    const Eigen::VectorXd at = Eigen::Map<const Eigen::VectorXd>(y.data(), f.n);
+    // 4. a preimage from every start that converges
+    for (const Eigen::VectorXd &x : aux_starts(f, {})) {
+        if (const std::optional<Eigen::VectorXd> solution = aux_solve(f, at, x)) {
+            hints.push_back(aux_hint(f, *solution));
+        }
+    }
+    // 5. all of them
+    return hints;
 }
 
 std::pair<PolyZonotope, PolyZonotope> priv_halves(const PolyZonotope &S) {

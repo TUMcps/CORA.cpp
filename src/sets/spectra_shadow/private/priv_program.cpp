@@ -23,7 +23,7 @@
 //
 // See also: cora/global/semidefprog.h, cora/global/linprog.h
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -40,6 +40,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/polytope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -163,18 +164,21 @@ Split aux_split(const Inequality &A) {
     return out;
 }
 
-/// Turns two opposite rows into an equality and drops the rows without a variable; false if such
-/// a row cannot hold.
+/// Turns two opposite rows into an equality and drops the rows without a variable that hold; false
+/// if one cannot, which is kept.
 bool aux_tidy(Split &s) {
     // the rows kept, by their coefficients and side, to find the opposite one
     std::map<std::pair<std::vector<double>, double>, std::size_t> seen;
     std::vector<std::pair<std::vector<double>, double>> rows;
     std::vector<bool> paired;
+    bool holds = true;
     // rows without a variable, and pairs
     for (const auto &[a, b] : s.rows) {
         if (std::all_of(a.begin(), a.end(), [](double v) { return v == 0.0; })) {
             if (b < 0.0) {
-                return false;
+                holds = false;
+                rows.emplace_back(a, b);
+                paired.push_back(false);
             }
             continue;
         }
@@ -199,7 +203,7 @@ bool aux_tidy(Split &s) {
             s.rows.push_back(rows[i]);
         }
     }
-    return true;
+    return holds;
 }
 
 /// Appends the rows to (matrix, side), with zeros for the further variables.
@@ -219,6 +223,10 @@ void aux_append(const std::vector<std::pair<std::vector<double>, double>> &rows,
 ShadowOptimum aux_linear(const LinProg &lp) {
     const LinProgResult r = linprog(lp);
     ShadowOptimum out;
+    if (linprog_checked() && r.status == LinProgResult::Status::infeasible && !r.empty) {
+        CORA_FAIL(Error::solver_issue,
+                  std::string("the shadow seems to be empty, but there is no proof of it"));
+    }
     if (r.empty || r.status == LinProgResult::Status::infeasible) {
         return out;
     }
@@ -433,6 +441,69 @@ std::pair<LinProg, double> aux_support_program(const SpectraShadow &S,
     return {lp, offset};
 }
 
+/// The program of the distance t of p from a point of the shadow: +-(c + G' beta - p) <= t.
+LinProg aux_distance_program(const SpectraShadow &S, const std::vector<double> &p) {
+    const std::vector<double> c = priv_host(S.c()), G = priv_host(S.generators());
+    const std::size_t n = c.size(), m = std::size_t(S.num_generators());
+    LinProg lp;
+    lp.n = int(m + 1);
+    lp.f.assign(m + 1, 0.0);
+    lp.f[m] = 1.0;
+    for (std::size_t i = 0; i < n; ++i) {
+        for (const double sign : {1.0, -1.0}) {
+            for (std::size_t j = 0; j < m; ++j) {
+                lp.Aineq.push_back(sign * G[j * n + i]);
+            }
+            lp.Aineq.push_back(-1.0);
+            lp.bineq.push_back(sign * (p[i] - c[i]));
+        }
+    }
+    return lp;
+}
+
+
+// Checked programs --------------------------------------------------------------------------------
+
+/// The rows a and their sides b, one list each.
+void aux_unzip(std::vector<std::pair<std::vector<double>, double>> &rows, Rows &A, Row &b) {
+    for (auto &[a, side] : rows) {
+        A.push_back(std::move(a));
+        b.push_back(side);
+    }
+}
+
+/// The rows one after the other.
+std::vector<double> aux_flat(const Rows &A) {
+    std::vector<double> flat;
+    for (const Row &a : A) {
+        flat.insert(flat.end(), a.begin(), a.end());
+    }
+    return flat;
+}
+
+/// The largest d'x over a shadow of linear rows, checked: G d and d'c exact, the
+/// bound rounded once.
+ShadowSupport aux_support_proved(const SpectraShadow &S, const ShadowRows &rows,
+                                 const std::vector<double> &d) {
+    // the cost is that of -d
+    std::vector<double> negated = d;
+    for (double &v : negated) {
+        v = -v;
+    }
+    const LinProgResult r =
+        linprog(priv_shadow_program(rows), priv_host(S.generators().matrix_transpose()),
+                priv_host(S.c()), {negated})
+            .front();
+    if (r.empty) {
+        return {-kInf, {}, {}};
+    }
+    // a point only where the solver has one
+    if (r.status != LinProgResult::Status::optimal) {
+        return {-r.lower, {}, {}};
+    }
+    return {-r.lower, priv_point(S, r.x), r.x};
+}
+
 } // namespace
 
 
@@ -448,12 +519,40 @@ std::vector<double> priv_host(const Tensor &t) {
     return t.data();
 }
 
+ShadowRows priv_shadow_rows(const Tensor &A) {
+    // 1. the inequality on the host, split into rows and blocks
+    const Inequality matrices{priv_host(A), std::size_t(A.size(0) - 1), std::size_t(A.size(1))};
+    Split split = aux_split(matrices);
+    // 2. opposite rows as equalities
+    aux_tidy(split);
+    // 3. the inequalities
+    HostH H;
+    H.n = int64_t(matrices.m);
+    aux_unzip(split.rows, H.A, H.b);
+    // 4. the equalities, and whether these are all
+    aux_unzip(split.equalities, H.Ae, H.be);
+    return {std::move(H), split.blocks.empty()};
+}
+
+LinProg priv_shadow_program(const ShadowRows &rows) {
+    // 1. the variables
+    LinProg lp;
+    lp.n = int(rows.H.n);
+    // 2. the sides
+    lp.bineq = rows.H.b;
+    lp.beq = rows.H.be;
+    // 3. the rows one after the other
+    lp.Aineq = aux_flat(rows.H.A);
+    lp.Aeq = aux_flat(rows.H.Ae);
+    return lp;
+}
+
 ShadowOptimum priv_minimize(const Tensor &A, LinProg lp) {
     // 1. the inequality on the host, split into rows and blocks
     const Inequality matrices{priv_host(A), std::size_t(A.size(0) - 1), std::size_t(A.size(1))};
     Split split = aux_split(matrices);
     // 2. a row without a variable that fails: no point
-    if (!aux_tidy(split)) {
+    if (!aux_tidy(split) && !(linprog_checked() && split.blocks.empty() && matrices.m > 0)) {
         return {};
     }
     // 3. the rows behind those of lp
@@ -465,6 +564,11 @@ ShadowOptimum priv_minimize(const Tensor &A, LinProg lp) {
     }
     // 5. linear or semidefinite
     return split.blocks.empty() ? aux_linear(lp) : aux_semidefinite(matrices, split.blocks, lp);
+}
+
+ShadowOptimum priv_shadow_nearest(const SpectraShadow &S, const std::vector<double> &p) {
+    // 1. the least t over (beta, t)
+    return priv_minimize(S.A(), aux_distance_program(S, p));
 }
 
 std::vector<double> priv_point(const SpectraShadow &S, const std::vector<double> &beta) {
@@ -482,15 +586,22 @@ std::vector<double> priv_point(const SpectraShadow &S, const std::vector<double>
 }
 
 ShadowSupport priv_support(const SpectraShadow &S, const std::vector<double> &d) {
-    // 1. the cost and the constant of d'x
+    // 1. checked, by linear rows alone: the proved bound
+    if (linprog_checked() && S.num_generators() > 0) {
+        const ShadowRows rows = priv_shadow_rows(S.A());
+        if (rows.linear) {
+            return aux_support_proved(S, rows, d);
+        }
+    }
+    // 2. else the cost and the constant of d'x
     const auto [lp, offset] = aux_support_program(S, d);
-    // 2. the program
+    // 3. the program
     const ShadowOptimum r = priv_minimize(S.A(), lp);
-    // 3. no point, or no largest value
+    // 4. no point, or no largest value
     if (r.status != Status::optimal) {
         return {r.status == Status::infeasible ? -kInf : kInf, {}, {}};
     }
-    // 4. the bound and the point
+    // 5. the bound and the point
     return {offset - r.lower, priv_point(S, r.x), r.x};
 }
 
