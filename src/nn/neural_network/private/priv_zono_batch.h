@@ -460,6 +460,7 @@ struct PrivSplitTable {
     Tensor l, u;                    ///< (U): its input's bounds (the faces of an unsplit one)
     int64_t slotless = 0;           ///< crossing neurons whose error has no slot (only in dr)
     Tensor rounding;                ///< (U): the rounding error of its input (none: undefined)
+    Tensor size; ///< (U): with outward rounding the sizes of its rows (priv_split_sizes)
 };
 
 /// What the rounding of the table's rows adds to the bounds (N, K) at the multipliers (N, K, 3 D):

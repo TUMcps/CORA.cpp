@@ -63,8 +63,8 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
 for a network on the backend lean alone. The products stay as they are (rounded to nearest, in any
 order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
 or an offset. Everything is in float64. **Status: the formulas below are derived by hand, not proven.
-The code (`priv_outward.h`, `priv_outward_rows.h`) has the sets, the output's rows, the backward pass
-and the constraints, for ReLU networks; no option uses it yet.** The network is the one that is stored:
+The code (`priv_outward.h`, `priv_outward_rows.h`) has the sets, the output's rows, the backward pass,
+the constraints and the multipliers, for ReLU networks; no option uses it yet.** The network is the one that is stored:
 what its construction rounds (a residual's bias added to the layer's) comes before.
 
 **The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
@@ -140,9 +140,9 @@ child empty.
 
 | Step | Computed | Bound of the rounding |
 |---|---|---|
-| a row from a neuron's input and output rows | `C = a G_in + g G_out`, `d` from the centers, radii and the chord | `e_row = e(6, abs(a) abs(G_in)_1 + abs(g) abs(G_out)_1 + the sizes in d; 3 q + 8)`, to `d` |
-| the chord above, any slope `s >= 0` | offset `max(-s l, h - s h)` | in `e_row` with `(1 + s) max(abs(l), abs(h))` |
-| `L(v)` | the sums | less `up(v e_row) + e(q + 2 j + 6, abs(w)_1 + v (abs(C)_1 + abs(d)); q (j + 2))` |
+| a row from a neuron's input and output rows | `C = a G_in + g G_out`, `d` from the centers, radii and the chord | in the sum below, by its size `s = (1 + slope) (abs(G_in)_1 + abs(c) + dr + max(abs(l), abs(h))) + abs(G_out)_1 + abs(c_out) + dr_out` |
+| the chord above, any slope `>= 0` | offset `max(-slope l, h - slope h)` | in `s` |
+| `base + L(v)`, `j` multipliers | the sums | less `up(e(q + 3 j + 24, abs(base) + abs(w)_1 + v s; (q + 1) (3 j + 4)) + 4 (3 q + 16) t sum(v))`; `base` and `w` are a row of the output, which loses its `e_out` |
 
 **affine-bab.** A neuron's input is `z = A z' + c +- w`, `w` from the backward pass that made the form;
 likewise the row with `w_0`. The split neuron's own factor is replaced by its form of `z`.

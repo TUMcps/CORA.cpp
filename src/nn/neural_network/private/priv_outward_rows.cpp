@@ -19,6 +19,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "sets/con_zonotope/private/priv.h"
 
 #include <cmath>
@@ -185,6 +186,35 @@ PrivRefined priv_rescaled(const PrivRefined &set, const Tensor &bc, const Tensor
 
     // 7. the set and its rows
     return to;
+}
+
+
+// The multipliers ---------------------------------------------------------------------------------
+
+Tensor priv_split_sizes(const PrivSplitTable &table) {
+    // 1. the numbers that the slope of the chord multiplies: the input's row, center and radius
+    const Tensor slope = priv_chord_slopes(table.l, table.u) + 1.0;
+    const Tensor in = table.rows.abs().sum(1) + table.c.abs() + table.dr;
+
+    // 2. with the ends of the chord, and the output's row, center and radius
+    return slope.multiply(in + table.l.abs().maximum(table.u.abs())) + table.rows_out.abs().sum(1) +
+           table.c_out.abs() + table.dr_out;
+}
+
+Tensor priv_dual_rounding(const Tensor &w, const Tensor &base, const Tensor &size,
+                          const Tensor &mu) {
+    // 1. the sizes of all numbers of the sums
+    const Tensor sizes = Tensor::concat({size, size, size}, 0).expand_dims(-1);
+    const Tensor rows = mu.matmul(sizes).squeeze(-1) + w.abs().sum(1);
+    const Tensor M = base.defined() ? rows + base.abs() : rows;
+
+    // 2. the rounding of the rows and of the sums over the rows and the factors
+    const auto q = double(w.shape()[1]), d = double(mu.shape()[2]);
+    const Tensor e = priv_rounding(q + 3.0 * d + 24.0, (q + 1.0) * (3.0 * d + 4.0), M);
+
+    // 3. what the rows lose by a flush to zero, times their multipliers
+    const Tensor flushed = priv_rounding(0.0, 3.0 * q + 16.0, size.zeros_like({1}));
+    return priv_rounded_up(d + 4.0, e + mu.sum(-1).multiply(flushed));
 }
 
 } // namespace cora::nn

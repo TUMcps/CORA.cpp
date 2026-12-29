@@ -24,6 +24,7 @@
 #include "sets/con_zonotope/private/priv.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
@@ -231,6 +232,126 @@ bool aux_side(Random &rnd, bool outward) {
     return priv_sides_empty({rec}, Tensor({{-1.0}}), outward).item() == 0;
 }
 
+
+// The multipliers ---------------------------------------------------------------------------------
+
+/// A row C beta <= d of a neuron's factors in exact arithmetic: a in + g out over the factors, with
+/// the offset's coefficients of the input's center, the output's, and the radii.
+struct ExactRow {
+    double a, g, c, c_out, dr, dr_out;
+};
+
+/// The three rows of a neuron at the state s (1: at most 0, -1: at least 0, 0: neither) and the
+/// chord's slope (priv_dual_lower_phases).
+std::vector<ExactRow> aux_neuron_rows(double s, double slope) {
+    if (s > 0) {
+        return {{1, 0, -1, 0, 1, 0}, {0, 1, 0, -1, 0, 1}, {0, -1, 0, 1, 0, 1}};
+    }
+    if (s < 0) {
+        return {{-1, 0, 1, 0, 1, 0}, {-1, 1, 1, -1, 1, 1}, {1, -1, -1, 1, 1, 1}};
+    }
+    return {{0, -1, 0, 1, 0, 1}, {1, -1, -1, 1, 1, 1}, {-slope, 1, slope, -1, slope, 1}};
+}
+
+/// Three random neurons on five factors.
+PrivSplitTable aux_table(Random &rnd) {
+    PrivSplitTable t;
+    t.rows = rnd.matrix(3, 5);
+    t.rows_out = rnd.matrix(3, 5);
+    const auto column = [&] { return rnd.matrix(1, 3).reshape({3}); };
+    t.c = column();
+    t.c_out = column();
+    t.dr = column().abs();
+    t.dr_out = column().abs();
+    t.l = column().abs().negative();
+    t.u = column().abs();
+    return t;
+}
+
+/// The sizes of the neurons' rows: at least the sum of all magnitudes in each of their rows.
+void aux_check_sizes(Random &rnd) {
+    bool enough = true;
+    for (int trial = 0; trial < 100; ++trial) {
+        const PrivSplitTable t = aux_table(rnd);
+        const Vec size = priv_split_sizes(t).data(), slope = priv_chord_slopes(t.l, t.u).data();
+        for (std::size_t j = 0; j < 3; ++j) {
+            for (const double s : {1.0, -1.0, 0.0}) {
+                const std::vector<ExactRow> rows = aux_neuron_rows(s, slope[j]);
+                for (std::size_t b = 0; b < 3; ++b) {
+                    const ExactRow &r = rows[b];
+                    double sum = std::abs(r.c * t.c.data()[j]) + r.dr * t.dr.data()[j] +
+                                 std::abs(r.c_out * t.c_out.data()[j]) +
+                                 r.dr_out * t.dr_out.data()[j];
+                    for (std::size_t k = 0; k < 5; ++k) {
+                        sum += std::abs(r.a * t.rows.data()[j * 5 + k]) +
+                               std::abs(r.g * t.rows_out.data()[j * 5 + k]);
+                    }
+                    // the chord's ends: u and slope u, or slope l
+                    if (s == 0 && b == 2) {
+                        sum += std::max(-slope[j] * t.l.data()[j], (1 + slope[j]) * t.u.data()[j]);
+                    }
+                    enough = enough && sum <= size[j] * (1 + 1e-12);
+                }
+            }
+        }
+    }
+    check(enough, "the sizes of the neurons' rows");
+}
+
+/// The bound base + L(mu) of random rows on random neurons is at most the exact Lagrangian at the
+/// factors that minimize it.
+bool aux_dual(Random &rnd, bool outward) {
+    // one neuron of each state; the first two far from their sides: multipliers raise the bound
+    PrivSplitTable t = aux_table(rnd);
+    t.c = t.c.abs().multiply(Tensor({0x1p6, -0x1p6, 1.0}));
+    const Tensor s({{1.0, -1.0, 0.0}}), w = rnd.matrix(1, 5),
+                                        base = rnd.matrix(1, 1).reshape({1}) * 0x1p12;
+    // the bound at random multipliers
+    Tensor at, mu;
+    const Tensor low = priv_dual_lower_phases(
+        w, t, s, 0, 0.1, w.dtype(), rnd.matrix(1, 9).abs().expand_dims(0), nullptr, &at, &mu);
+    if (low.item() <= -w.abs().sum().item()) {
+        return aux_dual(rnd, outward); // the bound without multipliers: draw again
+    }
+    Tensor bound = base + low;
+    if (outward) {
+        bound = bound - priv_dual_rounding(w, base, priv_split_sizes(t), mu);
+    }
+    // base + w beta + sum mu (C beta - d), exactly
+    const Vec beta = at.data(), m = mu.data(), slope = priv_chord_slopes(t.l, t.u).data();
+    Exact value = aux_sum({base.item(), -bound.item()});
+    for (std::size_t k = 0; k < 5; ++k) {
+        value.add(beta[k], Exact{{w.data()[k]}});
+    }
+    for (std::size_t j = 0; j < 3; ++j) {
+        const std::vector<ExactRow> rows = aux_neuron_rows(s.data()[j], slope[j]);
+        for (std::size_t b = 0; b < 3; ++b) {
+            const ExactRow &r = rows[b];
+            Exact slack;
+            for (std::size_t k = 0; k < 5; ++k) {
+                slack.add(r.a * beta[k], Exact{{t.rows.data()[j * 5 + k]}});
+                slack.add(r.g * beta[k], Exact{{t.rows_out.data()[j * 5 + k]}});
+            }
+            slack.add(-r.c, Exact{{t.c.data()[j]}});
+            slack.add(-r.c_out, Exact{{t.c_out.data()[j]}});
+            slack.add(-r.dr, Exact{{t.dr.data()[j]}});
+            slack.add(-r.dr_out, Exact{{t.dr_out.data()[j]}});
+            // the chord's offset: the larger of -a l and u - a u
+            if (s.data()[j] == 0 && b == 2) {
+                Exact left, right;
+                left.add(-slope[j], Exact{{t.l.data()[j]}});
+                right.add(t.u.data()[j]);
+                right.add(-slope[j], Exact{{t.u.data()[j]}});
+                Exact gap = left;
+                gap.add(-1.0, right);
+                slack.add(-1.0, gap.sign() > 0 ? left : right);
+            }
+            value.add(m[b * 3 + j], slack);
+        }
+    }
+    return value.sign() >= 0;
+}
+
 /// Intervals without a radius: no step gives them one.
 void aux_check_points(Random &rnd) {
     const Tensor x = rnd.matrix(1, 3), zero = x.zeros_like(), G = zero.expand_dims(0);
@@ -267,7 +388,8 @@ int main() {
          [](Random &r, bool on) { return aux_factors(r, on, sets::FmOrder::coralean); }},
         {"rescaled set", [](Random &r, bool on) { return aux_rescale(r, on, false); }},
         {"rescaled rows", [](Random &r, bool on) { return aux_rescale(r, on, true); }},
-        {"held sides", aux_side}};
+        {"held sides", aux_side},
+        {"multipliers", aux_dual}};
     Rng rng(4);
     Random rnd{rng};
     for (const bool wide : {false, true}) {
@@ -285,6 +407,7 @@ int main() {
             printf("%s: %d lost without outward rounding\n", at.c_str(), lost.off);
         }
         aux_check_points(rnd);
+        aux_check_sizes(rnd);
     }
     return test::finish("outward rounding of the constraints");
 }

@@ -33,6 +33,7 @@
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_outward_rows.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -764,7 +765,8 @@ std::tuple<Tensor, Tensor, Tensor> ConZonotopeBounding::aux_box(const NnProblem 
                                                                 int64_t i) const {
     // 1. the box i as center and radius, with its case
     const Tensor lo = problem.outer_lo.slice(0, i, i + 1), hi = problem.outer_hi.slice(0, i, i + 1);
-    return {(lo + hi) * 0.5, (hi - lo) * 0.5, problem.box_case.slice(0, i, i + 1)};
+    const auto [x, r] = priv_center_radius(lo, hi, net_->outward);
+    return {x, r, problem.box_case.slice(0, i, i + 1)};
 }
 
 std::vector<int64_t> ConZonotopeBounding::aux_open_polytopes(const ZonoPropagation &out,

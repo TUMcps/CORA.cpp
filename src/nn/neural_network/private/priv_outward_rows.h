@@ -17,6 +17,7 @@
 #pragma once
 
 #include "cora/global/tensor/tensor.h"
+#include "nn/neural_network/private/priv_zono_batch.h"
 #include "sets/con_zonotope/private/priv.h"
 
 #include <cstdint>
@@ -63,6 +64,15 @@ struct PrivRefined {
 /// The set and the rows on new factors in [-1, 1], the old ones being bc + br beta (B, q); the rows
 /// keep the first q0 factors, the others' share goes to d.
 PrivRefined priv_rescaled(const PrivRefined &set, const Tensor &bc, const Tensor &br, bool outward);
+
+/// The largest size (U) of a row of each neuron of the table: the 1-norm of its entries and the
+/// numbers behind its offset, at the chord's slope (priv_dual_lower_phases).
+Tensor priv_split_sizes(const PrivSplitTable &table);
+
+/// What the bounds (N, K) base + L(mu) of the rows w (K, q) round at the multipliers mu (N, K, 3 U)
+/// of the table's rows: the rows' own errors and the sums; base (K) undefined: 0.
+Tensor priv_dual_rounding(const Tensor &w, const Tensor &base, const Tensor &size,
+                          const Tensor &mu);
 
 } // namespace cora::nn
 
