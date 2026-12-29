@@ -27,6 +27,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tolerance.h"
 #include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
 

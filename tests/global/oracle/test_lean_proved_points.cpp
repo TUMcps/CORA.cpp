@@ -33,8 +33,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_oracle_testing.h"
+#include "constructor_testing.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
+#include "cora/global/oracle/ellipsoid.h"
+#include "cora/global/oracle/polygon.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/scalars.h"
 #include "cora/global/rng.h"
@@ -89,6 +92,7 @@ Rows aux_rows(const Tensor &P) {
 bool aux_given(const std::string &op, const std::vector<std::pair<const char *, Json>> &operands,
                const Rows &points) {
     std::vector<lean::Operand> all;
+    all.reserve(operands.size() + 1);
     for (const auto &[name, value] : operands) {
         all.emplace_back(name, lean::Wire(value, oracle::dtype()));
     }
@@ -120,6 +124,7 @@ Json aux_wire(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b
 
 /// The solver's factors of every point.
 Json aux_factors(const ConZonotope &cz, const Rows &points) {
+    // zeros where the solver finds none
     const HostConZonotope H = priv_host_con_zonotope(cz);
     Rows X;
     X.reserve(points.size());
@@ -134,6 +139,7 @@ bool aux_proved(const Polytope &P, const Rows &points) {
                      points);
 }
 
+/// By the solver's factors, a row per point.
 bool aux_proved(const ConZonotope &cz, const Rows &points) {
     return aux_given("conZonotope.provedPoints",
                      {{"Z", aux_wire(cz.c(), cz.generators(), cz.A(), cz.b())},
@@ -220,6 +226,7 @@ void aux_polytopes(oracle::Random &rnd) {
 void aux_con_zonotopes(oracle::Random &rnd) {
     const std::vector<std::vector<int64_t>> sizes{{2, 5, 1}, {3, 6, 2}, {2, 4, 3}};
     for (const std::vector<int64_t> &size : sizes) {
+        // n, the generators, the constraints
         const ConZonotope cz = rnd.con_zonotope(size[0], size[1], size[2]);
         aux_points("a constrained zonotope, center", cz, cz.center());
         aux_points("a constrained zonotope, vertices", cz, cz.vertices());
@@ -285,6 +292,7 @@ void aux_con_poly_zonos(oracle::Random &rnd) {
                                   {"tol", aux_tol()}},
                                  aux_rows(P));
             };
+            // these factors, and none of them moved
             test::check(proved(), "a constrained polynomial zonotope");
             factors.front().front() += 0.5;
             test::check(!proved(), "a constrained polynomial zonotope, other factors");

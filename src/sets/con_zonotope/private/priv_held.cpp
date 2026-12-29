@@ -45,7 +45,11 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "global/exact_rational.h"
+#include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_exact_factors.h"
 #include "sets/cont_set/private/priv_require_proved.h"
 
@@ -125,6 +129,7 @@ std::vector<double> aux_column(const HostConZonotope &S, std::optional<std::size
         return S.b();
     }
     std::vector<double> out;
+    out.reserve(std::size_t(S.p));
     for (std::size_t k = 0; k < std::size_t(S.p); ++k) {
         out.push_back(S.A()[k * std::size_t(S.m) + *l]);
     }
@@ -448,8 +453,10 @@ Q aux_dot(const ExactVector &a, const ExactVector &b) {
 
 std::vector<ExactVector> aux_exact(const Rows &rows) {
     std::vector<ExactVector> out;
+    out.reserve(rows.size());
     for (const std::vector<double> &row : rows) {
         ExactVector line;
+        line.reserve(row.size());
         for (const double v : row) {
             line.push_back(Q::from_double(v));
         }
@@ -478,6 +485,7 @@ std::optional<ExactVector> aux_moved(const ExactSet &S, const ExactSet &T,
                                      const std::vector<ExactVector> &N, const ExactVector &row,
                                      std::optional<std::size_t> l) {
     ExactVector rhs;
+    rhs.reserve(T.b.size());
     for (std::size_t r = 0; r < T.b.size(); ++r) {
         const Q w = aux_weighted(S, N[r], l);
         rhs.push_back(l ? w : T.b[r] - w);
@@ -586,6 +594,7 @@ HeldMap aux_no_map(std::size_t n, std::size_t m2, std::size_t p2, std::size_t m1
 /// The maps of the sets into T; Error::solver_issue if the solver finds none.
 std::vector<HeldMap> aux_maps(const HostConZonotope &T, const std::vector<HeldSet> &sets) {
     std::vector<HeldMap> maps;
+    maps.reserve(sets.size());
     for (const HeldSet &S : sets) {
         std::optional<HeldMap> map = priv_held_map(S, T);
         if (!map) {
@@ -671,7 +680,7 @@ std::optional<HeldMap> priv_held_map(const HeldSet &S, const HostConZonotope &T,
 HeldMap priv_held_in_box(HeldMap map, const HostConZonotope &T) {
     // 1. without constraints the factors are shortened
     if (T.p == 0) {
-        return aux_shrunk(std::move(map), std::vector<double>(map.beta.size(), 1.0));
+        return aux_shrunk(std::move(map), std::vector<double>(std::size_t(T.m), 1.0));
     }
     // 2. else moved towards the middle, which keeps the constraints
     const std::optional<ExactVector> middle = priv_middle_factors(T);

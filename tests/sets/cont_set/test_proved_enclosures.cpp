@@ -102,6 +102,7 @@ void aux_ellipsoids(const std::string &what, Rng &rng, int64_t n, double scale) 
     aux_same(what + ": union of three", points, [&] { return E1.unite({E2, E3}); });
     aux_same(what + ": hull", points, [&] { return E1.convex_hull(E2); });
     aux_same(what + ": enclosure", points, [&] { return E1.enclose(E2); });
+    // around a zonotope and a parallelotope
     const Zonotope Z(aux_vector(rng, n, scale), aux_matrix(rng, n + 3, n, scale));
     const Zonotope P(Z.center(), aux_matrix(rng, n, n, scale));
     for (const std::string method : {"outer:norm_bnd", "outer:norm", "outer:exact"}) {

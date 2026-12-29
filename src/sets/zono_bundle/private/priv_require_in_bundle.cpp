@@ -22,6 +22,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/zono_bundle/private/priv.h"

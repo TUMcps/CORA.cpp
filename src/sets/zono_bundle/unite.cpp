@@ -43,6 +43,7 @@
 #include "sets/con_zonotope/private/priv_held.h"
 
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -88,10 +89,9 @@ ZonoBundle aux_unite(const ZonoBundle &B, const ConZonotope &S,
     if (!linprog_checked()) {
         return R.zono_bundle();
     }
-    const Zonotope held = priv_proved_to_hold(
-        Zonotope(R.c(), R.generators()),
-        {{priv_host_con_zonotope(cz), B.zonotopes()}, {priv_host_con_zonotope(S), members}});
-    return ZonoBundle::from(held);
+    const std::vector<HeldSet> held{HeldSet{priv_host_con_zonotope(cz), B.zonotopes()},
+                                    HeldSet{priv_host_con_zonotope(S), members}};
+    return ZonoBundle::from(priv_proved_to_hold(Zonotope(R.c(), R.generators()), held));
 }
 
 } // namespace

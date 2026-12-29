@@ -130,7 +130,7 @@ Tensor aux_extreme_vertices(const Tensor &V, int64_t n) {
 
 /// The compacted set R if it is proved to be P, up to kPointsProved in the units of the rows; else
 /// P as it is.
-Polytope aux_checked(const Polytope &P, Polytope R) {
+Polytope aux_checked(const Polytope &P, const Polytope &R) {
     const HostH H = priv_host_h(P.constraints()), G = priv_host_h(R.constraints());
     const bool same =
         priv_contains_rows(H, G, kPointsProved) && priv_contains_rows(G, H, kPointsProved);

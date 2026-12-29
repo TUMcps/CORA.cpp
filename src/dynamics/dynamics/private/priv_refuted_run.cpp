@@ -321,6 +321,7 @@ struct Affine {
 std::vector<Row> aux_pieces(const Row &u, std::size_t pieces) {
     const std::size_t m = u.size() / pieces;
     std::vector<Row> out;
+    out.reserve(pieces);
     for (std::size_t i = 0; i < pieces; ++i) {
         out.emplace_back(u.begin() + std::ptrdiff_t(i * m),
                          u.begin() + std::ptrdiff_t((i + 1) * m));

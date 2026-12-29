@@ -32,11 +32,11 @@
 #include "global/exact_simplex.h"
 #include "global/exact_rational.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <functional>
 #include <numeric>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace cora {

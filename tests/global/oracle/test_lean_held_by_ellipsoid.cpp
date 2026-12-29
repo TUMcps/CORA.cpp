@@ -22,6 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "constructor_testing.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/request.h"
@@ -65,6 +66,7 @@ bool aux_proved(const Ellipsoid &E, const Json &S) {
 /// The verdict of an op without a tolerance.
 bool aux_ask(const char *op, const std::vector<std::pair<const char *, Json>> &fields) {
     std::vector<lean::Operand> all;
+    all.reserve(fields.size());
     for (const auto &[name, value] : fields) {
         all.emplace_back(name, lean::Wire(value, oracle::dtype()));
     }

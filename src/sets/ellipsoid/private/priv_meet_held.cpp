@@ -44,6 +44,8 @@
 #include "sets/ellipsoid/private/priv_meet_held.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/exact_rational.h"
 #include "sets/ellipsoid/private/priv.h"
 #include "sets/ellipsoid/private/priv_exact_shape.h"
@@ -118,6 +120,7 @@ Frame aux_frame(const Ellipsoid &R) {
     const auto n = std::size_t(R.dim());
     const std::vector<double> shape = R.Q().data();
     Frame out{R.q().data(), {}};
+    out.width.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {
         out.width.push_back(std::sqrt(shape[i * n + i]));
     }
@@ -146,6 +149,7 @@ std::vector<double> aux_nearest(const std::vector<double> &u, const std::vector<
 
 Qs aux_rationals(const std::vector<double> &v) {
     Qs out;
+    out.reserve(v.size());
     for (const double x : v) {
         out.push_back(Q::from_double(x));
     }
@@ -163,6 +167,7 @@ Q aux_dot(const Qs &a, const Qs &b) {
 /// Adds w times the form (x - c)' P (x - c) - 1 in (1, x) to D.
 void aux_add_ellipsoid(std::vector<Qs> &D, const Q &w, const std::vector<Qs> &P, const Qs &c) {
     Qs moved;
+    moved.reserve(P.size());
     for (const Qs &row : P) {
         moved.push_back(aux_dot(row, c));
     }
@@ -237,6 +242,8 @@ std::optional<std::vector<Qs>> aux_difference(const Ellipsoid &R, const std::vec
 std::vector<Qs> aux_factor_rows(const std::vector<double> &G, std::size_t n) {
     const Qs all = aux_rationals(G);
     std::vector<Qs> M, W;
+    M.reserve(n);
+    W.reserve(n);
     for (std::size_t k = 0; k < n; ++k) {
         M.emplace_back(all.begin() + std::ptrdiff_t(k * n),
                        all.begin() + std::ptrdiff_t((k + 1) * n));

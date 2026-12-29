@@ -65,7 +65,6 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
-#include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 

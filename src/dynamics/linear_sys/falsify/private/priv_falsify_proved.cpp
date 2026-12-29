@@ -32,6 +32,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
@@ -43,6 +44,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <tuple>
 #include <vector>
 
 using cora::tensor::Expr;
@@ -76,8 +78,9 @@ std::vector<Violation> aux_violations(const std::vector<FalsifySpec> &specs, dou
             }
         }
     }
-    std::stable_sort(out.begin(), out.end(), [](const Violation &a, const Violation &b) {
-        return a.robustness < b.robustness;
+    // ties by the time, then by the place of the set in the list
+    std::sort(out.begin(), out.end(), [](const Violation &a, const Violation &b) {
+        return std::tie(a.robustness, a.time, a.spec) < std::tie(b.robustness, b.time, b.spec);
     });
     return out;
 }

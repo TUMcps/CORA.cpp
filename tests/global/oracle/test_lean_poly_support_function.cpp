@@ -18,6 +18,7 @@
 
 #include "con_poly_zono_oracle_testing.h"
 #include "cora/global/oracle/con_poly_zono.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"

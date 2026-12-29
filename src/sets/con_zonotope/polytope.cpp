@@ -38,10 +38,14 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
-#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 

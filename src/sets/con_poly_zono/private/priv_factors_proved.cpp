@@ -26,6 +26,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "global/exact_rational.h"
 #include "sets/con_poly_zono/private/priv.h"
 #include "sets/cont_set/private/priv_require_proved.h"
@@ -33,6 +35,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace cora::sets {

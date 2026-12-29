@@ -32,6 +32,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "constructor_testing.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/con_zonotope_programs.h"
@@ -210,6 +211,7 @@ void aux_con_zonotopes(oracle::Random &rnd) {
 void aux_bundles(oracle::Random &rnd) {
     for (const int64_t n : {2, 3}) {
         const Zonotope Z = rnd.zonotope(n, n + 1);
+        // two members with a common center, and one
         const ZonoBundle B({Z, Zonotope(Z.center(), rnd.matrix(n + 1, n))});
         const ZonoBundle C = ZonoBundle::from(rnd.zonotope(n, n + 1));
         const ZonoBundle R = B.unite(C);

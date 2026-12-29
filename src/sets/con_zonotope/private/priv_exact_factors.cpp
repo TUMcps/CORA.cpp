@@ -50,6 +50,7 @@
 
 #include "sets/con_zonotope/private/priv_exact_factors.h"
 #include "cora/global/linprog.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/exact_rational.h"
 #include "sets/con_zonotope/private/priv.h"

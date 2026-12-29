@@ -108,10 +108,10 @@ void aux_curved_sets(const std::string &what, Rng &rng, int64_t n, double scale)
         aux_random(what + ": an ellipsoid of rank " + std::to_string(rank), E,
                    {"standard", "extreme"});
     }
-    const ConPolyZono cPZ(aux_vector(rng, n, scale), aux_matrix(rng, 3, n, scale),
-                          {{1, 0}, {0, 1}, {1, 1}}, Tensor({{1.0, 1.0}}), Tensor({0.5}),
-                          {{2, 0}, {0, 1}}, Tensor::zeros({0, n}), {0, 1});
-    aux_random(what + ": a constrained polynomial zonotope", cPZ, {"standard", "extreme"});
+    const ConPolyZono constrained(aux_vector(rng, n, scale), aux_matrix(rng, 3, n, scale),
+                                  {{1, 0}, {0, 1}, {1, 1}}, Tensor({{1.0, 1.0}}), Tensor({0.5}),
+                                  {{2, 0}, {0, 1}}, Tensor::zeros({0, n}), {0, 1});
+    aux_random(what + ": a constrained polynomial zonotope", constrained, {"standard", "extreme"});
     const Zonotope flat(aux_vector(rng, 2, scale), aux_matrix(rng, 4, 2, scale));
     aux_random(what + ": a polygon", Polygon(flat.vertices()), {"standard"});
     const Zonotope Z(aux_vector(rng, n, scale), aux_matrix(rng, n + 1, n, scale));

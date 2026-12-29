@@ -1,5 +1,4 @@
-// test_lean_nonlin_das_sys_newton - the solutions that Newton's method ends at, proved by the
-// oracle
+// test_lean_nonlin_das_sys_newton - the solutions of Newton's method, proved by the oracle
 //
 // While results are checked, NonlinDASys::steady_state and consistent_initial_state return a point
 // only if priv_newton_test proves a solution near it. It is the oracle's nonlinDASys.newtonTest,
@@ -61,10 +60,12 @@ bool aux_answer(const NonlinearSys &sys, const Vec &c, const Vec &u, double r, c
     for (const Expr &e : sys.expressions()) {
         f.push(Json::parse(e.to_json(int(n), [](double x) { return lean::Tensor::encode(x); })));
     }
+    // the inverse row by row
     for (std::size_t i = 0; i < c.size(); ++i) {
         const auto from = R.begin() + std::ptrdiff_t(i * c.size());
         rows.push(lean::wire_scalars(Vec(from, from + std::ptrdiff_t(c.size()))));
     }
+    // a system without states
     const Json request = Json::object()
                              .set("op", "nonlinDASys.newtonTest")
                              .set("dtype", lean::dtype())

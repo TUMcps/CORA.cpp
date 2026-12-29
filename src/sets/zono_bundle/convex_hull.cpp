@@ -37,6 +37,7 @@
 #include "sets/con_zonotope/private/priv_held.h"
 
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 

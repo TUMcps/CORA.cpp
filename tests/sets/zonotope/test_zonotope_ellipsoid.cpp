@@ -82,11 +82,13 @@ void norm_based_corners(const std::string &b) {
         const int64_t n = 2 + k % 2, m = n + 3;
         const Tensor G = Tensor::from_data(rng.normal(std::size_t(n * m), 1.0), {m, n});
         const Zonotope Z(Tensor::zeros({n}), G);
+        // the largest value of the quadratic form over the corners
         const auto farthest = [&](const Ellipsoid &E) {
             const Tensor inverse = E.Q().pinv();
             double most = 0.0;
             for (int64_t signs = 0; signs < int64_t(1) << m; ++signs) {
                 std::vector<double> s;
+                s.reserve(std::size_t(m));
                 for (int64_t j = 0; j < m; ++j) {
                     s.push_back((signs >> j) % 2 == 0 ? 1.0 : -1.0);
                 }
@@ -95,6 +97,7 @@ void norm_based_corners(const std::string &b) {
             }
             return most;
         };
+        // the norm
         const double tight = farthest(Z.ellipsoid("outer:norm"));
         check(tight <= 1.0 + 1e-9 && tight >= 1.0 - 1e-6, b + ": outer:norm holds and touches");
         check(farthest(Z.ellipsoid("outer:norm_bnd")) <= 1.0 + 1e-9, b + ": outer:norm_bnd holds");

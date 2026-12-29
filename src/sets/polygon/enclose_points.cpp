@@ -37,7 +37,6 @@
 #include "sets/polygon/private/priv.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <string>
 #include <vector>
 

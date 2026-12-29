@@ -55,6 +55,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <string>
+#include <vector>
 
 
 namespace cora::sets {
@@ -100,7 +101,11 @@ Zonotope aux_checked(const Zonotope &R, const Zonotope &Z1, const Zonotope &Z2) 
     const std::vector<Zonotope> both{Z1, Z2};
     const HostConZonotope H = priv_host_con_zonotope(ZonoBundle(both).con_zonotope());
     // boxes that only touch up to rounding have no common point
-    return priv_is_empty(H) ? R : priv_proved_to_hold(R, {{H, both}});
+    if (priv_is_empty(H)) {
+        return R;
+    }
+    const std::vector<HeldSet> held{HeldSet{H, both}};
+    return priv_proved_to_hold(R, held);
 }
 
 /// An enclosure of the intersection of Z1 and Z2: exact for boxes, else by the method.

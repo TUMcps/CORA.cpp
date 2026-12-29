@@ -110,7 +110,11 @@ std::optional<ZonoBundle> aux_trivial(const ConZonotope &self) {
 
 /// The bundle; while the programs are checked, with members that are proved to hold the set.
 ZonoBundle aux_checked(const ConZonotope &cz, ZonoBundle B) {
-    return linprog_checked() ? priv_proved_to_hold(B, {{priv_host_con_zonotope(cz)}}) : B;
+    if (!linprog_checked()) {
+        return B;
+    }
+    const std::vector<HeldSet> held{HeldSet{priv_host_con_zonotope(cz)}};
+    return priv_proved_to_hold(B, held);
 }
 
 

@@ -28,6 +28,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "global/exact_rational.h"
 #include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/ellipsoid/private/priv.h"

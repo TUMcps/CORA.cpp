@@ -18,16 +18,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "constructor_testing.h"
 #include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/scalars.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -103,7 +107,7 @@ bool aux_answer(const Json &request) {
 /// The answer for a system by its trees; the lengths of the steps in continuous time.
 bool aux_answer(const std::vector<Expr> &f, const std::vector<Expr> &g, const HeldRun &run,
                 const RefutedSet &set) {
-    const auto n = int64_t(run.x0.numel());
+    const int64_t n = run.x0.numel();
     Json request =
         aux_request(run.dt.empty() ? "nonlinearSysDT.falsifyRun" : "nonlinearSys.falsifyRun", run,
                     set)
@@ -244,6 +248,7 @@ void aux_discrete(oracle::Random &rnd) {
               [&](const HeldRun &r, const RefutedSet &s) { return priv_refuted_run(sys, r, s); },
               [&](const HeldRun &r, const RefutedSet &s) { return aux_answer(sys, r, s); }},
              R0, U, 0.125, 1.25);
+    // a pendulum in steps, the output its state
     const double a = rnd.uniform(0.9, 1.1);
     const NonlinearSysDT map(
         [a](const Vars &x, const Vars &u) {
@@ -280,6 +285,7 @@ void aux_continuous(oracle::Random &rnd) {
          [&](const HeldRun &r, const RefutedSet &s) { return priv_refuted_run(linear, g, r, s); },
          [&](const HeldRun &r, const RefutedSet &s) { return aux_answer(f, g, r, s); }},
         R0, U, 0.25, 1.5);
+    // a pendulum, the output its state
     const double a = rnd.uniform(0.9, 1.1);
     const NonlinearSys flow(
         [a](const Vars &x, const Vars &u) { return Vars{x[1], -a * sin(x[0]) + u[0]}; }, 2, 1);

@@ -46,6 +46,7 @@
 #include "sets/polytope/private/priv.h"
 
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 

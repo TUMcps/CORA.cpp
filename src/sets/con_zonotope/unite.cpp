@@ -50,7 +50,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
@@ -146,6 +145,7 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
     const Zonotope Z = priv_union_linprog(iterative, support);
     // checked: it is proved to hold every set
     std::vector<HeldSet> held;
+    held.reserve(hosts.size());
     for (const HostConZonotope &H : hosts) {
         held.push_back({H});
     }
