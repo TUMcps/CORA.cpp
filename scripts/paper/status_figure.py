@@ -70,8 +70,7 @@ PARTIAL = ("reals", "one-sided")
 STRIPED = ("display",)
 # the segments that the legend names only while a bar has them: every function is translated and tested
 TRANSIENT = ("ported", "todo")
-# a status shown in another one's segment (the user, 2026-11-24: no untested segment); the lines of (b) that
-# no certificate test runs or whose function has an open miss are property tested (property_lines.py)
+# a status shown in another one's segment: every counted line and row is property tested (property_lines.py)
 MERGED = {"untested": "ported", "not_run": "property", "open_miss": "property"}
 # the ARCH categories, the row of the VNN-COMP instances, and the names of the groups in the figures
 CATEGORIES, VNN = bm.CATEGORIES, bm.VNN
