@@ -1,5 +1,5 @@
 {
- "coralean_commit": "b0c160b327db399a673f8f95b94f888ebbaab1af",
+ "coralean_commit": "12f7bc31a92d1e53e7800500aa183c04d16f1e36",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -4869,6 +4869,29 @@
     "coracpp/expr/diff"
    ]
   },
+  "global.exprAffine": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "ExprData.affineFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ExprData.affineFloat_eval",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the value of an affine expression is that of its coefficients and constant",
+   "tests": [
+    "tests/global/oracle/test_lean_spaceex_matrices.cpp"
+   ],
+   "rows": [
+    "others/spaceex2cora/eq2linSys",
+    "others/spaceex2cora/eq2linSysFlat",
+    "others/spaceex2cora/outputMatrices",
+    "others/spaceex2cora/outputMatricesComp2Comp"
+   ]
+  },
   "global.exprSubstitute": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
@@ -4883,10 +4906,20 @@
    "status": "proven",
    "note": "substituteFloat folds two constants only where the result is exact; the substituted tree evaluates as the original at the substituted states",
    "tests": [
-    "tests/global/oracle/test_lean_expr_substitute.cpp"
+    "tests/global/oracle/test_lean_expr_substitute.cpp",
+    "tests/global/oracle/test_lean_spaceex_instantiate.cpp"
    ],
    "rows": [
-    "coracpp/expr/substitute"
+    "coracpp/expr/substitute",
+    "others/spaceex2cora/AssignTemplate",
+    "others/spaceex2cora/InstantiateBC",
+    "others/spaceex2cora/InstantiateComponents",
+    "others/spaceex2cora/InstantiateNC",
+    "others/spaceex2cora/applyMappingToCondition",
+    "others/spaceex2cora/applyMappingToEquation",
+    "others/spaceex2cora/applyRenames",
+    "others/spaceex2cora/applySymMapping",
+    "others/spaceex2cora/resolveBinds"
    ]
   },
   "global.horizonStep": {
@@ -4979,6 +5012,96 @@
    ],
    "rows": [
     "coracpp/global/scalar_interval"
+   ]
+  },
+  "global.spaceexCondition": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "SpaceEx.conditionFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.SpaceEx.conditionFloat_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "note": "the condition holds exactly where the relation does; the difference of the sides is folded only where exact",
+   "tests": [
+    "tests/global/oracle/test_lean_spaceex_condition.cpp"
+   ],
+   "rows": [
+    "others/spaceex2cora/parseCondition"
+   ]
+  },
+  "global.spaceexInitial": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "SpaceEx.initialSetFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.SpaceEx.initialSetFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, every point that meets the conditions lies in the interval",
+   "tests": [
+    "tests/global/oracle/test_lean_spaceex_sets.cpp"
+   ],
+   "rows": [
+    "others/spaceex2cora/eq2set",
+    "others/spaceex2cora/parseForbidden",
+    "others/spaceex2cora/parseInitial"
+   ]
+  },
+  "global.spaceexProduct": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "SpaceEx.productModes"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.SpaceEx.productModes_runs",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the location of a pair has the derivatives, the invariant and the steps of both; no arithmetic",
+   "tests": [
+    "tests/global/oracle/test_lean_spaceex_product.cpp"
+   ],
+   "rows": [
+    "others/spaceex2cora/ProductMerge",
+    "others/spaceex2cora/automatonProduct"
+   ]
+  },
+  "global.spaceexRegion": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
+   "lean": [
+    "SpaceEx.polytopeFloat",
+    "SpaceEx.levelSetFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.SpaceEx.polytopeFloat_mem",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.SpaceEx.levelSetFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, a point meets the conditions iff it lies in the polytope; a level set holds them at any scalar",
+   "tests": [
+    "tests/global/oracle/test_lean_spaceex_sets.cpp"
+   ],
+   "rows": [
+    "others/spaceex2cora/eq2set",
+    "others/spaceex2cora/parseForbidden",
+    "others/spaceex2cora/parseInitial"
    ]
   },
   "global.timeSetdiff": {
@@ -35951,6 +36074,183 @@
       "zonotope.randPoint"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spaceex_condition.cpp": {
+   "ops": [
+    "global.spaceexCondition"
+   ],
+   "certified": true,
+   "rows": {
+    "others/spaceex2cora/parseCondition": {
+     "ops": [
+      "global.spaceexCondition"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spaceex_instantiate.cpp": {
+   "ops": [
+    "global.exprSubstitute"
+   ],
+   "certified": true,
+   "rows": {
+    "others/spaceex2cora/AssignTemplate": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/InstantiateBC": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/InstantiateComponents": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/InstantiateNC": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/applyMappingToCondition": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/applyMappingToEquation": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/applyRenames": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/applySymMapping": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/resolveBinds": {
+     "ops": [
+      "global.exprSubstitute"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spaceex_matrices.cpp": {
+   "ops": [
+    "global.exprAffine"
+   ],
+   "certified": true,
+   "rows": {
+    "others/spaceex2cora/eq2linSys": {
+     "ops": [
+      "global.exprAffine"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/spaceex2cora/eq2linSysFlat": {
+     "ops": [
+      "global.exprAffine"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/spaceex2cora/outputMatrices": {
+     "ops": [
+      "global.exprAffine"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/spaceex2cora/outputMatricesComp2Comp": {
+     "ops": [
+      "global.exprAffine"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spaceex_product.cpp": {
+   "ops": [
+    "global.spaceexProduct"
+   ],
+   "certified": true,
+   "rows": {
+    "others/spaceex2cora/ProductMerge": {
+     "ops": [
+      "global.spaceexProduct"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/spaceex2cora/automatonProduct": {
+     "ops": [
+      "global.spaceexProduct"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spaceex_sets.cpp": {
+   "ops": [
+    "global.spaceexInitial",
+    "global.spaceexRegion"
+   ],
+   "certified": true,
+   "rows": {
+    "others/spaceex2cora/eq2set": {
+     "ops": [
+      "global.spaceexInitial",
+      "global.spaceexRegion"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/spaceex2cora/parseForbidden": {
+     "ops": [
+      "global.spaceexInitial",
+      "global.spaceexRegion"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/spaceex2cora/parseInitial": {
+     "ops": [
+      "global.spaceexInitial",
+      "global.spaceexRegion"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

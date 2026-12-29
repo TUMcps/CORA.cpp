@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("b0c160b327db399a673f8f95b94f888ebbaab1af")
+PROOF_COMMIT("12f7bc31a92d1e53e7800500aa183c04d16f1e36")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -840,6 +840,13 @@ PROOF_OP(
     "ExprData.eval_powIntFloat;CORALean.ExprData.eval_powRealFloat;CORALean.ExprData.diffFloat_"
     "hasDerivAt",
     "")
+PROOF_OP(
+    "global.exprAffine",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the value of an affine expression "
+    "is that of its coefficients and constant",
+    "",
+    "")
 PROOF_OP("global.exprSubstitute", proven, "", "CORALean.ExprData.eval_substituteFloat", "")
 PROOF_OP("global.horizonStep", proven, "", "CORALean.Reach.horizonStep_covers", "")
 PROOF_OP("global.linprog", proven, "", "CORALean.LinProg.certify_sound", "")
@@ -849,6 +856,22 @@ PROOF_OP(
     proven,
     "",
     "CORALean.scalarPlusFloat_mem;CORALean.scalarTimesFloat_mem",
+    "")
+PROOF_OP("global.spaceexCondition", proven, "", "CORALean.SpaceEx.conditionFloat_holds", "")
+PROOF_OP(
+    "global.spaceexInitial",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, every point that meets the "
+    "conditions lies in the interval",
+    "",
+    "")
+PROOF_OP("global.spaceexProduct", proven, "", "CORALean.SpaceEx.productModes_runs", "")
+PROOF_OP(
+    "global.spaceexRegion",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, a point meets the conditions iff it "
+    "lies in the polytope; a level set holds them at any scalar",
+    "",
     "")
 PROOF_OP(
     "global.timeSetdiff",
@@ -6918,6 +6941,29 @@ PROOF_ROW(
 PROOF_ROW("others/simulation/simulate", "", "markovChain.simulate", "")
 PROOF_ROW("others/simulation/simulateOptimized", "", "markovChain.simulate", "")
 PROOF_ROW("others/simulation/simulation", "", "markovChain.marginal markovChain.simulate", "")
+PROOF_ROW("others/spaceex2cora/AssignTemplate", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/InstantiateBC", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/InstantiateComponents", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/InstantiateNC", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/ProductMerge", "", "global.spaceexProduct", "")
+PROOF_ROW("others/spaceex2cora/applyMappingToCondition", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/applyMappingToEquation", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/applyRenames", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/applySymMapping", "", "global.exprSubstitute", "")
+PROOF_ROW("others/spaceex2cora/automatonProduct", "", "global.spaceexProduct", "")
+PROOF_ROW("others/spaceex2cora/eq2linSys", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/eq2linSysFlat", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/eq2set", "", "global.spaceexInitial global.spaceexRegion", "")
+PROOF_ROW("others/spaceex2cora/outputMatrices", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/outputMatricesComp2Comp", "", "global.exprAffine", "")
+PROOF_ROW("others/spaceex2cora/parseCondition", "", "global.spaceexCondition", "")
+PROOF_ROW(
+    "others/spaceex2cora/parseForbidden",
+    "",
+    "global.spaceexInitial global.spaceexRegion",
+    "")
+PROOF_ROW("others/spaceex2cora/parseInitial", "", "global.spaceexInitial global.spaceexRegion", "")
+PROOF_ROW("others/spaceex2cora/resolveBinds", "", "global.exprSubstitute", "")
 PROOF_ROW(
     "specification/atomicProposition/atomicProposition",
     "",
