@@ -57,6 +57,96 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
   `device`). The gradients are written out (CORA's backprop), not taken from autograd: library code
   does not ask which backend it runs on, and the same code then runs on lean and eigen too.
 
+### Outward rounding
+
+`outward_rounding` `on` counts the rounding of every step against "unsat"; `auto`, the default, is on
+for a network on the backend lean alone. The products stay as they are (rounded to nearest, in any
+order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
+or an offset. Everything is in float64. **Status: the formulas below are derived by hand, the code
+does not follow them yet, and nothing here is proven.**
+
+**The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
+to zero). For a sum of `k` products (a bias counts as one), whose sizes `|W| |x| + |b|` add up to `M`,
+computed to nearest as well, and `N` operations behind one entry:
+
+    e(k, M; N) = 2 (k + 4) u M + 4 N t        for (k + 4) u <= 2^-10; NaN counts as +inf
+
+The exact error is at most `g (|W| |x| + |b|) + N t` with `g = k u / (1 - k u)`. The factor 2 pays for
+the rounding of `M`, of `e` and of adding `e` to a sum of at most `M`. `up(S)` stands for
+`S + e(k, S; k)`, the upper bound of a computed sum of `k` nonnegative numbers.
+
+**The set.** `(c, G, dr)` is `{c + G' beta + p : |beta| <= 1, |p| <= dr}` with `r` generators `G_i` and
+`m = up(|c| + sum_i |G_i| + dr)`, the largest size of a value in it. After each step the set of the
+stored numbers contains the exact image of the set of the stored numbers before it.
+
+| Step | Computed | Bound of the rounding, and where it goes |
+|---|---|---|
+| an interval `[lo, hi]` as center and radius | `x = (lo + hi) / 2`, `rad = max(hi - x, x - lo)` | `rad + e(2, abs(lo) + abs(hi); 3)` |
+| linear layer with residuals, `k` terms in all | `W c + b`, `W G_i`, `abs(W) dr` | `e_lin = e(k + r + 4, abs(W) m + abs(b); k (r + 2))`, to `dr` |
+| bounds of a layer's input | `l = c - s`, `h = c + s`, `s = sum_i abs(G_i) + dr` | both ends out by `e(r + 3, abs(c) + s; r + 3)` |
+| clamps, given bounds, slopes, multipliers, split points | any numbers | none: sound for every value |
+| line `a z + o +- d` of a ReLU on `[l, h]` | the ends of `relu(z) - a z` at `l`, `0`, `h` | `d + e(8, (1 + abs(a)) max(abs(l), abs(h)); 8)` |
+| line of a product, for each scale `s` of the two | `S^2 / 4`, `-D^2 / 4`, the centers' product | `d + e(2 r + 16, T_1^2 + T_s^2 + abs(c_a c_b); 4 r + 16)`, `T_s = up(s A + B / s)` |
+| line of another activation | the ends of `f(z) - a z` | **open**: the accuracy of the library's `f`, and of the point where the end is taken |
+| the line applied | `a c + o`, `a G_i`, `abs(a) dr` | `e_act = e(r + 6, abs(a) m + abs(o) + d; 3 r + 6)`, to `dr` |
+| lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(n + r + 4, abs(A) m + abs(b); n (r + 2))` |
+
+`A` and `B` are the 1-norm radii of the product's two operands. `T_s`, not the resulting interval,
+bounds the rounding: `S` or `D` may cancel, and the interval takes the better scale at each end.
+
+**The backward pass** (CROWN, its slopes, crown-bab's nodes with their multipliers). `L_k` are the rows'
+coefficients of layer `k`'s output, any numbers; `m_x`, `m_z` bound the sizes of the layer's input and
+of the activation's input on the set.
+
+| Step | Computed | Taken from the constant |
+|---|---|---|
+| lines `a_l, o_l` below, `a_h, o_h` above; a split's multiplier | `L+ a_l + L- a_h (+ s max(b, 0))`, `L+ o_l + L- o_h` | `up(abs(L) e(n + 6, a m_z + o; 4))` with `a, o` the larger sizes of the two lines (and `abs(b) m_z` with them) |
+| linear layer, `n` outputs | `L W`, `L b` | `up(abs(L) e(n + 4, abs(W) m_x + abs(b); n)) + 4 n t sum(m_x)` |
+| the sum of the constants, `j` of them | `C` | `e(j, sum abs(C_i); j)` |
+| the input interval, `n0` inputs | `L_0 x - abs(L_0) rad` | `e(2 n0 + 4, abs(L_0) (abs(x) + rad); 2 n0)` |
+
+A pass on converted records or on windows takes the same vectors, converted or gathered.
+
+**The constraints** (`zonotack`): rows `C beta <= d` over `|beta| <= 1`. An error of `C` moves a row by
+at most the sum of its entries' errors, so everything goes to `d`.
+
+| Step | Computed | Added to `d` |
+|---|---|---|
+| the unsafe set `A y <= b` | `C = A G`, `d = b - A c + abs(A) dr + margin` | `e_out + e(3, abs(margin) + abs(d); 3)` |
+| a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none: both children take the same number, so they cover every `beta` |
+| a split that is remembered | the same `+ dr` | `e(3, abs(p) + abs(c) + dr; 3)`; `dr` is above 0 here, so the row is always raised (`remember_point_splits_only` has no point center left) |
+| the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
+| a factor's bound, `q` factors, box `[f_l, f_h]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 4, abs(d) + sum_k abs(C_k) max(abs(f_l), abs(f_h)); 2 q)` before the division, then the end one float64 step outward |
+| the box as center and radius | `f_c`, `f_r` as an interval above | as above; within `[-1, 1]` |
+| the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q)` |
+| the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r); 2 q0)`, to the input's `dr` |
+
+A child is empty only if some `f_l > f_h` after these steps, or a held side is out of reach:
+`c + dr + sum_i abs(G_i) + e(r + 3, ...) < 0`. A bound that is not finite is no bound; it never makes a
+child empty.
+
+**The multipliers** (relu-bab, and its test for empty nodes): `L(v) = -|w + v C|_1 - v d` for any
+`v >= 0`, over `j` rows and `q` factors.
+
+| Step | Computed | Bound of the rounding |
+|---|---|---|
+| a row from a neuron's input and output rows | `C = a G_in + g G_out`, `d` from the centers, radii and the chord | `e_row = e(6, abs(a) abs(G_in)_1 + abs(g) abs(G_out)_1 + the sizes in d; 3 q + 8)`, to `d` |
+| the chord above, any slope `s >= 0` | offset `max(-s l, h - s h)` | in `e_row` with `(1 + s) max(abs(l), abs(h))` |
+| `L(v)` | the sums | less `up(v e_row) + e(q + 2 j + 6, abs(w)_1 + v (abs(C)_1 + abs(d)); q (j + 2))` |
+
+**affine-bab.** A neuron's input is `z = A z' + c +- w`, `w` from the backward pass that made the form;
+likewise the row with `w_0`. The split neuron's own factor is replaced by its form of `z`.
+
+| Step | Computed | Bound of the rounding |
+|---|---|---|
+| half the chord's offset `h` | `o_h / 2` | rounded up by the line's `e` |
+| a node's value at multipliers `p, q >= 0` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w) + w_0 + e(2 (n + D + 16), sizes; n D)` |
+| an empty side | `b > a_1` | only if `b > up(a_1) + w + e(n + 3, abs(c) + abs(l) + abs(h); 3)`, no absolute slack |
+
+**Not in the table yet:** the softmax's upper line (`crown_softmax_lse`), a product's planes
+(`crown_product_steps`), the image that a layer reads of its source's interval, and the smooth
+activations. Until they have a row, `on` refuses a network or an option that needs them.
+
 ## The front end (Python)
 
 ```
