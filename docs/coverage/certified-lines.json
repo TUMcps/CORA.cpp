@@ -4158,7 +4158,7 @@
   },
   "src/nn/neural_network/private/priv_activation_box.cpp": {
    "sha256": "d6568e8dc86be33840da507513b73075fbe420a3f791f298c6b4312c25055512",
-   "lines": [ 75, 77, 80, 82, 95, 97 ],
+   "lines": [ 48, 50, 51, 52, 55, 56, 57, 58, 75, 77, 80, 82, 83, 84, 85, 87, 95, 97 ],
    "functions": [ [ 48, 52 ], [ 55, 59 ], [ 62, 67 ], [ 75, 99 ] ]
   },
   "src/nn/neural_network/private/priv_activation_derivative.cpp": {
