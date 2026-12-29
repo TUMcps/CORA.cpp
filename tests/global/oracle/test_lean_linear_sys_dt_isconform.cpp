@@ -13,7 +13,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSysDT/isconform_dyn.m [one-sided]
-// ORACLE: contDynamics/@contDynamics/isconform.m [one-sided]
+// ORACLE: contDynamics/@contDynamics/isconform.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

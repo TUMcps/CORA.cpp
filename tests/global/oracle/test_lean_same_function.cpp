@@ -13,11 +13,11 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/isequal.m [one-sided]
-// ORACLE: contDynamics/@nonlinearSys/eq.m [one-sided]
-// ORACLE: contDynamics/@nonlinearSys/ne.m [one-sided]
+// ORACLE: contDynamics/@nonlinearSys/eq.m
+// ORACLE: contDynamics/@nonlinearSys/ne.m
 // ORACLE: hybridDynamics/@nonlinearReset/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@nonlinearReset/eq.m [one-sided]
-// ORACLE: hybridDynamics/@nonlinearReset/ne.m [one-sided]
+// ORACLE: hybridDynamics/@nonlinearReset/eq.m
+// ORACLE: hybridDynamics/@nonlinearReset/ne.m
 // ORACLE: contSet/@levelSet/isequal.m [one-sided]
 // ORACLE: contSet/@levelSet/compact_.m
 

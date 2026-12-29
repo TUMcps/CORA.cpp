@@ -14,9 +14,9 @@
 // Reviewed:      ---
 
 // ORACLE: contSet/@spectraShadow/contains_.m [one-sided]
-// ORACLE: contSet/@spectraShadow/isBounded.m [one-sided]
+// ORACLE: contSet/@spectraShadow/isBounded.m
 // ORACLE: contSet/@spectraShadow/isFullDim.m [one-sided]
-// ORACLE: contSet/@spectraShadow/representsa_.m [one-sided]
+// ORACLE: contSet/@spectraShadow/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

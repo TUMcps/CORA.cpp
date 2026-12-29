@@ -12,17 +12,17 @@
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@transition/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@transition/eq.m [one-sided]
-// ORACLE: hybridDynamics/@transition/ne.m [one-sided]
+// ORACLE: hybridDynamics/@transition/eq.m
+// ORACLE: hybridDynamics/@transition/ne.m
 // ORACLE: hybridDynamics/@location/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@location/eq.m [one-sided]
-// ORACLE: hybridDynamics/@location/ne.m [one-sided]
+// ORACLE: hybridDynamics/@location/eq.m
+// ORACLE: hybridDynamics/@location/ne.m
 // ORACLE: hybridDynamics/@hybridAutomaton/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@hybridAutomaton/eq.m [one-sided]
-// ORACLE: hybridDynamics/@hybridAutomaton/ne.m [one-sided]
+// ORACLE: hybridDynamics/@hybridAutomaton/eq.m
+// ORACLE: hybridDynamics/@hybridAutomaton/ne.m
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/isequal.m [one-sided]
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/eq.m [one-sided]
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/ne.m [one-sided]
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/eq.m
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/ne.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
