@@ -11,12 +11,15 @@ by points that are computed over the rationals (fractions), never by CORA++ itse
 
 An error is a refusal and a good answer. A difference of the rounding of the largest term is none.
 
+With SEARCH_COARSE=1 the rounding is that of the largest number of the whole set, not of the
+coordinate: what stays is wrong beyond the rounding of the largest term.
+
 Syntax:
-    PYTHONPATH=build/dev python3 scripts/search_extreme.py [--cases N] [--only PATTERN]
-        [--backend eigen|lean] [--seed S] [--out FILE]
+          PYTHONPATH=build/dev python3 scripts/search_extreme.py [--cases N] [--only PATTERN]
+          PYTHONPATH=build/dev python3 scripts/search_extreme.py --backend lean --out FILE
 
 Outputs:
-    a count of cases per family and class, and the first witness of every kind of finding
+          a count of cases per family and class, and the first witness of every kind of finding
 """
 
 # Authors:       Claude Sonnet 5.6
@@ -25,6 +28,8 @@ Outputs:
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+# ruff: noqa: B007, B023, B905
 
 import argparse
 import itertools
@@ -37,9 +42,9 @@ import sys
 import tempfile
 from fractions import Fraction as F
 
+import cora
 import numpy as np
 
-import cora
 
 # a module of more families imports the helpers of this one, also when it runs as the script
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -78,10 +83,12 @@ class Draw:
         if r.random() < zero:
             return 0.0
         e = self.exponent() if e is None else e
+        # a signed quarter mantissa times a power of two
         m = r.choice([1, 2, 3, 5, 7, -1, -2, -3, -5, -7]) / 4.0
         value = m * math.ldexp(1.0, max(-1072, min(1022, e)))
         return value
 
+    # arrays of numbers of one class
     def vector(self, n, zero=0.1):
         # half of the time one scale for the whole vector, else one per entry
         e = self.exponent() if self.rng.random() < 0.5 else None
@@ -96,6 +103,7 @@ class Draw:
                         dtype=float).reshape(h, n)
 
 
+# numbers as rationals
 def finite(*arrays):
     return all(np.all(np.isfinite(np.asarray(a, dtype=float))) for a in arrays)
 
@@ -125,9 +133,11 @@ def exact_double(q):
 class Pts:
     """A set given by numbers, with points of it over the rationals and the size of its terms."""
 
+    # the object, its points over the rationals and the size of every coordinate
     def __init__(self, obj, points, size, text, rows=None):
         self.obj, self.points, self.size, self.text, self.rows = obj, points, size, text, rows
 
+    # whether a point is surely outside, for the claims of containment
     def outside(self, q):
         """Whether q lies clearly outside: beyond a row of a polytope, else beyond the box of the
         sizes, which holds the whole set."""
@@ -145,6 +155,7 @@ def arr(x):
         "inf", "np.inf")
 
 
+# a zonotope and its points for factors of 1, -1 and 1/2
 def zonotope(d, n=2, h=None):
     h = d.rng.choice([1, 2, 3, 5]) if h is None else h
     c = d.vector(n)
@@ -166,6 +177,7 @@ def interval(d, n=2):
     lo, hi = np.fmin(a, b), np.fmax(a, b)
     I = cora.sets.Interval(lo, hi)
     points, size = [], [F(0)] * n
+    # the corners and some points between them
     if finite(lo, hi):
         lq, hq = fr(lo), fr(hi)
         size = [max(abs(x), abs(y)) for x, y in zip(lq, hq)]
@@ -174,6 +186,7 @@ def interval(d, n=2):
     return Pts(I, points, size, "cora.sets.Interval(%s, %s)" % (arr(lo), arr(hi)))
 
 
+# a polytope whose points are known over the rationals
 def polytope(d, n=2):
     """A box or a simplex-like polytope with scaled rows around points that are known."""
     for _ in range(50):
@@ -186,6 +199,7 @@ def polytope(d, n=2):
             rows = [[1, 1], [1, -1], [-1, 1], [-1, -1]] if n == 2 else rows
         A, b, ok = [], [], True
         widths = [abs(F(v)) for v in np.nan_to_num(d.vector(n))]
+        # every row with its own scale, kept only if it is exact
         for row in rows:
             s = F(d.scale())
             arow = [F(v) * s for v in row]
@@ -198,6 +212,7 @@ def polytope(d, n=2):
         if ok:
             P = cora.sets.Polytope(np.array(A), np.array(b))
             points = [fr(p0)]
+            # the corners of the widths that the rows keep
             for signs in itertools.product([-1, 0, 1], repeat=n):
                 q = [F(float(p0[i])) + signs[i] * widths[i] for i in range(n)]
                 if all(dot(fr(a), q) <= F(bi) for a, bi in zip(A, b)):
@@ -226,12 +241,14 @@ def ellipsoid(d, n=2):
         rq = [F(v) for v in r]
         exact = all(F(float(Q[i, i])) == rq[i] ** 2 for i in range(n))
         if exact:
+            # the rational points of the unit circle
             units = [(1, 0), (0, 1), (-1, 0), (0, -1), (F(3, 5), F(4, 5)), (F(-4, 5), F(-3, 5))]
             points = [[F(float(q[i])) + rq[i] * u[i] for i in range(n)] for u in units]
             size = [abs(F(float(q[i]))) + rq[i] for i in range(n)]
     return Pts(E, points, size, "cora.sets.Ellipsoid(%s, %s)" % (arr(q), arr(Q)))
 
 
+# constraints that a known factor meets
 def con_zonotope(d, n=2):
     """{c + G beta : A beta = b, |beta| <= 1} with a known beta0 per point."""
     h = 3
@@ -248,6 +265,7 @@ def con_zonotope(d, n=2):
     b = np.array([float(rhs)])
     cZ = cora.sets.ConZonotope(c, G, A, b)
     points, size = [], [F(0)] * n
+    # the point of the known factor
     if finite(c, G):
         cq, Gq = fr(c), [fr(row) for row in G]
         size = [abs(cq[i]) + sum(abs(g[i]) for g in Gq) for i in range(n)]
@@ -304,6 +322,7 @@ class Finding(Exception):
 
 
 def directions(n, rng):
+    # both axes of every coordinate and three diagonals
     out = []
     for i in range(n):
         for s in (1, -1):
@@ -313,6 +332,7 @@ def directions(n, rng):
     return out
 
 
+# the support of a result, over the rationals
 def upper_bound(S, d):
     """An upper bound of d'x over the result S, over the rationals; None if S is unbounded or
     cannot be judged; raises on a NaN."""
@@ -325,6 +345,7 @@ def upper_bound(S, d):
         if c.ndim != 1:
             return None
         return dot(d, fr(c)) + sum(abs(dot(d, fr(g))) for g in G.reshape(-1, c.size))
+    # an interval: the bound that the sign of the direction picks
     if kind == "Interval":
         lo, hi = np.asarray(S.inf, float).reshape(-1), np.asarray(S.sup, float).reshape(-1)
         no_nan(lo, hi)
@@ -354,6 +375,8 @@ def check_set(S, points, size, rng, inputs_finite=True):
     if not inputs_finite or not points:
         return
     n = len(points[0])
+    if os.environ.get("SEARCH_COARSE"):  # rounding of the largest term of the whole set
+        size = [max(size)] * n
     kind = type(S).__name__
     if kind == "Polytope":
         A, b, Ae, be = (np.asarray(v, float) for v in (S.A, S.b, S.Ae, S.be))
@@ -364,8 +387,13 @@ def check_set(S, points, size, rng, inputs_finite=True):
                     raise Finding("small", "a row with b = -inf")
                 continue
             aq = fr(a)
+            # a row of rounding noise: the exact row is 0 <= 0
+            if max(map(abs, aq)) <= F(1, 2**45) and abs(F(float(bi))) <= F(1, 2**45) * max(1, max(size)):
+                continue
             for p in points:
-                if dot(aq, p) > F(float(bi)) + slack_of(aq, size) + ROUNDING * abs(F(float(bi))):
+                # the rounding of a normal reaches every coordinate of the point
+                turned = F(1, 2**45) * max(map(abs, aq)) * sum(size)
+                if dot(aq, p) > F(float(bi)) + slack_of(aq, size) + turned + ROUNDING * abs(F(float(bi))):
                     raise Finding("small", "A x <= b cuts off %s: row %s <= %s" % (
                         [to_float(v) for v in p], a.tolist(), float(bi)))
         for a, bi in zip(Ae, be):
@@ -467,6 +495,7 @@ def claims_false_point(case, S, name):
     # inside: a point of the set that is a double
     for q in ([] if name == "PolyZonotope" else S.points):
         p = np.array([to_float(v) for v in q])
+        # only a point that a double holds exactly
         if finite(p) and all(F(float(a)) == b for a, b in zip(p, q)):
             def judge(r, p=p):
                 if not np.all(np.asarray(r)):
@@ -476,6 +505,7 @@ def claims_false_point(case, S, name):
             break
 
 
+# a result with a point must not read as empty
 def nonempty(case, S, name, what, call):
     """A result that has a point must not read as empty."""
     def judge(r):
@@ -493,6 +523,7 @@ def check_queries(case, S, name):
     if not S.points:
         return
     n = len(S.points[0])
+    # the support function in some directions
     for d in directions(n, case.rng)[:4] + directions(n, case.rng)[-2:]:
         top = max(dot(d, p) for p in S.points)
 
@@ -510,6 +541,7 @@ def check_queries(case, S, name):
             np.array(d, float)), judge)
 
 
+# every conversion of the set holds its points
 def check_conversions(case, S, name):
     if not S.points:
         return
@@ -521,6 +553,7 @@ def check_conversions(case, S, name):
             continue
         case.try_(name + "." + conv, lambda conv=conv: getattr(S.obj, conv)(),
                   lambda r: check_set(r, S.points, S.size, case.rng))
+    # the vertices span the set
     if hasattr(S.obj, "vertices") and len(S.points[0]) == 2:
         def judge(V):
             V = np.asarray(V, float)
@@ -537,6 +570,7 @@ def check_conversions(case, S, name):
                     raise Finding("small", "vertices end at %r in %s, a point lies at %r" % (
                         to_float(h), d, to_float(top)))
         case.try_(name + ".vertices", lambda: S.obj.vertices(), judge)
+    # the norm is at least that of every point
     if hasattr(S.obj, "norm"):
         def judge(r):
             v = float(np.asarray(r))
@@ -551,6 +585,7 @@ def check_conversions(case, S, name):
             case.try_(name + "." + q, lambda q=q: getattr(S.obj, q)())
 
 
+# every map of the set holds the images of its points
 def check_maps(case, S, name):
     """linear_map, plus, cart_prod, convex_hull, enclose, unite, quad_map and the reductions."""
     if not S.points:
@@ -565,6 +600,7 @@ def check_maps(case, S, name):
         size = img_size(M, S.size)
         case.try_(name + ".linear_map", lambda: obj.linear_map(M),
                   lambda r: check_set(r, pts, size, rng))
+    # a translation by a point
     v = d.vector(n)
     case.text.append("v = " + arr(v))
     if finite(v) and hasattr(obj, "plus"):
@@ -582,6 +618,7 @@ def check_maps(case, S, name):
     if hasattr(obj, "plus"):
         case.try_(name + ".plus(set)", lambda: obj.plus(other),
                   lambda r: check_set(r, [[a + b for a, b in zip(p, q)] for p, q in pairs], size, rng))
+    # a hull of both sets holds the points of both
     both = S.points[:5] + T.points[:5]
     wide = [max(a, b) for a, b in zip(S.size, T.size)]
     for op in ["convex_hull", "unite", "enclose"]:
@@ -608,6 +645,7 @@ def check_maps(case, S, name):
                     share_common(case, name, obj, Z2, p, S.size,
                                  [abs(F(float(c[i]))) + abs(F(float(G[0, i]))) + abs(F(float(G[1, i])))
                                   for i in range(n)])
+            # an interval around the point
             lo = np.minimum(pf, pf - np.abs(d.vector(n)))
             hi = np.maximum(pf, pf + np.abs(d.vector(n)))
             if finite(lo, hi):
@@ -630,6 +668,7 @@ def check_maps(case, S, name):
         check_zonotope_more(case, S, name)
 
 
+# two sets with a common point
 def share_common(case, name, obj, other, p, size, other_size):
     rng = case.rng
     both = [max(a, b) for a, b in zip(size, other_size)]
@@ -651,10 +690,12 @@ def share_common(case, name, obj, other, p, size, other_size):
                     raise Finding("wrong", "the intersection with %s reads as empty" % kind)
             case.try_("%s.intersect(%s)" % (name, kind), lambda: obj.intersect(other), judge_set)
             break
+    # the verdicts of specifications on the set
     if type(obj).__name__ in ("Zonotope", "Interval", "Polytope"):
         spec_checks(case, obj, p, name)
 
 
+# safe and unsafe sets at a known point
 def spec_checks(case, obj, p, name):
     """A safe set that p lies clearly outside of, and an unsafe set that holds p."""
     n = len(p)
@@ -674,6 +715,7 @@ def spec_checks(case, obj, p, name):
                     raise Finding("wrong", "%s satisfies the safe set x%d <= %r, a point has %r" % (
                         name, i, abs(pf[i]) / 2, pf[i]))
             case.try_(name + ".spec.safe_set", lambda: Spec.safe_set(P).check(obj), judge)
+    # an unsafe set at the point itself
     box = cora.sets.Interval(pf, pf)
     def judge_unsafe(r):
         if bool(r[0] if isinstance(r, tuple) else r):
@@ -692,6 +734,7 @@ def check_zonotope_more(case, S, name):
                 continue
             case.try_(name + ".reduce(%s)" % method, lambda: Z.reduce(method, order),
                       lambda r: check_set(r, S.points, S.size, rng))
+    # the halves together hold every point
     for op, call in [("split", lambda: Z.split()), ("split(1)", lambda: Z.split(0))]:
         def judge(halves):
             halves = list(halves)
@@ -709,6 +752,7 @@ def check_zonotope_more(case, S, name):
                 if bad == len(halves):
                     raise Finding("small", "no half holds %s" % [to_float(v) for v in p])
         case.try_(name + "." + op, call, judge)
+    # larger factors and compaction keep the points
     f = abs(d.number(zero=0.0))
     if math.isfinite(f) and f >= 1:
         case.try_(name + ".enlarge", lambda: Z.enlarge(f), lambda r: check_set(r, S.points, S.size, rng))
@@ -721,15 +765,17 @@ def check_zonotope_more(case, S, name):
         size = [sum(abs(F(float(Qs[k][i, j]))) * S.size[i] * S.size[j]
                     for i in range(n) for j in range(n)) for k in range(n)]
         case.try_(name + ".quad_map", lambda: Z.quad_map(Qs), lambda r: check_set(r, pts, size, rng))
+    # queries that return numbers
     case.try_(name + ".volume", lambda: Z.volume(), lambda v: no_nan(v))
     case.try_(name + ".minnorm", lambda: Z.minnorm())
     case.try_(name + ".rank", lambda: Z.rank())
     case.try_(name + ".ball_radius", lambda: Z.ball_radius(), lambda v: no_nan(v))
 
 
+# intervals have their functions checked value by value
 def interval_functions(case):
     """The elementwise functions and the arithmetic of intervals, at points of the operands."""
-    d, rng = case.d, case.rng
+    d = case.d
     A, B = case.make("interval"), case.make("interval")
     if not A.points:
         return
@@ -742,6 +788,7 @@ def interval_functions(case):
                 return
             lo, hi = np.asarray(r.inf, float).reshape(-1), np.asarray(r.sup, float).reshape(-1)
             no_nan(lo, hi)
+            # every value lies between the ends
             for v in vals:
                 for i, x in enumerate(v):
                     tol = ROUNDING * size[i] + UNDERFLOW
@@ -757,6 +804,7 @@ def interval_functions(case):
     a, b = A.obj, B.obj
     sum_size = [x + y for x, y in zip(A.size, B.size)]
     prod_size = [x * y for x, y in zip(A.size, B.size)]
+    # the arithmetic of intervals
     case.try_("Interval.plus", lambda: a.plus(b), judge_points(
         [[x + y for x, y in zip(p, q)] for p, q in pairs], sum_size))
     case.try_("Interval.minus", lambda: a.minus(b), judge_points(
@@ -770,6 +818,7 @@ def interval_functions(case):
         [[sum(p)] for p in A.points], [sum(A.size)]))
     case.try_("Interval.prod", lambda: a.prod(), judge_points(
         [[p[0] * p[1]] for p in A.points], [A.size[0] * A.size[1]]))
+    # matrices applied to an interval
     M = d.matrix(2, 2)
     case.text.append("M = " + arr(M))
     if finite(M):
@@ -781,6 +830,7 @@ def interval_functions(case):
         vals = [[x ** k for x in p] for p in A.points if k > 0 or all(p)]
         case.try_("Interval.power(%d)" % k, lambda k=k: a.power(k), judge_points(
             vals, [max([abs(v[i]) for v in vals] or [F(0)]) for i in range(2)]))
+    # the elementwise functions, at the points that have a value
     fns = {"exp": math.exp, "log": math.log, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos,
            "tan": math.tan, "tanh": math.tanh, "sinh": math.sinh, "cosh": math.cosh,
            "asin": math.asin, "acos": math.acos, "atan": math.atan, "asinh": math.asinh,
@@ -800,6 +850,7 @@ def interval_functions(case):
                     v.append(None)
             if all(y is not None for y in v):
                 values.append(v)
+        # the size of the values, at least 1
         size = [max([abs(v[i]) for v in values] + [F(1)]) * 2 ** 8 for i in range(2)]
         case.try_("Interval." + name, lambda name=name: getattr(a, name)(), judge_points(values, size))
     case.try_("Interval.atan2", lambda: a.atan2(b), judge_points(
@@ -812,6 +863,7 @@ def interval_functions(case):
 
 
 def family(name):
+    # one set of the kind, then queries, conversions and maps
     def run(case):
         S = case.make(name)
         cls = name
@@ -824,6 +876,7 @@ def family(name):
     return run
 
 
+# the families by name
 FAMILIES = {name: family(name) for name in MAKERS}
 FAMILIES["interval_functions"] = interval_functions
 
@@ -842,6 +895,7 @@ class Record:
     def count(self, key):
         self.counts[key] = self.counts.get(key, 0) + 1
 
+    # the first witness of a kind is kept, the others are counted
     def finding(self, kind, what, text, message):
         key = kind + " " + what
         entry = self.findings.setdefault(key, {"count": 0, "witness": list(text), "message": message})
@@ -866,9 +920,11 @@ def child(args):
     run = {**FAMILIES, **extra}[args.family]
     if args.backend == "lean":
         cora.set_default_backend("lean")
+    # the cases one after the other, saved after each, so that a crash keeps them
     for i in range(args.start, args.cases):
         with open(args.out + ".index", "w") as f:
             f.write(str(i))
+        # the same case for the same seed, family, class and number
         rng = random.Random("%s-%s-%s-%d" % (args.seed, args.family, args.cls, i))
         case = Case(Draw(rng, args.cls), record)
         record.count("cases")
@@ -898,6 +954,7 @@ def main():
     parser.add_argument("--cls", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--start", type=int, default=0, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    # a child runs one family and class
     if args.family:
         child(args)
         return
@@ -915,6 +972,7 @@ def main():
                    "--out", out, "--start", str(start), "--module", args.module]
             log = open(out + ".log", "w")
             running.append((subprocess.Popen(cmd, stdout=log, stderr=log), fam, cls, start, out))
+        # collect the processes that ended, and stop one whose case takes too long
         for entry in list(running):
             process, fam, cls, start, out = entry
             try:
@@ -933,6 +991,7 @@ def main():
                 with open(out) as f:
                     got = json.load(f)
                 merge(total, got, fam, cls)
+            # a process that died is a finding of its own
             if process.returncode != 0:
                 index = int(open(out + ".index").read()) if os.path.exists(out + ".index") else -1
                 current = open(out + ".current").read() if os.path.exists(out + ".current") else ""
@@ -944,6 +1003,7 @@ def main():
                 entry["count"] += 1
                 if 0 <= index < args.cases - 1 and entry["count"] < 20:
                     todo.append((fam, cls, index + 1))
+    # the report, to a file and to the screen
     report = json.dumps(total, indent=1)
     if args.out:
         with open(args.out, "w") as f:
@@ -956,6 +1016,7 @@ def main():
         print("tool", key, message[:300])
 
 
+# the counts and findings of one process
 def merge(total, got, fam, cls):
     for key, value in got["counts"].items():
         total["counts"]["%s/%s/%s" % (fam, cls, key)] = value + total["counts"].get(

@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 17.1 / 13.0 | 19.6 / 24 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 89 instances, 2110 of 2221 rows (95.0%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2108 of 2221 rows (94.9%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -402,7 +402,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | LALO20 W001 | 1 | 1 | 1.77 | 20/21 bit-exact, 1 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.25 |
 | LALO20 W005 | 1 | 1 | 9.98 | 20/21 bit-exact, 1 property | 21.9 | 17 | 17 (CORA) [c] | 1.70 |
 | LALO20 W01 | 1 | 1 | 229 | 29/30 bit-exact, 1 property | 208 | 248 | 248 (CORA) [c] | 1.08 |
-| TSPS25 | 1 | 1 | 42.0 | 28/30 bit-exact, 2 property | 312 | 299 | 299 (CORA) | 7.12 |
+| TSPS25 | 1 | 1 | 42.0 | 26/30 bit-exact, 4 property | 312 | 299 | 299 (CORA) | 7.12 |
 | LOVO25 | 1 | 1 [e] | 4.02 | 66/68 bit-exact, 2 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.39 |
 
 [a] TRAF22: JuliaReach's ARCH-COMP 2026 repeatability code (32 s, `vehicle.jl`) holds the disturbances w constant (w' = 0), where the problem lets them vary arbitrarily over time, as the report states (p. 58).
@@ -950,7 +950,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | TORA-reach-tanh | 46/47 | 1 | 44 |
 | TORA-remain | 47/48 | 1 | 44 |
 | TRAF22 | 28/29 | 1 | 32 |
-| TSPS25 | 28/30 | 2 | 31 |
+| TSPS25 | 26/30 | 4 | 31 |
 | Unicycle-reach | 37/38 | 1 | 44 |
 | Unicycle-reach-disturbance | 37/38 | 1 | 44 |
 | VCAS-middle-19.5 | 25/26 | 1 | 30 |

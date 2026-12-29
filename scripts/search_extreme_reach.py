@@ -5,7 +5,7 @@ systems x' = A x + u with a nilpotent or a diagonal A and x1' = a x1^2, x2' = b.
 that does not hold such a state, and a "verified" that such a state refutes, are findings.
 
 Syntax:
-    PYTHONPATH=build/dev python3 scripts/search_extreme.py --module search_extreme_reach
+          PYTHONPATH=build/dev python3 scripts/search_extreme.py --module search_extreme_reach
 """
 
 # Authors:       Claude Sonnet 5.6
@@ -15,14 +15,16 @@ Syntax:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+# ruff: noqa: B007, B023, B905
+
 import decimal
 import math
 from fractions import Fraction as F
 
-import numpy as np
-
 import cora
-from search_extreme import (Finding, arr, check_set, dot, finite, fr, to_float)
+import numpy as np
+from search_extreme import Finding, arr, check_set, dot, finite, fr, to_float
+
 
 decimal.getcontext().prec = 60
 decimal.getcontext().Emax = 10**9
@@ -47,6 +49,7 @@ def points_of(case, S, k=4):
     return S.points[:k]
 
 
+# every reachable set holds the states of its step
 def check_states(case, sets, states, size):
     """sets[k] holds every state of states[k]."""
     for k, (S, pts) in enumerate(zip(sets, states)):
@@ -57,6 +60,7 @@ def check_states(case, sets, states, size):
                 raise Finding(f.kind, "step %d: %s" % (k, f)) from None
 
 
+# a specification that a known state refutes
 def specs_refuted(case, name, call_verify, make_spec, states):
     """A safe set x_i <= b that a state breaks clearly: neither verify nor check says it holds."""
     pts = [p for group in states for p in group]
@@ -73,6 +77,7 @@ def specs_refuted(case, name, call_verify, make_spec, states):
         return
     a = np.zeros(n)
     a[i] = 1.0
+    # neither verify nor check may call it safe
     spec = make_spec(a, b)
 
     def judge(r):
@@ -86,8 +91,9 @@ def safe_spec(a, b):
     return cora.specification.Specification.safe_set(cora.sets.Polytope(a[None, :], np.array([b])))
 
 
+# discrete-time linear systems, iterated exactly
 def linear_dt(case):
-    d, rng = case.d, case.rng
+    d = case.d
     A = small_matrix(d)
     X0 = case.make("zonotope")
     U = case.make("zonotope", h=1)
@@ -102,6 +108,7 @@ def linear_dt(case):
         nxt = [[dot(Aq[i], p) + u[i] for i in range(2)] for p, u in zip(prev, U.points)]
         states.append(nxt)
         size.append([dot([abs(x) for x in Aq[i]], size[-1]) + U.size[i] for i in range(2)])
+    # the system and its problem
     sys = cora.dynamics.LinearSysDT(A, 0.5, np.eye(2))
     args = {"initial_set": X0.obj, "t_final": 0.5 * steps, "input_set": U.obj}
 
@@ -112,6 +119,7 @@ def linear_dt(case):
                   lambda s: s.check(sys.reach(**args)), safe_spec, states)
 
 
+# continuous linear systems with a closed-form solution
 def linear_ct(case):
     d, rng = case.d, case.rng
     diagonal = rng.random() < 0.5
@@ -130,6 +138,7 @@ def linear_ct(case):
         if not math.isfinite(a):
             a = 1.0
         A = np.array([[0.0, a], [0.0, 0.0]])
+    # the initial and the input set
     X0 = case.make("zonotope")
     U = case.make("zonotope", h=1)
     case.text.append("A = %s; h = %r" % (arr(A), float(h)))
@@ -150,6 +159,7 @@ def linear_ct(case):
                 ex = F(0) if e < -800 else aux_exp(e)
                 out.append(ex * p[i] + (ex - 1) / l * u[i])
             return out
+        # the nilpotent one: a polynomial in t
         a = F(float(A[0, 1]))
         return [p[0] + t * u[0] + a * (t * p[1] + t * t / 2 * u[1]), p[1] + t * u[1]]
 
@@ -169,6 +179,7 @@ def linear_ct(case):
     grid = [[s for s in (state(p, u, k * h) for p, u in pairs) if s] for k in range(steps + 1)]
     inner = [[s for s in (state(p, u, (k + F(j, 2)) * h) for p, u in pairs for j in (0, 1, 2)) if s]
              for k in range(steps)]
+    # every algorithm of the reach, then verify
     sys = cora.dynamics.LinearSys(A, np.eye(2))
     args = {"initial_set": X0.obj, "t_final": float(steps * h), "input_set": U.obj,
             "time_step": float(h)}
@@ -188,6 +199,7 @@ def linear_ct(case):
                   safe_spec, grid)
 
 
+# discrete-time and continuous nonlinear systems with rational solutions
 def nonlinear_dt(case):
     d = case.d
     a = d.number(zero=0)
@@ -203,6 +215,7 @@ def nonlinear_dt(case):
         states.append([[aq * p[0] * p[0], p[1] + bq * p[0]] for p in states[-1]])
         size.append([abs(aq) * size[-1][0] ** 2, size[-1][1] + abs(bq) * size[-1][0]])
     sys = cora.dynamics.NonlinearSysDT(lambda x: [a * x[0] * x[0], x[1] + b * x[0]], 2, 0.5)
+    # both algorithms of the discrete-time reach, then the specification
     for alg in ["linearization", "polynomialization"]:
         R0 = X0.obj if alg == "linearization" else X0.obj.poly_zonotope()
         case.try_("NonlinearSysDT.reach(%s)" % alg,
@@ -213,6 +226,7 @@ def nonlinear_dt(case):
 
 
 def nonlinear_ct(case):
+# one quadratic state with the solution x0 / (1 - a x0 t)
     d, rng = case.d, case.rng
     a = d.number(zero=0)
     b = d.number(zero=0)
@@ -226,6 +240,7 @@ def nonlinear_ct(case):
                          a, b, float(h), arr(c), arr(g)))
     if not finite([a, b], c, g):
         return
+    # the states of the corners of X0 at the time points and between them
     aq, bq, cq, gq = F(a), F(b), fr(c), fr(g)
     corners = [[cq[0] + s * gq[0], cq[1] + t * gq[1]] for s in (-1, 0, 1) for t in (-1, 0, 1)]
 
@@ -240,6 +255,7 @@ def nonlinear_ct(case):
         size[0] = max([size[0]] + [abs(s[0]) for s in grid[i]])
     sys = cora.dynamics.NonlinearSys(lambda x: [a * x[0] * x[0], b + 0 * x[0]], 2)
     args = {"initial_set": X0, "t_final": float(steps * h)}
+    # fixed and adaptive step sizes, both set representations
     runs = [("linearization", {"time_step": float(h)}), ("polynomialization", {"time_step": float(h)}),
             ("linearization_adaptive", {}), ("polynomialization_adaptive", {})]
     for alg, kw in runs:
