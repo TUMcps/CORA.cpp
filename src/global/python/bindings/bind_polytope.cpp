@@ -378,6 +378,8 @@ void bind_polytope(py::module_ &m) {
              py::arg("type") = "outer", docs::Polytope_reduce_over_domain)
         .def("representsa", &Polytope::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Polytope_representsa)
+        .def_property_readonly("is_empty_object", &Polytope::is_empty_object,
+                               docs::Polytope_is_empty_object)
         .def("set_difference", &aux_set_difference, py::arg("S"), docs::Polytope_set_difference)
         .def("unite", &aux_unite, py::arg("S"), docs::Polytope_unite_Polytope)
         .def_property_readonly(

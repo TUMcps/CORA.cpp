@@ -60,6 +60,8 @@ class SimpleRows(unittest.TestCase):
         self.assertAlmostEqual(float(box.volume()), 4.0)
         self.assertTrue(bool(np.all(box.level_set(1).contains(np.zeros((1, 2))))))
         self.assertTrue(cora.sets.Polytope(np.zeros((0, 2)), np.zeros(0)).representsa("fullspace"))
+        self.assertTrue(cora.sets.Polytope(np.zeros((0, 2)), np.zeros(0)).is_empty_object)
+        self.assertFalse(cora.sets.Polytope(np.eye(2), np.ones(2)).is_empty_object)
 
     # level sets around points and random ones
     def test_level_sets(self):
