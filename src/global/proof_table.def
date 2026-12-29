@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("ec628664c66fa0ccde0bb417bffdd41ed3539d10")
+PROOF_COMMIT("097a8bda8aff6d5ce384f3cc9ebfdb267c63981e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -258,6 +258,7 @@ PROOF_OP(
     "",
     "CORALean.Float.ConPolyZono.splitLongestGen_outer",
     "")
+PROOF_OP("conPolyZono.zonotope", proven, "", "CORALean.Float.ConPolyZono.zonotope_contains", "")
 PROOF_OP(
     "conZonotope.A",
     proven,
@@ -4961,6 +4962,12 @@ PROOF_ROW(
     "",
     "conPolyZono.split conPolyZono.splitLongestGen",
     "")
+PROOF_ROW(
+    "contSet/conPolyZono/supportFunc_",
+    "",
+    "conPolyZono.zonotope polyZonotope.mtimes polyZonotope.zonotope",
+    "the value along a direction alone, by the zonotope around the set without its constraints;"
+    " not the values of the methods")
 PROOF_ROW("contSet/conZonotope/and_", "", "conZonotope.and", "")
 PROOF_ROW(
     "contSet/conZonotope/approximateBoundsWithGPU",
@@ -5822,6 +5829,12 @@ PROOF_ROW("contSet/polyZonotope/splitLongestGen", "", "polyZonotope.splitLongest
 PROOF_ROW("contSet/polyZonotope/stack", "", "polyZonotope.stack", "")
 PROOF_ROW("contSet/polyZonotope/subs", "", "polyZonotope.subs", "")
 PROOF_ROW("contSet/polyZonotope/sum", "", "polyZonotope.sum", "")
+PROOF_ROW(
+    "contSet/polyZonotope/supportFunc_",
+    "",
+    "conPolyZono.zonotope polyZonotope.mtimes polyZonotope.zonotope",
+    "the value along a direction alone, by the zonotope around the set, and that of the method "
+    "interval; not the other methods")
 PROOF_ROW(
     "contSet/polyZonotope/taylm",
     "",

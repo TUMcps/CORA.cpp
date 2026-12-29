@@ -4797,7 +4797,9 @@
   "contSet/polytope/compact_": "for a polytope given by halfspaces: that the rows give the same set, up to 1e-8 in the units of a row, where the linear programs are checked (backend lean or the check switched on); if this is not proven, the rows stay as they are",
   "contSet/polytope/reduce": "for a polytope given by halfspaces: that every halfspace holds it, where the linear programs are checked (backend lean or the check switched on); not how the directions are chosen",
   "contSet/ellipsoid/and_": "that the outer ellipsoid holds the common points with another ellipsoid or with a polytope, one halfspace after the other, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not that its volume is the least, not the inner one, not equality constraints",
-  "contSet/ellipsoid/zonotope": "that the outer zonotope of as many generators as dimensions (the default) holds the ellipsoid, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner ones"
+  "contSet/ellipsoid/zonotope": "that the outer zonotope of as many generators as dimensions (the default) holds the ellipsoid, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner ones",
+  "contSet/polyZonotope/supportFunc_": "the value along a direction alone, by the zonotope around the set, and that of the method interval; not the other methods",
+  "contSet/conPolyZono/supportFunc_": "the value along a direction alone, by the zonotope around the set without its constraints; not the values of the methods"
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",

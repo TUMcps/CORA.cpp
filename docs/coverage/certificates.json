@@ -1,5 +1,5 @@
 {
- "coralean_commit": "ec628664c66fa0ccde0bb417bffdd41ed3539d10",
+ "coralean_commit": "097a8bda8aff6d5ce384f3cc9ebfdb267c63981e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -1480,6 +1480,26 @@
    "rows": [
     "contSet/conPolyZono/split",
     "contSet/conPolyZono/splitLongestGen"
+   ]
+  },
+  "conPolyZono.zonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ConPolyZonoOps.lean: handleConPolyZonoOp",
+   "lean": [
+    "Float.ConPolyZono.zonotope"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ConPolyZono.zonotope_contains",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_support_function.cpp"
+   ],
+   "rows": [
+    "contSet/conPolyZono/supportFunc_",
+    "contSet/polyZonotope/supportFunc_"
    ]
   },
   "conZonotope.A": {
@@ -16371,10 +16391,13 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_poly_support_function.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp"
    ],
    "rows": [
-    "contSet/polyZonotope/mtimes"
+    "contSet/conPolyZono/supportFunc_",
+    "contSet/polyZonotope/mtimes",
+    "contSet/polyZonotope/supportFunc_"
    ]
   },
   "polyZonotope.mul": {
@@ -16899,10 +16922,13 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_poly_support_function.cpp",
     "tests/global/oracle/test_lean_poly_zonotope.cpp"
    ],
    "rows": [
+    "contSet/conPolyZono/supportFunc_",
     "contSet/contSet/zonotope",
+    "contSet/polyZonotope/supportFunc_",
     "contSet/polyZonotope/zonotope"
    ]
   },
@@ -35095,6 +35121,34 @@
     "others/partition/nrOfCells": {
      "ops": [
       "partition.nrOfCells"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_poly_support_function.cpp": {
+   "ops": [
+    "conPolyZono.zonotope",
+    "polyZonotope.mtimes",
+    "polyZonotope.zonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conPolyZono/supportFunc_": {
+     "ops": [
+      "conPolyZono.zonotope",
+      "polyZonotope.mtimes",
+      "polyZonotope.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/polyZonotope/supportFunc_": {
+     "ops": [
+      "conPolyZono.zonotope",
+      "polyZonotope.mtimes",
+      "polyZonotope.zonotope"
      ],
      "certified": true,
      "kind": "rounded"
