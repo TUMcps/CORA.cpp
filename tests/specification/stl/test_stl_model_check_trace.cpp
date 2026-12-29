@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -11,12 +11,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl.h"
+#include "stl_exact_testing.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <math.h>
 #include <string>
 #include <vector>
@@ -82,6 +86,19 @@ void run(const std::string &b) {
     check((x1.power(2) < 0.7).globally(StlInterval(0, 1)).model_check_trace(x, t) == false,
           b + ": power");
 
+    // a window that ends at the last sample is read in full, also under a negation (CORA: false)
+    const std::vector<double> t3 = {0.0, 1.0, 2.0};
+    const Tensor x3 = Tensor::from_data({1.0, 1.0, 1.0, 1.0, 1.0, 1.0}, {3, 2});
+    const Stl r = (x1 < 0.0).release(x2 > 0.0, StlInterval(0, 2));
+    check(r.model_check_trace(x3, t3), b + ": release up to the last sample");
+    check(!r.not_().model_check_trace(x3, t3), b + ": not release");
+    // the windows count from the first sample (CORA reads the absolute times)
+    const Tensor step = Tensor::from_data({0.0, 0.0, 1.0, 0.0, 0.0, 0.0}, {3, 2});
+    check((x1 > 0.5).finally(StlInterval(0, 1)).model_check_trace(step, {5.0, 6.0, 7.0}),
+          b + ": a trace from time 5");
+    check(test::raises([&] { p.model_check_trace(x3, {2.0, 1.0, 0.0}); }, Error::wrong_value),
+          b + ": times that decrease");
+
     // invalid input and the checks off
     std::vector<double> bad = t;
     bad[3] += 0.01;
@@ -95,6 +112,30 @@ void run(const std::string &b) {
     }
 }
 
+/// The verdict is the semantics on the samples of a trace long enough for the formula, with windows
+/// between samples and of length 0, and traces that do not start at 0.
+void run_random(const std::string &b) {
+    Rng rng(37);
+    for (int trial = 0; trial < 1500; ++trial) {
+        const Stl phi = stl_exact::random_formula(rng, 1 + trial % 3);
+        // samples every 1, 2 or 4 eighths, from a time on the grid of the samples
+        const int64_t stride = int64_t{1} << (trial % 3);
+        const int64_t m = stl_exact::units(phi.maximum_time()) / stride + 2 + 12;
+        const stl_exact::Signal s = stl_exact::random_signal(rng, m);
+        const int64_t first = stl_exact::pick(rng, 3) == 0 ? stl_exact::pick(rng, 40) : 0;
+        std::vector<double> t, data;
+        for (int64_t i = 0; i < m; ++i) {
+            t.push_back(static_cast<double>((first + i) * stride) / stl_exact::kUnits);
+            data.push_back(s[static_cast<std::size_t>(i)][0]);
+            data.push_back(s[static_cast<std::size_t>(i)][1]);
+        }
+        // the columns are the variables of the formula: x1 alone or x1, x2
+        const Tensor X = Tensor::from_data(data, {m, 2});
+        check(phi.model_check_trace(X, t) == stl_exact::holds(phi, s, 0, stride),
+              b + ": " + phi.to_string());
+    }
+}
+
 } // namespace
 
 
@@ -102,6 +143,7 @@ void run(const std::string &b) {
 
 int main() {
     test::for_each_backend(run);
+    run_random("eigen");
     return test::finish("test_stl_model_check_trace");
 }
 

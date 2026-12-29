@@ -1,16 +1,16 @@
 // test_lean_spec_stl_trace - Stl::model_check_trace against the CORALean oracle
 //
 // Bit for bit at nearest: random formulas over x1, x2 on random traces sampled every 1/8 (an exact
-// step, so the trace is uniform), the windows on and between the samples. The predicates are
-// evaluated at every sample in the same order on both sides (an integer power is the repeated
-// product), then CORA's until windows decide the verdict at the first sample.
+// step, so the trace is uniform, a third of them not starting at 0), the windows on and between the
+// samples. The predicates are evaluated at every sample in the same order on both sides (an integer
+// power is the repeated product), then CORA's until windows decide the verdict at the first sample.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
-// ORACLE: specification/@stl/modelCheckTrace.m
+// ORACLE: specification/@stl/modelCheckTrace.m [reals]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -95,9 +95,10 @@ int main() {
         for (int trial = 0; trial < 40; ++trial) {
             // a trace of m samples every 1/8, the states random
             const int64_t m = 8 + aux_pick(rnd, 24);
+            const int64_t first = aux_pick(rnd, 3) == 0 ? aux_pick(rnd, 40) : 0;
             std::vector<double> t(m);
             for (int64_t i = 0; i < m; ++i) {
-                t[i] = static_cast<double>(i) / 8;
+                t[i] = static_cast<double>(first + i) / 8;
             }
             const Tensor states = rnd.matrix(m, 2);
             const Stl phi = aux_formula(rnd, x, 1 + aux_pick(rnd, 2));

@@ -90,6 +90,20 @@
   "capsule.randPoint": {"status": "reals", "reason": "at the reals with the exact root, the point of draws in their range lies in the capsule", "lean": ["Float.Capsule.randPointFloat"], "theorems": ["Float.Capsule.randPointFloat_mem"]},
   "polyZonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope", "lean": ["Float.PolyZonotope.randPointFloat"], "theorems": ["Float.PolyZonotope.randPointFloat_mem"]},
   "emptySet.randPoint": {"status": "reals", "reason": "the empty set has no points and none are returned", "lean": ["Real.EmptySet.randPoint"], "theorems": ["Real.EmptySet.randPoint_exact"]},
+  "stl.consistentTimeStep": {
+   "status": "reals",
+   "reason": "where the step counting of the bounds is exact, a trace that satisfies the result satisfies the formula",
+   "lean": [
+    "STL.Tree.scaleTimeFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "STL.Tree.sat_of_sat_scaleTimeFloat"
+   ]
+  },
   "stl.convert2set": {
    "status": "reals",
    "reason": "at the reals, every state satisfying the linear predicate lies in the polytope",
@@ -102,6 +116,20 @@
    ],
    "theorems": [
     "STL.Tree.mem_convert2setFloat"
+   ]
+  },
+  "stl.modelCheckTrace": {
+   "status": "reals",
+   "reason": "at the reals, on a uniformly sampled trace that covers the windows of the formula, the verdict is true exactly if the formula holds at the first sample",
+   "lean": [
+    "STL.Tree.modelCheckTraceFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "STL.Tree.modelCheckTraceFloat_iff"
    ]
   },
   "stl.assignIdentifiers": {
@@ -2413,6 +2441,19 @@
    ],
    "flags": []
   },
+  "finiteSignal.until": {
+   "status": "reals",
+   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "lean": [
+    "FiniteSignal.untilCora?"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "theorems": [
+    "FiniteSignal.untilCora?_sound"
+   ]
+  },
   "finiteSignal.set": {
    "status": "proven",
    "reason": "the handler runs `FiniteSignal.set?`; `set?_spec` states the value on the interval and elsewhere, on the reals the floats are read as (`set?_mapTime`)",
@@ -3764,6 +3805,16 @@
     "NonlinearSysDT.mem_simulateDynExpr"
    ]
   },
+  "nonlinearReset.jacobian": {
+   "status": "reals",
+   "reason": "the boxes of the derivative trees hold the partial derivatives of the reset's trees",
+   "lean": [
+    "NonlinearReset.jacobianFloat"
+   ],
+   "theorems": [
+    "NonlinearReset.jacobianFloat_mem"
+   ]
+  },
   "nonlinearReset.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
@@ -4556,11 +4607,15 @@
   ]
  },
  "row_kinds": {
+  "specification/finiteSignal/until": "one-sided",
   "contSet/conZonotope/vertices_": "one-sided",
   "contSet/polytope/vertices_": "one-sided",
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+  "specification/stl/consistentTimeStep": "time steps in which the bounds of the windows are counted without rounding",
+  "specification/stl/modelCheckTrace": "uniformly sampled traces that cover the windows of the formula",
+    "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",
     "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
     "contSet/probZonotope/vertices_": "sets in the plane",
   "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
@@ -4601,6 +4656,7 @@
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",
+  "hybridDynamics/nonlinearReset/derivatives": "the Jacobians at points; the higher derivatives of CORA are not built",
   "hybridDynamics/nonlinearReset/evaluate": "at points, for expressions of sums, differences, products and quotients by a constant; not for sets",
   "hybridDynamics/nonlinearReset/lift": "its values at points, for expressions of sums, differences, products and quotients by a constant",
   "hybridDynamics/nonlinearReset/resolve": "its values at points, for expressions of sums, differences and products",

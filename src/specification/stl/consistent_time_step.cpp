@@ -3,8 +3,10 @@
 // Every bound of a window is moved to a multiple of dt: kept where it is one (up to
 // numerics::kStepMultiple), else until and finally shrink to the multiples inside their window,
 // release and globally grow to those outside it, and a next by a delay between two multiples
-// becomes a globally over both. A formula of this form can be checked on the sets of a reachable
-// set of step dt. Raises Error::wrong_value for a dt that is not positive and finite.
+// becomes a globally over both. A formula with a negation over a temporal operator is put into
+// negation normal form first. A trace that satisfies the result satisfies the formula. A formula of
+// this form can be checked on the sets of a reachable set of step dt. Raises Error::wrong_value for
+// a dt that is not positive and finite.
 //
 // Syntax:
 //           psi = phi.consistent_time_step(dt);
@@ -20,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
