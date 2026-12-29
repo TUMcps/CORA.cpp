@@ -3,12 +3,14 @@
 // The formula is evaluated at every sample from the leaves up: a comparison on each state, the
 // connectives sample by sample, next by the shift to the sample at the delay (within tolerance),
 // finally, globally and until over the samples of the window; a release is the negation of an until
-// of the negations, with the last idx + 1 samples set to false (idx: the 0-based index of the first
-// sample at or after the window end; all samples if there is none). The verdict is the value at the
-// first sample. A window is read over the samples of the trace alone: over none, globally holds and
-// finally does not. Error::not_supported for a trace that is not uniformly sampled,
-// Error::wrong_value if x is not (m, n) with one time per row and enough columns,
-// Error::reach_set_explosion for a NaN entry.
+// of the negations, false for the last idx samples, whose window ends beyond the trace (idx: the
+// 0-based index of the first sample at or after the window end; all samples if there is none). The
+// verdict is the value at the first sample. The windows are read on the times since the first
+// sample, over the samples of the trace alone: over none, globally holds and finally does not. If
+// the windows of the formula end within the trace, the verdict says whether the formula holds at the
+// first sample (except for rounding errors in the predicates). Error::not_supported for a trace that
+// is not uniformly sampled, Error::wrong_value for times that do not increase or if x is not (m, n)
+// with one time per row and enough columns, Error::reach_set_explosion for a NaN entry.
 //
 // Syntax:
 //           res = phi.model_check_trace(x, t);
@@ -27,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   25-December-2026
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -174,12 +176,12 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
         CORA_FAIL(Error::not_supported, "the formula has a node of an unknown kind");
     }
     Bools res = aux_not(aux_until(aux_not(lhs), aux_not(rhs), tr.t, phi.from(), phi.to()));
-    // the last samples, from the first one at the end of the window on, do not satisfy it
+    // the samples whose window ends beyond the trace do not satisfy it
     std::size_t idx = 0;
     while (idx < m && !(tr.t[idx] >= phi.to())) {
         ++idx;
     }
-    const std::size_t count = idx < m ? std::min(m, idx + 1) : m;
+    const std::size_t count = idx;
     for (std::size_t i = m - count; i < m; ++i) {
         res[i] = 0;
     }
@@ -209,6 +211,9 @@ void aux_check_inputs(const std::vector<double> &t) {
             CORA_FAIL(Error::not_supported,
                       std::string("only uniformly sampled traces are supported"));
         }
+        if (!(lo > 0)) {
+            CORA_FAIL(Error::wrong_value, std::string("the times of the trace must increase"));
+        }
     }
 }
 
@@ -226,8 +231,12 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
     }
 
     // 1. the trace as a matrix, one row per time
-    const StlTrace tr = priv_trace(*this, x, t);
+    StlTrace tr = priv_trace(*this, x, t);
     aux_check_trace(x);
+    // the windows are read on the times since the first sample
+    for (std::size_t i = tr.t.size(); i-- > 0;) {
+        tr.t[i] -= tr.t[0];
+    }
     // 2. the values of the formula at the samples, the first is the verdict
     return aux_recursive(*this, tr)[0] != 0;
 }

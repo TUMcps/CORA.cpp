@@ -1,5 +1,5 @@
 {
- "coralean_commit": "73536107abceb63c8dc7bd3adc892bb0a040404d",
+ "coralean_commit": "e67ecbfa4c82dfbe7a2878b50bb1965def89687b",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -1583,14 +1583,17 @@
    "status": "constructor",
    "note": "the structure `ConZonotope` with its factor polytope: the reply is the object CORALean builds of the raw fields, and Float.ConZonotope.mtimes on it, which is proven",
    "tests": [
-    "tests/global/oracle/test_lean_constructor_sets.cpp"
+    "tests/global/oracle/test_lean_constructor_sets.cpp",
+    "tests/global/oracle/test_lean_set_generators.cpp"
    ],
    "rows": [
     "contSet/capsule/capsule",
     "contSet/conZonotope/conZonotope",
+    "contSet/conZonotope/generators",
     "contSet/ellipsoid/ellipsoid",
     "contSet/interval/interval",
     "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/generators",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
     "others/matZonotope/matZonotope"
@@ -5162,10 +5165,14 @@
    "missing": "values at points and matrices: `evalFloat` and `evalMatrixFloat` return the value of the expression where the operations are exact (`evalFloat_exact`, `evalMatrixFloat_exact`), in the order CORA.cpp evaluates them",
    "tests": [
     "tests/global/oracle/test_lean_expr_points.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_parallel_hybrid_automaton.cpp",
     "tests/global/oracle/test_lean_system_derivatives.cpp"
    ],
    "rows": [
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "coracpp/expr/evalPoint",
     "coracpp/nonlinDASys/derivative_evaluation",
     "coracpp/nonlinearSys/derivative_evaluation",
@@ -8382,6 +8389,26 @@
     "others/intervalMatrix/priv_taylorSeries"
    ]
   },
+  "intervalMatrix.expmNormInf": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/IntervalMatrixOps.lean: handleIntervalMatrixOp",
+   "lean": [
+    "Float.MatExp.expmNormInfBound"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.MatExp.expmNormInfBound_le",
+     "states": "bound holds"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound",
+   "tests": [
+    "tests/global/oracle/test_lean_matrix_set_exponential.cpp"
+   ],
+   "rows": [
+    "others/intervalMatrix/expmNormInf"
+   ]
+  },
   "intervalMatrix.expmSeries": {
    "handler": "src/CORALean/Examples/Oracle/Ops/IntervalMatrixOps.lean: handleIntervalMatrixOp",
    "lean": [
@@ -9712,9 +9739,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_lin_param_error_solution.cpp",
     "tests/global/oracle/test_lean_lin_param_input.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/errorSolution",
     "contDynamics/linParamSys/priv_inputSolution",
     "contDynamics/linParamSys/priv_inputTie",
     "contDynamics/linParamSys/priv_tie"
@@ -11942,6 +11971,26 @@
     "others/matZonotope/expm",
     "others/matZonotope/expmInd",
     "others/matZonotope/expmIndMixed"
+   ]
+  },
+  "matZonotope.expmMixedSum": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MatZonotopeOps.lean: handleMatZonotopeOp",
+   "lean": [
+    "Float.MatExp.expMatZonoMixed"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.MatExp.expMatZonoMixed_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set",
+   "tests": [
+    "tests/global/oracle/test_lean_matrix_set_exponential.cpp"
+   ],
+   "rows": [
+    "others/matZonotope/expmMixed"
    ]
   },
   "matZonotope.expmOneParamSeries": {
@@ -16123,6 +16172,26 @@
     "specification/pointSegmentSignal/until"
    ]
   },
+  "polyZonotope.addedTermsHessian": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
+   "lean": [
+    "Float.PolyZonotope.coordinateExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.coordinateExpr_hasDerivAt",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_handles.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/addedTermsHessian"
+   ]
+  },
   "polyZonotope.cartProd": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
    "lean": [
@@ -16416,6 +16485,26 @@
     "coracpp/polyZonotope/ids"
    ]
   },
+  "polyZonotope.hessianHandle": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
+   "lean": [
+    "Float.PolyZonotope.coordinateExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.coordinateExpr_hasDerivAt",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_handles.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/hessianHandle"
+   ]
+  },
   "polyZonotope.interval": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
    "lean": [
@@ -16583,6 +16672,26 @@
    ],
    "rows": [
     "contSet/polyZonotope/jacobian"
+   ]
+  },
+  "polyZonotope.jacobianHandle": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps2.lean: handlePolyZonotopeOp2",
+   "lean": [
+    "Float.PolyZonotope.coordinateExpr"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.coordinateExpr_hasDerivAt",
+     "states": "states the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set",
+   "tests": [
+    "tests/global/oracle/test_lean_poly_zonotope_handles.cpp"
+   ],
+   "rows": [
+    "contSet/polyZonotope/jacobianHandle"
    ]
   },
   "polyZonotope.lift": {
@@ -21123,14 +21232,16 @@
   "stl.modelCheckTrace": {
    "handler": "src/CORALean/Examples/Oracle/Ops/StlOps.lean: handleStlOp",
    "lean": [
-    "STL.Expr.map",
-    "STL.Expr.plus",
-    "STL.Tree.map"
+    "STL.Tree.modelCheckTraceFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the comparisons are decisions on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the comparisons are decisions on rounded values (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.modelCheckTraceFloat_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, on a uniformly sampled trace that covers the windows of the formula, the verdict is true exactly if the formula holds at the first sample",
    "tests": [
     "tests/global/oracle/test_lean_spec_stl_trace.cpp"
    ],
@@ -23692,14 +23803,17 @@
    "status": "constructor",
    "note": "the structure `Zonotope`: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is proven",
    "tests": [
-    "tests/global/oracle/test_lean_constructor_sets.cpp"
+    "tests/global/oracle/test_lean_constructor_sets.cpp",
+    "tests/global/oracle/test_lean_set_generators.cpp"
    ],
    "rows": [
     "contSet/capsule/capsule",
     "contSet/conZonotope/conZonotope",
+    "contSet/conZonotope/generators",
     "contSet/ellipsoid/ellipsoid",
     "contSet/interval/interval",
     "contSet/zonoBundle/zonoBundle",
+    "contSet/zonotope/generators",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
     "others/matZonotope/matZonotope"
@@ -24895,10 +25009,12 @@
    "status": "proven",
    "note": "the handler runs `Float.Zonotope.hPolytopeFacets`; `Float.Zonotope.hPolytopeFacets_contains` states what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_prob_zonotope_means.cpp",
     "tests/global/oracle/test_lean_zonotope_polytope.cpp"
    ],
    "rows": [
     "contSet/contSet/polytope",
+    "contSet/probZonotope/polytope",
     "contSet/zonotope/polytope"
    ]
   },
@@ -25417,11 +25533,13 @@
    "status": "proven",
    "note": "the handler runs `Float.Zonotope.polygon`, `Float.Zonotope.vPolytope`; `Float.Zonotope.polygon_contains`, `Float.Zonotope.vPolytope_contains` state what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_prob_zonotope_means.cpp",
     "tests/global/oracle/test_lean_zonotope_vertices.cpp"
    ],
    "rows": [
     "contSet/contSet/vertices",
     "contSet/contSet/vertices_",
+    "contSet/probZonotope/vertices_",
     "contSet/zonotope/vertices_"
    ]
   },
@@ -28923,6 +29041,35 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_getfcn.cpp": {
+   "ops": [
+    "global.expr:points"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinDASys/getfcn": {
+     "ops": [
+      "global.expr:points"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinParamSys/getfcn": {
+     "ops": [
+      "global.expr:points"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSys/getfcn": {
+     "ops": [
+      "global.expr:points"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_held_by_ellipsoid.cpp": {
    "ops": [
     "ellipsoid.containsExact",
@@ -31512,6 +31659,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_lin_param_error_solution.cpp": {
+   "ops": [
+    "linParamSys.inputSeries"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linParamSys/errorSolution": {
+     "ops": [
+      "linParamSys.inputSeries"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_lin_param_input.cpp": {
    "ops": [
     "linParamSys.inputSeries"
@@ -31943,7 +32105,8 @@
      "ops": [
       "linearSys.errorSolution_adaptive"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -32128,7 +32291,8 @@
      "ops": [
       "linearSys.splitStateMatrix"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -32142,13 +32306,15 @@
      "ops": [
       "linearSys.sampledDistance"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "contDynamics/linearSysDT/linearSys": {
      "ops": [
       "linearSys.sampledDistance"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -33222,6 +33388,29 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_matrix_set_exponential.cpp": {
+   "ops": [
+    "intervalMatrix.expmNormInf",
+    "matZonotope.expmMixedSum"
+   ],
+   "certified": true,
+   "rows": {
+    "others/intervalMatrix/expmNormInf": {
+     "ops": [
+      "intervalMatrix.expmNormInf"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/matZonotope/expmMixed": {
+     "ops": [
+      "matZonotope.expmMixedSum"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },
@@ -36235,6 +36424,37 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_poly_zonotope_handles.cpp": {
+   "ops": [
+    "polyZonotope.addedTermsHessian",
+    "polyZonotope.hessianHandle",
+    "polyZonotope.jacobianHandle"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polyZonotope/addedTermsHessian": {
+     "ops": [
+      "polyZonotope.addedTermsHessian"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/polyZonotope/hessianHandle": {
+     "ops": [
+      "polyZonotope.hessianHandle"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/polyZonotope/jacobianHandle": {
+     "ops": [
+      "polyZonotope.jacobianHandle"
+     ],
+     "certified": true,
+     "kind": "reals"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_poly_zonotope_ids.cpp": {
    "ops": [
     "global.drawIds",
@@ -37740,6 +37960,29 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_prob_zonotope_means.cpp": {
+   "ops": [
+    "zonotope.polytope",
+    "zonotope.vertices"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/probZonotope/polytope": {
+     "ops": [
+      "zonotope.polytope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/probZonotope/vertices_": {
+     "ops": [
+      "zonotope.vertices"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_proved_points.cpp": {
    "ops": [
     "conPolyZono.provedPoints",
@@ -38599,6 +38842,31 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_set_generators.cpp": {
+   "ops": [
+    "conZonotope.build",
+    "zonotope.build"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/conZonotope/generators": {
+     "ops": [
+      "conZonotope.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "contSet/zonotope/generators": {
+     "ops": [
+      "conZonotope.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
     }
    }
   },
@@ -40006,13 +40274,14 @@
    "ops": [
     "stl.modelCheckTrace"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "specification/stl/modelCheckTrace": {
      "ops": [
       "stl.modelCheckTrace"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

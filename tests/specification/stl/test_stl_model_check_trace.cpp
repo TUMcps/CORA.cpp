@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -81,6 +81,19 @@ void run(const std::string &b) {
     // a power, which CORA's own code cannot evaluate
     check((x1.power(2) < 0.7).globally(StlInterval(0, 1)).model_check_trace(x, t) == false,
           b + ": power");
+
+    // a window that ends at the last sample is read in full, also under a negation (CORA: false)
+    const std::vector<double> t3 = {0.0, 1.0, 2.0};
+    const Tensor x3 = Tensor::from_data({1.0, 1.0, 1.0, 1.0, 1.0, 1.0}, {3, 2});
+    const Stl r = (x1 < 0.0).release(x2 > 0.0, StlInterval(0, 2));
+    check(r.model_check_trace(x3, t3), b + ": release up to the last sample");
+    check(!r.not_().model_check_trace(x3, t3), b + ": not release");
+    // the windows count from the first sample (CORA reads the absolute times)
+    const Tensor step = Tensor::from_data({0.0, 0.0, 1.0, 0.0, 0.0, 0.0}, {3, 2});
+    check((x1 > 0.5).finally(StlInterval(0, 1)).model_check_trace(step, {5.0, 6.0, 7.0}),
+          b + ": a trace from time 5");
+    check(test::raises([&] { p.model_check_trace(x3, {2.0, 1.0, 0.0}); }, Error::wrong_value),
+          b + ": times that decrease");
 
     // invalid input and the checks off
     std::vector<double> bad = t;

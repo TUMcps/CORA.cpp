@@ -104,6 +104,20 @@
     "STL.Tree.mem_convert2setFloat"
    ]
   },
+  "stl.modelCheckTrace": {
+   "status": "reals",
+   "reason": "at the reals, on a uniformly sampled trace that covers the windows of the formula, the verdict is true exactly if the formula holds at the first sample",
+   "lean": [
+    "STL.Tree.modelCheckTraceFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "STL.Tree.modelCheckTraceFloat_iff"
+   ]
+  },
   "stl.assignIdentifiers": {
    "status": "reals",
    "reason": "at the reals, two traces on which every numbered part agrees satisfy the formula at the same times",
