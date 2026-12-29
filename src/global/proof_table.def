@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("12f7bc31a92d1e53e7800500aa183c04d16f1e36")
+PROOF_COMMIT("66f4571e131aa7719b7a951a8227d88a12616eb9")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1599,9 +1599,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linearSys.reachInner",
-    unproven,
-    "no theorem about `LinearSys.reachInnerCora`, `LinearSys.reachInnerStatesCora`; served at "
-    "nearest only (requireUnguaranteed)",
+    conditional,
+    "a certificate of the kind `reals` only: over the reals, with the exact matrices of a "
+    "step, every state set of the run lies in the exact reachable set at its time; the outputs "
+    "are the linear map C of them",
     "",
     "")
 PROOF_OP(
@@ -1636,6 +1637,20 @@ PROOF_OP(
     "error",
     "")
 PROOF_OP("linearSys.scaledSystem", proven, "", "CORALean.Krylov.scaledSystemFloat_exact", "")
+PROOF_OP(
+    "linearSys.simulateExact",
+    conditional,
+    "a certificate of the kind `reals` only: with the exponential of a step exact, every point "
+    "is the exact solution at its time for the constant input",
+    "",
+    "")
+PROOF_OP(
+    "linearSys.splitStateMatrix",
+    conditional,
+    "a certificate of the kind `reals` only: with the rows of the exponential exact, a step of "
+    "the sampled system is the continuous solution after the sampling time for held inputs",
+    "",
+    "")
 PROOF_OP(
     "linearSys.standardSteps",
     unproven,
@@ -2581,6 +2596,13 @@ PROOF_OP(
     "CORALean.OnlineReachSetAnalyzer.mk?_spec;CORALean.OnlineReachSetAnalyzer.observeSetFloat_"
     "sound;CORALean.OnlineReachSetAnalyzer.observeSet_correct;CORALean.OnlineReachSetAnalyzer."
     "getVerdict_toRealAnalyzer",
+    "")
+PROOF_OP(
+    "onlineReachSetAnalyzer.node",
+    proven,
+    "",
+    "CORALean.OnlineAnalyzerNode.mk?_spec;CORALean.OnlineAnalyzerNode.observeSetFloat_"
+    "toRealNode;CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
@@ -4089,6 +4111,12 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 // the rows: key, why it is not certified whatever its operations say, its operations, what a
 // certified one is restricted to
 PROOF_ROW(
+    "contDynamics/contDynamics/contDynamics",
+    "",
+    "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
+    "")
+PROOF_ROW("contDynamics/contDynamics/derivatives", "", "nonlinearSys.thirdOrder", "")
+PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
     "nonlinearSys.linReach nonlinearSys.linReachAdaptivePass nonlinearSys.linReachPoly "
@@ -4151,6 +4179,7 @@ PROOF_ROW(
     "at constant parameters a matrix zonotope A with one generator (the dependent series of "
     "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
     "taylor_terms")
+PROOF_ROW("contDynamics/linParamSys/simulate", "", "linearSys.simulateExact", "")
 PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
@@ -4199,6 +4228,7 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "every matrix and vector given; the defaults of absent ones are not compared")
+PROOF_ROW("contDynamics/linearSys/linearSysDT", "", "linearSys.splitStateMatrix", "")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4263,6 +4293,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
 PROOF_ROW("contDynamics/linearSys/reachInner", "", "linearSys.reachInner", "")
+PROOF_ROW("contDynamics/linearSys/simulate", "", "linearSys.simulateExact", "")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -7192,6 +7223,13 @@ PROOF_ROW(
     "",
     "fourValuedSignal.or kleeneSignal.or pointSegmentSignal.or",
     "")
+PROOF_ROW("specification/onlineAnalyzerNode/observeSet", "", "onlineReachSetAnalyzer.node", "")
+PROOF_ROW(
+    "specification/onlineAnalyzerNode/onlineAnalyzerNode",
+    "",
+    "onlineReachSetAnalyzer.node",
+    "")
+PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
     "a forced propagation ends the observations early: no theorem speaks of the verdict after "

@@ -1,7 +1,8 @@
 // test_lean_spaceex_condition - the conditions of relations against CORALean's
 //
-// priv_condition turns a relation into f ~ 0 (global.spaceexCondition: SpaceEx.conditionFloat_holds,
-// the condition holds exactly where the relation does between the values of its two sides).
+// priv_condition turns a relation into f ~ 0 (global.spaceexCondition:
+// SpaceEx.conditionFloat_holds, the condition holds exactly where the relation does between the
+// values of its two sides).
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
@@ -12,15 +13,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
+#include "dynamics/spaceex/private/priv.h"
+#include "global/oracle/expr_program.h"
+#include "global/oracle/oracle_testing.h"
 #include "spaceex_oracle_testing.h"
+#include "testing.h"
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
 using namespace cora::dynamics;
-using test::spaceex::Program;
 using cora::Json;
+using test::spaceex::Program;
 namespace oracle = test::oracle;
 namespace spaceex = test::spaceex;
 

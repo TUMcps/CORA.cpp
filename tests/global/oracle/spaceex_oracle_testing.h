@@ -48,6 +48,7 @@ inline int step(Program &p, const Expr &e) {
         return p.times(step(p, v.a), step(p, v.b));
     case ExprOp::div:
         return p.rdivide(step(p, v.a), step(p, v.b));
+    // the unary operations
     case ExprOp::neg:
         return p.neg(step(p, v.a));
     case ExprOp::pow:
@@ -134,10 +135,8 @@ inline Json relations(Program &p, const cora::dynamics::Conjunction &conjunction
     Json out = Json::array();
     for (const cora::dynamics::Relation &r : conjunction) {
         const int lhs = step(p, r.lhs.value), rhs = step(p, r.rhs.value);
-        out.push(Json::object()
-                     .set("cmp", compare_name(r.compare))
-                     .set("lhs", lhs)
-                     .set("rhs", rhs));
+        out.push(
+            Json::object().set("cmp", compare_name(r.compare)).set("lhs", lhs).set("rhs", rhs));
     }
     return out;
 }

@@ -12,6 +12,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@contDynamics/contDynamics.m [constructor]
 // ORACLE: contDynamics/@linearSys/linearSys.m [constructor]
 // ORACLE: contDynamics/@linearSysDT/linearSysDT.m [constructor]
 // ORACLE: contDynamics/@linearARX/linearARX.m [constructor]

@@ -14,17 +14,23 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/expr.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
+#include "dynamics/spaceex/private/priv.h"
+#include "global/oracle/expr_program.h"
+#include "global/oracle/oracle_testing.h"
 #include "spaceex_oracle_testing.h"
+#include "testing.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <string>
 #include <vector>
 
 using namespace cora::dynamics;
+using cora::Json;
 using test::spaceex::Expr;
 using test::spaceex::Program;
-using cora::Json;
 namespace oracle = test::oracle;
 namespace spaceex = test::spaceex;
 
@@ -50,10 +56,8 @@ Json aux_conditions(Program &p, const std::vector<Condition> &list) {
     Json out = Json::array();
     for (const Condition &c : list) {
         const int f = spaceex::step(p, c.f), zero = p.c(0.0);
-        out.push(Json::object()
-                     .set("cmp", c.equality ? "eq" : "le")
-                     .set("lhs", f)
-                     .set("rhs", zero));
+        out.push(
+            Json::object().set("cmp", c.equality ? "eq" : "le").set("lhs", f).set("rhs", zero));
     }
     return out;
 }
@@ -105,20 +109,31 @@ Instance aux_automaton(oracle::Random &rnd, int variable, int shared, const std:
     const int locations = 1 + below(3);
     Instance out{own, {own}, {{}}, {variable, shared}, {}, {}, true};
     for (int l = 0; l < locations; ++l) {
-        Mode mode{"l" + std::to_string(l), {l}, {{variable, x * Expr(rnd.uniform(0.1, 1.0)), {}}},
-                  {}, {}, {}};
+        Mode mode{"l" + std::to_string(l),
+                  {l},
+                  {{variable, x * Expr(rnd.uniform(0.1, 1.0)), {}}},
+                  {},
+                  {},
+                  {}};
         // both give the shared variable the same derivative, bracketed in two ways
         mode.flow.push_back({shared, variable == 0 ? s * (s * s) : (s * s) * s, {}});
         mode.invariant.push_back(aux_condition(x - Expr(rnd.uniform(1.0, 2.0)), false));
         const int jumps = below(4);
         for (int k = 0; k < jumps; ++k) {
             const int which = below(4);
-            const std::string label = which == 0 ? "" : which == 1 ? "go" : which == 2 ? "end" : own;
-            Jump jump{below(locations), label, {aux_condition(x + s, k % 2 == 0)},
-                      {{variable, -x + Expr(double(k)), {}}}, {}};
+            const std::string label = which == 0   ? ""
+                                      : which == 1 ? "go"
+                                      : which == 2 ? "end"
+                                                   : own;
+            Jump jump{below(locations),
+                      label,
+                      {aux_condition(x + s, k % 2 == 0)},
+                      {{variable, -x + Expr(double(k)), {}}},
+                      {}};
             if (below(2) == 0) {
                 jump.reset.push_back({shared, s + Expr(1.0), {}});
             }
+            // the location with its jumps
             mode.jumps.push_back(jump);
         }
         out.modes.push_back(mode);
@@ -136,6 +151,7 @@ void aux_product(oracle::Random &rnd) {
     request.set("a", first).set("b", second);
     const Json reply = cora::lean::call(request);
     const Json &modes = reply.at("modes");
+    // location by location, jump by jump
     test::check(modes.size() == mine.modes.size(), "a location per pair");
     for (std::size_t l = 0; l < mine.modes.size() && l < modes.size(); ++l) {
         const Mode &mode = mine.modes[l];

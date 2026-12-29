@@ -115,10 +115,11 @@
 \draw[black, line width=0.2pt] ([yshift=-2.5pt]axis cs:0,14) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:7,14) -- ([yshift=2.5pt]axis cs:7,14) [sharp corners] -- ([yshift=2.5pt]axis cs:0,14) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:7,14) {43\%};
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,15) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:37,15) -- ([yshift=2.5pt]axis cs:37,15) [sharp corners] -- ([yshift=2.5pt]axis cs:0,15) -- cycle;
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:0,15) rectangle ([yshift=2.5pt]axis cs:37,15);
+\fill[CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,15) rectangle ([yshift=2.5pt]axis cs:19,15);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:19,15) rectangle ([yshift=2.5pt]axis cs:37,15);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-2.5pt]axis cs:0,15) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:37,15) -- ([yshift=2.5pt]axis cs:37,15) [sharp corners] -- ([yshift=2.5pt]axis cs:0,15) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:37,15) {0\%};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:37,15) {51\%};
 \end{axis}
 \begin{axis}[at={(classes.south west)}, anchor=south west, height=4.80cm, width=0.5\linewidth, xmax=50, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,15)};
@@ -142,7 +143,8 @@
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:9.5,13) {9};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:1.5,14) {3};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:5,14) {4};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:18.5,15) {37};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:9.5,15) {19};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:28,15) {18};
 \end{axis}
 
 \node[anchor=north, yshift=-1ex] at (current bounding box.south) {\ref*{classlegendmisc}};

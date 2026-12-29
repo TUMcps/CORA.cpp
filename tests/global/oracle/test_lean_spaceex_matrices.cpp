@@ -17,22 +17,28 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
+#include "cora/dynamics/spaceex/spaceex.h"
+#include "cora/global/expr.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/tensor.h"
+#include "dynamics/spaceex/private/priv.h"
+#include "global/oracle/expr_program.h"
+#include "global/oracle/oracle_testing.h"
 #include "spaceex_oracle_testing.h"
+#include "testing.h"
 
-#include <cstddef>
 #include <optional>
 #include <string>
-#include <variant>
 #include <vector>
 
 using namespace cora::dynamics;
+using cora::Json;
 using test::spaceex::Expr;
 using test::spaceex::Program;
-using cora::Json;
-using cora::Tensor;
 namespace oracle = test::oracle;
 namespace spaceex = test::spaceex;
 
@@ -69,6 +75,7 @@ void aux_check(const std::string &name, const LinearSys &sys, const std::vector<
             test::check(x.text == cora::lean::Tensor::encode(0.0), name + ": no offset");
         }
     }
+    // the outputs, if there are any
     if (y.empty()) {
         return;
     }
@@ -119,6 +126,7 @@ void aux_flat(oracle::Random &rnd) {
     const Expr fx = c() * x + c() * z - u / c(), fz = c() * (x - z) + c();
     const Instance a{"a", {"a"}, {{"l"}}, {0}, {{"l", {0}, {{0, fx, {}}}, {}, {}, {}}}, {}, true};
     const Instance b{"b", {"b"}, {{"l"}}, {1}, {{"l", {0}, {{1, fz, {}}}, {}, {}, {}}}, {}, true};
+    // their product, formalized as one component
     const Instance both = priv_product({a, b});
     const Component flat{both, {0, 1}, {2}, {}, {{}}};
     const Names names{{"x", "z", "u"}};
@@ -133,12 +141,19 @@ void aux_parallel(oracle::Random &rnd) {
     const Expr x = Expr::var(0), u = Expr::var(1), y = Expr::var(2), z = Expr::var(3);
     const Expr fx = c() * u - x * c() + c(), out = c() * x + u / c() - c();
     const Expr fz = c() * y - c() * z;
-    const Component a{{"a", {"a"}, {{"l"}}, {0, 1, 2}, {{"l", {0}, {{0, fx, {}}}, {}, {}, {}}},
-                       {}, true},
-                      {0}, {1}, {2}, {{out}}};
-    const Component b{{"b", {"b"}, {{"l"}}, {2, 3}, {{"l", {0}, {{3, fz, {}}}, {}, {}, {}}},
-                       {}, true},
-                      {3}, {2}, {}, {{}}};
+    const Component a{
+        {"a", {"a"}, {{"l"}}, {0, 1, 2}, {{"l", {0}, {{0, fx, {}}}, {}, {}, {}}}, {}, true},
+        {0},
+        {1},
+        {2},
+        {{out}}};
+    const Component b{
+        {"b", {"b"}, {{"l"}}, {2, 3}, {{"l", {0}, {{3, fz, {}}}, {}, {}, {}}}, {}, true},
+        {3},
+        {2},
+        {},
+        {{}}};
+    // the model of the two, one system each
     const Names names{{"x", "u", "y", "z"}};
     const SpaceExModel model = priv_formalize({a, b}, names, "m", false);
     const auto &system = std::get<ParallelHybridAutomaton>(model.system);

@@ -17,12 +17,27 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/hybrid_automaton/region.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/spaceex/spaceex.h"
+#include "cora/global/expr.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/specification/specification.h"
+#include "dynamics/spaceex/private/priv.h"
+#include "global/oracle/expr_program.h"
+#include "global/oracle/oracle_testing.h"
+#include "global/private/priv_xml.h"
 #include "spaceex_oracle_testing.h"
+#include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -30,12 +45,12 @@
 #include <vector>
 
 using namespace cora::dynamics;
-using test::spaceex::Expr;
-using test::spaceex::Program;
 using cora::Json;
 using cora::sets::CompOp;
 using cora::sets::LevelSet;
 using cora::sets::Polytope;
+using test::spaceex::Expr;
+using test::spaceex::Program;
 namespace oracle = test::oracle;
 namespace spaceex = test::spaceex;
 
@@ -48,8 +63,7 @@ Json aux_oracle_region(const Conjunction &relations, const std::vector<int> &var
     Program p;
     const Json wire = spaceex::relations(p, relations);
     Json request = spaceex::request("global.spaceexRegion", p);
-    request.set("relations", wire).set("vars", spaceex::integers(vars)).set("variables",
-                                                                           variables);
+    request.set("relations", wire).set("vars", spaceex::integers(vars)).set("variables", variables);
     return cora::lean::call(request);
 }
 
@@ -106,7 +120,10 @@ struct Model {
     Names names{{"x", "z", "u"}};
     std::vector<Component> components = {
         {{"s", {"s"}, {{"l"}}, {0, 1, 2}, {{"l", {0}, {}, {}, {}, {}}}, {}, false},
-         {0, 1}, {2}, {}, {{}}}};
+         {0, 1},
+         {2},
+         {},
+         {{}}}};
     SpaceExModel model{.name = "m",
                        .system = LinearSys(cora::Tensor::from_data({0.0, 0.0, 0.0, 0.0}, {2, 2})),
                        .states = {"x", "z"},
@@ -125,6 +142,7 @@ void aux_initial(const std::string &formula) {
     Json request = spaceex::request("global.spaceexInitial", p);
     request.set("relations", wire).set("wanted", spaceex::integers({0, 1, 2}));
     const Json reply = cora::lean::call(request);
+    // the bounds of CORA.cpp's sets against the oracle's
     std::vector<double> lower = m.model.initial_set->inf().data();
     std::vector<double> upper = m.model.initial_set->sup().data();
     lower.push_back(m.model.input_set->inf().data().front());
@@ -153,8 +171,8 @@ void aux_forbidden(const std::string &formula) {
     for (std::size_t i = 0; i < clauses.size() && i < m.model.specs.size(); ++i) {
         const Json reply = aux_oracle_region(clauses[i], {0, 1}, 3);
         const cora::sets::Set &set = m.model.specs[i].spec.set();
-        const Region mine = reply.at("polytope").boolean ? Region(set.as<Polytope>())
-                                                         : Region(set.as<LevelSet>());
+        const Region mine =
+            reply.at("polytope").boolean ? Region(set.as<Polytope>()) : Region(set.as<LevelSet>());
         aux_same_region(formula + " " + std::to_string(i), mine, reply, 2);
     }
 }

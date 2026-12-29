@@ -26,18 +26,27 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/spaceex/spaceex.h"
+#include "cora/global/expr.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/oracle.h"
+#include "dynamics/spaceex/private/priv.h"
+#include "global/oracle/expr_program.h"
+#include "global/oracle/oracle_testing.h"
+#include "global/private/priv_xml.h"
 #include "spaceex_oracle_testing.h"
+#include "testing.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
 using namespace cora::dynamics;
+using cora::Json;
 using test::spaceex::Expr;
 using test::spaceex::Program;
-using cora::Json;
 namespace oracle = test::oracle;
 namespace spaceex = test::spaceex;
 
@@ -142,6 +151,7 @@ std::vector<Expr> aux_local() {
 std::vector<Expr> aux_read(const Instance &instance) {
     const Mode &mode = instance.modes.front();
     std::vector<Expr> out;
+    out.reserve(mode.flow.size());
     for (const Assignment &a : mode.flow) {
         out.push_back(a.value);
     }
@@ -159,9 +169,7 @@ std::vector<Expr> aux_read(const Instance &instance) {
 
 /// The network of two levels with random numbers in its binds.
 void aux_instantiate(oracle::Random &rnd) {
-    const auto number = [&](double lo, double hi) {
-        return std::to_string(rnd.uniform(lo, hi));
-    };
+    const auto number = [&](double lo, double hi) { return std::to_string(rnd.uniform(lo, hi)); };
     // 1. the binds: into the component, and into the network around it
     const std::vector<std::pair<std::string, std::string>> inner = {
         {"x", "p"}, {"v", "q"}, {"g", number(1.0, 10.0)}, {"u", "2 * w - r / 4"}, {"hop", "hop"}};

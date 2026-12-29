@@ -53,10 +53,16 @@ bool check_specification(const std::string &kind, const Tensor &A, const Tensor 
 /// the first is empty, and its parts of sets and of logic (`Specification.lists_spec`). Each
 /// specification stands for itself by a label, of which those of logic begin with "logic".
 struct SpecificationLists {
+    /// The joined list.
     std::vector<std::string> added;
+    /// Whether the first list is empty.
     bool isempty = false;
-    std::vector<std::string> non_logic, logic;
+    /// The specifications of the first list over sets.
+    std::vector<std::string> non_logic;
+    /// The specifications of the first list of logic.
+    std::vector<std::string> logic;
 };
+/// The operations on the two lists of labels.
 SpecificationLists specification_lists(const std::vector<std::string> &first,
                                        const std::vector<std::string> &second);
 
