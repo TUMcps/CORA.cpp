@@ -30,6 +30,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_union_outline.h"
 #include "sets/poly_zonotope/private/priv.h"
 
@@ -39,6 +40,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor PolyZonotope::vertices_impl() const {
+    priv_check_range({c_, G_, GI_});
     // 1. in the plane the outline of the zonotopes of the pieces after the halvings
     if (dim() == 2) {
         return priv_union_outline(priv_plane_pieces(*this), c_);

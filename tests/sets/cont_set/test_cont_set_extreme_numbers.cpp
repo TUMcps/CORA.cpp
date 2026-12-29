@@ -162,6 +162,18 @@ void aux_containment(const std::string &b) {
           b + ": a bundle and a far larger one");
 }
 
+/// Conversions of sets beyond 2^60 and below 2^-60 lost points: they are refused.
+void aux_conversions(const std::string &b) {
+    const Ellipsoid huge(Tensor({-9.2e18, -9.8e14}), Tensor({{1.5e51, 0.0}, {0.0, 5.2e33}}));
+    check(aux_refuses([&] { return huge.zonotope(); }), b + ": the zonotope of a huge ellipsoid");
+    check(aux_refuses([&] { return huge.plus(huge); }), b + ": a sum of huge ellipsoids");
+    const Zonotope Z(Tensor({1.0e300, 0.0}), Tensor({{1.0e300, 0.0}, {0.0, 1.0}}));
+    check(aux_refuses([&] { return Z.ellipsoid(); }) && aux_refuses([&] { return Z.volume(); }),
+          b + ": the ellipsoid and the volume of a huge zonotope");
+    const Ellipsoid unit(Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    check(!aux_refuses([&] { return unit.zonotope(); }), b + ": an ordinary one");
+}
+
 } // namespace
 
 
@@ -174,6 +186,7 @@ int main() {
         aux_intervals(b);
         aux_scales(b);
         aux_containment(b);
+        aux_conversions(b);
     });
     return test::finish("cont_set extreme numbers");
 }

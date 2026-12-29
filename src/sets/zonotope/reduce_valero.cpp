@@ -41,6 +41,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -226,6 +227,7 @@ Zonotope Zonotope::reduce_valero(int order) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(G_, order);
+        priv_check_range({c_, G_});
     }
 
     // 1. few enough generators: nothing to reduce

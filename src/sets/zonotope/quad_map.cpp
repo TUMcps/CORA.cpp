@@ -39,6 +39,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
@@ -86,6 +87,8 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
         rows.push_back(row.second);
     }
     const Tensor c = Tensor::concat(centers, -2), G = Tensor::concat(rows, -2);
+    priv_check_points(c);
+    priv_check_points(G);
     // the outputs are columns (..., k, 1) and (..., k, width); as a center and generator rows
     if (nonempty <= 1) {
         return {c.squeeze(-1), G.abs_sum().matrix_transpose()};
