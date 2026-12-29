@@ -156,7 +156,12 @@ std::vector<int64_t> balance_scale(const cora::Tensor &A, const cora::Tensor &ve
 
 /// The data in the states S^-1 x, S = diag(2^exponents).
 struct ScaledSystem {
-    cora::Tensor A, vectors, C;
+    /// The matrix S^-1 A S (n, n).
+    cora::Tensor A;
+    /// The start vectors S^-1 v (k, n).
+    cora::Tensor vectors;
+    /// The rows C S (q, n).
+    cora::Tensor C;
 };
 
 /// S^-1 A S, the start vectors S^-1 v and the rows C S (`linearSys.scaledSystem`,
