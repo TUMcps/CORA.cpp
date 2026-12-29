@@ -4419,9 +4419,13 @@
   ]
  },
  "row_limits": {
-  "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points; the matrix exponential of a step is taken as computed",
-  "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters and its exponential are taken as computed",
+  "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
+    "contDynamics/nonlinDASys/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
+    "contDynamics/nonlinearSysDT/executeObserver": "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear program's",
+    "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
+    "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points; the matrix exponential of a step is taken as computed",
   "contDynamics/linearSys/reachInner": "the matrix exponential of a step is taken as computed",
+  "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters is taken as computed",
   "contDynamics/contDynamics/derivatives": "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones",
   "others/ProbOccupancyPrediction/vehicleBodyDistribution": "the total probability is kept only where the new cells cover every widened old cell",
   "specification/stl/combineAtomicPropositions": "formulas whose predicates are linear comparisons: the polytope of each proposition (an outer set for strict comparisons); level sets of nonlinear ones are not compared",
@@ -4651,7 +4655,9 @@
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
-  "contDynamics/linearSys/linearSysDT": "the test takes the matrix exponential from CORA.cpp and proves how it is split; the exponential is what the function computes",
+  "contDynamics/linearSys/linearSysDT": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
+  "contDynamics/linearSysDT/linearSys": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
+  "contDynamics/nonlinearSys/linearize": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
   "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
@@ -4665,7 +4671,6 @@
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
   "contDynamics/linearSys/errorSolution_adaptive": "only a radius that the tuning reads is compared",
-  "contDynamics/nonlinearSys/linearize": "only unproven steps call it, no test compares its result",
   "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
   "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven",
   "specification/onlineReachSetAnalyzer/forcePropagation": "a forced propagation ends the observations early: no theorem speaks of the verdict after it (`observeSetFloat_sound` covers the observations alone)"

@@ -55,10 +55,10 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "observe_oracle_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -190,38 +190,6 @@ Tensor aux_adaptive_gain(const Case &c, const Data &d, const Zonotope &R) {
     return S.solve(A.matmul(PC).matrix_transpose()).matrix_transpose();
 }
 
-/// VolMin-B's choice for the strip (c1 (1, n), phi): the generator of the candidate of least
-/// det(G G'), -1 for the zonotope itself, as Zonotope::intersect_strip's "bravo" picks it.
-int64_t aux_bravo_choice(const Zonotope &Z, const Tensor &c1, const Tensor &phi) {
-    const Tensor G = Z.generators().matrix_transpose();
-    const int64_t n = Z.dim(), m = G.shape().back();
-    const Tensor along = c1.matmul(G);
-    const double limit = 1e10 * machine_eps(G.dtype());
-    const std::vector<double> a = along.data();
-    const auto volume = [&](const Tensor &Gk) {
-        return m < n ? 0.0 : Gk.svd()[1].square().prod(-2).item();
-    };
-    // the candidate of each generator that crosses the strip, against the least volume so far
-    double least = volume(G);
-    int64_t best = -1;
-    for (int64_t j = 0; j < m; ++j) {
-        if (!(std::abs(a[j]) > limit)) {
-            continue;
-        }
-        const Tensor gj = G.slice(-1, j, j + 1), aj = along.slice(-1, j, j + 1);
-        const Tensor shifted = G - gj.matmul(along.divide(aj));
-        const Tensor at_j = G.arange_like(m).equal(G.full_like({1}, double(j))).reshape({1, m});
-        const Tensor T =
-            Tensor::where(at_j, gj.multiply(phi.divide(aj)).broadcast_to(G.shape()), shifted);
-        const double vol = volume(T);
-        if (vol < least) {
-            least = vol;
-            best = j;
-        }
-    }
-    return best;
-}
-
 
 // The comparisons ---------------------------------------------------------------------------------
 
@@ -300,7 +268,7 @@ int main() {
             for (int64_t i = 0; i < 2; ++i) {
                 const Tensor Ci = c.sys.C()->slice(0, i, i + 1), si = sigma.slice(0, i, i + 1);
                 const Tensor yi = y.slice(0, i, i + 1);
-                step.push(aux_bravo_choice(Z, Ci, si.expand_dims(-1)));
+                step.push(test::observe::bravo_choice(Z, Ci, si.expand_dims(-1)));
                 Z = Z.intersect_strip(Ci, si, yi, "bravo");
             }
             choices.push(std::move(step));

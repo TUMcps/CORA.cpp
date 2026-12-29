@@ -135,11 +135,13 @@ Zonotope priv_equation_set(const NonlinearSys &g, const Zonotope &R,
     const std::optional<Tensor> u = U ? std::optional(U->center()) : std::nullopt;
     // 2. the linear part there
     const Zonotope linear = aux_linear_part(g, R, U, x, u);
-    // 3. the remainder of the order, none for an affine equation
-    return g.is_affine() ? linear
-           : tensor_order == 2
-               ? linear + priv_second_order_error(g, R, U)
-               : linear + priv_output_error_third_order(g, x, u ? *u : x.zeros_like({0}), R, U);
+    // 3. the remainder of the order, none for an affine equation; without zero generators
+    const Zonotope Y =
+        g.is_affine() ? linear
+        : tensor_order == 2
+            ? linear + priv_second_order_error(g, R, U)
+            : linear + priv_output_error_third_order(g, x, u ? *u : x.zeros_like({0}), R, U);
+    return Y.compact("zeros", 0.0);
 }
 
 } // namespace cora::dynamics
