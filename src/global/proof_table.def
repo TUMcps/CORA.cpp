@@ -4882,6 +4882,18 @@ PROOF_ROW(
     "zonoBundle.isequal zonotope.isequal",
     "sets of Capsule, ConPolyZono, ConZonotope, Ellipsoid, EmptySet, Fullspace, Interval, "
     "Polygon, PolyZonotope, ZonoBundle and Zonotope; polytopes are compared without a theorem")
+PROOF_ROW(
+    "contSet/contSet/lift",
+    "",
+    "capsule.lift conZonotope.lift zonotope.lift",
+    "of zonotopes, constrained zonotopes and capsules; the other classes are not compared "
+    "through the base class")
+PROOF_ROW(
+    "contSet/contSet/lift_",
+    "",
+    "capsule.lift conZonotope.lift zonotope.lift",
+    "of zonotopes, constrained zonotopes and capsules; the other classes are not compared "
+    "through the base class")
 PROOF_ROW("contSet/contSet/linComb", "", "zonotope.linComb", "")
 PROOF_ROW("contSet/contSet/minkDiff", "", "interval.minkDiff", "")
 PROOF_ROW("contSet/contSet/minus", "", "interval.minus polytope.minus zonotope.minus", "")
@@ -5026,6 +5038,16 @@ PROOF_ROW(
     "emptySet.vertices interval.vertices intervalMatrix.vertices matZonotope.vertices polygon."
     "vertices zonotope.vertices",
     "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)")
+PROOF_ROW(
+    "contSet/contSet/volume",
+    "",
+    "capsule.volume interval.volume",
+    "of intervals and capsules; the other classes have their own rows or are not compared")
+PROOF_ROW(
+    "contSet/contSet/volume_",
+    "",
+    "capsule.volume interval.volume",
+    "of intervals and capsules; the other classes have their own rows or are not compared")
 PROOF_ROW(
     "contSet/contSet/zonoBundle",
     "",

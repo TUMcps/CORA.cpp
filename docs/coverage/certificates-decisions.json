@@ -4094,6 +4094,10 @@
   ]
  },
  "row_limits": {
+  "contSet/contSet/lift": "of zonotopes, constrained zonotopes and capsules; the other classes are not compared through the base class",
+  "contSet/contSet/lift_": "of zonotopes, constrained zonotopes and capsules; the other classes are not compared through the base class",
+  "contSet/contSet/volume": "of intervals and capsules; the other classes have their own rows or are not compared",
+  "contSet/contSet/volume_": "of intervals and capsules; the other classes have their own rows or are not compared",
   "others/ProbOccupancyPrediction/Rectangle": "the constructor's intersection test: the answer 'apart' is proven, 'meeting' is not",
   "contSet/zonotope/randPoint_": "the types 'standard' and 'extreme' (the walks, the boundary points and the gaussian draws are not repeated)",
   "others/matZonotope/randPoint": "the types 'standard' and 'extreme'",

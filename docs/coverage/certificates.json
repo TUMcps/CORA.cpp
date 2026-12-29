@@ -416,10 +416,13 @@
    "status": "proven",
    "note": "the handler runs `Float.Capsule.reindex`; `Float.Capsule.reindex_exact` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_capsule.cpp"
+    "tests/global/oracle/test_lean_capsule.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
-    "contSet/capsule/lift_"
+    "contSet/capsule/lift_",
+    "contSet/contSet/lift",
+    "contSet/contSet/lift_"
    ]
   },
   "capsule.mtimes": {
@@ -658,10 +661,13 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_capsule.cpp"
+    "tests/global/oracle/test_lean_capsule.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
-    "contSet/capsule/volume_"
+    "contSet/capsule/volume_",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_"
    ]
   },
   "capsule.zonotope": {
@@ -1937,10 +1943,13 @@
    "status": "proven",
    "note": "the handler runs `Float.ConZonotope.reindex`; `Float.ConZonotope.reindex_exact` states what a sound result is",
    "tests": [
-    "tests/global/oracle/test_lean_con_zonotope_maps.cpp"
+    "tests/global/oracle/test_lean_con_zonotope_maps.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
-    "contSet/conZonotope/lift_"
+    "contSet/conZonotope/lift_",
+    "contSet/contSet/lift",
+    "contSet/contSet/lift_"
    ]
   },
   "conZonotope.mtimes": {
@@ -7585,9 +7594,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_structure.cpp"
    ],
    "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
     "contSet/interval/volume_"
    ]
   },
@@ -22399,9 +22411,12 @@
    "status": "proven",
    "note": "the handler runs `Float.Zonotope.reindex`; `Float.Zonotope.reindex_exact` states what a sound result is",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_zonotope_measures.cpp"
    ],
    "rows": [
+    "contSet/contSet/lift",
+    "contSet/contSet/lift_",
     "contSet/zonotope/lift_"
    ]
   },
@@ -25633,6 +25648,52 @@
      "ops": [
       "interval.center",
       "zonotope.center"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_cont_set_dispatch.cpp": {
+   "ops": [
+    "capsule.lift",
+    "capsule.volume",
+    "conZonotope.lift",
+    "interval.volume",
+    "zonotope.lift"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/contSet/lift": {
+     "ops": [
+      "capsule.lift",
+      "conZonotope.lift",
+      "zonotope.lift"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/lift_": {
+     "ops": [
+      "capsule.lift",
+      "conZonotope.lift",
+      "zonotope.lift"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/volume": {
+     "ops": [
+      "capsule.volume",
+      "interval.volume"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/volume_": {
+     "ops": [
+      "capsule.volume",
+      "interval.volume"
      ],
      "certified": true,
      "kind": "rounded"
