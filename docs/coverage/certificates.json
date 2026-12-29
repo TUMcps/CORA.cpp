@@ -29973,7 +29973,8 @@
      "ops": [
       "linearSys.errorSolution_adaptive"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },

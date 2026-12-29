@@ -1114,7 +1114,7 @@
   "contDynamics/linearSys/canonicalForm": "oracle",
   "contDynamics/linearSys/display": "property",
   "contDynamics/linearSys/eq": "oracle",
-  "contDynamics/linearSys/errorSolution_adaptive": "property",
+  "contDynamics/linearSys/errorSolution_adaptive": "oracle",
   "contDynamics/linearSys/falsify": "property",
   "contDynamics/linearSys/full": "out-of-scope",
   "contDynamics/linearSys/generateRandom": "property",

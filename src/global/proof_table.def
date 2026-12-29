@@ -4243,9 +4243,10 @@ PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm",
 PROOF_ROW("contDynamics/linearSys/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/errorSolution_adaptive",
-    "only a radius that the tuning reads is compared",
+    "",
     "linearSys.errorSolution_adaptive",
-    "")
+    "one system; the order of the series is CORA's choice by the growth of the radius, refused "
+    "where ||A time_step|| is too large for the remainder")
 PROOF_ROW("contDynamics/linearSys/homogeneousSolution", "", "linearSys.stepSolutions", "")
 PROOF_ROW(
     "contDynamics/linearSys/initReach",

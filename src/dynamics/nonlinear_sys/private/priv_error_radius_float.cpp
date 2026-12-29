@@ -43,6 +43,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -58,13 +61,14 @@ namespace {
 /// applied to V, then the box of the residual (the other box generators of a row are 0).
 struct Images {
     std::size_t n, h;
-    Vec G, reach;
+    Vec G, c, reach, center;
     std::vector<Vec> rows;
+    std::size_t images = 0;
 
     /// What a coordinate of V reaches: |c_j| + the row sum of |G|.
     Images(std::size_t n_, const Zonotope &V)
-        : n(n_), h(std::size_t(V.nr_generators())), G(V.generators().data()), reach(n_), rows(n_) {
-        const Vec c = V.center().data();
+        : n(n_), h(std::size_t(V.nr_generators())), G(V.generators().data()),
+          c(V.center().data()), reach(n_), center(n_), rows(n_) {
         for (std::size_t j = 0; j < n; ++j) {
             double sum = 0;
             for (std::size_t l = h; l-- > 0;) {
@@ -87,14 +91,21 @@ struct Images {
                 for (std::size_t k = n; k-- > 0;) {
                     dot = C[i * n + k] * G[l * n + k] + dot;
                 }
-                rows[i].push_back(std::abs(dot));
+                rows[i].push_back(dot);
             }
             double box = 0;
             for (std::size_t k = n; k-- > 0;) {
                 box = R[i * n + k] * reach[k] + box;
             }
             rows[i].push_back(box);
+            // the center of the image, added to those before
+            double mid = 0;
+            for (std::size_t k = n; k-- > 0;) {
+                mid = C[i * n + k] * c[k] + mid;
+            }
+            center[i] = images == 0 ? mid : center[i] + mid;
         }
+        ++images;
     }
 };
 
@@ -112,11 +123,29 @@ void aux_add_orders(Images &img, const Vec &a, double dt, int eta) {
     }
 }
 
+/// The generators of the images in their order, per image those of mid V and the residual's box.
+void aux_generators(const Images &img, Vec &out) {
+    const std::size_t n = img.n, h = img.h;
+    for (std::size_t q = 0; q < img.images; ++q) {
+        for (std::size_t l = 0; l < h + n; ++l) {
+            for (std::size_t i = 0; i < n; ++i) {
+                // the box of a row is a generator of its own
+                const bool box = l >= h;
+                out.push_back(!box ? img.rows[i][q * (h + 1) + l]
+                                   : (l - h == i ? img.rows[i][q * (h + 1) + h] : 0.0));
+            }
+        }
+    }
+}
+
 /// The sums of the rows, from the last entry.
 Vec aux_row_sums(const std::vector<Vec> &rows) {
     Vec radius(rows.size());
     for (std::size_t i = 0; i < rows.size(); ++i) {
-        radius[i] = priv_sum_up(rows[i]);
+        Vec lengths(rows[i].size());
+        std::transform(rows[i].begin(), rows[i].end(), lengths.begin(),
+                       [](double g) { return std::abs(g); });
+        radius[i] = priv_sum_up(lengths);
     }
     return radius;
 }
@@ -125,6 +154,54 @@ Vec aux_row_sums(const std::vector<Vec> &rows) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+Zonotope priv_error_solution_float(const Tensor &A, double dt, int eta, const Zonotope &Vdyn,
+                                   const std::optional<Zonotope> &Vstat) {
+    // 1. the images of Vdyn: the orders 0 to eta and the remainder's box
+    const auto n = static_cast<std::size_t>(A.size(-1));
+    const Vec a = A.data();
+    Images dynamic(n, Vdyn);
+    aux_add_orders(dynamic, a, dt, eta);
+    const double E =
+        priv_float_remainder_bound(priv_float_dense_norm(priv_float_dense_scale(dt, a), n), eta);
+    const Vec lo(n * n, -(dt * E)), hi(n * n, dt * E);
+    dynamic.add(lo, hi);
+    Vec G, center = dynamic.center;
+    aux_generators(dynamic, G);
+    // 2. the image of Vstat by the integral: the sum of the terms plus the remainder
+    if (Vstat) {
+        Images still(n, *Vstat);
+        Vec power = priv_float_dense_identity(n), sum_lo, sum_hi;
+        for (int i = 0; i <= eta; ++i) {
+            if (i > 0) {
+                power = priv_float_dense_matmul(a, power, n);
+            }
+            const auto [c_lo, c_hi] = priv_float_taylor_coeff(dt, i + 1);
+            auto [inf, sup] = priv_float_dense_box_scale(c_lo, c_hi, power);
+            if (i > 0) {
+                for (std::size_t e = 0; e < n * n; ++e) {
+                    inf[e] = sum_lo[e] + inf[e];
+                    sup[e] = sum_hi[e] + sup[e];
+                }
+            }
+            sum_lo = std::move(inf);
+            sum_hi = std::move(sup);
+        }
+        for (std::size_t e = 0; e < n * n; ++e) {
+            sum_lo[e] += lo[e];
+            sum_hi[e] += hi[e];
+        }
+        still.add(sum_lo, sum_hi);
+        for (std::size_t i = 0; i < n; ++i) {
+            center[i] += still.center[i];
+        }
+        aux_generators(still, G);
+    }
+    // 3. the zonotope on the host of A
+    const auto count = static_cast<int64_t>(G.size() / n), dim = static_cast<int64_t>(n);
+    return Zonotope(Tensor::like(A, center, {dim}), Tensor::like(A, G, {count, dim}))
+        .compact("zeros", 0.0);
+}
 
 Vec priv_error_radius_float(const Tensor &A, double dt, int eta, const Zonotope &V) {
     // 1. the number of states, and the matrix on the host
