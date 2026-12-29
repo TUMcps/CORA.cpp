@@ -11,6 +11,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@linearSys/private/priv_curvatureState.m
+// ORACLE: contDynamics/@linearSys/private/priv_curvatureInput.m
 // ORACLE: contDynamics/@linearSys/homogeneousSolution.m
 // ORACLE: contDynamics/@linearSys/particularSolution_timeVarying.m
 // ORACLE: contDynamics/@linearSys/particularSolution_constant.m

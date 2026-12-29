@@ -6,12 +6,13 @@
 // The oracle forms the data (the measurements without D u + k, B u + c, W through E and V through
 // F), the strips, FRad-A's gains and every set operation. Inputs are what CORA.cpp computes outside
 // that arithmetic, recomputed here by CORA.cpp's own operations from its estimates: FRad-B's gains
-// (a matrix inverse), FRad-C's (a linear solve) and VolMin-B's choice of the generator (singular
-// values). The gains of PRad-A to PRad-E, Nom-G and Hinf-G are given, as the user gives them.
+// (a matrix inverse), FRad-C's (a linear solve), VolMin-A's (a linear program) and VolMin-B's
+// choice of the generator (singular values): every gain gives an enclosure. The gains of PRad-A to
+// PRad-E, Nom-G and Hinf-G are given, as the user gives them.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSysDT/executeObserver.m
@@ -30,6 +31,9 @@
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_intersectionFree.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_intersectionFreeAdaptive.m
 // ORACLE: contDynamics/@linearSysDT/private/priv_observe_volMinB.m
+// ORACLE: contDynamics/@linearSysDT/private/priv_observe_volMinA.m
+// ORACLE: contDynamics/@contDynamics/private/priv_observe_intersectionMethod_I.m
+// ORACLE: contDynamics/@contDynamics/private/priv_observe_intersectionMethod_II.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -46,6 +50,7 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_c.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/vol_min_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/json.h"
@@ -276,6 +281,17 @@ int main() {
         Json bravo = aux_request("linearSysDT.observeStripBased", c);
         bravo.set("cut", "bravo").set("choices", std::move(choices)).set("order", int64_t(3));
         aux_compare("VolMin-B", RV, cora::lean::call(bravo));
+        // VolMin-A: the gain of each strip from the zonotope it cuts, by its linear program
+        const ReachSet<Set> RL = aux_observe(c, alg::VolMinA{.zonotope_order = 3});
+        std::vector<Tensor> volume;
+        volume.reserve(RL.time_point.size());
+        for (std::size_t k = 0; k < RL.time_point.size(); ++k) {
+            volume.push_back(test::observe::volume_gains(aux_cut_zonotope(c, d, RL, k), *c.sys.C(),
+                                                         sigma, d.y[k] - d.V.center()));
+        }
+        Json alamo = aux_request("linearSysDT.observeStripBased", c);
+        alamo.set("cut", "columns").set("gains", aux_gains(volume)).set("order", int64_t(3));
+        aux_compare("VolMin-A", RL, cora::lean::call(alamo));
     });
     oracle::run("linearSysDT.observePropagation", [](oracle::Random &rnd) {
         const Case c = aux_case(rnd, 6);
