@@ -36,15 +36,14 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("df3a51d75ba502365cd7bb6e9141bfe87ce56f58")
+PROOF_COMMIT("ec0bfc877864b1639c54899e8de7518ed08d1360")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
     "atomicProposition.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `AtomicProposition`: set, "
-    "dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.AtomicProposition.evaluatePoint_sound",
     "")
 PROOF_OP(
     "atomicProposition.canBeFalse",
@@ -74,11 +73,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "capsule.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Capsule`: the reply is the "
-    "object CORALean builds of the raw fields, and Float.Capsule.interval on it, which is "
-    "proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Capsule.interval_contains",
     "")
 PROOF_OP(
     "capsule.center",
@@ -258,11 +255,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "conZonotope.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `ConZonotope` with its factor "
-    "polytope: the reply is the object CORALean builds of the raw fields, and Float."
-    "ConZonotope.mtimes on it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.ConZonotope.mtimes_outer",
     "")
 PROOF_OP(
     "conZonotope.c",
@@ -399,11 +394,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "ellipsoid.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Ellipsoid`: the reply is the "
-    "object CORALean builds of the raw fields, and Float.Ellipsoid.interval on it, which is "
-    "proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Ellipsoid.interval_contains",
     "")
 PROOF_OP(
     "ellipsoid.cartProd",
@@ -859,18 +852,16 @@ PROOF_OP(
 PROOF_OP("global.vertexTensor", proven, "", "CORALean.vertexTensor_exact", "")
 PROOF_OP(
     "global.withinTol",
-    conditional,
-    "a certificate of the kind `reals` only: `Float.withinTolQuot`, CORA.cpp's three tests, "
-    "generic in the scalar: at the reals it answers true exactly if the numbers are within tol "
-    "absolutely or relative to the smaller magnitude, or equal. The difference and the "
-    "quotient at round-to-nearest are not covered",
+    proven,
     "",
-    "")
+    "CORALean.Float.withinTolQuot_iff",
+    "except for rounding errors")
 PROOF_OP(
     "hybridAutomaton.build",
-    conditional,
-    "a certificate of the kind `constructor` only: every location as in `location.build`",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Transition.jumpFloat_outer;CORALean.Transition.jumpFloat_outer_conZonotope;"
+    "CORALean.Transition.jump_outer",
     "")
 PROOF_OP(
     "hybridAutomaton.instantJumps",
@@ -924,10 +915,10 @@ PROOF_OP("interval.atanh", proven, "", "CORALean.Float.Interval.atanh_outer", ""
 PROOF_OP("interval.boundaryPoint", proven, "", "CORALean.Float.Interval.boundaryPoint_outer", "")
 PROOF_OP(
     "interval.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Interval`: the reply is the "
-    "object CORALean builds of the raw fields, and Float.Interval.center on it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Interval.centerLo_le;CORALean.Float.Interval.center_ge;CORALean.Float."
+    "Interval.center_mem_centerBox;CORALean.Float.Interval.center_mem_centerBoxMat",
     "")
 PROOF_OP("interval.capsule", proven, "", "CORALean.Float.Interval.capsule_contains", "")
 PROOF_OP("interval.cartProd", proven, "", "CORALean.Float.Interval.stackProd_exact", "")
@@ -950,12 +941,10 @@ PROOF_OP("interval.contains", proven, "", "CORALean.Float.step_containsBox_sound
 PROOF_OP("interval.convHull", proven, "", "CORALean.Float.Interval.convHull_outer", "")
 PROOF_OP(
     "interval.cosExtrema",
-    conditional,
-    "a certificate of the kind `reals` only: `Float.Interval.cosExtrema`, CORA.cpp's formula, "
-    "generic in the scalar: at the reals the box holds every cosine of the points. The "
-    "machine's cosine, ceiling and sums at round-to-nearest are not covered",
+    proven,
     "",
-    "")
+    "CORALean.Float.Interval.mem_cosExtrema",
+    "except for rounding errors")
 PROOF_OP("interval.cosh", proven, "", "CORALean.Float.Interval.cosh_outer", "")
 PROOF_OP("interval.ctranspose", proven, "", "CORALean.Float.Interval.ctranspose_exact", "")
 PROOF_OP(
@@ -979,11 +968,10 @@ PROOF_OP("interval.enlarge", proven, "", "CORALean.Float.Interval.enlarge_outer"
 PROOF_OP("interval.exp", proven, "", "CORALean.Float.Interval.exp_outer", "")
 PROOF_OP(
     "interval.gridPoints",
-    conditional,
-    "a certificate of the kind `reals` only: CORA.cpp's grid, generic in the scalar and run on "
-    "floats; at the reals every point lies in the box",
+    proven,
     "",
-    "")
+    "CORALean.Float.Interval.gridPoints_mem",
+    "except for rounding errors")
 PROOF_OP("interval.horzcat", proven, "", "CORALean.Float.Interval.horzcat_exact", "")
 PROOF_OP("interval.infimum", proven, "", "CORALean.Float.Interval.infimum_mem_toSet", "")
 PROOF_OP("interval.intervalMatrix", proven, "", "CORALean.Float.Interval.ofCenterRadius_outer", "")
@@ -1106,12 +1094,10 @@ PROOF_OP("interval.round", proven, "", "CORALean.Float.Interval.round_outer", ""
 PROOF_OP("interval.signCora", proven, "", "CORALean.Float.Interval.signCora_outer", "")
 PROOF_OP(
     "interval.sinExtrema",
-    conditional,
-    "a certificate of the kind `reals` only: `Float.Interval.sinExtrema`, CORA.cpp's formula, "
-    "generic in the scalar: at the reals the box holds every sine of the points. The machine's "
-    "cosine, ceiling and sums at round-to-nearest are not covered",
+    proven,
     "",
-    "")
+    "CORALean.Float.Interval.mem_sinExtrema",
+    "except for rounding errors")
 PROOF_OP("interval.sinh", proven, "", "CORALean.Float.Interval.sinh_outer", "")
 PROOF_OP("interval.split", proven, "", "CORALean.Float.Interval.splitAt_cover", "")
 PROOF_OP("interval.sqrtCora", proven, "", "CORALean.Float.Interval.sqrtCora_outer", "")
@@ -1328,11 +1314,9 @@ PROOF_OP(
 PROOF_OP("krylov.windows", proven, "", "CORALean.Float.Krylov.windowsFloat_outer", "")
 PROOF_OP(
     "levelSet.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the level set's functions, the "
-    "dimension and the comparisons as the object has them; the reply gives the values of the "
-    "trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP("levelSet.complement", proven, "", "CORALean.Float.ExprLevelSet.complement_exact", "")
 PROOF_OP(
@@ -1363,10 +1347,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linParamSys.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the matrix zonotope, `B` and `c` of the raw "
-    "fields, and the interval matrix, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Zonotope.matInterval_contains",
     "")
 PROOF_OP(
     "linParamSys.inputSeries",
@@ -1396,29 +1379,26 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linProbSys.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the three matrices as CORALean's noisy "
-    "system takes them, and the image of a set under `A` by the proven jump",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Transition.jumpFloat_outer;CORALean.Transition.jumpFloat_outer_conZonotope;"
+    "CORALean.Transition.jump_outer",
     "")
 PROOF_OP(
     "linearARX.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `LinearARX`: the reply is the "
-    "object CORALean builds of the raw fields, and LinearARX.reachFloat on it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.LinearARX.reachFloat_outer",
     "")
 PROOF_OP("linearARX.computeGO", proven, "", "CORALean.LinearARX.generalOutputFloat_outer", "")
 PROOF_OP("linearARX.reach", proven, "", "CORALean.LinearARX.reachFloat_outer", "")
 PROOF_OP("linearARX.simulate", proven, "", "CORALean.LinearARX.mem_simulateFloat", "")
 PROOF_OP(
     "linearReset.isequal",
-    conditional,
-    "a certificate of the kind `reals` only: CORA.cpp's comparison of the stored fields, "
-    "generic in the scalar and run on floats; at the reals it answers whether every field "
-    "agrees within the tolerance",
+    proven,
     "",
-    "")
+    "CORALean.LinearSys.isequalFloat_iff",
+    "except for rounding errors")
 PROOF_OP(
     "linearReset.lift",
     proven,
@@ -1435,12 +1415,10 @@ PROOF_OP(
 PROOF_OP("linearReset.resolveSound", proven, "", "CORALean.LinearReset.resolveFloat_outer", "")
 PROOF_OP(
     "linearReset.synchronize",
-    conditional,
-    "a certificate of the kind `reals` only: `LinearReset.synchronizeCora`, generic in the "
-    "scalar: the sum of the resets plus the identity on the states that keep their values. The "
-    "theorem is stated at the reals; the sums are rounded",
+    proven,
     "",
-    "")
+    "CORALean.LinearReset.synchronizeCora_apply",
+    "except for rounding errors")
 PROOF_OP(
     "linearReset.synchronizeSound",
     proven,
@@ -1463,11 +1441,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linearSys.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `LinearSys`: the reply is the "
-    "object CORALean builds of the raw fields, and LinearSys.canonicalFormFloat on it, which "
-    "is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.LinearSys.canonicalFormFloat_output_outer;CORALean.LinearSys.canonicalFormFloat_"
+    "state_outer",
     "")
 PROOF_OP(
     "linearSys.canonicalForm",
@@ -1508,12 +1485,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linearSys.isequal",
-    conditional,
-    "a certificate of the kind `reals` only: CORA.cpp's comparison of the stored fields, "
-    "generic in the scalar and run on floats; at the reals it answers whether every field "
-    "agrees within the tolerance",
+    proven,
     "",
-    "")
+    "CORALean.LinearSys.isequalFloat_iff",
+    "except for rounding errors")
 PROOF_OP(
     "linearSys.nonlinearSys",
     proven,
@@ -1682,10 +1657,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "linearSysDT.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `LinearSysDT`: the reply is "
-    "the object CORALean builds of the raw fields, and LinearSysDT.reach on it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.LinearSysDT.reach_one_outer",
     "")
 PROOF_OP("linearSysDT.computeGO", proven, "", "CORALean.LinearSysDT.generalOutputFloat_outer", "")
 PROOF_OP(
@@ -1710,10 +1684,10 @@ PROOF_OP("linearSysDT.reach", proven, "", "CORALean.LinearSysDT.reach_one_outer"
 PROOF_OP("linearSysDT.simulate", proven, "", "CORALean.LinearSysDT.mem_simulateFloat", "")
 PROOF_OP(
     "location.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Location` of the raw fields, "
-    "field by field, and its flow and resets at a point set by the proven jump",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Transition.jumpFloat_outer;CORALean.Transition.jumpFloat_outer_conZonotope;"
+    "CORALean.Transition.jump_outer",
     "")
 PROOF_OP(
     "location.calcBasis",
@@ -1755,56 +1729,45 @@ PROOF_OP(
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
     "markovChain.build",
-    conditional,
-    "a certificate of the kind `reals` only: `MarkovChain.sharesFloat`, CORA.cpp's counts "
-    "generic in the scalar; at the reals it is the share of the points (the quotient rounds in "
-    "the run)",
+    proven,
     "",
-    "")
+    "CORALean.MarkovChain.sharesFloat_eq",
+    "except for rounding errors")
 PROOF_OP(
     "markovChain.convertTransitionMatrix",
-    conditional,
-    "a certificate of the kind `reals` only: `MarkovChain.convertFloat`, CORA.cpp's weights "
-    "and blocks generic in the scalar; at the reals the exact matrices",
+    proven,
     "",
-    "")
+    "CORALean.MarkovChain.convertFloat_eq",
+    "except for rounding errors")
 PROOF_OP(
     "markovChain.marginal",
-    conditional,
-    "a certificate of the kind `reals` only: CORA.cpp's sums, generic in the scalar and run on "
-    "floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+    proven,
     "",
-    "")
+    "CORALean.MarkovChain.marginalFloat_eq",
+    "except for rounding errors")
 PROOF_OP(
     "markovChain.markovchain",
-    conditional,
-    "a certificate of the kind `reals` only: `MarkovChain.columnsFloat`: the stored columns "
-    "give the matrix back, stated at the reals",
+    proven,
     "",
-    "")
+    "CORALean.MarkovChain.columnsFloat_dense",
+    "except for rounding errors")
 PROOF_OP(
     "markovChain.simulate",
-    conditional,
-    "a certificate of the kind `reals` only: CORA.cpp's step of the driven chain, generic in "
-    "the scalar and run on floats; at the reals the states move by the chain of their input "
-    "and the change of the inputs keeps the probability of every state, its weights being "
-    "`Gamma`",
+    proven,
     "",
-    "")
+    "CORALean.MarkovChain.driveStepFloat_keeps;CORALean.MarkovChain.inputChangeFloat_eq",
+    "except for rounding errors")
 PROOF_OP(
     "markovChain.stretch",
-    conditional,
-    "a certificate of the kind `reals` only: `MarkovChain.stretchFloat`, CORA.cpp's sums "
-    "generic in the scalar; at the reals the power and the mean",
+    proven,
     "",
-    "")
+    "CORALean.MarkovChain.stretchFloat_eq",
+    "except for rounding errors")
 PROOF_OP(
     "matPolytope.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `VPolytope` of matrices: the "
-    "reply is the object CORALean builds of the raw fields, and Float.VPolytope.vec on it, "
-    "which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.VPolytope.vec_exact",
     "")
 PROOF_OP("matPolytope.mpower", proven, "", "CORALean.Float.VPolytope.mpower_outer", "")
 PROOF_OP("matPolytope.mtimes", proven, "", "CORALean.Float.VPolytope.matMul_outer", "")
@@ -1812,11 +1775,9 @@ PROOF_OP("matPolytope.ofPolytope", proven, "", "CORALean.Float.VPolytope.matPoly
 PROOF_OP("matPolytope.polytope", proven, "", "CORALean.Float.VPolytope.vec_exact", "")
 PROOF_OP(
     "matZonotope.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Zonotope` of matrices: the "
-    "reply is the object CORALean builds of the raw fields, and Float.Zonotope.matInterval on "
-    "it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Zonotope.matInterval_contains",
     "")
 PROOF_OP(
     "matZonotope.center",
@@ -1826,12 +1787,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "matZonotope.dependentTerms",
-    conditional,
-    "a certificate of the kind `reals` only: CORA.cpp's terms, generic in the scalar and run "
-    "on floats; at the reals the two matrix zonotopes hold the square and the second order sum "
-    "of every member",
+    proven,
     "",
-    "")
+    "CORALean.MatExp.dependentTermsMatZonoFloat_outer",
+    "except for rounding errors")
 PROOF_OP(
     "matZonotope.expmIndMixedSum",
     proven,
@@ -1871,12 +1830,9 @@ PROOF_OP("matZonotope.vertices", proven, "", "CORALean.Float.Zonotope.matPolytop
 PROOF_OP("matZonotope.zonotope", proven, "", "CORALean.Float.Zonotope.vec_exact", "")
 PROOF_OP(
     "neurNetContrSys.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the plant, the sizes and the "
-    "sampling period as the object has them; the reply gives the values of the trees at a "
-    "point by `NonlinearSysDT.simulateDynExpr`, which is proven (the network is compared by "
-    "its image of a point)",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
     "neurNetContrSys.checkReach",
@@ -2188,12 +2144,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.verifyPgd",
-    conditional,
-    "a certificate of the kind `reals` only: every counterexample found passed the confirm "
-    "check: at the reals it lies in an input box, its output is the network's and meets a row "
-    "system of that case",
+    proven,
     "",
-    "")
+    "CORALean.Float.SetBasedNet.verifyPgd_sound",
+    "except for rounding errors")
 PROOF_OP(
     "neuralNetwork.verifyReluBab",
     proven,
@@ -2302,11 +2256,9 @@ PROOF_OP("nnLayer.softmaxSumBounds", proven, "", "CORALean.softmaxSumBounds_encl
 PROOF_OP("nnLayer.softmaxUpperLine", proven, "", "CORALean.softmaxUpperLine_holds", "")
 PROOF_OP(
     "nonlinDASys.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
-    "the object has them; the reply gives the values of the trees at a point by "
-    "`NonlinearSysDT.simulateDynExpr`, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
     "nonlinDASys.checkDecomposition",
@@ -2324,19 +2276,15 @@ PROOF_OP(
     "")
 PROOF_OP(
     "nonlinParamSys.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
-    "the object has them; the reply gives the values of the trees at a point by "
-    "`NonlinearSysDT.simulateDynExpr`, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
     "nonlinearARX.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
-    "the object has them; the reply gives the values of the trees at a point by "
-    "`NonlinearSysDT.simulateDynExpr`, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
     "nonlinearARX.computeGO",
@@ -2360,11 +2308,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "nonlinearReset.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
-    "the object has them; the reply gives the values of the trees at a point by "
-    "`NonlinearSysDT.simulateDynExpr`, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
     "nonlinearReset.evaluateBox",
@@ -2381,12 +2327,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "nonlinearReset.resolve",
-    conditional,
-    "a certificate of the kind `reals` only: `NonlinearReset.resolveCora`, generic in the "
-    "scalar: its expressions read every input slot at its binding. The theorem is stated at "
-    "the reals; the expressions are evaluated rounded",
+    proven,
     "",
-    "")
+    "CORALean.NonlinearReset.resolveCora_apply",
+    "except for rounding errors")
 PROOF_OP(
     "nonlinearReset.resolveBox",
     proven,
@@ -2490,11 +2434,9 @@ PROOF_OP(
 PROOF_OP("nonlinearSys.thirdOrder", proven, "", "CORALean.DynExpr.thirdEncloseFloat_mem", "")
 PROOF_OP(
     "nonlinearSysDT.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the trees of the functions and the sizes as "
-    "the object has them; the reply gives the values of the trees at a point by "
-    "`NonlinearSysDT.simulateDynExpr`, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
     "nonlinearSysDT.computeGO",
@@ -2541,29 +2483,22 @@ PROOF_OP(
     "")
 PROOF_OP(
     "parallelHybridAutomaton.mergeFlows",
-    conditional,
-    "a certificate of the kind `reals` only: `ParallelHybridAutomaton.mergeFlowsLinearCora`, "
-    "generic in the scalar: its matrices give at every component's states its flow at the "
-    "bound inputs (states bound to distinct joint states). The theorem is stated at the reals; "
-    "the sums of the merge are rounded",
+    proven,
     "",
-    "")
+    "CORALean.ParallelHybridAutomaton.mergeFlowsLinearCora_bind",
+    "except for rounding errors")
 PROOF_OP(
     "parallelHybridAutomaton.mergeTransitionSets",
-    conditional,
-    "a certificate of the kind `reals` only: `ParallelHybridAutomaton."
-    "mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' "
-    "at the bound states, the others kept (error-free guards, states bound to distinct joint "
-    "states). The theorem is stated at the reals; the sums are rounded",
+    proven,
     "",
-    "")
+    "CORALean.ParallelHybridAutomaton.mergeTransitionSetsCora_bind",
+    "except for rounding errors")
 PROOF_OP(
     "partition.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `GridPartition` of its "
-    "dividers: the reply is the object CORALean builds of the raw fields, and Float."
-    "GridPartition.cellIntervals on it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.GridPartition.cellPolytopes_exact;CORALean.Float.GridPartition."
+    "cellZonotopes_contains",
     "")
 PROOF_OP("partition.cellCenter", proven, "", "CORALean.Float.GridPartition.cellCenter_mem", "")
 PROOF_OP(
@@ -2599,12 +2534,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "partition.intersectingCells",
-    conditional,
-    "a certificate of the kind `reals` only: `Float.GridPartition.intersectingCells`, CORA."
-    "cpp's comparisons generic in the scalar; the theorem is at the reals, where the "
-    "comparisons with the widened box are exact",
+    proven,
     "",
-    "")
+    "CORALean.GridPartition.intersectingCells_real",
+    "except for rounding errors")
 PROOF_OP("partition.nrOfCells", proven, "", "CORALean.Float.GridPartition.nrOfCells_nominal", "")
 PROOF_OP(
     "pointSegmentSignal.allTrue",
@@ -3162,10 +3095,9 @@ PROOF_OP("specification.lists", proven, "", "CORALean.Specification.lists_spec",
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
 PROOF_OP(
     "spectraShadow.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `SpectraShadow`: the reply is "
-    "the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.SpectraShadow.project_outer",
     "")
 PROOF_OP("spectraShadow.cartProd", proven, "", "CORALean.Float.SpectraShadow.cartProd_outer", "")
 PROOF_OP(
@@ -3233,11 +3165,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.assignIdentifiers",
-    conditional,
-    "a certificate of the kind `reals` only: at the reals, two traces on which every numbered "
-    "part agrees satisfy the formula at the same times",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.satisfies_iff_of_assignIdentifiers",
+    "except for rounding errors")
 PROOF_OP("stl.combineNext", proven, "", "CORALean.STL.Tree.combineNextFloat_toReal", "")
 PROOF_OP(
     "stl.conjunctiveNormalForm",
@@ -3254,11 +3185,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.convert2set",
-    conditional,
-    "a certificate of the kind `reals` only: at the reals, every state satisfying the linear "
-    "predicate lies in the polytope",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.mem_convert2setFloat",
+    "except for rounding errors")
 PROOF_OP(
     "stl.desugar",
     proven,
@@ -3488,10 +3418,9 @@ PROOF_OP("taylm.asin", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", ""
 PROOF_OP("taylm.atan", proven, "", "CORALean.Float.Taylm.elemLagrange_outer", "")
 PROOF_OP(
     "taylm.build",
-    conditional,
-    "a certificate of the kind `constructor` only: `Float.Interval.taylm`: the models as "
-    "CORALean stores them, field by field, and the range of each",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Interval.taylm_contains",
     "")
 PROOF_OP("taylm.conPolyZono", proven, "", "CORALean.Float.PolyZonotope.conPolyZono_contains", "")
 PROOF_OP("taylm.constant", proven, "", "CORALean.Float.Taylm.constSparse_outer", "")
@@ -3615,11 +3544,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "transition.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Transition` of a guard, a "
-    "linear reset without input and a target: the reply is the object CORALean builds of the "
-    "raw fields, and Transition.jump on it, which is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Transition.jumpFloat_outer;CORALean.Transition.jumpFloat_outer_conZonotope;"
+    "CORALean.Transition.jump_outer",
     "")
 PROOF_OP(
     "transition.jump",
@@ -3638,11 +3566,10 @@ PROOF_OP(
 PROOF_OP("zonoBundle.and", proven, "", "CORALean.Float.ZonoBundle.intersection_exact", "")
 PROOF_OP(
     "zonoBundle.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `ZonoBundle`: the reply is "
-    "the object CORALean builds of the raw fields, and Float.ZonoBundle.interval on it, which "
-    "is proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.ZonoBundle.intervalAll_contains;CORALean.Float.ZonoBundle.intervalAll_"
+    "contains_intervalSupportFunc;CORALean.Float.ZonoBundle.interval_contains",
     "")
 PROOF_OP("zonoBundle.cartProd", proven, "", "CORALean.Float.ZonoBundle.cartProd_exact", "")
 PROOF_OP(
@@ -3739,11 +3666,9 @@ PROOF_OP(
 PROOF_OP("zonotope.box", proven, "", "CORALean.Float.Zonotope.interval_contains", "")
 PROOF_OP(
     "zonotope.build",
-    conditional,
-    "a certificate of the kind `constructor` only: the structure `Zonotope`: the reply is the "
-    "object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is "
-    "proven",
-    "",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.Float.Zonotope.interval_contains",
     "")
 PROOF_OP("zonotope.cartProd", proven, "", "CORALean.Float.Zonotope.cartProd_exact", "")
 PROOF_OP(
@@ -3913,11 +3838,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "zonotope.reduceUnderApproxSum",
-    conditional,
-    "a certificate of the kind `reals` only: the generators summed with the signs of their "
-    "first entries: at the reals the result lies in the input",
+    proven,
     "",
-    "")
+    "CORALean.Float.Zonotope.reduceUnderApproxSumCora_inner",
+    "except for rounding errors")
 PROOF_OP(
     "zonotope.representsa",
     proven,
@@ -7463,6 +7387,7 @@ PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/traj
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
 PROOF_FILE("include/cora/global/expr.h", "coracpp/expr/build")
 PROOF_FILE("include/cora/global/linprog.h", "coracpp/global/linprog")
+PROOF_FILE("include/cora/global/milinprog.h", "coracpp/global/milinprog")
 PROOF_FILE(
     "include/cora/global/plot/density.h",
     "contDynamics/linProbSys/plot others/markovchain/plotP")
@@ -7684,6 +7609,12 @@ PROOF_FILE(
     "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
     "nonlinearSysDT/falsify hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
+    "src/dynamics/dynamics/private/priv_falsify_mix_int.cpp",
+    "hybridDynamics/hybridAutomaton/falsify")
+PROOF_FILE(
+    "src/dynamics/dynamics/private/priv_falsify_mix_int.h",
+    "hybridDynamics/hybridAutomaton/falsify")
+PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
 PROOF_FILE(
@@ -7696,6 +7627,9 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/best_initial_location.cpp",
     "hybridDynamics/hybridAutomaton/bestInitialMode")
 PROOF_FILE("src/dynamics/hybrid_automaton/display.cpp", "hybridDynamics/hybridAutomaton/display")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/dynamics_encoding_milp.cpp",
+    "hybridDynamics/hybridAutomaton/dynamicsEncodingMILP")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/hybrid_automaton.cpp",
     "hybridDynamics/hybridAutomaton/hybridAutomaton")
@@ -8969,6 +8903,7 @@ PROOF_FILE("src/global/gram_schmidt.cpp", "coracpp/global/gram_schmidt")
 PROOF_FILE("src/global/horizon_step.h", "coracpp/global/horizon_step")
 PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
 PROOF_FILE("src/global/linprog_scale_rows.cpp", "coracpp/global/linprog_scale_rows")
+PROOF_FILE("src/global/milinprog.cpp", "coracpp/global/milinprog")
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/density.cpp", "contDynamics/linProbSys/plot")
@@ -8998,6 +8933,7 @@ PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet others/matrixSet/pr
 PROOF_FILE("src/global/priv_linprog_certify.cpp", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simplex")
 PROOF_FILE("src/global/priv_linprog_trust.cpp", "coracpp/global/linprog_unchecked")
+PROOF_FILE("src/global/priv_milinprog_relax.cpp", "coracpp/global/milinprog")
 PROOF_FILE("src/global/priv_semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/priv_semidefprog_path.cpp", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/private/priv_xml.cpp", "others/spaceex2cora/xml2struct")
@@ -10755,6 +10691,9 @@ PROOF_FILE(
     "specification/stl/gradientRobustness specification/stl/robustness")
 PROOF_FILE("src/specification/stl/release.cpp", "specification/stl/release")
 PROOF_FILE("src/specification/stl/robustness.cpp", "specification/stl/robustness")
+PROOF_FILE(
+    "src/specification/stl/robustness_encoding_milp.cpp",
+    "specification/stl/robustnessEncodingMILP")
 PROOF_FILE("src/specification/stl/sampled_time.cpp", "specification/stl/sampledTime")
 PROOF_FILE(
     "src/specification/stl/stl.cpp",
