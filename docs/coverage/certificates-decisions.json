@@ -1,5 +1,5 @@
 {
- "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind), and `defaults` names, for each of them, the variant that a call without a literal runs (null: none of them); `rows` are not certified whatever their operations say; `row_limits` says for a certified row what it is restricted to (the classes of a generic operation that its tests cover). `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
+ "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); a `proven` override whose proof is restricted says to what in `limits` (what help shows beside proven); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind), and `defaults` names, for each of them, the variant that a call without a literal runs (null: none of them); `rows` are not certified whatever their operations say; `row_limits` says for a certified row what it is restricted to (the classes of a generic operation that its tests cover); `row_kinds` gives a row a weaker kind than its operations have, where half of what a user relies on is proven. `runs` names, by the operation of help, the values of `method` or `type` that the certificate tests run where they do not run the default: help counts these as covered and the default only if listed.",
  "runs": {
   "Capsule.polytope": {
    "values": [
@@ -4549,6 +4549,11 @@
     ]
    }
   ]
+ },
+ "row_kinds": {
+  "contSet/conZonotope/vertices_": "one-sided",
+  "contSet/polytope/vertices_": "one-sided",
+  "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
   "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",

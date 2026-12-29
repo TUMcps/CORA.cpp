@@ -148,6 +148,20 @@ class Strict(unittest.TestCase):
         self.plant(decisions={"row_limits": {"contSet/zonotope/minus": "zonotopes only"}})
         self.assert_problem("`row_limits` names", cert.generate(self.lean, self.repo)[1])
 
+    # a row of which only a half is proven, by an operation that is proven
+    def test_a_row_takes_the_weaker_kind_of_the_decisions(self):
+        row = "contSet/zonotope/plus"
+        self.plant(decisions={"row_kinds": {row: "one-sided"}, "row_limits": {row: "the points lie in the set"}})
+        data, problems = cert.generate(self.lean, self.repo)
+        got = data["tests"]["tests/global/oracle/test_lean_plus.cpp"]["rows"][row]
+        self.assertEqual((got["certified"], got["kind"], problems), (True, "one-sided", []))
+        self.plant(decisions={"row_kinds": {row: "one-sided"}})
+        self.assert_problem("say in `row_limits`", cert.generate(self.lean, self.repo)[1])
+        self.plant(decisions={"row_kinds": {row: "rounded", "contSet/zonotope/minus": "reals"}})
+        problems = cert.generate(self.lean, self.repo)[1]
+        self.assert_problem(f"`row_kinds` names `{row}`", problems)
+        self.assert_problem("`row_kinds` names `contSet/zonotope/minus`", problems)
+
     # an arm that matches the class and the op, and a test whose operation the script cannot read
     def test_a_test_without_an_operation_certifies_nothing(self):
         op, problems = self.run_on(arm='  | "zonotope", "plus" => some (reply (Zonotope.plus Z W))')
