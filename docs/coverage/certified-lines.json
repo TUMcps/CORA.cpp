@@ -283,7 +283,7 @@
   },
   "include/cora/global/oracle/lin_param_input.h": {
    "sha256": "d576dc4fad4cdfeb828ec5fe7642c34b7f5e8066d4d6890ee1d791446e4e64fc",
-   "lines": [ 53, 64 ],
+   "lines": [ 53 ],
    "functions": []
   },
   "include/cora/global/oracle/linear_sys.h": {
@@ -2353,8 +2353,8 @@
   },
   "src/global/oracle/lin_param_input.cpp": {
    "sha256": "242ae4b5b28236cdef337ca9d32a633c853d1d09974fc2685189e7cafe9069be",
-   "lines": [ 33, 34, 35, 36, 37, 38, 39, 40, 42, 43, 46, 48, 49, 56, 57, 58, 59, 60, 61, 63, 64, 65, 66, 67, 68, 69 ],
-   "functions": [ [ 33, 43 ], [ 46, 49 ], [ 56, 61 ], [ 63, 69 ], [ 71, 86 ] ]
+   "lines": [ 33, 34, 35, 36, 37, 38, 39, 40, 42, 43, 55, 57, 58, 65, 66, 67, 68, 69, 70, 78 ],
+   "functions": [ [ 33, 43 ], [ 55, 58 ], [ 65, 70 ], [ 80, 95 ] ]
   },
   "src/global/oracle/linear_sys.cpp": {
    "sha256": "47b2cd26d05f5b71ce14c1fac44d0591457f30a8af49800aaef9613b4e2b5fbc",

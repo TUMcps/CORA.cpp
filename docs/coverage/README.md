@@ -58,7 +58,8 @@ under `extended` in `status.json` with the status it has without them.
 All kinds count, in panel (a) and in panel (b); the figure shows `reals` and `one-sided` as partial
 certificates. [benchmarks.md](benchmarks.md) prints next
 to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
-weakest kind of the operations it needs (`constructor` before `query` before `reals` before `one-sided`) and says so: in
+weakest kind of the operations it needs (`constructor` before `query` before `reals` before `one-sided`), or the weaker
+one that `row_kinds` of the decisions names (half of what a user relies on is proven), and says so: in
 `certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
 of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
 
