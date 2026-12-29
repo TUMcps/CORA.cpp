@@ -5,7 +5,8 @@
 // inside the window (ceil, floor), release and globally grow to those outside (floor, ceil), and
 // a next by a delay between two multiples becomes a globally over both. An until or finally
 // whose window holds no multiple becomes false (no step can satisfy it). The steps count as unit
-// each: 1 for sampled time, dt to keep times.
+// each: 1 for sampled time, dt to keep times. Under a negation a shrunk window would make the
+// formula weaker, so a negated temporal formula is first put into negation normal form.
 //
 // Syntax:
 //           Stl psi = priv_scale_time(phi, dt, unit);
@@ -22,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the step shared by sampledTime (aux_scaleTime) and consistentTimeStep
@@ -82,31 +83,53 @@ Stl aux_windowed(const Stl &phi, const Stl &l, double dt, double unit) {
     return priv_temporal(k, l, nullptr, w);
 }
 
+/// Whether a negation stands over a temporal operator.
+bool aux_negates_temporal(const Stl &phi) {
+    if (!phi.temporal()) {
+        return false;
+    }
+    const StlKind k = phi.kind();
+    if (k == StlKind::not_) {
+        return true;
+    }
+    const bool two =
+        k == StlKind::and_ || k == StlKind::or_ || k == StlKind::until || k == StlKind::release;
+    return aux_negates_temporal(phi.lhs()) || (two && aux_negates_temporal(phi.rhs()));
+}
+
+/// The windows of a formula without negated temporal operators, moved.
+Stl aux_scale(const Stl &phi, double dt, double unit) {
+    // 1. a formula without temporal operators keeps its times
+    if (!phi.temporal()) {
+        return phi;
+    }
+    // 2. the (first) operand scaled
+    const Stl l = aux_scale(phi.lhs(), dt, unit);
+    // 3. the connectives keep their form, the temporal operators get new windows
+    switch (phi.kind()) {
+    case StlKind::not_:
+        return l.not_();
+    case StlKind::and_:
+        return l.and_(aux_scale(phi.rhs(), dt, unit));
+    case StlKind::or_:
+        return l.or_(aux_scale(phi.rhs(), dt, unit));
+    case StlKind::next:
+        return aux_next(phi, l, dt, unit);
+    default:
+        return aux_windowed(phi, l, dt, unit);
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Stl priv_scale_time(const Stl &phi, double dt, double unit) {
-    // 1. a formula without temporal operators keeps its times
-    if (!phi.temporal()) {
-        return phi;
-    }
-    // 2. the (first) operand scaled
-    const Stl l = priv_scale_time(phi.lhs(), dt, unit);
-    // 3. the connectives keep their form, the temporal operators get new windows
-    switch (phi.kind()) {
-    case StlKind::not_:
-        return l.not_();
-    case StlKind::and_:
-        return l.and_(priv_scale_time(phi.rhs(), dt, unit));
-    case StlKind::or_:
-        return l.or_(priv_scale_time(phi.rhs(), dt, unit));
-    case StlKind::next:
-        return aux_next(phi, l, dt, unit);
-    default:
-        return aux_windowed(phi, l, dt, unit);
-    }
+    // 1. under a negation a shrunk window would weaken the formula: then negation normal form first
+    const Stl psi = aux_negates_temporal(phi) ? phi.negation_normal_form() : phi;
+    // 2. the windows moved
+    return aux_scale(psi, dt, unit);
 }
 
 } // namespace cora::specification

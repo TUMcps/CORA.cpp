@@ -11,12 +11,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl.h"
+#include "stl_exact_testing.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <math.h>
 #include <string>
 #include <vector>
@@ -108,6 +111,30 @@ void run(const std::string &b) {
     }
 }
 
+/// The verdict is the semantics on the samples of a trace long enough for the formula, with windows
+/// between samples and of length 0, and traces that do not start at 0.
+void run_random(const std::string &b) {
+    Rng rng(37);
+    for (int trial = 0; trial < 1500; ++trial) {
+        const Stl phi = stl_exact::random_formula(rng, 1 + static_cast<int>(trial % 3));
+        // samples every 1, 2 or 4 eighths, from a time on the grid of the samples
+        const int64_t stride = int64_t{1} << (trial % 3);
+        const int64_t m = stl_exact::units(phi.maximum_time()) / stride + 2 + 12;
+        const stl_exact::Signal s = stl_exact::random_signal(rng, m);
+        const int64_t first = stl_exact::pick(rng, 3) == 0 ? stl_exact::pick(rng, 40) : 0;
+        std::vector<double> t, data;
+        for (int64_t i = 0; i < m; ++i) {
+            t.push_back(static_cast<double>((first + i) * stride) / stl_exact::kUnits);
+            data.push_back(s[static_cast<std::size_t>(i)][0]);
+            data.push_back(s[static_cast<std::size_t>(i)][1]);
+        }
+        // the columns are the variables of the formula: x1 alone or x1, x2
+        const Tensor X = Tensor::from_data(data, {m, 2});
+        check(phi.model_check_trace(X, t) == stl_exact::holds(phi, s, 0, stride),
+              b + ": " + phi.to_string());
+    }
+}
+
 } // namespace
 
 
@@ -115,6 +142,7 @@ void run(const std::string &b) {
 
 int main() {
     test::for_each_backend(run);
+    run_random("eigen");
     return test::finish("test_stl_model_check_trace");
 }
 

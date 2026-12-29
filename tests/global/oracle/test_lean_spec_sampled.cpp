@@ -7,7 +7,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: specification/@stl/consistentTimeStep.m
@@ -74,7 +74,9 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
         return aux_pick(rnd, 3) == 0 ? aux_leaf(rnd, x).and_(aux_leaf(rnd, x)) : aux_leaf(rnd, x);
     }
     const Stl a = aux_formula(rnd, x, depth - 1);
-    switch (aux_pick(rnd, 7)) {
+    switch (aux_pick(rnd, 8)) {
+    case 7:
+        return a.not_();
     case 0:
         return a.until(aux_formula(rnd, x, depth - 1), aux_window(rnd));
     case 1:
