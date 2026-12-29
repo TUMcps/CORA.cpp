@@ -31,6 +31,7 @@
 #include "sets/interval/private/priv_times.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <limits>
 #include <utility>
 
 namespace cora::sets {
@@ -85,10 +86,24 @@ Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Te
     return Tensor::where(aux_any_nan(a, b, c, d), a + b + c + d, r);
 }
 
+std::pair<Tensor, Tensor> priv_real_ends(const Tensor &lo, const Tensor &hi) {
+    // 1. infinity and the largest double
+    constexpr double kInf = std::numeric_limits<double>::infinity();
+    constexpr double kMax = std::numeric_limits<double>::max();
+    // 2. the infinities of the wrong sign
+    const Tensor above = lo.scalar_op(Tensor::Binary::equal, kInf);
+    const Tensor below = hi.scalar_op(Tensor::Binary::equal, -kInf);
+    // 3. the largest numbers in their place
+    return {Tensor::where(above, lo.full_like(lo.shape(), kMax), lo),
+            Tensor::where(below, hi.full_like(hi.shape(), -kMax), hi)};
+}
+
 std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
                                      const Tensor &b_sup) {
     // 1. a corner 0 * Inf is 0
-    return aux_times(a_inf, a_sup, b_inf, b_sup, true);
+    const auto [lo, hi] = aux_times(a_inf, a_sup, b_inf, b_sup, true);
+    // 2. an overflowed end is no infinity
+    return priv_real_ends(lo, hi);
 }
 
 std::pair<Tensor, Tensor> priv_times_nan(const Tensor &a_inf, const Tensor &a_sup,
