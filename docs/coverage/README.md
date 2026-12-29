@@ -35,6 +35,10 @@ would add:
   normalises or fills defaults). The inputs are raw fields, and the reply is the constructed object after at least one
   proven operation or evaluation of it (a support value, a point, the flow at a point), so that a swapped or lost field
   shows. An operation that only parses and prints the same text is not enough.
+- `query`: the function reads off or rearranges stored fields (a dimension, a size, a count, a field); its answer
+  is compared bit for bit with CORALean's, which reads it off the object it builds of the same raw data. There is
+  nothing to prove. A query with a theorem (which entry goes where, `isnan`, the matrix polytope without vertices)
+  is `rounded`; a function that computes its answer is no query.
 - `reals`: the definition that the oracle evaluates at `nearest` is generic in the scalar, a theorem at the reals says
   that it is right (exact, outer, inner or a sound verdict), and CORA.cpp agrees bit for bit with the float run. The
   rounding is not covered. A definition that exists only at the reals, or a theorem about another definition than
@@ -43,6 +47,10 @@ would add:
   and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
   empty, ...).
 
+A function whose matrices come from a matrix exponential or logarithm is certified by the oracle's bound of their
+distance to the exact ones (`linearSys.sampledDistance`, proven): CORA.cpp's own matrices are handed to it, and the
+test checks that the distance is of rounding size.
+
 Not certificates: a comparison with a tolerance or by containment, a value up to the accuracy of a solver, a definition
 without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed
 under `extended` in `status.json` with the status it has without them.
@@ -50,7 +58,7 @@ under `extended` in `status.json` with the status it has without them.
 All kinds count, in panel (a) and in panel (b); the figure shows `reals` and `one-sided` as partial
 certificates. [benchmarks.md](benchmarks.md) prints next
 to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
-weakest kind of the operations it needs (`constructor` before `reals` before `one-sided`) and says so: in
+weakest kind of the operations it needs (`constructor` before `query` before `reals` before `one-sided`) and says so: in
 `certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
 of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
 

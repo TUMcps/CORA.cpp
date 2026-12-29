@@ -72,6 +72,8 @@ def render(root, certificates, decisions, sources):
             reason = ""
         elif status == "constructor":
             status, reason = "proven", "nothing to prove: the constructed object is compared field by field"
+        elif status == "query":
+            status, reason = "proven", "nothing to prove: the stored data are read off and compared"
         elif status in ("reals", "one-sided"):
             # the help says what holds in words of its user, not the kind of the theorem
             status, reason, restricted = "proven", "", EXCEPT_ROUNDING if status == "reals" else reason

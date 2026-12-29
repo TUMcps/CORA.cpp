@@ -4,7 +4,8 @@
 // adds T B U and reduces the sum by reduce_under_approx; CORALean's reachInnerCora runs the same
 // operations of its zonotope float layer in the same order, and reduceUnderApproxSumCora is the
 // reduction "sum" alone. The exponential of [A I; 0 0] dt (the tensor backends' expm) gives e^{A
-// dt} and T (taken on eigen: the lean backend has no expm), inputs of both sides; Inner's loop
+// dt} and T (taken on eigen: the lean backend has no expm), inputs of both sides, which
+// linearSys.sampledDistance proves to be within rounding errors of the exact ones; Inner's loop
 // (priv_inner_time_points) and the outputs are compared bit for bit at nearest.
 
 // Authors:       Claude Opus 5.5
@@ -26,6 +27,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "oracle_testing.h"
+#include "sampled_oracle_testing.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -92,6 +94,11 @@ void aux_reach(oracle::Random &rnd, int64_t n, int64_t m, int order, bool input,
         input ? std::optional<Zonotope>(rnd.zonotope(m, 2) * 0.1) : std::nullopt;
     const int64_t steps = 5;
     const auto [e_at, T] = aux_step_matrices(A, 0.1);
+    // (the proven distance is slow at directed rounding: once per system size)
+    if (order == 1 && output) {
+        oracle::check_sampled_distance(A, A.eye_like(n), 0.1, Tensor::concat({e_at, T}, 1),
+                                       "reachInner, n = " + std::to_string(n));
+    }
     // 2. CORA.cpp's sets: Inner's input of a step, its loop, the outputs
     const std::optional<Zonotope> TBU =
         U ? std::optional<Zonotope>(U->linear_map(T.matmul(B))) : std::nullopt;

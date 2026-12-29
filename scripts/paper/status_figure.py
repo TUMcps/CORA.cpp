@@ -62,7 +62,7 @@ SEGMENTS = [
     ("property", "property tests", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
     ("ported", "ported functionality", "black!15", (0.85, 0.85, 0.85)),
     ("todo", "not ported", "white", (1.0, 1.0, 1.0)),
-    ("display", "visualization", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
+    ("display", "visualizations etc.", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
 ]
 # the kinds of certificates with a restriction: except for rounding errors, or one answer of a verdict only
 PARTIAL = ("reals", "one-sided")

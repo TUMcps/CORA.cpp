@@ -118,7 +118,7 @@ class Strict(unittest.TestCase):
 
     # the extended kinds: named theorems as for `proven`, the kind with the row, not with the test
     def test_an_extended_certificate_is_a_kind_of_its_own(self):
-        for status in ("reals", "one-sided", "constructor"):
+        for status in ("reals", "one-sided", "constructor", "query"):
             decisions = self.override(status=status)
             decisions["row_limits"] = {"contSet/zonotope/plus": "true is proven"}
             op, problems = self.run_on(decisions=decisions)
@@ -131,6 +131,9 @@ class Strict(unittest.TestCase):
         op, problems = self.run_on(decisions=self.override(status="reals", theorems=[]))
         self.assertEqual(op["status"], "unproven")
         self.assert_problem("without a named theorem", problems)
+        # a query reads off stored data: nothing to prove, so no theorem is asked for
+        op, problems = self.run_on(decisions=self.override(status="query", theorems=[]))
+        self.assertEqual((op["status"], problems), ("query", []))
         # a one-sided verdict says which answer is proven
         _, problems = self.run_on(decisions=self.override(status="one-sided"))
         self.assert_problem("say in `row_limits`", problems)

@@ -1,6 +1,6 @@
 {
- "coralean_commit": "ceef68c2e1cb1f41b75ab0899e87b6cc7301f929",
- "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
+ "coralean_commit": "67416e04127f3ad14417ed9606fe6c3deb9a7ac9",
+ "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
@@ -10482,6 +10482,28 @@
     "coracpp/linearSys/reach_standard_sound"
    ]
   },
+  "linearSys.sampledDistance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
+   "lean": [
+    "LinearSys.sampledDistanceFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSys.sampledDistanceFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_reach_inner.cpp",
+    "tests/global/oracle/test_lean_linear_sys_sampled_distance.cpp",
+    "tests/global/oracle/test_lean_linear_sys_simulate.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSys/linearSysDT",
+    "contDynamics/linearSysDT/linearSys"
+   ]
+  },
   "linearSys.scaledSystem": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysOps.lean: handleLinearSysOp",
    "lean": [
@@ -14410,6 +14432,25 @@
     "contSet/polyZonotope/priv_reduceAdaptive"
    ]
   },
+  "nonlinearSys.linearizeDistance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
+   "lean": [
+    "NonlinearSys.linearizeDistanceFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.linearizeDistanceFloat_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_linearize.cpp"
+   ],
+   "rows": [
+    "contDynamics/nonlinearSys/linearize"
+   ]
+  },
   "nonlinearSys.ordersAdaptive": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
@@ -14425,6 +14466,26 @@
    "rows": [
     "contDynamics/nonlinearSys/linReach_adaptive",
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive"
+   ]
+  },
+  "nonlinearSys.outputSet": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
+   "lean": [
+    "NonlinearSys.outputSetFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.outputSetFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_output_set.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/outputSet",
+    "contDynamics/nonlinDASys/outputSet"
    ]
   },
   "nonlinearSys.polyWindow": {
@@ -14674,6 +14735,29 @@
     "contDynamics/linearSysDT/computeGO",
     "contDynamics/nonlinearARX/computeGO",
     "contDynamics/nonlinearSysDT/computeGO"
+   ]
+  },
+  "nonlinearSysDT.observeStripBased": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearReachDTOps.lean: handleNonlinearReachDTOp",
+   "lean": [
+    "NonlinearSysDT.observeStripBasedCoraFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSysDT.observeStripBasedCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_nonlinear_sys_dt_observe.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/observe",
+    "contDynamics/nonlinearSysDT/executeObserver",
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA",
+    "contDynamics/nonlinearSysDT/priv_observe_FRadB",
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB"
    ]
   },
   "nonlinearSysDT.reach": {
@@ -18576,6 +18660,309 @@
    "rows": [
     "contSet/probZonotope/center",
     "contSet/probZonotope/sigma"
+   ]
+  },
+  "query.copy": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the stored matrices of the shadow, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_fields.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/copy"
+   ]
+  },
+  "query.dim": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the dimension of the parsed structure, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_matrices.cpp",
+    "tests/global/oracle/test_lean_query_sizes.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/dim",
+    "contSet/contSet/dim",
+    "contSet/emptySet/dim",
+    "contSet/fullspace/dim",
+    "contSet/interval/dim",
+    "contSet/levelSet/dim",
+    "contSet/polygon/dim",
+    "contSet/polytope/dim",
+    "contSet/probZonotope/dim",
+    "contSet/spectraShadow/dim",
+    "contSet/zonoBundle/dim",
+    "contSet/zonotope/dim",
+    "others/intervalMatrix/dim",
+    "others/matPolytope/dim",
+    "others/matZonotope/dim"
+   ]
+  },
+  "query.get": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the stored dividers and transition columns of the chain, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_fields.cpp"
+   ],
+   "rows": [
+    "others/markovchain/get"
+   ]
+  },
+  "query.getCoef": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the terms of the model that CORALean builds of the box, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_fields.cpp"
+   ],
+   "rows": [
+    "contSet/taylm/getCoef"
+   ]
+  },
+  "query.getRem": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the remainder of the model that CORALean builds of the box, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_fields.cpp"
+   ],
+   "rows": [
+    "contSet/taylm/getRem"
+   ]
+  },
+  "query.hasNoVertex": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [
+    "Float.VPolytope.hasNoVertex"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.hasNoVertex_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the answer is true exactly if the set of the vertices has no point",
+   "tests": [
+    "tests/global/oracle/test_lean_query_vertices.cpp"
+   ],
+   "rows": [
+    "others/matPolytope/isempty"
+   ]
+  },
+  "query.isempty": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: whether a stored dimension is 0, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_matrices.cpp"
+   ],
+   "rows": [
+    "others/intervalMatrix/isempty",
+    "others/matZonotope/isempty"
+   ]
+  },
+  "query.isemptyobject": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: whether no row and no vertex is stored, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_fields.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/isemptyobject"
+   ]
+  },
+  "query.isnan": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [
+    "Float.Interval.isnan",
+    "Float.Capsule.isnan"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.isnan_iff",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.Float.Capsule.isnan_eq_false_iff",
+     "states": "characterizes the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the answer is true exactly if a stored number is a NaN",
+   "tests": [
+    "tests/global/oracle/test_lean_query_sizes.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/isnan",
+    "contSet/interval/isnan"
+   ]
+  },
+  "query.isscalar": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: whether every stored size is 1, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_sizes.cpp"
+   ],
+   "rows": [
+    "contSet/interval/isscalar"
+   ]
+  },
+  "query.length": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the largest stored size, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_sizes.cpp"
+   ],
+   "rows": [
+    "contSet/interval/length"
+   ]
+  },
+  "query.numgens": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the number of stored generators, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_matrices.cpp"
+   ],
+   "rows": [
+    "others/matZonotope/numgens"
+   ]
+  },
+  "query.numverts": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the number of stored vertices, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_matrices.cpp"
+   ],
+   "rows": [
+    "others/matPolytope/numverts"
+   ]
+  },
+  "query.reshape": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [
+    "Float.Interval.flatten",
+    "Float.Interval.unflatten",
+    "Float.Zonotope.reshape"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.flatten_apply",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Interval.unflatten_apply",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.reshape_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "every entry of the result is the entry of the argument at the same position of the order, nothing is rounded",
+   "tests": [
+    "tests/global/oracle/test_lean_query_rearrange.cpp"
+   ],
+   "rows": [
+    "contSet/interval/reshape",
+    "others/matZonotope/reshape"
+   ]
+  },
+  "query.size": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [],
+   "theorems": [],
+   "status": "query",
+   "note": "nothing to prove: the stored sizes, read off the raw data",
+   "tests": [
+    "tests/global/oracle/test_lean_query_matrices.cpp",
+    "tests/global/oracle/test_lean_query_sizes.cpp"
+   ],
+   "rows": [
+    "contSet/interval/size",
+    "others/intervalMatrix/size",
+    "others/matPolytope/size",
+    "others/matZonotope/size"
+   ]
+  },
+  "query.subsasgn": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [
+    "Float.Interval.assign",
+    "Float.Interval.assignCols"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.assign_apply",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Interval.assignCols_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the entries at the indices are the values, all others are kept, nothing is rounded",
+   "tests": [
+    "tests/global/oracle/test_lean_query_rearrange.cpp"
+   ],
+   "rows": [
+    "contSet/interval/subsasgn"
+   ]
+  },
+  "query.subsref": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/QueryOps.lean: handleQueryOp",
+   "lean": [
+    "Float.Interval.take",
+    "Float.Interval.takeCols"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.take_apply",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Interval.takeCols_apply",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "entry i of the result is the entry at index i, nothing is rounded",
+   "tests": [
+    "tests/global/oracle/test_lean_query_rearrange.cpp"
+   ],
+   "rows": [
+    "contSet/interval/subsref"
    ]
   },
   "reachSetAnalyzer.analyze": {
@@ -30981,6 +31368,7 @@
   "tests/global/oracle/test_lean_linear_sys_reach_inner.cpp": {
    "ops": [
     "linearSys.reachInner",
+    "linearSys.sampledDistance",
     "zonotope.reduceUnderApproxSum"
    ],
    "certified": true,
@@ -31037,8 +31425,29 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_linear_sys_sampled_distance.cpp": {
+   "ops": [
+    "linearSys.sampledDistance"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSys/linearSysDT": {
+     "ops": [
+      "linearSys.sampledDistance"
+     ],
+     "certified": false
+    },
+    "contDynamics/linearSysDT/linearSys": {
+     "ops": [
+      "linearSys.sampledDistance"
+     ],
+     "certified": false
+    }
+   }
+  },
   "tests/global/oracle/test_lean_linear_sys_simulate.cpp": {
    "ops": [
+    "linearSys.sampledDistance",
     "linearSys.simulateExact"
    ],
    "certified": true,
@@ -34015,6 +34424,49 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nonlinear_sys_dt_observe.cpp": {
+   "ops": [
+    "nonlinearSysDT.observeStripBased"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/observe": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/executeObserver": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_FRadA": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_FRadB": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_volMinB": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nonlinear_sys_dt_reach.cpp": {
    "ops": [
     "nonlinearARX.reach",
@@ -34200,6 +34652,42 @@
     "coracpp/nonlinearSys/poly_steps": {
      "ops": [
       "nonlinearSys.reachPoly"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_linearize.cpp": {
+   "ops": [
+    "nonlinearSys.linearizeDistance"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinearSys/linearize": {
+     "ops": [
+      "nonlinearSys.linearizeDistance"
+     ],
+     "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_nonlinear_sys_output_set.cpp": {
+   "ops": [
+    "nonlinearSys.outputSet"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/outputSet": {
+     "ops": [
+      "nonlinearSys.outputSet"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinDASys/outputSet": {
+     "ops": [
+      "nonlinearSys.outputSet"
      ],
      "certified": true,
      "kind": "rounded"
@@ -36452,6 +36940,319 @@
     "contSet/probZonotope/sigma": {
      "ops": [
       "probZonotope.sigma"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_query_fields.cpp": {
+   "ops": [
+    "query.copy",
+    "query.get",
+    "query.getCoef",
+    "query.getRem",
+    "query.isemptyobject"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/isemptyobject": {
+     "ops": [
+      "query.isemptyobject"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/spectraShadow/copy": {
+     "ops": [
+      "query.copy"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/taylm/getCoef": {
+     "ops": [
+      "query.getCoef"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/taylm/getRem": {
+     "ops": [
+      "query.getRem"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/markovchain/get": {
+     "ops": [
+      "query.get"
+     ],
+     "certified": true,
+     "kind": "query"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_query_matrices.cpp": {
+   "ops": [
+    "query.dim",
+    "query.isempty",
+    "query.numgens",
+    "query.numverts",
+    "query.size"
+   ],
+   "certified": true,
+   "rows": {
+    "others/intervalMatrix/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/intervalMatrix/isempty": {
+     "ops": [
+      "query.isempty"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/intervalMatrix/size": {
+     "ops": [
+      "query.size"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matPolytope/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matPolytope/numverts": {
+     "ops": [
+      "query.numverts"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matPolytope/size": {
+     "ops": [
+      "query.size"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matZonotope/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matZonotope/isempty": {
+     "ops": [
+      "query.isempty"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matZonotope/numgens": {
+     "ops": [
+      "query.numgens"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "others/matZonotope/size": {
+     "ops": [
+      "query.size"
+     ],
+     "certified": true,
+     "kind": "query"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_query_rearrange.cpp": {
+   "ops": [
+    "query.reshape",
+    "query.subsasgn",
+    "query.subsref"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/interval/reshape": {
+     "ops": [
+      "query.reshape"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/interval/subsasgn": {
+     "ops": [
+      "query.subsasgn"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/interval/subsref": {
+     "ops": [
+      "query.subsref"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/matZonotope/reshape": {
+     "ops": [
+      "query.reshape"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_query_sizes.cpp": {
+   "ops": [
+    "query.dim",
+    "query.isnan",
+    "query.isscalar",
+    "query.length",
+    "query.size"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/capsule/isnan": {
+     "ops": [
+      "query.isnan"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/emptySet/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/fullspace/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/interval/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/interval/isnan": {
+     "ops": [
+      "query.isnan"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/interval/isscalar": {
+     "ops": [
+      "query.isscalar"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/interval/length": {
+     "ops": [
+      "query.length"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/interval/size": {
+     "ops": [
+      "query.size"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/levelSet/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/polygon/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/polytope/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/probZonotope/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/spectraShadow/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/zonoBundle/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "contSet/zonotope/dim": {
+     "ops": [
+      "query.dim"
+     ],
+     "certified": true,
+     "kind": "query"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_query_vertices.cpp": {
+   "ops": [
+    "query.hasNoVertex"
+   ],
+   "certified": true,
+   "rows": {
+    "others/matPolytope/isempty": {
+     "ops": [
+      "query.hasNoVertex"
      ],
      "certified": true,
      "kind": "rounded"
