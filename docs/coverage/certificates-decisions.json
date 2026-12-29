@@ -132,6 +132,20 @@
     "STL.Tree.modelCheckTraceFloat_iff"
    ]
   },
+  "vnnlib.parse": {
+   "status": "reals",
+   "reason": "at the reals, a point of inputs and outputs is of one of the cases exactly if it satisfies every assertion of the text",
+   "lean": [
+    "VnnLib.parse"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "VnnLib.parse_iff"
+   ]
+  },
   "stl.assignIdentifiers": {
    "status": "reals",
    "reason": "at the reals, two traces on which every numbered part agrees satisfy the formula at the same times",
@@ -4614,6 +4628,9 @@
  },
  "row_limits": {
   "specification/stl/consistentTimeStep": "time steps in which the bounds of the windows are counted without rounding",
+  "others/neuralnetwork2cora/vnnlib2cora": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
+  "others/neuralnetwork2cora/priv_vnnlib2cora_v1": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
+  "others/neuralnetwork2cora/priv_vnnlib2cora_v2": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
   "specification/stl/modelCheckTrace": "uniformly sampled traces that cover the windows of the formula",
     "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",
     "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
