@@ -2427,6 +2427,19 @@
    ],
    "flags": []
   },
+  "finiteSignal.until": {
+   "status": "reals",
+   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "lean": [
+    "FiniteSignal.untilCora?"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "theorems": [
+    "FiniteSignal.untilCora?_sound"
+   ]
+  },
   "finiteSignal.set": {
    "status": "proven",
    "reason": "the handler runs `FiniteSignal.set?`; `set?_spec` states the value on the interval and elsewhere, on the reals the floats are read as (`set?_mapTime`)",

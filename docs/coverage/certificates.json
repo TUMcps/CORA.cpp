@@ -1,5 +1,5 @@
 {
- "coralean_commit": "e67ecbfa4c82dfbe7a2878b50bb1965def89687b",
+ "coralean_commit": "3d5a94234b176e8c68b7d0e346ae90e66cadf167",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -3575,8 +3575,16 @@
      "states": "meets its spec"
     },
     {
+     "name": "CORALean.FiniteSignal.untilCora?_sound",
+     "states": "sound verdict"
+    },
+    {
      "name": "CORALean.FiniteSignal.untilFloat?_inner",
      "states": "inner approximation"
+    },
+    {
+     "name": "aux_sound (private, Specification/FiniteSignal/Theorems/UntilCoraSound.lean)",
+     "states": "sound verdict"
     }
    ],
    "status": "proven",
@@ -3642,6 +3650,14 @@
     {
      "name": "CORALean.FiniteSignal.until?_spec",
      "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FiniteSignal.untilCora?_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "aux_sound (private, Specification/FiniteSignal/Theorems/UntilCoraSound.lean)",
+     "states": "sound verdict"
     }
    ],
    "status": "proven",
@@ -3777,6 +3793,26 @@
    ],
    "rows": [
     "specification/finiteSignal/set"
+   ]
+  },
+  "finiteSignal.until": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleFiniteSignalOp",
+   "lean": [
+    "FiniteSignal.untilCora?"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.FiniteSignal.untilCora?_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "tests": [
+    "tests/global/oracle/test_lean_finite_signal.cpp"
+   ],
+   "rows": [
+    "specification/finiteSignal/until"
    ]
   },
   "floatPrimitives.calls": {
@@ -28685,7 +28721,8 @@
     "finiteSignal.max",
     "finiteSignal.not",
     "finiteSignal.or",
-    "finiteSignal.set"
+    "finiteSignal.set",
+    "finiteSignal.until"
    ],
    "certified": true,
    "rows": {
@@ -28744,6 +28781,13 @@
      ],
      "certified": true,
      "kind": "rounded"
+    },
+    "specification/finiteSignal/until": {
+     "ops": [
+      "finiteSignal.until"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

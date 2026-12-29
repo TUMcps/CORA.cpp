@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("e67ecbfa4c82dfbe7a2878b50bb1965def89687b")
+PROOF_COMMIT("3d5a94234b176e8c68b7d0e346ae90e66cadf167")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -631,7 +631,8 @@ PROOF_OP(
     "CORALean.FiniteSignal.at?_eq_valueAt;CORALean.FiniteSignal.at?_spec;CORALean.FiniteSignal."
     "combine?_spec;CORALean.FiniteSignal.cutoff?_spec;CORALean.FiniteSignal.indicator?_spec;"
     "CORALean.FiniteSignal.mk?_singleton_spec;CORALean.FiniteSignal.set?_spec;CORALean."
-    "FiniteSignal.until?_spec;CORALean.FiniteSignal.untilFloat?_inner",
+    "FiniteSignal.until?_spec;CORALean.FiniteSignal.untilCora?_sound;CORALean.FiniteSignal."
+    "untilFloat?_inner",
     "")
 PROOF_OP("finiteSignal.combine", proven, "", "CORALean.FiniteSignal.combine?_spec", "")
 PROOF_OP("finiteSignal.cutoff", proven, "", "CORALean.FiniteSignal.cutoff?_spec", "")
@@ -639,7 +640,8 @@ PROOF_OP(
     "finiteSignal.findIntervals",
     proven,
     "",
-    "CORALean.FiniteSignal.findIntervals_spec;CORALean.FiniteSignal.until?_spec",
+    "CORALean.FiniteSignal.findIntervals_spec;CORALean.FiniteSignal.until?_spec;CORALean."
+    "FiniteSignal.untilCora?_sound",
     "")
 PROOF_OP(
     "finiteSignal.finiteSignal",
@@ -660,6 +662,12 @@ PROOF_OP(
     "",
     "CORALean.FiniteSignal.set?_spec;CORALean.FiniteSignal.set?_mapTime",
     "")
+PROOF_OP(
+    "finiteSignal.until",
+    proven,
+    "",
+    "CORALean.FiniteSignal.untilCora?_sound",
+    "except for rounding errors")
 PROOF_OP(
     "floatPrimitives.calls",
     proven,
@@ -8021,6 +8029,7 @@ PROOF_ROW("specification/finiteSignal/finiteSignal", "", "finiteSignal.finiteSig
 PROOF_ROW("specification/finiteSignal/indicator", "", "finiteSignal.indicator", "")
 PROOF_ROW("specification/finiteSignal/max", "", "finiteSignal.max", "")
 PROOF_ROW("specification/finiteSignal/set", "", "finiteSignal.set", "")
+PROOF_ROW("specification/finiteSignal/until", "", "finiteSignal.until", "")
 PROOF_ROW("specification/fourValued/and", "", "fourValued.and kleene.and", "")
 PROOF_ROW("specification/fourValued/fromBool", "", "fourValued.fromBool kleene.fromBool", "")
 PROOF_ROW("specification/fourValued/fromKleene", "", "fourValued.fromKleene", "")
