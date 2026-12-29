@@ -4098,13 +4098,8 @@
  "row_limits": {
   "others/ProbOccupancyPrediction/vehicleBodyDistribution": "the total probability is kept only where the new cells cover every widened old cell",
   "specification/stl/combineAtomicPropositions": "formulas whose predicates are linear comparisons: the polytope of each proposition (an outer set for strict comparisons); level sets of nonlinear ones are not compared",
-  "contDynamics/contDynamics/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
-  "hybridDynamics/hybridAutomaton/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
-  "hybridDynamics/parallelHybridAutomaton/simulateRandom": "the drawn start states and constant inputs lie in their zonotopes (the default sampling); the runs from them are not certified",
   "contSet/contSet/lift": "of zonotopes, constrained zonotopes and capsules; the other classes are not compared through the base class",
   "contSet/contSet/lift_": "of zonotopes, constrained zonotopes and capsules; the other classes are not compared through the base class",
-  "contSet/contSet/volume": "of intervals and capsules; the other classes have their own rows or are not compared",
-  "contSet/contSet/volume_": "of intervals and capsules; the other classes have their own rows or are not compared",
   "others/ProbOccupancyPrediction/Rectangle": "the constructor's intersection test: the answer 'apart' is proven, 'meeting' is not",
   "contSet/zonotope/randPoint_": "the types 'standard' and 'extreme' (the walks, the boundary points and the gaussian draws are not repeated)",
   "others/matZonotope/randPoint": "the types 'standard' and 'extreme'",
@@ -4284,6 +4279,11 @@
   "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
  },
  "rows": {
+  "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
+  "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
+  "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
+  "contSet/contSet/volume": "proven through the base class for intervals and capsules only, not for the other classes",
+  "contSet/contSet/volume_": "proven through the base class for intervals and capsules only, not for the other classes",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",

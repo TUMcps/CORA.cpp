@@ -78,7 +78,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | DTN04 | 44 | 30 | 11 | 2 | 1 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN05 | 44 | 30 | 11 | 2 | 1 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN06 | 44 | 30 | 11 | 2 | 1 | 0 | 0 | 24 | 9 | 9/11 |
-| Docking-constraint | 86 | 72 | 11 | 2 | 1 | 0 | 0 | 31 | 8 | 46/47 |
+| Docking-constraint | 86 | 71 | 12 | 2 | 1 | 0 | 0 | 31 | 8 | 46/47 |
 | Docking-constraint-polygon | not measured: failed or over 3600 s | | | | | | | | | |
 | Double_Pendulum-less-robust | 88 | 70 | 14 | 2 | 2 | 0 | 0 | 34 | 10 | 43/44 |
 | Double_Pendulum-less-robust-script | 82 | 64 | 14 | 2 | 2 | 0 | 0 | 34 | 10 | 37/38 |
@@ -163,6 +163,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `others/matZonotope/plot` | property | out-of-scope | 23 | BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01-sampled, GRBX01, GRBX02, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRU01, SRU02, TRAF22 |
 | `contDynamics/nonlinearSys/simulate` | property | - | 19 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, LOVO25, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/neurNetContrSys/simulate` | property | float | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
+| `contDynamics/contDynamics/simulateRandom` | property | out-of-scope | 1 | Docking-constraint |
 | `contDynamics/nonlinDASys/consistentInitialState` | property | float | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/steadyState` | property | float | 1 | TSPS25 |
@@ -646,7 +647,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>Docking-constraint: 46/47</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (property), `contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (property), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/zonotope/dim` (property), `contSet/zonotope/generators` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/numgens` (property)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (property), `contDynamics/contDynamics/simulateRandom` (property), `contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (property), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/zonotope/dim` (property), `contSet/zonotope/generators` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/numgens` (property)
 
 </details>
 

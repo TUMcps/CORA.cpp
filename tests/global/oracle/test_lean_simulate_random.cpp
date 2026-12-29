@@ -11,9 +11,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contDynamics/@contDynamics/simulateRandom.m [reals]
-// ORACLE: hybridDynamics/@hybridAutomaton/simulateRandom.m [reals]
-// ORACLE: hybridDynamics/@parallelHybridAutomaton/simulateRandom.m [reals]
+// ORACLE: contDynamics/@contDynamics/simulateRandom.m
+// ORACLE: hybridDynamics/@hybridAutomaton/simulateRandom.m
+// ORACLE: hybridDynamics/@parallelHybridAutomaton/simulateRandom.m
 
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

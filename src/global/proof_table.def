@@ -4091,10 +4091,10 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/contDynamics/simulateRandom",
-    "",
+    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
+    "which are the result",
     "zonotope.randPoint",
-    "the drawn start states and constant inputs lie in their zonotopes (the default sampling); "
-    "the runs from them are not certified")
+    "")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",
@@ -5060,14 +5060,14 @@ PROOF_ROW(
     "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)")
 PROOF_ROW(
     "contSet/contSet/volume",
-    "",
+    "proven through the base class for intervals and capsules only, not for the other classes",
     "capsule.volume interval.volume",
-    "of intervals and capsules; the other classes have their own rows or are not compared")
+    "")
 PROOF_ROW(
     "contSet/contSet/volume_",
-    "",
+    "proven through the base class for intervals and capsules only, not for the other classes",
     "capsule.volume interval.volume",
-    "of intervals and capsules; the other classes have their own rows or are not compared")
+    "")
 PROOF_ROW(
     "contSet/contSet/zonoBundle",
     "",
@@ -6313,10 +6313,10 @@ PROOF_ROW(
     "at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/simulateRandom",
-    "",
+    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
+    "which are the result",
     "zonotope.randPoint",
-    "the drawn start states and constant inputs lie in their zonotopes (the default sampling); "
-    "the runs from them are not certified")
+    "")
 PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -6466,10 +6466,10 @@ PROOF_ROW(
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/simulateRandom",
-    "",
+    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
+    "which are the result",
     "zonotope.randPoint",
-    "the drawn start states and constant inputs lie in their zonotopes (the default sampling); "
-    "the runs from them are not certified")
+    "")
 PROOF_ROW(
     "hybridDynamics/transition/lift",
     "",
