@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -78,16 +78,12 @@ bool aux_proved(const SpectraShadow &S, std::vector<double> x, const std::vector
 bool aux_holds(const SpectraShadow &S, const double *p, double tol) {
     const std::size_t n = std::size_t(S.dim()), m = std::size_t(S.num_generators());
     const std::vector<double> at(p, p + n);
-    double size = 0.0;
-    for (const double x : at) {
-        size = std::max(size, std::abs(x));
-    }
     const ShadowOptimum r = priv_shadow_nearest(S, at);
     // no point at all: the set is empty
     if (r.status != ShadowOptimum::Status::optimal) {
         return false;
     }
-    const double reach = std::max(tol, numerics::kSemidefAccept * (1.0 + size));
+    const double reach = priv_shadow_reach(at, tol);
     // checked: only with a proof
     const bool proof = linprog_checked() && m > 0;
     if (r.value <= reach && (!proof || aux_proved(S, r.x, at, reach))) {

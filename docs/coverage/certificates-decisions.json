@@ -3936,6 +3936,18 @@
     "Float.SpectraShadow.supportCertified_outer"
    ]
   },
+  "spectraShadow.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.SpectraShadow.supportCertified` along the directions of 'outer', whose halfspaces hold the shadow, and `containsCertified` for the points of 'inner', which are in it up to the tolerance of the solver",
+   "lean": [
+    "Float.SpectraShadow.supportCertified",
+    "Float.SpectraShadow.containsCertified"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.supportCertified_outer",
+    "Float.SpectraShadow.containsCertified_near"
+   ]
+  },
   "spectraShadow.contains": {
    "status": "one-sided",
    "reason": "only the answer 'contained' is proven, up to the tolerance of the solver",
@@ -4486,18 +4498,17 @@
   "contSet/ellipsoid/contains_": "the answer 'contained' in an ellipsoid with an interior, at a tolerance of rounding size",
   "contSet/ellipsoid/isIntersecting_": "'contained' for points, 'no common point' for two ellipsoids, both with an interior",
   "contSet/ellipsoid/isBadDir": "the answer 'bad'",
-  "contSet/spectraShadow/supportFunc_": "a set that linear inequalities of its variables describe; the value, not the point where it is reached",
-  "contSet/spectraShadow/interval": "a set that linear inequalities of its variables describe",
-  "contSet/spectraShadow/polytope": "the type 'outer', a set that linear inequalities of its variables describe",
-  "contSet/spectraShadow/zonotope": "a set that linear inequalities of its variables describe, its variables bounded",
-  "contSet/spectraShadow/zonoBundle": "a set that linear inequalities of its variables describe, its variables bounded",
-  "contSet/spectraShadow/conZonotope": "a set that linear inequalities of its variables describe, its variables bounded",
-  "contSet/spectraShadow/polyZonotope": "a set that linear inequalities of its variables describe, its variables bounded",
-  "contSet/spectraShadow/conPolyZono": "a set that linear inequalities of its variables describe, its variables bounded",
+  "contSet/spectraShadow/supportFunc_": "the value, not the point where it is reached",
+  "contSet/spectraShadow/polytope": "the points of the type 'inner' up to the tolerance of the solver",
+  "contSet/spectraShadow/zonotope": "a set whose variables are bounded, else an error",
+  "contSet/spectraShadow/zonoBundle": "a set whose variables are bounded, else an error",
+  "contSet/spectraShadow/conZonotope": "a set whose variables are bounded, else an error",
+  "contSet/spectraShadow/polyZonotope": "a set whose variables are bounded, else an error",
+  "contSet/spectraShadow/conPolyZono": "a set whose variables are bounded, else an error",
   "contSet/spectraShadow/contains_": "the answer 'contained' for points",
-  "contSet/spectraShadow/isBounded": "the answer 'bounded', a set that linear inequalities of its variables describe",
+  "contSet/spectraShadow/isBounded": "the answer 'bounded'",
   "contSet/spectraShadow/isFullDim": "the answer 'full-dimensional'",
-  "contSet/spectraShadow/representsa_": "the answer 'yes' for the empty set, the origin and a point, a set that linear inequalities of its variables describe",
+  "contSet/spectraShadow/representsa_": "the answer 'yes' for the empty set, the origin and a point",
   "contDynamics/nonlinearSys/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
   "hybridDynamics/nonlinearReset/isequal": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
   "contDynamics/nonlinearSys/eq": "the answer 'equal' at tolerance 0, for functions that agree multiplied out or operation by operation",
@@ -4525,16 +4536,6 @@
   "contDynamics/nonlinearSys/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
   "hybridDynamics/nonlinearReset/eq": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
   "hybridDynamics/nonlinearReset/ne": "the operator compares at the default tolerance; proven is only the answer 'equal' at tolerance 0, which isequal can be asked for",
-  "contSet/spectraShadow/supportFunc_": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/interval": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/polytope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/zonotope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/zonoBundle": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/conZonotope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/polyZonotope": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/conPolyZono": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/isBounded": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
-  "contSet/spectraShadow/representsa_": "proven only for a set that linear inequalities of its variables describe, not for a semidefinite constraint, which is what the class is for",
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",

@@ -1,8 +1,9 @@
 // test_lean_spectra_shadow_bounds - sets that are proved to hold a spectrahedral shadow
 //
-// While the programs are checked, the support function, the box, the outer polytope and the
-// zonotope of a shadow whose inequality splits into linear rows are proved to hold it. They are
-// those of CORALean's SpectraShadow.supportCertified (supportCertified_outer) and zonotopeCertified
+// While the programs are checked, the support function, the box and the zonotope of a shadow are
+// proved to hold it: by its rows where the inequality splits into linear ones, else by a dual
+// matrix over the rationals for every bound. They are those of CORALean's
+// SpectraShadow.supportCertified (supportCertified_outer) and zonotopeCertified
 // (zonotopeCertified_outer); the zonotope as a bundle and as a constrained or polynomial one is the
 // conversion of it.
 //
@@ -10,12 +11,11 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@spectraShadow/supportFunc_.m
 // ORACLE: contSet/@spectraShadow/interval.m
-// ORACLE: contSet/@spectraShadow/polytope.m
 // ORACLE: contSet/@spectraShadow/zonotope.m
 // ORACLE: contSet/@spectraShadow/zonoBundle.m
 // ORACLE: contSet/@spectraShadow/conZonotope.m
@@ -40,6 +40,8 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
+#include "sets/spectra_shadow/private/priv_dual_shadow.h"
+#include "sets/spectra_shadow/private/priv_program.h"
 #include "spectra_shadow_oracle_testing.h"
 #include "testing.h"
 
@@ -61,7 +63,8 @@ namespace {
 /// The support function along d as the oracle bounds it.
 double aux_support(const SpectraShadow &S, const std::vector<double> &d) {
     const lean::Reply r =
-        oracle::ask_shadow("spectraShadow.supportFunc", S, {{"d", lean::wire_scalars(d)}});
+        oracle::ask_shadow("spectraShadow.supportFunc", S,
+                           {{"d", lean::wire_scalars(d)}, {"duals", oracle::duals_of(S, {d})}});
     if (r.get<bool>("empty")) {
         return -HUGE_VAL;
     }
@@ -77,29 +80,27 @@ void aux_bounds(const std::string &what, const SpectraShadow &S, oracle::Random 
                     what + ": the support function");
     }
     // the box, a bound without a proof infinite
-    const lean::Reply box = oracle::ask_shadow("spectraShadow.interval", S);
+    const lean::Reply box = oracle::ask_shadow(
+        "spectraShadow.interval", S, {{"duals", oracle::duals_of(S, oracle::both_ways(n))}});
     const Interval I = S.interval();
     test::check(I.is_empty() == box.get<bool>("empty"), what + ": the empty box");
-    if (I.is_bounded().all()) {
+    if (!I.is_empty() && I.is_bounded().all()) {
         test::check(I.inf().data() == box.get<std::vector<double>>("inf") &&
                         I.sup().data() == box.get<std::vector<double>>("sup"),
                     what + ": the box");
     }
 }
 
-/// The halfspaces around the set: their directions and their bounds.
-void aux_polytope(const SpectraShadow &S) {
-    const Polytope::Constraints H = S.polytope("outer", 7).constraints();
-    const std::vector<double> b = H.b.data();
-    for (int64_t k = 0; k < H.A.size(0); ++k) {
-        test::check(b[std::size_t(k)] == aux_support(S, H.A.slice(0, k, k + 1).data()),
-                    "the outer polytope");
-    }
-}
-
 /// The zonotope and what is made of it.
 void aux_zonotopes(const std::string &what, const SpectraShadow &S) {
-    const lean::Reply reply = oracle::ask_shadow("spectraShadow.zonotope", S);
+    std::vector<std::optional<ShadowDual>> duals;
+    for (int64_t l = 0; l < S.num_generators() && !priv_shadow_rows(S.A()).linear; ++l) {
+        for (const double sign : {1.0, -1.0}) {
+            duals.push_back(priv_variable_dual(S, std::size_t(l), sign));
+        }
+    }
+    const lean::Reply reply =
+        oracle::ask_shadow("spectraShadow.zonotope", S, {{"duals", oracle::duals_wire(duals)}});
     // both refuse variables that are not proved bounded
     const bool refused = reply.member("Z").is_null();
     test::check(refused == test::raises([&] { (void)S.zonotope(); }, Error::not_supported),
@@ -145,7 +146,12 @@ int main() {
             aux_bounds(what, S, rnd);
             aux_zonotopes(what, S);
         }
-        aux_polytope(rnd.zonotope(2, 3).spectra_shadow());
+        // semidefinite constraints
+        for (const auto &[what, S] : oracle::block_shadows(rnd)) {
+            aux_bounds(what, S, rnd);
+            aux_zonotopes(what, S);
+        }
+        aux_bounds("two disks apart", oracle::empty_blocks(), rnd);
         const SpectraShadow halfplane(Polytope(rnd.matrix(1, 2), rnd.point(1)));
         aux_bounds("a halfplane", halfplane, rnd);
         aux_zonotopes("a halfplane", halfplane);

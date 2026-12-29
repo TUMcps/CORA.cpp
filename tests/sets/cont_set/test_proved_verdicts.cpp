@@ -108,6 +108,31 @@ void aux_polytopes(const std::string &b) {
     check(square.contains(cut) && !cut.contains(square), b + ": a polytope in another");
 }
 
+/// The bounds of the unit disk and of what is made of it: semidefinite constraints.
+void aux_blocks(const SpectraShadow &disk, const std::string &b) {
+    const double value = disk.support_function(Tensor({{3.0, 4.0}})).item();
+    check(value >= 5.0 - 1e-14 && value < 5.0 + 1e-6, b + ": a support value of a disk");
+    check(disk.is_bounded() && !disk.representsa("point") && !disk.representsa("emptySet") &&
+              disk.zonotope().contains(Tensor({{0.6, 0.8}}), "exact", 1e-9).all(),
+          b + ": the bounds of a disk");
+    // units far from 1
+    for (const double size : {1e-4, 1e4}) {
+        const SpectraShadow scaled(Ellipsoid(Tensor::eye(2) * (size * size)));
+        const double end = scaled.interval().sup().data()[0];
+        check(end >= size * (1.0 - 1e-14) && end < size * (1.0 + 1e-3), b + ": a scaled disk");
+    }
+    // empty, a point and unbounded
+    const auto at = [](double x) {
+        return SpectraShadow(Ellipsoid(vec({x, 0.0}), Tensor::eye(2)));
+    };
+    check(disk.intersect(at(5.0)).representsa("emptySet"), b + ": two disks apart");
+    check(!disk.intersect(at(1.0)).representsa("emptySet"), b + ": two disks that meet");
+    check(SpectraShadow(Ellipsoid(Tensor::zeros({2, 2}))).representsa("origin"),
+          b + ": the origin");
+    check(!disk.cart_prod(SpectraShadow(Polytope(Tensor({{-1.0}}), vec({1.0})))).is_bounded(),
+          b + ": a disk times a halfline");
+}
+
 /// Shadows of linear rows: a rectangle, a halfline, a point and the empty set; and a disk.
 void aux_shadows(const std::string &b) {
     const SpectraShadow box = Interval(vec({-1.0, 0.0}), vec({3.0, 1.0})).spectra_shadow();
@@ -134,6 +159,7 @@ void aux_shadows(const std::string &b) {
                   std::vector<double>{1.0, 1.0, 0.0} &&
               disk.is_full_dim(),
           b + ": a disk");
+    aux_blocks(disk, b);
 }
 
 } // namespace
