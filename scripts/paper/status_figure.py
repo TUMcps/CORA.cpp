@@ -1,9 +1,10 @@
 """status_figure - the paper's figures of how much of CORA CORA.cpp has, and how much is bit-identical
 
 The overview (a) has a bar per CORA group, split by status (bit-identical to CORALean, property tests,
-ported, not ported), with the bit-identical share after it (rows out of scope and CORA's private functions
-are not shown); (b) has the algorithmic source lines (src/, include/) that the ARCH-COMP instances execute,
-per category (a line counts once), and the same for one VNN-COMP instance per benchmark (`vnncomp.py`).
+functions that only display or plot, and ported or not ported while there are any), with the bit-identical share
+after it (rows out of scope and CORA's private functions are not shown); (b) has the algorithmic source lines
+(src/, include/) that the ARCH-COMP instances execute, per category (a line counts once), and the same for one
+VNN-COMP instance per benchmark (`vnncomp.py`).
 Algorithmic: the files tagged to a CORA function (private ones included) or to a row of CORA.cpp's own
 algorithms (`coracpp-algorithms.json`); a line is certified if its file's rows are all bit-identical
 (`benchmarks.line_counts`). Not counted: bindings, tensor operations and backends, threads, options, errors,
@@ -31,7 +32,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       24-November-2026
-# Last update:   22-December-2026
+# Last update:   29-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -58,10 +59,14 @@ SEGMENTS = [
     ("oracle", "certificate tests", "CORAcolorReachSet", (0.2706, 0.5882, 1.0)),
     ("property", "property tests", "CORAcolorReachSet!50!CORAcolorReachSet2", (0.4804, 0.7059, 1.0)),
     ("ported", "ported functionality", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
-    ("todo", "not ported", "white", (1.0, 1.0, 1.0)),
+    ("todo", "not ported", "black!15", (0.85, 0.85, 0.85)),
+    ("display", "visualization", "white", (1.0, 1.0, 1.0)),
 ]
-# a status shown in another one's segment (the user, 2026-11-24: no untested segment)
-MERGED = {"untested": "ported", "not_run": "ported", "open_miss": "ported"}
+# the segments that the legend names only while a bar has them: every function is translated and tested
+TRANSIENT = ("ported", "todo")
+# a status shown in another one's segment (the user, 2026-11-24: no untested segment); the lines of (b) that
+# no certificate test runs or whose function has an open miss are property tested (property_lines.py)
+MERGED = {"untested": "ported", "not_run": "property", "open_miss": "property"}
 # the ARCH categories, the row of the VNN-COMP instances, and the names of the groups in the figures
 CATEGORIES, VNN = bm.CATEGORIES, bm.VNN
 LABEL = {"contSet": "Set representations", "contDynamics": "Cont. dynamics",
@@ -130,9 +135,16 @@ def load():
     return {"classes": classes, "totals": totals, "arch": rows}
 
 
+def segment(key, status):
+    """The segment of a row: its status, but `display` for a function that only shows an object and has no
+    certificate."""
+    s = MERGED.get(status, status)
+    return "display" if s == "property" and cov.cora_rows.is_display(key) else s
+
+
 def count(keys, status):
-    """`{status: n}` of some rows; rows out of scope are not counted."""
-    return {s: sum(MERGED.get(status[k], status[k]) == s for k in keys) for s, *_ in SEGMENTS}
+    """`{segment: n}` of some rows; rows out of scope are not counted."""
+    return {s: sum(segment(k, status[k]) == s for k in keys) for s, *_ in SEGMENTS}
 
 
 def share(c):
@@ -179,10 +191,10 @@ def bar(i, c, scale, half, sharp_left):
     return fills, numbers, end
 
 
-def panel(name, entries, opts, width_cm, xmax, half, framed, legend=None, columns=5):
+def panel(name, entries, opts, width_cm, xmax, half, framed, legend=None, columns=5, named=SEGMENTS):
     """One pgfplots axis of stacked bars. `entries` is `[(label, counts, tail)]`: `counts` is None for
-    a heading row; `tail` the text after the bar. The numbers go on a second axis over the first, as
-    the fills would cover nodes in it."""
+    a heading row; `tail` the text after the bar; `named` the segments of the legend. The numbers go on a
+    second axis over the first, as the fills would cover nodes in it."""
     # the options of the axis: the row labels, the frame or none, the legend
     n = len(entries)
     head = [f"name={name}", *opts, f"xmax={xmax}", "clip=false", "scaled ticks=false",
@@ -198,7 +210,7 @@ def panel(name, entries, opts, width_cm, xmax, half, framed, legend=None, column
         head += [f"legend columns={columns}, legend to name={legend}", LEGEND]
     out = ["\\begin{axis}[" + ",\n    ".join(head) + "]",
            f"\\addplot[draw=none, forget plot] coordinates {{(0,0) (0,{n - 1})}};"]
-    for _, label, colour, _ in SEGMENTS if legend else []:
+    for _, label, colour, _ in named if legend else []:
         out += [f"\\addlegendimage{{fill={colour}}}", f"\\addlegendentry{{{label}}}"]
     # the bars, and the text after each
     numbers = []
@@ -218,6 +230,11 @@ def panel(name, entries, opts, width_cm, xmax, half, framed, legend=None, column
         out += numbers
         out.append("\\end{axis}")
     return "\n".join(out)
+
+
+def in_legend(bars):
+    """The segments that the legend of some bars names."""
+    return [x for x in SEGMENTS if x[0] not in TRANSIENT or any(c[x[0]] for c in bars)]
 
 
 def room(entries, width_cm):
@@ -266,13 +283,15 @@ def overview(data):
                              f"width={wb:.2f}cm", "title={(b)}",
                              f"title style={{at={{(0.5,1)}}, xshift={(tail_b - lab_b) / 2:.3f}cm, yshift=0.5ex, "
                              "anchor=south, font=\\footnotesize}"],
-              wb, 100, 5.5, False, legend="statuslegend", columns=2)
+              wb, 100, 5.5, False, legend="statuslegend", columns=2,
+              named=in_legend([*data["totals"].values(), *data["arch"].values()]))
     # the lines of the suggestions, a number beside the bars
     apart = ", ".join(f"{k} {data['arch'][k]['suggestions']}" for k, *_ in rows)
     # the picture: (a), (b) and the legend under (b)
     return f"""{SOURCE}
 % (a) the public CORA functions per group by how CORA.cpp tests them, with the bit-identical share after each
-% bar (rows out of scope not shown); (b) the algorithmic source lines (src/, include/) that the ARCH-COMP
+% bar (rows out of scope not shown; white: functions that only show an object, property tested);
+% (b) the algorithmic source lines (src/, include/) that the ARCH-COMP
 % instances (and one VNN-COMP instance per benchmark) execute, per category (the union over its instances),
 % in percent, with "certified/all" lines after each bar; algorithmic: the files tagged to a CORA function
 % (private ones included) or to a row of CORA.cpp's own algorithms and solvers (energy, exp-ball, Lyapunov,
@@ -300,7 +319,8 @@ def classes_figure(groups, data, legend):
         entries += [("\\texttt{" + c + "}", v, tail(v)) for c, v in data["classes"][g].items()]
     xmax = room(entries, 0.5 * LINEWIDTH_CM)
     body = panel("classes", entries, [f"height={0.3 * len(entries):.2f}cm", "width=0.5\\linewidth"],
-                 0.5 * LINEWIDTH_CM, xmax, 2.5, True, legend=legend)
+                 0.5 * LINEWIDTH_CM, xmax, 2.5, True, legend=legend,
+                 named=in_legend([c for g in groups for c in data["classes"][g].values()]))
     return f"""{SOURCE}
 % CORA methods per class by how CORA.cpp tests them, with the bit-identical share (rows out of scope not
 % shown).

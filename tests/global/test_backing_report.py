@@ -54,6 +54,18 @@ class BackingReport(unittest.TestCase):
         files = bench.parse_gcov(text + "\n" + text, self.root)
         self.assertEqual(files, {"src/center.cpp": [3], "src/helper.cpp": [3], "src/plus.cpp": [4]})
 
+    # a function that only shows an object has a segment of its own, unless it is certified
+    def test_display_functions_have_their_own_segment(self):
+        status = {"contSet/zonotope/plot": "property", "contSet/zonotope/display": "oracle",
+                  "contSet/zonotope/getPrintSetInfo": "untested", "contSet/zonotope/center": "property",
+                  "contSet/contSet/plotRandPoint": "property", "contSet/zonotope/isequal": "out-of-scope"}
+        counts = figure.count(status, status)
+        self.assertEqual(counts, {"oracle": 1, "property": 1, "ported": 1, "todo": 0, "display": 2})
+        # the legend names what is not translated or tested only while a bar has it
+        self.assertIn("ported", [s for s, *_ in figure.in_legend([counts])])
+        named = [s for s, *_ in figure.in_legend([{**counts, "ported": 0}])]
+        self.assertEqual(named, ["oracle", "property", "display"])
+
     def test_lines_count_once_by_the_worst_status_of_their_file(self):
         # plus is oracle, center is property, plain has no tag; a line of two instances counts once
         (self.root / "src" / "plain.cpp").write_text("int y;\n", encoding="utf-8")
