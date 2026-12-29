@@ -42,15 +42,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <string>
+#include <vector>
 
 
 namespace cora::sets {
@@ -85,6 +90,22 @@ Zonotope aux_average(const Zonotope &Z1, const Zonotope &Z2) {
                                      w2.multiply(Z2.generators().matrix_transpose())},
                                     -1);
     return Zonotope(c.squeeze(-1), ((1.0 / total).multiply(G)).matrix_transpose());
+}
+
+/// While the programs are checked, R of single zonotopes only if it is proved to hold their
+/// intersection.
+Zonotope aux_checked(const Zonotope &R, const Zonotope &Z1, const Zonotope &Z2) {
+    if (!linprog_checked() || R.center().ndim() != 1) {
+        return R;
+    }
+    const std::vector<Zonotope> both{Z1, Z2};
+    const HostConZonotope H = priv_host_con_zonotope(ZonoBundle(both).con_zonotope());
+    // boxes that only touch up to rounding have no common point
+    if (priv_is_empty(H)) {
+        return R;
+    }
+    const std::vector<HeldSet> held{HeldSet{H, both}};
+    return priv_proved_to_hold(R, held);
 }
 
 /// An enclosure of the intersection of Z1 and Z2: exact for boxes, else by the method.
@@ -137,7 +158,7 @@ Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) cons
     }
 
     // 1. intersection by the method
-    return aux_intersect(*this, Z2, method);
+    return aux_checked(aux_intersect(*this, Z2, method), *this, Z2);
 }
 
 Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const {
@@ -148,7 +169,8 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
     }
 
     // 1. the interval as a zonotope is intersected with this one by the method
-    return aux_intersect(*this, I.zonotope(), method);
+    const Zonotope Z2 = I.zonotope();
+    return aux_checked(aux_intersect(*this, Z2, method), *this, Z2);
 }
 
 } // namespace cora::sets

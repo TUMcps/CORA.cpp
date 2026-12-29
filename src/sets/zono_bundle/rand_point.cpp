@@ -1,6 +1,7 @@
 // rand_point - random points of a zonotope bundle
 //
-// Random points of the constrained zonotope of the bundle. Not a batch.
+// Random points of the constrained zonotope of the bundle. Not a batch. While the programs are
+// checked (linprog_checked), they are proved to lie in every member up to rounding.
 //
 // Syntax:
 //           P = bundle.rand_point();
@@ -41,6 +42,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "sets/cont_set/private/priv_rand_point.h"
+#include "sets/zono_bundle/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -55,6 +57,12 @@ namespace {
 Tensor aux_fresh_points(const ZonoBundle &S, int64_t num_samples, const std::string &type) {
     Rng rng(kSeed);
     return S.rand_point(num_samples, type, rng);
+}
+
+/// The points, checked to lie in the bundle.
+Tensor aux_checked(const ZonoBundle &S, Tensor points) {
+    priv_require_in_bundle(S, points);
+    return points;
 }
 
 } // namespace
@@ -72,7 +80,7 @@ Tensor ZonoBundle::rand_point(int64_t num_samples, const std::string &type, Rng 
     }
 
     // 1. the points of the intersection of the members
-    return con_zonotope().rand_point(num_samples, type, rng);
+    return aux_checked(*this, con_zonotope().rand_point(num_samples, type, rng));
 }
 
 Tensor ZonoBundle::rand_point(int64_t num_samples, const std::string &type) const {
@@ -82,7 +90,7 @@ Tensor ZonoBundle::rand_point(int64_t num_samples, const std::string &type) cons
 
 Tensor ZonoBundle::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. the points of the intersection of the members
-    return con_zonotope().rand_point(num_samples, rng);
+    return aux_checked(*this, con_zonotope().rand_point(num_samples, rng));
 }
 
 } // namespace cora::sets

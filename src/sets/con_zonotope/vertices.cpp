@@ -4,7 +4,8 @@
 // (priv_vertex_candidates) contain the vertices and are reduced to them: by their convex hull in
 // the plane (priv_plane_hull, counter-clockwise), by their extreme points (Polytope::vertices) in
 // any other dimension. The empty set has none (p = 0). A template method is not ported. A set with
-// constraints is not a batch.
+// constraints is not a batch. While the programs are checked (linprog_checked), every point is
+// proved to lie in the set up to rounding (priv_points_proved).
 //
 // Syntax:
 //           V = cz.vertices();
@@ -33,6 +34,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/cont_set/private/priv_plane_hull.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 
 #include <vector>
 
@@ -48,16 +50,16 @@ Tensor ConZonotope::vertices_impl() const {
     }
     // 2. the candidates (n, K), which contain the vertices
     const Tensor V = priv_vertex_candidates(*this);
-    // 3. in the plane their hull, counter-clockwise
-    if (dim() == 2) {
-        return priv_plane_hull({V.matrix_transpose()}, V);
-    }
-    // 4. none: the empty set
+    // 3. none: the empty set
     if (V.size(-1) == 0) {
-        return V.matrix_transpose();
+        return dim() == 2 ? priv_plane_hull({V.matrix_transpose()}, V) : V.matrix_transpose();
     }
-    // 5. elsewhere their extreme points
-    return Polytope(V.matrix_transpose()).vertices();
+    // 4. in the plane their hull, counter-clockwise, elsewhere their extreme points
+    Tensor points = dim() == 2 ? priv_plane_hull({V.matrix_transpose()}, V)
+                               : Polytope(V.matrix_transpose()).vertices();
+    // 5. checked: points of the set
+    priv_require_proved([&] { return priv_points_proved(priv_host_con_zonotope(*this), points); });
+    return points;
 }
 
 } // namespace cora::sets

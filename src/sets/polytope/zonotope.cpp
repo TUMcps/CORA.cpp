@@ -36,13 +36,17 @@
 
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/polytope/private/priv.h"
 
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -55,6 +59,12 @@ Tensor aux_sqrtm(const Tensor &Q) {
     const auto [values, vectors] = Q.eigh();
     const Tensor roots = values.maximum(0.0).sqrt();
     return vectors.multiply(roots.matrix_transpose()).matmul(vectors.matrix_transpose());
+}
+
+
+/// A polytope in halfspace form as a constrained zonotope that holds it.
+std::vector<HeldSet> aux_held(const Polytope &P) {
+    return {{priv_host_con_zonotope(P.con_zonotope("exact:supportFunc"))}};
 }
 
 
@@ -90,28 +100,28 @@ Zonotope Polytope::zonotope(const std::string &method) const {
         aux_check_inputs(method);
     }
 
-    // 1. the backend of the points
-    const Tensor &like = is_h_rep() ? A_ : V_;
-    // 2. the source must be a single, bounded set
+    // 1. the source must be a single, bounded set
     priv_require_enclosable(*this, "a zonotope");
-    // 3. that is not empty
+    // 2. that is not empty
     aux_require_points(*this);
-    // 4. the vertices as columns
-    const Tensor V =
-        priv_points_tensor(like, dim(), priv_polytope_vertices(*this)).matrix_transpose();
-    // 5. the axes of the covariance ellipsoid, and the box around the vertices in them
+    // 3. the vertices as columns
+    const Tensor V = priv_points_tensor(is_h_rep() ? A_ : V_, dim(), priv_polytope_vertices(*this))
+                         .matrix_transpose();
+    // 4. the axes of the covariance ellipsoid, and the box around the vertices in them
     const Ellipsoid E = Ellipsoid::enclose_points(V.matrix_transpose());
-    // 6. the axes
+    // 5. the axes
     const Tensor R = aux_sqrtm(E.Q()), q = E.q().expand_dims(-1);
-    // 7. the vertices in them
+    // 6. the vertices in them
     const Tensor Y = R.pinv().matmul(V - q);
-    // 8. their box
+    // 7. their box
     const Tensor lower = Y.min(-1, true), upper = Y.max(-1, true);
-    // 9. center and radius
+    // 8. center and radius
     const Tensor center = (upper + lower) * 0.5, radius = (upper - lower) * 0.5;
-    // 10. the zonotope
-    return Zonotope((q + R.matmul(center)).squeeze(-1),
-                    (R.multiply(radius.matrix_transpose())).matrix_transpose());
+    // 9. the zonotope
+    const Zonotope Z((q + R.matmul(center)).squeeze(-1),
+                     (R.multiply(radius.matrix_transpose())).matrix_transpose());
+    // 10. checked: it is proved to hold the halfspace form
+    return linprog_checked() && is_h_rep() ? priv_proved_to_hold(Z, aux_held(*this)) : Z;
 }
 
 } // namespace cora::sets

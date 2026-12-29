@@ -10,8 +10,11 @@
 //
 // Syntax:
 //           bool res = priv_point_proved(H, p, tol);
+//           bool res = priv_points_proved(H, points);
+//           bool res = priv_points_proved(members, H, points);
 //           bool res = priv_interior_proved(H, tol);
 //           bool res = priv_interior_proved(members, H, tol);
+//           x = priv_point_factors(H, p);
 //           ExactVector y = priv_repaired_factors(M, t, noise, x);
 //
 // Inputs:
@@ -19,6 +22,7 @@
 //           members - the zonotopes of a bundle, H their intersection (its offsets are rounded,
 //             the proof takes the differences of the centers exactly)
 //           p - a point (n values)
+//           points - points (N, n)
 //           tol - how far a coordinate of the point may lie from the set, outside_reach at a
 //             tolerance of rounding size; the thickness that is refused
 //
@@ -40,15 +44,17 @@
 // CORA: contSet/@conZonotope/contains_.m
 // CORA: contSet/@conZonotope/isFullDim.m
 // CORALean: Global/LinProg/Certify/Operations/HostContainsCertified.lean, MemberCertified.lean,
-// CORALean: HostIsFullDimCertified.lean, InteriorCertified.lean
+// CORALean: HostIsFullDimCertified.lean, InteriorCertified.lean, PointsCertified.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/con_zonotope/private/priv_exact_factors.h"
 #include "cora/global/linprog.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/exact_rational.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -66,13 +72,7 @@ namespace {
 using Q = ExactRational;
 using Qs = std::vector<Q>;
 
-/// The set over the rationals: the points c + G x of the factors x in the unit box, A x = b.
-struct Exact {
-    std::size_t n = 0, m = 0;
-    Qs c;
-    std::vector<Qs> G, A;
-    Qs b;
-};
+using Exact = ExactSet;
 
 
 // Rationals ---------------------------------------------------------------------------------------
@@ -137,54 +137,6 @@ std::vector<Qs> aux_columns(const std::vector<Qs> &rows, const std::vector<std::
 
 // The sets ----------------------------------------------------------------------------------------
 
-/// The stored set read exactly.
-Exact aux_exact(const HostConZonotope &H) {
-    const auto n = std::size_t(H.n), m = std::size_t(H.m), p = std::size_t(H.p);
-    return {n,
-            m,
-            aux_rationals(H.c),
-            aux_rational_rows(H.G, n, m),
-            p == 0 ? std::vector<Qs>{} : aux_rational_rows(H.A(), p, m),
-            p == 0 ? Qs{} : aux_rationals(H.b())};
-}
-
-/// The members of a bundle as one set: the factors of all, the points of the first, and rows that
-/// make the point of every other member the same.
-Exact aux_exact(const std::vector<Zonotope> &members) {
-    Exact S;
-    S.n = std::size_t(members.front().dim());
-    for (const Zonotope &Z : members) {
-        S.m += std::size_t(Z.nr_generators());
-    }
-    S.G.assign(S.n, Qs(S.m));
-    std::size_t first = 0;
-    for (std::size_t k = 0; k < members.size(); ++k) {
-        const Qs c = aux_rationals(members[k].center().data());
-        const auto m = std::size_t(members[k].nr_generators());
-        const std::vector<double> generators =
-            m == 0 ? std::vector<double>{} : members[k].generators().data();
-        if (k == 0) {
-            S.c = c;
-        }
-        // the generators of the member, one row of G' per dimension
-        for (std::size_t i = 0; i < S.n; ++i) {
-            Qs row = k == 0 ? Qs(S.m) : S.G[i];
-            for (std::size_t j = 0; j < m; ++j) {
-                const Q g = Q::from_double(generators[j * S.n + i]);
-                row[first + j] = k == 0 ? g : -g;
-            }
-            if (k == 0) {
-                S.G[i] = std::move(row);
-            } else {
-                S.A.push_back(std::move(row));
-                S.b.push_back(c[i] - S.c[i]);
-            }
-        }
-        first += m;
-    }
-    return S;
-}
-
 /// Whether x are factors of the set: in the unit box and on every constraint.
 bool aux_is_factor(const Exact &S, const Qs &x) {
     for (const Q &v : x) {
@@ -216,50 +168,8 @@ LinProg aux_box_program(std::size_t m, std::vector<double> A, std::vector<double
 
 /// Factors of the point p as the solver finds them, none if it finds none.
 std::optional<Qs> aux_point_hint(const HostConZonotope &H, const std::vector<double> &p) {
-    if (H.m == 0) {
-        return Qs{};
-    }
-    // the constraints, then the rows G x = p - c
-    std::vector<double> A = H.A(), b = H.b();
-    A.insert(A.end(), H.G.begin(), H.G.end());
-    for (std::size_t i = 0; i < p.size(); ++i) {
-        b.push_back(p[i] - H.c[i]);
-    }
-    const LinProgResult r =
-        linprog(aux_box_program(std::size_t(H.m), std::move(A), std::move(b)), false);
-    if (r.status != LinProgResult::Status::optimal) {
-        return std::nullopt;
-    }
-    return aux_rationals(r.x);
-}
-
-/// The mean of the factors that minimize and maximize every factor, none if there are none.
-std::optional<Qs> aux_middle_hint(const HostConZonotope &H) {
-    const auto m = std::size_t(H.m);
-    if (m == 0) {
-        return Qs{};
-    }
-    // both ends of every factor
-    std::vector<std::vector<double>> costs;
-    for (std::size_t j = 0; j < m; ++j) {
-        for (const double s : {1.0, -1.0}) {
-            costs.emplace_back(m, 0.0);
-            costs.back()[j] = s;
-        }
-    }
-    Qs mean(m);
-    for (const LinProgResult &r : linprog(aux_box_program(m, H.A(), H.b()), costs, false)) {
-        if (r.status != LinProgResult::Status::optimal) {
-            return std::nullopt;
-        }
-        for (std::size_t j = 0; j < m; ++j) {
-            mean[j] = mean[j] + Q::from_double(r.x[j]);
-        }
-    }
-    for (Q &v : mean) {
-        v = v / Q(std::int64_t(2 * m));
-    }
-    return mean;
+    const std::optional<std::vector<double>> x = priv_point_factors(H, p);
+    return x ? std::optional(aux_rationals(*x)) : std::nullopt;
 }
 
 /// The factors, those within `noise` of a face of the unit box on it.
@@ -355,10 +265,147 @@ bool aux_interior(const Exact &S, double tol, const Qs &x) {
     return true;
 }
 
+/// Whether the factors x, moved onto the constraints and the point p or onto the constraints
+/// alone, prove a point of S within `reach` of p.
+bool aux_member(const Exact &S, const Qs &reach, const Qs &p, const Qs &x) {
+    const auto [rows, offsets] = aux_point_rows(S, p);
+    return aux_near_repaired(S, reach, p, rows, offsets, x) ||
+           aux_near_repaired(S, reach, p, S.A, S.b, x);
+}
+
+/// Whether every point (N, n) is proved near S by the solver's factors in H.
+bool aux_members(const Exact &S, const HostConZonotope &H, const Tensor &points) {
+    const std::vector<double> all = points.data();
+    const Q tol = Q::from_double(kPointsProved);
+    for (auto at = all.begin(); at != all.end(); at += H.n) {
+        const std::vector<double> p(at, at + H.n);
+        const std::optional<Qs> x = aux_point_hint(H, p);
+        const Qs q = aux_rationals(p);
+        // the tolerance, or that share of a coordinate
+        Qs reach;
+        for (const Q &v : q) {
+            reach.push_back(tol * std::max(Q(1), aux_abs(v)));
+        }
+        if (!x || !aux_member(S, reach, q, *x)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::size_t aux_nr_factors(const std::vector<Zonotope> &members) {
+    std::size_t m = 0;
+    for (const Zonotope &Z : members) {
+        m += std::size_t(Z.nr_generators());
+    }
+    return m;
+}
+
+/// The generators of Z times the sign, one row per coordinate of m factors, those of Z from the
+/// factor `first`.
+std::vector<Qs> aux_member_rows(const Zonotope &Z, std::size_t m, std::size_t first,
+                                const Q &sign) {
+    const auto n = std::size_t(Z.dim()), count = std::size_t(Z.nr_generators());
+    const std::vector<double> G = count == 0 ? std::vector<double>{} : Z.generators().data();
+    std::vector<Qs> rows(n, Qs(m));
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = 0; j < count; ++j) {
+            rows[i][first + j] = sign * Q::from_double(G[j * n + i]);
+        }
+    }
+    return rows;
+}
+
+/// The constraints of S that the members after the first have the points of the first.
+void aux_agreements(ExactSet &S, const std::vector<Zonotope> &members) {
+    auto first = std::size_t(members.front().nr_generators());
+    for (std::size_t k = 1; k < members.size(); ++k) {
+        const Qs c = aux_rationals(members[k].center().data());
+        std::vector<Qs> rows = aux_member_rows(members[k], S.m, first, Q(-1));
+        for (std::size_t i = 0; i < S.n; ++i) {
+            // the first generators minus those of the member
+            std::copy(S.G[i].begin(), S.G[i].begin() + members.front().nr_generators(),
+                      rows[i].begin());
+            S.A.push_back(std::move(rows[i]));
+            S.b.push_back(c[i] - S.c[i]);
+        }
+        first += std::size_t(members[k].nr_generators());
+    }
+}
+
+/// The costs of the least and the largest value of each of the m factors.
+std::vector<std::vector<double>> aux_both_ends(std::size_t m) {
+    std::vector<std::vector<double>> costs;
+    for (std::size_t j = 0; j < m; ++j) {
+        for (const double s : {1.0, -1.0}) {
+            costs.emplace_back(m, 0.0);
+            costs.back()[j] = s;
+        }
+    }
+    return costs;
+}
+
+/// The mean of the solutions; none if a program has none.
+std::optional<Qs> aux_mean(const std::vector<LinProgResult> &results, std::size_t m) {
+    Qs mean(m);
+    for (const LinProgResult &r : results) {
+        if (r.status != LinProgResult::Status::optimal) {
+            return std::nullopt;
+        }
+        for (std::size_t j = 0; j < m; ++j) {
+            mean[j] = mean[j] + Q::from_double(r.x[j]);
+        }
+    }
+    for (Q &v : mean) {
+        v = v / Q(std::int64_t(results.size()));
+    }
+    return mean;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+ExactSet priv_exact_set(const HostConZonotope &H) {
+    // 1. the sizes
+    const auto n = std::size_t(H.n), m = std::size_t(H.m), p = std::size_t(H.p);
+    // 2. the values, read exactly
+    return {n,
+            m,
+            aux_rationals(H.c),
+            aux_rational_rows(H.G, n, m),
+            p == 0 ? std::vector<Qs>{} : aux_rational_rows(H.A(), p, m),
+            p == 0 ? Qs{} : aux_rationals(H.b())};
+}
+
+ExactSet priv_exact_set(const std::vector<Zonotope> &members) {
+    // 1. the factors of all members
+    ExactSet S;
+    S.n = std::size_t(members.front().dim());
+    S.m = aux_nr_factors(members);
+    // 2. the points of the first member
+    S.c = aux_rationals(members.front().center().data());
+    S.G = aux_member_rows(members.front(), S.m, 0, Q(1));
+    // 3. the others have the same points, one constraint per coordinate
+    aux_agreements(S, members);
+    // 4. the set
+    return S;
+}
+
+std::optional<ExactVector> priv_middle_factors(const HostConZonotope &H) {
+    // 1. the number of factors
+    const auto m = std::size_t(H.m);
+    // 2. a set without any
+    if (m == 0) {
+        return Qs{};
+    }
+    // 3. the factors at both ends of every factor
+    const std::vector<LinProgResult> ends =
+        linprog(aux_box_program(m, H.A(), H.b()), aux_both_ends(m), false);
+    // 4. their mean
+    return aux_mean(ends, m);
+}
 
 ExactVector priv_repaired_factors(const std::vector<ExactVector> &M, const ExactVector &t,
                                   const ExactRational &noise, ExactVector x) {
@@ -383,35 +430,58 @@ ExactVector priv_repaired_factors(const std::vector<ExactVector> &M, const Exact
     return x;
 }
 
+std::optional<std::vector<double>> priv_point_factors(const HostConZonotope &H,
+                                                      const std::vector<double> &p) {
+    // 1. a set without factors
+    if (H.m == 0) {
+        return std::vector<double>{};
+    }
+    // 2. the constraints, then the rows G x = p - c
+    std::vector<double> A = H.A(), b = H.b();
+    A.insert(A.end(), H.G.begin(), H.G.end());
+    // 3. their offsets
+    for (std::size_t i = 0; i < p.size(); ++i) {
+        b.push_back(p[i] - H.c[i]);
+    }
+    // 4. the solver's factors
+    LinProgResult r = linprog(aux_box_program(std::size_t(H.m), std::move(A), std::move(b)), false);
+    return r.status == LinProgResult::Status::optimal ? std::optional(std::move(r.x))
+                                                      : std::nullopt;
+}
+
 bool priv_point_proved(const HostConZonotope &H, const std::vector<double> &p, double tol) {
     // 1. the solver's factors of the point
     const std::optional<Qs> x = aux_point_hint(H, p);
-    // 2. without any, no proof
-    if (!x) {
-        return false;
-    }
-    // 3. how far each coordinate may miss the set
-    const Exact S = aux_exact(H);
-    const Qs q = aux_rationals(p), reach = aux_reach(q, Q::from_double(tol));
-    // 4. the factors moved onto the constraints and the point, or onto the constraints alone
-    const auto [rows, offsets] = aux_point_rows(S, q);
-    return aux_near_repaired(S, reach, q, rows, offsets, *x) ||
-           aux_near_repaired(S, reach, q, S.A, S.b, *x);
+    // 2. how far each coordinate may miss the set
+    const Qs q = aux_rationals(p);
+    // 3. what the factors prove
+    return x && aux_member(priv_exact_set(H), aux_reach(q, Q::from_double(tol)), q, *x);
+}
+
+bool priv_points_proved(const HostConZonotope &H, const Tensor &points) {
+    // 1. the points of the set, read exactly
+    return aux_members(priv_exact_set(H), H, points);
+}
+
+bool priv_points_proved(const std::vector<Zonotope> &members, const HostConZonotope &H,
+                        const Tensor &points) {
+    // 1. the points of the intersection of the members, read exactly
+    return aux_members(priv_exact_set(members), H, points);
 }
 
 bool priv_interior_proved(const HostConZonotope &H, double tol) {
     // 1. factors about the middle of the set
-    const std::optional<Qs> x = aux_middle_hint(H);
+    const std::optional<Qs> x = priv_middle_factors(H);
     // 2. what they prove
-    return x && aux_interior(aux_exact(H), tol, *x);
+    return x && aux_interior(priv_exact_set(H), tol, *x);
 }
 
 bool priv_interior_proved(const std::vector<Zonotope> &members, const HostConZonotope &H,
                           double tol) {
     // 1. factors about the middle of the intersection
-    const std::optional<Qs> x = aux_middle_hint(H);
+    const std::optional<Qs> x = priv_middle_factors(H);
     // 2. what they prove of the members, read exactly
-    return x && aux_interior(aux_exact(members), tol, *x);
+    return x && aux_interior(priv_exact_set(members), tol, *x);
 }
 
 } // namespace cora::sets

@@ -52,10 +52,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cstddef>
@@ -184,13 +188,15 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
     if (all.size() == 1) {
         return Z;
     }
-    if (method == "iterative") {
-        return aux_iterative(all, order);
+    const Zonotope R = method == "iterative"       ? aux_iterative(all, order)
+                       : method == "parallelotope" ? aux_parallelotope(all)
+                                                   : aux_linprog(all, order);
+    // checked: it is proved to hold every set
+    std::vector<HeldSet> held;
+    for (const Zonotope &S : linprog_checked() ? all : std::vector<Zonotope>{}) {
+        held.push_back({priv_host_con_zonotope(ConZonotope(S))});
     }
-    if (method == "parallelotope") {
-        return aux_parallelotope(all);
-    }
-    return aux_linprog(all, order);
+    return priv_proved_to_hold(R, held);
 }
 
 /// The entry points below forward here, so the checks run once; the point and the interval are

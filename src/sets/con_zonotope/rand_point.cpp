@@ -3,7 +3,9 @@
 // Without constraints the points are those of the zonotope. With constraints "standard" mixes the
 // candidate vertices with random convex weights and "extreme" takes the support point of a random
 // direction. The "uniform" types are walks from a "standard" point (priv_uniform_walk). Not a batch
-// if there are constraints. An empty set gives no points.
+// if there are constraints. An empty set gives no points. While the programs are checked
+// (linprog_checked), the points of a set with constraints are proved to lie in it up to rounding
+// (priv_points_proved).
 //
 // Syntax:
 //           P = cz.rand_point();
@@ -52,6 +54,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/cont_set/private/priv_rand_point.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -127,6 +130,23 @@ Tensor aux_walk(const ConZonotope &cz, const Tensor &V, int64_t num_samples,
                             rng);
 }
 
+/// num_samples points (num_samples, n) of a set with constraints, of that type.
+Tensor aux_points(const ConZonotope &cz, int64_t num_samples, Rng &rng, const std::string &type) {
+    // the sampling runs on columns (n, num_samples); the points are their rows
+    if (type == "extreme") {
+        return aux_extreme(cz, num_samples, rng).matrix_transpose();
+    }
+    // the candidates are points of the set, and so are their convex combinations
+    const Tensor V = priv_vertex_candidates(cz);
+    // nothing to mix
+    if (V.shape().back() == 0) {
+        return V.matrix_transpose();
+    }
+    // mixed points, or a walk from one
+    return type == "standard" ? aux_mixed(V, num_samples, rng).matrix_transpose()
+                              : aux_walk(cz, V, num_samples, type, rng);
+}
+
 } // namespace
 
 
@@ -161,19 +181,11 @@ Tensor ConZonotope::rand_point_impl(int64_t num_samples, Rng &rng, const std::st
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).rand_point(num_samples, type, rng);
     }
-    // 2. the sampling runs on columns (n, num_samples); the points are their rows
-    if (type == "extreme") {
-        return aux_extreme(*this, num_samples, rng).matrix_transpose();
-    }
-    // 3. the candidates are points of the set, and so are their convex combinations
-    const Tensor V = priv_vertex_candidates(*this);
-    // 4. nothing to mix
-    if (V.shape().back() == 0) {
-        return V.matrix_transpose();
-    }
-    // 5. mixed points, or a walk from one
-    return type == "standard" ? aux_mixed(V, num_samples, rng).matrix_transpose()
-                              : aux_walk(*this, V, num_samples, type, rng);
+    // 2. the points
+    Tensor points = aux_points(*this, num_samples, rng, type);
+    // 3. checked: they lie in the set
+    priv_require_proved([&] { return priv_points_proved(priv_host_con_zonotope(*this), points); });
+    return points;
 }
 
 } // namespace cora::sets

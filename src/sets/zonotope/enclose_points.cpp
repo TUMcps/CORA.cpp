@@ -2,7 +2,9 @@
 //
 // "maiga" takes the best of 100 compressions of the cloud along its principal direction, the one
 // with the least trace of G'G [2]; "stursberg" the box around the cloud in the frame of the
-// principal axes of its covariance [1]. Given a frame U, the same box in that frame.
+// principal axes of its covariance [1]. Given a frame U, the same box in that frame. While the
+// programs are checked (linprog_checked), every point is proved to lie in the zonotope up to
+// rounding.
 //
 // Syntax:
 //           Z = Zonotope::enclose_points(points);
@@ -42,9 +44,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -149,6 +154,14 @@ Zonotope aux_least_trace(const Tensor &columns) {
     return *best;
 }
 
+/// While the programs are checked, Z only if it is proved to hold every point (N, n) up to
+/// rounding.
+Zonotope aux_checked(Zonotope Z, const Tensor &points) {
+    priv_require_proved(
+        [&] { return priv_points_proved(priv_host_con_zonotope(ConZonotope(Z)), points); });
+    return Z;
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -187,7 +200,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
     }
 
     // 1. the box around the points in the frame U
-    return aux_in_frame(points.matrix_transpose(), U);
+    return aux_checked(aux_in_frame(points.matrix_transpose(), U), points);
 }
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &method) {
@@ -201,10 +214,10 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
     const Tensor columns = points.matrix_transpose();
     // 2. stursberg: the box in the frame of the principal axes of the cloud
     if (method == "stursberg") {
-        return aux_in_frame(columns, aux_principal_axes(columns));
+        return aux_checked(aux_in_frame(columns, aux_principal_axes(columns)), points);
     }
     // 3. maiga: the compression of the cloud of least trace
-    return aux_least_trace(columns);
+    return aux_checked(aux_least_trace(columns), points);
 }
 
 } // namespace cora::sets

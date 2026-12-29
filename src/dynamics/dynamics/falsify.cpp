@@ -66,6 +66,7 @@
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -74,6 +75,7 @@
 #include "cora/specification/specification.h"
 #include "dynamics/dynamics/private/priv_falsify_mix_int.h"
 #include "dynamics/dynamics/private/priv_linear_terms.h"
+#include "dynamics/dynamics/private/priv_refuted_run.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 
 #include <algorithm>
@@ -118,6 +120,8 @@ struct Sampled {
     std::function<Step(int64_t, const std::vector<double> &, const std::vector<double> &, bool)>
         step;
     std::function<Output(const std::vector<double> &, const std::vector<double> &, bool)> output;
+    /// Whether the run to step k is proved to violate the set; none: not proved.
+    std::function<bool(const FalsifyRun &, std::size_t k, const RefutedSet &)> prove = nullptr;
 };
 
 /// A tensor (rows, cols) as a matrix on the host.
@@ -175,13 +179,30 @@ Sampled aux_affine(const Sys &sys, double dt, const FalsifyMat &A, const Falsify
     return s;
 }
 
+/// The run in discrete time to step k: its first inputs and that of the output.
+HeldRun aux_held(const FalsifyRun &run, std::size_t k) {
+    const std::vector<double> u = run.u.data();
+    const auto pieces = std::size_t(run.u.size(0)), m = std::size_t(run.u.size(1));
+    HeldRun held{run.x0, {}};
+    for (std::size_t i = 0; i <= k; ++i) {
+        const std::size_t j = std::min(i, pieces - 1);
+        held.u.emplace_back(u.begin() + std::ptrdiff_t(j * m),
+                            u.begin() + std::ptrdiff_t((j + 1) * m));
+    }
+    return held;
+}
+
 /// The linear discrete-time system.
 Sampled aux_sampled(const LinearSysDT &sys) {
     const int64_t n = sys.dim(), m = sys.input_dim();
     const FalsifyMat A = aux_mat(sys.A(), n, n);
     const FalsifyMat B = sys.B() ? aux_mat(*sys.B(), n, m) : FalsifyMat(n, m);
     const std::vector<double> c = sys.c() ? sys.c()->data() : std::vector<double>();
-    return aux_affine(sys, sys.time_step(), A, B, c);
+    Sampled s = aux_affine(sys, sys.time_step(), A, B, c);
+    s.prove = [&sys](const FalsifyRun &run, std::size_t k, const RefutedSet &set) {
+        return priv_refuted_run(sys, aux_held(run, k), set);
+    };
+    return s;
 }
 
 /// The input of a nonlinear system as the optional argument it takes.
@@ -222,6 +243,11 @@ Sampled aux_sampled(const NonlinearSysDT &sys, const Tensor &like) {
             out.D = m > 0 ? aux_mat(J.u, q, m) : FalsifyMat(q, 0);
         }
         return out;
+    };
+    // the proof by the boxes of the run
+    s.prove = [&sys](const FalsifyRun &run, std::size_t k, const RefutedSet &set) {
+        return priv_refuted_run(sys.state_equation().expressions(),
+                                sys.output_equation().expressions(), aux_held(run, k), set);
     };
     return s;
 }
@@ -278,6 +304,19 @@ Sampled aux_sampled(const NonlinearSys &sys, double dt, const Tensor &like) {
             out.C.at(i, i) = 1.0;
         }
         return out;
+    };
+    // the proof by the reach from the initial state, or with finer steps
+    s.prove = [&sys, dt](const FalsifyRun &run, std::size_t k, const RefutedSet &set) {
+        const std::vector<double> tu = run.tu.data();
+        const double end = tu.front() + double(k) * dt;
+        const std::vector<cora::tensor::Expr> x =
+            priv_affine_rows(std::nullopt, std::nullopt, std::nullopt, sys.dim(), 0);
+        const auto shown = [&](int finer) {
+            const HeldRun held =
+                priv_held_run(sys, run.x0, tu, run.u.data(), tu.front(), end, finer);
+            return priv_refuted_run(sys, x, held, set);
+        };
+        return shown(1) || shown(4);
     };
     return s;
 }
@@ -587,6 +626,17 @@ FalsifyResult aux_random(const Sampled &s, const FalsifyProblem &p,
     return priv_falsify_random(box, p, specs, options);
 }
 
+/// Whether a violation by the run is proved, where the system has a proof.
+bool aux_proved(const Sampled &s, const FalsifyProblem &p, const std::vector<FalsifySpec> &specs,
+                const FalsifyRun &run, int64_t K) {
+    const Trajectory T = aux_trace(s, p, run, K);
+    const FalsifySamples samples{T.t(), T.x()->data()};
+    return !s.prove ||
+           priv_falsify_proved(
+               specs, numerics::kStepCount * (p.t_final - p.t_start), samples,
+               [&](double, std::size_t k, const RefutedSet &set) { return s.prove(run, k, set); });
+}
+
 /// The falsification of a sampled system.
 FalsifyResult aux_falsify(const Sampled &s, const FalsifyProblem &p,
                           const std::vector<Specification> &specs, const FalsifyOptions &o,
@@ -600,7 +650,8 @@ FalsifyResult aux_falsify(const Sampled &s, const FalsifyProblem &p,
     const FalsifyModel model{
         s.n, s.m,
         [&](const std::vector<double> &z, int64_t N) { return aux_run(s, p, like, z, N, K); },
-        [&](const FalsifyRun &run) { return aux_replay(s, p, sets, run, K); }};
+        [&](const FalsifyRun &run) { return aux_replay(s, p, sets, run, K); },
+        [&](const FalsifyRun &run) { return aux_proved(s, p, sets, run, K); }};
     const FalsifyPrograms programs{s.n,
                                    s.m,
                                    s.linear,

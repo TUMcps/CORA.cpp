@@ -24,6 +24,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/falsify.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/mask.h"
@@ -132,6 +133,11 @@ std::vector<double> aux_on_sets(int64_t n, int64_t m, const FalsifyProblem &p,
     return z;
 }
 
+/// Whether a violation that the simulation shows counts: while results are checked it is proved.
+bool aux_accepted(const FalsifyModel &model, const FalsifyRun &run) {
+    return !linprog_checked() || !model.proved || model.proved(run);
+}
+
 /// A violating candidate that is admissible, moved slightly into the sets if needed; else out.
 FalsifyCandidate aux_confirm(const FalsifyModel &model, const FalsifyProblem &problem,
                              const std::vector<double> &z, int64_t N, FalsifyCandidate out) {
@@ -148,7 +154,7 @@ FalsifyCandidate aux_confirm(const FalsifyModel &model, const FalsifyProblem &pr
             }
             const FalsifyRun run = model.run(inner, N);
             const double robustness = model.replay(run);
-            if (robustness < 0) {
+            if (robustness < 0 && aux_accepted(model, run)) {
                 return {true, true, robustness, run};
             }
         }

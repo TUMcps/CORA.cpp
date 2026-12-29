@@ -31,6 +31,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -110,7 +111,9 @@ Tensor Ellipsoid::vertices_impl() const {
     if (dim() == 3) {
         return Zonotope(q_, aux_ball(q_).matmul(G.matrix_transpose())).vertices();
     }
-    // 5. elsewhere the parallelotope q + G [-1, 1]^n
+    // 5. elsewhere the parallelotope q + G [-1, 1]^n, as computed: no proof that it holds the set
+    const LinProgCheckScope unchecked("off");
+    // 6. its vertices
     return zonotope("outer:box").vertices();
 }
 

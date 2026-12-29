@@ -37,8 +37,11 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "dynamics/nonlin_das_sys/private/priv.h"
+#include "dynamics/nonlin_das_sys/private/priv_newton_proved.h"
 
 #include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 
@@ -53,6 +56,14 @@ Tensor aux_newton_step(const NonlinDASys &sys, const Tensor &x, const Tensor &y,
     const Tensor M =
         Tensor::concat({Tensor::concat({Jf.x, Jf.y}, -1), Tensor::concat({Jg.x, Jg.y}, -1)}, -2);
     return M.solve(-Tensor::concat({k, l}, -2));
+}
+
+/// While results are checked, a steady state is proved to exist near the point of columns.
+void aux_require_zero(const NonlinDASys &sys, const Tensor &x, const Tensor &y, const Tensor &u) {
+    std::vector<double> z = x.data();
+    const std::vector<double> algebraic = y.data();
+    z.insert(z.end(), algebraic.begin(), algebraic.end());
+    priv_require_zero(priv_dae_stacked(sys), x, z, u.data());
 }
 
 } // namespace
@@ -78,6 +89,7 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
         x = x + delta_z.slice(-2, 0, n_);
         y = y + delta_z.slice(-2, n_, n_ + p_);
         if (delta_z.vector_norm(Tensor::Norm::two, -2).item() < numerics::kNewtonStep) {
+            aux_require_zero(*this, x, y, u);
             return {x.squeeze(-1), y.squeeze(-1)};
         }
     }

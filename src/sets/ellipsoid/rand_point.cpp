@@ -2,7 +2,9 @@
 //
 // On the range of Q the points are q + G u for the factor G (n, r) with G G' = Q and u uniform in
 // the r-ball ("standard", "uniform") or on its sphere ("extreme"). A point ellipsoid repeats its
-// center. The empty ellipsoid is Error::empty_set. Not a batch.
+// center. The empty ellipsoid is Error::empty_set. Not a batch. While the programs are checked
+// (linprog_checked), the points are proved to lie in the ellipsoid up to rounding
+// (priv_points_proved).
 //
 // Syntax:
 //           p = E.rand_point();
@@ -38,10 +40,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <cstddef>
@@ -111,6 +115,26 @@ Tensor aux_ball_points(const Tensor &q, const Tensor &G, int64_t num_samples, Rn
     return q.add(G.matmul(u)).matrix_transpose();
 }
 
+/// The points (N, n), while the programs are checked proved to lie in the ellipsoid. Where Q is
+/// nearly singular its factor misses it by more than the tolerance; the points q + Q w next to the
+/// drawn ones are taken there.
+Tensor aux_checked(const Ellipsoid &E, Tensor points) {
+    if (!linprog_checked()) {
+        return points;
+    }
+    const std::vector<std::vector<double>> W = priv_point_solutions(E, points);
+    if (priv_points_proved(E, points, W)) {
+        return points;
+    }
+    std::vector<double> all;
+    for (const std::vector<double> &w : W) {
+        all.insert(all.end(), w.begin(), w.end());
+    }
+    const Tensor near = E.q() + Tensor::like(points, all, points.shape()).matmul(E.Q());
+    priv_require_proved([&] { return priv_points_proved(E, near, W); });
+    return near;
+}
+
 } // namespace
 
 
@@ -156,8 +180,8 @@ Tensor Ellipsoid::rand_point_impl(int64_t num_samples, Rng &rng, const std::stri
     if (G.shape().back() == 0) {
         return q.tile({1, num_samples}).matrix_transpose();
     }
-    // 6. the points
-    return aux_ball_points(q, G, num_samples, rng, type);
+    // 6. the points, checked to lie in the set
+    return aux_checked(*this, aux_ball_points(q, G, num_samples, rng, type));
 }
 
 } // namespace cora::sets

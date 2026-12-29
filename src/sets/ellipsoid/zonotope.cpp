@@ -48,10 +48,12 @@
 
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "sets/ellipsoid/private/priv.h"
+#include "sets/ellipsoid/private/priv_meet_held.h"
 
 #include <cmath>
 #include <cstdint>
@@ -86,6 +88,22 @@ void aux_check_inputs(const Ellipsoid &self, const std::string &method,
 
 
 // Steps -------------------------------------------------------------------------------------------
+
+/// The box around E; while the programs are checked, one around an ellipsoid with an interior is
+/// grown until it is proved to hold it.
+Zonotope aux_proved_box(const Ellipsoid &E, const Tensor &generators) {
+    const Zonotope Z(E.q(), generators);
+    if (!linprog_checked() || Z.nr_generators() != E.dim()) {
+        return Z;
+    }
+    for (const double growth : {0.0, 0x1p-46, 0x1p-40, 0x1p-30, 0x1p-20}) {
+        const Zonotope R = growth > 0 ? Zonotope(E.q(), generators * (1.0 + growth)) : Z;
+        if (priv_box_proved(R, E)) {
+            return R;
+        }
+    }
+    CORA_FAIL(Error::solver_issue, "the zonotope is not proved to hold the ellipsoid");
+}
 
 /// The symmetric root of Q, for a flat ellipsoid the range factor (n, r); one generator per column.
 Tensor aux_root(const Ellipsoid &E) {
@@ -132,10 +150,12 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
     if (rank > 0 && scale && m != rank) {
         return Zonotope(q_, priv_norm_zonotope(R, m, *scale));
     }
-    // 4. the box, the one inside smaller
-    const bool inner = method.rfind("inner", 0) == 0 && rank > 0;
-    const double share = inner ? 1.0 / std::sqrt(static_cast<double>(rank)) : 1.0;
-    return Zonotope(q_, R.matrix_transpose() * share);
+    // 4. the box inside
+    if (method.rfind("inner", 0) == 0 && rank > 0) {
+        return Zonotope(q_, R.matrix_transpose() * (1.0 / std::sqrt(static_cast<double>(rank))));
+    }
+    // 5. the box around it
+    return aux_proved_box(*this, R.matrix_transpose());
 }
 
 } // namespace cora::sets

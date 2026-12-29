@@ -36,12 +36,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/semidefprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -70,6 +73,18 @@ Tensor aux_directions(const std::vector<Ellipsoid> &list) {
     return Tensor::concat(columns, 1);
 }
 
+/// Whether the solver ended at a feasible point whose value -log det A is within a share of 1e-5 of
+/// the optimum: enough for an ellipsoid that is scaled until it holds the sets.
+bool aux_is_close(const SemidefProgResult &r, const Tensor &A) {
+    constexpr double share = 1e-5; // NOLINT(tolerance): a hundred times the gap of an answer
+    if (r.status != SemidefProgResult::Status::not_solved || r.x.empty() ||
+        !(r.violation <= numerics::kSemidefAccept)) {
+        return false;
+    }
+    const double value = -SemidefVariables::value(A, r).eigh().first.log().sum().item();
+    return std::abs(value - r.dual) <= share * (1.0 + std::abs(value) + std::abs(r.dual));
+}
+
 /// A and b of the least ellipsoid |A y + b| <= 1 around the images.
 std::pair<Tensor, Tensor> aux_least(const std::vector<Image> &images, int64_t r) {
     const Tensor &like = images.front().q;
@@ -84,7 +99,10 @@ std::pair<Tensor, Tensor> aux_least(const std::vector<Image> &images, int64_t r)
             image.G.shape()[1] > 0 ? v.scalar() : v.constant(like.zeros_like({1, 1}));
         blocks.push_back({priv_ball_block(v, A.matmul(image.q) + b, A.matmul(image.G), lambda)});
     }
-    const SemidefProgResult result = semidefprog_optimal(v.minimize({}, blocks));
+    const SemidefProgResult result = semidefprog(v.minimize({}, blocks));
+    if (result.status != SemidefProgResult::Status::optimal && !aux_is_close(result, A)) {
+        CORA_FAIL(Error::solver_issue, "the semidefinite program was not solved");
+    }
     return {SemidefVariables::value(A, result), SemidefVariables::value(b, result)};
 }
 

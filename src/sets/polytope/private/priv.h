@@ -331,6 +331,9 @@ std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H);
 /// ("an ellipsoid", "a zonotope"); `op` names the caller.
 void priv_require_enclosable(const Polytope &P, const std::string &target);
 
+/// Whether every point holds every row of H up to tol, in exact arithmetic.
+bool priv_points_hold(const HostH &H, const Rows &points, double tol);
+
 /// The vertices of a single polytope as rows: a vertex polytope's without the
 /// vertices that are not extreme, a halfspace polytope's by enumeration; none for the empty set.
 Rows priv_polytope_vertices(const Polytope &P);

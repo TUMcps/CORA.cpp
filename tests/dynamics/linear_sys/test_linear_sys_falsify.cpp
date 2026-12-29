@@ -22,6 +22,7 @@
 #include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -407,6 +408,17 @@ int main() {
         nominal_pieces(b);
         replay(b);
         refusals(b);
+        // while results are checked the violations are proved, and the verdicts are the same
+        const LinProgCheckScope checked("on");
+        const std::string c = b + ", checked";
+        unsafe_box(c);
+        safe_box_and_windows(c);
+        refinement(c);
+        output_matrix(c);
+        set_classes(c);
+        slanted_sets(c);
+        nominal_pieces(c);
+        replay(c);
     });
     return test::finish("linear_sys falsify");
 }

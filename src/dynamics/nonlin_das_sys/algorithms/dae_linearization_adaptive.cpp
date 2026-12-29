@@ -126,6 +126,9 @@ struct DaeTune {
             return std::nullopt;
         }
         passes.emplace_back(time_step, *step);
+        if (std::vector<DaePassRecord> *record = priv_dae_pass_record()) {
+            record->push_back({st.R, st.y, st.relation, error_x, error_y, time_step, *step});
+        }
         return pass(st, time_step, *step);
     }
 

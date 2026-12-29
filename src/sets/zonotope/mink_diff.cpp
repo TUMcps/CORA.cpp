@@ -65,6 +65,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cstddef>
@@ -345,6 +346,15 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
     return aux_mink_diff_zono(minuend, subtrahend, "exact");
 }
 
+/// The difference; while the programs are checked, one that is not outer is proved to have its sum
+/// with the subtrahend in the minuend.
+Zonotope aux_checked(const Zonotope &minuend, const Zonotope &subtrahend,
+                     const std::string &method) {
+    const Zonotope D = aux_mink_diff(minuend, subtrahend, method);
+    const bool outer = method.rfind("outer", 0) == 0 && minuend.dim() != 2;
+    return outer ? D : priv_proved_difference(D, subtrahend, minuend);
+}
+
 /// The subtrahend as a zonotope, warning when an interval has to be enclosed.
 Zonotope aux_subtrahend_of_box(const Interval &I) {
     warn(Warning::approximation, "the subtrahend is not a zonotope; enclosing it with one");
@@ -415,8 +425,8 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
         aux_check_inputs(*this, subtrahend, method, c_);
     }
 
-    // 1. difference by the method
-    return aux_mink_diff(*this, subtrahend, method);
+    // 1. difference by the method; checked: an inner one is proved
+    return aux_checked(*this, subtrahend, method);
 }
 
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
@@ -427,7 +437,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method, the interval as a zonotope
-    return aux_mink_diff(*this, aux_subtrahend_of_box(subtrahend), method);
+    return aux_checked(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {

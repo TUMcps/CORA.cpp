@@ -8,6 +8,8 @@
 //           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
 //           std::vector<Tensor> V = priv_constrained_plane_pieces(set);
 //           ConPolyZono C = priv_compact_all(S, tol);
+//           RandomFactors r = priv_rand_factors(S, N, extreme, rng);
+//           bool res = priv_factors_proved(S, r);
 //
 // See also: con_poly_zono.h
 
@@ -22,6 +24,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/interval/interval.h"
@@ -47,6 +50,19 @@ ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponen
 /// The zonotope of an interval: the center (inf + sup) / 2 and one
 /// generator per side, of the radius max(sup - c, c - inf) (none dropped).
 Zonotope priv_box_zonotope(const Interval &I);
+
+/// Random points, n values each, and the factors of each, the dependent ones first.
+struct RandomFactors {
+    std::vector<double> points;
+    std::vector<std::vector<double>> factors;
+};
+
+/// At most N random points of the set, of the type "extreme" or "standard", from up to 10 N starts.
+RandomFactors priv_rand_factors(const ConPolyZono &S, int64_t N, bool extreme, Rng &rng);
+
+/// Whether the factors lie in the unit box, on every constraint and give the points, up to
+/// kPointsProved (a constraint in the size of its row), in exact arithmetic.
+bool priv_factors_proved(const ConPolyZono &S, const RandomFactors &r);
 
 /// The factor domain dom (none: [-1, 1]^p) contracted by the rows -b + A x^EC = 0 in one pass, by
 /// the method
