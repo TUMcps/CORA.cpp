@@ -11,7 +11,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contDynamics/@neurNetContrSys/simulate.m [reals]
+// ORACLE: contDynamics/@neurNetContrSys/simulate.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

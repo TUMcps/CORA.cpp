@@ -11,8 +11,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contDynamics/@nonlinearSys/simulate.m [reals]
-// ORACLE: contDynamics/@nonlinParamSys/simulate.m [reals]
+// ORACLE: contDynamics/@nonlinearSys/simulate.m
+// ORACLE: contDynamics/@nonlinParamSys/simulate.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
