@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("73536107abceb63c8dc7bd3adc892bb0a040404d")
+PROOF_COMMIT("721e17eab9892ae9db7a89a1d612c9a96d33af05")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1285,6 +1285,12 @@ PROOF_OP(
     "CORALean.Float.MatExp.expIntervalMixed_outer",
     "")
 PROOF_OP(
+    "intervalMatrix.expmNormInf",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expmNormInfBound_le",
+    "except for rounding errors")
+PROOF_OP(
     "intervalMatrix.expmSeries",
     proven,
     "",
@@ -1704,12 +1710,6 @@ PROOF_OP(
     "CORALean.LinearSys.simulateExact_closedForm",
     "except for rounding errors")
 PROOF_OP(
-    "linearSys.splitStateMatrix",
-    proven,
-    "",
-    "CORALean.LinearSys.splitStateMatrix_step",
-    "except for rounding errors")
-PROOF_OP(
     "linearSys.standardSteps",
     unproven,
     "no theorem about `LinearSys.standardStepsFloat`; served at nearest only "
@@ -1956,6 +1956,12 @@ PROOF_OP(
     "",
     "CORALean.Float.MatExp.expMatZonoIndependentMixed_outer",
     "")
+PROOF_OP(
+    "matZonotope.expmMixedSum",
+    proven,
+    "",
+    "CORALean.Float.MatExp.expMatZonoMixed_outer",
+    "except for rounding errors")
 PROOF_OP(
     "matZonotope.expmOneParamSeries",
     unproven,
@@ -2839,6 +2845,12 @@ PROOF_OP(
     "",
     "CORALean.PointSegmentSignal.untilExact_exact",
     "")
+PROOF_OP(
+    "polyZonotope.addedTermsHessian",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.coordinateExpr_hasDerivAt",
+    "except for rounding errors")
 PROOF_OP("polyZonotope.cartProd", proven, "", "CORALean.Float.PolyZonotope.cartProd_exact", "")
 PROOF_OP("polyZonotope.center", proven, "", "CORALean.Float.PolyZonotope.center_mem_toSet", "")
 PROOF_OP("polyZonotope.compact", proven, "", "CORALean.Float.PolyZonotope.compactCora_outer", "")
@@ -2883,6 +2895,12 @@ PROOF_OP(
     "",
     "CORALean.Float.PolyZonotope.substituteFactors_outer",
     "")
+PROOF_OP(
+    "polyZonotope.hessianHandle",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.coordinateExpr_hasDerivAt",
+    "except for rounding errors")
 PROOF_OP("polyZonotope.interval", proven, "", "CORALean.Float.PolyZonotope.interval_contains", "")
 PROOF_OP(
     "polyZonotope.isBounded",
@@ -2911,6 +2929,12 @@ PROOF_OP(
     "only the answer 'is a polytope' is proven")
 PROOF_OP("polyZonotope.isequal", proven, "", "CORALean.Float.PolyZonotope.isequal_sound", "")
 PROOF_OP("polyZonotope.jacobian", proven, "", "CORALean.Float.PolyZonotope.jacobian_outer", "")
+PROOF_OP(
+    "polyZonotope.jacobianHandle",
+    proven,
+    "",
+    "CORALean.Float.PolyZonotope.coordinateExpr_hasDerivAt",
+    "except for rounding errors")
 PROOF_OP("polyZonotope.lift", proven, "", "CORALean.Float.PolyZonotope.reindex_exact", "")
 PROOF_OP(
     "polyZonotope.linComb",
@@ -4418,6 +4442,12 @@ PROOF_ROW(
     "which are the result",
     "zonotope.randPoint",
     "")
+PROOF_ROW(
+    "contDynamics/linParamSys/errorSolution",
+    "",
+    "linParamSys.inputSeries",
+    "one generator with a constant parameter, or parameters that change arbitrarily; not "
+    "several constant parameters")
 PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",
@@ -4487,9 +4517,10 @@ PROOF_ROW("contDynamics/linearSys/canonicalForm", "", "linearSys.canonicalForm",
 PROOF_ROW("contDynamics/linearSys/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/errorSolution_adaptive",
-    "only a radius that the tuning reads is compared",
+    "",
     "linearSys.errorSolution_adaptive",
-    "")
+    "one system; the order of the series is CORA's choice by the growth of the radius, refused "
+    "where ||A time_step|| is too large for the remainder")
 PROOF_ROW(
     "contDynamics/linearSys/falsify",
     "",
@@ -4515,10 +4546,10 @@ PROOF_ROW(
     "every matrix and vector given; the defaults of absent ones are not compared")
 PROOF_ROW(
     "contDynamics/linearSys/linearSysDT",
-    "the proven bound of the error is checked in the test only, so that it says nothing about "
-    "the matrices of a call",
-    "linearSys.sampledDistance linearSys.splitStateMatrix",
-    "")
+    "",
+    "linearSys.sampledDistance",
+    "the matrices of a step are, while linear programs are checked (on lean), refused unless "
+    "proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4586,13 +4617,15 @@ PROOF_ROW(
     "contDynamics/linearSys/reachInner",
     "",
     "linearSys.reachInner",
-    "the matrix exponential of a step is taken as computed")
+    "the matrix exponential of a step is, while linear programs are checked (on lean), refused "
+    "unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW(
     "contDynamics/linearSys/simulate",
     "",
     "linearSys.simulateExact",
-    "the states, for inputs that are constant between the time points; the matrix exponential "
-    "of a step is taken as computed")
+    "the states, for inputs that are constant between the time points, of one system (not of a "
+    "batch); the matrix exponential of a step is, while linear programs are checked (on lean), "
+    "refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -4641,10 +4674,10 @@ PROOF_ROW(
     "the answer that a measurement is inside, up to the tolerance")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSys",
-    "the proven bound of the error is checked in the test only, so that it says nothing about "
-    "the matrices of a call",
+    "",
     "linearSys.sampledDistance",
-    "")
+    "the matrices of a step of the returned system are, while linear programs are checked (on "
+    "lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSysDT",
     "",
@@ -4762,6 +4795,7 @@ PROOF_ROW(
     "for the algebraic variables: that exactly one solution lies within 1e-8 of the point (or "
     "that share of its largest entry), where the linear programs are checked (backend lean or "
     "the check switched on)")
+PROOF_ROW("contDynamics/nonlinDASys/getfcn", "", "global.expr:points", "")
 PROOF_ROW(
     "contDynamics/nonlinDASys/initReach",
     "",
@@ -4815,6 +4849,7 @@ PROOF_ROW(
     "nonlinDASys.newtonTest",
     "that exactly one solution lies within 1e-8 of the point (or that share of its largest "
     "entry), where the linear programs are checked (backend lean or the check switched on)")
+PROOF_ROW("contDynamics/nonlinParamSys/getfcn", "", "global.expr:points", "")
 PROOF_ROW(
     "contDynamics/nonlinParamSys/nonlinParamSys",
     "",
@@ -4865,6 +4900,7 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
+PROOF_ROW("contDynamics/nonlinearSys/getfcn", "", "global.expr:points", "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -5240,6 +5276,7 @@ PROOF_ROW("contSet/conZonotope/cubMap", "", "conZonotope.cubMapMerged", "")
 PROOF_ROW("contSet/conZonotope/dim", "", "conZonotope.dim", "")
 PROOF_ROW("contSet/conZonotope/empty", "", "conZonotope.empty", "")
 PROOF_ROW("contSet/conZonotope/enclose", "", "conZonotope.encloseShared", "")
+PROOF_ROW("contSet/conZonotope/generators", "", "conZonotope.build zonotope.build", "")
 PROOF_ROW("contSet/conZonotope/intersectStrip", "", "conZonotope.intersectStrip", "")
 PROOF_ROW(
     "contSet/conZonotope/interval",
@@ -5992,6 +6029,7 @@ PROOF_ROW(
     "",
     "levelSet.tightenDomain",
     "ranges that overflow are tested on the CORA.cpp side only: the oracle cuts to NaN there")
+PROOF_ROW("contSet/polyZonotope/addedTermsHessian", "", "polyZonotope.addedTermsHessian", "")
 PROOF_ROW("contSet/polyZonotope/cartProd_", "", "polyZonotope.cartProd", "")
 PROOF_ROW("contSet/polyZonotope/center", "", "polyZonotope.center", "")
 PROOF_ROW("contSet/polyZonotope/compact_", "", "polyZonotope.compact", "")
@@ -6007,6 +6045,7 @@ PROOF_ROW("contSet/polyZonotope/dim", "", "polyZonotope.dim", "")
 PROOF_ROW("contSet/polyZonotope/enclose", "", "nonlinearSys.reachPoly polyZonotope.enclose", "")
 PROOF_ROW("contSet/polyZonotope/exactPlus", "", "polyZonotope.exactPlus", "")
 PROOF_ROW("contSet/polyZonotope/getSubset", "", "polyZonotope.getSubset", "")
+PROOF_ROW("contSet/polyZonotope/hessianHandle", "", "polyZonotope.hessianHandle", "")
 PROOF_ROW("contSet/polyZonotope/interval", "", "polyZonotope.interval", "")
 PROOF_ROW("contSet/polyZonotope/isBounded", "", "polyZonotope.isBounded", "")
 PROOF_ROW("contSet/polyZonotope/isFullDim", "", "polyZonotope.isFullDim", "")
@@ -6018,6 +6057,7 @@ PROOF_ROW(
     "the answer 'is a polytope'")
 PROOF_ROW("contSet/polyZonotope/isequal", "", "polyZonotope.isequal", "")
 PROOF_ROW("contSet/polyZonotope/jacobian", "", "polyZonotope.jacobian", "")
+PROOF_ROW("contSet/polyZonotope/jacobianHandle", "", "polyZonotope.jacobianHandle", "")
 PROOF_ROW("contSet/polyZonotope/lift_", "", "polyZonotope.lift", "")
 PROOF_ROW("contSet/polyZonotope/linComb", "", "polyZonotope.linComb", "")
 PROOF_ROW("contSet/polyZonotope/matMap", "", "polyZonotope.matMap", "")
@@ -6323,11 +6363,13 @@ PROOF_ROW("contSet/probZonotope/dim", "", "query.dim", "")
 PROOF_ROW("contSet/probZonotope/mean", "", "probZonotope.mean", "")
 PROOF_ROW("contSet/probZonotope/mtimes", "", "probZonotope.mtimes", "")
 PROOF_ROW("contSet/probZonotope/plus", "", "probZonotope.plus", "")
+PROOF_ROW("contSet/probZonotope/polytope", "", "zonotope.polytope", "")
 PROOF_ROW("contSet/probZonotope/probZonotope", "", "probZonotope.probZonotope", "")
 PROOF_ROW("contSet/probZonotope/project", "", "probZonotope.project", "")
 PROOF_ROW("contSet/probZonotope/reduce", "", "probZonotope.reduce", "")
 PROOF_ROW("contSet/probZonotope/representsa_", "", "probZonotope.representsa", "")
 PROOF_ROW("contSet/probZonotope/sigma", "", "probZonotope.sigma", "")
+PROOF_ROW("contSet/probZonotope/vertices_", "", "zonotope.vertices", "sets in the plane")
 PROOF_ROW("contSet/spectraShadow/Inf", "", "spectraShadow.inf", "")
 PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
 PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
@@ -6641,6 +6683,7 @@ PROOF_ROW(
 PROOF_ROW("contSet/zonotope/exactPlus", "", "zonotope.exactPlus", "")
 PROOF_ROW("contSet/zonotope/filterOut", "", "zonotope.filterOut", "")
 PROOF_ROW("contSet/zonotope/generatorLength", "", "zonotope.generatorLength", "")
+PROOF_ROW("contSet/zonotope/generators", "", "conZonotope.build zonotope.build", "")
 PROOF_ROW("contSet/zonotope/intersectStrip", "", "zonotope.intersectStripCora", "")
 PROOF_ROW("contSet/zonotope/interval", "", "zonotope.box", "")
 PROOF_ROW("contSet/zonotope/isBounded", "", "zonotope.isBounded", "")
@@ -7686,6 +7729,7 @@ PROOF_ROW(
 PROOF_ROW("others/intervalMatrix/expmInd", "", "intervalMatrix.expmIndMixedSum", "")
 PROOF_ROW("others/intervalMatrix/expmIndMixed", "", "intervalMatrix.expmIndMixedSum", "")
 PROOF_ROW("others/intervalMatrix/expmMixed", "", "intervalMatrix.expmMixedSum", "")
+PROOF_ROW("others/intervalMatrix/expmNormInf", "", "intervalMatrix.expmNormInf", "")
 PROOF_ROW(
     "others/intervalMatrix/expmTaylorHornerScaling",
     "",
@@ -7803,6 +7847,11 @@ PROOF_ROW("others/matZonotope/dim", "", "query.dim", "")
 PROOF_ROW("others/matZonotope/expm", "", "matZonotope.expmIndMixedSum matZonotope.expmSum", "")
 PROOF_ROW("others/matZonotope/expmInd", "", "matZonotope.expmIndMixedSum", "")
 PROOF_ROW("others/matZonotope/expmIndMixed", "", "matZonotope.expmIndMixedSum", "")
+PROOF_ROW(
+    "others/matZonotope/expmMixed",
+    "",
+    "matZonotope.expmMixedSum",
+    "the split algorithm with 2 <= order < maxOrder")
 PROOF_ROW(
     "others/matZonotope/expmOneParam",
     "",
