@@ -8029,7 +8029,11 @@ PROOF_ROW("specification/finiteSignal/finiteSignal", "", "finiteSignal.finiteSig
 PROOF_ROW("specification/finiteSignal/indicator", "", "finiteSignal.indicator", "")
 PROOF_ROW("specification/finiteSignal/max", "", "finiteSignal.max", "")
 PROOF_ROW("specification/finiteSignal/set", "", "finiteSignal.set", "")
-PROOF_ROW("specification/finiteSignal/until", "", "finiteSignal.until", "")
+PROOF_ROW(
+    "specification/finiteSignal/until",
+    "",
+    "finiteSignal.until",
+    "proven: where the result is up there is a witness; not that every witness makes it up")
 PROOF_ROW("specification/fourValued/and", "", "fourValued.and kleene.and", "")
 PROOF_ROW("specification/fourValued/fromBool", "", "fourValued.fromBool kleene.fromBool", "")
 PROOF_ROW("specification/fourValued/fromKleene", "", "fourValued.fromKleene", "")

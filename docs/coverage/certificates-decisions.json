@@ -4583,11 +4583,13 @@
   ]
  },
  "row_kinds": {
+  "specification/finiteSignal/until": "one-sided",
   "contSet/conZonotope/vertices_": "one-sided",
   "contSet/polytope/vertices_": "one-sided",
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+    "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",
     "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
     "contSet/probZonotope/vertices_": "sets in the plane",
   "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",

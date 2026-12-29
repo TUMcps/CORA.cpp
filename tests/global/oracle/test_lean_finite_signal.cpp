@@ -18,7 +18,7 @@
 // ORACLE: specification/signals/@finiteSignal/indicator.m
 // ORACLE: specification/signals/@finiteSignal/max.m
 // ORACLE: specification/signals/@finiteSignal/set.m
-// ORACLE: specification/signals/@finiteSignal/until.m [reals]
+// ORACLE: specification/signals/@finiteSignal/until.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

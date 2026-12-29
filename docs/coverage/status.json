@@ -2322,7 +2322,7 @@
   "hybridDynamics/transition/transition": {"kind": "constructor", "strict": "property"},
   "nn/neuralNetwork/computePGDAttack": {"kind": "reals", "strict": "property"},
   "specification/atomicProposition/atomicProposition": {"kind": "constructor", "strict": "property"},
-  "specification/finiteSignal/until": {"kind": "reals", "strict": "property"},
+  "specification/finiteSignal/until": {"kind": "one-sided", "strict": "property"},
   "specification/stl/assignIdentifiers": {"kind": "reals", "strict": "property"},
   "specification/stl/combineAtomicPropositions": {"kind": "reals", "strict": "property"},
   "specification/stl/convert2set": {"kind": "reals", "strict": "property"},
