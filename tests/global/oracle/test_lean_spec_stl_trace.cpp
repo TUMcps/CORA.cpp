@@ -1,9 +1,9 @@
 // test_lean_spec_stl_trace - Stl::model_check_trace against the CORALean oracle
 //
 // Bit for bit at nearest: random formulas over x1, x2 on random traces sampled every 1/8 (an exact
-// step, so the trace is uniform, a third of them not starting at 0), the windows on and between the samples. The predicates are
-// evaluated at every sample in the same order on both sides (an integer power is the repeated
-// product), then CORA's until windows decide the verdict at the first sample.
+// step, so the trace is uniform, a third of them not starting at 0), the windows on and between the
+// samples. The predicates are evaluated at every sample in the same order on both sides (an integer
+// power is the repeated product), then CORA's until windows decide the verdict at the first sample.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

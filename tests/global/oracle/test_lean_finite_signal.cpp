@@ -2,8 +2,8 @@
 //
 // Bit for bit on Boolean and Kleene signals of one and several cells, with a first cell of length
 // 0 or not, and on empty, point, touching and unbounded intervals: the constructor, the value at a
-// time, the logic, the cut, the runs, the largest value, indicator, set and until. The times are compared
-// exactly, so no number is rounded and every backend gives the same answer.
+// time, the logic, the cut, the runs, the largest value, indicator, set and until. The times are
+// compared exactly, so no number is rounded and every backend gives the same answer.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026

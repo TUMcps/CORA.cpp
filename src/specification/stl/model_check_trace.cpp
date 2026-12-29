@@ -7,10 +7,10 @@
 // 0-based index of the first sample at or after the window end; all samples if there is none). The
 // verdict is the value at the first sample. The windows are read on the times since the first
 // sample, over the samples of the trace alone: over none, globally holds and finally does not. If
-// the windows of the formula end within the trace, the verdict says whether the formula holds at the
-// first sample (except for rounding errors in the predicates). Error::not_supported for a trace that
-// is not uniformly sampled, Error::wrong_value for times that do not increase or if x is not (m, n)
-// with one time per row and enough columns, Error::reach_set_explosion for a NaN entry.
+// the windows of the formula end within the trace, the verdict says whether the formula holds at
+// the first sample (except for rounding errors in the predicates). Error::not_supported for a trace
+// that is not uniformly sampled, Error::wrong_value for times that do not increase or if x is not
+// (m, n) with one time per row and enough columns, Error::reach_set_explosion for a NaN entry.
 //
 // Syntax:
 //           res = phi.model_check_trace(x, t);
@@ -193,6 +193,14 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
 
 /// Raises if the inputs of Stl::model_check_trace are wrong.
 /// Raises for a value that is NaN: every comparison with it is false, so its negation true.
+/// The times since the first sample, on which the windows are read.
+std::vector<double> aux_since_first(std::vector<double> t) {
+    for (std::size_t i = t.size(); i-- > 0;) {
+        t[i] -= t[0];
+    }
+    return t;
+}
+
 void aux_check_trace(const Tensor &x) {
     if (x.isnan().any(0).any(0).item() != 0) {
         CORA_FAIL(Error::reach_set_explosion, std::string("the trace has NaN entries"));
@@ -231,12 +239,8 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
     }
 
     // 1. the trace as a matrix, one row per time
-    StlTrace tr = priv_trace(*this, x, t);
+    const StlTrace tr = priv_trace(*this, x, aux_since_first(t));
     aux_check_trace(x);
-    // the windows are read on the times since the first sample
-    for (std::size_t i = tr.t.size(); i-- > 0;) {
-        tr.t[i] -= tr.t[0];
-    }
     // 2. the values of the formula at the samples, the first is the verdict
     return aux_recursive(*this, tr)[0] != 0;
 }
