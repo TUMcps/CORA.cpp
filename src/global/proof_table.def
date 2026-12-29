@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("483545d1ec3d8df11e3e0de6d112edaa79d5d10c")
+PROOF_COMMIT("51c730327db43186d9002b7651b603ffb8072337")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -4049,6 +4049,7 @@ PROOF_OP(
     "",
     "CORALean.Transition.synchronizeFloat_encloses",
     "")
+PROOF_OP("vnnlib.parse", proven, "", "CORALean.VnnLib.parse_iff", "except for rounding errors")
 PROOF_OP("zonoBundle.and", proven, "", "CORALean.Float.ZonoBundle.intersection_exact", "")
 PROOF_OP(
     "zonoBundle.build",
@@ -7159,7 +7160,7 @@ PROOF_ROW(
     "coracpp/neuralNetwork/zonotope_gradients",
     "",
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluatePoint neuralNetwork."
-    "sensitivity:floor neuralNetwork.slopeGradient:box",
+    "sensitivity:floor neuralNetwork.slopeGradient:box nnLayer.lineJacobian",
     "networks of ReLUs; the gradient is the derivative away from the kinks of the lines: a "
     "bound at zero, a chord's slope (both ends of the line's error equal), a generator's entry "
     "passing through zero")
@@ -7907,6 +7908,24 @@ PROOF_ROW("others/matZonotope/size", "", "query.size", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices", "")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope", "")
+PROOF_ROW(
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1",
+    "",
+    "vnnlib.parse",
+    "linear constraints with decimal numbers; strict comparisons are read as the closed ones, "
+    "and how the text is split into statements is the definition itself")
+PROOF_ROW(
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v2",
+    "",
+    "vnnlib.parse",
+    "linear constraints with decimal numbers; strict comparisons are read as the closed ones, "
+    "and how the text is split into statements is the definition itself")
+PROOF_ROW(
+    "others/neuralnetwork2cora/vnnlib2cora",
+    "",
+    "vnnlib.parse",
+    "linear constraints with decimal numbers; strict comparisons are read as the closed ones, "
+    "and how the text is split into statements is the definition itself")
 PROOF_ROW("others/partition/cellCenter", "", "partition.cellCenter", "")
 PROOF_ROW("others/partition/cellIndices", "", "partition.cellIndices", "")
 PROOF_ROW("others/partition/cellIntervals", "", "partition.cellIntervals", "")
