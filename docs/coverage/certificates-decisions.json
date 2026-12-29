@@ -44,6 +44,12 @@
   }
  },
  "overrides": {
+  "zonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the zonotope", "lean": ["Float.Zonotope.randPointFloat"], "theorems": ["Float.Zonotope.randPointFloat_mem"]},
+  "interval.randPoint": {"status": "reals", "reason": "at the reals, the point of fractions in [0, 1] lies in the interval", "lean": ["Float.Interval.randPointFloat"], "theorems": ["Float.Interval.randPointFloat_mem"]},
+  "interval.randCorner": {"status": "reals", "reason": "at the reals, every entry of the corner is a bound of the interval", "lean": ["Float.Interval.randCornerFloat"], "theorems": ["Float.Interval.randCornerFloat_mem"]},
+  "capsule.randPoint": {"status": "reals", "reason": "at the reals with the exact root, the point of draws in their range lies in the capsule", "lean": ["Float.Capsule.randPointFloat"], "theorems": ["Float.Capsule.randPointFloat_mem"]},
+  "polyZonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope", "lean": ["Float.PolyZonotope.randPointFloat"], "theorems": ["Float.PolyZonotope.randPointFloat_mem"]},
+  "emptySet.randPoint": {"status": "reals", "reason": "the empty set has no points and none are returned", "lean": ["Real.EmptySet.randPoint"], "theorems": ["Real.EmptySet.randPoint_exact"]},
   "stl.convert2set": {
    "status": "reals",
    "reason": "at the reals, every state satisfying the linear predicate lies in the polytope",
@@ -4081,6 +4087,14 @@
   ]
  },
  "row_limits": {
+  "contSet/zonotope/randPoint_": "the types 'standard' and 'extreme' (the walks, the boundary points and the gaussian draws are not repeated)",
+  "others/matZonotope/randPoint": "the types 'standard' and 'extreme'",
+  "contSet/interval/randPoint_": "single intervals of the types 'standard', 'uniform' and 'extreme'; not 'gaussian'",
+  "others/intervalMatrix/randPoint": "the types 'standard' and 'extreme'",
+  "contSet/capsule/randPoint_": "the types 'standard' and 'extreme' of a single capsule",
+  "contSet/polyZonotope/randPoint_": "the types 'standard' and 'extreme'",
+  "contSet/contSet/randPoint": "of zonotopes, intervals, capsules, polynomial zonotopes and the empty set, the types 'standard' and 'extreme'; the other classes are not compared",
+  "contSet/contSet/randPoint_": "of zonotopes, intervals, capsules, polynomial zonotopes and the empty set, the types 'standard' and 'extreme'; the other classes are not compared",
   "contSet/zonotope/reduceUnderApprox": "the method 'sum', the only one CORA.cpp's proven path runs",
   "nn/neuralNetwork/computePGDAttack": "a counterexample found is one; finding none proves nothing",
   "contSet/zonotope/priv_reducePCA": "order 1 (the default); a higher order keeps the generators that CORA.cpp selects beside the certified box of the others, and their sum is not compared",

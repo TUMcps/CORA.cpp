@@ -1,5 +1,5 @@
 {
- "coralean_commit": "df3a51d75ba502365cd7bb6e9141bfe87ce56f58",
+ "coralean_commit": "225e49913b5480bbcbfdcf4d1d35282ff3f4e74e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -546,6 +546,34 @@
    ],
    "rows": [
     "contSet/capsule/radius"
+   ]
+  },
+  "capsule.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Capsule.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Capsule.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals with the exact root, the point of draws in their range lies in the capsule",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
    ]
   },
   "capsule.reduce": {
@@ -2897,6 +2925,34 @@
    ],
    "rows": [
     "contSet/emptySet/radius"
+   ]
+  },
+  "emptySet.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Real.EmptySet.randPoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Real.EmptySet.randPoint_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "reals",
+   "note": "the empty set has no points and none are returned",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
    ]
   },
   "emptySet.representsa": {
@@ -6916,6 +6972,52 @@
    ],
    "rows": [
     "contSet/interval/radius"
+   ]
+  },
+  "interval.randCorner": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Interval.randCornerFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.randCornerFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, every entry of the corner is a bound of the interval",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": []
+  },
+  "interval.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Interval.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Interval.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point of fractions in [0, 1] lies in the interval",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
    ]
   },
   "interval.rdivide": {
@@ -15729,6 +15831,34 @@
     "contSet/polyZonotope/quadMap"
    ]
   },
+  "polyZonotope.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.PolyZonotope.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.PolyZonotope.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
+   ]
+  },
   "polyZonotope.reduce": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
    "lean": [
@@ -22889,6 +23019,34 @@
    ],
    "rows": [
     "contSet/zonotope/radius"
+   ]
+  },
+  "zonotope.randPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/RandPointOps.lean: handleRandPointOp",
+   "lean": [
+    "Float.Zonotope.randPointFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.randPointFloat_mem",
+     "states": "encloses (membership)"
+    }
+   ],
+   "status": "reals",
+   "note": "at the reals, the point of factors in [-1, 1] lies in the zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_rand_point.cpp"
+   ],
+   "rows": [
+    "contSet/capsule/randPoint_",
+    "contSet/contSet/randPoint",
+    "contSet/contSet/randPoint_",
+    "contSet/emptySet/randPoint_",
+    "contSet/interval/randPoint_",
+    "contSet/polyZonotope/randPoint_",
+    "contSet/zonotope/randPoint_",
+    "others/intervalMatrix/randPoint",
+    "others/matZonotope/randPoint"
    ]
   },
   "zonotope.reduce": {
@@ -34715,6 +34873,118 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_rand_point.cpp": {
+   "ops": [
+    "capsule.randPoint",
+    "emptySet.randPoint",
+    "interval.randCorner",
+    "interval.randPoint",
+    "polyZonotope.randPoint",
+    "zonotope.randPoint"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/capsule/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/contSet/randPoint": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/contSet/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/emptySet/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/interval/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/polyZonotope/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "contSet/zonotope/randPoint_": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/intervalMatrix/randPoint": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/matZonotope/randPoint": {
+     "ops": [
+      "capsule.randPoint",
+      "emptySet.randPoint",
+      "interval.randPoint",
+      "polyZonotope.randPoint",
+      "zonotope.randPoint"
+     ],
+     "certified": true,
+     "kind": "reals"
     }
    }
   },

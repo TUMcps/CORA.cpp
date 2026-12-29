@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("df3a51d75ba502365cd7bb6e9141bfe87ce56f58")
+PROOF_COMMIT("225e49913b5480bbcbfdcf4d1d35282ff3f4e74e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -134,6 +134,13 @@ PROOF_OP(
 PROOF_OP("capsule.polytope", proven, "", "CORALean.Float.Capsule.hPolytope_contains", "")
 PROOF_OP("capsule.project", proven, "", "CORALean.Float.Capsule.project_exact", "")
 PROOF_OP("capsule.radius", proven, "", "CORALean.Float.Capsule.radius_le", "")
+PROOF_OP(
+    "capsule.randPoint",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals with the exact root, the point of "
+    "draws in their range lies in the capsule",
+    "",
+    "")
 PROOF_OP(
     "capsule.reduce",
     proven,
@@ -508,6 +515,12 @@ PROOF_OP("emptySet.polytope", proven, "", "CORALean.Float.HPolytope.toSet_emptyS
 PROOF_OP("emptySet.project", proven, "", "CORALean.Real.EmptySet.project_exact", "")
 PROOF_OP("emptySet.projectHighDim", proven, "", "CORALean.Real.EmptySet.projectHighDim_exact", "")
 PROOF_OP("emptySet.radius", proven, "", "CORALean.Real.EmptySet.radius_eq", "")
+PROOF_OP(
+    "emptySet.randPoint",
+    conditional,
+    "a certificate of the kind `reals` only: the empty set has no points and none are returned",
+    "",
+    "")
 PROOF_OP(
     "emptySet.representsa",
     proven,
@@ -1085,6 +1098,13 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.Interval.norm₂_sub_center_le;CORALean.Float.Interval.radius₂_nominal_le",
+    "")
+PROOF_OP(
+    "interval.randPoint",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the point of fractions in [0, 1] "
+    "lies in the interval",
+    "",
     "")
 PROOF_OP("interval.rdivide", proven, "", "CORALean.Float.Interval.rdivide_outer", "")
 PROOF_OP(
@@ -2795,6 +2815,13 @@ PROOF_OP(
     "")
 PROOF_OP("polyZonotope.project", proven, "", "CORALean.Float.PolyZonotope.project_outer", "")
 PROOF_OP("polyZonotope.quadMap", proven, "", "CORALean.Float.PolyZonotope.quadMapCora_outer", "")
+PROOF_OP(
+    "polyZonotope.randPoint",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the point of factors in [-1, 1] "
+    "lies in the polynomial zonotope",
+    "",
+    "")
 PROOF_OP("polyZonotope.reduce", proven, "", "CORALean.Float.PolyZonotope.reduceCora_outer", "")
 PROOF_OP(
     "polyZonotope.replaceId",
@@ -3897,6 +3924,13 @@ PROOF_OP("zonotope.quadMap", proven, "", "CORALean.Float.Zonotope.quadMap_outer"
 PROOF_OP("zonotope.quadMapTri", proven, "", "CORALean.Float.Zonotope.quadMapTri_outer", "")
 PROOF_OP("zonotope.radiusCora", proven, "", "CORALean.Float.Zonotope.radiusCora_le", "")
 PROOF_OP(
+    "zonotope.randPoint",
+    conditional,
+    "a certificate of the kind `reals` only: at the reals, the point of factors in [-1, 1] "
+    "lies in the zonotope",
+    "",
+    "")
+PROOF_OP(
     "zonotope.reduce",
     proven,
     "",
@@ -4462,6 +4496,12 @@ PROOF_ROW("contSet/capsule/polyZonotope", "", "interval.polyZonotope", "")
 PROOF_ROW("contSet/capsule/polytope", "", "capsule.polytope", "")
 PROOF_ROW("contSet/capsule/project", "", "capsule.project", "")
 PROOF_ROW("contSet/capsule/radius", "", "capsule.radius", "")
+PROOF_ROW(
+    "contSet/capsule/randPoint_",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "the types 'standard' and 'extreme' of a single capsule")
 PROOF_ROW("contSet/capsule/reduce", "", "capsule.reduce", "")
 PROOF_ROW("contSet/capsule/representsa_", "", "capsule.representsa", "")
 PROOF_ROW(
@@ -4875,6 +4915,20 @@ PROOF_ROW(
     "",
     "conPolyZono.quadMap polyZonotope.quadMap",
     "sets of ConPolyZono and PolyZonotope")
+PROOF_ROW(
+    "contSet/contSet/randPoint",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "of zonotopes, intervals, capsules, polynomial zonotopes and the empty set, the types "
+    "'standard' and 'extreme'; the other classes are not compared")
+PROOF_ROW(
+    "contSet/contSet/randPoint_",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "of zonotopes, intervals, capsules, polynomial zonotopes and the empty set, the types "
+    "'standard' and 'extreme'; the other classes are not compared")
 PROOF_ROW("contSet/contSet/reduce", "", "interval.reduce zonotope.reduce", "")
 PROOF_ROW(
     "contSet/contSet/representsa",
@@ -5000,6 +5054,12 @@ PROOF_ROW("contSet/emptySet/polytope", "", "emptySet.polytope fullspace.polytope
 PROOF_ROW("contSet/emptySet/project", "", "emptySet.project emptySet.projectHighDim", "")
 PROOF_ROW("contSet/emptySet/projectHighDim_", "", "emptySet.project emptySet.projectHighDim", "")
 PROOF_ROW("contSet/emptySet/radius", "", "emptySet.radius", "")
+PROOF_ROW(
+    "contSet/emptySet/randPoint_",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "")
 PROOF_ROW("contSet/emptySet/representsa_", "", "emptySet.representsa", "")
 PROOF_ROW("contSet/emptySet/supportFunc_", "", "emptySet.supportFunc", "")
 PROOF_ROW("contSet/emptySet/vertices_", "", "emptySet.vertices", "")
@@ -5126,6 +5186,12 @@ PROOF_ROW("contSet/interval/projectHighDim_", "", "interval.projectHighDim", "")
 PROOF_ROW("contSet/interval/quadMap", "", "interval.quadMapCora", "")
 PROOF_ROW("contSet/interval/rad", "", "interval.rad", "")
 PROOF_ROW("contSet/interval/radius", "", "interval.radius", "")
+PROOF_ROW(
+    "contSet/interval/randPoint_",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "single intervals of the types 'standard', 'uniform' and 'extreme'; not 'gaussian'")
 PROOF_ROW("contSet/interval/rdivide", "", "interval.rdivide", "")
 PROOF_ROW("contSet/interval/reduce", "", "interval.reduce", "")
 PROOF_ROW("contSet/interval/representsa_", "", "interval.representsa", "")
@@ -5234,6 +5300,12 @@ PROOF_ROW(
 PROOF_ROW("contSet/polyZonotope/priv_removeZeroExponents", "", "polyZonotope.compact", "")
 PROOF_ROW("contSet/polyZonotope/project", "", "polyZonotope.project", "")
 PROOF_ROW("contSet/polyZonotope/quadMap", "", "polyZonotope.quadMap", "")
+PROOF_ROW(
+    "contSet/polyZonotope/randPoint_",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "the types 'standard' and 'extreme'")
 PROOF_ROW("contSet/polyZonotope/reduce", "", "polyZonotope.reduce", "")
 PROOF_ROW("contSet/polyZonotope/replaceId", "", "polyZonotope.replaceId", "")
 PROOF_ROW("contSet/polyZonotope/representsa_", "", "polyZonotope.representsa", "")
@@ -5662,6 +5734,13 @@ PROOF_ROW("contSet/zonotope/project", "", "zonotope.project", "")
 PROOF_ROW("contSet/zonotope/projectHighDim_", "", "zonotope.projectHighDim", "")
 PROOF_ROW("contSet/zonotope/quadMap", "", "zonotope.quadMap zonotope.quadMapTri", "")
 PROOF_ROW("contSet/zonotope/radius", "", "zonotope.radiusCora", "")
+PROOF_ROW(
+    "contSet/zonotope/randPoint_",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "the types 'standard' and 'extreme' (the walks, the boundary points and the gaussian draws "
+    "are not repeated)")
 PROOF_ROW("contSet/zonotope/reduce", "", "zonotope.reduce", "")
 PROOF_ROW(
     "contSet/zonotope/reduceUnderApprox",
@@ -6553,6 +6632,12 @@ PROOF_ROW(
     "intervalMatrix.expmSeries intervalMatrix.expmSum",
     "")
 PROOF_ROW("others/intervalMatrix/rad", "", "intervalMatrix.rad", "")
+PROOF_ROW(
+    "others/intervalMatrix/randPoint",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "the types 'standard' and 'extreme'")
 PROOF_ROW("others/intervalMatrix/representsa", "", "intervalMatrix.representsa", "")
 PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
@@ -6628,6 +6713,12 @@ PROOF_ROW("others/matZonotope/mtimes", "", "matZonotope.mtimes", "")
 PROOF_ROW("others/matZonotope/norm", "", "matZonotope.norm", "")
 PROOF_ROW("others/matZonotope/plus", "", "matZonotope.plus", "")
 PROOF_ROW("others/matZonotope/powers", "", "matZonotope.powers", "")
+PROOF_ROW(
+    "others/matZonotope/randPoint",
+    "",
+    "capsule.randPoint emptySet.randPoint interval.randPoint polyZonotope.randPoint zonotope."
+    "randPoint",
+    "the types 'standard' and 'extreme'")
 PROOF_ROW("others/matZonotope/reduce", "", "matZonotope.reduce", "")
 PROOF_ROW("others/matZonotope/representsa", "", "matZonotope.representsa", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")

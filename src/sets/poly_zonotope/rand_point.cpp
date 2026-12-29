@@ -44,7 +44,6 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -73,8 +72,12 @@ std::vector<double> aux_monomials(const Exponents &E, const std::vector<double> 
     for (int64_t j = 0; j < h; ++j) {
         for (int64_t i = 0; i < p; ++i) {
             for (int64_t k = 0; k < num_samples; ++k) {
-                mono[std::size_t(j * num_samples + k)] *= std::pow(
-                    a[std::size_t(i * num_samples + k)], E[std::size_t(j)][std::size_t(i)]);
+                // repeated products, not std::pow: the same numbers on every machine
+                double power = 1.0;
+                for (int e = 0; e < E[std::size_t(j)][std::size_t(i)]; ++e) {
+                    power *= a[std::size_t(i * num_samples + k)];
+                }
+                mono[std::size_t(j * num_samples + k)] *= power;
             }
         }
     }
