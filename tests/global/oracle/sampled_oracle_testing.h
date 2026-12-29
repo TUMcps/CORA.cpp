@@ -3,7 +3,8 @@
 // CORALean's LinearSys.sampledDistanceFloat (linearSys.sampledDistance) encloses the exponential of
 // [A M; 0 0] dt, proven, and bounds every entry of the difference to the computed first rows S: the
 // matrices that CORA.cpp takes from its matrix exponential or logarithm are within that distance of
-// the exact ones. The tests check that it is of rounding size.
+// the exact ones. The tests check that it is of rounding size. The oracle computes it with directed
+// rounding (binary64), at which its theorem holds, also when CORA.cpp rounds to nearest.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
@@ -14,6 +15,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
@@ -33,6 +35,8 @@ namespace test::oracle {
 inline double check_sampled_distance(const cora::Tensor &A, const std::optional<cora::Tensor> &M,
                                      double dt, const cora::Tensor &S, const std::string &what) {
     const cora::Tensor terms = M ? *M : A.zeros_like(cora::Shape{A.size(0), 0});
+    // the distance is proven at directed rounding only
+    const cora::lean::DTypeScope directed("binary64");
     const cora::lean::Reply reply =
         cora::lean::ask("linearSys.sampledDistance", {{"A", cora::lean::Tensor(A)},
                                                       {"M", cora::lean::Tensor(terms)},

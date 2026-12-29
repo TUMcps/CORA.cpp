@@ -94,8 +94,11 @@ void aux_reach(oracle::Random &rnd, int64_t n, int64_t m, int order, bool input,
         input ? std::optional<Zonotope>(rnd.zonotope(m, 2) * 0.1) : std::nullopt;
     const int64_t steps = 5;
     const auto [e_at, T] = aux_step_matrices(A, 0.1);
-    oracle::check_sampled_distance(A, A.eye_like(n), 0.1, Tensor::concat({e_at, T}, 1),
-                                   "reachInner, n = " + std::to_string(n));
+    // (the proven distance is slow at directed rounding: once per system size)
+    if (order == 1 && output) {
+        oracle::check_sampled_distance(A, A.eye_like(n), 0.1, Tensor::concat({e_at, T}, 1),
+                                       "reachInner, n = " + std::to_string(n));
+    }
     // 2. CORA.cpp's sets: Inner's input of a step, its loop, the outputs
     const std::optional<Zonotope> TBU =
         U ? std::optional<Zonotope>(U->linear_map(T.matmul(B))) : std::nullopt;

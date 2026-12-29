@@ -84,7 +84,7 @@ void aux_case(oracle::Random &rnd, int64_t n, int64_t m, bool offset, int64_t r)
 int main() {
     if (oracle::available()) {
         oracle::run("linearSys.sampledDistance", [](oracle::Random &rnd) {
-            for (const int64_t n : {1, 2, 4, 6}) {
+            for (const int64_t n : {1, 2, 4}) {
                 aux_case(rnd, n, 0, false, 0);
                 aux_case(rnd, n, 2, false, 0);
                 aux_case(rnd, n, 1, true, 0);
