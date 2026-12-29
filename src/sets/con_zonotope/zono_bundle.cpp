@@ -32,6 +32,7 @@
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/gram_schmidt.h"
@@ -90,7 +91,7 @@ std::vector<Zonotope> aux_slabs(const Tensor &c, const Tensor &T, const Tensor &
     const std::vector<double> lengths = length.data();
     for (int64_t i = 0; i < m; ++i) {
         // a row of rounding residue bounds no direction of y
-        if (lengths[std::size_t(i)] <= 1e-12) {
+        if (lengths[std::size_t(i)] <= 4096 * machine_eps(c.dtype())) {
             continue;
         }
         slabs.push_back(aux_slab(c.expand_dims(-1),

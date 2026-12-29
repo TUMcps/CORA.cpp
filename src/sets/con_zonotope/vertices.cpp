@@ -45,21 +45,22 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ConZonotope::vertices_impl() const {
+    // 1. the data in a range where no point is lost
     priv_check_range({c_, G_, A(), b()});
-    // 1. no constraint: the zonotope's
+    // 2. no constraint: the zonotope's
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).vertices();
     }
-    // 2. the candidates (n, K), which contain the vertices
+    // 3. the candidates (n, K), which contain the vertices
     const Tensor V = priv_vertex_candidates(*this);
-    // 3. none: the empty set
+    // 4. none: the empty set
     if (V.size(-1) == 0) {
         return dim() == 2 ? priv_plane_hull({V.matrix_transpose()}, V) : V.matrix_transpose();
     }
-    // 4. in the plane their hull, counter-clockwise, elsewhere their extreme points
+    // 5. in the plane their hull, counter-clockwise, elsewhere their extreme points
     Tensor points = dim() == 2 ? priv_plane_hull({V.matrix_transpose()}, V)
                                : Polytope(V.matrix_transpose()).vertices();
-    // 5. checked: points of the set
+    // 6. checked: points of the set
     priv_require_proved([&] { return priv_points_proved(priv_host_con_zonotope(*this), points); });
     return points;
 }

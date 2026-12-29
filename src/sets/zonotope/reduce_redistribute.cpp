@@ -143,6 +143,11 @@ Tensor aux_scaled_generators(const Tensor &Grem, const Tensor &Gdel) {
         const Tensor spread = Tensor::like(Grem, onehot, {n, k});
         scale = scale + spread.matrix_transpose().matmul(share.divide(length.take(chosen, -2)));
     }
+    // kept generators that are parallel span no frame
+    if (scale.detach().isnan().max().item() != 0.0) {
+        CORA_FAIL(Error::not_supported, std::string("the kept generators are parallel; use "
+                                                    "reduce('girard', order)"));
+    }
     return Grem.multiply(scale);
 }
 

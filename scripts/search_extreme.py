@@ -16,7 +16,7 @@ coordinate: what stays is wrong beyond the rounding of the largest term.
 
 Syntax:
           PYTHONPATH=build/dev python3 scripts/search_extreme.py [--cases N] [--only PATTERN]
-          PYTHONPATH=build/dev python3 scripts/search_extreme.py --backend lean --out FILE
+          PYTHONPATH=build/dev python3 scripts/search_extreme.py --backend torch --out FILE
 
 Outputs:
           a count of cases per family and class, and the first witness of every kind of finding
@@ -918,8 +918,8 @@ def child(args):
     if args.module:
         extra = __import__(args.module).FAMILIES
     run = {**FAMILIES, **extra}[args.family]
-    if args.backend == "lean":
-        cora.set_default_backend("lean")
+    if args.backend != "eigen":
+        cora.set_default_backend(args.backend)
     # the cases one after the other, saved after each, so that a crash keeps them
     for i in range(args.start, args.cases):
         with open(args.out + ".index", "w") as f:

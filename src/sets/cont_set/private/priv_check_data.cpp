@@ -55,6 +55,20 @@ bool aux_finite_matrices(const ContSet &S) {
 }
 
 
+// The range of the data ---------------------------------------------------------------------------
+
+/// The largest finite magnitude of the entries, 0 for none.
+double aux_largest(std::initializer_list<Tensor> data) {
+    double largest = 0;
+    for (const Tensor &x : data) {
+        for (const double v : x.defined() ? x.detach().data() : std::vector<double>{}) {
+            largest = std::isfinite(v) ? std::max(largest, std::abs(v)) : largest;
+        }
+    }
+    return largest;
+}
+
+
 // The place of a set ------------------------------------------------------------------------------
 
 /// A tensor of the set, which says where its numbers lie; nothing for a set without one.
@@ -174,15 +188,10 @@ void priv_check_range(std::initializer_list<Tensor> data) {
         return;
     }
     // 2. the largest finite entry of the data
-    double largest = 0;
-    for (const Tensor &x : data) {
-        for (const double v : x.defined() ? x.detach().data() : std::vector<double>{}) {
-            largest = std::isfinite(v) ? std::max(largest, std::abs(v)) : largest;
-        }
-    }
+    const double largest = aux_largest(data);
     // 3. within the range
     if (largest > 0x1p60 || (largest > 0 && largest < 0x1p-60)) {
-        CORA_FAIL(Error::not_supported,
+        CORA_FAIL(Error::reach_set_explosion,
                   std::string("the data is beyond 2^60 or below 2^-60, where this operation "
                               "loses points of the set; scale the problem"));
     }

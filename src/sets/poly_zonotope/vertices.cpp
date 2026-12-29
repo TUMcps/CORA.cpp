@@ -40,12 +40,13 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor PolyZonotope::vertices_impl() const {
+    // 1. the data in a range where no point is lost
     priv_check_range({c_, G_, GI_});
-    // 1. in the plane the outline of the zonotopes of the pieces after the halvings
+    // 2. in the plane the outline of the zonotopes of the pieces after the halvings
     if (dim() == 2) {
         return priv_union_outline(priv_plane_pieces(*this), c_);
     }
-    // 2. elsewhere the vertices of the zonotope
+    // 3. elsewhere the vertices of the zonotope
     return zonotope().vertices();
 }
 
