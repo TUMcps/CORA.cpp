@@ -81,6 +81,8 @@ except ImportError:  # numpy and Eigen only
 from . import _terminal, banner, errors
 from ._choices import choices  # noqa: F401  cora.choices, as cora.help not in __all__
 from ._cora import (
+    MiLinProg,
+    MiLinProgResult,
     ParameterTable,
     Progress,
     Rng,
@@ -99,6 +101,7 @@ from ._cora import (
     lean,
     linprog_check,
     linprog_checked,
+    milinprog,
     num_threads,
     output_format,
     print_code,
@@ -203,6 +206,9 @@ __all__ = [
     "tolerance",
     "verbose",
     "version",
+    "MiLinProg",
+    "MiLinProgResult",
+    "milinprog",
 ]
 
 adopt(

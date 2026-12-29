@@ -47,6 +47,7 @@
 #include "cora/dynamics/dynamics/algorithms/conform_white.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
+#include "cora/global/milinprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tolerance.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
@@ -178,7 +179,9 @@ struct Layout {
     std::vector<int64_t> beta_start;
     std::vector<std::array<int64_t, 3>> half_rows;
     std::vector<int64_t> owner;
+    std::vector<int64_t> eq_owner; ///< the test case of every equality of "gen"
     std::vector<std::vector<Tensor>> normals;
+    std::vector<std::size_t> measured; ///< the rows of "class" that read a measurement
 };
 
 /// A new block of `size` variables; returns its first variable.
@@ -251,6 +254,7 @@ void aux_generator_program(const Sizes &z, const ConformRun &run, const std::str
                 }
                 lin(i, row, 1.0);
                 eq.add(std::move(row), d);
+                L.eq_owner.push_back(m);
                 continue;
             }
             // class: (y_nom + Q dc + G beta) of the class >= that of i
@@ -261,6 +265,7 @@ void aux_generator_program(const Sizes &z, const ConformRun &run, const std::str
             lin(i, row, 1.0);
             ineq.add(std::move(row), z.nom_at(m, k, cls) - z.nom_at(m, k, i) - rob);
             L.owner.push_back(m);
+            L.measured.push_back(L.owner.size() - 1);
         }
     }
 }
@@ -1060,10 +1065,97 @@ ConformSolved aux_solution(const ConformData &d, const Sizes &z, const ConformRu
     return out;
 }
 
+
+// The Outliers as Integers ------------------------------------------------------------------------
+
+/// The program with a binary s per test case on its measurements, at most num_outliers of them 0.
+MiLinProg aux_outlier_program(const Sizes &z, const Built &B, const std::vector<double> &cost,
+                              int num_outliers) {
+    const std::size_t n = std::size_t(B.lp.n), N = n + std::size_t(z.M);
+    MiLinProg out;
+    LinProg &lp = out.lp;
+    lp.n = int(N);
+    lp.f = cost;
+    lp.f.resize(N, 0.0);
+    lp.lb = B.lp.lb;
+    lp.lb.resize(N, 0.0);
+    lp.ub = B.lp.ub;
+    lp.ub.resize(N, 1.0);
+    const auto widen = [n, N](const std::vector<double> &A, std::size_t rows) {
+        std::vector<double> wide(rows * N, 0.0);
+        for (std::size_t i = 0; i < rows; ++i) {
+            std::copy_n(A.begin() + long(i * n), n, wide.begin() + long(i * N));
+        }
+        return wide;
+    };
+    // the rows of all test cases over the wider set of variables
+    lp.bineq = B.lp.bineq;
+    lp.beq = B.lp.beq;
+    lp.Aineq = widen(B.lp.Aineq, lp.bineq.size());
+    lp.Aeq = widen(B.lp.Aeq, lp.beq.size());
+    // a x (<= or =) b s for the measurements
+    for (std::size_t i = 0; i < lp.beq.size(); ++i) {
+        lp.Aeq[i * N + n + std::size_t(B.L.eq_owner[i])] = -lp.beq[i];
+        lp.beq[i] = 0;
+    }
+    for (const std::size_t i : B.L.measured) {
+        lp.Aineq[i * N + n + std::size_t(B.L.owner[i])] = -lp.bineq[i];
+        lp.bineq[i] = 0;
+    }
+    // at least M - num_outliers test cases stay
+    lp.Aineq.resize(lp.Aineq.size() + N, 0.0);
+    for (std::size_t m = 0; m < std::size_t(z.M); ++m) {
+        lp.Aineq[lp.bineq.size() * N + n + m] = -1.0;
+        out.intcon.push_back(int(n + m));
+    }
+    lp.bineq.push_back(-double(z.M - num_outliers));
+    return out;
+}
+
+/// Raises unless the program is the linear program of the generators.
+void aux_check_milp(const Built &B, const alg::ConformWhite &alg) {
+    if (B.L.kind != "gen" || alg.cost != "interval") {
+        CORA_FAIL(Error::not_supported,
+                  std::string("outlier_method 'MILP' needs constraints 'gen' and cost "
+                              "'interval'"));
+    }
+}
+
+/// The test cases whose binary, from the variable `first` on, is 0.
+std::vector<int64_t> aux_left_out(const MiLinProgResult &result, std::size_t first, int64_t M) {
+    if (result.status != MiLinProgResult::Status::optimal) {
+        CORA_FAIL(Error::solver_issue, std::string("the mixed-integer program of the outliers was "
+                                                   "not solved (") +
+                                           to_string(result.status) +
+                                           "); use the outlier method 'greedy' or 'search'");
+    }
+    std::vector<int64_t> dropped;
+    for (int64_t m = 0; m < M; ++m) {
+        if (result.x[first + std::size_t(m)] < 0.5) {
+            dropped.push_back(m);
+        }
+    }
+    return dropped;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+std::vector<int64_t> priv_conform_milp_outliers(const ConformData &d, const alg::ConformWhite &alg,
+                                                const ConformRun &run) {
+    // 1. the generator program of all test cases
+    const Sizes z = aux_sizes(d);
+    aux_check_options(z, alg);
+    const Built B = aux_build(d, z, run, alg);
+    // 2. the choice by branch and bound
+    aux_check_milp(B, alg);
+    const MiLinProg program = aux_outlier_program(z, B, aux_total_cost(d, z, alg, run).data(),
+                                                  std::min<int>(alg.num_outliers, int(z.M)));
+    // 3. the test cases whose measurements are left out, of a proven optimum only
+    return aux_left_out(milinprog(program), std::size_t(B.lp.n), z.M);
+}
 
 ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &alg,
                                  const ConformRun &run, bool gradient) {

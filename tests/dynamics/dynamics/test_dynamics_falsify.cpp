@@ -227,8 +227,16 @@ void formulas() {
         (StlExpr::variables("x", 2)[0] < 1.11).globally(StlInterval(0.0, 2.0)));
     const FalsifyResult hit = falsify(sys, aux_problem(), {low}, o);
     check(hit.falsified, "formula: globally below 1.11 is falsified");
-    check(test::raises([&] { (void)falsify(sys, aux_problem(), {low}); }, Error::not_supported),
-          "formula: single_opt refuses");
+    // the programs encode a formula on the grid; a surrogate does too
+    for (const char *name : {"single_opt", "multi_opt", "koopman"}) {
+        o.algorithm = name;
+        o.n_const_inp = 10;
+        check(falsify(sys, aux_problem(), {low}, o).falsified,
+              std::string(name) + ": a formula is falsified");
+        check(falsify(sys, aux_problem(), {low, above(9.0)}, o).falsified,
+              std::string(name) + ": a formula beside a set");
+    }
+    o.n_const_inp = std::nullopt;
     // the black box: the system behind a function
     const FalsifySimulation sim = [&](const Tensor &x0, const Tensor &u) {
         std::vector<double> x, t;
@@ -252,8 +260,7 @@ void formulas() {
         check(falsify(sim, aux_problem(), {above(1.11)}, o).falsified,
               std::string(name) + ": a black box");
     }
-    check(test::raises([&] { (void)falsify(sim, aux_problem(), {low}); }, Error::not_supported),
-          "koopman takes no formula");
+    check(falsify(sim, aux_problem(), {low}, o).falsified, "koopman: a formula on a black box");
     o.algorithm = "single_opt";
     check(test::raises([&] { (void)falsify(sim, aux_problem(), {above(1.0)}, o); },
                        Error::not_supported),
@@ -291,16 +298,31 @@ void hybrid() {
         o.max_time = 0.5;
         check(!falsify(ball, p, {high(3.0)}, o).falsified, std::string(name) + ": unreachable");
     }
+    // the mixed-integer encoding: the solver starts where a bounce falls on a step
+    FalsifyProblem up = p;
+    up.initial_set = Interval(vec({0.9, -0.5}), vec({1.1, 0.5})).zonotope();
+    up.input_set = std::nullopt;
+    up.t_final = 1.0;
+    const Specification after =
+        Specification::unsafe_set(Interval(vec({-1.0, 1.5}), vec({0.5, 10.0})));
+    FalsifyOptions mixed;
+    mixed.dynamics = "mix_int";
+    mixed.max_time = 120;
+    const FalsifyResult hit = falsify(ball, up, {after}, mixed);
+    check(hit.falsified && hit.robustness < 0, "mix_int: fast and upward after the bounce");
+    mixed.dynamics = "other";
+    check(test::raises([&] { (void)falsify(ball, up, {after}, mixed); }, Error::not_supported),
+          "no such dynamics");
     // random heights: below the bounce a run is found, above the start none
     Rng rng(9);
     for (int t = 0; t < 4; ++t) {
         FalsifyOptions o;
         o.max_time = 10;
-        const double low = rng.uniform(0.2, 0.5), up = rng.uniform(1.3, 3.0);
-        const FalsifyResult hit = falsify(ball, p, {high(low)}, o);
-        check(hit.falsified && hit.robustness < 0, "random: a height after the bounce");
+        const double low = rng.uniform(0.2, 0.5), above = rng.uniform(1.3, 3.0);
+        const FalsifyResult found = falsify(ball, p, {high(low)}, o);
+        check(found.falsified && found.robustness < 0, "random: a height after the bounce");
         o.max_time = 0.5;
-        check(!falsify(ball, p, {high(up)}, o).falsified, "random: above the start");
+        check(!falsify(ball, p, {high(above)}, o).falsified, "random: above the start");
     }
     check(test::raises([&] { (void)falsify(ball, p, {high(1.0)}, {}, 3); }, Error::wrong_value),
           "no such location");

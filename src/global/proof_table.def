@@ -7309,6 +7309,7 @@ PROOF_FILE("include/cora/dynamics/trajectory/trajectory.h", "coracpp/global/traj
 PROOF_FILE("include/cora/global/display.h", "contSet/contSet/printSet")
 PROOF_FILE("include/cora/global/expr.h", "coracpp/expr/build")
 PROOF_FILE("include/cora/global/linprog.h", "coracpp/global/linprog")
+PROOF_FILE("include/cora/global/milinprog.h", "coracpp/global/milinprog")
 PROOF_FILE(
     "include/cora/global/plot/density.h",
     "contDynamics/linProbSys/plot others/markovchain/plotP")
@@ -7530,6 +7531,12 @@ PROOF_FILE(
     "contDynamics/linearSysDT/falsify contDynamics/nonlinearSys/falsify contDynamics/"
     "nonlinearSysDT/falsify hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
+    "src/dynamics/dynamics/private/priv_falsify_mix_int.cpp",
+    "hybridDynamics/hybridAutomaton/falsify")
+PROOF_FILE(
+    "src/dynamics/dynamics/private/priv_falsify_mix_int.h",
+    "hybridDynamics/hybridAutomaton/falsify")
+PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
 PROOF_FILE(
@@ -7542,6 +7549,9 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/best_initial_location.cpp",
     "hybridDynamics/hybridAutomaton/bestInitialMode")
 PROOF_FILE("src/dynamics/hybrid_automaton/display.cpp", "hybridDynamics/hybridAutomaton/display")
+PROOF_FILE(
+    "src/dynamics/hybrid_automaton/dynamics_encoding_milp.cpp",
+    "hybridDynamics/hybridAutomaton/dynamicsEncodingMILP")
 PROOF_FILE(
     "src/dynamics/hybrid_automaton/hybrid_automaton.cpp",
     "hybridDynamics/hybridAutomaton/hybridAutomaton")
@@ -8815,6 +8825,7 @@ PROOF_FILE("src/global/gram_schmidt.cpp", "coracpp/global/gram_schmidt")
 PROOF_FILE("src/global/horizon_step.h", "coracpp/global/horizon_step")
 PROOF_FILE("src/global/linprog.cpp", "coracpp/global/linprog")
 PROOF_FILE("src/global/linprog_scale_rows.cpp", "coracpp/global/linprog_scale_rows")
+PROOF_FILE("src/global/milinprog.cpp", "coracpp/global/milinprog")
 PROOF_FILE("src/global/nearest_interval.cpp", "coracpp/expr/enclose")
 PROOF_FILE("src/global/nearest_interval.h", "coracpp/expr/enclose")
 PROOF_FILE("src/global/plot/density.cpp", "contDynamics/linProbSys/plot")
@@ -8844,6 +8855,7 @@ PROOF_FILE("src/global/print.cpp", "contSet/contSet/printSet others/matrixSet/pr
 PROOF_FILE("src/global/priv_linprog_certify.cpp", "coracpp/global/linprog_certify")
 PROOF_FILE("src/global/priv_linprog_simplex.cpp", "coracpp/global/linprog_simplex")
 PROOF_FILE("src/global/priv_linprog_trust.cpp", "coracpp/global/linprog_unchecked")
+PROOF_FILE("src/global/priv_milinprog_relax.cpp", "coracpp/global/milinprog")
 PROOF_FILE("src/global/priv_semidefprog.h", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/priv_semidefprog_path.cpp", "coracpp/global/semidefprog")
 PROOF_FILE("src/global/private/priv_xml.cpp", "others/spaceex2cora/xml2struct")
@@ -10601,6 +10613,9 @@ PROOF_FILE(
     "specification/stl/gradientRobustness specification/stl/robustness")
 PROOF_FILE("src/specification/stl/release.cpp", "specification/stl/release")
 PROOF_FILE("src/specification/stl/robustness.cpp", "specification/stl/robustness")
+PROOF_FILE(
+    "src/specification/stl/robustness_encoding_milp.cpp",
+    "specification/stl/robustnessEncodingMILP")
 PROOF_FILE("src/specification/stl/sampled_time.cpp", "specification/stl/sampledTime")
 PROOF_FILE(
     "src/specification/stl/stl.cpp",

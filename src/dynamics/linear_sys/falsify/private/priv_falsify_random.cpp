@@ -8,8 +8,8 @@
 // after max_time seconds. The robustness of a safe or unsafe set is the distance in halfspaces at
 // the sample times, that of a temporal-logic formula the robustness of the trace, whose windows
 // count from t_start. The features enter the programs linearized at the centre of the initial set.
-// Raises Error::not_supported if "koopman" gets a formula or a black box whose outputs are not its
-// states.
+// "koopman" takes a formula as one mixed-integer program on the surrogate's times. Raises
+// Error::not_supported if it gets a black box whose outputs are not its states.
 //
 // Syntax:
 //           FalsifyResult r = priv_falsify_random(box, problem, specs, options);
@@ -19,7 +19,7 @@
 // Inputs:
 //           box - the sizes, the run of the unknowns and the simulation of a run
 //           problem - the sets, the horizon and the nominal input
-//           specs - safe sets, unsafe sets and (monte_carlo) temporal-logic formulas
+//           specs - safe sets, unsafe sets and temporal-logic formulas
 //           options - algorithm "koopman" or "monte_carlo", max_time, n_const_inp (default: 10)
 //
 // Outputs:
@@ -85,17 +85,14 @@ struct Specs {
     std::vector<Stl> formulas;
 };
 
-/// Sorts the specifications into sets and formulas.
-Specs aux_specs(const std::vector<Specification> &specs, const FalsifyProblem &p) {
+/// The specifications as rows (a formula without), and the formulas apart.
+Specs aux_specs(const std::vector<Specification> &specs, const FalsifyProblem &p, double big_m) {
     Specs out;
     for (const Specification &s : specs) {
-        if (s.type() != SpecType::logic) {
-            out.sets.push_back(priv_falsify_spec(s, p.t_start, p.t_final));
-        } else if (s.time()) {
-            CORA_FAIL(Error::not_supported, std::string("a formula has its own windows; "
-                                                        "with_time is not read"));
-        } else {
-            out.formulas.push_back(s.formula());
+        out.sets.push_back(priv_falsify_spec(s, p.t_start, p.t_final));
+        out.sets.back().big_m = big_m;
+        if (out.sets.back().formula) {
+            out.formulas.push_back(*out.sets.back().formula);
         }
     }
     return out;
@@ -121,20 +118,21 @@ double aux_robustness(const Specs &specs, const FalsifyProblem &p, const Traject
     double least = std::numeric_limits<double>::infinity();
     // the sets at every sample time of their window
     for (const FalsifySpec &spec : specs.sets) {
-        if (int64_t(spec.rows.front().a.size()) != q) {
-            CORA_FAIL(Error::dimension_mismatch, "a specification must have " + std::to_string(q) +
-                                                     " dimensions, the output's");
-        }
+        priv_falsify_check_dim(spec, q);
     }
     for (int64_t k = 0; k < K && !specs.sets.empty(); ++k) {
         const std::vector<double> yk(y.begin() + std::ptrdiff_t(k * q),
                                      y.begin() + std::ptrdiff_t((k + 1) * q));
         least = std::min(least, priv_falsify_robustness(specs.sets, t[std::size_t(k)], eps, yk));
     }
-    // the formulas on the whole trace
+    // the formulas on the whole trace, their windows from the start of the horizon
+    std::vector<double> since = t;
+    for (double &v : since) {
+        v -= p.t_start;
+    }
     const std::optional<Tensor> &source = T.y() ? T.y() : T.x();
     for (const Stl &phi : specs.formulas) {
-        least = std::min(least, phi.robustness(Tensor::like(*source, y, {K, q}), t));
+        least = std::min(least, phi.robustness(Tensor::like(*source, y, {K, q}), since));
     }
     return least;
 }
@@ -253,7 +251,7 @@ FalsifyGrid aux_surrogate(const LinearSysDT &sys, const Features &g, const Falsi
             d[std::size_t(i)] -= slope * x0[std::size_t(j)];
         }
     }
-    FalsifyGrid grid{{}, vars};
+    FalsifyGrid grid{{}, vars, sys.time_step()};
     for (int64_t k = 0; k <= N; ++k) {
         // 2. the output: the first n rows
         FalsifyMat C(n, vars);
@@ -358,17 +356,12 @@ FalsifyCandidate aux_koopman(const FalsifyBlackBox &box, const FalsifyModel &mod
 FalsifyResult aux_random(const FalsifyBlackBox &box, const FalsifyProblem &problem,
                          const std::vector<Specification> &specs, const FalsifyOptions &options) {
     // 1. the halfspaces and formulas
-    const Specs s = aux_specs(specs, problem);
+    const Specs s = aux_specs(specs, problem, options.big_m);
     const int64_t N = options.n_const_inp.value_or(10);
     // 2. a run counts by its simulation
     const FalsifyModel model{box.n, box.m, box.run, [&](const FalsifyRun &run) {
                                  return aux_robustness(s, problem, box.trace(run));
                              }};
-    if (options.algorithm == "koopman" && !s.formulas.empty()) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("koopman takes no formulas (that needs a mixed-integer program); "
-                              "use monte_carlo"));
-    }
     // 3. the random runs or the surrogates
     const FalsifyCandidate best = options.algorithm == "koopman"
                                       ? aux_koopman(box, model, problem, s.sets, options, N)

@@ -148,7 +148,7 @@ std::vector<int64_t> aux_search(const ConformData &d, const alg::ConformWhite &a
 void aux_unsico(const Tensor &like, std::vector<double> &A, std::vector<double> &b, int64_t n_a,
                 const std::vector<std::vector<double>> &points, int clusters, uint64_t seed) {
     const int64_t R = int64_t(b.size());
-    if (clusters >= R / 2.0) {
+    if (clusters >= double(R) / 2.0) {
         return;
     }
     std::vector<double> rows;
@@ -329,10 +329,12 @@ ConformSolution priv_conform_program(const ConformData &data, const alg::Conform
     }
     // 2. the test cases left out: none
     std::vector<int64_t> dropped;
-    // 3. or by their deviation, or by the search
+    // 3. or by their deviation, by branch and bound, or by the search
     if (alg.num_outliers > 0) {
-        dropped =
-            alg.outlier_method == "rmse" ? aux_rmse(data, alg.num_outliers) : aux_search(data, alg);
+        dropped = alg.outlier_method == "rmse" ? aux_rmse(data, alg.num_outliers)
+                  : alg.outlier_method == "MILP"
+                      ? priv_conform_milp_outliers(data, alg, aux_run(data, {}))
+                      : aux_search(data, alg);
     }
     // 4. the one program of the test cases that stay
     ConformSolution s = priv_conform_solve(data, alg, aux_run(data, dropped), true).solution;

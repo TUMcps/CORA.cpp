@@ -39,8 +39,7 @@
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:0,1) {0\%};
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,2) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:12,2) -- ([yshift=2.5pt]axis cs:12,2) [sharp corners] -- ([yshift=2.5pt]axis cs:0,2) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,2) rectangle ([yshift=2.5pt]axis cs:2,2);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:2,2) rectangle ([yshift=2.5pt]axis cs:11,2);
-\fill[white] ([yshift=-2.5pt]axis cs:11,2) rectangle ([yshift=2.5pt]axis cs:12,2);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:2,2) rectangle ([yshift=2.5pt]axis cs:12,2);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-2.5pt]axis cs:0,2) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:12,2) -- ([yshift=2.5pt]axis cs:12,2) [sharp corners] -- ([yshift=2.5pt]axis cs:0,2) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:12,2) {17\%};
@@ -149,7 +148,7 @@
 \begin{axis}[at={(classes.south west)}, anchor=south west, height=6.90cm, width=0.5\linewidth, xmax=50, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,22)};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:1,2) {2};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:6.5,2) {9};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:7,2) {10};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:5,4) {10};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:4.5,5) {9};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:14.5,5) {11};

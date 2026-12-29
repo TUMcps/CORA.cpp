@@ -210,6 +210,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Stl`: A formula of signal temporal logic.
 - `StlExpr`: An arithmetic expression over the state: a variable x(i), a number, and sums, differences, products, integer powers and elementary functions of them.
 - `StlInterval`: A time interval of open or closed ends.
+- `StlMilp`: The robustness of a formula as a mixed-integer program (robustness_encoding_milp).
 - `TentativeKleeneSignal`: The observations of a Kleene value: where it can be true and where it can be false.
 - `TrajectoryAnalyzer`: Evaluates atomic propositions along a simulated trajectory.
 - `Violation`: Where a list of specifications is violated first (first_violation).

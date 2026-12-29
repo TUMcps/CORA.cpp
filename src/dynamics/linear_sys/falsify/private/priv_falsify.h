@@ -32,6 +32,8 @@
 #include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/specification/stl.h"
+#include "global/priv_milp_builder.h"
 
 #include <cstdint>
 #include <functional>
@@ -63,6 +65,7 @@ struct FalsifyOutput {
 struct FalsifyGrid {
     std::vector<FalsifyOutput> outputs;
     int64_t variables = 0;
+    double step = 0; ///< the spacing of the equal times, on which formulas are sampled
 };
 
 /// A halfspace a y <= b on the output, normalized to |a| = 1, of the sets of a specification.
@@ -71,11 +74,14 @@ struct FalsifyRow {
     double b = 0;
 };
 
-/// A specification as the window of time and the halfspaces of its set.
+/// A specification as the window of time and the halfspaces of its set, or as a formula (which
+/// has no rows and is sampled on the equal times from the start).
 struct FalsifySpec {
     bool unsafe = false;
     double t_lo = 0, t_hi = 0;
     std::vector<FalsifyRow> rows;
+    std::optional<specification::Stl> formula = std::nullopt;
+    double big_m = 1000; ///< of the formula's mixed-integer program
 };
 
 /// The least robustness of the programs and the variables that attain it.
@@ -91,6 +97,15 @@ inline double priv_time_tol(const LinearSys &sys, const FalsifyProblem &p) {
     return default_tol(sys.A().dtype()) * (p.t_final - p.t_start);
 }
 
+/// The matrices of a step of length dt: x+ = Ad x + Bd u + cd.
+struct FalsifyDiscrete {
+    FalsifyMat Ad, Bd;
+    std::vector<double> cd; ///< empty without an offset
+};
+
+/// The step of length dt with a constant input, from the exponential of [A B c; 0 0 0] dt.
+FalsifyDiscrete priv_falsify_discretize(const LinearSys &sys, double dt);
+
 /// The outputs of the system at the N + 1 equal grid points and the extra times.
 FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
                               const std::vector<double> &extra_times);
@@ -101,6 +116,12 @@ double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
                            const FalsifyRun &run, const std::vector<FalsifySpec> &specs,
                            const FalsifyGrid &grid);
 
+/// The least robustness over the specifications on the outputs of the grid, under the constraints
+/// and integers of base.
+FalsifySolution priv_falsify_least(const cora::detail::MilpBuilder &base, double eps,
+                                   const FalsifyProblem &problem, const FalsifyGrid &grid,
+                                   const std::vector<FalsifySpec> &specs);
+
 /// The least robustness over the specifications at the grid times of their windows.
 FalsifySolution priv_falsify_solve(int64_t n, int64_t m, double eps, const FalsifyProblem &problem,
                                    const FalsifyGrid &grid, const std::vector<FalsifySpec> &specs,
@@ -109,7 +130,16 @@ FalsifySolution priv_falsify_solve(int64_t n, int64_t m, double eps, const Falsi
 
 // The Specifications and Runs ---------------------------------------------------------------------
 
-/// The halfspaces and window of a specification (a safe or unsafe set of a supported class).
+/// The least robustness of the formulas on the samples of the run at the times t_start + k step,
+/// ys one output (q entries) per time; infinity without formulas or if a run stops early.
+double priv_falsify_formulas(const std::vector<FalsifySpec> &specs, double t_start, double step,
+                             const std::vector<double> &times, const std::vector<double> &ys);
+
+/// Raises unless the specification fits q outputs.
+void priv_falsify_check_dim(const FalsifySpec &spec, int64_t q);
+
+/// The halfspaces and window of a specification (a safe or unsafe set of a supported class), or
+/// its formula.
 FalsifySpec priv_falsify_spec(const specification::Specification &spec, double t_start,
                               double t_final);
 
