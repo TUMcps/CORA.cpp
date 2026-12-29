@@ -43,7 +43,6 @@
 #include "sets/interval/private/priv_times.h"
 
 #include <string>
-#include <utility>
 
 namespace cora::sets {
 
