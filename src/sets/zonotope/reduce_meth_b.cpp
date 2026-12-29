@@ -86,7 +86,8 @@ Zonotope Zonotope::reduce_meth_b(int order, std::optional<int> filter_length) co
         aux_check_inputs(G_, order, filter_length, dim());
     }
 
-    // 1. the generators that stay and those that are reduced
+    // 1. the generators that stay and those that are reduced, for products that exist
+    priv_check_products(G_);
     const auto [unreduced, picked] = priv_picked_generators(G_, order);
     // 2. nothing to reduce
     if (picked.shape()[0] == 0) {
