@@ -15,6 +15,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
