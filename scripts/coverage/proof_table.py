@@ -40,14 +40,20 @@ TABLE = "src/global/proof_table.def"
 MACROS = ("PROOF_COMMIT", "PROOF_OP", "PROOF_ROW", "PROOF_VARIANT", "PROOF_RUNS", "PROOF_FILE", "PROOF_ALGORITHM")
 
 
+# what a user reads for a theorem about exact arithmetic; proof_of.cpp puts it beside the status
+EXCEPT_ROUNDING = "except for rounding errors"
+
+
 def render(root, certificates, decisions, sources):
     """The text of the table."""
     root, excluded = Path(root), decisions.get("rows", {})
-    # 1. the rows with their operations, over every test that tags them
-    rows = {}
+    # 1. the rows with their operations; a `rounded` row takes none from its extended certificates
+    rows, extended = {}, {}
     for test in certificates.get("tests", {}).values():
         for key, row in test["rows"].items():
-            rows.setdefault(key, set()).update(row["ops"])
+            into = extended if row.get("kind", "rounded") != "rounded" else rows
+            into.setdefault(key, set()).update(row["ops"])
+    rows = {**extended, **rows}
     algorithms = algorithms_of(root, sources)
     named = sorted({k for keys in sources.values() for k in keys} | {k for keys in algorithms.values() for k in keys})
     used_rows = [k for k in named if k in rows or k in excluded]
@@ -59,13 +65,19 @@ def render(root, certificates, decisions, sources):
              "// the oracle operations: name, status, reason, theorems, what a proven one is restricted to"]
     for name in used_ops:
         entry = certificates["operations"][name]
-        status, reason = entry["status"], entry.get("note", "")
+        status, reason, restricted = entry["status"], entry.get("note", ""), ""
         if status == "trivial":
             status, reason = "proven", f"nothing to prove: {reason}"
         elif status == "proven":
             reason = ""
+        elif status == "constructor":
+            status, reason = "proven", "nothing to prove: the constructed object is compared field by field"
+        elif status in ("reals", "one-sided"):
+            # the help says what holds in words of its user, not the kind of the theorem
+            status, reason, restricted = "proven", "", EXCEPT_ROUNDING if status == "reals" else reason
         theorems = ";".join(backing(entry)) if status == "proven" else ""
         limits = decisions.get("overrides", {}).get(name, {}).get("limits", "") if status == "proven" else ""
+        limits = "; ".join(x for x in (restricted, limits) if x)
         lines.append(call("PROOF_OP", quoted(name), status, quoted(reason), quoted(theorems), quoted(limits)))
     # the rows, the variants, the files and the algorithms, each under a comment on their fields
     limited = decisions.get("row_limits", {})

@@ -20,8 +20,8 @@
 // ORACLE: specification/@rtl/next.m
 // ORACLE: specification/@stl/polytope2stl.m
 // ORACLE: specification/@stl/in.m
-// ORACLE: specification/@stl/convert2set.m
-// ORACLE: specification/trajectoryAnalyzer.m:trajectoryAnalyzer
+// ORACLE: specification/@stl/convert2set.m [reals]
+// ORACLE: specification/trajectoryAnalyzer.m:trajectoryAnalyzer [reals]
 // ORACLE: specification/trajectoryAnalyzer.m:analyze
 // ORACLE: specification/reachSetAnalyzer.m:reachSetAnalyzer
 // ORACLE: specification/reachSetAnalyzer.m:analyzeTimeInterval

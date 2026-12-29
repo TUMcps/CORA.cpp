@@ -44,6 +44,160 @@
   }
  },
  "overrides": {
+  "stl.convert2set": {
+   "status": "reals",
+   "reason": "at the reals, every state satisfying the linear predicate lies in the polytope",
+   "lean": [
+    "STL.Tree.convert2setFloat"
+   ],
+   "flags": [
+      "dtype:dops.guaranteed",
+      "refusal"
+    ],
+    "theorems": [
+    "STL.Tree.mem_convert2setFloat"
+   ]
+  },
+  "stl.assignIdentifiers": {
+   "status": "reals",
+   "reason": "at the reals, two traces on which every numbered part agrees satisfy the formula at the same times",
+   "lean": [
+    "STL.Tree.assignIdentifiers"
+   ],
+   "theorems": [
+    "STL.Tree.satisfies_iff_of_assignIdentifiers"
+   ]
+  },
+  "zonotope.reduceUnderApproxSum": {
+   "status": "reals",
+   "reason": "the generators summed with the signs of their first entries: at the reals the result lies in the input",
+   "lean": [
+    "Float.Zonotope.reduceUnderApproxSumCora"
+   ],
+   "theorems": [
+    "Float.Zonotope.reduceUnderApproxSumCora_inner"
+   ]
+  },
+  "neuralNetwork.verifyPgd": {
+   "status": "reals",
+   "reason": "every counterexample found passed the confirm check: at the reals it lies in an input box, its output is the network's and meets a row system of that case",
+   "lean": [
+    "Float.SetBasedNet.verifyPgd"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.verifyPgd_sound"
+   ]
+  },
+  "matZonotope.expmIndMixedSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's split series of a matrix zonotope: the exponential lies in the sum of the matrix zonotope part and the interval tail",
+   "lean": [
+    "Float.MatExp.expMatZonoIndependentMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expMatZonoIndependentMixed_outer"
+   ]
+  },
+  "intervalMatrix.expmDependent": {
+   "status": "proven",
+   "reason": "CORA.cpp's series with the dependent second-order terms",
+   "lean": [
+    "Float.MatExp.expIntervalDependent"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalDependent_outer"
+   ]
+  },
+  "intervalMatrix.expmIndMixedSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's split series: the exponential lies in the sum of the two parts",
+   "lean": [
+    "Float.MatExp.expIntervalIndependentMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalIndependentMixed_outer"
+   ]
+  },
+  "intervalMatrix.expmMixedSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's split series with dependent terms: the exponential lies in the sum of the two parts",
+   "lean": [
+    "Float.MatExp.expIntervalMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalMixed_outer"
+   ]
+  },
+  "intervalMatrix.expmSeries": {
+   "status": "proven",
+   "reason": "CORA.cpp's Taylor, Horner and scaling and squaring series with the remainder of the norm bound, every step rounded outwards",
+   "lean": [
+    "Float.MatExp.expIntervalTaylorSeries",
+    "Float.MatExp.expIntervalHorner",
+    "Float.MatExp.expIntervalScaling"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalTaylorSeries_outer",
+    "Float.MatExp.expIntervalHorner_outer",
+    "Float.MatExp.expIntervalScaling_outer"
+   ]
+  },
+  "matZonotope.expmSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's series in its order, the powers, the scaling and the exponential remainder of the proven operations; `none` without halvings is refused",
+   "lean": [
+    "Float.MatExp.expMatZonoSum"
+   ],
+   "theorems": [
+    "Float.MatExp.expMatZonoSum_outer"
+   ]
+  },
+  "intervalMatrix.expmSum": {
+   "status": "proven",
+   "reason": "CORA.cpp's series in its order, the powers, the scaling and the exponential remainder of the proven operations; `none` without halvings is refused",
+   "lean": [
+    "Float.MatExp.expIntervalSum"
+   ],
+   "theorems": [
+    "Float.MatExp.expIntervalSum_outer"
+   ]
+  },
+  "global.withinTol": {
+   "status": "reals",
+   "reason": "`Float.withinTolQuot`, CORA.cpp's three tests, generic in the scalar: at the reals it answers true exactly if the numbers are within tol absolutely or relative to the smaller magnitude, or equal. The difference and the quotient at round-to-nearest are not covered",
+   "lean": [
+    "Float.withinTolQuot"
+   ],
+   "theorems": [
+    "Float.withinTolQuot_iff"
+   ]
+  },
+  "interval.cosExtrema": {
+   "status": "reals",
+   "flags": [
+    "dtype:elemOverride"
+   ],
+   "reason": "`Float.Interval.cosExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every cosine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
+   "lean": [
+    "Float.Interval.cosExtrema"
+   ],
+   "theorems": [
+    "Float.Interval.mem_cosExtrema"
+   ]
+  },
+  "interval.sinExtrema": {
+   "status": "reals",
+   "flags": [
+    "dtype:elemOverride"
+   ],
+   "reason": "`Float.Interval.sinExtrema`, CORA.cpp's formula, generic in the scalar: at the reals the box holds every sine of the points. The machine's cosine, ceiling and sums at round-to-nearest are not covered",
+   "lean": [
+    "Float.Interval.sinExtrema"
+   ],
+   "theorems": [
+    "Float.Interval.mem_sinExtrema"
+   ]
+  },
   "zonotope.containsBox": {
    "status": "proven",
    "reason": "the handler runs `Zonotope.containsZonotopeBox`: true means the box holds the set, decided exactly",
@@ -438,9 +592,14 @@
    "reason": "a constant: `inf` (0 for the zero direction), computed inline; the support function of R^n"
   },
   "fullspace.vertices": {
-   "status": "unproven",
-   "reason": "the corners are computed inline in the handler; no theorem",
-   "lean": []
+   "status": "proven",
+   "reason": "the handler prints `Fullspace.vertexIsTop`, the sign pattern of the corners `Fullspace.vertices` (`vertices_eq_vertexIsTop`); nothing rounds",
+   "lean": [
+    "Real.Fullspace.vertexIsTop"
+   ],
+   "theorems": [
+    "Real.Fullspace.vertices_eq_vertexIsTop"
+   ]
   },
   "global.expr": {
    "status": "unproven",
@@ -901,10 +1060,14 @@
    "lean": []
   },
   "neuralNetwork.computeFGSMAttack": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "proven",
+   "reason": "the handler runs `IntervalChain.fgsmAttack` on `IntervalChain.ofReluLayers` (ReLU and identity, `ofReluLayers_encloses`); `fgsmAttack_backprop` needs no smoothness: it encloses the step along CORA's backpropagated gradient",
    "lean": [
     "Float.IntervalChain.fgsmAttack"
+   ],
+   "theorems": [
+    "Float.IntervalChain.fgsmAttack_backprop",
+    "Float.IntervalChain.ofReluLayers_encloses"
    ]
   },
   "neuralNetwork.evaluate": {
@@ -961,10 +1124,14 @@
    "lean": []
   },
   "neuralNetwork.getInputNeuronOrder": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "proven",
+   "reason": "the sensitivity order runs `IntervalChain.getInputNeuronOrder` on `ofReluLayers`: `getInputNeuronOrder_backprop` (the order by CORA's backpropagated sensitivity, ReLU chains included); 'in-order' and 'snake' are permutations computed by the handler (`snakeOrder`)",
    "lean": [
     "Float.IntervalChain.getInputNeuronOrder"
+   ],
+   "theorems": [
+    "Float.IntervalChain.getInputNeuronOrder_backprop",
+    "Float.IntervalChain.ofReluLayers_encloses"
    ]
   },
   "neuralNetwork.getNumNeurons": {
@@ -992,10 +1159,13 @@
    "lean": []
   },
   "neuralNetwork.normalForm": {
-   "status": "conditional",
-   "reason": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "status": "proven",
+   "reason": "the handler runs `WeightNetwork.normalForm` on the weights as boxes; the activations are carried along unread, so `normalForm_encloses` applies with any relation between them",
    "lean": [
     "Float.WeightNetwork.normalForm"
+   ],
+   "theorems": [
+    "Float.WeightNetwork.normalForm_encloses"
    ]
   },
   "neuralNetwork.prepareForZonoBatchEval": {
@@ -1570,13 +1740,6 @@
    "theorems": [
     "ReachSetAnalyzer.signals_spec",
     "ReachSetAnalyzer.signals_mapTime"
-   ]
-  },
-  "stl.assignIdentifiers": {
-   "status": "unproven",
-   "reason": "only `assignIdentifiers_toReal` (commutes with the real definition) and a membership fact; no theorem says what the numbering satisfies",
-   "lean": [
-    "STL.Tree.assignIdentifiers"
    ]
   },
   "stl.getClauses": {
@@ -3189,6 +3352,433 @@
    "theorems": [
     "NonlinearReset.liftCora_bind"
    ]
+  },
+  "linearReset.synchronize": {
+   "status": "reals",
+   "reason": "`LinearReset.synchronizeCora`, generic in the scalar: the sum of the resets plus the identity on the states that keep their values. The theorem is stated at the reals; the sums are rounded",
+   "lean": [
+    "LinearReset.synchronizeCora"
+   ],
+   "theorems": [
+    "LinearReset.synchronizeCora_apply"
+   ]
+  },
+  "nonlinearReset.resolve": {
+   "status": "reals",
+   "reason": "`NonlinearReset.resolveCora`, generic in the scalar: its expressions read every input slot at its binding. The theorem is stated at the reals; the expressions are evaluated rounded",
+   "lean": [
+    "NonlinearReset.resolveCora"
+   ],
+   "theorems": [
+    "NonlinearReset.resolveCora_apply"
+   ]
+  },
+  "parallelHybridAutomaton.mergeFlows": {
+   "status": "reals",
+   "reason": "`ParallelHybridAutomaton.mergeFlowsLinearCora`, generic in the scalar: its matrices give at every component's states its flow at the bound inputs (states bound to distinct joint states). The theorem is stated at the reals; the sums of the merge are rounded",
+   "lean": [
+    "ParallelHybridAutomaton.mergeFlowsLinearCora"
+   ],
+   "theorems": [
+    "ParallelHybridAutomaton.mergeFlowsLinearCora_bind"
+   ]
+  },
+  "parallelHybridAutomaton.mergeTransitionSets": {
+   "status": "reals",
+   "reason": "`ParallelHybridAutomaton.mergeTransitionSetsCora`, generic in the scalar: guards and resets are the participants' at the bound states, the others kept (error-free guards, states bound to distinct joint states). The theorem is stated at the reals; the sums are rounded",
+   "lean": [
+    "ParallelHybridAutomaton.mergeTransitionSetsCora"
+   ],
+   "theorems": [
+    "ParallelHybridAutomaton.mergeTransitionSetsCora_bind"
+   ]
+  },
+  "capsule.build": {
+   "status": "constructor",
+   "reason": "the structure `Capsule`: the reply is the object CORALean builds of the raw fields, and Float.Capsule.interval on it, which is proven",
+   "lean": [
+    "Float.Capsule.interval"
+   ],
+   "theorems": [
+    "Float.Capsule.interval_contains"
+   ]
+  },
+  "ellipsoid.build": {
+   "status": "constructor",
+   "reason": "the structure `Ellipsoid`: the reply is the object CORALean builds of the raw fields, and Float.Ellipsoid.interval on it, which is proven",
+   "lean": [
+    "Float.Ellipsoid.interval"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.interval_contains"
+   ]
+  },
+  "interval.build": {
+   "status": "constructor",
+   "reason": "the structure `Interval`: the reply is the object CORALean builds of the raw fields, and Float.Interval.center on it, which is proven",
+   "lean": [
+    "Float.Interval.center"
+   ],
+   "theorems": [
+    "Float.Interval.centerLo_le",
+    "Float.Interval.center_ge",
+    "Float.Interval.center_mem_centerBox",
+    "Float.Interval.center_mem_centerBoxMat"
+   ]
+  },
+  "conZonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `ConZonotope` with its factor polytope: the reply is the object CORALean builds of the raw fields, and Float.ConZonotope.mtimes on it, which is proven",
+   "lean": [
+    "Float.ConZonotope.mtimes"
+   ],
+   "theorems": [
+    "Float.ConZonotope.mtimes_outer",
+    "Transition.jumpFloat_outer_conZonotope"
+   ]
+  },
+  "zonoBundle.build": {
+   "status": "constructor",
+   "reason": "the structure `ZonoBundle`: the reply is the object CORALean builds of the raw fields, and Float.ZonoBundle.interval on it, which is proven",
+   "lean": [
+    "Float.ZonoBundle.interval",
+    "Float.ZonoBundle.intervalAll"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.intervalAll_contains",
+    "Float.ZonoBundle.intervalAll_contains_intervalSupportFunc",
+    "Float.ZonoBundle.interval_contains"
+   ]
+  },
+  "matZonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `Zonotope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.matInterval on it, which is proven",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
+  },
+  "matPolytope.build": {
+   "status": "constructor",
+   "reason": "the structure `VPolytope` of matrices: the reply is the object CORALean builds of the raw fields, and Float.VPolytope.vec on it, which is proven",
+   "lean": [
+    "Float.VPolytope.vec"
+   ],
+   "theorems": [
+    "Float.VPolytope.vec_exact"
+   ]
+  },
+  "partition.build": {
+   "status": "constructor",
+   "reason": "the structure `GridPartition` of its dividers: the reply is the object CORALean builds of the raw fields, and Float.GridPartition.cellIntervals on it, which is proven",
+   "lean": [
+    "Float.GridPartition.cellIntervals"
+   ],
+   "theorems": [
+    "Float.GridPartition.cellPolytopes_exact",
+    "Float.GridPartition.cellZonotopes_contains"
+   ]
+  },
+  "linearSys.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearSys`: the reply is the object CORALean builds of the raw fields, and LinearSys.canonicalFormFloat on it, which is proven",
+   "lean": [
+    "LinearSys.canonicalFormFloat"
+   ],
+   "theorems": [
+    "LinearSys.canonicalFormFloat_output_outer",
+    "LinearSys.canonicalFormFloat_state_outer"
+   ]
+  },
+  "transition.build": {
+   "status": "constructor",
+   "reason": "the structure `Transition` of a guard, a linear reset without input and a target: the reply is the object CORALean builds of the raw fields, and Transition.jump on it, which is proven",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "zonotope.build": {
+   "status": "constructor",
+   "reason": "the structure `Zonotope`: the reply is the object CORALean builds of the raw fields, and Float.Zonotope.interval on it, which is proven",
+   "lean": [
+    "Float.Zonotope.interval"
+   ],
+   "theorems": [
+    "Float.Zonotope.interval_contains"
+   ]
+  },
+  "linearSysDT.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearSysDT`: the reply is the object CORALean builds of the raw fields, and LinearSysDT.reach on it, which is proven",
+   "lean": [
+    "LinearSysDT.reach"
+   ],
+   "theorems": [
+    "LinearSysDT.reach_one_outer"
+   ]
+  },
+  "linearARX.build": {
+   "status": "constructor",
+   "reason": "the structure `LinearARX`: the reply is the object CORALean builds of the raw fields, and LinearARX.reachFloat on it, which is proven",
+   "lean": [
+    "LinearARX.reachFloat"
+   ],
+   "theorems": [
+    "LinearARX.reachFloat_outer"
+   ]
+  },
+  "spectraShadow.build": {
+   "status": "constructor",
+   "reason": "the structure `SpectraShadow`: the reply is the shadow of the raw fields, and `Float.SpectraShadow.project` of it, which is proven",
+   "lean": [
+    "Float.SpectraShadow.project"
+   ],
+   "theorems": [
+    "Float.SpectraShadow.project_outer"
+   ]
+  },
+  "taylm.build": {
+   "status": "constructor",
+   "reason": "`Float.Interval.taylm`: the models as CORALean stores them, field by field, and the range of each",
+   "lean": [
+    "Float.Interval.taylm"
+   ],
+   "theorems": [
+    "Float.Interval.taylm_contains"
+   ]
+  },
+  "atomicProposition.build": {
+   "status": "constructor",
+   "reason": "the structure `AtomicProposition`: set, dimensions and locations of the raw fields, and `evaluatePoint` of it, which is proven",
+   "lean": [
+    "AtomicProposition.evaluatePoint"
+   ],
+   "theorems": [
+    "AtomicProposition.evaluatePoint_sound"
+   ]
+  },
+  "partition.intersectingCells": {
+   "status": "reals",
+   "reason": "`Float.GridPartition.intersectingCells`, CORA.cpp's comparisons generic in the scalar; the theorem is at the reals, where the comparisons with the widened box are exact",
+   "lean": [
+    "Float.GridPartition.intersectingCells"
+   ],
+   "theorems": [
+    "GridPartition.intersectingCells_real"
+   ]
+  },
+  "markovChain.markovchain": {
+   "status": "reals",
+   "reason": "`MarkovChain.columnsFloat`: the stored columns give the matrix back, stated at the reals",
+   "lean": [
+    "MarkovChain.columnsFloat"
+   ],
+   "theorems": [
+    "MarkovChain.columnsFloat_dense"
+   ]
+  },
+  "markovChain.build": {
+   "status": "reals",
+   "reason": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
+   "lean": [
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    "MarkovChain.sharesFloat_eq"
+   ]
+  },
+  "markovChain.stretch": {
+   "status": "reals",
+   "reason": "`MarkovChain.stretchFloat`, CORA.cpp's sums generic in the scalar; at the reals the power and the mean",
+   "lean": [
+    "MarkovChain.stretchFloat"
+   ],
+   "theorems": [
+    "MarkovChain.stretchFloat_eq"
+   ]
+  },
+  "markovChain.convertTransitionMatrix": {
+   "status": "reals",
+   "reason": "`MarkovChain.convertFloat`, CORA.cpp's weights and blocks generic in the scalar; at the reals the exact matrices",
+   "lean": [
+    "MarkovChain.convertFloat"
+   ],
+   "theorems": [
+    "MarkovChain.convertFloat_eq"
+   ]
+  },
+  "nonlinearSysDT.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinearARX.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinDASys.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinParamSys.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "nonlinearReset.build": {
+   "status": "constructor",
+   "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
+   "lean": [
+    "NonlinearSysDT.simulateDynExpr"
+   ],
+   "theorems": [
+    "NonlinearSysDT.mem_simulateDynExpr"
+   ]
+  },
+  "location.build": {
+   "status": "constructor",
+   "reason": "the structure `Location` of the raw fields, field by field, and its flow and resets at a point set by the proven jump",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "hybridAutomaton.build": {
+   "status": "constructor",
+   "reason": "every location as in `location.build`",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "linProbSys.build": {
+   "status": "constructor",
+   "reason": "the three matrices as CORALean's noisy system takes them, and the image of a set under `A` by the proven jump",
+   "lean": [
+    "Transition.jump",
+    "Transition.jumpFloat"
+   ],
+   "theorems": [
+    "HybridAutomaton.isInvariant_of_enclosure_cut",
+    "Transition.jumpFloat_outer",
+    "Transition.jumpFloat_outer_conZonotope",
+    "Transition.jump_outer"
+   ]
+  },
+  "linParamSys.build": {
+   "status": "constructor",
+   "reason": "the matrix zonotope, `B` and `c` of the raw fields, and the interval matrix, which is proven",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
+  },
+  "linearSys.isequal": {
+   "status": "reals",
+   "reason": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    "LinearSys.isequalFloat_iff"
+   ]
+  },
+  "linearReset.isequal": {
+   "status": "reals",
+   "reason": "CORA.cpp's comparison of the stored fields, generic in the scalar and run on floats; at the reals it answers whether every field agrees within the tolerance",
+   "lean": [
+    "LinearSys.isequalFloat"
+   ],
+   "theorems": [
+    "LinearSys.isequalFloat_iff"
+   ]
+  },
+  "markovChain.simulate": {
+   "status": "reals",
+   "reason": "CORA.cpp's step of the driven chain, generic in the scalar and run on floats; at the reals the states move by the chain of their input and the change of the inputs keeps the probability of every state, its weights being `Gamma`",
+   "lean": [
+    "MarkovChain.driveStepFloat",
+    "MarkovChain.inputChangeFloat"
+   ],
+   "theorems": [
+    "MarkovChain.driveStepFloat_keeps",
+    "MarkovChain.inputChangeFloat_eq"
+   ]
+  },
+  "markovChain.marginal": {
+   "status": "reals",
+   "reason": "CORA.cpp's sums, generic in the scalar and run on floats; at the reals the probability of a segment is the sum over its cells and the inputs",
+   "lean": [
+    "MarkovChain.marginalFloat"
+   ],
+   "theorems": [
+    "MarkovChain.marginalFloat_eq"
+   ]
+  },
+  "interval.gridPoints": {
+   "status": "reals",
+   "reason": "CORA.cpp's grid, generic in the scalar and run on floats; at the reals every point lies in the box",
+   "lean": [
+    "Float.Interval.gridPoints"
+   ],
+   "theorems": [
+    "Float.Interval.gridPoints_mem"
+   ]
+  },
+  "matZonotope.dependentTerms": {
+   "status": "reals",
+   "reason": "CORA.cpp's terms, generic in the scalar and run on floats; at the reals the two matrix zonotopes hold the square and the second order sum of every member",
+   "lean": [
+    "MatExp.dependentTermsMatZonoFloat"
+   ],
+   "theorems": [
+    "MatExp.dependentTermsMatZonoFloat_outer"
+   ]
   }
  },
  "trivial": {
@@ -3429,6 +4019,8 @@
   ]
  },
  "row_limits": {
+  "contSet/zonotope/reduceUnderApprox": "the method 'sum', the only one CORA.cpp's proven path runs",
+  "nn/neuralNetwork/computePGDAttack": "a counterexample found is one; finding none proves nothing",
   "contSet/zonotope/priv_reducePCA": "order 1 (the default); a higher order keeps the generators that CORA.cpp selects beside the certified box of the others, and their sum is not compared",
   "coracpp/neuralNetwork/verify_relu_bab": "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or with a slot for every neuron: the oracle does not take these steps with fewer slots",
   "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
@@ -3574,7 +4166,27 @@
   "contSet/ellipsoid/spectraShadow": "a nonempty ellipsoid",
   "contSet/capsule/spectraShadow": "a nonempty capsule",
   "contSet/polytope/spectraShadow": "a polytope given by its halfspaces and equalities",
-  "hybridDynamics/transition/lift": "a polytope guard and a linear reset"
+  "hybridDynamics/transition/lift": "a polytope guard and a linear reset",
+  "hybridDynamics/linearReset/linearReset": "a reset without an input matrix, as the reset of a transition",
+  "contDynamics/linearSys/linearSys": "every matrix and vector given; the defaults of absent ones are not compared",
+  "contDynamics/linearSysDT/linearSysDT": "every matrix and vector given; the defaults of absent ones are not compared",
+  "contSet/conZonotope/conZonotope": "equality constraints A, b",
+  "others/partition/partition": "given dividers; the even cuts of a box are not compared with a construction of CORALean",
+  "contSet/taylm/taylm": "the models of an interval",
+  "specification/atomicProposition/atomicProposition": "a box as the set, with given dimensions",
+  "contSet/spectraShadow/spectraShadow": "matrices with a center and generators, all given",
+  "contSet/zonoBundle/contains_": "zonotope and box operands, without a tolerance",
+  "others/markovchain/markovchain": "a chain of given transition matrices",
+  "others/markovchain/stretch": "chains whose states all have transitions",
+  "contDynamics/nonlinearSysDT/nonlinearSysDT": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinearARX/nonlinearARX": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinDASys/nonlinDASys": "functions given as expressions: the sizes and the values at a point",
+  "contDynamics/nonlinParamSys/nonlinParamSys": "functions given as expressions: the sizes and the values at a point",
+  "hybridDynamics/nonlinearReset/nonlinearReset": "functions given as expressions: the sizes and the values at a point",
+  "hybridDynamics/location/location": "linear flows without inputs, polytope invariant and guards, linear resets",
+  "hybridDynamics/hybridAutomaton/hybridAutomaton": "locations as of location",
+  "contDynamics/linParamSys/linParamSys": "matrix zonotope, B and c, all given",
+  "contDynamics/linProbSys/linProbSys": "A, B and C, all given"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",

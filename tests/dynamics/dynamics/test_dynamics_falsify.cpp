@@ -16,6 +16,7 @@
 // PROPERTY: contDynamics/@nonlinearSys/falsify.m
 // CORA: contDynamics/@nonlinearSysDT/falsify.m
 // CORA: hybridDynamics/@hybridAutomaton/falsify.m
+// PROPERTY: hybridDynamics/@hybridAutomaton/falsify.m
 // PROPERTY: contDynamics/@nonlinearSysDT/falsify.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -312,6 +313,17 @@ void hybrid() {
     mixed.dynamics = "other";
     check(test::raises([&] { (void)falsify(ball, up, {after}, mixed); }, Error::not_supported),
           "no such dynamics");
+    // random heights: below the bounce a run is found, above the start none
+    Rng rng(9);
+    for (int t = 0; t < 4; ++t) {
+        FalsifyOptions o;
+        o.max_time = 10;
+        const double low = rng.uniform(0.2, 0.5), above = rng.uniform(1.3, 3.0);
+        const FalsifyResult found = falsify(ball, p, {high(low)}, o);
+        check(found.falsified && found.robustness < 0, "random: a height after the bounce");
+        o.max_time = 0.5;
+        check(!falsify(ball, p, {high(above)}, o).falsified, "random: above the start");
+    }
     check(test::raises([&] { (void)falsify(ball, p, {high(1.0)}, {}, 3); }, Error::wrong_value),
           "no such location");
 }

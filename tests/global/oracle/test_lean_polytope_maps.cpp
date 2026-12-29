@@ -23,6 +23,7 @@
 // ORACLE: contSet/@polytope/projectHighDim.m
 // ORACLE: contSet/@polytope/mtimes.m
 // ORACLE: contSet/@polytope/plus.m
+// ORACLE: contSet/@polytope/private/priv_plus_minus_vector.m
 // ORACLE: contSet/@polytope/or.m
 // ORACLE: contSet/@polytope/project.m
 // ORACLE: contSet/@polytope/supportFunc_.m

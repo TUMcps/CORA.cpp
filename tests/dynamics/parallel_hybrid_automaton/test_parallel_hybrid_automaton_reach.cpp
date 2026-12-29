@@ -16,6 +16,7 @@
 // CORA: hybridDynamics/@location/instantReset.m
 // PROPERTY: hybridDynamics/@parallelHybridAutomaton/reach.m
 // PROPERTY: hybridDynamics/@location/instantReset.m
+// PROPERTY: hybridDynamics/@parallelHybridAutomaton/private/priv_checkLivelock.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -24,6 +25,7 @@
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/dynamics/trajectory/trajectory.h"
@@ -193,6 +195,55 @@ void livelock_stops() {
     check(L.branches.size() == 3 && !L.branches.back().completed, "priv_checkLivelock: stops");
 }
 
+/// Random chains of instant jumps that end in a cycle: the analysis stops as not completed exactly
+/// when a location comes back at the same time, after each location once. A jump that waits for its
+/// guard passes time, so the same cycle with one such jump is no livelock and reaches the horizon.
+void random_cycles_of_jumps() {
+    Rng rng(32);
+    const Polytope full = Polytope::inf(2);
+    for (int t = 0; t < 12; ++t) {
+        // count locations; the last jumps back to `back`
+        const int64_t count = 1 + t % 4;
+        const int64_t back = int64_t(rng.uniform(0, 1) * double(count)) % count;
+        const int64_t start = int64_t(rng.uniform(0, 1) * double(count)) % count;
+        std::vector<Location> instant, waiting;
+        for (int64_t i = 0; i < count; ++i) {
+            const int64_t next = i + 1 < count ? i + 1 : back;
+            const std::string name = "l" + std::to_string(i);
+            const std::vector<double> w{rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1)};
+            instant.push_back(test::box_location(name, {0, 0}, full, w, next));
+            // x1' = 1 from 0: the guard x1 = 0.5 is met after the time 0.5, the reset sets x1 = 0
+            waiting.push_back(
+                Location(name, Polytope(Interval(vec({-1, -1}), vec({1, 1}))),
+                         {Transition(test::plane({1, 0}, 0.5),
+                                     LinearReset(Tensor::from_data({0, 0, 0, 1}, {2, 2})), next)},
+                         LinearSys(Tensor::zeros({2, 2}), Tensor::zeros({2, 1})), vec({1, 0})));
+        }
+        const ParallelReachProblem problem{
+            .initial_set = Zonotope(vec({0, 0}), Tensor::from_data({0.01, 0, 0, 0.01}, {2, 2})),
+            .start_locations = {start},
+            .t_final = 1.8};
+        const HybridReachSet L =
+            ParallelHybridAutomaton("l", {HybridAutomaton("loop", instant)}, {{InputBind{-1, 0}}})
+                .reach(problem, test::hybrid_alg());
+        // every location from the start to the end of the chain once, the cycle's first one twice
+        const int64_t visited = start <= back ? count - start : count - back;
+        bool stops = int64_t(L.branches.size()) == visited + 1 && !L.branches.back().completed;
+        for (std::size_t b = 0; stops && b + 1 < L.branches.size(); ++b) {
+            stops = L.branches[b].completed && L.branches[b].time_point_times[0][1] == 0.0;
+        }
+        check(stops, "priv_checkLivelock: a cycle without progress stops");
+        const HybridReachSet P =
+            ParallelHybridAutomaton("w", {HybridAutomaton("loop", waiting)}, {{InputBind{-1, 0}}})
+                .reach(problem, test::hybrid_alg());
+        bool runs = P.branches.size() >= 3;
+        for (const ReachSet<Set> &b : P.branches) {
+            runs = runs && b.completed;
+        }
+        check(runs, "priv_checkLivelock: a cycle with progress in time runs on");
+    }
+}
+
 /// The method zonoGirard refuses a halfspace guard.
 void halfspace_guard_refused() {
     const HybridAutomaton H(
@@ -261,6 +312,7 @@ int main() {
     refusals_and_final_locations();
     cora_instant_transitions();
     livelock_stops();
+    random_cycles_of_jumps();
     halfspace_guard_refused();
     checks_off();
     return test::finish("parallel hybrid automaton: reach");

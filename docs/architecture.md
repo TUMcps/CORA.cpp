@@ -138,7 +138,8 @@ MCP server, reads as easily as a person reads `cora.help`.
   gradient of a Tensor operation from `ops.def`.
 - A guarantee is the docstring's claim, `proof` is what is proven. A function's page holds `proof`:
   `status` (`proven`, `conditional`, `unproven`, `none`), `reason`, `limits` (what a proven result
-  is restricted to, from the `limits` of the decisions), the CORALean `theorems` and
+  is restricted to, from the `limits` of the decisions; "except for rounding errors" where the theorem
+  is about exact arithmetic), the CORALean `theorems` and
   `coralean_commit`, per row of the coverage table (with its oracle operations) and per variant (an algorithm, a
   value of `method` or `type`).
   The status of the whole is the weakest, so that one proven variant does not make an operation

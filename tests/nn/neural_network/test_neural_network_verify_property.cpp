@@ -319,6 +319,10 @@ std::vector<std::pair<std::string, NnVerifyOptions>> aux_strategies() {
     phase2.dual_certificate = true;
     phase2.num_relu_constraints = 8;
     s.emplace_back("phase 2", phase2);
+    // the slopes of the zonotope's lines, as for acasxu
+    NnVerifyOptions slopes = vnncomp_options("property");
+    slopes.alpha_method = "zonotope";
+    s.emplace_back("zonotope slopes", slopes);
     // the ReLU-split branch and bounds
     NnVerifyOptions crown = vnncomp_options("property");
     crown.refinement_method = "crown-bab";

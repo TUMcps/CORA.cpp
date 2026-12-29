@@ -13,7 +13,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/reachInner.m
-// ORACLE: contSet/@zonotope/reduceUnderApprox.m
+// ORACLE: contSet/@zonotope/reduceUnderApprox.m [reals]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

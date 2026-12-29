@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   28-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -112,6 +112,10 @@ class ConZonotope {
     /// The enclosure of this set and M * this + cz2 (the oracle's `enclose`).
     ConZonotope enclose(const Tensor &M, const ConZonotope &cz2) const;
 
+    /// The enclosure of this set and cz2, a linear image with its constraints on the common
+    /// factors, as CORA.cpp's (`conZonotope.encloseShared`).
+    ConZonotope enclose_shared(const ConZonotope &cz2) const;
+
     /// The zonotope-like strips |C x - y| <= phi at the gain Lambda.
     ConZonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                 const Tensor &Lambda) const;
@@ -145,6 +149,13 @@ class ConZonotope {
 
     /// The image under the quadratic map with the matrices Q.
     ConZonotope quad_map(const std::vector<Tensor> &Q) const;
+
+    /// CORA.cpp's quad_map of the stored factors (`conZonotope.quadMapTri`): a set with
+    /// constraints is rescaled first (`rescale_iter`).
+    ConZonotope quad_map_tri(const std::vector<Tensor> &Q) const;
+
+    /// The cubic map with one generator per monomial (`conZonotope.cubMapMerged`).
+    ConZonotope cub_map_merged(const std::vector<std::vector<Tensor>> &T) const;
 
     /// The halves of the set cut at the center of the interval in coordinate dim.
     std::pair<ConZonotope, ConZonotope> split(int64_t dim) const;

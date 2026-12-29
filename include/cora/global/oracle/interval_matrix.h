@@ -113,6 +113,21 @@ class IntervalMatrix {
     /// from a bound of the norm (coarser than CORA's exponentialRemainder).
     Interval expm_independent(int64_t max_order) const;
 
+    /// CORA.cpp's series with the exponential remainder (`intervalMatrix.expmSum`).
+    Interval expm_sum(int64_t max_order) const;
+
+    /// CORA.cpp's series with dependent second-order terms (`intervalMatrix.expmDependent`).
+    Interval expm_dependent(int64_t max_order) const;
+
+    /// CORA.cpp's Taylor, Horner and scaling and squaring enclosures
+    /// (`intervalMatrix.expmSeries`), none where the series does not converge.
+    std::optional<Interval> expm_series(int64_t max_order, int64_t style, int64_t scaling) const;
+
+    /// The two parts of the series split at `order`: independent or dependent terms
+    /// (`intervalMatrix.expmIndMixedSum`, `expmMixedSum`).
+    std::pair<Interval, Interval> expm_split(bool dependent, int64_t order,
+                                             int64_t max_order) const;
+
     /// [-W, W] with W >= e^|A| - sum_{i <= max_order} |A|^i / i! (CORA's exponentialRemainder),
     /// e^|A| by scaling and squaring; none where no halving count below 128 exists.
     std::optional<Interval> exponential_remainder(int64_t max_order) const;
