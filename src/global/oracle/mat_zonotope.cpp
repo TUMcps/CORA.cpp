@@ -127,9 +127,8 @@ std::pair<MatZonotope, Interval> MatZonotope::expm_split(int64_t order, int64_t 
 
 std::pair<MatZonotope, Interval> MatZonotope::expm_mixed_sum(double r, int64_t order,
                                                              int64_t max_order) const {
-    const Reply reply =
-        ask("matZonotope.expmMixedSum",
-            {{"mZ", *this}, {"r", r}, {"order", order}, {"maxOrder", max_order}});
+    const Reply reply = ask("matZonotope.expmMixedSum",
+                            {{"mZ", *this}, {"r", r}, {"order", order}, {"maxOrder", max_order}});
     return {reply.get<MatZonotope>("mZ"), reply.get<Interval>("IM")};
 }
 

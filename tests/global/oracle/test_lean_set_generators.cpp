@@ -14,6 +14,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "constructor_testing.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -37,6 +39,7 @@ int main() {
         return 0;
     }
 
+    // the stored generators, one per row here and one per column in CORALean
     oracle::run("zonotope.build", [](oracle::Random &rnd) {
         for (const int64_t m : {0, 1, 4}) {
             const Tensor c = rnd.point(3), G = rnd.matrix(3, m);
@@ -47,6 +50,7 @@ int main() {
                          reply.member("Z"), "G");
         }
     });
+    // the constraints do not change the generators; the identity map returns the object as built
     oracle::run("conZonotope.build", [](oracle::Random &rnd) {
         for (const int64_t m : {1, 5}) {
             const Tensor c = rnd.point(3), G = rnd.matrix(3, m), A = rnd.matrix(2, m),

@@ -82,6 +82,7 @@ void aux_check(oracle::Random &rnd, const std::string &op, const PolyZonotope &S
         }
         pts.push(lean::wire_scalars(pt));
     }
+    // the set, the variable of every factor and the points
     const lean::Wire set{lean::PolyZonotope(S)};
     Json request = Json::object();
     request.set("op", "polyZonotope." + op).set("dtype", set.dtype).set("P", set.json);
@@ -90,6 +91,7 @@ void aux_check(oracle::Random &rnd, const std::string &op, const PolyZonotope &S
     if (op == "addedTermsHessian") {
         request.set("first", lean::Wire(int64_t(vars.size())).json);
     }
+    // every entry of the matrix at every point
     const Json reply = lean::call(request);
     for (std::size_t q = 0; q < points.size(); ++q) {
         test::check(reply.at("m")[q].size() == M.size(), op + ": the rows");

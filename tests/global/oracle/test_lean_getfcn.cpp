@@ -49,6 +49,7 @@ using Vars = std::vector<Expr>;
 /// The steps of the program that build the expression e; the last one is e.
 int aux_emit(Program &p, const Expr &e) {
     const ExprView v = e.view();
+    // the operands first, so that a step refers to earlier ones only
     switch (v.op) {
     case ExprOp::constant:
         return p.c(v.value);
@@ -70,6 +71,7 @@ int aux_emit(Program &p, const Expr &e) {
         const int a = aux_emit(p, v.a), b = aux_emit(p, v.b);
         return p.rdivide(a, b);
     }
+    // the operations of one operand
     case ExprOp::neg:
         return p.neg(aux_emit(p, v.a));
     case ExprOp::pow:
@@ -94,6 +96,7 @@ Vars aux_vars(int first, int k) {
 /// the points, one row of all variables each.
 void aux_check(const std::string &what, const Vars &f,
                const std::vector<std::vector<double>> &points, const Tensor &mine) {
+    // one program for all components, which shares nothing between them
     Program p;
     std::vector<int> steps;
     for (const Expr &e : f) {
@@ -108,11 +111,13 @@ void aux_check(const std::string &what, const Vars &f,
                                             .set("dtype", "nearest")
                                             .set("program", p.steps)
                                             .set("points", pts));
+    // one component at a time, over all points
     const std::vector<double> got = mine.data();
     for (std::size_t i = 0; i < f.size(); ++i) {
         const std::vector<double> lean =
             cora::lean::read_scalars(reply.at("values")[std::size_t(steps[i])].at("v"));
         std::vector<double> column;
+        column.reserve(points.size());
         for (std::size_t q = 0; q < points.size(); ++q) {
             column.push_back(got[q * f.size() + i]);
         }

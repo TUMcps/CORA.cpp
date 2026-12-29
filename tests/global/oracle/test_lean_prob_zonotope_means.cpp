@@ -1,5 +1,4 @@
-// test_lean_prob_zonotope_means - the polytope and the vertices of a ProbZonotope against the
-// oracle
+// test_lean_prob_zonotope_means - polytope and vertices of a ProbZonotope against the oracle
 //
 // Both are of the zonotope of the means (CORA's polytope and vertices_ take probZ.Z): the facet
 // rows bit for bit with zonotope.polytope, the corners in the plane with zonotope.vertices.
@@ -17,7 +16,6 @@
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/prob_zonotope/prob_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
