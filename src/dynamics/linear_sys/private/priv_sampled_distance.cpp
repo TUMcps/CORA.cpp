@@ -77,6 +77,17 @@ std::pair<double, double> aux_mul(double a, double b, double c, double d) {
         aux_max(aux_max(mul_up(a, c), mul_up(a, d)), aux_max(mul_up(b, c), mul_up(b, d)))};
 }
 
+/// aux_mul by the signs of [a, b]: the products that can be the ends.
+std::pair<double, double> aux_mul_signed(double a, double b, double c, double d) {
+    if (a >= 0) {
+        return {mul_down(c >= 0 ? a : b, c), mul_up(d >= 0 ? b : a, d)};
+    }
+    if (b <= 0) {
+        return {mul_down(d >= 0 ? a : b, d), mul_up(c >= 0 ? b : a, c)};
+    }
+    return aux_mul(a, b, c, d);
+}
+
 /// Interval.matMul: each entry sums its products from the last index down.
 Box aux_mat_mul(const Box &A, const Box &B, std::size_t n) {
     Box out{Mat(n * n, 0.0), Mat(n * n, 0.0)};
@@ -88,7 +99,7 @@ Box aux_mat_mul(const Box &A, const Box &B, std::size_t n) {
                 continue;
             }
             for (std::size_t j = 0; j < n; ++j) {
-                const auto p = aux_mul(al, ah, B.lo[k * n + j], B.hi[k * n + j]);
+                const auto p = aux_mul_signed(al, ah, B.lo[k * n + j], B.hi[k * n + j]);
                 out.lo[i * n + j] = add_down(p.first, out.lo[i * n + j]);
                 out.hi[i * n + j] = add_up(p.second, out.hi[i * n + j]);
             }
@@ -132,6 +143,26 @@ double aux_factor(double row, double col) {
         }
     }
     return f;
+}
+
+/// |A| with every entry at least 1 / (m dt^2) for the largest entry m, but not above m: the
+/// balanced matrix times dt is then about 1, and is left alone where it already is.
+Mat aux_filled(const Mat &A, double dt) {
+    double most = 0;
+    for (const double a : A) {
+        most = aux_max(most, std::abs(a));
+    }
+    const double p = mul_up(mul_up(most, dt), dt);
+    double least = most;
+    if (0 < p) {
+        const double q = aux_div_up(1.0, p);
+        least = q <= most ? q : most;
+    }
+    Mat F(A.size());
+    for (std::size_t e = 0; e < A.size(); ++e) {
+        F[e] = aux_max(std::abs(A[e]), least);
+    }
+    return F;
 }
 
 /// MatExp.balanceScalesFloat: five sweeps of Osborne's balancing from unit scales.
@@ -304,7 +335,7 @@ std::optional<double> priv_sampled_distance(const Tensor &A, const Tensor &M, do
         return std::nullopt;
     }
     // 3. the ball of its exponential in the balanced norm
-    const Mat s = aux_balance(B, std::size_t(A.size(0) + M.size(1)));
+    const Mat s = aux_balance(aux_filled(B, dt), std::size_t(A.size(0) + M.size(1)));
     const auto ball = aux_scaled_ball(B, s, dt);
     // 4. none without a finite ball
     if (!ball) {
