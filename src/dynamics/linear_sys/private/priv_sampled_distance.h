@@ -29,7 +29,6 @@
 
 // CORA.cpp only: CORA takes the computed matrices as they are
 // CORALean: ContDynamics/LinearSys/Operations/SampledDistanceFloat.lean
-// CORA.cpp: coracpp/linearSys/sampled_distance
 
 #pragma once
 

@@ -1,3 +1,13 @@
+// priv_sampled_distance - see priv_sampled_distance.h
+
+// Authors:       Claude Sonnet 5.6
+// Written:       29-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORA takes the computed matrices as they are
+// CORALean: ContDynamics/LinearSys/Operations/SampledDistanceFloat.lean
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_sampled_distance.h"

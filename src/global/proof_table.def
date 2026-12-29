@@ -1651,13 +1651,6 @@ PROOF_OP(
     "",
     "")
 PROOF_OP(
-    "linearSys.splitStateMatrix",
-    conditional,
-    "a certificate of the kind `reals` only: with the rows of the exponential exact, a step of "
-    "the sampled system is the continuous solution after the sampling time for held inputs",
-    "",
-    "")
-PROOF_OP(
     "linearSys.standardSteps",
     unproven,
     "no theorem about `LinearSys.standardStepsFloat`; served at nearest only "
@@ -4270,10 +4263,10 @@ PROOF_ROW(
     "every matrix and vector given; the defaults of absent ones are not compared")
 PROOF_ROW(
     "contDynamics/linearSys/linearSysDT",
-    "the proven bound of the error is checked in the test only, so that it says nothing about "
-    "the matrices of a call",
-    "linearSys.sampledDistance linearSys.splitStateMatrix",
-    "")
+    "",
+    "linearSys.sampledDistance",
+    "the matrices of a step are, while linear programs are checked (on lean), refused unless "
+    "proven within 1e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/ne", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "contDynamics/linearSys/nonlinearSys",
@@ -4341,13 +4334,15 @@ PROOF_ROW(
     "contDynamics/linearSys/reachInner",
     "",
     "linearSys.reachInner",
-    "the matrix exponential of a step is taken as computed")
+    "the matrix exponential of a step is, while linear programs are checked (on lean), refused "
+    "unless proven within 1e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW(
     "contDynamics/linearSys/simulate",
     "",
     "linearSys.simulateExact",
-    "the states, for inputs that are constant between the time points; the matrix exponential "
-    "of a step is taken as computed")
+    "the states, for inputs that are constant between the time points, of one system (not of a "
+    "batch); the matrix exponential of a step is, while linear programs are checked (on lean), "
+    "refused unless proven within 1e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
@@ -4369,10 +4364,10 @@ PROOF_ROW(
     "constrained zonotopes")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSys",
-    "the proven bound of the error is checked in the test only, so that it says nothing about "
-    "the matrices of a call",
+    "",
     "linearSys.sampledDistance",
-    "")
+    "the matrices of a step of the returned system are, while linear programs are checked (on "
+    "lean), refused unless proven within 1e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSysDT",
     "",
