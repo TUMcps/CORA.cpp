@@ -3,7 +3,8 @@
 // While the programs are checked, a measurement conforms only if factors of the sets are proved to
 // give a run to it. The flags are those of CORALean's LinearSysDT.conformCertified
 // (conformCertified_sound), which is handed the solver's factors: the finite horizon, and the
-// infinite one as the two finite ones of Corollary 1.
+// infinite one as the two finite ones of Corollary 1. The sets that conform and conf_synth_gray
+// synthesize hold every measurement, proved the same way.
 //
 // See also: LinearSysDT::isconform
 
@@ -13,12 +14,16 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSysDT/isconform_dyn.m [one-sided]
+// ORACLE: contDynamics/@linearSysDT/confSynth_dyn.m [one-sided]
+// ORACLE: contDynamics/@linearSysDT/confSynth_gray.m [one-sided]
 // ORACLE: contDynamics/@contDynamics/isconform.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys_dt/conf_synth_gray.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/json.h"
@@ -33,6 +38,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -232,6 +238,42 @@ void aux_infinite(oracle::Random &rnd) {
     }
 }
 
+/// The synthesized sets hold every measurement of the suite, and sets a tenth smaller do not.
+void aux_hold(const std::string &what, const LinearSysDT &sys, const Trajectory &suite,
+              const ReachProblem<> &sets) {
+    double size = 1.0;
+    for (const double y : suite.y()->data()) {
+        size = std::isnan(y) ? size : std::max(size, std::abs(y));
+    }
+    const std::vector<double> in = aux_flags(sys, suite, sets, 1e-7 * size);
+    test::check(std::count(in.begin(), in.end(), 1.0) == std::ptrdiff_t(in.size()),
+                what + ": every measurement");
+    ReachProblem<> less = sets;
+    for (std::optional<Zonotope> *Z :
+         {&less.initial_set, &less.input_set, &less.disturbance_set, &less.noise_set}) {
+        *Z = Zonotope((*Z)->center(), (*Z)->generators() * 0.9);
+    }
+    const std::vector<double> out = aux_flags(sys, suite, less, 1e-9);
+    test::check(std::count(out.begin(), out.end(), 0.0) > 0, what + ": smaller sets");
+}
+
+/// The sets of a system, and those of a family of systems with the parameter of least cost.
+void aux_synthesis(oracle::Random &rnd) {
+    const LinearSysDT sys = aux_system(rnd, true);
+    const ReachProblem<> P = aux_sets(rnd, true);
+    const Trajectory suite = aux_suite(rnd, sys, 3, 0.4);
+    const alg::ConformWhite alg{.constraints = "half"};
+    const ConformResult r = sys.conform(suite, P, alg);
+    test::check(r.feasible, "conform: a solution");
+    aux_hold("conform", sys, suite, r.sets);
+    const auto of = [&](const std::vector<double> &p) {
+        return LinearSysDT(sys.A() * p[0], sys.B(), sys.c(), sys.C(), sys.D(), sys.k(), sys.E(),
+                           sys.F(), kStep);
+    };
+    const ConfSynthGray g = conf_synth_gray(of, suite, P, {{0.75}, {0}, {0.5}, {1.5}, 20}, alg);
+    aux_hold("conf_synth_gray", g.sys, suite, g.result.sets);
+}
+
 } // namespace
 
 
@@ -245,6 +287,7 @@ int main() {
     const LinProgCheckScope checked("on");
     oracle::run("linearSysDT.conformExact", aux_finite);
     oracle::run("linearSysDT.conformExact", aux_infinite);
+    oracle::run("linearSysDT.conformExact", aux_synthesis);
     test::check(count_in > 10 && count_out > 10,
                 "both flags occur: " + std::to_string(count_in) + ", " + std::to_string(count_out));
     return test::finish("lean linear_sys_dt isconform");

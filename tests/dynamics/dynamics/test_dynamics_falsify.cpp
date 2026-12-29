@@ -34,6 +34,7 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -364,6 +365,12 @@ int main() {
     formulas();
     hybrid();
     refusals();
+    // while results are checked the violations are proved, and the verdicts are the same
+    const LinProgCheckScope checked("on");
+    linear();
+    nonlinear();
+    algorithms();
+    formulas();
     return test::finish("sampled falsify");
 }
 

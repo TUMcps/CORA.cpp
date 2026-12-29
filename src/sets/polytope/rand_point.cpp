@@ -4,7 +4,8 @@
 // point in a random direction (for an unbounded set along a random row). The "uniform" types are
 // walks from a "standard" point (priv_uniform_walk), for bounded sets; a set without an interior is
 // walked in its affine hull. "gaussian" is rand_point_gaussian. R^n gets Gaussian points, the empty
-// set none (0, n). The points are drawn from rng. Not a batch.
+// set none (0, n). The points are drawn from rng. Not a batch. While the programs are checked
+// (linprog_checked), the points of a halfspace form are proved to hold every row up to rounding.
 //
 // Syntax:
 //           p = P.rand_point();
@@ -48,6 +49,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/cont_set/private/priv_uniform_walk.h"
 #include "sets/polytope/private/priv.h"
 
@@ -241,6 +243,23 @@ Tensor aux_walk(const Polytope &P, const Host &host, const std::string &type, bo
 }
 
 
+/// num_samples points of a set that is neither empty nor R^n.
+Tensor aux_points(const Polytope &P, int64_t num_samples, const std::string &type, Rng &rng) {
+    // normal draws, those outside the set drawn again
+    if (type == "gaussian") {
+        return P.rand_point_gaussian(num_samples, 0.7, rng);
+    }
+    // the set on the host, and whether it is bounded
+    const Host host = aux_host(P);
+    const bool bounded = priv_polytope_solver_bounded(P);
+    // a walk, or a sampler call per point
+    return type.starts_with("uniform")
+               ? aux_walk(P, host, type, bounded, num_samples, rng)
+               : aux_matrix(P.is_h_rep() ? P.A() : P.V(), P.dim(),
+                            aux_samples(host, type, bounded, num_samples, rng));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the number of points is not positive, the type is unknown or not ported, or the
@@ -288,17 +307,14 @@ Tensor Polytope::rand_point(int64_t num_samples, const std::string &type, Rng &r
     if (priv_polytope_is_empty(*this)) {
         return like.zeros_like({0, dim()});
     }
-    // 4. normal draws, those outside the set drawn again
-    if (type == "gaussian") {
-        return rand_point_gaussian(num_samples, 0.7, rng);
-    }
-    // 5. the set on the host, and whether it is bounded
-    const Host host = aux_host(*this);
-    const bool bounded = priv_polytope_solver_bounded(*this);
-    // 6. a walk, or a sampler call per point
-    return type.starts_with("uniform")
-               ? aux_walk(*this, host, type, bounded, num_samples, rng)
-               : aux_matrix(like, dim(), aux_samples(host, type, bounded, num_samples, rng));
+    // 4. the points
+    Tensor points = aux_points(*this, num_samples, type, rng);
+    // 5. checked: they lie in the set
+    priv_require_proved([&] {
+        return is_v_rep() || priv_points_hold(priv_host_h(constraints()), priv_host_points(points),
+                                              kPointsProved);
+    });
+    return points;
 }
 
 Tensor Polytope::rand_point(int64_t num_samples, const std::string &type) const {

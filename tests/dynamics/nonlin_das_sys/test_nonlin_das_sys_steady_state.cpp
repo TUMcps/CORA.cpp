@@ -15,6 +15,7 @@
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
@@ -57,6 +58,19 @@ void the_steady_state_has_f_and_g_zero(const std::string &b) {
           b + ": a nonlinear steady state");
 }
 
+/// While results are checked, a steady state is proved to exist near the point; not where the
+/// Jacobian is singular, as at the double root of (x - 1)^2.
+void a_steady_state_is_proved(const std::string &b) {
+    const LinProgCheckScope checked("on");
+    the_steady_state_has_f_and_g_zero(b + ", checked");
+    const NonlinDASys twice(
+        [](const Vars &x, const Vars &, const Vars &) { return Vars{pow(x[0] - 1, 2)}; },
+        [](const Vars &, const Vars &y, const Vars &) { return Vars{y[0] - 1}; }, 1, 0, 1);
+    check(test::raises([&] { twice.steady_state(col(2.0), col(0.0), Tensor::zeros({0})); },
+                       Error::not_converged),
+          b + ": a double root is not proved");
+}
+
 /// Wrong arguments are described, and the checks can be switched off.
 void wrong_arguments_are_described(const std::string &b) {
     const NonlinDASys sys = linear_system();
@@ -77,6 +91,7 @@ void wrong_arguments_are_described(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         the_steady_state_has_f_and_g_zero(b);
+        a_steady_state_is_proved(b);
         wrong_arguments_are_described(b);
     });
     return test::finish("nonlinDASys steadyState");

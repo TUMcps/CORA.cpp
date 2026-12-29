@@ -3,7 +3,8 @@
 // Without constraints the center is c. With constraints it is c + G x, where x is the Chebyshev
 // center of the factor set {|x|_inf <= 1, A x = b}, taken in the null space of A if the set is
 // full-dimensional. An empty set gives NaN. Not a batch if there are constraints. A failed linear
-// program is Error::solver_issue.
+// program is Error::solver_issue. While the programs are checked (linprog_checked), the point is
+// proved to lie in the set up to rounding (priv_points_proved).
 //
 // Syntax:
 //           c = cz.center();
@@ -32,6 +33,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -101,7 +103,11 @@ Tensor ConZonotope::center_impl() const {
         return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
     }
     // 4. the products run on columns
-    return (is_full_dim() ? aux_center_full(*this) : aux_center_flat(*this, H)).squeeze(-1);
+    Tensor center =
+        (is_full_dim() ? aux_center_full(*this) : aux_center_flat(*this, H)).squeeze(-1);
+    // 5. checked: a point of the set
+    priv_require_proved([&] { return priv_points_proved(H, center); });
+    return center;
 }
 
 } // namespace cora::sets

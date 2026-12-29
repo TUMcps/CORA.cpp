@@ -33,6 +33,7 @@
 #include "cora/specification/specification.h"
 #include "cora/specification/stl.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
+#include "sets/polytope/private/priv.h"
 #include "specification/stl/private/priv_encode_milp.h"
 
 #include <algorithm>
@@ -240,6 +241,15 @@ std::vector<FalsifyRow> aux_all_rows(const Set &S) {
     return rows;
 }
 
+/// The specification of the window and the normalized rows, with the rows as given.
+FalsifySpec aux_spec(const Specification &spec, const TimeSpan &window,
+                     std::vector<FalsifyRow> rows) {
+    const bool unsafe = spec.type() == SpecType::unsafe_set;
+    FalsifySpec out{unsafe, window.first, window.second, std::move(rows)};
+    out.set = {sets::priv_host_h(aux_polytope(spec.set()).constraints()), unsafe};
+    return out;
+}
+
 /// The switching times of the nominal and the variable input over the horizon, sorted.
 std::vector<double> aux_cuts(const FalsifyProblem &p, int64_t N) {
     const double T = p.t_final - p.t_start;
@@ -310,7 +320,7 @@ FalsifySpec priv_falsify_spec(const Specification &spec, double t_start, double 
         CORA_FAIL(Error::wrong_value, "the set of a specification has no constraints");
     }
     // 6. the specification
-    return {spec.type() == SpecType::unsafe_set, window.first, window.second, std::move(rows)};
+    return aux_spec(spec, window, std::move(rows));
 }
 
 void priv_falsify_check_dim(const FalsifySpec &spec, int64_t q) {

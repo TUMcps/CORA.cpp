@@ -62,12 +62,20 @@
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
+#include <vector>
 
 namespace cora::dynamics {
 
@@ -83,6 +91,35 @@ void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value, std::string("t_final must be >= 0 (0: the whole suite)"));
     }
+}
+
+
+// The Proof ---------------------------------------------------------------------------------------
+
+/// Whether the test case m is left outside.
+bool aux_is_outlier(const ConformResult &r, int64_t m) {
+    return std::find(r.outliers.begin(), r.outliers.end(), m) != r.outliers.end();
+}
+
+/// While the programs are checked, the measurements of the test cases that are not left outside are
+/// proved to conform with the sets, up to 1e-7 or that share of the largest output.
+ConformResult aux_checked(const LinearSysDT &sys, const Trajectory &suite, ConformResult r) {
+    if (!linprog_checked() || !r.feasible) {
+        return r;
+    }
+    double size = 1.0;
+    for (const double y : suite.y()->data()) {
+        size = std::isfinite(y) ? std::max(size, std::abs(y)) : size;
+    }
+    const Tensor inside = sys.isconform(suite, r.sets, 10.0 * sets::kPointsProved * size).inside;
+    const std::vector<double> flags = inside.data();
+    const std::size_t cases = std::size_t(inside.size(0)), each = flags.size() / cases;
+    for (std::size_t k = 0; k < flags.size(); ++k) {
+        if (flags[k] == 0.0 && !aux_is_outlier(r, int64_t(k / each))) {
+            CORA_FAIL(Error::solver_issue, "the sets are not proved to hold every measurement");
+        }
+    }
+    return r;
 }
 
 } // namespace
@@ -106,7 +143,9 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
         [&](const auto &a) -> ConformResult {
             using A = std::decay_t<decltype(a)>;
             if constexpr (std::is_same_v<A, alg::ConformWhite>) {
-                return priv_conform_result(problem, setup, data, priv_conform_program(data, a));
+                return aux_checked(
+                    *this, test_suite,
+                    priv_conform_result(problem, setup, data, priv_conform_program(data, a)));
             } else {
                 CORA_FAIL(Error::wrong_value, "the algorithm is not one of conform");
             }

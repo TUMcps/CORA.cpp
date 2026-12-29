@@ -29,12 +29,14 @@
 
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/gram_schmidt.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 #include "sets/polytope/private/priv.h"
 #include <cmath>
 #include <cstddef>
@@ -106,6 +108,16 @@ std::optional<ZonoBundle> aux_trivial(const ConZonotope &self) {
 }
 
 
+/// The bundle; while the programs are checked, with members that are proved to hold the set.
+ZonoBundle aux_checked(const ConZonotope &cz, ZonoBundle B) {
+    if (!linprog_checked()) {
+        return B;
+    }
+    const std::vector<HeldSet> held{HeldSet{priv_host_con_zonotope(cz)}};
+    return priv_proved_to_hold(B, held);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::zono_bundle are wrong.
@@ -145,10 +157,10 @@ ZonoBundle ConZonotope::zono_bundle() const {
     }
     // 7. one slab per factor
     std::vector<Zonotope> slabs = aux_slabs(c_, T, p0, A().shape()[1]);
-    // 8. their intersection mapped to the original coordinates
-    return ZonoBundle(std::move(slabs))
-        .linear_map(G_.matrix_transpose().matmul(T))
-        .plus(shift.squeeze(-1));
+    // 8. their intersection mapped to the original coordinates; checked: it holds the set
+    return aux_checked(*this, ZonoBundle(std::move(slabs))
+                                  .linear_map(G_.matrix_transpose().matmul(T))
+                                  .plus(shift.squeeze(-1)));
 }
 
 } // namespace cora::sets

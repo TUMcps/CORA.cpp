@@ -44,12 +44,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -83,10 +86,34 @@ std::vector<Tensor> aux_distinct_columns(const Tensor &V) {
     return columns;
 }
 
-/// Intersect the translates cz - v of every vertex v of S.
+/// The most generators of a subtrahend whose difference is proved: one check per corner.
+constexpr int64_t kProvedGenerators = 6;
+
+/// The intersection of the translates, the zero rows and columns left in, proved to lie in cz when
+/// moved by each corner of the subtrahend.
+ConZonotope aux_exact_proved(const ConZonotope &cz, const std::vector<Tensor> &vertices) {
+    ConZonotope D = cz.plus(vertices[0].squeeze(-1) * -1.0);
+    for (std::size_t i = 1; i < vertices.size(); ++i) {
+        D = priv_agreement(D, cz.plus(vertices[i].squeeze(-1) * -1.0), D.c(), D.generators());
+    }
+    const HostConZonotope T = priv_host_con_zonotope(cz), S = priv_host_con_zonotope(D);
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        if (!priv_held_proved({S, {}, vertices[i].data()}, T, priv_held_reach(T),
+                              priv_selection_map(T, i, vertices.size()))) {
+            CORA_FAIL(Error::solver_issue, "the difference is not proved to lie in the set");
+        }
+    }
+    return D;
+}
+
+/// Intersect the translates cz - v of every vertex v of S; while the programs are checked, with a
+/// proof if S has few generators.
 ConZonotope aux_exact(const ConZonotope &cz, const Zonotope &S) {
     // the corners of S are its vertices (CORA lists the vertices; the same translates result)
     const std::vector<Tensor> vertices = aux_distinct_columns(S.corners().matrix_transpose());
+    if (linprog_checked() && S.nr_generators() <= kProvedGenerators) {
+        return aux_exact_proved(cz, vertices);
+    }
     ConZonotope result = cz.plus(vertices[0].squeeze(-1) * -1.0);
     for (std::size_t i = 1; i < vertices.size(); ++i) {
         result = result.intersect(cz.plus(vertices[i].squeeze(-1) * -1.0));

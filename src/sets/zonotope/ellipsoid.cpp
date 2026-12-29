@@ -79,10 +79,14 @@ void aux_check_inputs(const Zonotope &Z, const std::string &method) {
     }
 }
 
+
+// The shape ---------------------------------------------------------------------------------------
+
 /// The inverse of the symmetric square root of the positive definite matrix Q.
 Tensor aux_inverse_root(const Tensor &Q) {
     const auto [values, vectors] = Q.eigh();
-    const Tensor scale = values.ones_like().divide(values.sqrt());
+    // the eigenvalues are a column: each scales its eigenvector
+    const Tensor scale = values.ones_like().divide(values.sqrt()).matrix_transpose();
     return vectors.multiply(scale).matmul(vectors.matrix_transpose());
 }
 
@@ -145,6 +149,22 @@ Tensor aux_shape(const Tensor &G, const std::string &method) {
     return aux_norm_ellipsoid(G, method, Ellipsoid::empty(1).tol());
 }
 
+/// Whether E is proved to hold the zonotope: by the weights of the norm bound, else by its corners
+/// if it has at most ten generators.
+bool aux_held(const Ellipsoid &E, const Zonotope &Z) {
+    return E.contains(Z, "approx", 0.0) || (Z.nr_generators() <= 10 && E.contains(Z, "exact", 0.0));
+}
+
+/// The ellipsoid of a zonotope that has all of the space as its span; an outer one is proved to
+/// hold it while the programs are checked.
+Ellipsoid aux_full(const Zonotope &Z, const Tensor &G, const std::string &method) {
+    const Ellipsoid E(Z.center(), aux_shape(G, method));
+    if (method.rfind("outer", 0) != 0) {
+        return E;
+    }
+    return priv_proved_around(E, [&](const Ellipsoid &R) { return aux_held(R, Z); });
+}
+
 } // namespace
 
 
@@ -169,7 +189,7 @@ Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
     const int64_t r = G.matrix_rank();
     // 4. all of the space
     if (r == n) {
-        return Ellipsoid(c, aux_shape(G, method));
+        return aux_full(*this, G, method);
     }
     // 5. else in an orthonormal basis of their span
     const Tensor T = G.matrix_transpose().svd()[0].slice(1, 0, r);

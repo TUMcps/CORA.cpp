@@ -28,6 +28,26 @@ struct ExactBody {
     std::optional<Tensor> S;
 };
 
+/// The doubles read exactly.
+std::vector<ExactRational> priv_exact_vector(const std::vector<double> &v);
+
+/// The product a' b.
+ExactRational priv_exact_dot(const std::vector<ExactRational> &a,
+                             const std::vector<ExactRational> &b);
+
+/// The value v' M v.
+ExactRational priv_exact_form(const std::vector<std::vector<ExactRational>> &M,
+                              const std::vector<ExactRational> &v);
+
+/// The shape matrix of an ellipsoid and, if it is positive definite, its inverse.
+struct ExactShape {
+    std::vector<std::vector<ExactRational>> S;
+    std::vector<std::vector<ExactRational>> inverse;
+};
+
+/// The shape S (n, n) made symmetric and grown by the tolerance, with its inverse.
+ExactShape priv_exact_shape(const Tensor &S, double tol);
+
 /// The zonotope of the center c (n) and the generators G (m, n), one per row.
 ExactBody priv_exact_body(const Tensor &c, const Tensor &G);
 

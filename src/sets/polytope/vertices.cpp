@@ -2,7 +2,9 @@
 //
 // The vertices are the extreme points, found by the vertex form or by enumerating the rows, in any
 // dimension. In the plane they come in counter-clockwise order around their mean. An unbounded
-// set has no vertex list (Error::special_error); the empty set has none (p = 0). Not a batch.
+// set has no vertex list (Error::special_error); the empty set has none (p = 0). Not a batch. While
+// the programs are checked (linprog_checked), the vertices of halfspaces are proved to hold every
+// row up to rounding (priv_points_hold), and only points in the hull of the others are dropped.
 //
 // Syntax:
 //           V = P.vertices();
@@ -28,6 +30,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/cont_set/private/priv_vertex_tensor.h"
 #include "sets/polytope/private/priv.h"
 
@@ -85,11 +88,15 @@ std::vector<double> aux_flat(const Rows &points) {
 Tensor Polytope::vertices_impl() const {
     // 1. the extreme points
     Rows points = aux_vertices(*this);
-    // 2. in the plane counter-clockwise around their mean
+    // 2. checked: points of the set, a vertex form's are among the given ones
+    priv_require_proved([&] {
+        return is_v_rep() || priv_points_hold(priv_host_h(constraints()), points, kPointsProved);
+    });
+    // 3. in the plane counter-clockwise around their mean
     if (dim() == 2) {
         aux_counter_clockwise(points);
     }
-    // 3. as rows (p, n) of the polytope's backend
+    // 4. as rows (p, n) of the polytope's backend
     const Tensor &data = is_h_rep() ? A_ : V_;
     return priv_vertex_tensor({aux_flat(points)}, data.zeros_like({dim()}));
 }

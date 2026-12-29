@@ -32,12 +32,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <string>
 #include <vector>
@@ -57,6 +60,13 @@ std::vector<Zonotope> aux_frame_zonotopes(const Tensor &V, const std::vector<Ten
         Z.push_back(Zonotope(box).linear_map(frame));
     }
     return Z;
+}
+
+
+/// The bundles as sets that another one is to hold.
+std::vector<HeldSet> aux_held(const ZonoBundle &B1, const ZonoBundle &B2) {
+    return {{priv_host_con_zonotope(B1.con_zonotope()), B1.zonotopes()},
+            {priv_host_con_zonotope(B2.con_zonotope()), B2.zonotopes()}};
 }
 
 
@@ -98,7 +108,11 @@ ZonoBundle ZonoBundle::enclose_tight(const ZonoBundle &S, const std::vector<Tens
     // 3. and one around the principal axes of the points
     Z.push_back(Zonotope::enclose_points(V, "stursberg"));
     // 4. the bundle
-    return ZonoBundle(Z);
+    const ZonoBundle B(Z);
+    // 5. checked: each member is proved to hold both; an empty one holds no point
+    return linprog_checked() && !representsa("emptySet") && !S.representsa("emptySet")
+               ? priv_proved_to_hold(B, aux_held(*this, S))
+               : B;
 }
 
 } // namespace cora::sets

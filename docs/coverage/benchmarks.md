@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 89 instances, 2108 of 2221 rows (94.9%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2110 of 2221 rows (95.0%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -23,8 +23,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AFF | 51 | 7090 | 6935 | 6922 | 36 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
-| NLN | 12 | 7040 | 6851 | 6838 | 17 | 37 | 135 | 0 | 0 | 0 | 208 | 395 |
-| AINNCS | 26 | 3564 | 3521 | 3521 | 5 | 12 | 26 | 0 | 0 | 0 | 227 | 376 |
+| NLN | 12 | 7038 | 6854 | 6841 | 35 | 37 | 112 | 0 | 0 | 0 | 208 | 395 |
+| AINNCS | 26 | 3562 | 3519 | 3519 | 5 | 12 | 26 | 0 | 0 | 0 | 227 | 376 |
 | VNN-COMP | 79 | 4044 | 3915 | 3915 | 7 | 63 | 59 | 0 | 0 | 0 | 412 | 101 |
 
 ### Lines that are not counted, by kind
@@ -134,7 +134,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | TORA-reach-tanh | 91 | 81 | 10 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
 | TORA-remain | 92 | 82 | 10 | 0 | 0 | 0 | 0 | 34 | 10 | 47/48 |
 | TRAF22 | 61 | 53 | 8 | 0 | 0 | 0 | 0 | 27 | 5 | 28/29 |
-| TSPS25 | 61 | 51 | 10 | 0 | 0 | 0 | 0 | 24 | 7 | 26/30 |
+| TSPS25 | 61 | 53 | 8 | 0 | 0 | 0 | 0 | 24 | 7 | 28/30 |
 | Unicycle-reach | 82 | 72 | 10 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
 | Unicycle-reach-disturbance | 82 | 72 | 10 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
 | VCAS-middle-19.5 | 56 | 49 | 7 | 0 | 0 | 0 | 0 | 24 | 6 | 25/26 |
@@ -162,9 +162,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/nonlinearSys/simulate` | property | - | 19 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, LOVO25, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/neurNetContrSys/simulate` | property | float | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/contDynamics/simulateRandom` | property | out-of-scope | 1 | Docking-constraint |
-| `contDynamics/nonlinDASys/consistentInitialState` | property | float | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
-| `contDynamics/nonlinDASys/steadyState` | property | float | 1 | TSPS25 |
 | `contSet/polytope/priv_feasiblePoint` | property | - | 1 | CVDP23 |
 
 ## Files with no CORA counterpart
@@ -970,9 +968,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>TSPS25: 26/30</summary>
+<details><summary>TSPS25: 28/30</summary>
 
-`contDynamics/nonlinDASys/consistentInitialState` (property), `contDynamics/nonlinDASys/priv_linearize` (property), `contDynamics/nonlinDASys/steadyState` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (property), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/zonotope/generators` (property), `others/intervalMatrix/interval` (property)
+`contDynamics/nonlinDASys/priv_linearize` (property), `contSet/contSet/capsule` (property), `contSet/contSet/contSet` (property), `contSet/contSet/ellipsoid` (property), `contSet/contSet/enclosePoints` (property), `contSet/contSet/polygon` (property), `contSet/zonotope/generators` (property), `others/intervalMatrix/interval` (property)
 
 </details>
 

@@ -2,7 +2,8 @@
 //
 // The points are uniform in the region: a triangle of the fans of the disjoint parts is drawn by
 // area, then a point uniform in it (the unit square folded into the triangle). Raises
-// Error::empty_set for a polygon without area.
+// Error::empty_set for a polygon without area. While the programs are checked (linprog_checked), a
+// point that rounding puts outside of every piece (contains) is drawn again.
 //
 // Extreme points are different vertices of the outer boundary as long as there are enough; beyond,
 // all vertices and then points of its edges, the closing edge of every region included. "all" gives
@@ -39,6 +40,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
+#include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -107,6 +109,29 @@ std::vector<double> aux_fold_into_triangles(const Triangles &T, const std::vecto
 }
 
 
+/// Draws every point that no piece holds again, at most 100 times.
+void aux_draw_held(const Triangles &T, const std::vector<Piece> &pieces, Rng &rng,
+                   std::vector<double> &points) {
+    const auto held = [&](std::size_t k) {
+        return std::any_of(pieces.begin(), pieces.end(), [&](const Piece &v) {
+            return priv_piece_holds(v, {points[k], points[k + 1]});
+        });
+    };
+    for (std::size_t k = 0; k < points.size(); k += 2) {
+        for (int tries = 0; !held(k); ++tries) {
+            if (tries == 100) {
+                CORA_FAIL(Error::solver_issue, "the points are not proved to lie in the set");
+            }
+            std::vector<double> u(3);
+            rng.uniform(u.data(), u.size(), 0, 1);
+            const std::vector<double> x = aux_fold_into_triangles(T, u, 1);
+            points[k] = x[0];
+            points[k + 1] = x[1];
+        }
+    }
+}
+
+
 // The boundary ------------------------------------------------------------------------------------
 
 /// An edge of the boundary, from a vertex to the next one of its region.
@@ -161,8 +186,12 @@ Tensor Polygon::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 3. uniform
     rng.uniform(u.data(), u.size(), 0, 1);
     // 4. the points
-    const std::vector<double> out = aux_fold_into_triangles(triangles, u, num_samples);
-    // 5. as a tensor
+    std::vector<double> out = aux_fold_into_triangles(triangles, u, num_samples);
+    // 5. checked: each in a piece
+    if (linprog_checked()) {
+        aux_draw_held(triangles, priv_hosts(*this), rng, out);
+    }
+    // 6. as a tensor
     return Tensor::like(like_, out, {num_samples, 2});
 }
 

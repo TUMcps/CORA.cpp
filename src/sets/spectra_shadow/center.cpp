@@ -1,7 +1,8 @@
 // center - a point of a spectrahedral shadow
 //
 // The point of a feasibility program over the variables: a point of the set, not a center of
-// symmetry. NaN for the empty set.
+// symmetry. NaN for the empty set. While the programs are checked (linprog_checked), the point is
+// proved to lie in the set, up to the accuracy of the solver (priv_shadow_contains).
 //
 // Syntax:
 //           Tensor x = S.center();
@@ -26,6 +27,8 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/cont_set/private/priv_require_proved.h"
+#include "sets/spectra_shadow/private/priv_exact_shadow.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <limits>
@@ -45,7 +48,14 @@ Tensor SpectraShadow::center_impl() const {
         return c_.full_like({dim()}, std::numeric_limits<double>::quiet_NaN());
     }
     // 3. the point of the variables
-    return Tensor::like(c_, priv_point(*this, *beta), {dim()});
+    const std::vector<double> x = priv_point(*this, *beta);
+    // 4. checked: a point of the set
+    priv_require_proved([&] {
+        const ShadowRows rows = priv_shadow_rows(A_);
+        return priv_shadow_contains(*this, rows, priv_shadow_hints(*this, rows, *beta), x,
+                                    priv_shadow_reach(x, kPointsProved));
+    });
+    return Tensor::like(c_, x, {dim()});
 }
 
 } // namespace cora::sets

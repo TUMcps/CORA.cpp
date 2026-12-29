@@ -1,7 +1,8 @@
 // vertices - the vertices of a zonotope bundle, exactly
 //
 // The vertices of the constrained zonotope of the bundle, in any dimension. CORA intersects the
-// polytopes of the members; the set is the same. Not a batch.
+// polytopes of the members; the set is the same. Not a batch. While the programs are checked
+// (linprog_checked), the points are proved to lie in every member up to rounding.
 //
 // Syntax:
 //           V = bundle.vertices();
@@ -27,6 +28,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "sets/zono_bundle/private/priv.h"
 
 namespace cora::sets {
 
@@ -35,7 +37,10 @@ namespace cora::sets {
 
 Tensor ZonoBundle::vertices_impl() const {
     // 1. the vertices of the intersection of the members
-    return con_zonotope().vertices();
+    Tensor points = con_zonotope().vertices();
+    // 2. checked: points of it
+    priv_require_in_bundle(*this, points);
+    return points;
 }
 
 } // namespace cora::sets

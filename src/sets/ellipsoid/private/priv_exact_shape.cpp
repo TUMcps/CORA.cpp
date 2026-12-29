@@ -12,23 +12,26 @@
 //           ExactBody B = priv_exact_body(c, G);
 //           ExactBody B = priv_exact_box(lower, upper);
 //           ExactBody B = priv_exact_body(S);
-//           bool res = priv_exact_contains(E, B, tol);
-//           bool res = priv_exact_contains(E, B, weights, tol);
-//           bool res = priv_exact_meets(E1, E2, tol);
-//           bool res = priv_exact_bad_dir(E1, E2, l, tol);
+//           ExactShape shape = priv_exact_shape(S, tol);
+//           bool verdict = priv_exact_contains(E, B, tol);
+//           bool verdict = priv_exact_contains(E, B, weights, tol);
+//           bool verdict = priv_exact_meets(E1, E2, tol);
+//           bool verdict = priv_exact_bad_dir(E1, E2, l, tol);
 //
 // Inputs:
 //           E - a single ellipsoid, not empty
 //           B - the center c and the generators G (one per row) of a zonotope, or of a box between
 //             two corners, or the center and the shape matrix S of an ellipsoid
+//           S - an ellipsoid, or its shape matrix (n, n)
 //           weights - the dual solution of the semidefinite bound of the zonotope, one number per
 //             offset and generator, positive and of sum at most one
 //           l - a direction (n values)
 //           tol - the tolerance
 //
 // Outputs:
-//           res - contains, bad_dir: true only with a proof; meets: false only with a proof that
-//             they are more than tol apart
+//           shape - the shape matrix over the rationals and its inverse, none if there is none
+//           verdict - contains, bad_dir: true only with a proof; meets: false only with a proof
+//             that they are more than tol apart
 //
 // See also: Ellipsoid::contains, Ellipsoid::is_intersecting, Ellipsoid::is_bad_dir
 //
@@ -80,37 +83,10 @@ constexpr int kSteps = 60;
 
 // Rationals ---------------------------------------------------------------------------------------
 
-/// The doubles read exactly.
-Qs aux_rationals(const std::vector<double> &v) {
-    Qs out;
-    out.reserve(v.size());
-    for (const double x : v) {
-        out.push_back(Q::from_double(x));
-    }
-    return out;
-}
-
-Q aux_dot(const Qs &a, const Qs &b) {
-    Q sum;
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        sum = sum + a[i] * b[i];
-    }
-    return sum;
-}
-
-/// The value v' M v.
-Q aux_form(const std::vector<Qs> &M, const Qs &v) {
-    Q sum;
-    for (std::size_t i = 0; i < v.size(); ++i) {
-        sum = sum + v[i] * aux_dot(M[i], v);
-    }
-    return sum;
-}
-
 /// The shape matrix made symmetric and grown by the tolerance, at most by the default one.
 std::vector<Qs> aux_shape(const Tensor &S, double tol) {
     const auto n = std::size_t(S.shape()[0]);
-    const Qs a = aux_rationals(S.data());
+    const Qs a = priv_exact_vector(S.data());
     const Q half = (Q(1) + std::min(Q::from_double(tol), Q(100) * Q::pow2(-52))) * Q::pow2(-1);
     std::vector<Qs> out(n, Qs(n));
     for (std::size_t i = 0; i < n; ++i) {
@@ -145,15 +121,9 @@ std::vector<Qs> aux_less(std::vector<Qs> M, const F &f) {
 
 // Points and corners ------------------------------------------------------------------------------
 
-/// An ellipsoid about 0 and, if its shape is invertible, the inverse, by which a point is measured.
-struct Shape {
-    std::vector<Qs> S;
-    std::vector<Qs> inverse;
-};
-
 /// The shape with its inverse; without one where it is not positive definite.
-Shape aux_measured(std::vector<Qs> S) {
-    Shape out{std::move(S), {}};
+ExactShape aux_measured(std::vector<Qs> S) {
+    ExactShape out{std::move(S), {}};
     if (exact_negative_direction(out.S)) {
         return out;
     }
@@ -171,28 +141,28 @@ Shape aux_measured(std::vector<Qs> S) {
 }
 
 /// Whether the ellipsoid holds the point d: d d' <= S, by the inverse where there is one.
-bool aux_holds(const Shape &E, const Qs &d) {
+bool aux_holds(const ExactShape &E, const Qs &d) {
     if (!E.inverse.empty()) {
-        return aux_form(E.inverse, d) <= Q(1);
+        return priv_exact_form(E.inverse, d) <= Q(1);
     }
     return !exact_negative_direction(
         aux_less(E.S, [&](std::size_t i, std::size_t j) { return d[i] * d[j]; }));
 }
 
 /// A number no less than the norm sqrt(d' S^-1 d), infinite without an inverse.
-double aux_norm_up(const Shape &E, const Qs &d) {
+double aux_norm_up(const ExactShape &E, const Qs &d) {
     if (E.inverse.empty()) {
         return std::numeric_limits<double>::infinity();
     }
     // rat_up and the root are nearest or above: two steps up are above
-    double r = std::sqrt(std::nextafter(aux_form(E.inverse, d).rat_up(), HUGE_VAL));
+    double r = std::sqrt(std::nextafter(priv_exact_form(E.inverse, d).rat_up(), HUGE_VAL));
     r = std::nextafter(r, HUGE_VAL);
     return std::nextafter(r, HUGE_VAL);
 }
 
 /// Whether the ellipsoid holds every corner d +- g_k +- ... +- g_m. rest[k] is no less than the sum
 /// of the norms of g_k, ..., g_m.
-bool aux_holds_corners(const Shape &E, const Qs &d, const std::vector<Qs> &gs, const Qs &rest,
+bool aux_holds_corners(const ExactShape &E, const Qs &d, const std::vector<Qs> &gs, const Qs &rest,
                        std::size_t k) {
     // the point d is a mean of the corners
     if (!aux_holds(E, d)) {
@@ -212,7 +182,7 @@ bool aux_holds_corners(const Shape &E, const Qs &d, const std::vector<Qs> &gs, c
 
 /// Whether the ellipsoid holds the zonotope d + sum [-1, 1] g_k: its corners, the longest
 /// generators first.
-bool aux_holds_zonotope(const Shape &E, const Qs &d, const std::vector<Qs> &gs) {
+bool aux_holds_zonotope(const ExactShape &E, const Qs &d, const std::vector<Qs> &gs) {
     std::vector<double> norms;
     norms.reserve(gs.size());
     for (const Qs &g : gs) {
@@ -257,8 +227,8 @@ bool aux_holds_ellipsoid(const std::vector<Qs> &Q1, const Qs &d, const std::vect
             return true;
         }
         // how far the parts and the ellipsoid reach along v, squared
-        const Q along = aux_dot(d, *v), a = along * along, b = aux_form(S, *v);
-        const Q c = aux_form(Q1, *v), gap = c - a - b;
+        const Q along = priv_exact_dot(d, *v), a = along * along, b = priv_exact_form(S, *v);
+        const Q c = priv_exact_form(Q1, *v), gap = c - a - b;
         if (gap.sign() < 0 || gap * gap < Q(4) * a * b) {
             return false;
         }
@@ -338,10 +308,10 @@ Weighted aux_weighted(const std::vector<Qs> &Q1, const std::vector<Qs> &Q2, cons
     if (!y) {
         return {true};
     }
-    if (aux_dot(d, *y) > above) {
+    if (priv_exact_dot(d, *y) > above) {
         return {false};
     }
-    const Q f1 = aux_form(Q1, *y) / (p * p), f2 = aux_form(Q2, *y) / (r * r);
+    const Q f1 = priv_exact_form(Q1, *y) / (p * p), f2 = priv_exact_form(Q2, *y) / (r * r);
     if (f1 <= Q(1) && f2 <= Q(1)) {
         return {true};
     }
@@ -353,11 +323,43 @@ Weighted aux_weighted(const std::vector<Qs> &Q1, const std::vector<Qs> &Q2, cons
 
 // ===========================================  MAIN  =========================================== //
 
+std::vector<ExactRational> priv_exact_vector(const std::vector<double> &v) {
+    // 1. number by number
+    std::vector<ExactRational> out(v.size());
+    // 2. from its bits
+    std::transform(v.begin(), v.end(), out.begin(), [](double x) { return Q::from_double(x); });
+    // 3. the vector
+    return out;
+}
+
+ExactRational priv_exact_dot(const std::vector<ExactRational> &a,
+                             const std::vector<ExactRational> &b) {
+    // 1. the sum of the products
+    return std::inner_product(a.begin(), a.end(), b.begin(), Q());
+}
+
+ExactRational priv_exact_form(const std::vector<std::vector<ExactRational>> &M,
+                              const std::vector<ExactRational> &v) {
+    // 1. the sum
+    Q sum;
+    // 2. row by row
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        sum = sum + v[i] * priv_exact_dot(M[i], v);
+    }
+    // 3. the value
+    return sum;
+}
+
+ExactShape priv_exact_shape(const Tensor &S, double tol) {
+    // 1. the inverse of the exact shape
+    return aux_measured(aux_shape(S, tol));
+}
+
 ExactBody priv_exact_body(const Tensor &c, const Tensor &G) {
     // 1. the center and the generators
-    ExactBody B{aux_rationals(c.data()), {}, std::nullopt};
+    ExactBody B{priv_exact_vector(c.data()), {}, std::nullopt};
     const auto n = std::ptrdiff_t(B.c.size());
-    const Qs all = G.numel() == 0 ? Qs{} : aux_rationals(G.data());
+    const Qs all = G.numel() == 0 ? Qs{} : priv_exact_vector(G.data());
     // 2. row by row
     for (auto g = all.begin(); g != all.end(); g += n) {
         B.G.emplace_back(g, g + n);
@@ -368,7 +370,7 @@ ExactBody priv_exact_body(const Tensor &c, const Tensor &G) {
 
 ExactBody priv_exact_box(const Tensor &lower, const Tensor &upper) {
     // 1. the middle and the half widths, exactly
-    const Qs lo = aux_rationals(lower.data()), hi = aux_rationals(upper.data());
+    const Qs lo = priv_exact_vector(lower.data()), hi = priv_exact_vector(upper.data());
     ExactBody B{Qs(lo.size()), std::vector<Qs>(lo.size(), Qs(lo.size())), std::nullopt};
     // 2. coordinate by coordinate
     for (std::size_t i = 0; i < lo.size(); ++i) {
@@ -381,13 +383,13 @@ ExactBody priv_exact_box(const Tensor &lower, const Tensor &upper) {
 
 ExactBody priv_exact_body(const Ellipsoid &S) {
     // 1. the center and the shape matrix
-    return {aux_rationals(S.q().data()), {}, S.Q()};
+    return {priv_exact_vector(S.q().data()), {}, S.Q()};
 }
 
 bool priv_exact_contains(const Ellipsoid &E, const ExactBody &B, double tol) {
     // 1. the shape and the offset of the centers
     std::vector<Qs> S = aux_shape(E.Q(), tol);
-    const Qs d = aux_moved(B.c, Q(-1), aux_rationals(E.q().data()));
+    const Qs d = aux_moved(B.c, Q(-1), priv_exact_vector(E.q().data()));
     // 2. an ellipsoid, or a zonotope by its corners
     return B.S ? aux_holds_ellipsoid(S, d, aux_shape(*B.S, 0.0))
                : aux_holds_zonotope(aux_measured(std::move(S)), d, B.G);
@@ -396,10 +398,10 @@ bool priv_exact_contains(const Ellipsoid &E, const ExactBody &B, double tol) {
 bool priv_exact_contains(const Ellipsoid &E, const ExactBody &B, const std::vector<double> &weights,
                          double tol) {
     // 1. the offset is one more generator
-    std::vector<Qs> gs{aux_moved(B.c, Q(-1), aux_rationals(E.q().data()))};
+    std::vector<Qs> gs{aux_moved(B.c, Q(-1), priv_exact_vector(E.q().data()))};
     gs.insert(gs.end(), B.G.begin(), B.G.end());
     // 2. positive weights of sum at most one
-    const Qs w = aux_rationals(weights);
+    const Qs w = priv_exact_vector(weights);
     // 3. else no proof
     if (!aux_are_weights(w)) {
         return false;
@@ -413,7 +415,8 @@ bool priv_exact_contains(const Ellipsoid &E, const ExactBody &B, const std::vect
 bool priv_exact_meets(const Ellipsoid &E1, const Ellipsoid &E2, double tol) {
     // 1. the shapes and the offset of the centers
     const std::vector<Qs> Q1 = aux_shape(E1.Q(), 0.0), Q2 = aux_shape(E2.Q(), 0.0);
-    const Qs d = aux_moved(aux_rationals(E2.q().data()), Q(-1), aux_rationals(E1.q().data()));
+    const Qs d =
+        aux_moved(priv_exact_vector(E2.q().data()), Q(-1), priv_exact_vector(E1.q().data()));
     // 2. the range of the weight of the first, bisected
     Q lo(0), hi(1);
     // 3. one of the answers, or the half to look at
@@ -433,8 +436,8 @@ bool priv_exact_bad_dir(const Ellipsoid &E1, const Ellipsoid &E2, const std::vec
                         double tol) {
     // 1. the extents along the direction, squared
     const std::vector<Qs> Q1 = aux_shape(E1.Q(), 0.0), Q2 = aux_shape(E2.Q(), 0.0);
-    const Qs v = aux_rationals(l);
-    const Q a = aux_form(Q1, v), b = aux_form(Q2, v);
+    const Qs v = priv_exact_vector(l);
+    const Q a = priv_exact_form(Q1, v), b = priv_exact_form(Q2, v);
     // 2. a flat one decides alone
     if (b.sign() <= 0 || a.sign() < 0) {
         return b.sign() <= 0 && a.sign() > 0;

@@ -61,6 +61,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "global/format.h"
 #include "sets/ellipsoid/private/priv.h"
+#include "sets/ellipsoid/private/priv_meet_held.h"
 
 #include <cstdint>
 #include <string>
@@ -133,7 +134,12 @@ Ellipsoid aux_cut_rows(Ellipsoid E, const Polytope::Constraints &c, const std::s
     };
     for (int64_t i = 0; i < c.A.shape()[0] && !priv_is_empty(E); ++i) {
         const auto [a, beta] = unit(c.A, c.b, i);
-        E = priv_and_halfspace(E, a, beta, method);
+        const Ellipsoid cut = priv_and_halfspace(E, a, beta, method);
+        // checked: an outer one is proved to hold what the row leaves
+        E = method == "outer" ? priv_proved_meet(cut, {E},
+                                                 {priv_meet_cut(E, c.A.slice(0, i, i + 1).data(),
+                                                                c.b.slice(0, i, i + 1).item())})
+                              : cut;
     }
     for (int64_t i = 0; i < c.Ae.shape()[0] && !priv_is_empty(E); ++i) {
         const auto [a, beta] = unit(c.Ae, c.be, i);
@@ -183,8 +189,9 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     if (priv_is_point(S)) {
         return contains(S.q(), "exact", eps).all() ? aux_point(S, S.q()) : empty(dim());
     }
-    // 5. inner: that of greatest volume; outer: the least of the family of Kurzhanski and Varaiya
-    return method == "inner" ? priv_and_ellipsoid_ia({*this, S}) : priv_and_ellipsoid_oa(*this, S);
+    // 5. inner: of greatest volume; outer: the least of the family, checked: proved to hold it
+    return method == "inner" ? priv_and_ellipsoid_ia({*this, S})
+                             : priv_proved_meet(priv_and_ellipsoid_oa(*this, S), {*this, S}, {});
 }
 
 Ellipsoid Ellipsoid::intersect(const std::vector<Ellipsoid> &list,

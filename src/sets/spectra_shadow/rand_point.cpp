@@ -3,7 +3,8 @@
 // Walks in the affine span of a bounded set, each step a program for the end of a chord:
 // "standard", "uniform" and "uniform:hitAndRun" draw a point of a random chord; "extreme" goes on
 // to the boundary; "uniform:ballWalk" steps in a small ball; "uniform:billiardWalk" reflects a path
-// of random length at the boundary.
+// of random length at the boundary. While the programs are checked (linprog_checked), every point
+// is proved to lie in the set, up to the accuracy of the solver (contains).
 //
 // Syntax:
 //           Tensor p = S.rand_point(num_samples);
@@ -39,6 +40,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/spectra_shadow/private/priv_program.h"
 
 #include <algorithm>
@@ -315,6 +317,13 @@ Tensor aux_points(const SpectraShadow &S, int64_t num_samples, const std::string
         {num_samples, n});
 }
 
+/// The points, checked to lie in the set.
+Tensor aux_checked(const SpectraShadow &S, Tensor points) {
+    priv_require_proved(
+        [&] { return points.size(0) == 0 || S.contains(points, "exact", kPointsProved).all(); });
+    return points;
+}
+
 } // namespace
 
 
@@ -322,13 +331,13 @@ Tensor aux_points(const SpectraShadow &S, int64_t num_samples, const std::string
 
 Tensor SpectraShadow::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. hit and run
-    return aux_points(*this, num_samples, "standard", rng);
+    return aux_checked(*this, aux_points(*this, num_samples, "standard", rng));
 }
 
 Tensor SpectraShadow::rand_point_type_impl(int64_t num_samples, const std::string &type,
                                            Rng &rng) const {
     // 1. the walk of the type
-    return aux_points(*this, num_samples, type, rng);
+    return aux_checked(*this, aux_points(*this, num_samples, type, rng));
 }
 
 } // namespace cora::sets

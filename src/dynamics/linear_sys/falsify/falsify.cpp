@@ -171,7 +171,8 @@ FalsifyCandidate aux_solve_grid(const LinearSys &sys, const FalsifyProblem &p,
     const FalsifyModel model{
         n, m,
         [&](const std::vector<double> &z, int64_t M) { return priv_falsify_run(sys, p, z, M); },
-        [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, grid); }};
+        [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, grid); },
+        [&](const FalsifyRun &run) { return priv_falsify_proved(sys, p, run, specs, grid); }};
     return priv_falsify_candidate(model, p, s.z, N);
 }
 
@@ -200,7 +201,8 @@ FalsifyResult aux_multi(const LinearSys &sys, const FalsifyProblem &p,
         const FalsifyModel model{
             n, m,
             [&](const std::vector<double> &v, int64_t M) { return priv_falsify_run(sys, p, v, M); },
-            [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, g); }};
+            [&](const FalsifyRun &run) { return priv_falsify_replay(sys, p, run, specs, g); },
+            [&](const FalsifyRun &run) { return priv_falsify_proved(sys, p, run, specs, g); }};
         return priv_falsify_candidate(model, p, z, N);
     };
     const FalsifyPrograms programs{

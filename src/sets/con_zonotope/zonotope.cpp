@@ -45,6 +45,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <cmath>
 #include <cstddef>
@@ -123,6 +124,16 @@ Zonotope aux_null_space(const ConZonotope &cz) {
 }
 
 
+/// The zonotope; while the programs are checked, one that is proved to hold the set.
+Zonotope aux_checked(const ConZonotope &cz, const Zonotope &Z) {
+    if (!linprog_checked()) {
+        return Z;
+    }
+    const std::vector<HeldSet> held{HeldSet{priv_host_con_zonotope(cz)}};
+    return priv_proved_to_hold(Z, held);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::zonotope are wrong.
@@ -164,12 +175,12 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
     aux_require_points(*this);
     // 3. the null space of the constraints
     if (method == "nullSpace") {
-        return aux_null_space(*this);
+        return aux_checked(*this, aux_null_space(*this));
     }
     // 4. else the reduced set
     const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
     // 5. its zonotope
-    return Zonotope(reduced.c(), reduced.generators());
+    return aux_checked(*this, Zonotope(reduced.c(), reduced.generators()));
 }
 
 } // namespace cora::sets

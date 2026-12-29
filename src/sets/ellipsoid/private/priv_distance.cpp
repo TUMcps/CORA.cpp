@@ -140,53 +140,27 @@ double aux_least_on_ball(const std::vector<double> &l, const std::vector<double>
     return value(0.5 * (lo + hi));
 }
 
-/// The greatest of sum_i l_i w_i^2 + 2 h_i w_i over |w| <= 1 (l_i >= 0): on the sphere, where
-/// w_i = h_i / (nu - l_i) for nu above the largest l, found by bisection; in the hard case (h
-/// vanishes at the largest l) the first of them takes up the rest of the norm.
+/// The greatest of sum_i l_i w_i^2 + 2 h_i w_i over |w| <= 1 (l_i >= 0), by its dual program: the
+/// least nu + sum_i h_i^2 / (nu - l_i) for nu above the largest l, where w_i = h_i / (nu - l_i)
+/// lies on the sphere. No value of it is below the greatest.
 double aux_greatest_on_ball(const std::vector<double> &l, const std::vector<double> &h) {
     const double top = *std::max_element(l.begin(), l.end());
-    const double slack = numerics::kSecularSlack * std::max(1.0, std::abs(top));
-    const auto value = [&](const std::vector<double> &w) {
-        double v = 0.0;
+    // the sum of the squares of w, or of h_i w_i, at the distance d of nu from the largest l
+    const auto sum = [&](double d, bool squared) {
+        double s = 0.0;
         for (std::size_t i = 0; i < l.size(); ++i) {
-            v += l[i] * w[i] * w[i] + 2.0 * h[i] * w[i];
+            const double w = h[i] == 0.0 ? 0.0 : h[i] / (d + (top - l[i]));
+            s += squared ? w * w : h[i] * w;
         }
-        return v;
+        return s;
     };
-    const auto point = [&](double nu, bool skip_top) {
-        std::vector<double> w(l.size(), 0.0);
-        for (std::size_t i = 0; i < l.size(); ++i) {
-            w[i] = top - l[i] <= slack && skip_top ? 0.0 : h[i] / (nu - l[i]);
-        }
-        return w;
-    };
-    const auto norm_sq = [](const std::vector<double> &w) {
-        return std::inner_product(w.begin(), w.end(), w.begin(), 0.0);
-    };
-    // the hard case
-    std::size_t first = l.size();
-    double top_h = 0.0;
-    for (std::size_t i = 0; i < l.size(); ++i) {
-        if (top - l[i] <= slack) {
-            first = std::min(first, i);
-            top_h = std::max(top_h, std::abs(h[i]));
-        }
-    }
     const double scale = std::sqrt(std::inner_product(h.begin(), h.end(), h.begin(), 0.0));
-    if (top_h <= numerics::kSecularSlack * std::max(1.0, scale)) {
-        std::vector<double> w = point(top, true);
-        if (norm_sq(w) <= 1.0) {
-            w[first] = std::sqrt(1.0 - norm_sq(w));
-            return value(w);
-        }
-    }
-    // the sphere above the top
-    double lo = top, hi = top + std::max(scale, numerics::kTiny);
+    double lo = 0.0, hi = std::max(scale, numerics::kTiny);
     for (int step = 0; step < 300; ++step) {
         const double mid = 0.5 * (lo + hi);
-        (norm_sq(point(mid, false)) > 1.0 ? lo : hi) = mid;
+        (sum(mid, true) > 1.0 ? lo : hi) = mid;
     }
-    return value(point(0.5 * (lo + hi), false));
+    return top + hi + sum(hi, false);
 }
 
 

@@ -33,13 +33,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_held.h"
 
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -76,6 +80,20 @@ void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     }
 }
 
+
+/// The bundle of the union of B and the set S, whose members are those of a bundle: while the
+/// programs are checked, a zonotope that is proved to hold the intersections of the members.
+ZonoBundle aux_unite(const ZonoBundle &B, const ConZonotope &S,
+                     const std::vector<Zonotope> &members) {
+    const ConZonotope cz = B.con_zonotope(), R = cz.unite(S);
+    if (!linprog_checked()) {
+        return R.zono_bundle();
+    }
+    const std::vector<HeldSet> held{HeldSet{priv_host_con_zonotope(cz), B.zonotopes()},
+                                    HeldSet{priv_host_con_zonotope(S), members}};
+    return ZonoBundle::from(priv_proved_to_hold(Zonotope(R.c(), R.generators()), held));
+}
+
 } // namespace
 
 
@@ -89,7 +107,7 @@ ZonoBundle ZonoBundle::unite(const ZonoBundle &S) const {
     }
 
     // 1. the union of the intersections, as constrained zonotopes
-    return con_zonotope().unite(S.con_zonotope()).zono_bundle();
+    return aux_unite(*this, S.con_zonotope(), S.zonotopes());
 }
 
 ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
@@ -100,7 +118,7 @@ ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
     }
 
     // 1. a zonotope is its constrained zonotope without constraints
-    return con_zonotope().unite(Z).zono_bundle();
+    return aux_unite(*this, ConZonotope(Z), {Z});
 }
 
 ZonoBundle ZonoBundle::unite(const Interval &I) const {
@@ -111,7 +129,7 @@ ZonoBundle ZonoBundle::unite(const Interval &I) const {
     }
 
     // 1. the interval is a zonotope as well
-    return con_zonotope().unite(I).zono_bundle();
+    return aux_unite(*this, ConZonotope(I), {I.zonotope()});
 }
 
 } // namespace cora::sets

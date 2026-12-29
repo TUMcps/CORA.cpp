@@ -140,6 +140,16 @@ HostConZonotope priv_host_con_zonotope(const ConZonotope &cz);
 /// Whether exact factors prove the point p (n values) in H, up to a tolerance of rounding size.
 bool priv_point_proved(const HostConZonotope &H, const std::vector<double> &p, double tol);
 
+/// The solver's factors of the point p (n values); none if it finds none.
+std::optional<std::vector<double>> priv_point_factors(const HostConZonotope &H,
+                                                      const std::vector<double> &p);
+
+/// Whether exact factors prove every point (N, n) at most kPointsProved from H, or that share of a
+/// coordinate; for a bundle from the intersection of its members, H as the solver sees it.
+bool priv_points_proved(const HostConZonotope &H, const Tensor &points);
+bool priv_points_proved(const std::vector<Zonotope> &members, const HostConZonotope &H,
+                        const Tensor &points);
+
 /// Whether exact factors and directions prove an interior point of H, a set thicker than tol; for
 /// a bundle of its members, H their intersection.
 bool priv_interior_proved(const HostConZonotope &H, double tol);

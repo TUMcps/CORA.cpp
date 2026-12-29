@@ -117,6 +117,11 @@ def generate(lean, repo):
                  for k in sorted(set(excluded) - tagged)]
     problems += [f"{DECISIONS}: `row_limits` names `{k}`, which no ORACLE test tags or `rows` excludes: remove it"
                  for k in sorted(decisions.get("row_limits", {})) if k not in tagged or k in excluded]
+    lowered = decisions.get("row_kinds", {})
+    problems += [f"{DECISIONS}: `row_kinds` names `{k}` with `{v}`: a tagged row that `rows` does not exclude, and "
+                 f"one of {', '.join(EXTENDED)}" for k, v in sorted(lowered.items())
+                 if k not in tagged or k in excluded or v not in EXTENDED]
+    lowered = {k: v for k, v in lowered.items() if v in EXTENDED}
     for name, t in sorted(tests.items()):
         names = []
         for op in t["ops"]:
@@ -131,8 +136,11 @@ def generate(lean, repo):
             r["certified"] = key not in excluded and bool(statuses) and statuses <= set(CERTIFIED + EXTENDED)
             if r["certified"]:
                 r["kind"] = next((k for k in EXTENDED if k in statuses), ROUNDED)
+            # a row that relies on less than its operations prove takes the weaker kind of `row_kinds`
+            if r["certified"] and key in lowered:
+                r["kind"] = max(r["kind"], lowered[key], key=(ROUNDED, *EXTENDED).index)
             # which answer of a one-sided verdict is proven stands with the row
-            if r["certified"] and "one-sided" in statuses and key not in decisions.get("row_limits", {}):
+            if r.get("kind") == "one-sided" and key not in decisions.get("row_limits", {}):
                 problems.append(f"{DECISIONS}: `{key}` rests on a one-sided verdict: say in `row_limits` which "
                                 "answer is proven")
         out_tests[name] = {"ops": names,

@@ -25,6 +25,7 @@
 #include "cora/global/linprog.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/rng.h"
 #include "global/priv_linprog.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -32,6 +33,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <limits>
 #include <optional>
@@ -434,6 +436,47 @@ void aux_tilted() {
     }
 }
 
+/// Rows of eight directions in space, each eight times up to 1e-9, all at distance one: of nearly
+/// equal rows the solver may weigh two that no combination of theirs makes the cost.
+LinProg aux_nearly_equal_rows(std::uint64_t seed) {
+    cora::Rng rng(seed);
+    const std::vector<double> base = rng.normal(24, 1.0), noise = rng.normal(192, 1e-9);
+    std::vector<double> A;
+    for (std::size_t i = 0; i < 64; ++i) {
+        std::vector<double> a(3);
+        for (std::size_t j = 0; j < 3; ++j) {
+            a[j] = base[3 * (i % 8) + j] + noise[3 * i + j];
+        }
+        const double length = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        for (const double x : a) {
+            A.push_back(x / length);
+        }
+    }
+    LinProg lp;
+    lp.n = 3;
+    lp.Aineq = A;
+    lp.bineq.assign(64, 1.0);
+    return lp;
+}
+
+/// The multipliers of nearly equal rows, found over the rationals; also with an equality and
+/// bounds.
+void aux_nearly_equal() {
+    for (const std::uint64_t seed : {1640, 1643, 1650}) {
+        LinProg lp = aux_nearly_equal_rows(seed);
+        std::vector<std::vector<double>> costs;
+        for (std::size_t j = 0; j < 6; ++j) {
+            costs.emplace_back(3, 0.0);
+            costs.back()[j / 2] = j % 2 == 0 ? 1.0 : -1.0;
+        }
+        aux_compare("nearly equal rows", lp, costs);
+        lp.Aeq = {1.0, 1.0, 1.0};
+        lp.beq = {0.125};
+        lp.lb = {-0.25, -kInf, -kInf};
+        aux_compare("nearly equal rows, an equality and a bound", lp, costs);
+    }
+}
+
 /// P = {3x <= 1, -x <= 0, 0 <= y <= 1}: the largest x is 1/3, which no double is.
 void aux_third() {
     LinProg P;
@@ -482,6 +525,7 @@ int main() {
         aux_bounds(rnd);
         aux_special();
         aux_third();
+        aux_nearly_equal();
         aux_tilted();
         aux_affine(rnd);
     });
