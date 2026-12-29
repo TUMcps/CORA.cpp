@@ -17,6 +17,7 @@ checkout and the tags (coverage.py) name rows, both through `row_of_path`.
 
 import re
 
+
 # the names of CORA's functions that show an object: on the screen, in a figure or as text
 DISPLAY = re.compile(r"(disp|display|print|printSet|printSpec|printSystem|getPrint\w+Info|toStr|string|jsonencode|"
                      r"plot|plot[A-Z0-9_]\w*|singleGenPlot)$")
