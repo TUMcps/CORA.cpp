@@ -1,5 +1,5 @@
 {
- "coralean_commit": "eb250a398fbee50b2e071c88ab1b1d1ddcf4bed6",
+ "coralean_commit": "0f3013932aab3d31a4f589838a8f42e23cc803dc",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven).",
  "operations": {
   "atomicProposition.build": {
@@ -5219,12 +5219,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.StoredLocation.isequalListFloat_within",
+     "states": "equals a proven definition"
+    },
+    {
      "name": "CORALean.StoredLocation.isequalListFloat_exact",
      "states": "exact"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "note": "only the answer 'equal' is proven, up to the tolerance",
    "tests": [
     "tests/global/oracle/test_lean_hybrid_isequal.cpp"
    ],
@@ -10928,12 +10932,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.StoredLocation.isequalFloat_within",
+     "states": "equals a proven definition"
+    },
+    {
      "name": "CORALean.StoredLocation.isequalFloat_exact",
      "states": "exact"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "note": "only the answer 'equal' is proven, up to the tolerance",
    "tests": [
     "tests/global/oracle/test_lean_hybrid_isequal.cpp"
    ],
@@ -13681,12 +13689,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.DynExpr.sameFunction_within",
+     "states": "states the result"
+    },
+    {
      "name": "CORALean.DynExpr.sameFunction_eval",
      "states": "states the result"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "note": "only the answer 'equal' is proven, up to the tolerance, for functions that agree multiplied out or operation by operation",
    "tests": [
     "tests/global/oracle/test_lean_same_function.cpp"
    ],
@@ -13817,12 +13829,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.DynExpr.sameFunction_within",
+     "states": "states the result"
+    },
+    {
      "name": "CORALean.DynExpr.sameFunction_eval",
      "states": "states the result"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven, for functions that agree multiplied out or operation by operation",
+   "note": "only the answer 'equal' is proven, up to the tolerance, for functions that agree multiplied out or operation by operation",
    "tests": [
     "tests/global/oracle/test_lean_same_function.cpp"
    ],
@@ -14462,12 +14478,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.StoredLocation.isequalParallelFloat_within",
+     "states": "equals a proven definition"
+    },
+    {
      "name": "CORALean.StoredLocation.isequalParallelFloat_exact",
      "states": "exact"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "note": "only the answer 'equal' is proven, up to the tolerance",
    "tests": [
     "tests/global/oracle/test_lean_hybrid_isequal.cpp"
    ],
@@ -17091,12 +17111,12 @@
    ],
    "theorems": [
     {
-     "name": "CORALean.LinProg.containedCertified_subset",
-     "states": "encloses (subset)"
+     "name": "CORALean.LinProg.containedCertified_within",
+     "states": "states the result"
     },
     {
-     "name": "CORALean.LinProg.containedCertified_rows",
-     "states": "states the result"
+     "name": "CORALean.LinProg.containedCertified_subset",
+     "states": "encloses (subset)"
     }
    ],
    "status": "one-sided",
@@ -17351,12 +17371,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.LinProg.equalCertified_within",
+     "states": "equals a proven definition"
+    },
+    {
      "name": "CORALean.LinProg.equalCertified_exact",
      "states": "exact"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "note": "only the answer 'equal' is proven, up to the tolerance",
    "tests": [
     "tests/global/oracle/test_lean_polytope_isequal_rows.cpp"
    ],
@@ -18520,6 +18544,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.SpectraShadow.dualCertificate_outer",
+     "states": "encloses (outer)"
+    },
+    {
      "name": "CORALean.Float.SpectraShadow.empty_exact",
      "states": "exact"
     },
@@ -18643,7 +18671,6 @@
     "contSet/spectraShadow/conZonotope",
     "contSet/spectraShadow/interval",
     "contSet/spectraShadow/polyZonotope",
-    "contSet/spectraShadow/polytope",
     "contSet/spectraShadow/zonoBundle"
    ]
   },
@@ -18947,6 +18974,31 @@
     "contSet/zonotope/spectraShadow"
    ]
   },
+  "spectraShadow.polytope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowVerdictOps.lean: handleSpectraShadowVerdictOp",
+   "lean": [
+    "Float.SpectraShadow.supportCertified",
+    "Float.SpectraShadow.containsCertified"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.SpectraShadow.supportCertified_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.SpectraShadow.containsCertified_near",
+     "states": "encloses (contains)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Float.SpectraShadow.supportCertified` along the directions of 'outer', whose halfspaces hold the shadow, and `containsCertified` for the points of 'inner', which are in it up to the tolerance of the solver",
+   "tests": [
+    "tests/global/oracle/test_lean_spectra_shadow_polytope.cpp"
+   ],
+   "rows": [
+    "contSet/spectraShadow/polytope"
+   ]
+  },
   "spectraShadow.project": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SpectraShadowOps.lean: handleSpectraShadowOp",
    "lean": [
@@ -19018,7 +19070,6 @@
     "contSet/spectraShadow/conPolyZono",
     "contSet/spectraShadow/conZonotope",
     "contSet/spectraShadow/polyZonotope",
-    "contSet/spectraShadow/polytope",
     "contSet/spectraShadow/supportFunc_",
     "contSet/spectraShadow/zonoBundle"
    ]
@@ -19043,7 +19094,6 @@
     "contSet/spectraShadow/conPolyZono",
     "contSet/spectraShadow/conZonotope",
     "contSet/spectraShadow/polyZonotope",
-    "contSet/spectraShadow/polytope",
     "contSet/spectraShadow/zonoBundle",
     "contSet/spectraShadow/zonotope"
    ]
@@ -21257,12 +21307,16 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.StoredTransition.isequalFloat_within",
+     "states": "equals a proven definition"
+    },
+    {
      "name": "CORALean.StoredTransition.isequalFloat_exact",
      "states": "exact"
     }
    ],
    "status": "one-sided",
-   "note": "only the answer 'equal' at tolerance 0 is proven",
+   "note": "only the answer 'equal' is proven, up to the tolerance",
    "tests": [
     "tests/global/oracle/test_lean_hybrid_isequal.cpp"
    ],
@@ -29671,8 +29725,7 @@
      "ops": [
       "linearSysDT.conformExact"
      ],
-     "certified": true,
-     "kind": "one-sided"
+     "certified": false
     },
     "contDynamics/linearSysDT/isconform_dyn": {
      "ops": [
@@ -36987,15 +37040,6 @@
      "certified": true,
      "kind": "rounded"
     },
-    "contSet/spectraShadow/polytope": {
-     "ops": [
-      "spectraShadow.interval",
-      "spectraShadow.supportFunc",
-      "spectraShadow.zonotope"
-     ],
-     "certified": true,
-     "kind": "rounded"
-    },
     "contSet/spectraShadow/supportFunc_": {
      "ops": [
       "spectraShadow.supportFunc"
@@ -37015,6 +37059,21 @@
     "contSet/spectraShadow/zonotope": {
      "ops": [
       "spectraShadow.zonotope"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_spectra_shadow_polytope.cpp": {
+   "ops": [
+    "spectraShadow.polytope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/spectraShadow/polytope": {
+     "ops": [
+      "spectraShadow.polytope"
      ],
      "certified": true,
      "kind": "rounded"
