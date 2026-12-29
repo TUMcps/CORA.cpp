@@ -8,7 +8,7 @@ against lean like any backend (test_python_backend.py).
 
 # Authors:       Claude Sonnet 5.5
 # Written:       08-December-2026
-# Last update:   ---
+# Last update:   29-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: the Python package has no CORA counterpart.
@@ -32,6 +32,15 @@ class Namespace:
 
     def __init__(self, module=np):
         self._module = module
+
+    # NumPy has the standard's `descending` from 2.5 on, which needs Python 3.12
+    def argsort(self, x, *, axis=-1, descending=False, stable=True):
+        """The indices that sort along an axis; equal entries keep their order in both directions."""
+        if not descending:
+            return _as_arr(self._module.argsort(x, axis=axis, stable=stable))
+        # ascending on the reversed axis, read backwards
+        backwards = self._module.argsort(self._module.flip(x, axis=axis), axis=axis, stable=stable)
+        return _as_arr(x.shape[axis] - 1 - self._module.flip(backwards, axis=axis))
 
     def __getattr__(self, name):
         attribute = getattr(self._module, name)
