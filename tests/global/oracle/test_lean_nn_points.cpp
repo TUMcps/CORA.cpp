@@ -177,7 +177,8 @@ void aux_check_boxes(const std::string &what, const NeuralNetwork &nn, const Neu
     const std::vector<lean::NnGraphLayer> layers = aux_graph(ref, {true, true});
     const Tensor y = nn.evaluate(x);
     for (int64_t i = 0; i < x.shape()[0]; ++i) {
-        const auto [lo, hi] = lean::evaluate_point(layers, x.slice(0, i, i + 1).squeeze(0)).gather();
+        const auto [lo, hi] =
+            lean::evaluate_point(layers, x.slice(0, i, i + 1).squeeze(0)).gather();
         const Tensor mine = aux_zero(y.slice(0, i, i + 1).matrix_transpose());
         oracle::check(what + " inf", mine, aux_zero(lo));
         oracle::check(what + " sup", mine, aux_zero(hi));
@@ -186,7 +187,8 @@ void aux_check_boxes(const std::string &what, const NeuralNetwork &nn, const Neu
 
 /// The network of the layer class between two dense layers against the oracle's network of the
 /// activation it stands for, which the test names itself.
-template <class L> void aux_check_class(oracle::Random &rnd, Activation a) {
+template <class L>
+void aux_check_class(oracle::Random &rnd, Activation a) {
     const Linear in(rnd.matrix(4, 3), rnd.point(4)), out(rnd.matrix(2, 4), rnd.point(2));
     const NeuralNetwork ref(cora::nn::detail::Pairs{}, {in, out}, {a, Activation::identity});
     aux_check_boxes("the layer of " + aux_activation(a), NeuralNetwork({in, L(), out}), ref,
@@ -288,12 +290,12 @@ int main() {
         aux_check_maps(rnd);
     };
     oracle::run("neuralNetwork.evaluateGraph", points, rounding);
-    oracle::run("neuralNetwork.evaluatePoint",
-                [](oracle::Random &rnd) {
-                    aux_check_named(rnd);
-                    aux_check_classes(rnd);
-                },
-                rounding);
+    // the named activations, and the layer classes that stand for three of them
+    const auto named = [](oracle::Random &rnd) {
+        aux_check_named(rnd);
+        aux_check_classes(rnd);
+    };
+    oracle::run("neuralNetwork.evaluatePoint", named, rounding);
     const auto gradients = [&](oracle::Random &rnd) {
         for (int trial = 0; trial < kDraws; ++trial) {
             aux_check_gradient(rnd, {3, 4, 2});

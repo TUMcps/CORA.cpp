@@ -45,19 +45,20 @@ tensor::Range aux_intervals(oracle::Random &rnd) {
     for (std::size_t i = 0; i < 24; ++i) {
         u[i] = l[i] + (i % 2 == 0 ? w[i] : w[i] / 16);
     }
+    // the fixed intervals after the random ones
     for (const auto &[a, b] : std::vector<std::pair<double, double>>{{-1.0, 2.0},
-                                                                    {-2.0, 1.0},
-                                                                    {0.0, 1.0},
-                                                                    {-1.0, 0.0},
-                                                                    {1.5, 1.7},
-                                                                    {4.6, 4.8},
-                                                                    {3.0, 3.3},
-                                                                    {-0.2, 0.3},
-                                                                    {-1.7, -1.5},
-                                                                    {-9.0, 0.5},
-                                                                    {2.0, 9.0},
-                                                                    {0.7, 0.7},
-                                                                    {-3.0, -3.0}}) {
+                                                                     {-2.0, 1.0},
+                                                                     {0.0, 1.0},
+                                                                     {-1.0, 0.0},
+                                                                     {1.5, 1.7},
+                                                                     {4.6, 4.8},
+                                                                     {3.0, 3.3},
+                                                                     {-0.2, 0.3},
+                                                                     {-1.7, -1.5},
+                                                                     {-9.0, 0.5},
+                                                                     {2.0, 9.0},
+                                                                     {0.7, 0.7},
+                                                                     {-3.0, -3.0}}) {
         l.push_back(a);
         u.push_back(b);
     }
@@ -77,8 +78,7 @@ void aux_check_trig(oracle::Random &rnd) {
     for (int trial = 0; trial < 20; ++trial) {
         const tensor::Range a = aux_intervals(rnd);
         for (const bool cosine : {false, true}) {
-            aux_check(cosine ? "cos" : "sin", detail::trig_over_peaks(a, cosine),
-                      "taylm.rangeTrig",
+            aux_check(cosine ? "cos" : "sin", detail::trig_over_peaks(a, cosine), "taylm.rangeTrig",
                       {{"I", lean::Interval(lean::Tensor(a.lo), lean::Tensor(a.hi))},
                        {"cosine", cosine},
                        {"p", 24}});

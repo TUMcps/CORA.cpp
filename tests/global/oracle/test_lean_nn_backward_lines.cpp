@@ -167,11 +167,10 @@ void product_pass(oracle::Random &rnd) {
             std::vector<Tensor> hmix = mixes, hside = sides;
             ZonoBackward handed;
             priv_set_planes(handed, hmix, hside, x.dtype(), nullptr, nullptr);
-            oracle::check(
-                "pass by planes handed over" + at,
-                priv_backward_lower(out, net, Tensor(), xb, rb, rows, nullptr, &handed)
-                    .reshape({R, 1}),
-                lean::Tensor(expected(mix, side)));
+            oracle::check("pass by planes handed over" + at,
+                          priv_backward_lower(out, net, Tensor(), xb, rb, rows, nullptr, &handed)
+                              .reshape({R, 1}),
+                          lean::Tensor(expected(mix, side)));
         }
     }
 }
