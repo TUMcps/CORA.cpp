@@ -2968,6 +2968,16 @@
    ],
    "limits": "the proof of a step is its hypothesis: `unsat` of a bounding that the caller registered is assumed; `sat` is proven for the default check of the point, at a dtype with guaranteed rounding, and means what the check of the caller accepts where one is given; a point that the problem has already confirmed is not checked a second time, so of several cases another one that accepts it can be reported"
   },
+  "nnLayer.activationImage": {
+   "status": "proven",
+   "reason": "the handler runs `ActivationName.image` at each neuron's interval; `ActivationName.image_mem`: the activation at every point of the interval is in the reply",
+   "lean": [
+    "ActivationName.image"
+   ],
+   "theorems": [
+    "ActivationName.image_mem"
+   ]
+  },
   "neuralNetwork.evaluatePoint": {
    "status": "proven",
    "reason": "the handler runs `Float.NamedNet.evaluateBox` on the box of the point; `Float.NamedNet.evaluateBox_encloses`: the exact value of the network is in the box of the reply",
@@ -4613,6 +4623,9 @@
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+  "coracpp/neuralNetwork/elementary_activations": "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; not the softplus, root and inverse layers",
+  "coracpp/neuralNetwork/activation_box": "every activation with a box but inverse, softplus, root and inv_sqrt_root",
+  "coracpp/expr/peak_ranges": "sine, cosine and powers of at least 0; not negative powers and roots",
   "specification/stl/consistentTimeStep": "time steps in which the bounds of the windows are counted without rounding",
   "specification/stl/modelCheckTrace": "uniformly sampled traces that cover the windows of the formula",
     "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",

@@ -24,8 +24,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AFF | 51 | 7090 | 6935 | 6922 | 36 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
 | NLN | 12 | 7035 | 6851 | 6838 | 35 | 37 | 112 | 0 | 0 | 0 | 208 | 395 |
-| AINNCS | 26 | 3562 | 3519 | 3519 | 5 | 12 | 26 | 0 | 0 | 0 | 227 | 376 |
-| VNN-COMP | 79 | 4616 | 3926 | 3926 | 21 | 63 | 606 | 0 | 0 | 0 | 412 | 105 |
+| AINNCS | 26 | 3562 | 3526 | 3526 | 5 | 12 | 19 | 0 | 0 | 0 | 227 | 376 |
+| VNN-COMP | 79 | 4616 | 3991 | 3991 | 35 | 63 | 527 | 0 | 0 | 0 | 412 | 105 |
 
 ### Lines that are not counted, by kind
 
@@ -470,7 +470,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/neurNetContrSys/reach_poly` (oracle): 18 instances
 - `coracpp/neurNetContrSys/split_rule` (property): 4 instances
 - `coracpp/neurNetContrSys/time_grid` (oracle): 18 instances
-- `coracpp/neuralNetwork/elementary_activations` (property): 9 instances
+- `coracpp/neuralNetwork/elementary_activations` (oracle): 9 instances
 - `coracpp/neuralNetwork/evaluate_points` (oracle): 26 instances
 - `coracpp/neuralNetwork/layer_pairs` (oracle): 26 instances
 - `coracpp/nonlinDASys/derivative_evaluation` (property): 1 instance

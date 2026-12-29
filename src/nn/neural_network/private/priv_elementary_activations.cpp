@@ -1,8 +1,8 @@
-// priv_elementary_activations - values and derivatives of the activations without a proof
+// priv_elementary_activations - values and derivatives of the elementary activations
 //
-// Plain floating point, the parts of priv_apply, priv_derivative and priv_slope_times_t that no
-// certified operation covers: the values of the elementary functions, the derivatives beyond
-// the ReLU's, and the transpose of a product's slope. No enclosure.
+// Plain floating point, the elementary parts of priv_apply, priv_derivative and priv_slope_times_t.
+// No enclosure: certificate tests compare them with CORALean at nearest, but for the inverse,
+// softplus, root and inverse square root layers.
 //
 // Syntax:
 //           y = priv_elementary_value(activation, x);
@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   24-December-2026
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/neuralNetwork/elementary_activations
