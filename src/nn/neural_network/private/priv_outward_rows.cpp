@@ -133,8 +133,9 @@ Tensor priv_raised_split(const Tensor &raise, const Tensor &offsets) {
 }
 
 Tensor priv_raised_relu(const Tensor &d, const Tensor &sizes, int64_t factors) {
-    // 1. three sums behind an offset, one behind each entry of the row
-    return d + priv_rounding(6.0, 2.0 * double(factors) + 6.0, sizes);
+    // 1. three sums behind an offset, one behind each entry of the row, the 1-norms in the sizes
+    const auto q = double(factors);
+    return d + priv_rounding(q + 6.0, 2.0 * q + 6.0, sizes);
 }
 
 std::pair<Tensor, Tensor> priv_factor_bounds(const Tensor &A, const Tensor &b, int64_t passes,

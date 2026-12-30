@@ -209,9 +209,9 @@ Tensor priv_output_rounding(const Tensor &c, const Tensor &G, const Tensor &dr,
     // 1. the sizes through |A|, and the offsets
     const Tensor M = priv_set_size(c, G, dr).matmul(abs_AT) + b.abs();
 
-    // 2. the sums over the outputs and the generators
+    // 2. the sums over the outputs and the generators, and the subtraction
     const auto n = double(abs_AT.shape()[0]), r = double(G.shape()[1]);
-    return priv_rounding(n + r + 4.0, n * (r + 2.0), M);
+    return priv_rounding(n + r + 4.0, n * (r + 2.0) + 2.0, M);
 }
 
 Tensor priv_lower_minus(const Tensor &v, const Tensor &b, bool outward) {

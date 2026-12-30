@@ -265,9 +265,10 @@ void aux_check_set(Sizes &s, int at) {
     // the rows A y - b, the entries of A of size 1
     const Tensor A = s.tensor({3, n}, 0), b = s.tensor({3}, at);
     const std::vector<Q> M = aux_through(A, aux_map(aux_sizes(c, G, d, {}), up), b.data());
-    check(aux_all_near(priv_output_rounding(c, G, dr, A.abs().matrix_transpose(), b),
-                       aux_map(M, [&](const Q &x) { return aux_e(n + r + 4, x, n * (r + 2)); })),
-          "the rows of the output");
+    check(
+        aux_all_near(priv_output_rounding(c, G, dr, A.abs().matrix_transpose(), b),
+                     aux_map(M, [&](const Q &x) { return aux_e(n + r + 4, x, n * (r + 2) + 2); })),
+        "the rows of the output");
 }
 
 /// The ends of a ReLU's line, the line applied, and a subtraction.
@@ -465,7 +466,7 @@ void aux_check_intervals(Sizes &s, int at) {
     // the rows of a ReLU
     const Tensor sizes = size().abs();
     check(aux_near(priv_raised_relu(d, sizes, 7).item(),
-                   aux_q(d.item()) + aux_e(6, aux_q(sizes.item()), 20)),
+                   aux_q(d.item()) + aux_e(13, aux_q(sizes.item()), 20)),
           "a ReLU's rows");
 }
 

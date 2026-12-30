@@ -98,7 +98,7 @@ stored numbers contains the exact image of the set of the stored numbers before 
 | line of a product, for each scale `s` of the two | `S^2 / 4`, `-D^2 / 4`, the centers' product | `d + e(2 r + 16, T_1^2 + T_s^2 + abs(c_a c_b); 4 r + 16)`, `T_s = up(s A + B / s)` |
 | line of another activation | the ends of `f(z) - a z` | **open**: the accuracy of the library's `f`, and of the point where the end is taken |
 | the line applied | `a c + o`, `a G_i`, `abs(a) dr` | `e_act = e(r + 6, abs(a) m + abs(o) + d; 3 r + 6)`, to `dr`; a product: `abs(a) m` is the sum over both operands |
-| lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(n + r + 4, abs(A) m + abs(b); n (r + 2))` |
+| lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(n + r + 4, abs(A) m + abs(b); n (r + 2) + 2)` |
 
 `A` and `B` are the 1-norm radii of the product's two operands. `T_s`, not the resulting interval,
 bounds the rounding: `S` or `D` may cancel, and the interval takes the better scale at each end.
@@ -110,10 +110,13 @@ of the activation's input on the set.
 
 | Step | Computed | Taken from the constant |
 |---|---|---|
-| lines `a_l, o_l` below, `a_h, o_h` above; a split's multiplier | `L+ a_l + L- a_h (+ s max(b, 0))`, `L+ o_l + L- o_h` | `up(abs(L) e(n + 6, a m_z + o; 4) + abs(b) e(n + 6, m_z; 4)) + 4 (n + 4) n t + 4 (n + 4) t sum(m_z)` with `a, o` the larger sizes of the two lines |
+| lines `a_l, o_l` below, `a_h, o_h` above; a split's multiplier | `L+ a_l + L- a_h (+ s max(b, 0))`, `L+ o_l + L- o_h` | `up(abs(L) e(n + 6, a m_z + o; 4) + abs(b) e(n + 6, m_z; 4)) + 4 (n + 4) t (n + sum(m_z))`, with a multiplier `+ 4 t (n + sum(m_z))`; `a, o` are the larger sizes of the two lines |
 | linear layer, `n` outputs | `L W`, `L b` | `up(abs(L) e(n + 4, abs(W) m_x + abs(b); n)) + 4 n^2 t + 4 n t sum(m_x)`, `n` plus the number of layers (an output that several layers read) |
-| the sum of the constants, `j` of them | `C` | `e(j, sum abs(C_i); j)` |
-| the input interval, `n0` inputs | `L_0 x - abs(L_0) rad` | `e(2 n0 + 4, abs(L_0) (abs(x) + rad); 2 n0)` |
+| the input interval, `n0` inputs, and the sum of the constants `C_i` | `L_0 x - abs(L_0) rad + C` | `e(2 n0 + j + 4, abs(L_0) (abs(x) + rad) + sum abs(C_i); 2 n0 + j)` |
+
+`j` counts the constants and the additions of the shares above (one per share, one per output that it
+reads). The sum of all shares is rounded up once more, for `n0 + j + 8` terms and the most entries of
+a share's sum.
 
 A product layer `[a; b] -> [a o b; 0]`: a row's `a m_z` is the sum over both operands, and the layer that
 reads its output has `m_x = up(m_a m_b)`, which may be larger than `m_z`.
@@ -133,7 +136,7 @@ at most the sum of its entries' errors, so everything goes to `d`.
 | the unsafe set `A y <= b` | `C = A G`, `d = b - A c + abs(A) dr + margin` | `e_out + e(3, abs(margin) + abs(d); 3)` |
 | a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none, provided that the split changes no line of a ReLU: then both children have the same set and take the same number, so they cover every `beta` |
 | a split that is remembered | the same `+ dr` | `e(3, abs(p) + abs(c) + dr; 3)`; `dr` is above 0 here, so the row is always raised (`remember_point_splits_only` has no point center left) |
-| the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
+| the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(q + 6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
 | a factor's bound, `q` factors in `[-1, 1]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 8, abs(d) + abs(C)_1; 4 q + 8)` to `d` once, before the passes: it covers the sums and the quotients of every pass |
 | the box as center and radius | `f_c`, `f_r` as an interval above | as above, `f_r` at most 1 |
 | the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q)` |
