@@ -44,6 +44,11 @@
   }
  },
  "overrides": {
+  "polygon.checkSum": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkSum"], "theorems": ["Float.VPolytope.checkSum_sound"]},
+  "polygon.checkSeparated": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkSeparated"], "theorems": ["Float.VPolytope.checkSeparated_sound"]},
+  "polygon.checkNear": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkNear"], "theorems": ["Float.VPolytope.checkNear_sound"]},
+  "polygon.checkFar": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkFar"], "theorems": ["Float.VPolytope.checkFar_sound"]},
+  "polytope.checkDifference": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.HPolytope.checkDifference"], "theorems": ["Float.HPolytope.checkDifference_sound"]},
   "global.checkInside": {
    "status": "checked",
    "reason": "the oracle takes the state of a counterexample and accepts it only if every state within the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; the theorem says what an accepted answer means",
@@ -4973,6 +4978,14 @@
   ]
  },
  "row_kinds": {
+  "contSet/polygon/and_": "one-sided",
+  "contSet/polygon/subtract": "one-sided",
+  "contSet/polygon/mldivide": "one-sided",
+  "contSet/polygon/minkDiff": "one-sided",
+  "contSet/polygon/expandBoundaries": "one-sided",
+  "contSet/polygon/getHoles": "one-sided",
+  "contSet/polygon/triangulation": "one-sided",
+  "contSet/polytope/mldivide": "one-sided",
   "contSet/contSet/volume": "one-sided",
   "contSet/contSet/volume_": "one-sided",
   "contSet/contSet/boundaryPoint": "one-sided",
@@ -4997,6 +5010,17 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "contSet/polygon/and_": "proven: the answer lies in both polygons (each piece of it in one piece of each); that it holds all of their intersection is not claimed",
+  "contSet/polygon/subtract": "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex minuends); that it holds all of the difference is not claimed",
+  "contSet/polygon/mldivide": "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex minuends); that it holds all of the difference is not claimed",
+  "contSet/polygon/minkDiff": "proven: the answer plus the subtrahend lies in the minuend (convex minuend); that it is the largest such set is not claimed",
+  "contSet/polygon/compact_": "both inclusions within 0.02 for convex polygons of one piece",
+  "contSet/polygon/removeCollinearPoints": "both inclusions within 1e-8 for convex polygons of one piece",
+  "contSet/polygon/expandBoundaries": "proven: the answer holds the polygon plus 16 points of the circle of radius d and so their hull; that it is not larger than needed is not claimed",
+  "contSet/polygon/hausdorffDist": "the value within 1e-8 for polygons of one convex piece each",
+  "contSet/polygon/getHoles": "proven: a hole overlaps no piece of the polygon; that the holes are all of the uncovered inner area is not claimed",
+  "contSet/polygon/triangulation": "proven: every triangle lies in a piece of the polygon; that the triangles cover it is not claimed",
+  "contSet/polytope/mldivide": "proven within the box |x_i| <= 100: every piece of the answer lies in the minuend and beyond a row of the subtrahend; that the pieces cover the difference is not claimed",
   "contDynamics/linearSysDT/simulateConstrained": "without process noise: each state follows x+ = A x + B u + c from the one before with its input in U, within 1e-3; how close the states come to the targets is not claimed",
   "hybridDynamics/hybridAutomaton/falsify": "a reported violation of an unsafe box: the run from its start under its inputs is checked as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; 'not falsified' is no claim",
   "contDynamics/contDynamics/verify": "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas and classes are not run",
