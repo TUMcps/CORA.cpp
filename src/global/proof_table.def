@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("a900520c97274f2823be55468694b948331f7f8c")
+PROOF_COMMIT("b55111eaa20ec06513ef10c18b7e2d6c4ec687e8")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -944,6 +944,22 @@ PROOF_OP(
     "")
 PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
+PROOF_OP(
+    "global.checkInside",
+    proven,
+    "",
+    "CORALean.NonlinearSys.checkInside_sound",
+    "the oracle takes the state of a counterexample and accepts it only if every state within "
+    "the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; "
+    "the theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkInvariant",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound",
+    "the oracle takes CORA.cpp's verdict `verified` and accepts it only if CORALean's proven "
+    "reach sets of the same problem satisfy the invariant; the theorem says that then every "
+    "run does")
 PROOF_OP(
     "global.checkJump",
     proven,
@@ -4749,10 +4765,17 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/contDynamics/simulateRandom",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "accepted within 1e-3 of the exact solution from the same start under the same constant "
     "inputs, for nonlinear systems with uniform constant inputs; the other samplings and "
     "classes are not run; the drawn start and input lie in their sets")
+PROOF_ROW(
+    "contDynamics/contDynamics/verify",
+    "",
+    "global.checkInvariant",
+    "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' "
+    "holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas "
+    "and classes are not run")
 PROOF_ROW(
     "contDynamics/linParamSys/errorSolution",
     "",
@@ -4878,7 +4901,7 @@ PROOF_ROW("contDynamics/linProbSys/priv_tie", "", "linProbSys.noiseCovariance li
 PROOF_ROW(
     "contDynamics/linProbSys/simulate",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "each step without its drawn noise within 1e-3 of the solution of x' = A x + B u from the "
     "state before; the noise and its law are not checked")
 PROOF_ROW(
@@ -8030,6 +8053,14 @@ PROOF_ROW(
     "isequal",
     "the answer 'equal'; locations as of location")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/falsify",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "a reported violation of an unsafe box: the run from its start under its inputs is checked "
+    "as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard "
+    "and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; "
+    "'not falsified' is no claim")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
@@ -8060,7 +8091,7 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/simulate",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "
@@ -8068,7 +8099,7 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/simulateRandom",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "
@@ -8184,7 +8215,7 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/location/simulate",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "
@@ -8297,7 +8328,7 @@ PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.r
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/simulate",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "
@@ -8305,7 +8336,7 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/simulateRandom",
     "",
-    "global.checkJump global.checkTrajectory",
+    "global.checkInside global.checkJump global.checkTrajectory",
     "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "

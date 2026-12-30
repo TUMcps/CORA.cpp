@@ -3,7 +3,8 @@
 // simulate and simulate_random of nonlinear, parametric, stochastic, neural-network controlled and
 // hybrid systems: the oracle encloses the exact solution from the same point and accepts the
 // states of CORA.cpp within 1e-3 of it, says no on a moved state or another input, and checks a
-// jump against its guard and reset.
+// jump against its guard and reset. A violation that falsify reports for a hybrid automaton is
+// checked in the same way, with a state inside the unsafe set by more than the tolerance.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
@@ -20,10 +21,12 @@
 // ORACLE: hybridDynamics/@hybridAutomaton/simulateRandom.m [checked]
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/simulate.m [checked]
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/simulateRandom.m [checked]
+// ORACLE: hybridDynamics/@hybridAutomaton/falsify.m [checked]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
+#include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_prob_sys/algorithms/exact_noise.h"
 #include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
@@ -38,6 +41,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/prob_zonotope/prob_zonotope.h"
+#include "cora/specification/specification.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/neur_net_contr_sys_fixture.h"
 #include "dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton_testing.h"
@@ -356,20 +360,22 @@ int aux_check_hybrid(const std::string &what, const std::vector<Mode> &modes, in
     return jumps;
 }
 
-/// A ball above the ground y = 0 that loses a quarter of its speed at each bounce.
-void aux_ball() {
-    const Vars x = aux_vars(0, 2);
-    const Vars f{x[1], Expr(-9.81)};
-    const LinearSys flow(Tensor({{0.0, 1.0}, {0.0, 0.0}}), Tensor({{0.0}, {0.0}}));
-    const HybridAutomaton ball(
+/// A ball above the ground y = 0 that loses a quarter of its speed at each bounce; its flow is
+/// y'' = u - 9.81.
+HybridAutomaton aux_ball_automaton() {
+    const LinearSys flow(Tensor({{0.0, 1.0}, {0.0, 0.0}}), Tensor({{0.0}, {1.0}}));
+    return HybridAutomaton(
         "ball", {Location("air", test::half({-1, 0}, 0),
                           {Transition(test::plane({1, 0}, 0),
                                       LinearReset(Tensor({{1.0, 0.0}, {0.0, -0.75}})), 0)},
                           flow, Tensor({0.0, -9.81}))});
-    const Trajectory T = ball.simulate({.initial_state = Tensor({{1.0, 0.0}}),
-                                        .t_final = 0.75,
-                                        .input = Tensor({0.0}),
-                                        .time_step = 1.0 / 16});
+}
+
+/// The run of the ball with the input of every step: one request up to the ground, the jump, and
+/// one after it. Returns the number of bounces.
+int aux_check_ball(const Trajectory &T, const State &inputs) {
+    const Vars x = aux_vars(0, 2), u = aux_vars(2, 1);
+    const Vars f{x[1], u[0] - 9.81};
     // the jump keeps the location, so the bounce is the step in which the speed turns up
     State start = aux_point(T, 0, 0);
     Segments visit;
@@ -377,26 +383,94 @@ void aux_ball() {
     for (int64_t k = 0; k + 1 < T.num_steps(); ++k) {
         const State a = aux_point(T, k, 0), b = aux_point(T, k + 1, 0);
         const double h = T.t()[std::size_t(k + 1)] - T.t()[std::size_t(k)];
+        const State in{inputs[std::min(std::size_t(k), inputs.size() - 1)]};
         if (b[1] < a[1]) {
-            visit.add(h, {0.0}, b);
+            visit.add(h, in, b);
             continue;
         }
         // the time of the fall from a to the ground
-        const double t = (a[1] + std::sqrt(a[1] * a[1] + 2 * 9.81 * a[0])) / 9.81;
-        const State before = aux_flow(f, a, {0.0}, t), after{before[0], -0.75 * before[1]};
-        visit.add(t, {0.0}, before);
-        aux_check_run("location to the guard", f, 1, start, visit);
+        const double g = 9.81 - in[0];
+        const double t = (a[1] + std::sqrt(a[1] * a[1] + 2 * g * a[0])) / g;
+        const State before = aux_flow(f, a, in, t), after{before[0], -0.75 * before[1]};
+        visit.add(t, in, before);
+        aux_check_run("ball to the ground", f, 1, start, visit);
         const Mode::Jump bounce{{1, 0}, 0, {{1, 0}, {0, -0.75}}, {0, 0}, 0};
         holds("bounce", "global.checkJump", aux_jump_request(bounce, before, after));
         refused("bounce without loss", "global.checkJump",
                 aux_jump_request(bounce, before, {before[0], -before[1]}));
         start = after;
         visit = Segments{};
-        visit.add(h - t, {0.0}, b);
+        visit.add(h - t, in, b);
         ++bounces;
     }
-    aux_check_run("location after the bounce", f, 1, start, visit, false);
-    test::check(bounces == 1, "the ball bounces once");
+    aux_check_run("ball after the bounce", f, 1, start, visit, false);
+    return bounces;
+}
+
+void aux_ball() {
+    const Trajectory T = aux_ball_automaton().simulate({.initial_state = Tensor({{1.0, 0.0}}),
+                                                        .t_final = 0.75,
+                                                        .input = Tensor({0.0}),
+                                                        .time_step = 1.0 / 16});
+    test::check(aux_check_ball(T, {0.0}) == 1, "the ball bounces once");
+}
+
+/// The violation that falsify finds: the run from its start under its inputs is checked as a
+/// simulation, and one of its states lies in the unsafe set by more than the tolerance.
+void aux_falsify() {
+    const HybridAutomaton ball = aux_ball_automaton();
+    const Interval X0(Tensor({1.0, 0.0}), Tensor({1.2, 0.0})), U(Tensor({-1.0}), Tensor({1.0}));
+    FalsifyProblem p;
+    p.initial_set = X0.zonotope();
+    p.input_set = U.zonotope();
+    p.t_final = 1.5;
+    // unsafe: higher than 0.4 after the time 0.7
+    const specification::Specification high =
+        specification::Specification::unsafe_set(
+            Interval(Tensor({0.4, -100.0}), Tensor({100.0, 100.0})))
+            .with_time(0.7, 1.5);
+    FalsifyOptions options;
+    options.algorithm = "monte_carlo";
+    options.max_time = 60;
+    const FalsifyResult found = falsify(ball, p, {high}, options);
+    test::check(found.falsified, "falsify finds the height after the bounce");
+    test::check(X0.contains(found.run.x0), "falsify: the start lies in its set");
+    // the input of every step of the replay, from the pieces of the run
+    const double h = 1.0 / 32;
+    State inputs;
+    for (double t = 0; t < p.t_final; t += h) {
+        std::size_t piece = 0;
+        const std::vector<double> begin = found.run.tu.data();
+        while (piece + 1 < begin.size() && begin[piece + 1] <= t + 1e-9) {
+            ++piece;
+        }
+        inputs.push_back(found.run.u.data()[piece]);
+        test::check(std::abs(inputs.back()) <= 1, "falsify: an input outside its set");
+    }
+    const Trajectory T = ball.simulate(
+        {.initial_state = found.run.x0.expand_dims(0),
+         .t_final = p.t_final,
+         .input = Tensor::from_data(inputs, {int64_t(inputs.size()), 1}),
+         .time_step = h});
+    test::check(aux_check_ball(T, inputs) >= 1, "the violating run bounces");
+    // the highest state in the window of the specification
+    State top{0.0, 0.0};
+    for (int64_t k = 0; k < T.num_steps(); ++k) {
+        const State at = aux_point(T, k, 0);
+        if (T.t()[std::size_t(k)] >= 0.7 && at[0] > top[0]) {
+            top = at;
+        }
+    }
+    const auto inside = [&](const State &at) {
+        return Json::object()
+            .set("n", Json(int64_t{2}))
+            .set("C", cora::lean::wire_rows(std::vector<State>{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}))
+            .set("d", vec(State{-0.4, 100, 100, 100}))
+            .set("x", vec(at))
+            .set("tol", num(kSimulationTol));
+    };
+    holds("the violation", "global.checkInside", inside(top));
+    refused("a state on the edge of the unsafe set", "global.checkInside", inside({0.4, 0.0}));
 }
 
 
@@ -478,6 +552,7 @@ int main() {
         aux_network();
         aux_ball();
         aux_thermostats();
+        aux_falsify();
     });
     return test::finish("lean checks of simulations");
 }
