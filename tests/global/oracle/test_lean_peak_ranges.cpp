@@ -78,6 +78,7 @@ void aux_check(const std::string &what, const tensor::Range &r, const std::strin
 void aux_check_trig(oracle::Random &rnd) {
     for (int trial = 0; trial < 20; ++trial) {
         const tensor::Range a = aux_intervals(rnd);
+        // the range of the sine or the cosine
         for (const bool cosine : {false, true}) {
             aux_check(cosine ? "cos" : "sin", cora::detail::trig_over_peaks(a, cosine),
                       "taylm.rangeTrig",
@@ -91,6 +92,7 @@ void aux_check_trig(oracle::Random &rnd) {
 void aux_check_powers(oracle::Random &rnd) {
     for (int trial = 0; trial < 5; ++trial) {
         const tensor::Range a = aux_intervals(rnd);
+        // the range of each power
         for (int n = 0; n <= 7; ++n) {
             aux_check("power " + std::to_string(n), cora::detail::power_by_squares(a, n),
                       "taylm.rangePow",
