@@ -194,9 +194,8 @@ void aux_expr_refusals(py::class_<Expr> &cls) {
     cls.def(
         "__float__",
         [](const Expr &) -> double {
-            CORA_FAIL(Error::wrong_value,
-                      "the state is a symbol here, not a number: use numpy or "
-                                      "cora.tensor for sin, cos, exp, ... instead of math");
+            CORA_FAIL(Error::wrong_value, "the state is a symbol here, not a number: use numpy or "
+                                          "cora.tensor for sin, cos, exp, ... instead of math");
         },
         "Refused: an expression is no number.");
     for (const char *op : {"__lt__", "__le__", "__gt__", "__ge__", "__bool__"}) {
@@ -205,8 +204,8 @@ void aux_expr_refusals(py::class_<Expr> &cls) {
             [](const Expr &, const py::args &) -> bool {
                 CORA_FAIL(Error::wrong_value,
                           "a function of the dynamics cannot branch on the state, which "
-                              "is a symbol here: model the branches as the locations of a "
-                              "HybridAutomaton");
+                          "is a symbol here: model the branches as the locations of a "
+                          "HybridAutomaton");
             },
             "Refused: an expression is neither true nor false.");
     }

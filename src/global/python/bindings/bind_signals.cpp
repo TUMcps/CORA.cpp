@@ -75,7 +75,7 @@ void aux_truth_value(py::enum_<V> &cls, FromBool from_bool, const TruthValueDocs
                 if (a != true_value<V>() && a != false_value<V>()) {
                     CORA_FAIL(Error::wrong_value,
                               "the truth value is open, neither true nor false: compare "
-                                  "it, as in v == type(v).true_");
+                              "it, as in v == type(v).true_");
                 }
                 return a == true_value<V>();
             },
