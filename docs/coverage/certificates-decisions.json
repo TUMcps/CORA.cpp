@@ -44,9 +44,30 @@
   }
  },
  "overrides": {
-  "kleeneSignal.evaluate": {"status": "proven", "reason": "the signal of a desugared formula over the exact rationals has its value at every time (`evaluateExact_sound`); no rounding at any dtype", "lean": ["OnlineReachSetAnalyzer.Formula.evaluateExact"], "theorems": ["OnlineReachSetAnalyzer.Formula.evaluateExact_sound"]},
-  "stl.sampledTime": {"status": "one-sided", "reason": "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_sampledTimeFloat`), where the step counting is exact and a release whose window starts above 0 has false as first operand", "lean": ["STL.Tree.sampledTimeFloat"], "theorems": ["STL.Tree.sat_of_sat_sampledTimeFloat"], "flags": ["dtype:dops.guaranteed", "refusal"]},
-  "conZonotope.polytope": {"status": "proven", "reason": "the facet rows of the lifted zonotope, cut at 0 in the constraint coordinates, hold every point of the set on sound floats", "lean": ["Float.ConZonotope.hPolytopeFacets"], "theorems": ["Float.ConZonotope.hPolytopeFacets_contains"]},
+  "kleeneSignal.evaluate": {
+   "status": "proven",
+   "reason": "the signal of a desugared formula over the exact rationals has its value at every time (`evaluateExact_sound`); no rounding at any dtype",
+   "lean": [
+    "OnlineReachSetAnalyzer.Formula.evaluateExact"
+   ],
+   "theorems": [
+    "OnlineReachSetAnalyzer.Formula.evaluateExact_sound"
+   ]
+  },
+  "stl.sampledTime": {
+   "status": "one-sided",
+   "reason": "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_sampledTimeFloat`), where the step counting is exact and a release whose window starts above 0 has false as first operand",
+   "lean": [
+    "STL.Tree.sampledTimeFloat"
+   ],
+   "theorems": [
+    "STL.Tree.sat_of_sat_sampledTimeFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
   "global.checkInside": {
    "status": "checked",
    "reason": "the oracle takes the state of a counterexample and accepts it only if every state within the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; the theorem says what an accepted answer means",
@@ -320,13 +341,81 @@
     "Float.Zonotope.checkVolume_sound"
    ]
   },
-  "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
-  "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
-  "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
-  "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
-  "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
-  "zonotope.dH2box": {"status": "proven", "reason": "the handler runs the square of the bound of the method; its root (twice it for wgreedy and wopt) bounds the distance from the box to the zonotope", "lean": ["Float.Zonotope.hausdorffDistBoxNaiveSq", "Float.Zonotope.hausdorffDistBoxGreedySq", "Float.Zonotope.hausdorffDistBoxOptSq"], "theorems": ["Float.Zonotope.hausdorffDistBoxNaiveSq_ge", "Float.Zonotope.hausdorffDistBoxGreedySq_ge", "Float.Zonotope.hausdorffDistBoxOptSq_ge"], "flags": []},
-  "nonlinearSys.innerBoxHeld": {"status": "proven", "reason": "the handler runs `Interval.holdsRows` with the box, the normals and the offsets of the request: a true proves that the box holds the polytope", "lean": ["Float.Interval.holdsRows"], "theorems": ["Float.Interval.holdsRows_sound"]},
+  "intervalMatrix.expmNormInf": {
+   "status": "reals",
+   "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound",
+   "lean": [
+    "Float.MatExp.expmNormInfBound"
+   ],
+   "theorems": [
+    "Float.MatExp.expmNormInfBound_le"
+   ]
+  },
+  "matZonotope.expmMixedSum": {
+   "status": "reals",
+   "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set",
+   "lean": [
+    "Float.MatExp.expMatZonoMixed"
+   ],
+   "theorems": [
+    "Float.MatExp.expMatZonoMixed_outer"
+   ]
+  },
+  "polyZonotope.jacobianHandle": {
+   "status": "reals",
+   "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set",
+   "lean": [
+    "Float.PolyZonotope.coordinateExpr"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.coordinateExpr_hasDerivAt"
+   ]
+  },
+  "polyZonotope.hessianHandle": {
+   "status": "reals",
+   "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set",
+   "lean": [
+    "Float.PolyZonotope.coordinateExpr"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.coordinateExpr_hasDerivAt"
+   ]
+  },
+  "polyZonotope.addedTermsHessian": {
+   "status": "reals",
+   "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set",
+   "lean": [
+    "Float.PolyZonotope.coordinateExpr"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.coordinateExpr_hasDerivAt"
+   ]
+  },
+  "zonotope.dH2box": {
+   "status": "proven",
+   "reason": "the handler runs the square of the bound of the method; its root (twice it for wgreedy and wopt) bounds the distance from the box to the zonotope",
+   "lean": [
+    "Float.Zonotope.hausdorffDistBoxNaiveSq",
+    "Float.Zonotope.hausdorffDistBoxGreedySq",
+    "Float.Zonotope.hausdorffDistBoxOptSq"
+   ],
+   "theorems": [
+    "Float.Zonotope.hausdorffDistBoxNaiveSq_ge",
+    "Float.Zonotope.hausdorffDistBoxGreedySq_ge",
+    "Float.Zonotope.hausdorffDistBoxOptSq_ge"
+   ],
+   "flags": []
+  },
+  "nonlinearSys.innerBoxHeld": {
+   "status": "proven",
+   "reason": "the handler runs `Interval.holdsRows` with the box, the normals and the offsets of the request: a true proves that the box holds the polytope",
+   "lean": [
+    "Float.Interval.holdsRows"
+   ],
+   "theorems": [
+    "Float.Interval.holdsRows_sound"
+   ]
+  },
   "linProbSys.step": {
    "status": "proven",
    "reason": "the mean of every run lies in the sets of the step and its covariance below the returned one, over the step and at its end",
@@ -347,48 +436,415 @@
     "NonlinParamSys.dynModelFloat_paramStepFloat_outer"
    ]
   },
-  "query.isnan": {"status": "proven", "reason": "the answer is true exactly if a stored number is a NaN", "lean": ["Float.Interval.isnan", "Float.Capsule.isnan"], "theorems": ["Float.Interval.isnan_iff", "Float.Capsule.isnan_eq_false_iff"]},
-  "query.hasNoVertex": {"status": "proven", "reason": "the answer is true exactly if the set of the vertices has no point", "lean": ["Float.VPolytope.hasNoVertex"], "theorems": ["Float.VPolytope.hasNoVertex_iff"]},
-  "query.reshape": {"status": "proven", "reason": "every entry of the result is the entry of the argument at the same position of the order, nothing is rounded", "lean": ["Float.Interval.flatten", "Float.Interval.unflatten", "Float.Zonotope.reshape"], "theorems": ["Float.Interval.flatten_apply", "Float.Interval.unflatten_apply", "Float.Zonotope.reshape_apply"]},
-  "query.subsref": {"status": "proven", "reason": "entry i of the result is the entry at index i, nothing is rounded", "lean": ["Float.Interval.take", "Float.Interval.takeCols"], "theorems": ["Float.Interval.take_apply", "Float.Interval.takeCols_apply"]},
-  "query.subsasgn": {"status": "proven", "reason": "the entries at the indices are the values, all others are kept, nothing is rounded", "lean": ["Float.Interval.assign", "Float.Interval.assignCols"], "theorems": ["Float.Interval.assign_apply", "Float.Interval.assignCols_apply"]},
-  "query.copy": {"status": "query", "reason": "nothing to prove: the stored matrices of the shadow, read off the raw data", "lean": []},
-  "query.dim": {"status": "query", "reason": "nothing to prove: the dimension of the parsed structure, read off the raw data", "lean": []},
-  "query.get": {"status": "query", "reason": "nothing to prove: the stored dividers and transition columns of the chain, read off the raw data", "lean": []},
-  "query.getCoef": {"status": "query", "reason": "nothing to prove: the terms of the model that CORALean builds of the box, read off the raw data", "lean": []},
-  "query.getRem": {"status": "query", "reason": "nothing to prove: the remainder of the model that CORALean builds of the box, read off the raw data", "lean": []},
-  "query.isempty": {"status": "query", "reason": "nothing to prove: whether a stored dimension is 0, read off the raw data", "lean": []},
-  "query.isemptyobject": {"status": "query", "reason": "nothing to prove: whether no row and no vertex is stored, read off the raw data", "lean": []},
-  "query.isscalar": {"status": "query", "reason": "nothing to prove: whether every stored size is 1, read off the raw data", "lean": []},
-  "query.length": {"status": "query", "reason": "nothing to prove: the largest stored size, read off the raw data", "lean": []},
-  "query.numgens": {"status": "query", "reason": "nothing to prove: the number of stored generators, read off the raw data", "lean": []},
-  "query.numverts": {"status": "query", "reason": "nothing to prove: the number of stored vertices, read off the raw data", "lean": []},
-  "query.size": {"status": "query", "reason": "nothing to prove: the stored sizes, read off the raw data", "lean": []},
-  "road.vehicleBody": {"status": "reals", "reason": "at the reals, the new cells keep the total probability if they cover the widened old ones", "lean": ["Road.vehicleBodyFloat"], "theorems": ["Road.vehicleBodyFloat_mass"]},
-  "road.deviationProbability": {"status": "reals", "reason": "at the reals, both the 16 probabilities and the displayed ones keep the total of the states' probabilities", "lean": ["Road.deviationProbabilityFloat"], "theorems": ["Road.deviationProbabilityFloat_mass"]},
-  "road.rectangle": {"status": "one-sided", "reason": "at the reals, rectangles reported apart are disjoint", "lean": ["Road.rectangleIsIntersecting"], "flags": ["dtype:elemOverride"], "theorems": ["Road.rectangleIsIntersecting_disjoint"]},
-  "global.exprAffine": {"status": "reals", "reason": "at the reals, the value of an affine expression is that of its coefficients and constant", "lean": ["ExprData.affineFloat"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["ExprData.affineFloat_eval"]},
-  "global.spaceexCondition": {"status": "proven", "reason": "the condition holds exactly where the relation does; the difference of the sides is folded only where exact", "lean": ["SpaceEx.conditionFloat"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.conditionFloat_holds"]},
-  "global.spaceexRegion": {"status": "reals", "reason": "at the reals, a point meets the conditions iff it lies in the polytope; a level set holds them at any scalar", "lean": ["SpaceEx.polytopeFloat", "SpaceEx.levelSetFloat"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.polytopeFloat_mem", "SpaceEx.levelSetFloat_mem"]},
-  "global.spaceexInitial": {"status": "reals", "reason": "at the reals, every point that meets the conditions lies in the interval", "lean": ["SpaceEx.initialSetFloat"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.initialSetFloat_mem"]},
-  "global.spaceexProduct": {"status": "proven", "reason": "the location of a pair has the derivatives, the invariant and the steps of both; no arithmetic", "lean": ["SpaceEx.productModes"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.productModes_runs"]},
-  "onlineReachSetAnalyzer.node": {"status": "proven", "reason": "the node is built as mk?_spec says; its observations, propagated intervals and propagations are those of the exact node on the times read as reals, and a new parent has taken nothing (addChild only appends an index)", "lean": ["OnlineAnalyzerNode.mk?", "OnlineAnalyzerNode.observeSetFloat", "OnlineAnalyzerNode.setPropagatedFloat", "OnlineAnalyzerNode.addParent", "OnlineAnalyzerNode.propagateFloat"], "theorems": ["OnlineAnalyzerNode.mk?_spec", "OnlineAnalyzerNode.observeSetFloat_toRealNode", "OnlineAnalyzerNode.setPropagatedFloat_toRealNode", "OnlineAnalyzerNode.getAllPropFloat_addParent", "OnlineAnalyzerNode.propagateFloat_toRealNode"]},
-  "parallelHybridAutomaton.build": {"status": "constructor", "reason": "the state blocks that the constructor gives the components, one after the other, partition the joint state (`ParallelHybridAutomaton.stateBinds_partition`); the name, the components and the input binds are kept as given", "lean": ["ParallelHybridAutomaton.stateBinds"], "theorems": ["ParallelHybridAutomaton.stateBinds_partition"]},
-  "linearSys.reachInner": {"status": "reals", "reason": "over the reals, with the exact matrices of a step, every state set of the run lies in the exact reachable set at its time; the outputs are the linear map C of them", "lean": ["LinearSys.reachInnerCora"], "theorems": ["LinearSys.reachInnerCora_inner"]},
-  "linearSys.simulateExact": {"status": "reals", "reason": "with the exponential of a step exact, every point is the exact solution at its time for the constant input", "lean": ["LinearSys.simulateExact"], "theorems": ["LinearSys.simulateExact_closedForm"]},
-  "linearSys.splitStateMatrix": {"status": "reals", "reason": "with the rows of the exponential exact, a step of the sampled system is the continuous solution after the sampling time for held inputs", "lean": ["LinearSys.splitStateMatrix"], "theorems": ["LinearSys.splitStateMatrix_step"]},
-  "road.rot2d": {"status": "reals", "reason": "at the reals, the point is turned by the angle and keeps its length", "lean": ["Road.rot2dFloat"], "flags": ["dtype:elemOverride"], "theorems": ["Road.rot2dFloat_rotates"]},
-  "road.segCenter": {"status": "reals", "reason": "at the reals, the center lies across the middle of the chord, inside the lane", "lean": ["Road.segCenterFloat"], "theorems": ["Road.segCenterFloat_in_lane"]},
-  "road.segData": {"status": "reals", "reason": "at the reals, the center lies across the middle of the chord, inside the lane", "lean": ["Road.segDataFloat"], "theorems": ["Road.segDataFloat_in_lane"]},
-  "road.segPolytope": {"status": "reals", "reason": "at the reals, the corners lie across the lane, inside it and one segment apart", "lean": ["Road.segPolytopeFloat"], "theorems": ["Road.segPolytopeFloat_tiles"]},
-  "road.createPath": {"status": "reals", "reason": "at the reals, consecutive points lie one segment length apart along the heading", "lean": ["Road.createPathFloat"], "flags": ["dtype:elemOverride"], "theorems": ["Road.createPathFloat_steps"]},
-  "road.convertInteractionMatrix": {"status": "reals", "reason": "every block entry stands at the place of its states and inputs", "lean": ["Road.convertInteractionMatrix"], "theorems": ["Road.convertInteractionMatrix_entry"]},
-  "zonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the zonotope", "lean": ["Float.Zonotope.randPointFloat"], "theorems": ["Float.Zonotope.randPointFloat_mem"]},
-  "interval.randPoint": {"status": "reals", "reason": "at the reals, the point of fractions in [0, 1] lies in the interval", "lean": ["Float.Interval.randPointFloat"], "theorems": ["Float.Interval.randPointFloat_mem"]},
-  "interval.randCorner": {"status": "reals", "reason": "at the reals, every entry of the corner is a bound of the interval", "lean": ["Float.Interval.randCornerFloat"], "theorems": ["Float.Interval.randCornerFloat_mem"]},
-  "capsule.randPoint": {"status": "reals", "reason": "at the reals with the exact root, the point of draws in their range lies in the capsule", "lean": ["Float.Capsule.randPointFloat"], "theorems": ["Float.Capsule.randPointFloat_mem"]},
-  "polyZonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope", "lean": ["Float.PolyZonotope.randPointFloat"], "theorems": ["Float.PolyZonotope.randPointFloat_mem"]},
-  "emptySet.randPoint": {"status": "reals", "reason": "the empty set has no points and none are returned", "lean": ["Real.EmptySet.randPoint"], "theorems": ["Real.EmptySet.randPoint_exact"]},
+  "query.isnan": {
+   "status": "proven",
+   "reason": "the answer is true exactly if a stored number is a NaN",
+   "lean": [
+    "Float.Interval.isnan",
+    "Float.Capsule.isnan"
+   ],
+   "theorems": [
+    "Float.Interval.isnan_iff",
+    "Float.Capsule.isnan_eq_false_iff"
+   ]
+  },
+  "query.hasNoVertex": {
+   "status": "proven",
+   "reason": "the answer is true exactly if the set of the vertices has no point",
+   "lean": [
+    "Float.VPolytope.hasNoVertex"
+   ],
+   "theorems": [
+    "Float.VPolytope.hasNoVertex_iff"
+   ]
+  },
+  "query.reshape": {
+   "status": "proven",
+   "reason": "every entry of the result is the entry of the argument at the same position of the order, nothing is rounded",
+   "lean": [
+    "Float.Interval.flatten",
+    "Float.Interval.unflatten",
+    "Float.Zonotope.reshape"
+   ],
+   "theorems": [
+    "Float.Interval.flatten_apply",
+    "Float.Interval.unflatten_apply",
+    "Float.Zonotope.reshape_apply"
+   ]
+  },
+  "query.subsref": {
+   "status": "proven",
+   "reason": "entry i of the result is the entry at index i, nothing is rounded",
+   "lean": [
+    "Float.Interval.take",
+    "Float.Interval.takeCols"
+   ],
+   "theorems": [
+    "Float.Interval.take_apply",
+    "Float.Interval.takeCols_apply"
+   ]
+  },
+  "query.subsasgn": {
+   "status": "proven",
+   "reason": "the entries at the indices are the values, all others are kept, nothing is rounded",
+   "lean": [
+    "Float.Interval.assign",
+    "Float.Interval.assignCols"
+   ],
+   "theorems": [
+    "Float.Interval.assign_apply",
+    "Float.Interval.assignCols_apply"
+   ]
+  },
+  "query.copy": {
+   "status": "query",
+   "reason": "nothing to prove: the stored matrices of the shadow, read off the raw data",
+   "lean": []
+  },
+  "query.dim": {
+   "status": "query",
+   "reason": "nothing to prove: the dimension of the parsed structure, read off the raw data",
+   "lean": []
+  },
+  "query.get": {
+   "status": "query",
+   "reason": "nothing to prove: the stored dividers and transition columns of the chain, read off the raw data",
+   "lean": []
+  },
+  "query.getCoef": {
+   "status": "query",
+   "reason": "nothing to prove: the terms of the model that CORALean builds of the box, read off the raw data",
+   "lean": []
+  },
+  "query.getRem": {
+   "status": "query",
+   "reason": "nothing to prove: the remainder of the model that CORALean builds of the box, read off the raw data",
+   "lean": []
+  },
+  "query.isempty": {
+   "status": "query",
+   "reason": "nothing to prove: whether a stored dimension is 0, read off the raw data",
+   "lean": []
+  },
+  "query.isemptyobject": {
+   "status": "query",
+   "reason": "nothing to prove: whether no row and no vertex is stored, read off the raw data",
+   "lean": []
+  },
+  "query.isscalar": {
+   "status": "query",
+   "reason": "nothing to prove: whether every stored size is 1, read off the raw data",
+   "lean": []
+  },
+  "query.length": {
+   "status": "query",
+   "reason": "nothing to prove: the largest stored size, read off the raw data",
+   "lean": []
+  },
+  "query.numgens": {
+   "status": "query",
+   "reason": "nothing to prove: the number of stored generators, read off the raw data",
+   "lean": []
+  },
+  "query.numverts": {
+   "status": "query",
+   "reason": "nothing to prove: the number of stored vertices, read off the raw data",
+   "lean": []
+  },
+  "query.size": {
+   "status": "query",
+   "reason": "nothing to prove: the stored sizes, read off the raw data",
+   "lean": []
+  },
+  "road.vehicleBody": {
+   "status": "reals",
+   "reason": "at the reals, the new cells keep the total probability if they cover the widened old ones",
+   "lean": [
+    "Road.vehicleBodyFloat"
+   ],
+   "theorems": [
+    "Road.vehicleBodyFloat_mass"
+   ]
+  },
+  "road.deviationProbability": {
+   "status": "reals",
+   "reason": "at the reals, both the 16 probabilities and the displayed ones keep the total of the states' probabilities",
+   "lean": [
+    "Road.deviationProbabilityFloat"
+   ],
+   "theorems": [
+    "Road.deviationProbabilityFloat_mass"
+   ]
+  },
+  "road.rectangle": {
+   "status": "one-sided",
+   "reason": "at the reals, rectangles reported apart are disjoint",
+   "lean": [
+    "Road.rectangleIsIntersecting"
+   ],
+   "flags": [
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "Road.rectangleIsIntersecting_disjoint"
+   ]
+  },
+  "global.exprAffine": {
+   "status": "reals",
+   "reason": "at the reals, the value of an affine expression is that of its coefficients and constant",
+   "lean": [
+    "ExprData.affineFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "ExprData.affineFloat_eval"
+   ]
+  },
+  "global.spaceexCondition": {
+   "status": "proven",
+   "reason": "the condition holds exactly where the relation does; the difference of the sides is folded only where exact",
+   "lean": [
+    "SpaceEx.conditionFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "SpaceEx.conditionFloat_holds"
+   ]
+  },
+  "global.spaceexRegion": {
+   "status": "reals",
+   "reason": "at the reals, a point meets the conditions iff it lies in the polytope; a level set holds them at any scalar",
+   "lean": [
+    "SpaceEx.polytopeFloat",
+    "SpaceEx.levelSetFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "SpaceEx.polytopeFloat_mem",
+    "SpaceEx.levelSetFloat_mem"
+   ]
+  },
+  "global.spaceexInitial": {
+   "status": "reals",
+   "reason": "at the reals, every point that meets the conditions lies in the interval",
+   "lean": [
+    "SpaceEx.initialSetFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "SpaceEx.initialSetFloat_mem"
+   ]
+  },
+  "global.spaceexProduct": {
+   "status": "proven",
+   "reason": "the location of a pair has the derivatives, the invariant and the steps of both; no arithmetic",
+   "lean": [
+    "SpaceEx.productModes"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "SpaceEx.productModes_runs"
+   ]
+  },
+  "onlineReachSetAnalyzer.node": {
+   "status": "proven",
+   "reason": "the node is built as mk?_spec says; its observations, propagated intervals and propagations are those of the exact node on the times read as reals, and a new parent has taken nothing (addChild only appends an index)",
+   "lean": [
+    "OnlineAnalyzerNode.mk?",
+    "OnlineAnalyzerNode.observeSetFloat",
+    "OnlineAnalyzerNode.setPropagatedFloat",
+    "OnlineAnalyzerNode.addParent",
+    "OnlineAnalyzerNode.propagateFloat"
+   ],
+   "theorems": [
+    "OnlineAnalyzerNode.mk?_spec",
+    "OnlineAnalyzerNode.observeSetFloat_toRealNode",
+    "OnlineAnalyzerNode.setPropagatedFloat_toRealNode",
+    "OnlineAnalyzerNode.getAllPropFloat_addParent",
+    "OnlineAnalyzerNode.propagateFloat_toRealNode"
+   ]
+  },
+  "parallelHybridAutomaton.build": {
+   "status": "constructor",
+   "reason": "the state blocks that the constructor gives the components, one after the other, partition the joint state (`ParallelHybridAutomaton.stateBinds_partition`); the name, the components and the input binds are kept as given",
+   "lean": [
+    "ParallelHybridAutomaton.stateBinds"
+   ],
+   "theorems": [
+    "ParallelHybridAutomaton.stateBinds_partition"
+   ]
+  },
+  "linearSys.reachInner": {
+   "status": "reals",
+   "reason": "over the reals, with the exact matrices of a step, every state set of the run lies in the exact reachable set at its time; the outputs are the linear map C of them",
+   "lean": [
+    "LinearSys.reachInnerCora"
+   ],
+   "theorems": [
+    "LinearSys.reachInnerCora_inner"
+   ]
+  },
+  "linearSys.simulateExact": {
+   "status": "reals",
+   "reason": "with the exponential of a step exact, every point is the exact solution at its time for the constant input",
+   "lean": [
+    "LinearSys.simulateExact"
+   ],
+   "theorems": [
+    "LinearSys.simulateExact_closedForm"
+   ]
+  },
+  "linearSys.splitStateMatrix": {
+   "status": "reals",
+   "reason": "with the rows of the exponential exact, a step of the sampled system is the continuous solution after the sampling time for held inputs",
+   "lean": [
+    "LinearSys.splitStateMatrix"
+   ],
+   "theorems": [
+    "LinearSys.splitStateMatrix_step"
+   ]
+  },
+  "road.rot2d": {
+   "status": "reals",
+   "reason": "at the reals, the point is turned by the angle and keeps its length",
+   "lean": [
+    "Road.rot2dFloat"
+   ],
+   "flags": [
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "Road.rot2dFloat_rotates"
+   ]
+  },
+  "road.segCenter": {
+   "status": "reals",
+   "reason": "at the reals, the center lies across the middle of the chord, inside the lane",
+   "lean": [
+    "Road.segCenterFloat"
+   ],
+   "theorems": [
+    "Road.segCenterFloat_in_lane"
+   ]
+  },
+  "road.segData": {
+   "status": "reals",
+   "reason": "at the reals, the center lies across the middle of the chord, inside the lane",
+   "lean": [
+    "Road.segDataFloat"
+   ],
+   "theorems": [
+    "Road.segDataFloat_in_lane"
+   ]
+  },
+  "road.segPolytope": {
+   "status": "reals",
+   "reason": "at the reals, the corners lie across the lane, inside it and one segment apart",
+   "lean": [
+    "Road.segPolytopeFloat"
+   ],
+   "theorems": [
+    "Road.segPolytopeFloat_tiles"
+   ]
+  },
+  "road.createPath": {
+   "status": "reals",
+   "reason": "at the reals, consecutive points lie one segment length apart along the heading",
+   "lean": [
+    "Road.createPathFloat"
+   ],
+   "flags": [
+    "dtype:elemOverride"
+   ],
+   "theorems": [
+    "Road.createPathFloat_steps"
+   ]
+  },
+  "road.convertInteractionMatrix": {
+   "status": "reals",
+   "reason": "every block entry stands at the place of its states and inputs",
+   "lean": [
+    "Road.convertInteractionMatrix"
+   ],
+   "theorems": [
+    "Road.convertInteractionMatrix_entry"
+   ]
+  },
+  "zonotope.randPoint": {
+   "status": "reals",
+   "reason": "at the reals, the point of factors in [-1, 1] lies in the zonotope",
+   "lean": [
+    "Float.Zonotope.randPointFloat"
+   ],
+   "theorems": [
+    "Float.Zonotope.randPointFloat_mem"
+   ]
+  },
+  "interval.randPoint": {
+   "status": "reals",
+   "reason": "at the reals, the point of fractions in [0, 1] lies in the interval",
+   "lean": [
+    "Float.Interval.randPointFloat"
+   ],
+   "theorems": [
+    "Float.Interval.randPointFloat_mem"
+   ]
+  },
+  "interval.randCorner": {
+   "status": "reals",
+   "reason": "at the reals, every entry of the corner is a bound of the interval",
+   "lean": [
+    "Float.Interval.randCornerFloat"
+   ],
+   "theorems": [
+    "Float.Interval.randCornerFloat_mem"
+   ]
+  },
+  "capsule.randPoint": {
+   "status": "reals",
+   "reason": "at the reals with the exact root, the point of draws in their range lies in the capsule",
+   "lean": [
+    "Float.Capsule.randPointFloat"
+   ],
+   "theorems": [
+    "Float.Capsule.randPointFloat_mem"
+   ]
+  },
+  "polyZonotope.randPoint": {
+   "status": "reals",
+   "reason": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope",
+   "lean": [
+    "Float.PolyZonotope.randPointFloat"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.randPointFloat_mem"
+   ]
+  },
+  "emptySet.randPoint": {
+   "status": "reals",
+   "reason": "the empty set has no points and none are returned",
+   "lean": [
+    "Real.EmptySet.randPoint"
+   ],
+   "theorems": [
+    "Real.EmptySet.randPoint_exact"
+   ]
+  },
   "stl.consistentTimeStep": {
    "status": "reals",
    "reason": "where the step counting of the bounds is exact, a trace that satisfies the result satisfies the formula",
@@ -5092,9 +5548,9 @@
   "others/neuralnetwork2cora/priv_vnnlib2cora_v1": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
   "others/neuralnetwork2cora/priv_vnnlib2cora_v2": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
   "specification/stl/modelCheckTrace": "uniformly sampled traces that cover the windows of the formula",
-    "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",
-    "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
-    "contSet/probZonotope/vertices_": "sets in the plane",
+  "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",
+  "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
+  "contSet/probZonotope/vertices_": "sets in the plane",
   "contDynamics/nonlinearSys/reachInner": "the algorithm of the Minkowski difference (inner_minkdiff, the only one here) at tensor order 2, while linear programs are checked (on lean): every state of the sets at the step times is reached under the center of the input set; no sets over the steps",
   "contDynamics/contDynamics/linReachInner": "tensor order 2 (the default), while linear programs are checked (on lean): every state of the set at the end of the step is reached under the center of the input set; no set over the step",
   "contDynamics/linearSys/priv_reach_backward_AE_timepoint": "the outer approximation at the end time only; the inner approximation is not proven",
@@ -5106,14 +5562,14 @@
   "contDynamics/nonlinParamSys/post": "functions given as expressions, smooth on the boxes, at parameters that are constant over a step, without linear_remainder",
   "contDynamics/nonlinParamSys/linearize": "functions given as expressions, smooth on the boxes: the matrices at every parameter, as init_reach and post use them",
   "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
-    "contDynamics/nonlinDASys/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
-    "contDynamics/nonlinearSysDT/executeObserver": "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear program's",
-    "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
-    "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points, of one system (not of a batch); the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
-    "contDynamics/linearSys/errorSolution_adaptive": "one system; the order of the series is CORA's choice by the growth of the radius, refused where ||A time_step|| is too large for the remainder",
-    "contDynamics/linParamSys/errorSolution": "at constant parameters any A, with several generators for intermediate_terms from 2 up to below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_terms",
-    "contDynamics/linearSys/linearSysDT": "the matrices of a step are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
-    "contDynamics/linearSysDT/linearSys": "the matrices of a step of the returned system are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+  "contDynamics/nonlinDASys/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
+  "contDynamics/nonlinearSysDT/executeObserver": "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear program's",
+  "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
+  "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points, of one system (not of a batch); the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+  "contDynamics/linearSys/errorSolution_adaptive": "one system; the order of the series is CORA's choice by the growth of the radius, refused where ||A time_step|| is too large for the remainder",
+  "contDynamics/linParamSys/errorSolution": "at constant parameters any A, with several generators for intermediate_terms from 2 up to below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linearSys/linearSysDT": "the matrices of a step are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+  "contDynamics/linearSysDT/linearSys": "the matrices of a step of the returned system are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
   "contDynamics/nonlinearSys/linearize": "the value and the Jacobians are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones, for functions given as expressions of sums, products, quotients, integer powers, sqrt, sin, cos, tan and atan; with exp, log or another function they are not checked",
   "contDynamics/linProbSys/initReach": "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven steps for the means",
   "contDynamics/linProbSys/post": "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven steps for the means",

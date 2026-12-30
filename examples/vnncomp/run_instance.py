@@ -25,6 +25,7 @@ See also: examples/vnncomp/run_instance.sh, examples/vnncomp/run_dev_set.py, cor
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
+import contextlib
 import json
 import os
 import resource
@@ -41,8 +42,9 @@ def main():
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--backend", default=os.environ.get("CORACPP_VNNCOMP_BACKEND", "auto"),
-                        help="the Tensor backend of the verifier: eigen, torch (cuda: torch) or "
-                        "auto (torch for a network with a convolution, else eigen)")
+                        help="the Tensor backend of the verifier: eigen, torch (cuda: torch), "
+                        "auto (torch for a network with a convolution, else eigen) or lean (on "
+                        "the CPU)")
     parser.add_argument("category")
     parser.add_argument("onnx")
     parser.add_argument("vnnlib")
@@ -50,9 +52,13 @@ def main():
     parser.add_argument("timeout", nargs="?", type=float)
     args = parser.parse_args()
     start = float(os.environ.get("VNNCOMP_START", time.time() - time.process_time()))
+    # lean by its scope, on every device; its weights are the host's, as eigen's
+    lean = args.backend == "lean"
     backend = "torch" if args.device.startswith("cuda") else args.backend
     load_start = time.monotonic()
-    instance = cora.nn.verify.load(args.onnx, args.vnnlib, backend=backend, device=args.device)
+    with cora.backend("lean") if lean else contextlib.nullcontext():
+        instance = cora.nn.verify.load(args.onnx, args.vnnlib,
+                                       backend="eigen" if lean else backend, device=args.device)
     load_seconds = time.monotonic() - load_start
     # the options after the load: a torch network's device
     options = options_for(args.category, args.device if instance.backend == "torch" else "")
@@ -61,7 +67,8 @@ def main():
     # the budget: the timeout less the start and a safety margin
     budget = max(0.0, args.timeout - (time.time() - start) - SAFETY)
     try:
-        result = cora.nn.verify.verify(instance, budget, options)
+        with cora.backend("lean") if lean else contextlib.nullcontext():
+            result = cora.nn.verify.verify(instance, budget, options)
     except NotImplementedError as error:  # an operator or a property we do not support yet
         result = cora.nn.verify.VerifyResult("unknown", stats={"unsupported": str(error)})
     write_result(args.result, result)
@@ -75,7 +82,7 @@ def main():
     stats.update(
         status=result.status,
         load_seconds=load_seconds,
-        backend=instance.backend,
+        backend="lean" if lean else instance.backend,
         budget=budget,
         seconds=time.time() - start,
         peak_rss_mib=rss,

@@ -2132,6 +2132,7 @@
   "coracpp/neuralNetwork/floor_line": "oracle",
   "coracpp/neuralNetwork/layer_pairs": "oracle",
   "coracpp/neuralNetwork/lean_root_check": "oracle",
+  "coracpp/neuralNetwork/outward_rounding": "property",
   "coracpp/neuralNetwork/product_layer": "oracle",
   "coracpp/neuralNetwork/product_planes": "oracle",
   "coracpp/neuralNetwork/reciprocal_layer": "oracle",

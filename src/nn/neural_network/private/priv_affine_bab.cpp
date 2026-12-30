@@ -52,6 +52,7 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
@@ -92,11 +93,17 @@ int64_t aux_row_bytes(const ZonoNet &net) {
     return 8 * 32 * width;
 }
 
-/// The affine forms (R, n) and centers (R) of rows (R, n_top) times layer top's input (-1: the
-/// output) in the table's factors: one backward pass with the table's slopes.
-std::pair<Tensor, Tensor> aux_forms(const AffineTable &t, const ZonoPropagation &out,
-                                    const ZonoNet &net, const ZonoBounds &bounds,
-                                    const Tensor &rows, int64_t top, ZonoAffineRows *lines) {
+/// Rows as affine forms A e + c +- w of the table's factors.
+struct Forms {
+    Tensor A, c;  ///< (R, n), (R)
+    Tensor w;     ///< (R): how far a row may be from its form (outward rounding, else undefined)
+    Tensor below; ///< (R): how far below it: the pass lowers the center by its own error already
+};
+
+/// The forms of rows (R, n_top) times layer top's input (-1: the output): one backward pass with
+/// the table's slopes.
+Forms aux_forms(const AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
+                const ZonoBounds &bounds, const Tensor &rows, int64_t top, ZonoAffineRows *lines) {
     ZonoAffineRows got;
     ZonoBackward opt;
     opt.top = top;
@@ -123,7 +130,39 @@ std::pair<Tensor, Tensor> aux_forms(const AffineTable &t, const ZonoPropagation 
     if (lines) {
         *lines = got;
     }
-    return {A, value.squeeze(0) + A.abs().sum(-1)};
+    const Tensor low = value.squeeze(0), reach = A.abs().sum(-1);
+    Forms f{A, low + reach, Tensor(), Tensor()};
+    if (net.outward) {
+        // the center's sum; either way also the pass's error and what lowered its value
+        const auto n = double(A.shape()[1]);
+        f.below = priv_rounding(n + 6.0, 2.0 * n, low.abs() + reach * 2.0);
+        f.w = priv_rounded_up(4.0, got.lost.squeeze(0) * 2.0 + f.below);
+    }
+    return f;
+}
+
+
+// The rounding ------------------------------------------------------------------------------------
+
+/// How far the one row less its offset may be below its form (0 without outward rounding).
+double aux_row_distance(const Forms &f, const Tensor &offset) {
+    if (!f.w.defined()) {
+        return 0;
+    }
+    const Tensor e = priv_rounding(2.0, 2.0, f.c.abs() + offset.abs());
+    return priv_rounded_up(2.0, f.below + e).max().item();
+}
+
+/// The least value of the one form with the center c0 over the box, less its distance w0 and, with
+/// outward rounding, less what the sum rounds.
+double aux_root(const Forms &f, double c0, double w0) {
+    const Tensor reach = f.A.abs().sum();
+    if (!f.w.defined()) {
+        return c0 - reach.item();
+    }
+    const auto n = double(f.A.shape()[1]);
+    const Tensor e = priv_rounding(n + 4.0, n + 4.0, reach + (std::abs(c0) + w0));
+    return priv_sure_lower(reach.negative() + (c0 - w0) - e).item();
 }
 
 
@@ -183,6 +222,8 @@ struct Problem {
     Tensor s_off, s_on;   ///< (S): the row's constant's shift, per side
     Tensor d;             ///< (n): the row's coefficients
     Tensor hot;           ///< (S): each neuron's own factor
+    Tensor w;             ///< (S): how far each neuron is from its row (undefined: not known)
+    double w0 = 0;        ///< how far the row itself is below its form
     double c0 = 0;        ///< the row's center minus its offset
     double d1 = 0;        ///< the 1-norm of the row's coefficients
     int64_t S = 0, n = 0; ///< the neurons and the factors
@@ -251,7 +292,7 @@ std::vector<int64_t> aux_order(const AffineTable &t, const Tensor &d, double c0,
     return order;
 }
 
-Problem aux_problem(const AffineTable &t, const Tensor &d, double c0, int64_t chunk) {
+Problem aux_problem(const AffineTable &t, const Tensor &d, double c0, double w0, int64_t chunk) {
     const Substitution sub = aux_substitution(t, d);
     const std::vector<int64_t> order = aux_order(t, d, c0, sub, chunk);
     Problem p;
@@ -278,11 +319,35 @@ Problem aux_problem(const AffineTable &t, const Tensor &d, double c0, int64_t ch
         hot.push_back(double(t.n0 + j));
     }
     p.hot = Tensor::like(d, hot, {p.S});
+    p.w = t.w.defined() ? t.w.take(order, 0) : Tensor();
+    p.w0 = w0;
     return p;
 }
 
 
 // The node bound ----------------------------------------------------------------------------------
+
+/// The least value of sigma c that no factor of the box makes up for: the neurons' 1-norms a1 (D)
+/// with their distances w from the forms and the rounding of the comparison.
+Tensor aux_reach(const Problem &P, const Tensor &a1, const Tensor &c, const Tensor &w) {
+    const int64_t D = a1.shape()[0];
+    const Tensor sizes = c.abs() + P.l.slice(0, 0, D).abs() + P.u.slice(0, 0, D).abs();
+    const auto n = double(P.n);
+    return priv_rounded_up(n + 4.0, a1 + w + priv_rounding(n + 3.0, 3.0, sizes));
+}
+
+/// What a node's value rounds (N), and how far it is from the row's as each neuron and the row are
+/// from their forms: ratio (N, D) and the sums mu of the multipliers (N, D) take a neuron's z.
+Tensor aux_node_rounding(const Problem &P, int64_t D, const Tensor &ratio, const Tensor &sizes,
+                         const Tensor &mu) {
+    const Tensor w = P.w.slice(0, 0, D), a1 = P.a1.slice(0, 0, D), taken = ratio.abs() + mu;
+    const Tensor away = (taken.multiply(w) + (a1 + w) * 0x1p-1020).sum(-1) + P.w0;
+    // the ratio, a quotient: 4 t of z for a flush to zero (above), its error at the largest z
+    const Tensor M = sizes + taken.multiply(P.c.slice(0, 0, D).abs() + w).sum(-1);
+    const double terms = 2.0 * double(P.n + D + 16);
+    return priv_rounded_up(double(D) + 4.0,
+                           away + priv_rounding(terms, double((P.n + 4) * (D + 1)), M));
+}
 
 /// The steps on a node's multipliers: `polyak` supergradient steps of Polyak's size toward the
 /// margin (the best of them kept), then `steps` steps by the line search.
@@ -312,16 +377,25 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
     // the constraints sigma z <= 0 and l <= z (inactive), z <= u (active) at the factors 0
     const Tensor b0 = sg.multiply(cz);
     const Tensor b1 = Tensor::where(off, P.l.slice(0, 0, D) - cz, cz - P.u.slice(0, 0, D));
-    const Tensor empty = b0.greater(a1 + kEmptySide).maximum(b1.greater(a1 + kEmptySide)).max(-1);
+    // (w: outward rounding, not for the search's values, which decide nothing)
+    const Tensor w = a.rounded && P.w.defined() ? P.w.slice(0, 0, D) : Tensor();
+    const Tensor reach = w.defined() ? aux_reach(P, a1, cz, w) : a1 + kEmptySide;
+    const Tensor empty = b0.greater(reach).maximum(b1.greater(reach)).max(-1);
     // the rounding of a value's sums and products: 2 (n + D + 16) ulps of the terms' sizes
     const double ulps = a.rounded ? 2.0 * double(P.n + D + 16) * machine_eps(sg.dtype()) : 0.0;
     const Tensor shift = Tensor::where(off, P.s_off.slice(0, 0, D), P.s_on.slice(0, 0, D));
     const Tensor sizes = (shift.abs() + ratio.abs().multiply(a1)).sum(-1) + (std::abs(P.c0) + P.d1);
-    const auto rounding = [&] {
-        return (sizes + (p.multiply(b0.abs() + a1) + q.multiply(b1.abs() + a1)).sum(-1)) * ulps;
+    const auto rounding = [&](const Tensor &pp, const Tensor &qq) {
+        if (w.defined()) {
+            // outward: with how far each neuron is from its form
+            return aux_node_rounding(
+                P, D, ratio,
+                sizes + (pp.multiply(b0.abs() + a1) + qq.multiply(b1.abs() + a1)).sum(-1), pp + qq);
+        }
+        return (sizes + (pp.multiply(b0.abs() + a1) + qq.multiply(b1.abs() + a1)).sum(-1)) * ulps;
     };
     const auto value = [&](const Tensor &r) {
-        return c0 + (p.multiply(b0) + q.multiply(b1)).sum(-1) - r.abs().sum(-1) - rounding();
+        return c0 + (p.multiply(b0) + q.multiply(b1)).sum(-1) - r.abs().sum(-1) - rounding(p, q);
     };
     // the supergradient: the constraints at the minimizer, a multiplier at 0 not below it
     const auto ascent = [&](const Tensor &at) {
@@ -331,6 +405,7 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
         return std::pair{Tensor::where(p.less_equal(zero).multiply(s0.less(zero)), zero, s0),
                          Tensor::where(q.less_equal(zero).multiply(s1.less(zero)), zero, s1)};
     };
+    const Tensor zeros = p.zeros_like();
     Tensor r = base + sg.multiply(p - q).matmul(A);
     // Polyak's steps toward a value above the margin: the multipliers of the best value kept
     if (a.polyak > 0) {
@@ -363,7 +438,8 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
         r = base + sg.multiply(p - q).matmul(A);
     }
     // without steps: these multipliers' value, and the one at 0; a step's value is no lower
-    Tensor best = steps > 0 ? Tensor() : (c0 - base.abs().sum(-1) - sizes * ulps).maximum(value(r));
+    Tensor best =
+        steps > 0 ? Tensor() : (c0 - base.abs().sum(-1) - rounding(zeros, zeros)).maximum(value(r));
     for (int64_t i = 0; i < steps; ++i) {
         // along the supergradient, the step by the line search
         const auto [g0, g1] = ascent(r);
@@ -387,9 +463,9 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
 /// The problem's tensors in another dtype, for the steps of aux_bound.
 Problem aux_problem_to(const Problem &P, DType dtype) {
     Problem S = P;
-    for (Tensor *t :
-         {&S.A, &S.a1, &S.c, &S.l, &S.u, &S.r_off, &S.r_on, &S.s_off, &S.s_on, &S.d, &S.hot}) {
-        *t = t->to(dtype);
+    for (Tensor *t : {&S.A, &S.a1, &S.c, &S.l, &S.u, &S.r_off, &S.r_on, &S.s_off, &S.s_on, &S.d,
+                      &S.hot, &S.w}) {
+        *t = t->defined() ? t->to(dtype) : *t;
     }
     return S;
 }
@@ -474,12 +550,13 @@ void aux_input_forms(AffineTable &t, const ZonoPropagation &out, const ZonoNet &
                      const ZonoBounds &bounds, const Tensor &x, int64_t max_bytes) {
     // the rows per chunk the budget holds, and the forms of the chunks
     const int64_t chunk = std::max<int64_t>(1, max_bytes / aux_row_bytes(net));
-    std::vector<Tensor> As, cs;
+    std::vector<Tensor> As, cs, ws;
     for (std::size_t k = 0; k < t.pos.size(); ++k) {
         const int64_t width = net.widths[k];
         for (std::size_t at = 0; at < t.pos[k].size(); at += std::size_t(chunk)) {
             check_deadline(net.deadline);
             const std::size_t to = std::min(t.pos[k].size(), at + std::size_t(chunk));
+            // the unit rows of the chunk's neurons, and their forms
             std::vector<double> ids;
             for (std::size_t i = at; i < to; ++i) {
                 ids.push_back(double(t.pos[k][i]));
@@ -488,13 +565,15 @@ void aux_input_forms(AffineTable &t, const ZonoPropagation &out, const ZonoNet &
                                  .expand_dims(-1)
                                  .equal(x.arange_like(width).expand_dims(0)) +
                              0.0;
-            const auto [A, c] = aux_forms(t, out, net, bounds, E, int64_t(k), nullptr);
-            As.push_back(A);
-            cs.push_back(c);
+            const Forms f = aux_forms(t, out, net, bounds, E, int64_t(k), nullptr);
+            As.push_back(f.A);
+            cs.push_back(f.c);
+            ws.push_back(f.w);
         }
     }
     t.A = Tensor::concat(As, 0);
     t.c = Tensor::concat(cs, 0);
+    t.w = net.outward ? Tensor::concat(ws, 0) : Tensor();
 }
 
 /// The chords' slopes and half offsets of the crossing neurons (t.slope, t.half): any output
@@ -582,7 +661,8 @@ std::pair<Tensor, Tensor> priv_affine_rows(const AffineTable &t, const ZonoPropa
                                            const ZonoNet &net, const ZonoBounds &bounds,
                                            const Tensor &rows) {
     // 1. the rows as affine forms of the input box
-    return aux_forms(t, out, net, bounds, rows, -1, nullptr);
+    const Forms f = aux_forms(t, out, net, bounds, rows, -1, nullptr);
+    return {f.A, f.c};
 }
 
 Tensor priv_affine_node_bounds(const AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
@@ -590,9 +670,10 @@ Tensor priv_affine_node_bounds(const AffineTable &t, const ZonoPropagation &out,
                                const Tensor &sides, int64_t steps, std::vector<int64_t> *order,
                                int64_t polyak) {
     // 1. the row as an affine form
-    const auto [d, center] = priv_affine_rows(t, out, net, bounds, row);
+    const Forms f = aux_forms(t, out, net, bounds, row, -1, nullptr);
     // 2. the row's problem
-    const Problem P = aux_problem(t, d.squeeze(0), (center - offset).item(), t.U);
+    const Problem P =
+        aux_problem(t, f.A.squeeze(0), (f.c - offset).item(), aux_row_distance(f, offset), t.U);
     // 3. the order of its splits, if asked for
     if (order) {
         *order = P.order;
@@ -620,11 +701,11 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     const double started = now_seconds();
     const auto late = [&] { return now_seconds() >= std::min(o.deadline, net.deadline); };
     // 4. the row's form: its root bound is the form's minimum over the box
-    const auto [d2, center] = priv_affine_rows(t, out, net, bounds, row);
-    const Tensor d = d2.squeeze(0);
+    const Forms f = aux_forms(t, out, net, bounds, row, -1, nullptr);
+    const Tensor d = f.A.squeeze(0);
     // 5. and its offset, and the minimum
-    const double c0 = (center - offset).item();
-    const double root = c0 - d.abs().sum().item();
+    const double c0 = (f.c - offset).item(), w0 = aux_row_distance(f, offset);
+    const double root = aux_root(f, c0, w0);
     // 6. the tests' record of it
     if (priv_guide_trace()) {
         priv_record_root({root}, {});
@@ -645,7 +726,7 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     const int64_t batch =
         std::max<int64_t>(2, std::min(o.batch, o.max_bytes / std::max<int64_t>(1, 8 * 12 * n)));
     // 11. the row's problem in the order of its splits
-    const Problem P = aux_problem(t, d, c0, batch);
+    const Problem P = aux_problem(t, d, c0, w0, batch);
     // 12. the problem of the steps, in the search dtype
     const Problem Ps = aux_problem_to(P, o.search_dtype.value_or(d.dtype()));
     // 13. the batch and the factors in the statistics

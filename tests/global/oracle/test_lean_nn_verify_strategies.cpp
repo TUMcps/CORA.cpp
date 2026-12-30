@@ -30,6 +30,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -357,8 +358,11 @@ void aux_check_refusals(const NnProperty &p) {
     for (const std::string order : {"attack-first", "bound-first"}) {
         Script s{{aux_takes(false)}, {aux_says("unsat")}, {aux_finds({})}};
         const NnVerifyResult r = aux_run(s, p, aux_options(order, true));
+        const bool named = std::any_of(r.fallbacks.begin(), r.fallbacks.end(), [](const auto &f) {
+            return f.replaced == "the bounding" && f.by == "the attack alone";
+        });
         test::check(r.status == "unknown" && s.bounded == 0 && s.prepared == 1 &&
-                        aux_count(r, "fallback_attack_alone") == 1 && !r.fallbacks.empty(),
+                        aux_count(r, "fallback_attack_alone") == 1 && named,
                     order + ": a bounding that does not take the network is not asked");
     }
     // taken at first, refused by the root check's own bounding

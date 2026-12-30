@@ -111,6 +111,7 @@ void aux_check_switches(const NnVerifyOptions &o) {
     aux_one_of("neuron_split_position", o.neuron_split_position, {"zero", "middle"});
     aux_one_of("fourier_motzkin_order", o.fourier_motzkin_order, {"cora", "coralean"});
     aux_one_of("alpha_method", o.alpha_method, {"zonotope", "crown"});
+    aux_one_of("outward_rounding", o.outward_rounding, {"auto", "on", "off"});
 }
 
 /// The counts and the budgets must be at least their least.
@@ -214,6 +215,10 @@ void aux_check_pgd(const NnVerifyOptions &o) {
 
 /// The margins and step sizes must be positive, the time share a fraction.
 void aux_check_margins(const NnVerifyOptions &o) {
+    // a row's margin: below 0 (or NaN) a violated row would count as verified
+    if (!(o.verified_margin >= 0)) {
+        CORA_FAIL(Error::wrong_field_value, "verified_margin must be at least 0");
+    }
     // the folded properties' margin
     if (!(o.folded_margin > 0)) {
         CORA_FAIL(Error::wrong_field_value, "folded_margin must be positive");
