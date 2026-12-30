@@ -44,6 +44,8 @@
   }
  },
  "overrides": {
+  "kleeneSignal.evaluate": {"status": "proven", "reason": "the signal of a desugared formula over the exact rationals has its value at every time (`evaluateExact_sound`); no rounding at any dtype", "lean": ["OnlineReachSetAnalyzer.Formula.evaluateExact"], "theorems": ["OnlineReachSetAnalyzer.Formula.evaluateExact_sound"]},
+  "stl.sampledTime": {"status": "one-sided", "reason": "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_sampledTimeFloat`), where the step counting is exact and a release whose window starts above 0 has false as first operand", "lean": ["STL.Tree.sampledTimeFloat"], "theorems": ["STL.Tree.sat_of_sat_sampledTimeFloat"], "flags": ["dtype:dops.guaranteed", "refusal"]},
   "conZonotope.polytope": {"status": "proven", "reason": "the facet rows of the lifted zonotope, cut at 0 in the constraint coordinates, hold every point of the set on sound floats", "lean": ["Float.ConZonotope.hPolytopeFacets"], "theorems": ["Float.ConZonotope.hPolytopeFacets_contains"]},
   "global.checkInside": {
    "status": "checked",
@@ -5035,6 +5037,8 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "specification/stl/sampledTime": "a trace that satisfies the result satisfies the formula, not the converse; windows on multiples of a step for which dividing is exact (0.5, 0.25, not 0.1); not a release with a window from above 0 unless its left operand is false (as in globally); not the predicate tables",
+  "specification/stl/evaluateSignal": "the value at the doubles of [0, dur), at dur the value just before; desugared formulas",
   "contDynamics/nonlinDASys/simulate": "systems with a constant input: every differential state of the run is within 1e-3 of the exact solution from the same start; the algebraic variables are not checked against the constraint",
   "hybridDynamics/hybridDynamics/verify": "hybrid automata with linear flows, invariants globally(x_i < b): the answer 'verified' holds (no set of CORALean's proven reach at binary64 meets the complement); 'not verified' is no claim; not parallel automata, nonlinear flows and other formulas",
   "contDynamics/contDynamics/isconform": "linear discrete-time systems with the algorithm 'dyn' and ARX models with a finite horizon: a sample reported inside is within the tolerance of the set; not the brute force, not the infinite horizon on ARX models",
