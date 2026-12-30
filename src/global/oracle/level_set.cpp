@@ -79,11 +79,10 @@ LevelSetIntersection level_set_guard_intersect(const cora::tensor::Expr &f,
     // 1. the tree, the sets and the tolerance
     const int64_t n = R.front().dim();
     const Reply r =
-        ask("location.guardIntersect_levelSet",
-            {{"n", n},
-             {"f", Wire(aux_tree(f, n), "")},
-             {"R", std::vector<Zonotope>(R.begin(), R.end())},
-             {"tol", tol}});
+        ask("location.guardIntersect_levelSet", {{"n", n},
+                                                 {"f", Wire(aux_tree(f, n), "")},
+                                                 {"R", std::vector<Zonotope>(R.begin(), R.end())},
+                                                 {"tol", tol}});
     // 2. empty, the box or the set
     return aux_intersection(r);
 }

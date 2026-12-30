@@ -32,6 +32,7 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -78,9 +79,9 @@ int main() {
     oracle::run("location.guardIntersect_levelSet", [&](oracle::Random &rnd) {
         const Expr x = Expr::var(0), y = Expr::var(1);
         const std::vector<std::pair<std::string, Expr>> guards = {
-            {"line", x + 0.5 * y - 0.25},     {"circle", test::circle(0, 0, 1.0)},
-            {"parabola", y - x * x},          {"product", x * y - 0.3},
-            {"sine", y - sin(x)},             {"exp", y - exp(x * 0.5)},
+            {"line", x + 0.5 * y - 0.25}, {"circle", test::circle(0, 0, 1.0)},
+            {"parabola", y - x * x},      {"product", x * y - 0.3},
+            {"sine", y - sin(x)},         {"exp", y - exp(x * 0.5)},
             {"root", y - sqrt(x + 3.0)},
         };
         for (const auto &[name, f] : guards) {

@@ -213,11 +213,12 @@ bool aux_pin_case(test::oracle::Random &rnd, int64_t n, bool near, bool bundle,
                        aux_near(rnd, (x1 + x2) * 0.5, 0.125, bundle)};
     R.time_interval_times = {{0, dt}, {dt, 2 * dt}};
     const double off = clock ? 0.0 : 1e-5;
-    const double gamma = normal.expand_dims(0).matmul(x1.expand_dims(-1)).sum(0).item() + (near ? off : 0.25);
+    const double gamma =
+        normal.expand_dims(0).matmul(x1.expand_dims(-1)).sum(0).item() + (near ? off : 0.25);
     const Polytope plane(Tensor::from_data({}, {0, n}), Tensor::from_data({}, {0}),
                          normal.expand_dims(0), Tensor::from_data({gamma}, {1}));
-    const Location loc("l", Polytope::inf(n),
-                       {Transition(plane, LinearReset(rnd.matrix(n, n)), 1)}, LinearSys(A));
+    const Location loc("l", Polytope::inf(n), {Transition(plane, LinearReset(rnd.matrix(n, n)), 1)},
+                       LinearSys(A));
     const GuardHits hits{{0, 0}, {0, 1}, false};
     // 3. CORA.cpp's pin
     const auto mine = priv_pin_crossing(loc, R, hits, U, false);

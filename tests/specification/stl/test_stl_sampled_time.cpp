@@ -22,6 +22,7 @@
 #include "testing.h"
 
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::specification;

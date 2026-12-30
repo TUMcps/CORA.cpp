@@ -109,8 +109,8 @@ struct Location {
     pin_crossing(const cora::Tensor &A, const cora::sets::Zonotope &V, const cora::Tensor &normal,
                  double gamma, double dt, const std::vector<cora::sets::Zonotope> &P0,
                  const std::vector<int64_t> &counts, const std::vector<cora::sets::Zonotope> &sets,
-                 const std::vector<cora::sets::Zonotope> &stops,
-                 const std::vector<double> &starts, const std::vector<double> &ends);
+                 const std::vector<cora::sets::Zonotope> &stops, const std::vector<double> &starts,
+                 const std::vector<double> &ends);
 
     /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x =
     /// gamma (`location.guardIntersect_zonoGirard`).
