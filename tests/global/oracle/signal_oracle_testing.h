@@ -28,7 +28,11 @@
 #include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
 #include "cora/specification/truth_value.h"
+#include "global/exact_rational.h"
 
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -94,6 +98,38 @@ inline cora::lean::Operand operand(const char *key, cora::Json j) {
 inline cora::Json ask(const char *op, const std::vector<cora::lean::Operand> &operands,
                       const char *key) {
     return cora::lean::ask(op, operands).get<cora::Json>(key);
+}
+
+/// An exact time m * 2^e of the oracle: the double below it, and whether it is no double.
+struct Time {
+    double below;
+    bool inexact;
+};
+
+/// The time of the oracle's text "m*2^e" with m >= 0, a JSON string.
+inline Time exact_time(const cora::Json &text) {
+    const std::string t = text.dump();
+    cora::ExactInt m;
+    std::size_t i = 1;
+    for (; t[i] != '*'; ++i) {
+        m = m * cora::ExactInt(10) + cora::ExactInt(t[i] - '0');
+    }
+    const int e = std::stoi(t.substr(t.find('^') + 1));
+    // keep 53 bits; a one among the dropped ones makes the time inexact
+    const std::int64_t dropped = std::max<std::int64_t>(m.bit_length() - 53, 0);
+    const double kept = m.shr(dropped).nearest_bits();
+    return {std::ldexp(kept, e + int(dropped)), !m.is_zero() && m.trailing_zeros() < dropped};
+}
+
+/// The code of the oracle's signal at the double d: the last of its times up to d decides.
+inline int64_t exact_at(const std::vector<Time> &times, const cora::Json &values, double d) {
+    std::size_t k = 0;
+    while (k + 1 < times.size() &&
+           (times[k + 1].below < d || (times[k + 1].below == d && !times[k + 1].inexact))) {
+        ++k;
+    }
+    const bool point = times[k].below == d && !times[k].inexact;
+    return values[2 * k + (point ? 0 : 1)].integer();
 }
 
 } // namespace signal_oracle

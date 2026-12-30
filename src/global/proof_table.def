@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("194295f764326cbb58d28599df4a9a2c40e2288f")
+PROOF_COMMIT("8a00c56c33eae8389f8e9ba16ac54cfed154ea12")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1489,7 +1489,8 @@ PROOF_OP(
     proven,
     "",
     "CORALean.FourValued.fromBool_eq_fromKleene;CORALean.FourValuedSignal.minMax_spec;CORALean."
-    "KleeneSignal.fromBoolSignal_spec",
+    "KleeneSignal.fromBoolSignal_spec;CORALean.OnlineReachSetAnalyzer.Formula.evaluateExact_"
+    "sound",
     "")
 PROOF_OP("kleene.not", proven, "", "CORALean.Kleene.not_eq_join", "")
 PROOF_OP("kleene.or", proven, "", "CORALean.Kleene.or_eq_join", "")
@@ -1510,6 +1511,12 @@ PROOF_OP(
     "refinements;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP("kleeneSignal.combine", proven, "", "CORALean.KleeneSignal.combine_spec", "")
+PROOF_OP(
+    "kleeneSignal.evaluate",
+    proven,
+    "",
+    "CORALean.OnlineReachSetAnalyzer.Formula.evaluateExact_sound",
+    "")
 PROOF_OP("kleeneSignal.findIntervals", proven, "", "CORALean.KleeneSignal.findIntervals_spec", "")
 PROOF_OP("kleeneSignal.fromBoolSignal", proven, "", "CORALean.KleeneSignal.fromBoolSignal_spec", "")
 PROOF_OP("kleeneSignal.indicator", proven, "", "CORALean.KleeneSignal.indicator_spec", "")
@@ -2286,12 +2293,46 @@ PROOF_OP(
     "",
     "CORALean.Float.CrownNet.withNode_backwardBound_le",
     "")
+PROOF_OP("neuralNetwork.bufferStore", proven, "", "CORALean.NeuralNetwork.bufferStore_holds", "")
+PROOF_OP("neuralNetwork.bufferVisual", proven, "", "CORALean.NeuralNetwork.bufferVisual_rows", "")
 PROOF_OP(
     "neuralNetwork.castWeights",
     unproven,
     "the handler rounds the weights to the dtype inline; no definition or theorem",
     "",
     "")
+PROOF_OP(
+    "neuralNetwork.checkAdamStep",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkAdamStep_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "neuralNetwork.checkClose",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkClose_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "neuralNetwork.checkSgdStep",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkSgdStep_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "neuralNetwork.checkWeightBound",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkWeightBound_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP(
     "neuralNetwork.combineVerdicts",
     proven,
@@ -3126,6 +3167,7 @@ PROOF_OP(
     "CORALean.Float.PolyZonotope.encloseShared_fiber;CORALean.Float.PolyZonotope.encloseShared_"
     "outer",
     "")
+PROOF_OP("polyZonotope.evalPowers", proven, "", "CORALean.Float.PolyZonotope.evalPowers_outer", "")
 PROOF_OP("polyZonotope.exactPlus", proven, "", "CORALean.Float.PolyZonotope.exactPlus_outer", "")
 PROOF_OP(
     "polyZonotope.getSubset",
@@ -3280,6 +3322,38 @@ PROOF_OP(
     "",
     "CORALean.Float.PolyZonotope.zonotopeFold_contains",
     "")
+PROOF_OP(
+    "polygon.checkFar",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkFar_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polygon.checkNear",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkNear_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polygon.checkSeparated",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkSeparated_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polygon.checkSum",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkSum_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP("polygon.contains", proven, "", "CORALean.Float.Polygon.containsPoint_sound", "")
 PROOF_OP("polygon.convHull", proven, "", "CORALean.Float.Polygon.convHull_outer", "")
 PROOF_OP("polygon.empty", proven, "", "CORALean.Float.Polygon.toSet_empty", "")
@@ -3347,10 +3421,26 @@ PROOF_OP(
     "")
 PROOF_OP("polytope.center", proven, "", "CORALean.Float.VPolytope.centerBox_meets", "")
 PROOF_OP(
+    "polytope.checkDifference",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.checkDifference_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
     "polytope.checkDistance",
     proven,
     "",
     "CORALean.Float.HPolytope.checkDistance_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polytope.checkInsideRows",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkInsideRows_sound",
     "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
     "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
     "accepted answer means")
@@ -4055,7 +4145,9 @@ PROOF_OP(
     "stl.negationNormalForm",
     proven,
     "",
-    "CORALean.STL.Tree.negationNormalForm_toReal;CORALean.STL.Tree.sat_negationNormalForm",
+    "CORALean.STL.Tree.negationNormalForm_toReal;CORALean.STL.Tree.sat_negationNormalForm;"
+    "CORALean.STL.Tree.sat_of_sat_sampledTimeFloat;CORALean.STL.Tree.sat_of_sat_scaleTimeFloat_"
+    "one",
     "")
 PROOF_OP(
     "stl.next",
@@ -4086,11 +4178,12 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.sampledTime",
-    unproven,
-    "served at nearest only: the windows are rounded to nearest (refused at guaranteed dtypes; "
-    "no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.sat_of_sat_sampledTimeFloat",
+    "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_"
+    "sampledTimeFloat`), where the step counting is exact and a release whose window starts "
+    "above 0 has false as first operand")
 PROOF_OP(
     "stl.stl",
     proven,
@@ -4467,6 +4560,14 @@ PROOF_OP(
     proven,
     "",
     "CORALean.Float.Zonotope.checkCapsule_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "zonotope.checkHoldsPoints",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkHoldsPoints_sound",
     "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
     "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
     "accepted answer means")
@@ -6884,6 +6985,19 @@ PROOF_ROW(
     "taylm.conPolyZono taylm.fromPolyZonotope taylm.polyZonotope",
     "")
 PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.reachPoly polyZonotope.zonotope", "")
+PROOF_ROW(
+    "contSet/polygon/and_",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer lies in both polygons (each piece of it in one piece of each); that it "
+    "holds all of their intersection is not claimed")
+PROOF_ROW(
+    "contSet/polygon/compact_",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "both inclusions within 0.02 for convex polygons of one piece")
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains", "")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull", "")
 PROOF_ROW("contSet/polygon/dim", "", "query.dim", "")
@@ -6896,11 +7010,31 @@ PROOF_ROW(
     "that every point lies in the polygon, where the linear programs are checked (backend lean "
     "or the check switched on)")
 PROOF_ROW(
+    "contSet/polygon/expandBoundaries",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer holds the polygon plus 16 points of the circle of radius d and so "
+    "their hull; that it is not larger than needed is not claimed")
+PROOF_ROW(
+    "contSet/polygon/getHoles",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: a hole overlaps no piece of the polygon; that the holes are all of the uncovered "
+    "inner area is not claimed")
+PROOF_ROW(
     "contSet/polygon/getRegions",
     "",
     "polygon.getRegions",
     "the regions make up the polygon and no two of them meet; that each is connected is as "
     "sharp as the intersection test")
+PROOF_ROW(
+    "contSet/polygon/hausdorffDist",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "the value within 1e-8 for polygons of one convex piece each")
 PROOF_ROW("contSet/polygon/interval", "", "polygon.interval", "")
 PROOF_ROW("contSet/polygon/isBounded", "", "polygon.isBounded", "")
 PROOF_ROW("contSet/polygon/isConvex", "", "polygon.isConvex", "")
@@ -6917,7 +7051,21 @@ PROOF_ROW(
     "supportFunc polygon.times",
     "")
 PROOF_ROW("contSet/polygon/linComb", "", "polygon.linComb", "")
+PROOF_ROW(
+    "contSet/polygon/minkDiff",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer plus the subtrahend lies in the minuend (convex minuend); that it is "
+    "the largest such set is not claimed")
 PROOF_ROW("contSet/polygon/minus", "", "polygon.minus", "")
+PROOF_ROW(
+    "contSet/polygon/mldivide",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex "
+    "minuends); that it holds all of the difference is not claimed")
 PROOF_ROW("contSet/polygon/mtimes", "", "polygon.mtimes", "")
 PROOF_ROW("contSet/polygon/or", "", "polygon.or", "")
 PROOF_ROW("contSet/polygon/plus", "", "polygon.plus", "")
@@ -6931,10 +7079,30 @@ PROOF_ROW(
     "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
     "that every point of the type 'standard' lies in the polygon, where the linear programs "
     "are checked (backend lean or the check switched on), not how the points are distributed")
+PROOF_ROW(
+    "contSet/polygon/removeCollinearPoints",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "both inclusions within 1e-8 for convex polygons of one piece")
 PROOF_ROW("contSet/polygon/representsa_", "", "polygon.representsa", "")
 PROOF_ROW("contSet/polygon/splitIntoConvexSets", "", "polygon.splitIntoConvexSets", "")
+PROOF_ROW(
+    "contSet/polygon/subtract",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex "
+    "minuends); that it holds all of the difference is not claimed")
 PROOF_ROW("contSet/polygon/supportFunc_", "", "polygon.supportFunc", "")
 PROOF_ROW("contSet/polygon/times", "", "polygon.times", "")
+PROOF_ROW(
+    "contSet/polygon/triangulation",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: every triangle lies in a piece of the polygon; that the triangles cover it is not "
+    "claimed")
 PROOF_ROW("contSet/polygon/vertices_", "", "polygon.vertices", "")
 PROOF_ROW("contSet/polytope/Inf", "", "polytope.Inf", "")
 PROOF_ROW("contSet/polytope/and_", "", "conZonotope.and polytope.and", "")
@@ -6972,6 +7140,12 @@ PROOF_ROW(
     "probZonotope.checkMax probZonotope.checkZonotope",
     "the distance of points; not the distance of two polytopes; a check of the answer of CORA."
     "cpp, up to 1e-8, not a computation of it")
+PROOF_ROW(
+    "contSet/polytope/ellipsoid",
+    "",
+    "polytope.checkInsideRows zonotope.checkHoldsPoints",
+    "method inner: the ellipsoid lies in the polytope within 1e-6; that it is the largest is "
+    "not claimed, and the outer methods are not certified")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty", "")
 PROOF_ROW(
     "contSet/polytope/enclose",
@@ -7021,6 +7195,13 @@ PROOF_ROW(
     "vertex form")
 PROOF_ROW("contSet/polytope/minkDiff", "", "polytope.minkDiffCora", "")
 PROOF_ROW("contSet/polytope/minus", "", "polytope.minus", "")
+PROOF_ROW(
+    "contSet/polytope/mldivide",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven within the box |x_i| <= 100: every piece of the answer lies in the minuend and "
+    "beyond a row of the subtrahend; that the pieces cover the difference is not claimed")
 PROOF_ROW("contSet/polytope/mtimes", "", "polytope.mtimes", "")
 PROOF_ROW("contSet/polytope/normalizeConstraints", "", "polytope.normalizeConstraints", "")
 PROOF_ROW("contSet/polytope/not", "", "polytope.not", "")
@@ -8461,6 +8642,18 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "")
+PROOF_ROW("nn/buffer/buffer", "", "neuralNetwork.bufferStore neuralNetwork.bufferVisual", "")
+PROOF_ROW("nn/buffer/fillBuffer", "", "neuralNetwork.bufferStore neuralNetwork.bufferVisual", "")
+PROOF_ROW(
+    "nn/buffer/getRandomBatch",
+    "",
+    "neuralNetwork.bufferStore neuralNetwork.bufferVisual",
+    "")
+PROOF_ROW(
+    "nn/buffer/storeVisualData",
+    "",
+    "neuralNetwork.bufferStore neuralNetwork.bufferVisual",
+    "")
 PROOF_ROW(
     "nn/layers/backpropZonotopeBatch",
     "",
@@ -8479,7 +8672,7 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate nnLayer.evaluatePolyZonotope:poly",
     "")
-PROOF_ROW("nn/layers/evaluatePolyZonotopeNeuron", "", "nnLayer.evaluatePolyZonotope:poly", "")
+PROOF_ROW("nn/layers/evaluatePolyZonotopeNeuron", "", "polyZonotope.evalPowers", "")
 PROOF_ROW(
     "nn/layers/evaluateTaylm",
     "",
@@ -8596,7 +8789,11 @@ PROOF_ROW(
     "neuralNetwork.backpropZonotopeBatch nnLayer.backpropZonotopeBatch",
     "")
 PROOF_ROW("nn/neuralNetwork/calcSensitivity", "", "neuralNetwork.sensitivity", "")
-PROOF_ROW("nn/neuralNetwork/castWeights", "", "neuralNetwork.castWeights", "")
+PROOF_ROW(
+    "nn/neuralNetwork/castWeights",
+    "",
+    "neuralNetwork.castWeights",
+    "float32 from float64 on the host: every weight and bias within 2^-24 of its original")
 PROOF_ROW("nn/neuralNetwork/computeFGSMAttack", "", "neuralNetwork.computeFGSMAttack", "")
 PROOF_ROW(
     "nn/neuralNetwork/computePGDAttack",
@@ -8604,6 +8801,11 @@ PROOF_ROW(
     "neuralNetwork.verifyPgd",
     "a counterexample found is one; finding none proves nothing")
 PROOF_ROW("nn/neuralNetwork/computeReducedNetwork", "", "neuralNetwork.computeReducedNetwork", "")
+PROOF_ROW(
+    "nn/neuralNetwork/copyNeuralNetwork",
+    "",
+    "neuralNetwork.checkClose neuralNetwork.checkWeightBound",
+    "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluate",
     "",
@@ -8633,7 +8835,12 @@ PROOF_ROW("nn/neuralNetwork/getNumNeurons", "", "neuralNetwork.getNumNeurons", "
 PROOF_ROW("nn/neuralNetwork/getNumParams", "", "neuralNetwork.getNumParams", "")
 PROOF_ROW("nn/neuralNetwork/getOrderPattern", "", "neuralNetwork.getOrderPattern", "")
 PROOF_ROW("nn/neuralNetwork/getRefinableLayers", "", "neuralNetwork.getRefinableLayers", "")
-PROOF_ROW("nn/neuralNetwork/initWeights", "", "neuralNetwork.initWeights", "")
+PROOF_ROW(
+    "nn/neuralNetwork/initWeights",
+    "",
+    "neuralNetwork.initWeights",
+    "glorot: every drawn weight lies within 1/sqrt(inputs); how the weights are distributed, "
+    "and shi (unbounded normals), are not certified")
 PROOF_ROW("nn/neuralNetwork/neuralNetwork", "", "neuralNetwork.evaluate", "")
 PROOF_ROW(
     "nn/neuralNetwork/prepareForZonoBatchEval",
@@ -8649,6 +8856,26 @@ PROOF_ROW(
     "change")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
 PROOF_ROW("nn/neuralNetwork/verify", "", "neuralNetwork.combineVerdicts", "")
+PROOF_ROW(
+    "nn/nnAdamOptimizer/nnAdamOptimizer",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "")
+PROOF_ROW(
+    "nn/nnOptimizer/nnOptimizer",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "")
+PROOF_ROW(
+    "nn/nnOptimizer/step",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "the step of SGD and of Adam on the CPU in binary64 within 1e-10, over three steps")
+PROOF_ROW(
+    "nn/nnSGDOptimizer/nnSGDOptimizer",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "")
 PROOF_ROW(
     "others/ProbOccupancyPrediction/Rectangle",
     "",
@@ -8803,6 +9030,11 @@ PROOF_ROW(
     "matZonotope.build zonoBundle.build zonotope.build",
     "")
 PROOF_ROW(
+    "others/matPolytope/matZonotope",
+    "",
+    "polytope.checkInsideRows zonotope.checkHoldsPoints",
+    "proven: the matrix zonotope holds every vertex matrix, hence the polytope, within 1e-8")
+PROOF_ROW(
     "others/matPolytope/mpower",
     "",
     "matPolytope.mpower",
@@ -8878,6 +9110,12 @@ PROOF_ROW("others/matZonotope/reshape", "", "query.reshape", "")
 PROOF_ROW("others/matZonotope/size", "", "query.size", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices", "")
+PROOF_ROW(
+    "others/matZonotope/volume",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope", "")
 PROOF_ROW(
     "others/neuralnetwork2cora/priv_vnnlib2cora_v1",
@@ -9354,6 +9592,11 @@ PROOF_ROW("specification/stl/convert2set", "", "stl.convert2set", "")
 PROOF_ROW("specification/stl/desugar", "", "stl.desugar", "")
 PROOF_ROW("specification/stl/disjunctiveNormalForm", "", "stl.disjunctiveNormalForm", "")
 PROOF_ROW("specification/stl/eliminateTrueFalse", "", "stl.eliminateTrueFalse", "")
+PROOF_ROW(
+    "specification/stl/evaluateSignal",
+    "",
+    "kleeneSignal.evaluate",
+    "the value at the doubles of [0, dur), at dur the value just before; desugared formulas")
 PROOF_ROW("specification/stl/finally", "", "stl.finally", "")
 PROOF_ROW("specification/stl/ge", "", "stl.ge", "")
 PROOF_ROW("specification/stl/getClauses", "", "stl.getClauses", "")
@@ -9389,7 +9632,14 @@ PROOF_ROW("specification/stl/plus", "", "stl.plus", "")
 PROOF_ROW("specification/stl/polytope2stl", "", "stl.polytope2stl", "")
 PROOF_ROW("specification/stl/power", "", "stl.power", "")
 PROOF_ROW("specification/stl/release", "", "stl.release", "")
-PROOF_ROW("specification/stl/sampledTime", "", "stl.sampledTime", "")
+PROOF_ROW(
+    "specification/stl/sampledTime",
+    "",
+    "stl.sampledTime",
+    "a trace that satisfies the result satisfies the formula, not the converse; windows on "
+    "multiples of a step for which dividing is exact (0.5, 0.25, not 0.1); not a release with "
+    "a window from above 0 unless its left operand is false (as in globally); not the "
+    "predicate tables")
 PROOF_ROW("specification/stl/stl", "", "stl.stl", "")
 PROOF_ROW("specification/stl/stl2rtl", "", "stl.stl2rtl", "")
 PROOF_ROW("specification/stl/times", "", "stl.times", "")

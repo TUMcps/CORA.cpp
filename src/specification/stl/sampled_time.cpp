@@ -33,11 +33,12 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
 // CORA: specification/@stl/sampledTime.m
+// CORALean: Specification/STL/Operations/TreeSampledTimeFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -145,8 +146,9 @@ struct Rewriter {
                                pred);
         }
         const Stl rel = p1.release(p2, aux_shorter(psi)).globally(aux_step());
-        return aux_rewrite(zero ? (p2.globally(aux_step()) & p1.globally(aux_step())) |
-                                      (p2 & (p1 | (p2.globally(aux_step()) & rel))).next(1)
+        return aux_rewrite(zero ? p2.globally(aux_step()) &
+                                      (p1.globally(aux_step()) |
+                                       (p2 & (p1 | (p2.globally(aux_step()) & rel))).next(1))
                                 : p1.globally(aux_step()) | (p1 | rel).next(1),
                            pred);
     }

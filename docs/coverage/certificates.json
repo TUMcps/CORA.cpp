@@ -1,5 +1,5 @@
 {
- "coralean_commit": "194295f764326cbb58d28599df4a9a2c40e2288f",
+ "coralean_commit": "8a00c56c33eae8389f8e9ba16ac54cfed154ea12",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -9423,6 +9423,10 @@
     {
      "name": "CORALean.KleeneSignal.fromBoolSignal_spec",
      "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.OnlineReachSetAnalyzer.Formula.evaluateExact_sound",
+     "states": "exact"
     }
    ],
    "status": "proven",
@@ -9640,6 +9644,26 @@
     "specification/kleeneSignal/combine",
     "specification/kleeneSignal/eq",
     "specification/pointSegmentSignal/combine"
+   ]
+  },
+  "kleeneSignal.evaluate": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SignalOps.lean: handleKleeneSignalOp",
+   "lean": [
+    "OnlineReachSetAnalyzer.Formula.evaluateExact"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.OnlineReachSetAnalyzer.Formula.evaluateExact_sound",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
+   "note": "the signal of a desugared formula over the exact rationals has its value at every time (`evaluateExact_sound`); no rounding at any dtype",
+   "tests": [
+    "tests/global/oracle/test_lean_spec_evaluate_signal.cpp"
+   ],
+   "rows": [
+    "specification/stl/evaluateSignal"
    ]
   },
   "kleeneSignal.findIntervals": {
@@ -13484,6 +13508,51 @@
     "coracpp/neuralNetwork/verify_loop"
    ]
   },
+  "neuralNetwork.bufferStore": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnCheckOps.lean: handleNnCheckOp",
+   "lean": [
+    "NeuralNetwork.bufferStore"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeuralNetwork.bufferStore_holds",
+     "states": "the verdict implies the property"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_replay_buffer_torch.cpp"
+   ],
+   "rows": [
+    "nn/buffer/buffer",
+    "nn/buffer/fillBuffer",
+    "nn/buffer/getRandomBatch",
+    "nn/buffer/storeVisualData"
+   ]
+  },
+  "neuralNetwork.bufferVisual": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnCheckOps.lean: handleNnCheckOp",
+   "lean": [
+    "NeuralNetwork.bufferVisual"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NeuralNetwork.bufferVisual_rows",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `bufferVisual`: the rows of the entries are the old ones followed by the trajectory",
+   "tests": [
+    "tests/global/oracle/test_lean_replay_buffer_torch.cpp"
+   ],
+   "rows": [
+    "nn/buffer/buffer",
+    "nn/buffer/fillBuffer",
+    "nn/buffer/getRandomBatch",
+    "nn/buffer/storeVisualData"
+   ]
+  },
   "neuralNetwork.castWeights": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnWeightOps.lean: handleNnWeightOp",
    "lean": [],
@@ -13496,6 +13565,96 @@
    ],
    "rows": [
     "nn/neuralNetwork/castWeights"
+   ]
+  },
+  "neuralNetwork.checkAdamStep": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnCheckOps.lean: handleNnCheckOp",
+   "lean": [
+    "Float.NeuralNetwork.checkAdamStep"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.NeuralNetwork.checkAdamStep_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_optimizer_torch.cpp"
+   ],
+   "rows": [
+    "nn/nnAdamOptimizer/nnAdamOptimizer",
+    "nn/nnOptimizer/nnOptimizer",
+    "nn/nnOptimizer/step",
+    "nn/nnSGDOptimizer/nnSGDOptimizer"
+   ]
+  },
+  "neuralNetwork.checkClose": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnCheckOps.lean: handleNnCheckOp",
+   "lean": [
+    "Float.NeuralNetwork.checkClose"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.NeuralNetwork.checkClose_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_weights.cpp"
+   ],
+   "rows": [
+    "nn/neuralNetwork/castWeights",
+    "nn/neuralNetwork/copyNeuralNetwork",
+    "nn/neuralNetwork/initWeights"
+   ]
+  },
+  "neuralNetwork.checkSgdStep": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnCheckOps.lean: handleNnCheckOp",
+   "lean": [
+    "Float.NeuralNetwork.checkSgdStep"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.NeuralNetwork.checkSgdStep_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_optimizer_torch.cpp"
+   ],
+   "rows": [
+    "nn/nnAdamOptimizer/nnAdamOptimizer",
+    "nn/nnOptimizer/nnOptimizer",
+    "nn/nnOptimizer/step",
+    "nn/nnSGDOptimizer/nnSGDOptimizer"
+   ]
+  },
+  "neuralNetwork.checkWeightBound": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/NnCheckOps.lean: handleNnCheckOp",
+   "lean": [
+    "Float.NeuralNetwork.checkWeightBound"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.NeuralNetwork.checkWeightBound_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_weights.cpp"
+   ],
+   "rows": [
+    "nn/neuralNetwork/castWeights",
+    "nn/neuralNetwork/copyNeuralNetwork",
+    "nn/neuralNetwork/initWeights"
    ]
   },
   "neuralNetwork.combineVerdicts": {
@@ -14541,8 +14700,7 @@
     "tests/global/oracle/test_lean_nn_order_k.cpp"
    ],
    "rows": [
-    "nn/layers/evaluatePolyZonotope",
-    "nn/layers/evaluatePolyZonotopeNeuron"
+    "nn/layers/evaluatePolyZonotope"
    ]
   },
   "nnLayer.evaluateZonotope": {
@@ -17552,9 +17710,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_nn_order_k.cpp"
+    "tests/global/oracle/test_lean_nn_neuron_powers.cpp"
    ],
-   "rows": []
+   "rows": [
+    "nn/layers/evaluatePolyZonotopeNeuron"
+   ]
   },
   "polyZonotope.exactPlus": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolyZonotopeOps.lean: handlePolyZonotopeOp",
@@ -18461,6 +18621,126 @@
     "contSet/polyZonotope/zonotope"
    ]
   },
+  "polygon.checkFar": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.VPolytope.checkFar"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.checkFar_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/and_",
+    "contSet/polygon/compact_",
+    "contSet/polygon/expandBoundaries",
+    "contSet/polygon/getHoles",
+    "contSet/polygon/hausdorffDist",
+    "contSet/polygon/minkDiff",
+    "contSet/polygon/mldivide",
+    "contSet/polygon/removeCollinearPoints",
+    "contSet/polygon/subtract",
+    "contSet/polygon/triangulation",
+    "contSet/polytope/mldivide"
+   ]
+  },
+  "polygon.checkNear": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.VPolytope.checkNear"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.checkNear_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/and_",
+    "contSet/polygon/compact_",
+    "contSet/polygon/expandBoundaries",
+    "contSet/polygon/getHoles",
+    "contSet/polygon/hausdorffDist",
+    "contSet/polygon/minkDiff",
+    "contSet/polygon/mldivide",
+    "contSet/polygon/removeCollinearPoints",
+    "contSet/polygon/subtract",
+    "contSet/polygon/triangulation",
+    "contSet/polytope/mldivide"
+   ]
+  },
+  "polygon.checkSeparated": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.VPolytope.checkSeparated"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.checkSeparated_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/and_",
+    "contSet/polygon/compact_",
+    "contSet/polygon/expandBoundaries",
+    "contSet/polygon/getHoles",
+    "contSet/polygon/hausdorffDist",
+    "contSet/polygon/minkDiff",
+    "contSet/polygon/mldivide",
+    "contSet/polygon/removeCollinearPoints",
+    "contSet/polygon/subtract",
+    "contSet/polygon/triangulation",
+    "contSet/polytope/mldivide"
+   ]
+  },
+  "polygon.checkSum": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.VPolytope.checkSum"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.VPolytope.checkSum_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/and_",
+    "contSet/polygon/compact_",
+    "contSet/polygon/expandBoundaries",
+    "contSet/polygon/getHoles",
+    "contSet/polygon/hausdorffDist",
+    "contSet/polygon/minkDiff",
+    "contSet/polygon/mldivide",
+    "contSet/polygon/removeCollinearPoints",
+    "contSet/polygon/subtract",
+    "contSet/polygon/triangulation",
+    "contSet/polytope/mldivide"
+   ]
+  },
   "polygon.contains": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
    "lean": [
@@ -19098,6 +19378,36 @@
     "contSet/polytope/center"
    ]
   },
+  "polytope.checkDifference": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handlePolytopeCheckOp",
+   "lean": [
+    "Float.HPolytope.checkDifference"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.checkDifference_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/and_",
+    "contSet/polygon/compact_",
+    "contSet/polygon/expandBoundaries",
+    "contSet/polygon/getHoles",
+    "contSet/polygon/hausdorffDist",
+    "contSet/polygon/minkDiff",
+    "contSet/polygon/mldivide",
+    "contSet/polygon/removeCollinearPoints",
+    "contSet/polygon/subtract",
+    "contSet/polygon/triangulation",
+    "contSet/polytope/mldivide"
+   ]
+  },
   "polytope.checkDistance": {
    "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handlePolytopeCheckOp",
    "lean": [
@@ -19122,6 +19432,27 @@
     "contSet/probZonotope/max",
     "contSet/probZonotope/sup",
     "contSet/probZonotope/zonotope"
+   ]
+  },
+  "polytope.checkInsideRows": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handlePolytopeCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkInsideRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkInsideRows_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_enclosures.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/ellipsoid",
+    "others/matPolytope/matZonotope"
    ]
   },
   "polytope.compact": {
@@ -22604,6 +22935,14 @@
     {
      "name": "CORALean.STL.Tree.sat_negationNormalForm",
      "states": "preserves satisfaction"
+    },
+    {
+     "name": "CORALean.STL.Tree.sat_of_sat_sampledTimeFloat",
+     "states": "preserves satisfaction"
+    },
+    {
+     "name": "CORALean.STL.Tree.sat_of_sat_scaleTimeFloat_one",
+     "states": "preserves satisfaction"
     }
    ],
    "status": "proven",
@@ -22737,14 +23076,16 @@
   "stl.sampledTime": {
    "handler": "src/CORALean/Examples/Oracle/Ops/StlOps.lean: handleStlOp",
    "lean": [
-    "STL.Expr.map",
-    "STL.Expr.plus",
-    "STL.Tree.map"
+    "STL.Tree.sampledTimeFloat"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the windows are rounded to nearest (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the windows are rounded to nearest (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.sat_of_sat_sampledTimeFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "one-sided",
+   "note": "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_sampledTimeFloat`), where the step counting is exact and a release whose window starts above 0 has false as first operand",
    "tests": [
     "tests/global/oracle/test_lean_spec_sampled.cpp"
    ],
@@ -25293,7 +25634,8 @@
     "contSet/zonotope/capsule",
     "contSet/zonotope/orthVectors",
     "contSet/zonotope/rank",
-    "contSet/zonotope/volume_"
+    "contSet/zonotope/volume_",
+    "others/matZonotope/volume"
    ]
   },
   "zonotope.checkCapsule": {
@@ -25321,7 +25663,29 @@
     "contSet/zonotope/capsule",
     "contSet/zonotope/orthVectors",
     "contSet/zonotope/rank",
-    "contSet/zonotope/volume_"
+    "contSet/zonotope/volume_",
+    "others/matZonotope/volume"
+   ]
+  },
+  "zonotope.checkHoldsPoints": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleZonotopeCheckOp",
+   "lean": [
+    "Float.Zonotope.checkHoldsPoints"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.checkHoldsPoints_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_enclosures.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/ellipsoid",
+    "others/matPolytope/matZonotope"
    ]
   },
   "zonotope.checkOrthVectors": {
@@ -25349,7 +25713,8 @@
     "contSet/zonotope/capsule",
     "contSet/zonotope/orthVectors",
     "contSet/zonotope/rank",
-    "contSet/zonotope/volume_"
+    "contSet/zonotope/volume_",
+    "others/matZonotope/volume"
    ]
   },
   "zonotope.checkRank": {
@@ -25377,7 +25742,8 @@
     "contSet/zonotope/capsule",
     "contSet/zonotope/orthVectors",
     "contSet/zonotope/rank",
-    "contSet/zonotope/volume_"
+    "contSet/zonotope/volume_",
+    "others/matZonotope/volume"
    ]
   },
   "zonotope.checkVolume": {
@@ -25405,7 +25771,8 @@
     "contSet/zonotope/capsule",
     "contSet/zonotope/orthVectors",
     "contSet/zonotope/rank",
-    "contSet/zonotope/volume_"
+    "contSet/zonotope/volume_",
+    "others/matZonotope/volume"
    ]
   },
   "zonotope.compact": {
@@ -27855,6 +28222,31 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_checks_enclosures.cpp": {
+   "ops": [
+    "polytope.checkInsideRows",
+    "zonotope.checkHoldsPoints"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/ellipsoid": {
+     "ops": [
+      "polytope.checkInsideRows",
+      "zonotope.checkHoldsPoints"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "others/matPolytope/matZonotope": {
+     "ops": [
+      "polytope.checkInsideRows",
+      "zonotope.checkHoldsPoints"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_checks_guard.cpp": {
    "ops": [
     "global.checkGuardReach"
@@ -27946,6 +28338,180 @@
      ],
      "certified": true,
      "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_optimizer_torch.cpp": {
+   "ops": [
+    "neuralNetwork.checkAdamStep",
+    "neuralNetwork.checkSgdStep"
+   ],
+   "certified": true,
+   "rows": {
+    "nn/nnAdamOptimizer/nnAdamOptimizer": {
+     "ops": [
+      "neuralNetwork.checkAdamStep",
+      "neuralNetwork.checkSgdStep"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "nn/nnOptimizer/nnOptimizer": {
+     "ops": [
+      "neuralNetwork.checkAdamStep",
+      "neuralNetwork.checkSgdStep"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "nn/nnOptimizer/step": {
+     "ops": [
+      "neuralNetwork.checkAdamStep",
+      "neuralNetwork.checkSgdStep"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "nn/nnSGDOptimizer/nnSGDOptimizer": {
+     "ops": [
+      "neuralNetwork.checkAdamStep",
+      "neuralNetwork.checkSgdStep"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_polygon.cpp": {
+   "ops": [
+    "polygon.checkFar",
+    "polygon.checkNear",
+    "polygon.checkSeparated",
+    "polygon.checkSum",
+    "polytope.checkDifference"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polygon/and_": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polygon/compact_": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/polygon/expandBoundaries": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polygon/getHoles": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polygon/hausdorffDist": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/polygon/minkDiff": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polygon/mldivide": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polygon/removeCollinearPoints": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/polygon/subtract": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polygon/triangulation": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polytope/mldivide": {
+     "ops": [
+      "polygon.checkFar",
+      "polygon.checkNear",
+      "polygon.checkSeparated",
+      "polygon.checkSum",
+      "polytope.checkDifference"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -28171,6 +28737,39 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_checks_weights.cpp": {
+   "ops": [
+    "neuralNetwork.checkClose",
+    "neuralNetwork.checkWeightBound"
+   ],
+   "certified": true,
+   "rows": {
+    "nn/neuralNetwork/castWeights": {
+     "ops": [
+      "neuralNetwork.checkClose",
+      "neuralNetwork.checkWeightBound"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "nn/neuralNetwork/copyNeuralNetwork": {
+     "ops": [
+      "neuralNetwork.checkClose",
+      "neuralNetwork.checkWeightBound"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "nn/neuralNetwork/initWeights": {
+     "ops": [
+      "neuralNetwork.checkClose",
+      "neuralNetwork.checkWeightBound"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_checks_zonotope.cpp": {
    "ops": [
     "zonotope.checkBoundaryPoint",
@@ -28270,6 +28869,17 @@
      "kind": "checked"
     },
     "contSet/zonotope/volume_": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "others/matZonotope/volume": {
      "ops": [
       "zonotope.checkBoundaryPoint",
       "zonotope.checkCapsule",
@@ -36877,6 +37487,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_nn_neuron_powers.cpp": {
+   "ops": [
+    "polyZonotope.evalPowers"
+   ],
+   "certified": true,
+   "rows": {
+    "nn/layers/evaluatePolyZonotopeNeuron": {
+     "ops": [
+      "polyZonotope.evalPowers"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_nn_normal_form.cpp": {
    "ops": [
     "neuralNetwork.normalForm"
@@ -36895,18 +37520,11 @@
   "tests/global/oracle/test_lean_nn_order_k.cpp": {
    "ops": [
     "nnLayer.evaluatePolyZonotope:poly",
-    "nnLayer.polyError",
-    "polyZonotope.evalPowers"
+    "nnLayer.polyError"
    ],
    "certified": false,
    "rows": {
     "nn/layers/evaluatePolyZonotope": {
-     "ops": [
-      "nnLayer.evaluatePolyZonotope:poly"
-     ],
-     "certified": false
-    },
-    "nn/layers/evaluatePolyZonotopeNeuron": {
      "ops": [
       "nnLayer.evaluatePolyZonotope:poly"
      ],
@@ -41497,6 +42115,47 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_replay_buffer_torch.cpp": {
+   "ops": [
+    "neuralNetwork.bufferStore",
+    "neuralNetwork.bufferVisual"
+   ],
+   "certified": true,
+   "rows": {
+    "nn/buffer/buffer": {
+     "ops": [
+      "neuralNetwork.bufferStore",
+      "neuralNetwork.bufferVisual"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "nn/buffer/fillBuffer": {
+     "ops": [
+      "neuralNetwork.bufferStore",
+      "neuralNetwork.bufferVisual"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "nn/buffer/getRandomBatch": {
+     "ops": [
+      "neuralNetwork.bufferStore",
+      "neuralNetwork.bufferVisual"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "nn/buffer/storeVisualData": {
+     "ops": [
+      "neuralNetwork.bufferStore",
+      "neuralNetwork.bufferVisual"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_reset_jacobians.cpp": {
    "ops": [
     "nonlinearReset.jacobian"
@@ -42654,6 +43313,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_spec_evaluate_signal.cpp": {
+   "ops": [
+    "kleeneSignal.evaluate"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/stl/evaluateSignal": {
+     "ops": [
+      "kleeneSignal.evaluate"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_spec_sampled.cpp": {
    "ops": [
     "stl.consistentTimeStep",
@@ -42673,7 +43347,8 @@
      "ops": [
       "stl.sampledTime"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "specification/stl/stl2rtl": {
      "ops": [
