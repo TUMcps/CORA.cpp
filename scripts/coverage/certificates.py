@@ -5,8 +5,7 @@ on the path the nearest run takes. For every operation that a test names, the sc
 `Examples/Oracle/Ops/`, the definitions it evaluates and the theorems that mention them. It never guesses
 in favour of proven: a flagged operation is undecided until a reviewed override decides it, and a `proven`
 override names a theorem per definition and lists the flags it checked (certificates-decisions.json). The
-overrides `reals`, `checked`, `one-sided`, `constructor` and `query` certify in that kind
-(docs/coverage/README.md). The flags:
+other kinds of certificates are those of docs/coverage/README.md. The flags:
           unmatched             no definition the handler evaluates is named like the operation
           interface             no definition found, only an interface instance
           no-theorem:<def>      no named theorem mentions the definition

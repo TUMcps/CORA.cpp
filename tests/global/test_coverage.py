@@ -359,6 +359,7 @@ class Checker(unittest.TestCase):
     def test_an_extended_certificate_counts_for_the_overview_only(self):
         status = self.certify_extended("constructor")
         self.assertEqual(status["rows"]["contSet/zonotope/plus"], "oracle")
+        # it is listed with the status it has without it
         self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "constructor", "strict": "ported"}})
         self.assertEqual(cov.strict_status(status)["contSet/zonotope/plus"], "ported")
         self.assertEqual(cov.certified_share(status), (1, 0, 2, 0))
@@ -366,6 +367,7 @@ class Checker(unittest.TestCase):
         self.assertEqual(cov.kind_counts(status), counts)
 
     def test_a_checked_answer_counts_and_is_marked(self):
+        # an answer that the oracle checks is no `rounded` certificate
         status = self.certify_extended("checked")
         self.assertEqual(status["extended"], {"contSet/zonotope/plus": {"kind": "checked", "strict": "ported"}})
         self.assertEqual(cov.kind_counts(status)["checked"], 1)

@@ -202,12 +202,15 @@ would add:
   the one that runs, never counts. (The switch `REALS_COUNT` of `coverage.py` can leave this kind out of `oracle`.)
 """  # noqa: E501
 
-# the verdicts, and what never counts
+# the answers that are checked
 HEADER += """- `checked`: CORALean does not have the algorithm (eigenvalues, a clipping library, a solver), so the oracle takes
   CORA.cpp's answer, with a witness such as a factorization, and checks it in exact arithmetic up to a tolerance
   (`row_limits` names it). A theorem says what an accepted answer means for the exact sets, and the test shows that
   wrong answers are refused. This holds for the inputs that the test runs; the algorithm itself is not proven.
-- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
+"""  # noqa: E501
+
+# the verdicts proven in one answer, and what never counts
+HEADER += """- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
   and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
   empty, ...).
 
