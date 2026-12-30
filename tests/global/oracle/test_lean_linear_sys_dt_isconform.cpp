@@ -16,7 +16,7 @@
 // ORACLE: contDynamics/@linearSysDT/isconform_dyn.m [one-sided]
 // ORACLE: contDynamics/@linearSysDT/confSynth_dyn.m [one-sided]
 // ORACLE: contDynamics/@linearSysDT/confSynth_gray.m [one-sided]
-// ORACLE: contDynamics/@contDynamics/isconform.m
+// ORACLE: contDynamics/@contDynamics/isconform.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
