@@ -340,9 +340,9 @@ Tensor aux_reach(const Problem &P, const Tensor &a1, const Tensor &c, const Tens
 /// from their forms: ratio (N, D) and the sums mu of the multipliers (N, D) take a neuron's z.
 Tensor aux_node_rounding(const Problem &P, int64_t D, const Tensor &ratio, const Tensor &sizes,
                          const Tensor &mu) {
-    const Tensor w = P.w.slice(0, 0, D), taken = ratio.abs() + mu;
-    const Tensor away = taken.multiply(w).sum(-1) + P.w0;
-    // the ratio is a quotient itself: its error at the largest size of z
+    const Tensor w = P.w.slice(0, 0, D), a1 = P.a1.slice(0, 0, D), taken = ratio.abs() + mu;
+    const Tensor away = (taken.multiply(w) + (a1 + w) * 0x1p-1020).sum(-1) + P.w0;
+    // the ratio, a quotient: 4 t of z for a flush to zero (above), its error at the largest z
     const Tensor M = sizes + taken.multiply(P.c.slice(0, 0, D).abs() + w).sum(-1);
     const double terms = 2.0 * double(P.n + D + 16);
     return priv_rounded_up(double(D) + 4.0,

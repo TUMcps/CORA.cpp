@@ -175,10 +175,17 @@ the backward pass, which has lost `E` (the table above), plus `abs(A)_1`: so
 where the pass's loss counts already: `w_0 = up(w' + e(2, abs(center) + abs(b); 2))`. The split
 neuron's own factor is replaced by its form of `z`, `ratio` its coefficient.
 
+Two assumptions go beyond the model above and are not checked by the code:
+- gradual underflow: sums and differences that are multiplied afterwards (`p - q`, `l - c`, `c - h`,
+  `abs(ratio) + p + q`, `abs(c) + w`, the 1-norms) have a relative error only. IEEE arithmetic does
+  this; a kernel that flushes to zero is not covered here.
+- the sizes: `16 (n + 3 D + 1) (D + 1) u <= 1` (`n D` up to `5e14`) and `t (abs(c) + abs(A)_1 + w) <= u`
+  (sizes below `1e291`).
+
 | Step | Computed | Bound of the rounding | Theorem |
 |---|---|---|---|
 | half the chord's offset `h` | `o_h / 2`, `o_h` with the line's `e` added | none: the line's underflow uses at most a quarter of the `4 N t` in `e`, and the halving loses at most `t / 2` | by hand |
-| a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself | by hand |
+| a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + 4 t sum(abs(A)_1 + w) + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself; `4 t` for a ratio that is flushed to zero | by hand |
 | an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack | by hand |
 
 **Not in the table yet:** the softmax's upper line (`crown_softmax_lse`), a product's planes
