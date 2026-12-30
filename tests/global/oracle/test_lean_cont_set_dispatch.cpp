@@ -11,15 +11,15 @@
 // Last update:   30-December-2026
 // Reviewed:      ---
 
-// ORACLE: contSet/@contSet/boundaryPoint.m
-// ORACLE: contSet/@contSet/capsule.m
-// ORACLE: contSet/@contSet/ellipsoid.m
-// ORACLE: contSet/@contSet/enclosePoints.m
-// ORACLE: contSet/@contSet/representsa_emptyObject.m
+// ORACLE: contSet/@contSet/boundaryPoint.m [one-sided]
+// ORACLE: contSet/@contSet/capsule.m [one-sided]
+// ORACLE: contSet/@contSet/ellipsoid.m [one-sided]
+// ORACLE: contSet/@contSet/enclosePoints.m [one-sided]
+// ORACLE: contSet/@contSet/representsa_emptyObject.m [one-sided]
 // ORACLE: contSet/@contSet/lift.m
 // ORACLE: contSet/@contSet/lift_.m
-// ORACLE: contSet/@contSet/volume.m
-// ORACLE: contSet/@contSet/volume_.m
+// ORACLE: contSet/@contSet/volume.m [one-sided]
+// ORACLE: contSet/@contSet/volume_.m [one-sided]
 
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

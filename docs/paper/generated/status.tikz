@@ -36,8 +36,8 @@
     major x grid style={draw=black!15, line width=0.4pt}]
 \addplot[draw=none, forget plot] coordinates {(0,0) (0,5)};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:835,0) -- ([yshift=5.5pt]axis cs:835,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
-\fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:644,0);
-\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:644,0) rectangle ([yshift=5.5pt]axis cs:686,0);
+\fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:636,0);
+\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:636,0) rectangle ([yshift=5.5pt]axis cs:686,0);
 \fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:686,0) rectangle ([yshift=5.5pt]axis cs:784,0);
 \fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:784,0) rectangle ([yshift=5.5pt]axis cs:835,0);
 \end{scope}
@@ -86,7 +86,7 @@
 \end{axis}
 \begin{axis}[at={(groups.south west)}, anchor=south west, height=3.0cm, width=0.50\linewidth-2.55cm, xmax=1100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,5)};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:322,0) {644};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:318,0) {636};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:88,4) {176};
 \end{axis}
 

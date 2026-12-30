@@ -4648,6 +4648,14 @@
   ]
  },
  "row_kinds": {
+  "contSet/contSet/volume": "one-sided",
+  "contSet/contSet/volume_": "one-sided",
+  "contSet/contSet/boundaryPoint": "one-sided",
+  "contSet/contSet/capsule": "one-sided",
+  "contSet/contSet/ellipsoid": "one-sided",
+  "contSet/contSet/enclosePoints": "one-sided",
+  "contSet/contSet/representsa_emptyObject": "one-sided",
+  "contSet/zonotope/dH2box": "one-sided",
   "specification/finiteSignal/until": "one-sided",
   "contSet/conZonotope/vertices_": "one-sided",
   "contSet/polytope/vertices_": "one-sided",

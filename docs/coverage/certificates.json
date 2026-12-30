@@ -28351,28 +28351,28 @@
       "interval.boundaryPoint"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/contSet/capsule": {
      "ops": [
       "interval.capsule"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/contSet/ellipsoid": {
      "ops": [
       "interval.ellipsoid"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/contSet/enclosePoints": {
      "ops": [
       "interval.enclosePoints"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/contSet/lift": {
      "ops": [
@@ -28397,7 +28397,7 @@
       "interval.representsa"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/contSet/volume": {
      "ops": [
@@ -28407,7 +28407,7 @@
       "interval.volume"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/contSet/volume_": {
      "ops": [
@@ -28417,7 +28417,7 @@
       "interval.volume"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     }
    }
   },
@@ -43157,7 +43157,7 @@
       "zonotope.dH2box"
      ],
      "certified": true,
-     "kind": "rounded"
+     "kind": "one-sided"
     },
     "contSet/zonotope/encloseMany": {
      "ops": [
