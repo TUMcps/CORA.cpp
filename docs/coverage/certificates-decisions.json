@@ -5224,6 +5224,127 @@
     "Float.Ellipsoid.meetHeld_sound",
     "Float.Ellipsoid.liesAbove_sound"
    ]
+  },
+  "neuralNetwork.bufferVisual": {
+   "status": "proven",
+   "reason": "the handler runs `bufferVisual`: the rows of the entries are the old ones followed by the trajectory",
+   "lean": [
+    "NeuralNetwork.bufferVisual"
+   ],
+   "theorems": [
+    "NeuralNetwork.bufferVisual_rows"
+   ],
+   "flags": []
+  },
+  "neuralNetwork.checkClose": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.NeuralNetwork.checkClose"
+   ],
+   "theorems": [
+    "Float.NeuralNetwork.checkClose_sound"
+   ]
+  },
+  "neuralNetwork.checkWeightBound": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.NeuralNetwork.checkWeightBound"
+   ],
+   "theorems": [
+    "Float.NeuralNetwork.checkWeightBound_sound"
+   ]
+  },
+  "zonotope.checkHoldsPoints": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkHoldsPoints"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkHoldsPoints_sound"
+   ]
+  },
+  "polytope.checkInsideRows": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkInsideRows"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkInsideRows_sound"
+   ]
+  },
+  "neuralNetwork.checkSgdStep": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.NeuralNetwork.checkSgdStep"
+   ],
+   "theorems": [
+    "Float.NeuralNetwork.checkSgdStep_sound"
+   ]
+  },
+  "neuralNetwork.checkAdamStep": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.NeuralNetwork.checkAdamStep"
+   ],
+   "theorems": [
+    "Float.NeuralNetwork.checkAdamStep_sound"
+   ]
+  },
+  "polygon.checkSum": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.VPolytope.checkSum"
+   ],
+   "theorems": [
+    "Float.VPolytope.checkSum_sound"
+   ]
+  },
+  "polygon.checkSeparated": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.VPolytope.checkSeparated"
+   ],
+   "theorems": [
+    "Float.VPolytope.checkSeparated_sound"
+   ]
+  },
+  "polygon.checkNear": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.VPolytope.checkNear"
+   ],
+   "theorems": [
+    "Float.VPolytope.checkNear_sound"
+   ]
+  },
+  "polygon.checkFar": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.VPolytope.checkFar"
+   ],
+   "theorems": [
+    "Float.VPolytope.checkFar_sound"
+   ]
+  },
+  "polytope.checkDifference": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.HPolytope.checkDifference"
+   ],
+   "theorems": [
+    "Float.HPolytope.checkDifference_sound"
+   ]
   }
  },
  "trivial": {
@@ -5490,7 +5611,19 @@
   "contSet/zonoBundle/vertices_": "one-sided",
   "contSet/ellipsoid/distance": "one-sided",
   "contSet/polytope/distance": "one-sided",
-  "contSet/polytope/hausdorffDist": "one-sided"
+  "contSet/polytope/hausdorffDist": "one-sided",
+  "nn/neuralNetwork/initWeights": "one-sided",
+  "contSet/polytope/ellipsoid": "one-sided",
+  "others/matPolytope/matZonotope": "one-sided",
+  "nn/buffer/buffer": "constructor",
+  "contSet/polygon/and_": "one-sided",
+  "contSet/polygon/subtract": "one-sided",
+  "contSet/polygon/mldivide": "one-sided",
+  "contSet/polygon/minkDiff": "one-sided",
+  "contSet/polygon/expandBoundaries": "one-sided",
+  "contSet/polygon/getHoles": "one-sided",
+  "contSet/polygon/triangulation": "one-sided",
+  "contSet/polytope/mldivide": "one-sided"
  },
  "row_limits": {
   "specification/stl/sampledTime": "a trace that satisfies the result satisfies the formula, not the converse; windows on multiples of a step for which dividing is exact (0.5, 0.25, not 0.1); not a release with a window from above 0 unless its left operand is false (as in globally); not the predicate tables",
@@ -5873,7 +6006,23 @@
   "contSet/probZonotope/interval": "that the box is that of the m-sigma zonotope of the covariance; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
   "contSet/probZonotope/sup": "the largest magnitude of the box of the m-sigma zonotope; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
   "contSet/polytope/distance": "the distance of points; not the distance of two polytopes; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
-  "contSet/polytope/hausdorffDist": "the distance of a point cloud, as that of its farthest point; not of two polytopes or of an interval; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it"
+  "contSet/polytope/hausdorffDist": "the distance of a point cloud, as that of its farthest point; not of two polytopes or of an interval; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "nn/neuralNetwork/castWeights": "float32 from float64 on the host: every weight and bias within 2^-24 of its original",
+  "nn/neuralNetwork/initWeights": "glorot: every drawn weight lies within 1/sqrt(inputs); how the weights are distributed, and shi (unbounded normals), are not certified",
+  "contSet/polytope/ellipsoid": "method inner: the ellipsoid lies in the polytope within 1e-6; that it is the largest is not claimed, and the outer methods are not certified",
+  "others/matPolytope/matZonotope": "proven: the matrix zonotope holds every vertex matrix, hence the polytope, within 1e-8",
+  "nn/nnOptimizer/step": "the step of SGD and of Adam on the CPU in binary64 within 1e-10, over three steps",
+  "contSet/polygon/and_": "proven: the answer lies in both polygons (each piece of it in one piece of each); that it holds all of their intersection is not claimed",
+  "contSet/polygon/subtract": "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex minuends); that it holds all of the difference is not claimed",
+  "contSet/polygon/mldivide": "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex minuends); that it holds all of the difference is not claimed",
+  "contSet/polygon/minkDiff": "proven: the answer plus the subtrahend lies in the minuend (convex minuend); that it is the largest such set is not claimed",
+  "contSet/polygon/compact_": "both inclusions within 0.02 for convex polygons of one piece",
+  "contSet/polygon/removeCollinearPoints": "both inclusions within 1e-8 for convex polygons of one piece",
+  "contSet/polygon/expandBoundaries": "proven: the answer holds the polygon plus 16 points of the circle of radius d and so their hull; that it is not larger than needed is not claimed",
+  "contSet/polygon/hausdorffDist": "the value within 1e-8 for polygons of one convex piece each",
+  "contSet/polygon/getHoles": "proven: a hole overlaps no piece of the polygon; that the holes are all of the uncovered inner area is not claimed",
+  "contSet/polygon/triangulation": "proven: every triangle lies in a piece of the polygon; that the triangles cover it is not claimed",
+  "contSet/polytope/mldivide": "proven within the box |x_i| <= 100: every piece of the answer lies in the minuend and beyond a row of the subtrahend; that the pieces cover the difference is not claimed"
  },
  "rows": {
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
