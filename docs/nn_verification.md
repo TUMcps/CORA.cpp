@@ -90,7 +90,7 @@ stored numbers contains the exact image of the set of the stored numbers before 
 
 | Step | Computed | Bound of the rounding, and where it goes |
 |---|---|---|
-| an interval `[lo, hi]` as center and radius | `x = (lo + hi) / 2`, `rad = max(hi - x, x - lo)` | `rad + e(2, abs(lo) + abs(hi); 3)` |
+| an interval `[lo, hi]` as center and radius | `x = (lo + hi) / 2`, `rad = (hi - lo) / 2` | `rad + e(2, abs(lo) + abs(hi); 3)` |
 | linear layer with residuals, `k` terms in all | `W c + b`, `W G_i`, `abs(W) dr` | `e_lin = e(k + r + 4, abs(W) m + abs(b); k (r + 2))`, to `dr` |
 | bounds of a layer's input | `l = c - s`, `h = c + s`, `s = sum_i abs(G_i) + dr` | both ends out by `e(r + 3, abs(c) + s; r + 3)` |
 | clamps, given bounds, slopes, multipliers, split points | any numbers | none: sound for every value |
