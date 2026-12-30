@@ -32,6 +32,7 @@
 #include "cora/sets/set.h"
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/online_analyzer_node.h"
+#include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
 #include "oracle_testing.h"
 #include "signal_oracle_testing.h"
@@ -129,6 +130,7 @@ std::pair<OnlineAnalyzerNode, cora::Json> aux_child(oracle::Random &rnd, int64_t
             child.observe_set(Set(S), I, 0, false);
         } catch (const std::exception &) {
             // a refused observation leaves the node as it was on both sides
+            continue;
         }
     }
     out.set("steps", steps);
