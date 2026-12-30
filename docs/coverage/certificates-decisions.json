@@ -49,6 +49,7 @@
   "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "zonotope.dH2box": {"status": "proven", "reason": "the handler runs the square of the bound of the method; its root (twice it for wgreedy and wopt) bounds the distance from the box to the zonotope", "lean": ["Float.Zonotope.hausdorffDistBoxNaiveSq", "Float.Zonotope.hausdorffDistBoxGreedySq", "Float.Zonotope.hausdorffDistBoxOptSq"], "theorems": ["Float.Zonotope.hausdorffDistBoxNaiveSq_ge", "Float.Zonotope.hausdorffDistBoxGreedySq_ge", "Float.Zonotope.hausdorffDistBoxOptSq_ge"], "flags": []},
   "nonlinearSys.innerBoxHeld": {"status": "proven", "reason": "the handler runs `Interval.holdsRows` with the box, the normals and the offsets of the request: a true proves that the box holds the polytope", "lean": ["Float.Interval.holdsRows"], "theorems": ["Float.Interval.holdsRows_sound"]},
   "linProbSys.step": {
    "status": "proven",
@@ -95,7 +96,8 @@
   "global.spaceexRegion": {"status": "reals", "reason": "at the reals, a point meets the conditions iff it lies in the polytope; a level set holds them at any scalar", "lean": ["SpaceEx.polytopeFloat", "SpaceEx.levelSetFloat"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.polytopeFloat_mem", "SpaceEx.levelSetFloat_mem"]},
   "global.spaceexInitial": {"status": "reals", "reason": "at the reals, every point that meets the conditions lies in the interval", "lean": ["SpaceEx.initialSetFloat"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.initialSetFloat_mem"]},
   "global.spaceexProduct": {"status": "proven", "reason": "the location of a pair has the derivatives, the invariant and the steps of both; no arithmetic", "lean": ["SpaceEx.productModes"], "flags": ["dtype:dops.guaranteed", "dtype:elemOverride"], "theorems": ["SpaceEx.productModes_runs"]},
-  "onlineReachSetAnalyzer.node": {"status": "proven", "reason": "the node is built as mk?_spec says; its observations and propagated intervals are those of the exact node on the times read as reals", "lean": ["OnlineAnalyzerNode.mk?", "OnlineAnalyzerNode.observeSetFloat", "OnlineAnalyzerNode.setPropagatedFloat"], "theorems": ["OnlineAnalyzerNode.mk?_spec", "OnlineAnalyzerNode.observeSetFloat_toRealNode", "OnlineAnalyzerNode.setPropagatedFloat_toRealNode"]},
+  "onlineReachSetAnalyzer.node": {"status": "proven", "reason": "the node is built as mk?_spec says; its observations, propagated intervals and propagations are those of the exact node on the times read as reals, and a new parent has taken nothing (addChild only appends an index)", "lean": ["OnlineAnalyzerNode.mk?", "OnlineAnalyzerNode.observeSetFloat", "OnlineAnalyzerNode.setPropagatedFloat", "OnlineAnalyzerNode.addParent", "OnlineAnalyzerNode.propagateFloat"], "theorems": ["OnlineAnalyzerNode.mk?_spec", "OnlineAnalyzerNode.observeSetFloat_toRealNode", "OnlineAnalyzerNode.setPropagatedFloat_toRealNode", "OnlineAnalyzerNode.getAllPropFloat_addParent", "OnlineAnalyzerNode.propagateFloat_toRealNode"]},
+  "parallelHybridAutomaton.build": {"status": "constructor", "reason": "the state blocks that the constructor gives the components, one after the other, partition the joint state (`ParallelHybridAutomaton.stateBinds_partition`); the name, the components and the input binds are kept as given", "lean": ["ParallelHybridAutomaton.stateBinds"], "theorems": ["ParallelHybridAutomaton.stateBinds_partition"]},
   "linearSys.reachInner": {"status": "reals", "reason": "over the reals, with the exact matrices of a step, every state set of the run lies in the exact reachable set at its time; the outputs are the linear map C of them", "lean": ["LinearSys.reachInnerCora"], "theorems": ["LinearSys.reachInnerCora_inner"]},
   "linearSys.simulateExact": {"status": "reals", "reason": "with the exponential of a step exact, every point is the exact solution at its time for the constant input", "lean": ["LinearSys.simulateExact"], "theorems": ["LinearSys.simulateExact_closedForm"]},
   "linearSys.splitStateMatrix": {"status": "reals", "reason": "with the rows of the exponential exact, a step of the sampled system is the continuous solution after the sampling time for held inputs", "lean": ["LinearSys.splitStateMatrix"], "theorems": ["LinearSys.splitStateMatrix_step"]},
@@ -1862,11 +1864,6 @@
     "STL.Tree.sat_getClausesDnf",
     "STL.Tree.getClauses_toReal"
    ]
-  },
-  "stl.getTimes": {
-   "status": "unproven",
-   "reason": "the oracle computes the times inline (`aux_times`); no theorem about them",
-   "lean": []
   },
   "stl.maximumTime": {
    "status": "proven",
@@ -4652,15 +4649,35 @@
   ]
  },
  "row_kinds": {
+  "contSet/contSet/volume": "one-sided",
+  "contSet/contSet/volume_": "one-sided",
+  "contSet/contSet/boundaryPoint": "one-sided",
+  "contSet/contSet/capsule": "one-sided",
+  "contSet/contSet/ellipsoid": "one-sided",
+  "contSet/contSet/enclosePoints": "one-sided",
+  "contSet/contSet/representsa_emptyObject": "one-sided",
+  "contSet/zonotope/dH2box": "one-sided",
   "specification/finiteSignal/until": "one-sided",
+  "specification/onlineAnalyzerNode/addChild": "query",
   "contSet/conZonotope/vertices_": "one-sided",
   "contSet/polytope/vertices_": "one-sided",
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+  "contSet/contSet/volume": "intervals, capsules, the empty set and the full space; not the other classes",
+  "contSet/contSet/volume_": "intervals, capsules, the empty set and the full space; not the other classes",
+  "contSet/contSet/boundaryPoint": "intervals, from the center; not the other classes",
+  "contSet/contSet/capsule": "the capsule of an interval; not of the other classes",
+  "contSet/contSet/ellipsoid": "the ellipsoid of an interval (method 'outer'); not of the other classes",
+  "contSet/contSet/enclosePoints": "intervals, capsules and the full space; not the other classes",
+  "contSet/contSet/representsa_emptyObject": "empty sets of the classes empty set, interval and capsule",
+  "contSet/zonotope/dH2box": "the methods 'naive', 'wgreedy' and 'wopt'; not 'exact', the default up to dimension 3",
+  "contSet/polygon/getRegions": "the regions make up the polygon and no two of them meet; that each is connected is as sharp as the intersection test",
+  "specification/stl/getTimes": "every time at which an identified part is looked at is listed; a next outside every window has to add exactly",
   "coracpp/neuralNetwork/elementary_activations": "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; not the softplus, root and inverse layers",
   "coracpp/neuralNetwork/activation_box": "every activation with a box but inverse, softplus, root and inv_sqrt_root",
   "coracpp/expr/peak_ranges": "sine, cosine and powers of at least 0; not negative powers and roots",
+  "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton": "the state blocks of the components; which binds are refused is not compared",
   "specification/stl/consistentTimeStep": "time steps in which the bounds of the windows are counted without rounding",
   "others/neuralnetwork2cora/vnnlib2cora": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
   "others/neuralnetwork2cora/priv_vnnlib2cora_v1": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
@@ -4976,8 +4993,6 @@
   "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
-  "contSet/contSet/volume": "proven through the base class for intervals and capsules only, not for the other classes",
-  "contSet/contSet/volume_": "proven through the base class for intervals and capsules only, not for the other classes",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
