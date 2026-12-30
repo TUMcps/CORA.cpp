@@ -5,10 +5,12 @@
 // steps of dt (priv_scale_time; bounds between multiples shrink for until and finally, grow for
 // release and globally), and the rules of [1, Lemma 4 and Table 1] rewrite every until, release,
 // finally and globally into next by whole steps and finally and globally over [0, 1], the windows
-// whose formula is checked on the set over one step. A predicate (an identified part, see
-// eval_predicates) that the tables decide becomes true or false, and true and false are removed at
-// the end (eliminate_true_false). Raises Error::wrong_value for a dt that is not positive and
-// finite.
+// whose formula is checked on the set over one step. The paper's windows of one step are open, the
+// ones here are closed: a release from one step on drops the disjunct that would look at the time 1
+// (CORA keeps it, and its result then holds of traces that violate the formula). A predicate (an
+// identified part, see eval_predicates) that the tables decide becomes true or false, and true and
+// false are removed at the end (eliminate_true_false). Raises Error::wrong_value for a dt that is
+// not positive and finite.
 //
 // Syntax:
 //           psi = phi.sampled_time(dt);
@@ -70,6 +72,10 @@ struct Pred {
 /// The window [0, 1] of one step.
 StlInterval aux_step() { return {0.0, 1.0}; }
 
+/// Whether a release from step a may look at the time 1: with closed windows that time is too late
+/// for a = 1, where the release itself starts, so the rules leave that disjunct out.
+bool aux_past_step(double a) { return a > 1; }
+
 
 // The Rewriting -----------------------------------------------------------------------------------
 
@@ -104,7 +110,8 @@ struct Rewriter {
                 p2 & (p1 | (p2.globally(aux_step()) & (p1.finally(aux_step()) | later))), pred);
         }
         const Stl later = p1.release(p2, StlInterval(phi.from() - 1, phi.to() - 1)).next(1);
-        return aux_rewrite(p1 | p1.finally(aux_step()) | later, pred);
+        const Stl first = aux_past_step(phi.from()) ? p1 | p1.finally(aux_step()) : p1;
+        return aux_rewrite(first | later, pred);
     }
 
     /// The window of the operand of an until or release one step shorter: [0, b-1] or [a-1, b-1].
@@ -125,12 +132,14 @@ struct Rewriter {
                                pred);
         }
         const Stl rel = p1.release(p2, aux_shorter(psi)).finally(aux_step());
-        return aux_rewrite(zero ? (p1 & p2).finally(aux_step()) |
-                                      (p2.globally(aux_step()) &
-                                       (p2 & (p1 | (p2.globally(aux_step()) & rel))).next(1))
-                                : p1.finally(aux_step()) |
-                                      (p1 | p1.finally(aux_step()) | rel).next(1),
-                           pred);
+        if (zero) {
+            return aux_rewrite((p1 & p2).finally(aux_step()) |
+                                   (p2.globally(aux_step()) &
+                                    (p2 & (p1 | (p2.globally(aux_step()) & rel))).next(1)),
+                               pred);
+        }
+        const Stl first = aux_past_step(psi.from()) ? p1 | p1.finally(aux_step()) : p1;
+        return aux_rewrite(p1.finally(aux_step()) | (first | rel).next(1), pred);
     }
 
     /// G[0, 1] of an until or a release: [1, Table 1] rules 12, 11, 16 and 15.
@@ -146,11 +155,14 @@ struct Rewriter {
                                pred);
         }
         const Stl rel = p1.release(p2, aux_shorter(psi)).globally(aux_step());
-        return aux_rewrite(zero ? p2.globally(aux_step()) &
-                                      (p1.globally(aux_step()) |
-                                       (p2 & (p1 | (p2.globally(aux_step()) & rel))).next(1))
-                                : p1.globally(aux_step()) | (p1 | rel).next(1),
-                           pred);
+        if (zero) {
+            return aux_rewrite(p2.globally(aux_step()) &
+                                   (p1.globally(aux_step()) |
+                                    (p2 & (p1 | (p2.globally(aux_step()) & rel))).next(1)),
+                               pred);
+        }
+        const Stl later = aux_past_step(psi.from()) ? p1 | rel : rel;
+        return aux_rewrite(p1.globally(aux_step()) | later.next(1), pred);
     }
 
     /// Whether an operand is an until or a release over [a, b] with b > 0, under a window [0, 1].

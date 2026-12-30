@@ -14,11 +14,12 @@
 
 // Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   25-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // ORACLE: coracpp/hybridAutomaton/reach_sound
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
+// ORACLE: hybridDynamics/@location/reach.m
 // ORACLE: hybridDynamics/@location/guardIntersect_polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

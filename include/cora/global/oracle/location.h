@@ -102,6 +102,16 @@ struct Location {
     static std::optional<std::pair<cora::Tensor, double>>
     guard_orient(const cora::sets::Polytope &invariant, const cora::Tensor &normal, double d);
 
+    /// A crossing of x' = A x + v, v in V, pinned to a time point (`location.pinCrossing`): the
+    /// windows are bundles of counts[j] of `sets` and `stops` at [starts, ends], P0 the set at the
+    /// start; the set on the plane and the times, none where it is not pinned.
+    static std::optional<std::pair<ZonoBundle, std::pair<double, double>>>
+    pin_crossing(const cora::Tensor &A, const cora::sets::Zonotope &V, const cora::Tensor &normal,
+                 double gamma, double dt, const std::vector<cora::sets::Zonotope> &P0,
+                 const std::vector<int64_t> &counts, const std::vector<cora::sets::Zonotope> &sets,
+                 const std::vector<cora::sets::Zonotope> &stops,
+                 const std::vector<double> &starts, const std::vector<double> &ends);
+
     /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x =
     /// gamma (`location.guardIntersect_zonoGirard`).
     static ZonoBundle guard_intersect_zono_girard(const std::vector<cora::Tensor> &Bs,
