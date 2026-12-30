@@ -183,6 +183,7 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
 /// CORA's verify at the bounding "conzonotope" in the oracle's scope.
 [[maybe_unused]] NnVerifyOptions aux_options() {
     NnVerifyOptions o;
+    o.outward_rounding = "off"; // as CORALean: to nearest
     o.bounding_method = "conzonotope";
     o.refinement_method = "zonotack";
     o.falsification_method = "zonotack";
@@ -658,6 +659,7 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 /// numbers the theorems leave free, run in float64 and the same pass decides.
 [[maybe_unused]] NnVerifyOptions aux_preset(const std::string &benchmark, int64_t batches) {
     NnVerifyOptions o = vnncomp_options(benchmark);
+    o.outward_rounding = "off"; // as CORALean: to nearest
     o.falsification_order = "bound-first";
     o.falsification_method = "center";
     o.max_verif_iter = batches;

@@ -37,6 +37,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
+#include "nn/neural_network/private/priv_outward_rows.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
@@ -331,7 +332,8 @@ std::vector<int64_t> priv_farkas_open(const Tensor &zero_w, const PrivSplitTable
         priv_dual_lower_phases(zero_w, t, s, steps, step, dtype, {}, nullptr, nullptr, &mu);
 
     // 2. less the rounding of the rows, where it is known
-    const Tensor lost = t.rounding.defined() ? priv_rows_rounding(t, mu) : low.zeros_like();
+    Tensor lost = t.rounding.defined() ? priv_rows_rounding(t, mu) : low.zeros_like();
+    lost = t.size.defined() ? priv_dual_rounding(zero_w, Tensor(), t.size, mu) : lost;
     const Tensor farkas = (low - lost).squeeze(1);
 
     // 3. a node whose bound is above the margin has no feasible factor

@@ -11497,6 +11497,12 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_merge_buckets.cpp",
     "nn/layers/getMergeBuckets nn/layers/nnReLULayer")
 PROOF_FILE("src/nn/neural_network/private/priv_merge_buckets.h", "nn/layers/getMergeBuckets")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_outward.cpp",
+    "coracpp/neuralNetwork/outward_rounding")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_outward_rows.cpp",
+    "coracpp/neuralNetwork/outward_rounding")
 PROOF_FILE("src/nn/neural_network/private/priv_poly_error.cpp", "nn/layers/computeApproxPoly")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_poly_layer.cpp",
@@ -11510,6 +11516,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_product_planes.cpp",
     "coracpp/neuralNetwork/product_planes")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_refine_steps.cpp",
+    "coracpp/neuralNetwork/verify_loop")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_slopes.cpp",
     "coracpp/neuralNetwork/activation_slopes")

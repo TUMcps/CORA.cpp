@@ -154,6 +154,7 @@ class NnProblem {
     int64_t memory_budget = 0;
     int64_t batch_memory_budget = 0; ///< the intervals of one batch (options, else memory_budget)
     double rounding = 0;             ///< the bounds' rounding error, at most verified_margin
+    std::string not_outward;         ///< why "auto" left outward rounding off (else empty)
     int64_t confirm_calls = 0;       ///< confirm calls
     std::vector<double> confirmed;   ///< the last point that passed the confirm check
     /// The deadline of the step that runs (verify sets it): objective_gradient and the bounding's
