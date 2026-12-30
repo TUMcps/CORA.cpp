@@ -138,6 +138,13 @@ double aux_distance(const Ellipsoid &E, const Tensor &p) {
     return std::sqrt(squared);
 }
 
+/// How far per coordinate from the center of a point ellipsoid a point of the magnitude `size`
+/// still counts as in it: tol, and for the shape matrix 0 tol of that size. A shape matrix that is
+/// a point only up to tol keeps tol: its points may lie beyond their size.
+double aux_point_reach(const Ellipsoid &E, double tol, double size) {
+    return E.Q().abs().max().item() == 0 ? tol_of_size(tol, size) : tol;
+}
+
 /// How far from E the point p (n, 1) may lie at tol: one number, of its largest coordinate.
 double aux_reach(const Tensor &p, double tol) { return outside_reach(tol, p.abs().max().item()); }
 
@@ -272,7 +279,11 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
                 for (int64_t i = 0; i < n; ++i) {
                     far = std::max(far, std::abs(x[k * n + i] - c[i]));
                 }
-                flags[k] = far <= tol ? 1.0 : 0.0;
+                double size = 0.0;
+                for (int64_t i = 0; i < n; ++i) {
+                    size = std::max({size, std::abs(x[k * n + i]), std::abs(c[i])});
+                }
+                flags[k] = far <= aux_point_reach(E, tol, size) ? 1.0 : 0.0;
                 if (distance_beyond_rounding(tol) > 0) {
                     double squared = 0;
                     for (int64_t i = 0; i < n; ++i) {
@@ -334,7 +345,10 @@ std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tenso
         const Tensor off = *s_point - aux_center(E);
         return distance_beyond_rounding(tol) > 0
                    ? off.square().sum().sqrt().item() <= aux_reach(*s_point, tol)
-                   : off.abs().max().item() <= tol;
+                   : off.abs().max().item() <=
+                         aux_point_reach(E, tol,
+                                         std::max(s_point->abs().max().item(),
+                                                  aux_center(E).abs().max().item()));
     }
     return s_empty;
 }

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("721e17eab9892ae9db7a89a1d612c9a96d33af05")
+PROOF_COMMIT("102684b0bea3b418dd09965cbe9f5595d07cc7f4")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -631,7 +631,8 @@ PROOF_OP(
     "CORALean.FiniteSignal.at?_eq_valueAt;CORALean.FiniteSignal.at?_spec;CORALean.FiniteSignal."
     "combine?_spec;CORALean.FiniteSignal.cutoff?_spec;CORALean.FiniteSignal.indicator?_spec;"
     "CORALean.FiniteSignal.mk?_singleton_spec;CORALean.FiniteSignal.set?_spec;CORALean."
-    "FiniteSignal.until?_spec;CORALean.FiniteSignal.untilFloat?_inner",
+    "FiniteSignal.until?_spec;CORALean.FiniteSignal.untilCora?_sound;CORALean.FiniteSignal."
+    "untilFloat?_inner",
     "")
 PROOF_OP("finiteSignal.combine", proven, "", "CORALean.FiniteSignal.combine?_spec", "")
 PROOF_OP("finiteSignal.cutoff", proven, "", "CORALean.FiniteSignal.cutoff?_spec", "")
@@ -639,7 +640,8 @@ PROOF_OP(
     "finiteSignal.findIntervals",
     proven,
     "",
-    "CORALean.FiniteSignal.findIntervals_spec;CORALean.FiniteSignal.until?_spec",
+    "CORALean.FiniteSignal.findIntervals_spec;CORALean.FiniteSignal.until?_spec;CORALean."
+    "FiniteSignal.untilCora?_sound",
     "")
 PROOF_OP(
     "finiteSignal.finiteSignal",
@@ -660,6 +662,12 @@ PROOF_OP(
     "",
     "CORALean.FiniteSignal.set?_spec;CORALean.FiniteSignal.set?_mapTime",
     "")
+PROOF_OP(
+    "finiteSignal.until",
+    proven,
+    "",
+    "CORALean.FiniteSignal.untilCora?_sound",
+    "except for rounding errors")
 PROOF_OP(
     "floatPrimitives.calls",
     proven,
@@ -1482,10 +1490,22 @@ PROOF_OP(
     "CORALean.Float.Zonotope.matInterval_contains",
     "")
 PROOF_OP(
+    "linParamSys.initReachInputDependence",
+    proven,
+    "",
+    "CORALean.LinParamSys.initReachInputDependenceFloat_outer",
+    "")
+PROOF_OP(
     "linParamSys.inputSeries",
     proven,
     "",
     "CORALean.LinParamSys.mem_inputSeriesOneParamFloat",
+    "")
+PROOF_OP(
+    "linParamSys.inputSeriesConst",
+    proven,
+    "",
+    "CORALean.LinParamSys.mem_inputSeriesConstFloat",
     "")
 PROOF_OP(
     "linParamSys.inputSeriesSupplied",
@@ -1500,6 +1520,7 @@ PROOF_OP(
     "",
     "CORALean.LinParamSys.mem_inputSeriesVaryingFloat",
     "")
+PROOF_OP("linParamSys.reachConst", proven, "", "CORALean.LinParamSys.reachConstFloat_outer", "")
 PROOF_OP(
     "linParamSys.reachZono",
     proven,
@@ -1514,6 +1535,13 @@ PROOF_OP(
     "CORALean.Transition.jumpFloat_outer;CORALean.Transition.jumpFloat_outer_conZonotope;"
     "CORALean.Transition.jump_outer",
     "")
+PROOF_OP(
+    "linProbSys.noiseCovariance",
+    proven,
+    "",
+    "CORALean.LinProbSys.mem_noiseCovarianceFloat",
+    "")
+PROOF_OP("linProbSys.step", proven, "", "CORALean.LinProbSys.probStepFloat_outer", "")
 PROOF_OP(
     "linearARX.build",
     proven,
@@ -1556,6 +1584,8 @@ PROOF_OP(
     "CORALean.LinearReset.synchronizeFloat_offset_outer;CORALean.LinearReset.synchronizeFloat_"
     "outer",
     "")
+PROOF_OP("linearSys.backReachPoint", proven, "", "CORALean.LinearSys.backReachPointFloat_outer", "")
+PROOF_OP("linearSys.backReachRows", proven, "", "CORALean.LinearSys.backReachRowsFloat_sound", "")
 PROOF_OP(
     "linearSys.balanceScale",
     unproven,
@@ -1725,6 +1755,12 @@ PROOF_OP(
     "LinearSys.affineSolutionNear_outer",
     "at least 2 Taylor terms")
 PROOF_OP("linearSys.taylorMatrices", proven, "", "CORALean.LinearSys.taylorMatricesFloat_outer", "")
+PROOF_OP(
+    "linearSys.trajectoryError",
+    proven,
+    "",
+    "CORALean.LinearSys.trajectoryErrorFloat_outer",
+    "")
 PROOF_OP(
     "linearSys.verifyCorrection",
     proven,
@@ -2447,6 +2483,18 @@ PROOF_OP(
     "CORALean.NonlinearSysDT.mem_simulateDynExpr",
     "")
 PROOF_OP(
+    "nonlinParamSys.linearize",
+    proven,
+    "",
+    "CORALean.NonlinParamSys.linearizeParamFloat_mem",
+    "")
+PROOF_OP(
+    "nonlinParamSys.step",
+    proven,
+    "",
+    "CORALean.NonlinParamSys.dynModelFloat_paramStepFloat_outer",
+    "")
+PROOF_OP(
     "nonlinearARX.build",
     proven,
     "nothing to prove: the constructed object is compared field by field",
@@ -2491,6 +2539,12 @@ PROOF_OP(
     "CORALean.DynExpr.sameFunction_within;CORALean.DynExpr.sameFunction_eval",
     "only the answer 'equal' is proven, up to the tolerance, for functions that agree "
     "multiplied out or operation by operation")
+PROOF_OP(
+    "nonlinearReset.jacobian",
+    proven,
+    "",
+    "CORALean.NonlinearReset.jacobianFloat_mem",
+    "except for rounding errors")
 PROOF_OP("nonlinearReset.lift", proven, "", "CORALean.NonlinearReset.liftCora_bind", "")
 PROOF_OP(
     "nonlinearReset.liftBox",
@@ -2522,6 +2576,21 @@ PROOF_OP(
     "",
     "CORALean.NonlinearSys.falsifyTreesFloat_sound",
     "only the answer 'falsified' is proven")
+PROOF_OP("nonlinearSys.innerBoxHeld", proven, "", "CORALean.Float.Interval.holdsRows_sound", "")
+PROOF_OP(
+    "nonlinearSys.innerCut",
+    proven,
+    "",
+    "CORALean.NonlinearSys.innerCutFloat_mem;CORALean.NonlinearSys.innerReachFloat_subset_"
+    "reachSetExact;CORALean.NonlinearSys.innerStepFloat_subset_reachSetExact",
+    "")
+PROOF_OP(
+    "nonlinearSys.innerError",
+    proven,
+    "",
+    "CORALean.NonlinearSys.innerErrorFloat_mem;CORALean.NonlinearSys.innerReachFloat_subset_"
+    "reachSetExact;CORALean.NonlinearSys.innerStepFloat_subset_reachSetExact",
+    "")
 PROOF_OP(
     "nonlinearSys.isequalExact",
     proven,
@@ -3646,11 +3715,10 @@ PROOF_OP(
     "")
 PROOF_OP(
     "stl.consistentTimeStep",
-    unproven,
-    "served at nearest only: the windows are rounded to nearest (refused at guaranteed dtypes; "
-    "no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.sat_of_sat_scaleTimeFloat",
+    "except for rounding errors")
 PROOF_OP(
     "stl.convert2set",
     proven,
@@ -3758,11 +3826,10 @@ PROOF_OP("stl.minimumTime", proven, "", "CORALean.STL.Tree.minimumTimeFloat_oute
 PROOF_OP("stl.minus", proven, "", "CORALean.STL.Expr.minus_toReal;CORALean.STL.Expr.eval_minus", "")
 PROOF_OP(
     "stl.modelCheckTrace",
-    unproven,
-    "served at nearest only: the comparisons are decisions on rounded values (refused at "
-    "guaranteed dtypes; no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.STL.Tree.modelCheckTraceFloat_iff",
+    "except for rounding errors")
 PROOF_OP(
     "stl.negationNormalForm",
     proven,
@@ -4037,6 +4104,7 @@ PROOF_OP(
     "",
     "CORALean.Transition.synchronizeFloat_encloses",
     "")
+PROOF_OP("vnnlib.parse", proven, "", "CORALean.VnnLib.parse_iff", "except for rounding errors")
 PROOF_OP("zonoBundle.and", proven, "", "CORALean.Float.ZonoBundle.intersection_exact", "")
 PROOF_OP(
     "zonoBundle.build",
@@ -4407,6 +4475,13 @@ PROOF_ROW(
     "nonlinearSys.reachPoly",
     "")
 PROOF_ROW(
+    "contDynamics/contDynamics/linReachInner",
+    "",
+    "nonlinearSys.innerBoxHeld nonlinearSys.innerCut nonlinearSys.innerError",
+    "tensor order 2 (the default), while linear programs are checked (on lean): every state of "
+    "the set at the end of the step is reached under the center of the input set; no set over "
+    "the step")
+PROOF_ROW(
     "contDynamics/contDynamics/observe",
     "",
     "nonlinearSysDT.observeStripBased",
@@ -4446,29 +4521,51 @@ PROOF_ROW(
     "contDynamics/linParamSys/errorSolution",
     "",
     "linParamSys.inputSeries",
-    "one generator with a constant parameter, or parameters that change arbitrarily; not "
-    "several constant parameters")
-PROOF_ROW("contDynamics/linParamSys/initReach", "", "linParamSys.reachZono", "")
+    "at constant parameters any A, with several generators for intermediate_terms from 2 up to "
+    "below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_"
+    "terms")
+PROOF_ROW(
+    "contDynamics/linParamSys/initReach",
+    "",
+    "linParamSys.initReachInputDependence linParamSys.reachZono",
+    "constant parameters (the default), with several generators for intermediate_terms from 2 "
+    "up to below taylor_terms; the steps of several parameters that change arbitrarily have no "
+    "theorem")
+PROOF_ROW(
+    "contDynamics/linParamSys/initReach_inputDependence",
+    "",
+    "linParamSys.initReachInputDependence linParamSys.reachConst nonlinParamSys.linearize "
+    "nonlinParamSys.step",
+    "constant parameters (the default), with several generators for intermediate_terms from 2 "
+    "up to below taylor_terms")
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
     "matrix zonotope, B and c, all given")
-PROOF_ROW("contDynamics/linParamSys/post", "", "linParamSys.reachZono", "")
+PROOF_ROW(
+    "contDynamics/linParamSys/post",
+    "",
+    "linParamSys.initReachInputDependence linParamSys.reachConst linParamSys.reachZono "
+    "nonlinParamSys.linearize nonlinParamSys.step",
+    "constant parameters (the default), with several generators for intermediate_terms from 2 "
+    "up to below taylor_terms; the steps of several parameters that change arbitrarily have no "
+    "theorem")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputSolution",
     "",
-    "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
-    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
-    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
-    "taylor_terms")
+    "linParamSys.inputSeries linParamSys.inputSeriesConst linParamSys.inputSeriesSupplied "
+    "linParamSys.inputSeriesVarying",
+    "at constant parameters any A, with several generators for intermediate_terms from 2 up to "
+    "below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_"
+    "terms")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputTie",
     "",
-    "linParamSys.inputSeries linParamSys.inputSeriesVarying",
-    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
-    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
-    "taylor_terms")
+    "linParamSys.inputSeries linParamSys.inputSeriesConst linParamSys.inputSeriesVarying",
+    "at constant parameters any A, with several generators for intermediate_terms from 2 up to "
+    "below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_"
+    "terms")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_mappingMatrix",
     "",
@@ -4477,10 +4574,11 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linParamSys/priv_tie",
     "",
-    "linParamSys.inputSeries linParamSys.inputSeriesSupplied linParamSys.inputSeriesVarying",
-    "at constant parameters a matrix zonotope A with one generator (the dependent series of "
-    "several has no theorem); at time-varying parameters any A with intermediate_terms up to "
-    "taylor_terms")
+    "linParamSys.inputSeries linParamSys.inputSeriesConst linParamSys.inputSeriesSupplied "
+    "linParamSys.inputSeriesVarying",
+    "at constant parameters any A, with several generators for intermediate_terms from 2 up to "
+    "below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_"
+    "terms")
 PROOF_ROW(
     "contDynamics/linParamSys/simulate",
     "",
@@ -4488,10 +4586,24 @@ PROOF_ROW(
     "the states, for inputs that are constant between the time points; the matrix of the drawn "
     "parameters is taken as computed")
 PROOF_ROW(
+    "contDynamics/linProbSys/initReach",
+    "",
+    "linProbSys.noiseCovariance linProbSys.step",
+    "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below "
+    "those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven "
+    "steps for the means")
+PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
     "A, B and C, all given")
+PROOF_ROW(
+    "contDynamics/linProbSys/post",
+    "",
+    "linProbSys.noiseCovariance linProbSys.step",
+    "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below "
+    "those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven "
+    "steps for the means")
 PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
@@ -4614,6 +4726,13 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linearSys/reach", "", "linearSys.reachStandardSound", "")
 PROOF_ROW(
+    "contDynamics/linearSys/reachBackward",
+    "",
+    "linearSys.backReachPoint linearSys.backReachRows nonlinearSys.innerBoxHeld",
+    "the default, the outer set at -t_final of backward_ae, for a bounded target, while linear "
+    "programs are checked (on lean): it holds every state that cannot avoid the target, or is "
+    "empty if there is none; not the inner sets, backward_ea and the sets over the steps")
+PROOF_ROW(
     "contDynamics/linearSys/reachInner",
     "",
     "linearSys.reachInner",
@@ -4627,6 +4746,7 @@ PROOF_ROW(
     "batch); the matrix exponential of a step is, while linear programs are checked (on lean), "
     "refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones")
 PROOF_ROW("contDynamics/linearSys/taylorMatrices", "", "linearSys.taylorMatrices", "")
+PROOF_ROW("contDynamics/linearSys/trajectoryError", "", "linearSys.trajectoryError", "")
 PROOF_ROW(
     "contDynamics/linearSys/verify",
     "",
@@ -4851,11 +4971,30 @@ PROOF_ROW(
     "entry), where the linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW("contDynamics/nonlinParamSys/getfcn", "", "global.expr:points", "")
 PROOF_ROW(
+    "contDynamics/nonlinParamSys/initReach",
+    "",
+    "linParamSys.initReachInputDependence",
+    "functions given as expressions, smooth on the boxes, at parameters that are constant over "
+    "a step, without linear_remainder")
+PROOF_ROW(
+    "contDynamics/nonlinParamSys/linearize",
+    "",
+    "nonlinParamSys.linearize",
+    "functions given as expressions, smooth on the boxes: the matrices at every parameter, as "
+    "init_reach and post use them")
+PROOF_ROW(
     "contDynamics/nonlinParamSys/nonlinParamSys",
     "",
     "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
     "build nonlinearReset.build nonlinearSysDT.build",
     "functions given as expressions: the sizes and the values at a point")
+PROOF_ROW(
+    "contDynamics/nonlinParamSys/post",
+    "",
+    "linParamSys.initReachInputDependence linParamSys.reachConst nonlinParamSys.linearize "
+    "nonlinParamSys.step",
+    "functions given as expressions, smooth on the boxes, at parameters that are constant over "
+    "a step, without linear_remainder")
 PROOF_ROW("contDynamics/nonlinParamSys/simulate", "", "nonlinearSys.simulateRk4", "")
 PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
@@ -4926,10 +5065,12 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/linearize",
-    "the proven bound of the error is checked in the test only, so that it says nothing about "
-    "the matrices of a call",
+    "",
     "nonlinearSys.linReach nonlinearSys.linearizeDistance nonlinearSys.reach",
-    "")
+    "the value and the Jacobians are, while linear programs are checked (on lean), refused "
+    "unless proven within 1.2e-7 (1 + the largest entry) of the exact ones, for functions "
+    "given as expressions of sums, products, quotients, integer powers, sqrt, sin, cos, tan "
+    "and atan; with exp, log or another function they are not checked")
 PROOF_ROW(
     "contDynamics/nonlinearSys/ne",
     "",
@@ -4958,6 +5099,13 @@ PROOF_ROW(
     "",
     "nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reachPolyAdaptive",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/reachInner",
+    "",
+    "nonlinearSys.innerBoxHeld nonlinearSys.innerCut nonlinearSys.innerError",
+    "the algorithm of the Minkowski difference (inner_minkdiff, the only one here) at tensor "
+    "order 2, while linear programs are checked (on lean): every state of the sets at the step "
+    "times is reached under the center of the input set; no sets over the steps")
 PROOF_ROW(
     "contDynamics/nonlinearSys/reach_adaptive",
     "",
@@ -7147,7 +7295,7 @@ PROOF_ROW(
     "coracpp/neuralNetwork/zonotope_gradients",
     "",
     "neuralNetwork.backpropZonotopeBatch neuralNetwork.evaluatePoint neuralNetwork."
-    "sensitivity:floor neuralNetwork.slopeGradient:box",
+    "sensitivity:floor neuralNetwork.slopeGradient:box nnLayer.lineJacobian",
     "networks of ReLUs; the gradient is the derivative away from the kinks of the lines: a "
     "bound at zero, a chord's slope (both ends of the line's error equal), a generator's entry "
     "passing through zero")
@@ -7362,6 +7510,11 @@ PROOF_ROW(
     "benchmarks run the default options",
     "hybridAutomaton.reach",
     "")
+PROOF_ROW(
+    "hybridDynamics/nonlinearReset/derivatives",
+    "",
+    "nonlinearReset.jacobian",
+    "the Jacobians at points; the higher derivatives of CORA are not built")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/eq",
     "",
@@ -7890,6 +8043,24 @@ PROOF_ROW("others/matZonotope/size", "", "query.size", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices", "")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope", "")
+PROOF_ROW(
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v1",
+    "",
+    "vnnlib.parse",
+    "linear constraints with decimal numbers; strict comparisons are read as the closed ones, "
+    "and how the text is split into statements is the definition itself")
+PROOF_ROW(
+    "others/neuralnetwork2cora/priv_vnnlib2cora_v2",
+    "",
+    "vnnlib.parse",
+    "linear constraints with decimal numbers; strict comparisons are read as the closed ones, "
+    "and how the text is split into statements is the definition itself")
+PROOF_ROW(
+    "others/neuralnetwork2cora/vnnlib2cora",
+    "",
+    "vnnlib.parse",
+    "linear constraints with decimal numbers; strict comparisons are read as the closed ones, "
+    "and how the text is split into statements is the definition itself")
 PROOF_ROW("others/partition/cellCenter", "", "partition.cellCenter", "")
 PROOF_ROW("others/partition/cellIndices", "", "partition.cellIndices", "")
 PROOF_ROW("others/partition/cellIntervals", "", "partition.cellIntervals", "")
@@ -8022,6 +8193,11 @@ PROOF_ROW("specification/finiteSignal/finiteSignal", "", "finiteSignal.finiteSig
 PROOF_ROW("specification/finiteSignal/indicator", "", "finiteSignal.indicator", "")
 PROOF_ROW("specification/finiteSignal/max", "", "finiteSignal.max", "")
 PROOF_ROW("specification/finiteSignal/set", "", "finiteSignal.set", "")
+PROOF_ROW(
+    "specification/finiteSignal/until",
+    "",
+    "finiteSignal.until",
+    "proven: where the result is up there is a witness; not that every witness makes it up")
 PROOF_ROW("specification/fourValued/and", "", "fourValued.and kleene.and", "")
 PROOF_ROW("specification/fourValued/fromBool", "", "fourValued.fromBool kleene.fromBool", "")
 PROOF_ROW("specification/fourValued/fromKleene", "", "fourValued.fromKleene", "")
@@ -8321,7 +8497,11 @@ PROOF_ROW(
     "outer set for strict comparisons); level sets of nonlinear ones are not compared")
 PROOF_ROW("specification/stl/combineNext", "", "stl.combineNext", "")
 PROOF_ROW("specification/stl/conjunctiveNormalForm", "", "stl.conjunctiveNormalForm", "")
-PROOF_ROW("specification/stl/consistentTimeStep", "", "stl.consistentTimeStep", "")
+PROOF_ROW(
+    "specification/stl/consistentTimeStep",
+    "",
+    "stl.consistentTimeStep",
+    "time steps in which the bounds of the windows are counted without rounding")
 PROOF_ROW("specification/stl/convert2set", "", "stl.convert2set", "")
 PROOF_ROW("specification/stl/desugar", "", "stl.desugar", "")
 PROOF_ROW("specification/stl/disjunctiveNormalForm", "", "stl.disjunctiveNormalForm", "")
@@ -8343,7 +8523,11 @@ PROOF_ROW("specification/stl/lt", "", "stl.lt", "")
 PROOF_ROW("specification/stl/maximumTime", "", "stl.maximumTime", "")
 PROOF_ROW("specification/stl/minimumTime", "", "stl.minimumTime", "")
 PROOF_ROW("specification/stl/minus", "", "stl.minus", "")
-PROOF_ROW("specification/stl/modelCheckTrace", "", "stl.modelCheckTrace", "")
+PROOF_ROW(
+    "specification/stl/modelCheckTrace",
+    "",
+    "stl.modelCheckTrace",
+    "uniformly sampled traces that cover the windows of the formula")
 PROOF_ROW("specification/stl/negationNormalForm", "", "stl.negationNormalForm", "")
 PROOF_ROW("specification/stl/next", "", "stl.next", "")
 PROOF_ROW("specification/stl/not", "", "stl.not", "")
@@ -9252,6 +9436,9 @@ PROOF_FILE(
     "src/dynamics/lin_prob_sys/private/priv.cpp",
     "contDynamics/linProbSys/initReach contDynamics/linProbSys/priv_pexpm contDynamics/"
     "linProbSys/priv_tie")
+PROOF_FILE(
+    "src/dynamics/lin_prob_sys/private/priv_noise.cpp",
+    "contDynamics/linProbSys/priv_inputSolution")
 PROOF_FILE("src/dynamics/lin_prob_sys/reach.cpp", "contDynamics/contDynamics/reach")
 PROOF_FILE("src/dynamics/lin_prob_sys/simulate.cpp", "contDynamics/linProbSys/simulate")
 PROOF_FILE("src/dynamics/linear_arx/conform.cpp", "contDynamics/contDynamics/conform")
@@ -9437,6 +9624,15 @@ PROOF_FILE(
     "src/dynamics/linear_sys/particular_solution_time_varying.cpp",
     "contDynamics/linearSys/particularSolution_timeVarying")
 PROOF_FILE("src/dynamics/linear_sys/post.cpp", "contDynamics/linearSys/post")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_back_reach_parts.cpp",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_back_reach_point.cpp",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_back_reach_point.h",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_block.cpp", "coracpp/linearSys/block_ops")
 PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_canonical_input.cpp",
@@ -9954,6 +10150,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_error_radius_float.cpp",
     "contDynamics/nonlinearSys/linReach_adaptive")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/private/priv_inner_cut.cpp",
+    "contDynamics/contDynamics/linReachInner")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/private/priv_lin_loop.h",
     "contDynamics/contDynamics/linReach")

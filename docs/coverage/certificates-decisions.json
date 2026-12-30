@@ -49,6 +49,27 @@
   "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "nonlinearSys.innerBoxHeld": {"status": "proven", "reason": "the handler runs `Interval.holdsRows` with the box, the normals and the offsets of the request: a true proves that the box holds the polytope", "lean": ["Float.Interval.holdsRows"], "theorems": ["Float.Interval.holdsRows_sound"]},
+  "linProbSys.step": {
+   "status": "proven",
+   "reason": "the mean of every run lies in the sets of the step and its covariance below the returned one, over the step and at its end",
+   "lean": [
+    "LinProbSys.probStepFloat"
+   ],
+   "theorems": [
+    "LinProbSys.probStepFloat_outer"
+   ]
+  },
+  "nonlinParamSys.step": {
+   "status": "proven",
+   "reason": "one step of the loop with the remainder, proven for every tree model at the boxes it asks",
+   "lean": [
+    "NonlinParamSys.paramStepFloat"
+   ],
+   "theorems": [
+    "NonlinParamSys.dynModelFloat_paramStepFloat_outer"
+   ]
+  },
   "query.isnan": {"status": "proven", "reason": "the answer is true exactly if a stored number is a NaN", "lean": ["Float.Interval.isnan", "Float.Capsule.isnan"], "theorems": ["Float.Interval.isnan_iff", "Float.Capsule.isnan_eq_false_iff"]},
   "query.hasNoVertex": {"status": "proven", "reason": "the answer is true exactly if the set of the vertices has no point", "lean": ["Float.VPolytope.hasNoVertex"], "theorems": ["Float.VPolytope.hasNoVertex_iff"]},
   "query.reshape": {"status": "proven", "reason": "every entry of the result is the entry of the argument at the same position of the order, nothing is rounded", "lean": ["Float.Interval.flatten", "Float.Interval.unflatten", "Float.Zonotope.reshape"], "theorems": ["Float.Interval.flatten_apply", "Float.Interval.unflatten_apply", "Float.Zonotope.reshape_apply"]},
@@ -90,6 +111,20 @@
   "capsule.randPoint": {"status": "reals", "reason": "at the reals with the exact root, the point of draws in their range lies in the capsule", "lean": ["Float.Capsule.randPointFloat"], "theorems": ["Float.Capsule.randPointFloat_mem"]},
   "polyZonotope.randPoint": {"status": "reals", "reason": "at the reals, the point of factors in [-1, 1] lies in the polynomial zonotope", "lean": ["Float.PolyZonotope.randPointFloat"], "theorems": ["Float.PolyZonotope.randPointFloat_mem"]},
   "emptySet.randPoint": {"status": "reals", "reason": "the empty set has no points and none are returned", "lean": ["Real.EmptySet.randPoint"], "theorems": ["Real.EmptySet.randPoint_exact"]},
+  "stl.consistentTimeStep": {
+   "status": "reals",
+   "reason": "where the step counting of the bounds is exact, a trace that satisfies the result satisfies the formula",
+   "lean": [
+    "STL.Tree.scaleTimeFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "STL.Tree.sat_of_sat_scaleTimeFloat"
+   ]
+  },
   "stl.convert2set": {
    "status": "reals",
    "reason": "at the reals, every state satisfying the linear predicate lies in the polytope",
@@ -102,6 +137,34 @@
    ],
    "theorems": [
     "STL.Tree.mem_convert2setFloat"
+   ]
+  },
+  "stl.modelCheckTrace": {
+   "status": "reals",
+   "reason": "at the reals, on a uniformly sampled trace that covers the windows of the formula, the verdict is true exactly if the formula holds at the first sample",
+   "lean": [
+    "STL.Tree.modelCheckTraceFloat"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "STL.Tree.modelCheckTraceFloat_iff"
+   ]
+  },
+  "vnnlib.parse": {
+   "status": "reals",
+   "reason": "at the reals, a point of inputs and outputs is of one of the cases exactly if it satisfies every assertion of the text",
+   "lean": [
+    "VnnLib.parse"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "theorems": [
+    "VnnLib.parse_iff"
    ]
   },
   "stl.assignIdentifiers": {
@@ -2413,6 +2476,19 @@
    ],
    "flags": []
   },
+  "finiteSignal.until": {
+   "status": "reals",
+   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "lean": [
+    "FiniteSignal.untilCora?"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed"
+   ],
+   "theorems": [
+    "FiniteSignal.untilCora?_sound"
+   ]
+  },
   "finiteSignal.set": {
    "status": "proven",
    "reason": "the handler runs `FiniteSignal.set?`; `set?_spec` states the value on the interval and elsewhere, on the reals the floats are read as (`set?_mapTime`)",
@@ -3764,6 +3840,16 @@
     "NonlinearSysDT.mem_simulateDynExpr"
    ]
   },
+  "nonlinearReset.jacobian": {
+   "status": "reals",
+   "reason": "the boxes of the derivative trees hold the partial derivatives of the reset's trees",
+   "lean": [
+    "NonlinearReset.jacobianFloat"
+   ],
+   "theorems": [
+    "NonlinearReset.jacobianFloat_mem"
+   ]
+  },
   "nonlinearReset.build": {
    "status": "constructor",
    "reason": "the trees of the functions and the sizes as the object has them; the reply gives the values of the trees at a point by `NonlinearSysDT.simulateDynExpr`, which is proven",
@@ -4556,22 +4642,41 @@
   ]
  },
  "row_kinds": {
+  "specification/finiteSignal/until": "one-sided",
   "contSet/conZonotope/vertices_": "one-sided",
   "contSet/polytope/vertices_": "one-sided",
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+  "specification/stl/consistentTimeStep": "time steps in which the bounds of the windows are counted without rounding",
+  "others/neuralnetwork2cora/vnnlib2cora": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
+  "others/neuralnetwork2cora/priv_vnnlib2cora_v1": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
+  "others/neuralnetwork2cora/priv_vnnlib2cora_v2": "linear constraints with decimal numbers; strict comparisons are read as the closed ones, and how the text is split into statements is the definition itself",
+  "specification/stl/modelCheckTrace": "uniformly sampled traces that cover the windows of the formula",
+    "specification/finiteSignal/until": "proven: where the result is up there is a witness; not that every witness makes it up",
     "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
     "contSet/probZonotope/vertices_": "sets in the plane",
+  "contDynamics/nonlinearSys/reachInner": "the algorithm of the Minkowski difference (inner_minkdiff, the only one here) at tensor order 2, while linear programs are checked (on lean): every state of the sets at the step times is reached under the center of the input set; no sets over the steps",
+  "contDynamics/contDynamics/linReachInner": "tensor order 2 (the default), while linear programs are checked (on lean): every state of the set at the end of the step is reached under the center of the input set; no set over the step",
+  "contDynamics/linearSys/reachBackward": "the default, the outer set at -t_final of backward_ae, for a bounded target, while linear programs are checked (on lean): it holds every state that cannot avoid the target, or is empty if there is none; not the inner sets, backward_ea and the sets over the steps",
+  "contDynamics/linParamSys/initReach": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms; the steps of several parameters that change arbitrarily have no theorem",
+  "contDynamics/linParamSys/post": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms; the steps of several parameters that change arbitrarily have no theorem",
+  "contDynamics/linParamSys/initReach_inputDependence": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms",
+  "contDynamics/nonlinParamSys/initReach": "functions given as expressions, smooth on the boxes, at parameters that are constant over a step, without linear_remainder",
+  "contDynamics/nonlinParamSys/post": "functions given as expressions, smooth on the boxes, at parameters that are constant over a step, without linear_remainder",
+  "contDynamics/nonlinParamSys/linearize": "functions given as expressions, smooth on the boxes: the matrices at every parameter, as init_reach and post use them",
   "contDynamics/contDynamics/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
     "contDynamics/nonlinDASys/outputSet": "the order 2 of the output (the default), for equations of sums, products, sin, cos, exp and the other operations of the trees, smooth on the boxes",
     "contDynamics/nonlinearSysDT/executeObserver": "the observers FRad-A, FRad-B and VolMin-B with the remainder of tensor order 2, over zonotopes, linear output equations; not FRad-C and not VolMin-A, whose gain is a linear program's",
     "contDynamics/contDynamics/observe": "discrete-time nonlinear systems with the observers FRad-A, FRad-B and VolMin-B, linear output equations",
     "contDynamics/linearSys/simulate": "the states, for inputs that are constant between the time points, of one system (not of a batch); the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
     "contDynamics/linearSys/errorSolution_adaptive": "one system; the order of the series is CORA's choice by the growth of the radius, refused where ||A time_step|| is too large for the remainder",
-    "contDynamics/linParamSys/errorSolution": "one generator with a constant parameter, or parameters that change arbitrarily; not several constant parameters",
+    "contDynamics/linParamSys/errorSolution": "at constant parameters any A, with several generators for intermediate_terms from 2 up to below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_terms",
     "contDynamics/linearSys/linearSysDT": "the matrices of a step are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
     "contDynamics/linearSysDT/linearSys": "the matrices of a step of the returned system are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
+  "contDynamics/nonlinearSys/linearize": "the value and the Jacobians are, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones, for functions given as expressions of sums, products, quotients, integer powers, sqrt, sin, cos, tan and atan; with exp, log or another function they are not checked",
+  "contDynamics/linProbSys/initReach": "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven steps for the means",
+  "contDynamics/linProbSys/post": "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven steps for the means",
   "contDynamics/linearSys/reachInner": "the matrix exponential of a step is, while linear programs are checked (on lean), refused unless proven within 1.2e-7 (1 + the largest entry) of the exact ones",
   "contDynamics/linParamSys/simulate": "the states, for inputs that are constant between the time points; the matrix of the drawn parameters is taken as computed",
   "contDynamics/contDynamics/derivatives": "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones",
@@ -4593,14 +4698,15 @@
   "contSet/zonotope/priv_reducePCA": "order 1 (the default); a higher order keeps the generators that CORA.cpp selects beside the certified box of the others, and their sum is not compared",
   "coracpp/neuralNetwork/verify_relu_bab": "without slope steps at the root (relu_bab_alpha_iterations 0, as in every preset), or with a slot for every neuron: the oracle does not take these steps with fewer slots",
   "coracpp/hybridAutomaton/reach_sound": "the sets, and `verified` of reachSound and reachSoundNonlinear for halfspace safe sets, unsafe sets and invariants; runs into a final location are not followed; with check_flow on (linear flows), the runs that stay a positive time before they jump; not the reach over polynomial zonotopes (reachSoundPoly); a safe set on a bundle is decided by CORA.cpp's own linear program, not by the certified one",
-  "contDynamics/linParamSys/priv_inputSolution": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
-  "contDynamics/linParamSys/priv_inputTie": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
-  "contDynamics/linParamSys/priv_tie": "at constant parameters a matrix zonotope A with one generator (the dependent series of several has no theorem); at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_inputSolution": "at constant parameters any A, with several generators for intermediate_terms from 2 up to below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_inputTie": "at constant parameters any A, with several generators for intermediate_terms from 2 up to below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_terms",
+  "contDynamics/linParamSys/priv_tie": "at constant parameters any A, with several generators for intermediate_terms from 2 up to below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_terms",
   "nn/layers/computeApproxPoly": "order above 1: the error of relu, sigmoid and tanh is CORALean's formula evaluated at nearest, so it bounds the difference up to the rounding of the operations",
   "contSet/zonotope/contains_": "points with a tolerance: the answer is numerical and not proven",
   "contSet/zonotope/cubMap": "the map of one zonotope with every column in every output (no ind); the map of three zonotopes has no theorem",
   "hybridDynamics/linearReset/synchronize": "resets with as many states after the jump as before",
   "hybridDynamics/linearReset/nonlinearReset": "its values at points, for resets without inputs",
+  "hybridDynamics/nonlinearReset/derivatives": "the Jacobians at points; the higher derivatives of CORA are not built",
   "hybridDynamics/nonlinearReset/evaluate": "at points, for expressions of sums, differences, products and quotients by a constant; not for sets",
   "hybridDynamics/nonlinearReset/lift": "its values at points, for expressions of sums, differences, products and quotients by a constant",
   "hybridDynamics/nonlinearReset/resolve": "its values at points, for expressions of sums, differences and products",
@@ -4853,7 +4959,6 @@
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
-  "contDynamics/nonlinearSys/linearize": "the proven bound of the error is checked in the test only, so that it says nothing about the matrices of a call",
   "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",

@@ -41,7 +41,9 @@
 
 #include "global/scalar_interval.h"
 
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 
 namespace cora::detail {
@@ -55,13 +57,22 @@ inline ScalarInterval widen(const ScalarInterval &a) {
 
 // Directed rounding -------------------------------------------------------------------------------
 
+/// The next double above a finite r, std::nextafter without the call.
+inline double next_up(double r) {
+    if (r == 0) {
+        return std::numeric_limits<double>::denorm_min();
+    }
+    const auto bits = std::bit_cast<std::uint64_t>(r);
+    return std::bit_cast<double>(r > 0 ? bits + 1 : bits - 1);
+}
+
 /// The rounded result r moved to the next double above if the exact one is r + error, error > 0;
 /// NaN if either is not finite.
 inline double step_up(double r, double error) {
     if (!std::isfinite(r) || !std::isfinite(error)) {
         return std::numeric_limits<double>::quiet_NaN();
     }
-    return error > 0 ? std::nextafter(r, std::numeric_limits<double>::infinity()) : r;
+    return error > 0 ? next_up(r) : r;
 }
 
 /// The least double that is at least a + b.

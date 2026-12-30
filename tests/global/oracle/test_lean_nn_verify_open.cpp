@@ -161,6 +161,10 @@ void aux_check_cases() {
                 const NnVerifyResult r = nn.verify(p, 0.5, o);
                 test::check(r.status != "unsat",
                             c.name + ", " + order + ", " + std::to_string(pieces) + " pieces");
+                // nor is a bound of the whole set above zero, or no number
+                const auto root = r.stats.find("check_root_margin");
+                test::check(root == r.stats.end() || root->second <= 0,
+                            c.name + ", " + order + ": no bound of the root above zero");
                 // a child that is not a number is counted, and it does not come back
                 const auto children = r.stats.find("nonfinite_children");
                 test::check(c.name != "generator" ||

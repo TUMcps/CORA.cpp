@@ -422,10 +422,17 @@ void aux_check_chunks() {
     AttackResult found;
     // the chunks run until the deadline given, whatever the problem's
     const auto verdict = [&](const NnProperty &p, const std::vector<std::vector<int64_t>> &chunks,
-                             double deadline = kInf) {
+                             double deadline = kInf, int64_t budget = 0) {
         NnVerifyOptions o = cora_vnncomp_options("chunks");
+        if (budget > 0) {
+            o.max_verif_iter = 1;
+            o.bab_falsification_method = "center";
+        }
         problem = std::make_unique<NnProblem>(nn, p, o, nullptr);
         problem->deadline = -kInf;
+        if (budget > 0) {
+            problem->batch_memory_budget = budget;
+        }
         std::map<std::string, double> stats;
         found = AttackResult();
         return priv_verify_chunks(*problem, chunks, deadline, stats, found);
@@ -442,6 +449,9 @@ void aux_check_chunks() {
                 "the chunk with the counterexample");
     test::check(problem->confirmed == found.x && problem->confirm_calls > 0,
                 "the chunk's checks are the problem's");
+    // two open cases, memory for a point at a time: the second center is a counterexample
+    test::check(verdict(aux_property({0.5, 1.5}), {{0, 1}}, kInf, 1000) == "sat",
+                "every point of a chunk is evaluated");
     test::check(verdict(safe, {{0, 1}, {2}}) == "unsat" &&
                     verdict(safe, {{2}, {}, {1, 0}}) == "unsat",
                 "every case in a verified chunk");
@@ -484,13 +494,14 @@ void aux_check_many_cases() {
 /// The inputs that verify refuses: no verdict at all.
 void aux_check_inputs(const NnProperty &p) {
     const NnVerifyOptions o = aux_options("bound-first", false);
+    // `says`: a part of verify's own message (a later step refuses some of them too)
     const auto refused = [&](const std::string &what, const NnProperty &q, double timeout,
-                             const NeuralNetwork &nn, Error::Id id) {
+                             const NeuralNetwork &nn, Error::Id id, const std::string &says = "") {
         bool raised = false;
         try {
             nn.verify(q, timeout, o);
         } catch (const Error &error) {
-            raised = error.id() == id;
+            raised = error.id() == id && std::string(error.what()).find(says) != std::string::npos;
         }
         test::check(raised, what + ": refused");
     };
@@ -521,7 +532,10 @@ void aux_check_inputs(const NnProperty &p) {
     for (const auto &[what, change] : changes) {
         NnProperty q = p;
         change(q);
-        refused(what, q, kTime, nn, Error::dimension_mismatch);
+        const bool box =
+            what == "no box" || what == "other upper ends" || what == "another input dimension";
+        refused(what, q, kTime, nn, Error::dimension_mismatch,
+                box ? "the intervals must be" : "the polytopes must be");
     }
     // a polytope of a case that is not there
     for (const int64_t k : {-1, 1}) {

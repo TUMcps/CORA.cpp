@@ -60,6 +60,50 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kMiB = 1048576.0;
 
+/// The statistics of the root's bounds ("before" and "after" CROWN's rounds): per activation layer
+/// the sum of the widths, per ReLU layer its crossing neurons and, over those that crossed at the
+/// first call (masks), the widths.
+void aux_tally(const ZonoNet &net, const ZonoPropagation &p, const std::string &when,
+               std::vector<Tensor> &masks, std::map<std::string, double> &stats) {
+    double count = 0, width = 0;
+    std::size_t r = 0;
+    for (const ZonoLayerRecord &rec : p.layers) {
+        // every activation layer: the sum of its input bounds' widths (the finite ones)
+        const Tensor span = rec.u - rec.l;
+        stats["relu_bab_span_layer" + std::to_string(rec.index) + "_" + when] =
+            Tensor::where(span.isfinite(), span, span.zeros_like()).sum().item();
+        if (net.activations[std::size_t(rec.index)] != Activation::relu) {
+            continue;
+        }
+        const Tensor cross =
+            rec.l.less(rec.l.zeros_like()).multiply(rec.u.greater(rec.u.zeros_like()));
+        if (masks.size() <= r) {
+            masks.push_back(cross);
+        }
+        const double c = cross.sum().item(), w = masks[r++].multiply(rec.u - rec.l).sum().item();
+        // the stats of the layer and the sums
+        const std::string layer = "relu_bab_crown_layer" + std::to_string(rec.index);
+        stats[layer + "_crossing_" + when] = c;
+        stats[layer + "_width_" + when] = w;
+        count += c;
+        width += w;
+    }
+    stats["relu_bab_crown_crossing_" + when] = count;
+    stats["relu_bab_crown_width_" + when] = width;
+}
+
+/// The statistics of the products' planes: used or not, and a net with products whose planes the
+/// time of a round ruled out.
+void aux_note_planes(const ZonoNet &net, bool planes, int64_t steps,
+                     std::map<std::string, double> &stats) {
+    const bool products =
+        std::count(net.activations.begin(), net.activations.end(), Activation::product) > 0;
+    stats["crown_product_planes"] = planes ? 1.0 : 0.0;
+    if (products && steps > 0 && !planes) {
+        stats["fallback_product_planes"] += 1;
+    }
+}
+
 } // namespace
 
 
@@ -1102,36 +1146,8 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
     const ZonoNet &net = *net_;
     std::vector<Tensor> masks;
 
-    // 2. the statistics per activation layer: its bounds' widths, a ReLU's crossing neurons
-    const auto tally = [&](const ZonoPropagation &p, const std::string &when) {
-        double count = 0, width = 0;
-        std::size_t r = 0;
-        for (const ZonoLayerRecord &rec : p.layers) {
-            // every activation layer: the sum of its input bounds' widths (the finite ones)
-            const Tensor span = rec.u - rec.l;
-            stats["relu_bab_span_layer" + std::to_string(rec.index) + "_" + when] =
-                Tensor::where(span.isfinite(), span, span.zeros_like()).sum().item();
-            if (net.activations[std::size_t(rec.index)] != Activation::relu) {
-                continue;
-            }
-            const Tensor cross =
-                rec.l.less(rec.l.zeros_like()).multiply(rec.u.greater(rec.u.zeros_like()));
-            if (masks.size() <= r) {
-                masks.push_back(cross);
-            }
-            const double c = cross.sum().item(),
-                         w = masks[r++].multiply(rec.u - rec.l).sum().item();
-            // the stats of the layer and the sums
-            const std::string layer = "relu_bab_crown_layer" + std::to_string(rec.index);
-            stats[layer + "_crossing_" + when] = c;
-            stats[layer + "_width_" + when] = w;
-            count += c;
-            width += w;
-        }
-        stats["relu_bab_crown_crossing_" + when] = count;
-        stats["relu_bab_crown_width_" + when] = width;
-    };
-    tally(out, "before");
+    // 2. the statistics before the rounds
+    aux_tally(net, out, "before", masks, stats);
 
     // 3. the zonotope of the intervals, the rows per pass the budget holds
     const ZonoInput in = net.input_zonotope(xi, ri);
@@ -1161,20 +1177,9 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
         out = net.forward(in.c, in.dr, in.G, si, nullptr, true, nullptr, &bounds);
     }
 
-    // 6. whether the products' planes were used
-    stats["crown_product_planes"] = planes_ ? 1.0 : 0.0;
-
-    // 7. whether the net has products
-    const bool products =
-        std::count(net.activations.begin(), net.activations.end(), Activation::product) > 0;
-
-    // 8. their planes, where the time of a round ruled them out
-    if (products && o_.crown_product_steps > 0 && !planes_) {
-        stats["fallback_product_planes"] += 1;
-    }
-
-    // 9. the statistics after the rounds
-    tally(out, "after");
+    // 6. the statistics after the rounds
+    aux_note_planes(net, planes_, o_.crown_product_steps, stats);
+    aux_tally(net, out, "after", masks, stats);
 }
 
 

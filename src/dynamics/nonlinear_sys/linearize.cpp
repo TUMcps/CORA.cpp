@@ -9,9 +9,13 @@
 // zonotope B (U - u*) without its center, plus the constant f(x*, u*) and that center. The
 // linearization error is not part of it; reach adds it.
 //
+// While linear programs are checked (linprog_check, "auto": on the lean backend), f(x*, u*), A and
+// B are refused unless they are proven near the exact ones (priv_linearize_distance).
+//
 // Raises Error::not_supported if R is no single zonotope of dimension n, or U is given for a system
 // without inputs; Error::dimension_mismatch if U is no single zonotope of dimension m;
-// Error::wrong_value if time_step is not positive and finite.
+// Error::wrong_value if time_step is not positive and finite; Error::not_supported for a refused
+// linearization.
 //
 // Syntax:
 //           lin = sys.linearize(R, U, time_step);
@@ -36,6 +40,7 @@
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: contDynamics/@nonlinearSys/linearize.m
+// CORALean: ContDynamics/NonlinearSys/Operations/LinearizeDistanceFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -46,6 +51,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/nonlinear_sys/private/priv_linearize_distance.h"
 
 #include <optional>
 #include <string>
@@ -82,7 +88,10 @@ Linearized NonlinearSys::linearize(const Zonotope &R, const std::optional<Zonoto
         aux_check_inputs(*this, R, U, time_step);
     }
     // 1. the affine system around the center
-    return linearize_impl(R.center(), U, time_step);
+    Linearized lin = linearize_impl(R.center(), U, time_step);
+    // 2. its value and Jacobians against the exact ones, while answers are checked
+    priv_check_linearized(*this, lin);
+    return lin;
 }
 
 Linearized NonlinearSys::linearize_impl(const Tensor &center, const std::optional<Zonotope> &U,

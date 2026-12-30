@@ -268,7 +268,7 @@ std::vector<LinProgResult> aux_solve_ends(const Host &H) {
 
 /// Whether the set is proved empty: a Farkas certificate of its factor program.
 bool aux_proved_empty(const Host &H) {
-    return H.h > 0 && linprog(aux_program(H), {{}}).front().empty;
+    return H.h > 0 && linprog(aux_program(H), std::vector<std::vector<double>>{{}}).front().empty;
 }
 
 /// The multipliers of each end, in the order of the costs, zero where a program has no solution;

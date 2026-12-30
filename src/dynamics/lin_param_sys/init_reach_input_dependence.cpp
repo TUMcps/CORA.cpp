@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -93,14 +93,15 @@ LinParamSys::init_reach_input_dependence(const Zonotope &R_init, const Zonotope 
         aux_check_inputs(*this, R_init, U, u_const, alg);
     }
 
-    // 1. the step whose constant input shares the parameters, the offset c in it
+    // 1. the inputs in the state space
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    const DependentStepper step(A_, u_const + c_, type_, a.time_step, a.taylor_terms,
+    const Zonotope V = B_ ? U.linear_map(*B_) : U;
+    // 2. the step whose constant input holds c and the center of the inputs: the rest holds 0
+    const DependentStepper step(A_, u_const + (c_ + V.center()), type_, a.time_step, a.taylor_terms,
                                 a.intermediate_terms);
-    // 2. the states without the inputs v
+    // 3. the states without the inputs around their center, and what those add
     const auto [over, end] = step.homogeneous(R_init);
-    // 3. what the inputs add
-    const Zonotope input = step.input(B_ ? U.linear_map(*B_) : U);
+    const Zonotope input = step.input(V - V.center());
     // 4. the sets, reduced
     return {(over + input).reduce(a.zonotope_order), (end + input).reduce(a.zonotope_order)};
 }

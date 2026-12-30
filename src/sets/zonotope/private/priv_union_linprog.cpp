@@ -42,8 +42,10 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <vector>
 
 namespace cora::sets {
@@ -98,6 +100,35 @@ Zonotope aux_solution_zonotope(const Tensor &G, const std::vector<double> &x, in
     return Zonotope(c.squeeze(-1), G.multiply(scal).matrix_transpose());
 }
 
+
+/// Whether the squares of the generators neither overflow nor vanish.
+bool aux_has_lengths(const Tensor &generators) {
+    const double largest = generators.numel() > 0 ? generators.detach().abs().max().item() : 0.0;
+    return !(largest > 0x1p500 || (largest > 0 && largest < 0x1p-500));
+}
+
+/// The zonotope of the center c and the least scaling of the unit generators G that cover d along
+/// the normals A; none where the solution misses a row. The program is linear in d, which a power
+/// of two brings to the size of the solver's tolerances.
+std::optional<Zonotope> aux_solve(const Tensor &A, const Tensor &G, const Tensor &d, int64_t n) {
+    const double size = d.detach().abs().max().item();
+    const bool far = size > 0 && std::isfinite(size) && (size < 0x1p-20 || size > 0x1p20);
+    const int shift = far ? -std::ilogb(size) : 0;
+    const LinProgResult q = linprog(aux_program(A, G, d * std::ldexp(1.0, shift), n));
+    // a union without a solution is an error
+    if (q.status != LinProgResult::Status::optimal) {
+        CORA_FAIL(Error::solver_issue, "the linear program of 'linprog' has no solution");
+    }
+    if (!q.feasible) {
+        return std::nullopt;
+    }
+    std::vector<double> x = q.x;
+    for (double &v : x) {
+        v = std::ldexp(v, -shift);
+    }
+    return aux_solution_zonotope(G, x, n);
+}
+
 } // namespace
 
 
@@ -107,25 +138,21 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
                             const std::function<Tensor(const Tensor &)> &support) {
     // 1. the enclosure without zero generators
     const Zonotope enclosure = iterative.compact("zeros", 0.0);
-    // 2. its generators of unit length
+    // 2. lengths whose squares overflow or vanish give no unit generators: the enclosure
+    if (!aux_has_lengths(enclosure.generators())) {
+        return iterative;
+    }
+    // 3. its generators of unit length
     const Tensor G = aux_unit_generators(enclosure);
-    // 3. the dimension
+    // 4. the dimension
     const int64_t n = enclosure.dim();
-    // 4. the facet normals A of the enclosure
+    // 5. the facet normals A of the enclosure
     const auto [A, unused] =
         priv_zonotope_halfspaces(Zonotope(enclosure.center().zeros_like(), enclosure.generators()));
-    // 5. the largest support values over the sets along the normals
+    // 6. the largest support values over the sets along the normals
     const Tensor d = support(A);
-    // 6. the program: the center c and the scaling scal that cover d along every normal, least scal
-    const LinProg lp = aux_program(A, G, d, n);
-    // 7. its solution, checked
-    const LinProgResult q = linprog(lp);
-    // 8. a union without a solution is an error
-    if (q.status != LinProgResult::Status::optimal) {
-        CORA_FAIL(Error::solver_issue, "the linear program of 'linprog' has no solution");
-    }
-    // 9. the scaled unit generators around the center if they meet every row, else the enclosure
-    return q.feasible ? aux_solution_zonotope(G, q.x, n) : iterative;
+    // 7. the zonotope of the program's solution, else the enclosure
+    return aux_solve(A, G, d, n).value_or(iterative);
 }
 
 } // namespace cora::sets

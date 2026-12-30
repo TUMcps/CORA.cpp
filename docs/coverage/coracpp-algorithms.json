@@ -578,6 +578,16 @@
    ],
    "reason": "The heuristics only choose which inputs or neurons verify splits and which inputs get a generator of their own; the others stay in the set as an error. The loop of verify cuts the set at the chosen places, and its pieces cover the set for any choice (theorem verify_children_cover), so a poor choice costs time and cannot make a verdict wrong",
    "checked_by": "coracpp/neuralNetwork/verify_loop"
+  },
+  {
+   "rows": [
+    "coracpp/neuralNetwork/dual_ascent"
+   ],
+   "files": [
+    "src/nn/neural_network/private/priv_dual_ascent.cpp"
+   ],
+   "reason": "The ascent only proposes the multipliers of a dual bound. Each caller (priv_dual_lower, priv_dual_lower_signs, priv_dual_lower_phases) returns priv_dual_certificate at them, a bound at any multipliers (theorem weakDualBound_le; negative ones are set to 0), so poor steps make a bound looser and never wrong",
+   "checked_by": "coracpp/neuralNetwork/verify_relu_bab"
   }
  ],
  "excluded": [

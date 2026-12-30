@@ -31,6 +31,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <algorithm>
 #include <string>
@@ -64,8 +65,8 @@ Interval Interval::plus(const Interval &I2) const {
     }
 
     // 1. the sum
-    return {inf_ + I2.inf(), sup_ + I2.sup(), std::max(elem_rank_, I2.elem_rank_),
-            empty_.either(I2.empty_)};
+    const auto [lo, hi] = priv_real_ends(inf_ + I2.inf(), sup_ + I2.sup());
+    return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
 Set Interval::translate_impl(const Tensor &v) const { return with(inf_ + v, sup_ + v); }

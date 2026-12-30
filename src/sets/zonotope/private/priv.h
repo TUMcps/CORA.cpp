@@ -131,6 +131,10 @@ Tensor priv_abs_det(const Tensor &P);
 
 // Reductions --------------------------------------------------------------------------------------
 
+/// Raises for generators whose products overflow or vanish (an entry beyond 2^500, or all below
+/// 2^-500): the determinants and pseudoinverses of a method would silently drop generators.
+void priv_check_products(const Tensor &G);
+
 /// The rows of the generators G (m, n) that are not zero.
 Tensor priv_nonzero_generators(const Tensor &G);
 

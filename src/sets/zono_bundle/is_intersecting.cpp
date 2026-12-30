@@ -44,10 +44,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_data.h"
@@ -101,6 +103,17 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
     check_tol(tol_arg, Z.front().center().dtype());
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "is_intersecting");
     aux_check_inputs(self, I.inf().expand_dims(-1), method);
+}
+
+
+/// Whether the bundle holds the points p; badly scaled, by the bundle as one constrained zonotope,
+/// which tells "not proved" from "apart".
+Mask aux_meets_points(const ZonoBundle &bundle, const Tensor &p, const Tol &tol) {
+    const Zonotope &first = bundle.zonotopes().front();
+    if (linprog_badly_scaled({first.center(), first.generators(), p})) {
+        return bundle.con_zonotope().is_intersecting(p, "exact", tol);
+    }
+    return bundle.contains(p, "exact", tol);
 }
 
 } // namespace
@@ -174,7 +187,7 @@ Mask ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol
     priv_check_data(*this);
     priv_check_points(p);
     // 2. the points are tested with contains, whatever the method
-    return contains(p, "exact", tol_arg);
+    return aux_meets_points(*this, p, tol_arg);
 }
 
 } // namespace cora::sets

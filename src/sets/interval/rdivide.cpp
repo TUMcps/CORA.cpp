@@ -159,7 +159,8 @@ Interval Interval::rdivide(const Tensor &denominator) const {
     // 6. nan
     priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
     // 7. the quotient
-    return with(lo, hi);
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return with(low, high);
 }
 
 
@@ -184,7 +185,8 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
     // 4. nan
     priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
     // 5. the quotient
-    return denominator.with(lo, hi);
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return denominator.with(low, high);
 }
 
 Interval Interval::rdivide(const Interval &denominator) const {
@@ -209,7 +211,8 @@ Interval Interval::rdivide(const Interval &denominator) const {
     // 5. nan
     priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
     // 6. the quotient
-    return with(lo, hi);
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return with(low, high);
 }
 
 } // namespace cora::sets

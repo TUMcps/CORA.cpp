@@ -76,21 +76,36 @@ void aux_case(oracle::Random &rnd, int64_t n, int64_t m, bool offset, int64_t r)
                                    "linear_sys, " + name);
 }
 
+/// A triangular matrix whose entries range over seven decades.
+void aux_triangular(oracle::Random &rnd) {
+    const Tensor D = Tensor::from_data({1.0, 1e3, 1e4, 0, 1e-2, 1e3, 0, 0, 1.0}, {3, 3});
+    const Tensor A = rnd.matrix(3, 3).multiply(D) - Tensor::eye(3);
+    const double dt = 0.125;
+    oracle::check_sampled_distance(A, std::nullopt, dt, LinearSys(A).linear_sys_dt(dt).A(),
+                                   "linear_sys_dt, triangular");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    // a result whose bound is too wide is refused while answers are checked
+    // while answers are checked
     {
         const cora::LinProgCheckScope on("on");
+        // the scales of a triangular matrix with a large entry
         const LinearSys skew(Tensor::from_data({-1.0, 1e6, 0.0, -2.0}, {2, 2}));
-        test::check(test::throws([&] { (void)skew.linear_sys_dt(1.0); }),
+        test::check(skew.linear_sys_dt(1.0).A().data()[1] > 2e5,
+                    "linear_sys_dt: a large entry beside the diagonal is proven");
+        // a result whose bound is too wide is refused: a fast rotation
+        const LinearSys fast(Tensor::from_data({0.0, 1e7, -1e7, 0.0}, {2, 2}));
+        test::check(test::throws([&] { (void)fast.linear_sys_dt(1.0); }),
                     "linear_sys_dt: refused without a proof of rounding size");
     }
     if (oracle::available()) {
         oracle::run("linearSys.sampledDistance", [](oracle::Random &rnd) {
+            aux_triangular(rnd);
             for (const int64_t n : {1, 2, 4}) {
                 aux_case(rnd, n, 0, false, 0);
                 aux_case(rnd, n, 2, false, 0);

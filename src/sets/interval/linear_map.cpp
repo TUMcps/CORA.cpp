@@ -36,9 +36,9 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <string>
-#include <utility>
 
 namespace cora::sets {
 
@@ -71,7 +71,8 @@ Interval Interval::linear_map(const Tensor &M) const {
     // 1. an interval is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());
     // 2. the image
-    return from_matrix_bounds(std::move(lo), std::move(hi));
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return from_matrix_bounds(low, high);
 }
 
 Set Interval::linear_map_impl(const Tensor &M) const { return linear_map(M); }

@@ -57,6 +57,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/kmeans.h"
 #include "sets/zonotope/private/priv.h"
@@ -145,6 +146,17 @@ std::vector<double> aux_turned_volumes(const Tensor &V, double angle) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+void priv_check_products(const Tensor &G) {
+    // 1. the largest entry
+    const double largest = G.numel() > 0 ? G.detach().abs().max().item() : 0.0;
+    // 2. out of the range of products of two or more entries
+    if (largest > 0x1p500 || (largest > 0 && largest < 0x1p-500)) {
+        CORA_FAIL(Error::wrong_value,
+                  "the generators are beyond 2^500 or all below 2^-500, where the products of "
+                  "this method overflow or vanish; use reduce('girard', order)");
+    }
+}
 
 Tensor priv_nonzero_generators(const Tensor &G) {
     // 1. the rows that are not zero

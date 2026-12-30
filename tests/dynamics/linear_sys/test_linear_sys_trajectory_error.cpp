@@ -73,21 +73,27 @@ void at_the_expansion_point_only_the_series_remains(const std::string &b) {
     check(test::close(same.error.generators(), e.error.generators(), 0), b + ": one flow value");
 }
 
-/// A wider time interval and a difference of the flow values widen the error set.
-void the_time_and_the_flow_widen_the_error(const std::string &b) {
+/// A wider time interval widens the error set, and the flows f1 and f2 shift it at the time t by
+/// t (f1 - f2).
+void the_time_widens_and_the_flow_shifts_the_error(const std::string &b) {
     const LinearSys sys(matrix());
     const Tensor n = test::vec({1.0, 0.0}), zero = test::vec({0.0, 0.0});
-    const auto width = [&](double t_min, double t_max, const Tensor &f2) {
-        const Zonotope e =
-            sys.trajectory_error({zero, f2}, zero, start_set(), t_min, t_max, kTime, kOrder, n)
-                .error;
+    const auto error = [&](double t_min, double t_max, const Tensor &f2) {
+        return sys.trajectory_error({zero, f2}, zero, start_set(), t_min, t_max, kTime, kOrder, n);
+    };
+    const auto width = [&](double t_min, double t_max) {
+        const Zonotope e = error(t_min, t_max, zero).error;
         return support(e, {1, 0}) + support(e, {-1, 0});
     };
-    const double point = width(kTime, kTime, zero), interval = width(0.2, 0.4, zero);
-    check(interval > point + 1e-4, b + ": a wider time interval");
-    // the flow gap f1 - f2 = (-0.1, 0) is scaled by [0.2, 0.4]: a generator of 0.1 * 0.1
-    check(width(0.2, 0.4, test::vec({0.1, 0.0})) > interval + 0.015,
-          b + ": the flow values differ");
+    check(width(0.2, 0.4) > width(kTime, kTime) + 1e-4, b + ": a wider time interval");
+    // the flow gap f1 - f2 = (-0.1, 0.2)
+    const TrajectoryError at = error(kTime, kTime, zero);
+    const TrajectoryError moved = error(kTime, kTime, test::vec({0.1, -0.2}));
+    check(test::close(moved.error.center() - at.error.center(),
+                      test::vec({-0.1 * kTime, 0.2 * kTime}), 1e-12),
+          b + ": the flows shift the error");
+    check(test::close((moved.d_tilde.inf() - at.d_tilde.inf()).item(), 0.1 * kTime, 1e-12),
+          b + ": the flows shift the offset");
 }
 
 /// An order of zero, a third flow value and a vector of the wrong size are refused.
@@ -98,6 +104,10 @@ void checks_and_their_switch(const std::string &b) {
         return sys.trajectory_error(f, u, start_set(), kTime, kTime, kTime, order, n);
     };
     check(test::raises([&] { call({zero}, 0, zero); }, Error::wrong_value), b + ": order 0");
+    check(
+        test::raises([&] { sys.trajectory_error({zero}, zero, start_set(), -0.1, 0.1, 0.0, 3, n); },
+                     Error::wrong_value),
+        b + ": a negative start time");
     check(test::raises([&] { call({zero, zero, zero}, 3, zero); }, Error::wrong_value),
           b + ": three flow values");
     check(test::raises([&] { call({zero}, 3, test::vec({0.0})); }, Error::dimension_mismatch),
@@ -142,6 +152,13 @@ void random_runs_lie_in_the_error_set() {
             }
             check(e.error.contains(test::vec(off), "exact", 1e-9).all(),
                   "seed " + std::to_string(seed) + ": the error of a run");
+            // along the normal it is c' x0 - d with bounds of c and d
+            const Tensor start = test::vec(x0);
+            const double top = e.c_tilde.support_function(start).item() - e.d_tilde.inf().item();
+            const double along = n[0] * off[0] + n[1] * off[1];
+            check(along <= top + 1e-9 && along >= -e.c_tilde.support_function(start * -1.0).item() -
+                                                      e.d_tilde.sup().item() - 1e-9,
+                  "seed " + std::to_string(seed) + ": the error along the normal");
         }
         // the coefficient of the start: column j of e^{At} - I - A t from the unit vector
         const Interval C = e.c_tilde;
@@ -170,7 +187,7 @@ int main() {
     random_runs_lie_in_the_error_set();
     test::for_each_backend([](const std::string &b) {
         at_the_expansion_point_only_the_series_remains(b);
-        the_time_and_the_flow_widen_the_error(b);
+        the_time_widens_and_the_flow_shifts_the_error(b);
         checks_and_their_switch(b);
     });
     return test::finish("linear_sys trajectory_error");

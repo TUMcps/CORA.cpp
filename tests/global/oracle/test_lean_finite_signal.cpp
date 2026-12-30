@@ -2,12 +2,12 @@
 //
 // Bit for bit on Boolean and Kleene signals of one and several cells, with a first cell of length
 // 0 or not, and on empty, point, touching and unbounded intervals: the constructor, the value at a
-// time, the logic, the cut, the runs, the largest value, indicator and set. The times are compared
-// exactly, so no number is rounded and every backend gives the same answer.
+// time, the logic, the cut, the runs, the largest value, indicator, set and until. The times are
+// compared exactly, so no number is rounded and every backend gives the same answer.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       23-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: specification/signals/@finiteSignal/at.m
@@ -18,6 +18,7 @@
 // ORACLE: specification/signals/@finiteSignal/indicator.m
 // ORACLE: specification/signals/@finiteSignal/max.m
 // ORACLE: specification/signals/@finiteSignal/set.m
+// ORACLE: specification/signals/@finiteSignal/until.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -282,6 +283,39 @@ void aux_intervals_ops() {
     });
 }
 
+/// The until of signals of one duration, for every value of a witness above the least one.
+template <TruthValue V>
+void aux_until() {
+    const std::vector<FiniteSignal<V>> signals = aux_signals<V>();
+    const std::vector<StlInterval> intervals = aux_intervals();
+    const std::vector<V> values = fin_test::all_values<V>();
+    oracle::run("finiteSignal.until", [&](oracle::Random &) {
+        for (const auto &lhs : signals) {
+            for (const auto &other : signals) {
+                // the right signal of the duration of the left one
+                if (other.duration() < lhs.duration()) {
+                    continue;
+                }
+                const FiniteSignal<V> rhs = other.cutoff(lhs.duration());
+                for (const StlInterval &I : intervals) {
+                    if (I.is_empty_object() || I.lower() < 0) {
+                        continue;
+                    }
+                    for (std::size_t k = 1; k < values.size(); ++k) {
+                        oracle::check(
+                            wire<V>(lhs.until(I, rhs, values[0], values[k])),
+                            aux_signal<V>("finiteSignal.until", {operand("lhs", wire<V>(lhs)),
+                                                                 operand("I", lean::stl_json(I)),
+                                                                 operand("rhs", wire<V>(rhs)),
+                                                                 {"low", code<V>(values[0])},
+                                                                 {"up", code<V>(values[k])}}));
+                    }
+                }
+            }
+        }
+    });
+}
+
 } // namespace
 
 
@@ -297,6 +331,8 @@ int main() {
     aux_logic<Kleene>();
     aux_intervals_ops<bool>();
     aux_intervals_ops<Kleene>();
+    aux_until<bool>();
+    aux_until<Kleene>();
     return test::finish("lean finite signal");
 }
 
