@@ -250,6 +250,44 @@ Location::guard_orient(const cora::sets::Polytope &invariant, const cora::Tensor
     return std::make_pair(n->gather(), *r.get<std::optional<double>>("d"));
 }
 
+
+// The crossings ----------------------------------------------------------------------------------
+
+// The flow, the hyperplane and the windows of the crossing; a null set where it is not pinned.
+std::optional<std::pair<ZonoBundle, std::pair<double, double>>> Location::pin_crossing(
+    const cora::Tensor &A, const cora::sets::Zonotope &V, const cora::Tensor &normal, double gamma,
+    double dt, const std::vector<cora::sets::Zonotope> &P0, const std::vector<int64_t> &counts,
+    const std::vector<cora::sets::Zonotope> &sets, const std::vector<cora::sets::Zonotope> &stops,
+    const std::vector<double> &starts, const std::vector<double> &ends) {
+    // 1. the times as tensors, on the backend of the normal
+    const auto times = [&](const std::vector<double> &t) {
+        return Tensor::from(cora::Tensor::like(normal, t, {static_cast<int64_t>(t.size())}));
+    };
+    const Reply r = ask("location.pinCrossing", {{"A", Tensor::from(A)},
+                                                 {"V", Zonotope(V)},
+                                                 {"normal", Tensor::from(normal)},
+                                                 {"gamma", gamma},
+                                                 {"dt", dt},
+                                                 {"P0", aux_lean(P0)},
+                                                 {"counts", counts},
+                                                 {"sets", aux_lean(sets)},
+                                                 {"stops", aux_lean(stops)},
+                                                 {"starts", times(starts)},
+                                                 {"ends", times(ends)}});
+    // 2. a crossing that is not pinned has no times
+    const std::optional<double> start =
+        r.has("start") ? r.get<std::optional<double>>("start") : std::nullopt;
+    if (!start) {
+        return std::nullopt;
+    }
+    // 3. the set and the times
+    return std::make_pair(r.get<ZonoBundle>("zB"),
+                          std::make_pair(*start, *r.get<std::optional<double>>("end")));
+}
+
+
+// The guard intersection -------------------------------------------------------------------------
+
 // The bases, the sets, the normal and the offset of the hyperplane.
 ZonoBundle Location::guard_intersect_zono_girard(const std::vector<cora::Tensor> &Bs,
                                                  const cora::sets::Zonotope &R0,
