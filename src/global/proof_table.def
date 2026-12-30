@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("83e064f2cee528990a6f0007c81eb72097002cfd")
+PROOF_COMMIT("fae6a910c88e6b949030b41bf210eb6e34531a55")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1924,10 +1924,23 @@ PROOF_OP(
     "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
+    "location.potOut",
+    proven,
+    "",
+    "CORALean.Location.potOut_outer",
+    "the handler runs `Location.potOut` on a box invariant and boxes; the states of a set that "
+    "lie in the invariant stay")
+PROOF_OP(
     "markovChain.build",
     proven,
     "",
     "CORALean.MarkovChain.sharesFloat_eq",
+    "except for rounding errors")
+PROOF_OP(
+    "markovChain.build4road",
+    proven,
+    "",
+    "CORALean.MarkovChain.shiftColumn_keeps;CORALean.MarkovChain.sharesFloat_eq",
     "except for rounding errors")
 PROOF_OP(
     "markovChain.convertTransitionMatrix",
@@ -2410,11 +2423,12 @@ PROOF_OP(
     "linear and average pooling layers, nor strided or grouped transposed convolution")
 PROOF_OP(
     "nnLayer.findRegionPolys",
-    unproven,
-    "served at nearest only: the regions are decisions on rounded values (refused at "
-    "guaranteed dtypes; no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.reluRegionFit_encloses;CORALean.regionsCover_sound",
+    "the loop is CORA.cpp's; every polynomial and radius it reports is `reluRegionFit`'s, "
+    "which holds the ReLU on the region, and `regionsCover` checks that the regions reach "
+    "across the range")
 PROOF_OP(
     "nnLayer.generatorReduction",
     proven,
@@ -3576,6 +3590,14 @@ PROOF_OP(
     "CORALean.SparseMatrixData.augmentColumnFloat_row",
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
+PROOF_OP(
+    "specification.inverse",
+    proven,
+    "",
+    "CORALean.Specification.inverseCells_cover",
+    "`Specification.inverseCells`: a point beyond every set lies in a cell and every cell is "
+    "beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` "
+    "accepts")
 PROOF_OP("specification.lists", proven, "", "CORALean.Specification.lists_spec", "")
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
 PROOF_OP(
@@ -7665,6 +7687,12 @@ PROOF_ROW(
     "location.potInt",
     "")
 PROOF_ROW(
+    "hybridDynamics/location/potOut",
+    "",
+    "location.potOut",
+    "box sets under a box invariant; a last set outside the ranges and outside the invariant "
+    "is kept by CORA.cpp and dropped by the oracle")
+PROOF_ROW(
     "hybridDynamics/location/reach",
     "compared only with CORALean's float steps as the flow and time_point_swap false; the "
     "benchmarks run the default options",
@@ -7839,7 +7867,7 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateGraph nnLayer.softmaxSumBounds",
     "")
-PROOF_ROW("nn/layers/findRegionPolys", "", "nnLayer.findRegionPolys", "")
+PROOF_ROW("nn/layers/findRegionPolys", "", "nnLayer.findRegionPolys", "ReLU only")
 PROOF_ROW("nn/layers/getMergeBuckets", "", "nnLayer.mergeBuckets", "")
 PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate", "")
@@ -8009,6 +8037,12 @@ PROOF_ROW(
     "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
     "segCenter road.segData road.segPolytope road.vehicleBody",
     "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
+    "",
+    "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
+    "segCenter road.segData road.segPolytope road.vehicleBody",
+    "")
 PROOF_ROW("others/ProbOccupancyPrediction/rot2d", "", "road.rot2d", "")
 PROOF_ROW(
     "others/ProbOccupancyPrediction/segmentCenter",
@@ -8112,7 +8146,8 @@ PROOF_ROW("others/intervalMatrix/size", "", "query.size", "")
 PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
-PROOF_ROW("others/markovchain/build", "", "markovChain.build", "")
+PROOF_ROW("others/markovchain/build", "", "markovChain.build markovChain.build4road", "")
+PROOF_ROW("others/markovchain/build4road", "", "markovChain.build markovChain.build4road", "")
 PROOF_ROW(
     "others/markovchain/convertTransitionMatrix",
     "",
@@ -8646,6 +8681,11 @@ PROOF_ROW(
     "of a specification given by a function only what that function shows; for a polytope "
     "against a zonotope the limit of polytope/isIntersecting_")
 PROOF_ROW("specification/specification/eq", "", "interval.isequal interval.project stl.isequal", "")
+PROOF_ROW(
+    "specification/specification/inverse",
+    "",
+    "specification.inverse",
+    "two or more unsafe halfspace polytopes without equalities; the other cases only convert")
 PROOF_ROW("specification/specification/isempty", "", "specification.lists", "")
 PROOF_ROW("specification/specification/isequal", "", "interval.isequal stl.isequal", "")
 PROOF_ROW("specification/specification/ne", "", "interval.isequal interval.project stl.isequal", "")

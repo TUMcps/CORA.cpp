@@ -3719,6 +3719,56 @@
     "MarkovChain.columnsFloat_dense"
    ]
   },
+  "markovChain.build4road": {
+   "status": "reals",
+   "reason": "the columns of `MarkovChain.sharesFloat` moved by `MarkovChain.shiftColumn`, CORA.cpp's additions generic in the scalar; at the reals the move keeps the total and shifts every state that stays on the road",
+   "lean": [
+    "MarkovChain.shiftColumn",
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    "MarkovChain.shiftColumn_keeps",
+    "MarkovChain.sharesFloat_eq"
+   ]
+  },
+  "location.potOut": {
+   "status": "one-sided",
+   "reason": "the handler runs `Location.potOut` on a box invariant and boxes; the states of a set that lie in the invariant stay",
+   "lean": [
+    "Location.potOut"
+   ],
+   "theorems": [
+    "Location.potOut_outer"
+   ]
+  },
+  "specification.inverse": {
+   "status": "one-sided",
+   "reason": "`Specification.inverseCells`: a point beyond every set lies in a cell and every cell is beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` accepts",
+   "lean": [
+    "Specification.inverseCells",
+    "farkasEmpty"
+   ],
+   "theorems": [
+    "Specification.inverseCells_cover",
+    "farkasEmpty_sound"
+   ]
+  },
+  "nnLayer.findRegionPolys": {
+   "status": "one-sided",
+   "reason": "the loop is CORA.cpp's; every polynomial and radius it reports is `reluRegionFit`'s, which holds the ReLU on the region, and `regionsCover` checks that the regions reach across the range",
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "lean": [
+    "reluRegionFit",
+    "regionsCover"
+   ],
+   "theorems": [
+    "reluRegionFit_encloses",
+    "regionsCover_sound"
+   ]
+  },
   "markovChain.build": {
    "status": "reals",
    "reason": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
@@ -4653,6 +4703,9 @@
   ]
  },
  "row_kinds": {
+  "hybridDynamics/location/potOut": "one-sided",
+  "specification/specification/inverse": "one-sided",
+  "nn/layers/findRegionPolys": "one-sided",
   "specification/finiteSignal/until": "one-sided",
   "specification/onlineAnalyzerNode/addChild": "query",
   "contSet/conZonotope/vertices_": "one-sided",
@@ -4660,6 +4713,9 @@
   "contSet/zonoBundle/vertices_": "one-sided"
  },
  "row_limits": {
+  "hybridDynamics/location/potOut": "box sets under a box invariant; a last set outside the ranges and outside the invariant is kept by CORA.cpp and dropped by the oracle",
+  "specification/specification/inverse": "two or more unsafe halfspace polytopes without equalities; the other cases only convert",
+  "nn/layers/findRegionPolys": "ReLU only",
   "coracpp/neuralNetwork/elementary_activations": "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; not the softplus, root and inverse layers",
   "coracpp/neuralNetwork/activation_box": "every activation with a box but inverse, softplus, root and inv_sqrt_root",
   "coracpp/expr/peak_ranges": "sine, cosine and powers of at least 0; not negative powers and roots",
