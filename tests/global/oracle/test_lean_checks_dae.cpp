@@ -17,7 +17,6 @@
 
 #include "check_testing.h"
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
@@ -52,20 +51,18 @@ constexpr double kStateTol = 1e-3;
 /// Whether every point of the set is within the tolerance of the state x.
 bool aux_near(const Zonotope &R, const std::vector<double> &x) {
     const Json set = Json::object().set("c", vec(R.center())).set("G", rows(R.generators()));
-    return verdict("global.checkGuardCut",
-                   Json::object()
-                       .set("n", Json(int64_t(x.size())))
-                       .set("a", vec(std::vector<double>(x.size(), 0.0)))
-                       .set("d", num(0.0))
-                       .set("c", vec(x))
-                       .set("G", Json::array())
-                       .set("sets", Json::array().push(set))
-                       .set("tol", num(kStateTol)));
+    return verdict("global.checkGuardCut", Json::object()
+                                               .set("n", Json(int64_t(x.size())))
+                                               .set("a", vec(std::vector<double>(x.size(), 0.0)))
+                                               .set("d", num(0.0))
+                                               .set("c", vec(x))
+                                               .set("G", Json::array())
+                                               .set("sets", Json::array().push(set))
+                                               .set("tol", num(kStateTol)));
 }
 
 /// The simulated states from x0 are near the sets of reach from x0; moved ones are not.
-void aux_run(const std::string &name, const NonlinDASys &sys, double x0, double y_guess,
-             double u) {
+void aux_run(const std::string &name, const NonlinDASys &sys, double x0, double y_guess, double u) {
     const Trajectory T = sys.simulate(Tensor({x0}), Tensor({y_guess}), Tensor({u}),
                                       double(kSteps) * kStep, alg::RungeKutta4{.time_step = kStep});
     ReachProblem<> problem;
@@ -79,7 +76,8 @@ void aux_run(const std::string &name, const NonlinDASys &sys, double x0, double 
         const std::string what = name + ", sample " + std::to_string(k);
         const double x = T.points_at(k).reshape({1}).item();
         test::check(aux_near(R.time_point[std::size_t(k)], {x}), what + ": near the state");
-        test::check(!aux_near(R.time_point[std::size_t(k)], {x + 0.01}), what + ": not a moved one");
+        test::check(!aux_near(R.time_point[std::size_t(k)], {x + 0.01}),
+                    what + ": not a moved one");
     }
 }
 
@@ -98,8 +96,7 @@ int main() {
             [](const std::vector<Expr> &x, const std::vector<Expr> &y, const std::vector<Expr> &) {
                 return std::vector<Expr>{-1.0 * x[0] + y[0]};
             },
-            [](const std::vector<Expr> &x, const std::vector<Expr> &y,
-               const std::vector<Expr> &u) {
+            [](const std::vector<Expr> &x, const std::vector<Expr> &y, const std::vector<Expr> &u) {
                 return std::vector<Expr>{y[0] - 0.5 * x[0] - u[0]};
             },
             1, 1, 1);
@@ -109,8 +106,7 @@ int main() {
             [](const std::vector<Expr> &x, const std::vector<Expr> &y, const std::vector<Expr> &) {
                 return std::vector<Expr>{-1.0 * x[0] + y[0]};
             },
-            [](const std::vector<Expr> &x, const std::vector<Expr> &y,
-               const std::vector<Expr> &u) {
+            [](const std::vector<Expr> &x, const std::vector<Expr> &y, const std::vector<Expr> &u) {
                 return std::vector<Expr>{y[0] + 0.125 * y[0] * y[0] * y[0] - x[0] - u[0]};
             },
             1, 1, 1);

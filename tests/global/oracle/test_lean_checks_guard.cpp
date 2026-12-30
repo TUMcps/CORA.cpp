@@ -16,7 +16,6 @@
 
 #include "check_testing.h"
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
@@ -34,7 +33,6 @@
 #include "simulate_check_testing.h"
 #include "testing.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -51,8 +49,7 @@ using namespace test::oracle::check_answer;
 
 namespace {
 
-using Field =
-    std::vector<Expr> (*)(const std::vector<Expr> &, const std::vector<Expr> &);
+using Field = std::vector<Expr> (*)(const std::vector<Expr> &, const std::vector<Expr> &);
 
 /// x' = (1, 1/2).
 std::vector<Expr> aux_straight(const std::vector<Expr> &, const std::vector<Expr> &) {
@@ -68,12 +65,12 @@ std::vector<Expr> aux_curved(const std::vector<Expr> &x, const std::vector<Expr>
 struct Crossing {
     std::string name;
     Field f;
-    int64_t m;                  ///< inputs
+    int64_t m; ///< inputs
     Zonotope X0;
-    std::vector<Zonotope> U;    ///< the input set, none or one
+    std::vector<Zonotope> U; ///< the input set, none or one
     double level;
-    double dt;                  ///< the step of the oracle's reach
-    int64_t steps;              ///< steps of the oracle's reach, past the last crossing
+    double dt;     ///< the step of the oracle's reach
+    int64_t steps; ///< steps of the oracle's reach, past the last crossing
 };
 
 /// The set that enters the location behind the guard.
@@ -86,10 +83,10 @@ Zonotope aux_entered(const Crossing &c, const alg::GuardIntersect &method) {
                           NonlinearSys(c.f, 2, c.m));
     const Location after("after", Polytope(Tensor({{0.0, 0.0}}), Tensor({1.0})), {},
                          LinearSys(Tensor({{0.0, 0.0}, {0.0, 0.0}}), Tensor({{0.0}, {0.0}})));
-    const HybridReachSet R = HybridAutomaton("crossing", {before, after})
-                                 .reach({.initial_set = c.X0, .t_final = 3, .input_set = c.U},
-                                        alg::HybridStandard{.time_step = {0.02},
-                                                            .guard_intersect = method});
+    const HybridReachSet R =
+        HybridAutomaton("crossing", {before, after})
+            .reach({.initial_set = c.X0, .t_final = 3, .input_set = c.U},
+                   alg::HybridStandard{.time_step = {0.02}, .guard_intersect = method});
     return R.branches.at(1).time_point.front().as<Zonotope>();
 }
 
@@ -97,7 +94,7 @@ Zonotope aux_entered(const Crossing &c, const alg::GuardIntersect &method) {
 Json aux_request(const Crossing &c, const Tensor &center, const Tensor &G) {
     std::vector<Expr> x{Expr::var(0), Expr::var(1)}, u;
     for (int64_t i = 0; i < c.m; ++i) {
-        u.push_back(Expr::var(2 + i));
+        u.push_back(Expr::var(int(2 + i)));
     }
     return Json::object()
         .set("n", Json(int64_t{2}))
@@ -123,7 +120,8 @@ Json aux_request(const Crossing &c, const Tensor &center, const Tensor &G) {
 /// The set of each method holds the proven states on the guard; a smaller and a moved one do not.
 void aux_crossing(const Crossing &c) {
     for (const auto &[name, method] : std::vector<std::pair<std::string, alg::GuardIntersect>>{
-             {"hyperplane_map", alg::HyperplaneMap{.guard_order = 5}}, {"pancake", alg::Pancake{}}}) {
+             {"hyperplane_map", alg::HyperplaneMap{.guard_order = 5}},
+             {"pancake", alg::Pancake{}}}) {
         const std::string what = c.name + ", " + name;
         const Zonotope S = aux_entered(c, method);
         holds(what, "global.checkGuardReach", aux_request(c, S.center(), S.generators()));
@@ -144,12 +142,23 @@ int main() {
         return test::finish("lean checks of guard sets");
     }
     oracle::run("global.checkGuardReach", [](oracle::Random &) {
-        aux_crossing({"constant speed", aux_straight, 0,
-                      Zonotope(Tensor({0.0, 0.0}), Tensor({{0.25, 0.0}, {0.0, 0.125}})), {}, 2.0,
-                      1.0 / 8, 20});
-        aux_crossing({"curved flow with an input", aux_curved, 1,
+        // a flow whose crossing is exact, then a nonlinear one with an input set
+        aux_crossing({"constant speed",
+                      aux_straight,
+                      0,
+                      Zonotope(Tensor({0.0, 0.0}), Tensor({{0.25, 0.0}, {0.0, 0.125}})),
+                      {},
+                      2.0,
+                      1.0 / 8,
+                      20});
+        aux_crossing({"curved flow with an input",
+                      aux_curved,
+                      1,
                       Zonotope(Tensor({0.0, 1.0}), Tensor({{0.05, 0.0}, {0.0, 0.05}})),
-                      {Zonotope(Tensor({0.0}), Tensor({{0.02}}))}, 1.0, 1.0 / 32, 40});
+                      {Zonotope(Tensor({0.0}), Tensor({{0.02}}))},
+                      1.0,
+                      1.0 / 32,
+                      40});
     });
     return test::finish("lean checks of guard sets");
 }

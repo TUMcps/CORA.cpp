@@ -15,8 +15,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
@@ -34,6 +32,7 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -66,18 +65,18 @@ void aux_verdict(double bound, bool expected) {
     const HybridReachProblem problem{
         .initial_set = Zonotope(Tensor({0.0, 0.0}), Tensor({{0.125, 0.0}, {0.0, 0.125}})),
         .t_final = 2.0};
-    const alg::HybridStandard alg{
-        .time_step = {0.125},
-        .flow = {alg::Standard{.zonotope_order = 10}},
-        .guard_intersect = alg::NondetGuard{{alg::Enclose::box}, alg::CutBox::fm, 4}};
+    const alg::HybridStandard alg{.time_step = {0.125},
+                                  .flow = {alg::Standard{.zonotope_order = 10}},
+                                  .guard_intersect =
+                                      alg::NondetGuard{{alg::Enclose::box}, alg::CutBox::fm, 4}};
     const Stl below = Stl::compare(StlCmp::lt, StlExpr::variables("x", 2)[1], StlExpr(bound))
                           .globally(StlInterval(0.0, 2.0));
     const std::string what = "verify x2 < " + std::to_string(bound);
     // the verdict of CORA.cpp
     const bool verified = HA.verify(problem, below, alg);
     // the unsafe set x2 >= bound for the oracle
-    const std::vector<HybridSpecification> specs{{Specification::unsafe_set(
-        Polytope(Tensor({{0.0, -1.0}}), Tensor({-bound})))}};
+    const std::vector<HybridSpecification> specs{
+        {Specification::unsafe_set(Polytope(Tensor({{0.0, -1.0}}), Tensor({-bound})))}};
     const lean::DTypeScope directed("binary64");
     const bool proven = lean::HybridAutomaton::verified_sound(HA, problem, alg, specs);
     test::check(!verified || proven, what + ": the oracle refuses the verdict of verify");

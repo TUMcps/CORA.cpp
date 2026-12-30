@@ -35,6 +35,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -54,13 +55,12 @@ constexpr double kStep = 0.1;
 bool aux_holds_point(const Zonotope &R, const std::vector<double> &y) {
     const auto p = int64_t(y.size());
     Json point = Json::object().set("c", vec(y)).set("G", Json::array());
-    return verdict("global.checkGuardCut",
-                   request(p)
-                       .set("a", vec(std::vector<double>(y.size(), 0.0)))
-                       .set("d", num(0.0))
-                       .set("c", vec(R.center()))
-                       .set("G", rows(R.generators()))
-                       .set("sets", Json::array().push(std::move(point))));
+    return verdict("global.checkGuardCut", request(p)
+                                               .set("a", vec(std::vector<double>(y.size(), 0.0)))
+                                               .set("d", num(0.0))
+                                               .set("c", vec(R.center()))
+                                               .set("G", rows(R.generators()))
+                                               .set("sets", Json::array().push(std::move(point))));
 }
 
 /// An ARX model of order 2 with 2 outputs and 1 input.
@@ -74,8 +74,8 @@ LinearARX aux_model() {
 /// around the first two measured outputs, the inputs around the nominal ones u (K, 1).
 ReachSet<> aux_reach(const LinearARX &sys, const Tensor &u, ReachProblem<> problem,
                      const Tensor &window) {
-    problem.initial_set = Zonotope(window + problem.initial_set->center(),
-                                   problem.initial_set->generators());
+    problem.initial_set =
+        Zonotope(window + problem.initial_set->center(), problem.initial_set->generators());
     problem.t_final = double(kSteps - 1) * kStep;
     problem.input = u;
     return sys.reach(problem);
@@ -102,8 +102,8 @@ void aux_suites(oracle::Random &) {
                     const std::size_t at = std::size_t(((m * 3 + s) * kSteps + k) * 2);
                     const std::vector<double> out{y[at], y[at + 1]};
                     const Zonotope &Z = R.time_point[std::size_t(k)];
-                    const std::string what = "suite, case " + std::to_string(m) + ", time " +
-                                             std::to_string(k);
+                    const std::string what =
+                        "suite, case " + std::to_string(m) + ", time " + std::to_string(k);
                     test::check(aux_holds_point(Z, out), what + ": the output is in the set");
                     test::check(!aux_holds_point(Z, {out[0] + 10, out[1]}),
                                 what + ": a moved output is not");
@@ -121,13 +121,14 @@ void aux_conformance(oracle::Random &rnd) {
     const Tensor y = rnd.matrix(3 * kSteps, 2).reshape({1, 3, kSteps, 2});
     // one start window for the realizations
     const Tensor head = y.slice(1, 0, 1).slice(2, 0, 2).broadcast_to({1, 3, 2, 2});
-    const Trajectory suite(u, std::nullopt,
-                           Tensor::concat({head, y.slice(2, 2, kSteps)}, 2), {}, kStep);
+    const Trajectory suite(u, std::nullopt, Tensor::concat({head, y.slice(2, 2, kSteps)}, 2), {},
+                           kStep);
     ReachProblem<> estimate;
     estimate.initial_set = Zonotope(Tensor::zeros({4}), Tensor::eye(4));
     estimate.input_set = Zonotope(Tensor::zeros({1}), Tensor::ones({1, 1}));
     const ConformResult r = sys.conform(suite, estimate, alg::ConformWhite{.constraints = "gen"});
     test::check(r.feasible, "conform: a solution");
+    // the sets of conform and smaller ones: each flag of isconform against the oracle
     const std::vector<double> measured = suite.y()->data();
     const Tensor window = head.slice(1, 0, 1).reshape({4});
     int64_t outside = 0;
