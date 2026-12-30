@@ -2,11 +2,11 @@
 //
 // A constant does nothing. An ap node makes its tentative observations in make_valid final: their
 // conclusive values replace its signal there and they are dropped. An inner node combines the
-// signals of its children by its operator (~, the conjunction or disjunction of all, the until over
-// its window) and merges the result into its signal (Lercher and Althoff [1], Alg. 2); its
-// conclusive interval, the times its parents have all taken not counted, is returned for the
-// analyzer to pass to the children (set_propagated). Raises Error::wrong_value for a number of
-// child signals that does not fit the operator.
+// signals of its children by its operator (~, the conjunction or disjunction of all, the half-open
+// until over its window, phi asked from t on) and merges the result into its signal (Lercher and
+// Althoff [1], Alg. 2); its conclusive interval, the times its parents have all taken not counted,
+// is returned for the analyzer to pass to the children (set_propagated). Raises Error::wrong_value
+// for a number of child signals that does not fit the operator.
 //
 // Syntax:
 //           C = n.propagate(children, make_valid);
@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -39,6 +39,8 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/specification/four_valued.h"
+#include "cora/specification/kleene.h"
 #include "cora/specification/online_analyzer_node.h"
 #include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
@@ -55,6 +57,28 @@ namespace cora::specification {
 
 namespace {
 
+/// The half-open until of one Kleene refinement: phi at t too, psi at t itself if 0 is in I.
+KleeneSignal aux_half_open(const KleeneSignal &lhs, const StlInterval &I, const KleeneSignal &rhs) {
+    const KleeneSignal later = lhs & lhs.until(I, rhs);
+    const bool zero = !I.is_empty_object() && I.lower() == 0 && I.left_closed();
+    return zero ? later | rhs : later;
+}
+
+/// The half-open until of the two refinements (inconclusive as false_ and as true_), joined to
+/// inconclusive where they differ. And and or of the four-valued signals would lose unknown.
+FourValuedSignal aux_until(const FourValuedSignal &lhs, const StlInterval &I,
+                           const FourValuedSignal &rhs) {
+    const auto refinement = [&](Kleene map) {
+        return FourValuedSignal::from_kleene_signal(
+            aux_half_open(lhs.to_kleene_signal(map), I, rhs.to_kleene_signal(map)));
+    };
+    return FourValuedSignal::combine(
+        [](const std::vector<FourValued> &v) {
+            return v[0] == v[1] ? v[0] : FourValued::inconclusive;
+        },
+        {refinement(Kleene::false_), refinement(Kleene::true_)});
+}
+
 /// The signal of an inner node from the signals of its children.
 FourValuedSignal aux_combine(OnlineNodeType type, const std::optional<StlInterval> &window,
                              const std::vector<FourValuedSignal> &c) {
@@ -66,7 +90,7 @@ FourValuedSignal aux_combine(OnlineNodeType type, const std::optional<StlInterva
     case OnlineNodeType::or_:
         return FourValuedSignal::or_(c);
     default:
-        return c[0].until(*window, c[1]);
+        return aux_until(c[0], *window, c[1]);
     }
 }
 
