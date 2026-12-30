@@ -67,6 +67,7 @@ void aux_cast(oracle::Random &rnd) {
         const NeuralNetwork nn = aux_chain(rnd, sizes);
         const NeuralNetwork single = nn.to(DType::float32);
         for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+            // the weights and the biases of every layer
             for (const bool bias : {false, true}) {
                 const auto &L = nn.pairs().layers[k], &S = single.pairs().layers[k];
                 const std::vector<double> w = (bias ? L.b : L.W).data();
@@ -84,10 +85,12 @@ void aux_cast(oracle::Random &rnd) {
 }
 
 void aux_init(oracle::Random &rnd) {
+    // every layer of two networks, two seeds
     for (const auto &sizes : {std::vector<int64_t>{3, 2}, {8, 16, 3}}) {
         const NeuralNetwork nn = aux_chain(rnd, sizes);
         for (const uint64_t seed : {1, 2}) {
             const NeuralNetwork fresh = nn.init_weights("glorot", seed);
+            // within the bound, and one weight beyond it
             for (const auto &L : fresh.pairs().layers) {
                 const auto ask = [&](const std::vector<double> &w) {
                     return Json::object()
@@ -96,6 +99,7 @@ void aux_init(oracle::Random &rnd) {
                         .set("k", Json(L.inputs()))
                         .set("w", vec(w));
                 };
+                // the drawn weights, then one out of range
                 std::vector<double> w = L.W.data();
                 yes("initWeights", "neuralNetwork.checkWeightBound", ask(w));
                 w[0] = 1.5 / std::sqrt(double(L.inputs()));

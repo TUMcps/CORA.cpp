@@ -79,6 +79,7 @@ void aux_sgd(oracle::Random &rnd) {
                           : aux_data(static_cast<torch::optim::SGDParamState &>(
                                          *optimizer->state().at(p.unsafeGetTensorImpl()))
                                          .momentum_buffer());
+            // the request with the claimed parameters
             const auto ask = [&](const std::vector<double> &next, double lr) {
                 return Json::object()
                     .set("n", Json(6))
@@ -92,6 +93,7 @@ void aux_sgd(oracle::Random &rnd) {
                     .set("w2", vec(next))
                     .set("m2", vec(m2));
             };
+            // the step, and wrong ones
             yes("SGD", "neuralNetwork.checkSgdStep", ask(w2, options.lr));
             no("another learning rate", "neuralNetwork.checkSgdStep", ask(w2, 1.01 * options.lr));
             no("no step", "neuralNetwork.checkSgdStep", ask(w, options.lr));
@@ -101,12 +103,14 @@ void aux_sgd(oracle::Random &rnd) {
 }
 
 void aux_adam(oracle::Random &rnd) {
+    // plain, with weight decay and AMSGrad
     for (const auto &[lambda, amsgrad] : {std::pair{0.0, false}, {0.1, false}, {0.0, true}}) {
         const OptimizerOptions options =
             OptimizerOptions::adam(0.01, 0.9, 0.99, 1e-8, lambda, amsgrad);
         torch::Tensor p = torch::tensor(rnd.point(6).data(), torch::kFloat64).requires_grad_(true);
         const auto optimizer = make_optimizer({p}, options);
         std::vector<double> m(6, 0.0), v(6, 0.0), vmax(6, 0.0);
+        // three steps, the moments carried along
         for (int t = 1; t <= 3; ++t) {
             const std::vector<double> w = aux_data(p), g = rnd.point(6).data();
             p.mutable_grad() = torch::tensor(g, torch::kFloat64);
@@ -124,6 +128,7 @@ void aux_adam(oracle::Random &rnd) {
                 lo.push_back(s * (1 - 1e-12));
                 hi.push_back(s * (1 + 1e-12));
             }
+            // the request with the claimed parameters
             const auto ask = [&](const std::vector<double> &next, double beta1) {
                 return Json::object()
                     .set("n", Json(6))
@@ -131,6 +136,7 @@ void aux_adam(oracle::Random &rnd) {
                     .set("lr", aux_one(options.lr))
                     .set("beta1", aux_one(beta1))
                     .set("beta2", aux_one(options.beta2))
+                    // epsilon, decay, step and the values before and after
                     .set("epsilon", aux_one(options.epsilon))
                     .set("lambda", aux_one(lambda))
                     .set("t", Json(t))
@@ -147,6 +153,7 @@ void aux_adam(oracle::Random &rnd) {
                     .set("lo", vec(lo))
                     .set("hi", vec(hi));
             };
+            // the step, and wrong ones
             yes("Adam", "neuralNetwork.checkAdamStep", ask(w2, options.beta1));
             no("another decay", "neuralNetwork.checkAdamStep", ask(w2, 0.8));
             no("no step", "neuralNetwork.checkAdamStep", ask(w, options.beta1));

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("21a1ecfc9f7eca020a97d668df48503bf469d8d8")
+PROOF_COMMIT("17bb2eaa16bc163176c6f410a172f874d1cd19d8")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -944,6 +944,47 @@ PROOF_OP(
     "")
 PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
+PROOF_OP(
+    "global.checkInside",
+    proven,
+    "",
+    "CORALean.NonlinearSys.checkInside_sound",
+    "the oracle takes the state of a counterexample and accepts it only if every state within "
+    "the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; "
+    "the theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkInvariant",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound",
+    "the oracle takes CORA.cpp's verdict `verified` and accepts it only if CORALean's proven "
+    "reach sets of the same problem satisfy the invariant; the theorem says that then every "
+    "run does")
+PROOF_OP(
+    "global.checkJump",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.checkJump_sound",
+    "the oracle takes a jump and accepts it only if it is on the guard and applies the linear "
+    "reset up to the tolerance, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "global.checkLeastSquares",
+    proven,
+    "",
+    "CORALean.LinearSysDT.checkLeastSquares_sound",
+    "the oracle takes the predictions of the model that CORA.cpp identified and accepts them "
+    "only if their sum of squares is within the tolerance of the least sum of squares of the "
+    "same regressors, found by solving the normal equations in exact rational arithmetic; the "
+    "theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkTrajectory",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkTrajectory_sound",
+    "the oracle takes the states of CORA.cpp's simulation and accepts them only if they are "
+    "within the tolerance of CORALean's proven reach sets of the same start point; the theorem "
+    "says what an accepted answer means")
 PROOF_OP("global.drawIds", proven, "", "CORALean.Float.PolyZonotope.drawIds_fresh", "")
 PROOF_OP(
     "global.exactTime",
@@ -2213,12 +2254,46 @@ PROOF_OP(
     "",
     "CORALean.Float.CrownNet.withNode_backwardBound_le",
     "")
+PROOF_OP("neuralNetwork.bufferStore", proven, "", "CORALean.NeuralNetwork.bufferStore_holds", "")
+PROOF_OP("neuralNetwork.bufferVisual", proven, "", "CORALean.NeuralNetwork.bufferVisual_rows", "")
 PROOF_OP(
     "neuralNetwork.castWeights",
     unproven,
     "the handler rounds the weights to the dtype inline; no definition or theorem",
     "",
     "")
+PROOF_OP(
+    "neuralNetwork.checkAdamStep",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkAdamStep_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "neuralNetwork.checkClose",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkClose_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "neuralNetwork.checkSgdStep",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkSgdStep_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "neuralNetwork.checkWeightBound",
+    proven,
+    "",
+    "CORALean.Float.NeuralNetwork.checkWeightBound_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP(
     "neuralNetwork.combineVerdicts",
     proven,
@@ -3053,6 +3128,7 @@ PROOF_OP(
     "CORALean.Float.PolyZonotope.encloseShared_fiber;CORALean.Float.PolyZonotope.encloseShared_"
     "outer",
     "")
+PROOF_OP("polyZonotope.evalPowers", proven, "", "CORALean.Float.PolyZonotope.evalPowers_outer", "")
 PROOF_OP("polyZonotope.exactPlus", proven, "", "CORALean.Float.PolyZonotope.exactPlus_outer", "")
 PROOF_OP(
     "polyZonotope.getSubset",
@@ -3207,6 +3283,38 @@ PROOF_OP(
     "",
     "CORALean.Float.PolyZonotope.zonotopeFold_contains",
     "")
+PROOF_OP(
+    "polygon.checkFar",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkFar_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polygon.checkNear",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkNear_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polygon.checkSeparated",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkSeparated_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polygon.checkSum",
+    proven,
+    "",
+    "CORALean.Float.VPolytope.checkSum_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP("polygon.contains", proven, "", "CORALean.Float.Polygon.containsPoint_sound", "")
 PROOF_OP("polygon.convHull", proven, "", "CORALean.Float.Polygon.convHull_outer", "")
 PROOF_OP("polygon.empty", proven, "", "CORALean.Float.Polygon.toSet_empty", "")
@@ -3274,10 +3382,26 @@ PROOF_OP(
     "")
 PROOF_OP("polytope.center", proven, "", "CORALean.Float.VPolytope.centerBox_meets", "")
 PROOF_OP(
+    "polytope.checkDifference",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.checkDifference_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
     "polytope.checkDistance",
     proven,
     "",
     "CORALean.Float.HPolytope.checkDistance_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "polytope.checkInsideRows",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkInsideRows_sound",
     "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
     "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
     "accepted answer means")
@@ -4398,6 +4522,14 @@ PROOF_OP(
     "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
     "accepted answer means")
 PROOF_OP(
+    "zonotope.checkHoldsPoints",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkHoldsPoints_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
     "zonotope.checkOrthVectors",
     proven,
     "",
@@ -4723,10 +4855,18 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/contDynamics/simulateRandom",
-    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
-    "which are the result",
-    "zonotope.randPoint",
-    "")
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact solution from the same start under the same constant "
+    "inputs, for nonlinear systems with uniform constant inputs; the other samplings and "
+    "classes are not run; the drawn start and input lie in their sets")
+PROOF_ROW(
+    "contDynamics/contDynamics/verify",
+    "",
+    "global.checkInvariant",
+    "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' "
+    "holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas "
+    "and classes are not run")
 PROOF_ROW(
     "contDynamics/linParamSys/errorSolution",
     "",
@@ -4850,10 +4990,23 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linProbSys/priv_tie", "", "linProbSys.noiseCovariance linProbSys.step", "")
 PROOF_ROW(
+    "contDynamics/linProbSys/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "each step without its drawn noise within 1e-3 of the solution of x' = A x + B u from the "
+    "state before; the noise and its law are not checked")
+PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "")
+PROOF_ROW(
+    "contDynamics/linearARX/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified")
 PROOF_ROW(
     "contDynamics/linearARX/linearARX",
     "",
@@ -4892,6 +5045,14 @@ PROOF_ROW(
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
 PROOF_ROW("contDynamics/linearSys/homogeneousSolution", "", "linearSys.stepSolutions", "")
+PROOF_ROW(
+    "contDynamics/linearSys/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's derivative errors (central differences) have "
+    "a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower "
+    "rank that DMD keeps because it simulates better, and the other algorithms, are not "
+    "certified")
 PROOF_ROW(
     "contDynamics/linearSys/initReach",
     "",
@@ -5046,6 +5207,13 @@ PROOF_ROW(
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
 PROOF_ROW(
+    "contDynamics/linearSysDT/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified")
+PROOF_ROW(
     "contDynamics/linearSysDT/isconform_dyn",
     "",
     "linearSysDT.conformExact",
@@ -5180,6 +5348,12 @@ PROOF_ROW(
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
     "")
 PROOF_ROW(
+    "contDynamics/linearSysDT/simulateConstrained",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "without process noise: each state follows x+ = A x + B u + c from the one before with its "
+    "input in U, within 1e-3; how close the states come to the targets is not claimed")
+PROOF_ROW(
     "contDynamics/neurNetContrSys/neurNetContrSys",
     "",
     "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
@@ -5191,7 +5365,12 @@ PROOF_ROW(
     "neurNetContrSys.reach neurNetContrSys.reachPoly neurNetContrSys.verifyReach "
     "neurNetContrSys.verifyReachPoly",
     "")
-PROOF_ROW("contDynamics/neurNetContrSys/simulate", "", "neurNetContrSys.simulateRk4", "")
+PROOF_ROW(
+    "contDynamics/neurNetContrSys/simulate",
+    "",
+    "neurNetContrSys.simulateRk4",
+    "the plant within 1e-3 of the exact solution under the network's outputs at the simulated "
+    "states, held over each control period (the network's evaluation has its own certificate)")
 PROOF_ROW(
     "contDynamics/neurNetContrSys/verify",
     "",
@@ -5265,6 +5444,13 @@ PROOF_ROW(
     "that exactly one solution lies within 1e-8 of the point (or that share of its largest "
     "entry), where the linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW(
+    "contDynamics/nonlinParamSys/estimateParameter",
+    "",
+    "global.checkLeastSquares",
+    "dynamics linear in the parameters and multi_step off: the derivative errors have a sum of "
+    "squares within 1e-8 of the least; nonlinear parameters and multi_step are local searches "
+    "and not certified")
+PROOF_ROW(
     "contDynamics/nonlinParamSys/getfcn",
     "",
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
@@ -5294,13 +5480,26 @@ PROOF_ROW(
     "nonlinParamSys.step",
     "functions given as expressions, smooth on the boxes, at parameters that are constant over "
     "a step, without linear_remainder")
-PROOF_ROW("contDynamics/nonlinParamSys/simulate", "", "nonlinearSys.simulateRk4", "")
+PROOF_ROW(
+    "contDynamics/nonlinParamSys/simulate",
+    "",
+    "nonlinearSys.simulateRk4",
+    "accepted within 1e-3 of the exact solution from the same start under the same constant "
+    "inputs; a constant parameter")
 PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
+PROOF_ROW(
+    "contDynamics/nonlinearARX/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified; templates of "
+    "the user")
 PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearARX",
     "",
@@ -5343,6 +5542,14 @@ PROOF_ROW(
     "",
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's derivative errors (central differences) have "
+    "a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower "
+    "rank that DMD keeps because it simulates better, and the other algorithms, are not "
+    "certified; templates of the user")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -5415,7 +5622,12 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reach "
     "nonlinearSys.reachAdaptive nonlinearSys.reachPolyAdaptive",
     "")
-PROOF_ROW("contDynamics/nonlinearSys/simulate", "", "nonlinearSys.simulateRk4", "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/simulate",
+    "",
+    "nonlinearSys.simulateRk4",
+    "accepted within 1e-3 of the exact solution from the same start under the same constant "
+    "inputs; expression trees")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/computeGO",
     "",
@@ -5437,6 +5649,14 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified; templates of "
+    "the user")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/linReach",
     "",
@@ -6695,6 +6915,19 @@ PROOF_ROW(
     "taylm.conPolyZono taylm.fromPolyZonotope taylm.polyZonotope",
     "")
 PROOF_ROW("contSet/polyZonotope/zonotope", "", "nonlinearSys.reachPoly polyZonotope.zonotope", "")
+PROOF_ROW(
+    "contSet/polygon/and_",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer lies in both polygons (each piece of it in one piece of each); that it "
+    "holds all of their intersection is not claimed")
+PROOF_ROW(
+    "contSet/polygon/compact_",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "both inclusions within 0.02 for convex polygons of one piece")
 PROOF_ROW("contSet/polygon/contains_", "", "polygon.contains", "")
 PROOF_ROW("contSet/polygon/convHull_", "", "polygon.convHull", "")
 PROOF_ROW("contSet/polygon/dim", "", "query.dim", "")
@@ -6707,11 +6940,31 @@ PROOF_ROW(
     "that every point lies in the polygon, where the linear programs are checked (backend lean "
     "or the check switched on)")
 PROOF_ROW(
+    "contSet/polygon/expandBoundaries",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer holds the polygon plus 16 points of the circle of radius d and so "
+    "their hull; that it is not larger than needed is not claimed")
+PROOF_ROW(
+    "contSet/polygon/getHoles",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: a hole overlaps no piece of the polygon; that the holes are all of the uncovered "
+    "inner area is not claimed")
+PROOF_ROW(
     "contSet/polygon/getRegions",
     "",
     "polygon.getRegions",
     "the regions make up the polygon and no two of them meet; that each is connected is as "
     "sharp as the intersection test")
+PROOF_ROW(
+    "contSet/polygon/hausdorffDist",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "the value within 1e-8 for polygons of one convex piece each")
 PROOF_ROW("contSet/polygon/interval", "", "polygon.interval", "")
 PROOF_ROW("contSet/polygon/isBounded", "", "polygon.isBounded", "")
 PROOF_ROW("contSet/polygon/isConvex", "", "polygon.isConvex", "")
@@ -6728,7 +6981,21 @@ PROOF_ROW(
     "supportFunc polygon.times",
     "")
 PROOF_ROW("contSet/polygon/linComb", "", "polygon.linComb", "")
+PROOF_ROW(
+    "contSet/polygon/minkDiff",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer plus the subtrahend lies in the minuend (convex minuend); that it is "
+    "the largest such set is not claimed")
 PROOF_ROW("contSet/polygon/minus", "", "polygon.minus", "")
+PROOF_ROW(
+    "contSet/polygon/mldivide",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex "
+    "minuends); that it holds all of the difference is not claimed")
 PROOF_ROW("contSet/polygon/mtimes", "", "polygon.mtimes", "")
 PROOF_ROW("contSet/polygon/or", "", "polygon.or", "")
 PROOF_ROW("contSet/polygon/plus", "", "polygon.plus", "")
@@ -6742,10 +7009,30 @@ PROOF_ROW(
     "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
     "that every point of the type 'standard' lies in the polygon, where the linear programs "
     "are checked (backend lean or the check switched on), not how the points are distributed")
+PROOF_ROW(
+    "contSet/polygon/removeCollinearPoints",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "both inclusions within 1e-8 for convex polygons of one piece")
 PROOF_ROW("contSet/polygon/representsa_", "", "polygon.representsa", "")
 PROOF_ROW("contSet/polygon/splitIntoConvexSets", "", "polygon.splitIntoConvexSets", "")
+PROOF_ROW(
+    "contSet/polygon/subtract",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex "
+    "minuends); that it holds all of the difference is not claimed")
 PROOF_ROW("contSet/polygon/supportFunc_", "", "polygon.supportFunc", "")
 PROOF_ROW("contSet/polygon/times", "", "polygon.times", "")
+PROOF_ROW(
+    "contSet/polygon/triangulation",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven: every triangle lies in a piece of the polygon; that the triangles cover it is not "
+    "claimed")
 PROOF_ROW("contSet/polygon/vertices_", "", "polygon.vertices", "")
 PROOF_ROW("contSet/polytope/Inf", "", "polytope.Inf", "")
 PROOF_ROW("contSet/polytope/and_", "", "conZonotope.and polytope.and", "")
@@ -6783,6 +7070,12 @@ PROOF_ROW(
     "probZonotope.checkMax probZonotope.checkZonotope",
     "the distance of points; not the distance of two polytopes; a check of the answer of CORA."
     "cpp, up to 1e-8, not a computation of it")
+PROOF_ROW(
+    "contSet/polytope/ellipsoid",
+    "",
+    "polytope.checkInsideRows zonotope.checkHoldsPoints",
+    "method inner: the ellipsoid lies in the polytope within 1e-6; that it is the largest is "
+    "not claimed, and the outer methods are not certified")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty", "")
 PROOF_ROW(
     "contSet/polytope/enclose",
@@ -6832,6 +7125,13 @@ PROOF_ROW(
     "vertex form")
 PROOF_ROW("contSet/polytope/minkDiff", "", "polytope.minkDiffCora", "")
 PROOF_ROW("contSet/polytope/minus", "", "polytope.minus", "")
+PROOF_ROW(
+    "contSet/polytope/mldivide",
+    "",
+    "polygon.checkFar polygon.checkNear polygon.checkSeparated polygon.checkSum polytope."
+    "checkDifference",
+    "proven within the box |x_i| <= 100: every piece of the answer lies in the minuend and "
+    "beyond a row of the subtrahend; that the pieces cover the difference is not claimed")
 PROOF_ROW("contSet/polytope/mtimes", "", "polytope.mtimes", "")
 PROOF_ROW("contSet/polytope/normalizeConstraints", "", "polytope.normalizeConstraints", "")
 PROOF_ROW("contSet/polytope/not", "", "polytope.not", "")
@@ -7930,6 +8230,14 @@ PROOF_ROW(
     "isequal",
     "the answer 'equal'; locations as of location")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/falsify",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "a reported violation of an unsafe box: the run from its start under its inputs is checked "
+    "as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard "
+    "and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; "
+    "'not falsified' is no claim")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
@@ -7958,11 +8266,21 @@ PROOF_ROW(
     "check_flow on, the runs that stay a positive time in a location before they jump (a jump "
     "at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/simulateRandom",
-    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
-    "which are the result",
-    "zonotope.randPoint",
-    "")
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier; linear flows")
 PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -8072,6 +8390,14 @@ PROOF_ROW(
     "hybridAutomaton.reach",
     "")
 PROOF_ROW(
+    "hybridDynamics/location/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier")
+PROOF_ROW(
     "hybridDynamics/nonlinearReset/derivatives",
     "",
     "nonlinearReset.jacobian",
@@ -8177,11 +8503,21 @@ PROOF_ROW(
     "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier")
+PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/simulateRandom",
-    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
-    "which are the result",
-    "zonotope.randPoint",
-    "")
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier; linear flows")
 PROOF_ROW(
     "hybridDynamics/transition/eq",
     "",
@@ -8215,6 +8551,18 @@ PROOF_ROW(
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "")
+PROOF_ROW("nn/buffer/buffer", "", "neuralNetwork.bufferStore neuralNetwork.bufferVisual", "")
+PROOF_ROW("nn/buffer/fillBuffer", "", "neuralNetwork.bufferStore neuralNetwork.bufferVisual", "")
+PROOF_ROW(
+    "nn/buffer/getRandomBatch",
+    "",
+    "neuralNetwork.bufferStore neuralNetwork.bufferVisual",
+    "")
+PROOF_ROW(
+    "nn/buffer/storeVisualData",
+    "",
+    "neuralNetwork.bufferStore neuralNetwork.bufferVisual",
+    "")
 PROOF_ROW(
     "nn/layers/backpropZonotopeBatch",
     "",
@@ -8233,7 +8581,7 @@ PROOF_ROW(
     "",
     "neuralNetwork.evaluate nnLayer.evaluatePolyZonotope:poly",
     "")
-PROOF_ROW("nn/layers/evaluatePolyZonotopeNeuron", "", "nnLayer.evaluatePolyZonotope:poly", "")
+PROOF_ROW("nn/layers/evaluatePolyZonotopeNeuron", "", "polyZonotope.evalPowers", "")
 PROOF_ROW(
     "nn/layers/evaluateTaylm",
     "",
@@ -8350,7 +8698,11 @@ PROOF_ROW(
     "neuralNetwork.backpropZonotopeBatch nnLayer.backpropZonotopeBatch",
     "")
 PROOF_ROW("nn/neuralNetwork/calcSensitivity", "", "neuralNetwork.sensitivity", "")
-PROOF_ROW("nn/neuralNetwork/castWeights", "", "neuralNetwork.castWeights", "")
+PROOF_ROW(
+    "nn/neuralNetwork/castWeights",
+    "",
+    "neuralNetwork.castWeights",
+    "float32 from float64 on the host: every weight and bias within 2^-24 of its original")
 PROOF_ROW("nn/neuralNetwork/computeFGSMAttack", "", "neuralNetwork.computeFGSMAttack", "")
 PROOF_ROW(
     "nn/neuralNetwork/computePGDAttack",
@@ -8358,6 +8710,11 @@ PROOF_ROW(
     "neuralNetwork.verifyPgd",
     "a counterexample found is one; finding none proves nothing")
 PROOF_ROW("nn/neuralNetwork/computeReducedNetwork", "", "neuralNetwork.computeReducedNetwork", "")
+PROOF_ROW(
+    "nn/neuralNetwork/copyNeuralNetwork",
+    "",
+    "neuralNetwork.checkClose neuralNetwork.checkWeightBound",
+    "")
 PROOF_ROW(
     "nn/neuralNetwork/evaluate",
     "",
@@ -8387,7 +8744,12 @@ PROOF_ROW("nn/neuralNetwork/getNumNeurons", "", "neuralNetwork.getNumNeurons", "
 PROOF_ROW("nn/neuralNetwork/getNumParams", "", "neuralNetwork.getNumParams", "")
 PROOF_ROW("nn/neuralNetwork/getOrderPattern", "", "neuralNetwork.getOrderPattern", "")
 PROOF_ROW("nn/neuralNetwork/getRefinableLayers", "", "neuralNetwork.getRefinableLayers", "")
-PROOF_ROW("nn/neuralNetwork/initWeights", "", "neuralNetwork.initWeights", "")
+PROOF_ROW(
+    "nn/neuralNetwork/initWeights",
+    "",
+    "neuralNetwork.initWeights",
+    "glorot: every drawn weight lies within 1/sqrt(inputs); how the weights are distributed, "
+    "and shi (unbounded normals), are not certified")
 PROOF_ROW("nn/neuralNetwork/neuralNetwork", "", "neuralNetwork.evaluate", "")
 PROOF_ROW(
     "nn/neuralNetwork/prepareForZonoBatchEval",
@@ -8403,6 +8765,26 @@ PROOF_ROW(
     "change")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
 PROOF_ROW("nn/neuralNetwork/verify", "", "neuralNetwork.combineVerdicts", "")
+PROOF_ROW(
+    "nn/nnAdamOptimizer/nnAdamOptimizer",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "")
+PROOF_ROW(
+    "nn/nnOptimizer/nnOptimizer",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "")
+PROOF_ROW(
+    "nn/nnOptimizer/step",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "the step of SGD and of Adam on the CPU in binary64 within 1e-10, over three steps")
+PROOF_ROW(
+    "nn/nnSGDOptimizer/nnSGDOptimizer",
+    "",
+    "neuralNetwork.checkAdamStep neuralNetwork.checkSgdStep",
+    "")
 PROOF_ROW(
     "others/ProbOccupancyPrediction/Rectangle",
     "",
@@ -8557,6 +8939,11 @@ PROOF_ROW(
     "matZonotope.build zonoBundle.build zonotope.build",
     "")
 PROOF_ROW(
+    "others/matPolytope/matZonotope",
+    "",
+    "polytope.checkInsideRows zonotope.checkHoldsPoints",
+    "proven: the matrix zonotope holds every vertex matrix, hence the polytope, within 1e-8")
+PROOF_ROW(
     "others/matPolytope/mpower",
     "",
     "matPolytope.mpower",
@@ -8632,6 +9019,12 @@ PROOF_ROW("others/matZonotope/reshape", "", "query.reshape", "")
 PROOF_ROW("others/matZonotope/size", "", "query.size", "")
 PROOF_ROW("others/matZonotope/transpose", "", "matZonotope.transpose", "")
 PROOF_ROW("others/matZonotope/vertices", "", "matZonotope.vertices", "")
+PROOF_ROW(
+    "others/matZonotope/volume",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "")
 PROOF_ROW("others/matZonotope/zonotope", "", "matZonotope.zonotope", "")
 PROOF_ROW(
     "others/neuralnetwork2cora/priv_vnnlib2cora_v1",

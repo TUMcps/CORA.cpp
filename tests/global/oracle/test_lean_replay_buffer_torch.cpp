@@ -82,7 +82,8 @@ Rows aux_read(const Json &rows) {
 }
 
 /// A list of natural numbers.
-template <class V> Json aux_numbers(const V &values) {
+template <class V>
+Json aux_numbers(const V &values) {
     Json out = Json::array();
     for (const auto v : values) {
         out.push(Json(int64_t(v)));
@@ -112,17 +113,19 @@ void aux_store() {
             t.terminated = torch::randn({N}, options);
             buffer.add(t);
         }
-        const Rows rows = N > 0 ? aux_transitions(t.state, t.action, t.reward, t.next_state,
-                                                  t.terminated)
-                                : Rows{};
+        // the new rows, and the indices that sample draws
+        const Rows rows =
+            N > 0 ? aux_transitions(t.state, t.action, t.reward, t.next_state, t.terminated)
+                  : Rows{};
         std::vector<int64_t> indices;
         Batch batch;
         if (buffer.size() > 0) {
             batch = buffer.sample(6);
-            const torch::Tensor at = torch::randint(
-                buffer.size(), {6}, drawn, torch::TensorOptions().dtype(torch::kLong));
+            const torch::Tensor at = torch::randint(buffer.size(), {6}, drawn,
+                                                    torch::TensorOptions().dtype(torch::kLong));
             indices.assign(at.data_ptr<int64_t>(), at.data_ptr<int64_t>() + 6);
         }
+        // the oracle's ring after the same rows
         const Json reply = lean::call(Json::object()
                                           .set("op", "neuralNetwork.bufferStore")
                                           .set("dtype", "nearest")
@@ -133,16 +136,18 @@ void aux_store() {
                                           .set("size", Json(size))
                                           .set("rows", lean::wire_rows(rows))
                                           .set("indices", aux_numbers(indices)));
+        // the same ring, position, size and batch
         slots = aux_read(reply.at("slots"));
         position = reply.at("position").integer();
         size = reply.at("size").integer();
+        // against the buffer's own
         const std::string what = "after " + std::to_string(N) + " rows";
         test::check(buffer.position() == position && buffer.size() == size,
                     what + ": position and size");
+        // the drawn batch
         if (size > 0) {
-            test::check(aux_transitions(batch.state, batch.action, batch.reward,
-                                        batch.next_state, batch.terminated) ==
-                            aux_read(reply.at("batch")),
+            test::check(aux_transitions(batch.state, batch.action, batch.reward, batch.next_state,
+                                        batch.terminated) == aux_read(reply.at("batch")),
                         what + ": the batch");
         }
     }
@@ -154,6 +159,7 @@ void aux_visual() {
     ReplayBuffer buffer(2, 2, 1, 0, options, 40004);
     std::vector<int64_t> episodes;
     std::vector<Rows> data;
+    // new episodes, continued ones and an earlier one, which continues the last
     for (const int64_t episode : {0, 0, 1, 3, 3, 2, 4}) {
         const torch::Tensor trajectory = torch::randn({1 + episode % 3, 2}, options);
         buffer.store_visual(trajectory, episode);
@@ -169,6 +175,7 @@ void aux_visual() {
                                           .set("data", stored)
                                           .set("episode", Json(episode))
                                           .set("rows", lean::wire_rows(aux_rows(trajectory))));
+        // the oracle's entries are the next call's, and the buffer's own
         episodes.clear();
         data.clear();
         for (const Json &e : reply.at("episodes").items) {

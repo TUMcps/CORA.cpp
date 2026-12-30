@@ -56,6 +56,7 @@ using Pt = std::array<double, 2>;
 using Piece = std::vector<Pt>;
 using Union = std::vector<Piece>;
 
+
 // Pieces ------------------------------------------------------------------------------------------
 
 /// The vertices of a polytope.
@@ -131,11 +132,10 @@ Near aux_nearest(const Piece &V, const Pt &x) {
             // the nearest point of the segment
             const Pt u = {V[j][0] - V[i][0], V[j][1] - V[i][1]};
             const double uu = u[0] * u[0] + u[1] * u[1];
-            const double t = uu > 0 ? std::clamp(((x[0] - V[i][0]) * u[0] +
-                                                  (x[1] - V[i][1]) * u[1]) /
-                                                     uu,
-                                                 0.0, 1.0)
-                                    : 0.0;
+            const double t =
+                uu > 0
+                    ? std::clamp(((x[0] - V[i][0]) * u[0] + (x[1] - V[i][1]) * u[1]) / uu, 0.0, 1.0)
+                    : 0.0;
             std::vector<double> w(p, 0.0);
             w[i] += 1 - t;
             w[j] += t;
@@ -168,6 +168,7 @@ Json aux_sum(const Union &R, const Union &S, const Union &P, double tol = kTol) 
     Json wit = Json::array();
     for (const Piece &r : R) {
         Json per = Json::array();
+        // for every piece of S, the piece of P that is nearest to all sums
         for (const Piece &s : S) {
             std::size_t best_k = 0;
             double best = 1e300;
@@ -183,14 +184,14 @@ Json aux_sum(const Union &R, const Union &S, const Union &P, double tol = kTol) 
                     best_k = k;
                 }
             }
+            // per pair of vertices, the weights in that piece
             Json weights = Json::array();
             for (const Pt &a : r) {
                 std::vector<std::vector<double>> rows;
                 for (const Pt &b : s) {
-                    rows.push_back(P.empty() ? std::vector<double>{}
-                                             : aux_nearest(P[best_k],
-                                                           {a[0] + b[0], a[1] + b[1]})
-                                                   .w);
+                    rows.push_back(P.empty()
+                                       ? std::vector<double>{}
+                                       : aux_nearest(P[best_k], {a[0] + b[0], a[1] + b[1]}).w);
                 }
                 weights.push(lean::wire_rows(rows));
             }
@@ -224,6 +225,7 @@ Pt aux_direction(const Piece &r, const Piece &q) {
                 if (len == 0) {
                     continue;
                 }
+                // both normals of the line through two vertices
                 for (const double s : {1.0, -1.0}) {
                     const Pt l = {s * u[1] / len, -s * u[0] / len};
                     double lo = 1e300, hi = -1e300;
@@ -273,16 +275,15 @@ Polygon aux_random(oracle::Random &rnd, double scale = 1.0) {
 
 /// The square [-h, h]^2 moved by (x, y).
 Polygon aux_square(double h, double x = 0, double y = 0) {
-    return Polygon(Tensor::from_data({x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h}, {4, 2}));
+    return Polygon(
+        Tensor::from_data({x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h}, {4, 2}));
 }
 
 /// A frame of four rectangles around the hole [-1, 1]^2.
 Polygon aux_frame() {
     std::vector<Polytope> pieces;
-    for (const std::array<double, 4> &b : {std::array<double, 4>{-2, -2, 2, -1},
-                                           {-2, 1, 2, 2},
-                                           {-2, -1, -1, 1},
-                                           {1, -1, 2, 1}}) {
+    for (const std::array<double, 4> &b :
+         {std::array<double, 4>{-2, -2, 2, -1}, {-2, 1, 2, 2}, {-2, -1, -1, 1}, {1, -1, 2, 1}}) {
         pieces.emplace_back(
             Tensor::from_data({b[0], b[1], b[2], b[1], b[2], b[3], b[0], b[3]}, {4, 2}));
     }
@@ -306,6 +307,7 @@ void aux_and(oracle::Random &rnd) {
     }
 }
 
+// the difference lies in the minuend and apart from the subtrahend
 void aux_difference(oracle::Random &rnd) {
     for (int t = 0; t < 4; ++t) {
         const Polygon A = aux_random(rnd, 2.0), B = aux_random(rnd);
@@ -339,8 +341,8 @@ void aux_compact(oracle::Random &rnd) {
         const Union thin = aux_pieces(P.remove_collinear_points(1e-12));
         yes("removeCollinearPoints, inside", "polygon.checkSum", aux_inside(thin, of));
         yes("removeCollinearPoints, around", "polygon.checkSum", aux_inside(of, thin));
-        no("a vertex lost", "polygon.checkSum",
-           aux_inside(of, {{{-h, -h}, {h, -h}, {h, h}}}));
+        no("a vertex lost", "polygon.checkSum", aux_inside(of, {{{-h, -h}, {h, -h}, {h, h}}}));
+        // compact also enlarges by its tolerance
         const Set small = P.compact();
         const Union compact = aux_pieces(static_cast<const Polygon &>(*small));
         yes("compact, inside", "polygon.checkSum", aux_inside(compact, of, 0.02));
@@ -369,6 +371,7 @@ void aux_expand(oracle::Random &rnd) {
 }
 
 void aux_hausdorff(oracle::Random &rnd) {
+    // random convex pairs
     for (int t = 0; t < 4; ++t) {
         const Polygon A = aux_random(rnd), B = aux_random(rnd);
         const Union a = aux_pieces(A), b = aux_pieces(B);
@@ -403,6 +406,7 @@ void aux_hausdorff(oracle::Random &rnd) {
                 }
             }
         }
+        // the request of checkFar from that vertex
         const auto beyond = [&](double d) {
             const Near n = aux_nearest(other->front(), v);
             Pt y = {0, 0};
@@ -417,6 +421,7 @@ void aux_hausdorff(oracle::Random &rnd) {
                 .set("Q", aux_wire(*other))
                 .set("L", lean::wire_rows({{s * (v[0] - y[0]), s * (v[1] - y[1])}}));
         };
+        // both directions and the vertex that attains the distance
         yes("hausdorffDist, a to b", "polygon.checkNear", near(a, b, h + kTol));
         yes("hausdorffDist, b to a", "polygon.checkNear", near(b, a, h + kTol));
         yes("hausdorffDist, attained", "polygon.checkFar", beyond(h - kTol));
@@ -427,6 +432,7 @@ void aux_hausdorff(oracle::Random &rnd) {
 }
 
 void aux_holes(oracle::Random &) {
+    // the one hole of the frame
     const Polygon P = aux_frame();
     const std::vector<Polygon> holes = P.get_holes();
     test::check(holes.size() == 1, "getHoles: the frame has one hole");
@@ -476,8 +482,8 @@ std::vector<double> aux_multiplier(const std::vector<std::vector<double>> &rows,
         const std::vector<double> &r = rows[j];
         const double rr = r[0] * r[0] + r[1] * r[1];
         const double s = rr > 0 ? std::max(0.0, (a[0] * r[0] + a[1] * r[1]) / rr) : 0.0;
-        const double e = std::hypot(a[0] - s * r[0], a[1] - s * r[1]) +
-                         std::max(0.0, s * r[2] - a[2]);
+        const double e =
+            std::hypot(a[0] - s * r[0], a[1] - s * r[1]) + std::max(0.0, s * r[2] - a[2]);
         if (e < error) {
             error = e;
             std::fill(best.begin(), best.end(), 0.0);
@@ -488,6 +494,7 @@ std::vector<double> aux_multiplier(const std::vector<std::vector<double>> &rows,
 }
 
 void aux_polytope_difference(oracle::Random &rnd) {
+    // a box without a random triangle
     for (int t = 0; t < 4; ++t) {
         const double h = 2 + rnd.uniform(0.0, 1.0);
         const Polytope P(Tensor::from_data({1.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, -1.0}, {4, 2}),
@@ -496,6 +503,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
                          Tensor::from_data({rnd.uniform(0.0, 1.0), 1.0, 1.0}, {3}));
         const std::vector<Polytope> parts = P.set_difference(S);
         const auto rows_p = aux_rows_of(P), rows_s = aux_rows_of(S);
+        // the request with the claimed pieces
         const auto ask = [&](const std::vector<std::vector<std::vector<double>>> &pieces) {
             Json wire = Json::array(), wit = Json::array();
             for (const auto &piece : pieces) {
@@ -504,7 +512,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
                 for (const std::vector<double> &row : rows_p) {
                     in.push_back(aux_multiplier(piece, row));
                 }
-                // the row of the subtrahend whose reverse the piece has
+                // the row of the subtrahend whose reverse the piece has, and its multipliers
                 std::size_t row = 0;
                 std::vector<double> out;
                 double error = 1e300;
@@ -529,6 +537,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
                              .set("row", Json(int64_t(row)))
                              .set("out", lean::wire_scalars(out)));
             }
+            // the rows of the sets and the witnesses
             return Json::object()
                 .set("n", Json(2))
                 .set("tol", num(kTol))
@@ -538,6 +547,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
                 .set("S", lean::wire_rows(rows_s))
                 .set("wit", wit);
         };
+        // the answer of CORA.cpp, then wrong ones
         std::vector<std::vector<std::vector<double>>> pieces;
         for (const Polytope &part : parts) {
             pieces.push_back(aux_rows_of(part));
@@ -545,8 +555,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
         test::check(!pieces.empty(), "mldivide: the difference has pieces");
         yes("mldivide", "polytope.checkDifference", ask(pieces));
         no("the minuend for a piece", "polytope.checkDifference", ask({rows_p}));
-        no("a piece without the minuend", "polytope.checkDifference",
-           ask({{{-1.0, -1.0, -5.0}}}));
+        no("a piece without the minuend", "polytope.checkDifference", ask({{{-1.0, -1.0, -5.0}}}));
     }
 }
 

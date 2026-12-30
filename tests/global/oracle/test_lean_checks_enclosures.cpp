@@ -57,9 +57,12 @@ void aux_inner(oracle::Random &rnd) {
                 A.push_back(1.0);
             }
             b.push_back(rnd.uniform(1.0, 2.0));
+            // the ellipsoid inside, and the rows [a, beta] of the request
             const int64_t m = int64_t(b.size());
             const Polytope P(Tensor::from_data(A, {m, n}), Tensor::from_data(b, {m}));
+            // its answer
             const Ellipsoid E = P.ellipsoid("inner");
+            // the request with the shape Q
             const auto ask = [&](const Tensor &Q) {
                 std::vector<std::vector<double>> R;
                 for (int64_t i = 0; i < m; ++i) {
@@ -86,8 +89,7 @@ void aux_mat_zonotope(oracle::Random &rnd) {
         const Zonotope Z = Polytope::matrix(W).mat_zonotope().stacked();
         // the vertex matrices stacked column by column
         const Tensor V = W.matrix_transpose().reshape({p, 4});
-        const std::vector<double> c = Z.center().data(), G = Z.generators().data(),
-                                  x = V.data();
+        const std::vector<double> c = Z.center().data(), G = Z.generators().data(), x = V.data();
         const std::size_t h = G.size() / 4;
         // the factors of every vertex, by a linear program with the least misfit
         std::vector<std::vector<double>> B;
@@ -97,10 +99,12 @@ void aux_mat_zonotope(oracle::Random &rnd) {
             lp.f.assign(std::size_t(lp.n), 0.0);
             lp.lb.assign(std::size_t(lp.n), 0.0);
             lp.ub.assign(std::size_t(lp.n), 1e6);
+            // the factors within [-1, 1], the misfits nonnegative
             for (std::size_t j = 0; j < h; ++j) {
                 lp.lb[j] = -1.0;
                 lp.ub[j] = 1.0;
             }
+            // one equation per coordinate, with its misfit of either sign
             for (std::size_t i = 0; i < 4; ++i) {
                 std::vector<double> row(std::size_t(lp.n), 0.0);
                 for (std::size_t j = 0; j < h; ++j) {
@@ -119,6 +123,7 @@ void aux_mat_zonotope(oracle::Random &rnd) {
             }
             B.push_back(beta);
         }
+        // the request with these generators
         const auto ask = [&](const Tensor &generators) {
             return request(4)
                 .set("c", vec(Z.center()))
