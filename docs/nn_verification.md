@@ -98,7 +98,7 @@ stored numbers contains the exact image of the set of the stored numbers before 
 | line of a product, for each scale `s` of the two | `S^2 / 4`, `-D^2 / 4`, the centers' product | `d + e(2 r + 16, T_1^2 + T_s^2 + abs(c_a c_b); 4 r + 16)`, `T_s = up(s A + B / s)` |
 | line of another activation | the ends of `f(z) - a z` | **open**: the accuracy of the library's `f`, and of the point where the end is taken |
 | the line applied | `a c + o`, `a G_i`, `abs(a) dr` | `e_act = e(r + 6, abs(a) m + abs(o) + d; 3 r + 6)`, to `dr`; a product: `abs(a) m` is the sum over both operands |
-| lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(n + r + 4, abs(A) m + abs(b); n (r + 2) + 2)` |
+| lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(2 n + r + 4, abs(A) m + abs(b); n (r + 2) + 2)` |
 
 `A` and `B` are the 1-norm radii of the product's two operands. `T_s`, not the resulting interval,
 bounds the rounding: `S` or `D` may cancel, and the interval takes the better scale at each end.

@@ -271,10 +271,10 @@ void aux_check_set(Sizes &s, int at) {
     // the rows A y - b, the entries of A of size 1
     const Tensor A = s.tensor({3, n}, 0), b = s.tensor({3}, at);
     const std::vector<Q> M = aux_through(A, aux_map(aux_sizes(c, G, d, {}), up), b.data());
-    check(
-        aux_all_near(priv_output_rounding(c, G, dr, A.abs().matrix_transpose(), b),
-                     aux_map(M, [&](const Q &x) { return aux_e(n + r + 4, x, n * (r + 2) + 2); })),
-        "lower bound of a row A y - b");
+    check(aux_all_near(
+              priv_output_rounding(c, G, dr, A.abs().matrix_transpose(), b),
+              aux_map(M, [&](const Q &x) { return aux_e(2 * n + r + 4, x, n * (r + 2) + 2); })),
+          "lower bound of a row A y - b");
 }
 
 /// The ends of a ReLU's line, the line applied, and a subtraction.
@@ -576,8 +576,12 @@ void aux_check_factors(Sizes &s, int at) {
     const Q raised = aux_q(b.item()) + aux_e(13, aux_q(b.item()) + aux_q(entry), 28);
     // (below the least normal number the raise is larger than the entry: no bound)
     if (at >= -960) {
-        const Tensor hi = priv_factor_bounds(A, b, 1, sets::FmOrder::cora, true).second;
-        check(aux_near(hi.data()[1], raised / aux_q(entry)), "a factor's bound");
+        for (const auto order : {sets::FmOrder::cora, sets::FmOrder::coralean}) {
+            const Tensor hi = priv_factor_bounds(A, b, 1, order, true).second;
+            check(aux_near(hi.data()[1], raised / aux_q(entry)),
+                  order == sets::FmOrder::cora ? "a factor's bound, order cora"
+                                               : "a factor's bound, order coralean");
+        }
     }
     // rows of small integers: d - C bc = 0 without rounding, over 2 factors of the set and 2 more
     const Tensor bc({{0.5, -0.25, 0.5, 0.25}}), br({{0.5, 0.25, 0.125, 0.5}});

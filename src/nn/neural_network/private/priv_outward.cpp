@@ -211,7 +211,7 @@ Tensor priv_output_rounding(const Tensor &c, const Tensor &G, const Tensor &dr,
 
     // 2. the sums over the outputs and the generators, and the subtraction
     const auto n = double(abs_AT.shape()[0]), r = double(G.shape()[1]);
-    return priv_rounding(n + r + 4.0, n * (r + 2.0) + 2.0, M);
+    return priv_rounding(2.0 * n + r + 4.0, n * (r + 2.0) + 2.0, M);
 }
 
 Tensor priv_lower_minus(const Tensor &v, const Tensor &b, bool outward) {
