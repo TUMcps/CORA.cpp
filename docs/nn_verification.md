@@ -154,7 +154,7 @@ at most the sum of its entries' errors, so everything goes to `d`.
 | the box as center and radius | `f_c`, `f_r` as an interval above | as above, `f_r` at most 1 | `outwardInterval_holds` |
 | the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q + 2)` | `outwardRow_holds` |
 | the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r) + dr; 2 q0 + 2)`, to the input's `dr`; none for an input without a generator | `outwardRescaled_holds` |
-| `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; 6)`, none for a point | by hand |
+| `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; k + 6)`, none for a point; the center has the error of `w` up to `2 k - 1` times | by hand |
 
 A child is empty only if some `f_l > f_h` after these steps, or a held side is out of reach:
 `c + dr + sum_i abs(G_i) + e(r + 3, ...) < 0`. A bound that is not finite is no bound; it never makes a

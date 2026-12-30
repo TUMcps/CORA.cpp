@@ -28,9 +28,9 @@ namespace cora::nn {
 /// stays one).
 Tensor priv_raised_radius(const Tensor &lo, const Tensor &hi, const Tensor &radius);
 
-/// The radius of equal pieces of the intervals x +- r, raised so that they cover the interval (a
+/// The radius of k equal pieces of the intervals x +- r, raised so that they cover the interval (a
 /// point stays one).
-Tensor priv_raised_width(const Tensor &x, const Tensor &r, const Tensor &width);
+Tensor priv_raised_width(const Tensor &x, const Tensor &r, const Tensor &width, int64_t k);
 
 /// The unsafe rows' offsets d (M, K) with a margin already added, raised by what they round.
 Tensor priv_raised_offsets(const Tensor &d, double margin);

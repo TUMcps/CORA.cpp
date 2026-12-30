@@ -38,9 +38,9 @@ Tensor priv_raised_radius(const Tensor &lo, const Tensor &hi, const Tensor &radi
     return Tensor::where(lo.equal(hi), radius, radius + e);
 }
 
-Tensor priv_raised_width(const Tensor &x, const Tensor &r, const Tensor &width) {
-    // 1. the error of the pieces' centers and of their radius, none for a point
-    const Tensor e = priv_rounding(6.0, 6.0, x.abs() + r * 2.0);
+Tensor priv_raised_width(const Tensor &x, const Tensor &r, const Tensor &width, int64_t k) {
+    // 1. the errors of the centers and of the radius (a center has 2 k - 1 of it), none for a point
+    const Tensor e = priv_rounding(6.0, double(k) + 6.0, x.abs() + r * 2.0);
     return Tensor::where(r.equal(r.zeros_like()), width, width + e);
 }
 

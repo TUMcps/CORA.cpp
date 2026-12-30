@@ -52,7 +52,7 @@ std::pair<std::vector<Tensor>, Tensor> priv_pieces(const Tensor &x, const Tensor
     }
 
     // 4. the pieces; outward: their radius raised
-    return {centers, outward ? priv_raised_width(x, r, width) : width};
+    return {centers, outward ? priv_raised_width(x, r, width, k) : width};
 }
 
 std::pair<Tensor, Tensor> priv_set_interval(const Tensor &c, const Tensor &G, const Tensor &dr,

@@ -540,12 +540,12 @@ void aux_check_intervals(Sizes &s, int at) {
     const Tensor x = size(), r = small();
     check(
         aux_near(priv_pieces(x, r, 4, true).second.item(),
-                 aux_q(r.item()) / Q(4) + aux_e(6, aux_abs(x.item()) + Q(2) * aux_q(r.item()), 6)),
+                 aux_q(r.item()) / Q(4) + aux_e(6, aux_abs(x.item()) + Q(2) * aux_q(r.item()), 10)),
         "an interval in k pieces");
     // of a wide interval too, bit by bit
     const Tensor wide = x.abs() * 2.0;
     check(priv_pieces(x, wide, 4, true).second.item() ==
-              (wide / 4.0 + priv_rounding(6.0, 6.0, x.abs() + wide * 2.0)).item(),
+              (wide / 4.0 + priv_rounding(6.0, 10.0, x.abs() + wide * 2.0)).item(),
           "an interval in k pieces: a wide one");
     // the unsafe rows
     const Tensor d = small();
