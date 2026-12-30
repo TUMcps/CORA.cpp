@@ -33,6 +33,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <optional>
 #include <utility>
@@ -47,6 +48,12 @@ using LevelSetIntersection = std::optional<std::variant<cora::sets::Interval, Po
 /// levelSet.intersectSound: CORALean's LevelSet.intersectSoundFloat of f(x) = 0 and S.
 LevelSetIntersection level_set_intersect_sound(const cora::tensor::Expr &f,
                                                const cora::sets::PolyZonotope &S, double tol);
+
+/// location.guardIntersect_levelSet: CORALean's Location.guardIntersectLevelSetFloat of the
+/// zonotopes R of a crossing with the guard f(x) = 0.
+LevelSetIntersection level_set_guard_intersect(const cora::tensor::Expr &f,
+                                               const std::vector<cora::sets::Zonotope> &R,
+                                               double tol);
 
 /// levelSet.tightenDomain: CORALean's LevelSet.tightenDomainFloat of the constraints on I.
 std::optional<cora::sets::Interval>
