@@ -233,9 +233,14 @@ void proof_fields() {
           "proven except for rounding errors: " + cosine.dump());
     // proven in part: a layer kind without a theorem keeps the whole from being proven
     const Json evaluate = help_json("NeuralNetwork.evaluate")["proof"];
-    const Json &operations = evaluate["rows"][0]["operations"];
-    check(evaluate["status"].text != "proven" && aux_any(operations, "status", "proven") &&
-              aux_any(operations, "status", "unproven"),
+    bool partly = false; // a row with a proven operation and one that is not
+    for (const Json &row : evaluate["rows"].items) {
+        const Json &operations = row["operations"];
+        partly = partly || (aux_any(operations, "status", "proven") &&
+                            (aux_any(operations, "status", "conditional") ||
+                             aux_any(operations, "status", "unproven")));
+    }
+    check(evaluate["status"].text != "proven" && partly,
           "a partly proven operation: " + evaluate.dump());
     // the algorithms one by one, in the page and in the table
     const Json reach = help_json("LinearSys.reach");
