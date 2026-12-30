@@ -210,6 +210,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         }
         if (status == "unsat") {
             result.status = "unsat";
+            result.trusted = priv_is_own_bounding(o.bounding_method) ? o.bounding_method : "";
             result.stats["checks"] = double(problem.confirm_calls);
             return result;
         }
@@ -256,6 +257,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         }
         if (status == "unsat") {
             result.status = "unsat";
+            result.trusted = priv_is_own_bounding(o.bounding_method) ? o.bounding_method : "";
             result.stats["checks"] = double(problem.confirm_calls);
             return result;
         }

@@ -66,6 +66,9 @@ std::unique_ptr<Bounding> priv_make_bounding(const std::string &name,
                                              const NnVerifyOptions &options);
 const InputSplitHeuristic &priv_input_split_heuristic(const std::string &name);
 
+/// Whether the program registered the bounding, not the library.
+bool priv_is_own_bounding(const std::string &name);
+
 /// Whether the error is an allocation that failed (CORA's catch of out-of-memory errors).
 bool priv_is_oom(const std::exception &error);
 

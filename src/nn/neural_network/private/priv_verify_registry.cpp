@@ -1,8 +1,8 @@
 // priv_verify_registry - the registries of verify's strategies by name, and its clock
 //
 // The registries map an option name to a strategy (attack, bounding, heuristic, input split
-// heuristic); the built-ins are registered when a registry is first read, so a program's own
-// registration (register_attack, ...) may replace one. The clock of the deadlines is here too.
+// heuristic); the built-ins are registered when a registry is first read, and a program's own
+// registration (register_attack, ...) never replaces one. The clock of the deadlines is here too.
 //
 // See also: priv_verify_heuristics.cpp, priv_verify.h
 
@@ -28,6 +28,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -44,6 +45,8 @@ struct Registries {
     std::map<std::string, BoundingFactory> boundings;
     std::map<std::string, Heuristic> heuristics;
     std::map<std::string, InputSplitHeuristic> input_splits;
+    /// The names of the library, each after its kind: "attack pgd".
+    std::set<std::string> built_in;
 };
 
 
@@ -78,15 +81,20 @@ Registries &aux_registries() {
     return aux_raw();
 }
 
-/// Puts a strategy into its map: a program's replaces, a built-in only fills a free name.
+/// Puts a strategy of a kind ("attack") into its map: a program's replaces an own one, never one
+/// of the library.
 template <class M, class V>
-void aux_put(M &map, const std::string &name, V value) {
+void aux_put(M &map, const std::string &kind, const std::string &name, V value) {
     const std::lock_guard<std::mutex> lock(aux_mutex());
+    std::set<std::string> &built_in = aux_raw().built_in;
+    const std::string key = kind + " " + name;
     if (aux_filling()) {
-        map.emplace(name, std::move(value));
-    } else {
-        map[name] = std::move(value);
+        built_in.insert(key);
+    } else if (built_in.count(key) != 0) {
+        CORA_FAIL(Error::wrong_value,
+                  "the " + kind + " '" + name + "' is one of the library: choose another name");
     }
+    map[name] = std::move(value);
 }
 
 /// The maps to register into: the built-ins first, unless they are being registered.
@@ -112,23 +120,22 @@ std::vector<std::string> aux_names(const M &map) {
 
 void register_attack(const std::string &name, AttackFactory factory) {
     // 1. the attack under its name
-    aux_put(aux_target().attacks, name, std::move(factory));
+    aux_put(aux_target().attacks, "attack", name, std::move(factory));
 }
 
-// a program's strategy replaces a built-in of its name
 void register_bounding(const std::string &name, BoundingFactory factory) {
     // 1. the bounding under its name
-    aux_put(aux_target().boundings, name, std::move(factory));
+    aux_put(aux_target().boundings, "bounding", name, std::move(factory));
 }
 
 void register_heuristic(const std::string &name, Heuristic h) {
     // 1. the heuristic under its name
-    aux_put(aux_target().heuristics, name, std::move(h));
+    aux_put(aux_target().heuristics, "heuristic", name, std::move(h));
 }
 
 void register_input_split_heuristic(const std::string &name, InputSplitHeuristic h) {
     // 1. the input split heuristic under its name
-    aux_put(aux_target().input_splits, name, std::move(h));
+    aux_put(aux_target().input_splits, "input split heuristic", name, std::move(h));
 }
 
 // the names of each kind
@@ -165,6 +172,11 @@ std::unique_ptr<Bounding> priv_make_bounding(const std::string &name,
     }
     // 4. the bounding of the options
     return it->second(options);
+}
+
+bool priv_is_own_bounding(const std::string &name) {
+    // 1. registered by the program: not among the names of the library
+    return aux_registries().built_in.count("bounding " + name) == 0;
 }
 
 const Heuristic &heuristic(const std::string &name) {

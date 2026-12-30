@@ -30,6 +30,7 @@
 #include "cora/global/table.h"
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/version.h"
+#include "cora/sets/zonotope/register_reduction.h"
 #include "global/call_name.h"
 #include "global/doc_index.h"
 
@@ -593,9 +594,10 @@ std::vector<std::pair<const RegistryBase *, Owner>> registries_of(const std::str
 }
 
 void load_registries() {
-    // 1. the algorithms and the backends, the registries the library makes
+    // 1. the algorithms, the backends and the reductions, the registries the library makes
     (void)dynamics::algorithm_registry();
     (void)backends();
+    (void)sets::detail::reduction_registry();
 }
 
 

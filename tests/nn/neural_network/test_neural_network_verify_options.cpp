@@ -295,6 +295,10 @@ void options_and_strategies() {
     NnVerifyOptions mine;
     mine.falsification_method = "fixed";
     check(nn.verify(aux_below(2, 2, 0, 1, 0), 5, mine).status == "sat", "the registered attack");
+    // a name of the library is never replaced
+    const AttackFactory again = [](const NnVerifyOptions &) { return std::make_unique<Fixed>(); };
+    check(test::raises([&] { register_attack("pgd", again); }, Error::wrong_value),
+          "a name of the library is refused");
 }
 
 /// The attack and the bounding of a program whose points are no counterexamples: sat needs the

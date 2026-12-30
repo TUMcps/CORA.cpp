@@ -306,6 +306,9 @@ struct NnVerifyResult {
     std::string note; ///< why the bounding was not used, if it was not
     /// The methods that others replaced in the run (empty: it ran as the options say).
     std::vector<NnFallback> fallbacks;
+    /// The registered bounding whose "unsat" this is: nothing checks it. Empty if the library
+    /// decided.
+    std::string trusted;
 };
 
 } // namespace cora::nn

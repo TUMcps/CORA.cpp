@@ -18,9 +18,8 @@ system, math's and branches name the way out.
 import math
 import unittest
 
-import numpy as np
-
 import cora
+import numpy as np
 from cora.dynamics import LinearSys, NonlinearSys
 from cora.nn import verify
 from cora.sets import Interval, Polytope, Zonotope

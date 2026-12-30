@@ -342,8 +342,8 @@ void tables_and_their_refusals() {
     check(choices("sets", "functions").group(), "the functions of a module");
     check(choices("Zonotope", "methods").at("reduce").name == "reduce", "the methods of a class");
     // what has no choices, what is spelled another way, an unknown argument
-    check(aux_has(aux_message([] { (void)choices("Zonotope.reduce"); }),
-                  "Zonotope.reduce has no argument with choices"),
+    check(aux_has(aux_message([] { (void)choices("Zonotope.compact"); }),
+                  "Zonotope.compact has no argument with choices"),
           "a function without choices");
     check(aux_has(aux_message([] { (void)choices("zonotope/reduce", "alg"); }),
                   "is spelled Zonotope.reduce here; cora.help takes the other spellings"),

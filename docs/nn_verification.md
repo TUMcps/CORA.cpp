@@ -633,8 +633,19 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
 
 The option names follow CORA's `options.nn` (`nn/+nnHelper/validateNNoptions.m`,
 `nn/@neuralNetwork/verify.m`). Each strategy kind has a registry; a program registers its own under a
-name (`register_attack`, `register_bounding`, `register_heuristic`, `register_input_split_heuristic`).
-The `unsat` of a registered bounding is not checked and carries no certificate: it is trusted.
+name (`register_attack`, `register_bounding`, `register_heuristic`, `register_input_split_heuristic`,
+in C++ and in Python); a name of the library is refused. Every point of an attack is checked. The
+`unsat` of a registered bounding is not checked and carries no certificate: the result names the
+bounding in `trusted`. In Python:
+
+```python
+@cora.nn.register_attack("corners")
+def corners(task):  # task.net, task.lo, task.hi, task.A, task.b, task.poly_case, task.seconds
+    return np.concatenate([task.lo, task.hi])
+
+options = cora.nn.NnVerifyOptions(falsification_method="corners")
+result = cora.nn.verify_instance("net.onnx", "prop.vnnlib", 60, options)
+```
 
 | Option (`NnVerifyOptions`) | Interface | Built-ins |
 | --- | --- | --- |
