@@ -10,6 +10,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@nonlinDASys/private/priv_abstractionError_adaptive.m
 // ORACLE: contDynamics/@nonlinDASys/linReach_adaptive.m
 // ORACLE: contDynamics/@nonlinDASys/reach_adaptive.m
 

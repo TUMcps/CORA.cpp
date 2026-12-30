@@ -4671,6 +4671,7 @@
     "contSet/probZonotope/vertices_": "sets in the plane",
   "contDynamics/nonlinearSys/reachInner": "the algorithm of the Minkowski difference (inner_minkdiff, the only one here) at tensor order 2, while linear programs are checked (on lean): every state of the sets at the step times is reached under the center of the input set; no sets over the steps",
   "contDynamics/contDynamics/linReachInner": "tensor order 2 (the default), while linear programs are checked (on lean): every state of the set at the end of the step is reached under the center of the input set; no set over the step",
+  "contDynamics/linearSys/priv_reach_backward_AE_timepoint": "the outer approximation at the end time only; the inner approximation is not proven",
   "contDynamics/linearSys/reachBackward": "the default, the outer set at -t_final of backward_ae, for a bounded target, while linear programs are checked (on lean): it holds every state that cannot avoid the target, or is empty if there is none; not the inner sets, backward_ea and the sets over the steps",
   "contDynamics/linParamSys/initReach": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms; the steps of several parameters that change arbitrarily have no theorem",
   "contDynamics/linParamSys/post": "constant parameters (the default), with several generators for intermediate_terms from 2 up to below taylor_terms; the steps of several parameters that change arbitrarily have no theorem",

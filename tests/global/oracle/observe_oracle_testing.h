@@ -12,6 +12,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cmath>
 #include <cstddef>
@@ -54,6 +55,19 @@ inline int64_t bravo_choice(const Zonotope &Z, const Tensor &c1, const Tensor &p
         }
     }
     return best;
+}
+
+/// VolMin-A's gains (n, p) of the strips of the rows of C, the half-widths sigma and the
+/// measurement y (p): each by the linear program of Zonotope::intersect_strip's "alamo-volume",
+/// from the zonotope that the strips before it have cut.
+inline Tensor volume_gains(Zonotope Z, const Tensor &C, const Tensor &sigma, const Tensor &y) {
+    std::vector<Tensor> gains;
+    for (int64_t i = 0; i < C.shape()[0]; ++i) {
+        const Tensor Ci = C.slice(0, i, i + 1), si = sigma.slice(0, i, i + 1);
+        gains.push_back(cora::sets::priv_gain_alamo_volume(Z, Ci, si.expand_dims(-1)));
+        Z = Z.intersect_strip(Ci, si, y.slice(0, i, i + 1), gains.back());
+    }
+    return Tensor::concat(gains, 1);
 }
 
 } // namespace test::observe
