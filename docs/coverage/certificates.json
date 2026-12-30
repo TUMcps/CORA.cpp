@@ -1,5 +1,5 @@
 {
- "coralean_commit": "d2b362287b88478a65a3418de8a2faf10cb0c388",
+ "coralean_commit": "dccf473f52a8e89679225ff1fcd9698f8ede7d2e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -5206,6 +5206,9 @@
     "tests/global/oracle/test_lean_system_derivatives.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
     "contDynamics/nonlinDASys/getfcn",
     "contDynamics/nonlinParamSys/getfcn",
     "contDynamics/nonlinearSys/getfcn",
@@ -9793,6 +9796,8 @@
     "contDynamics/linParamSys/initReach",
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/initReach",
     "contDynamics/nonlinParamSys/post"
    ]
@@ -9898,6 +9903,8 @@
    "rows": [
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/post"
    ]
   },
@@ -9990,7 +9997,10 @@
    ],
    "rows": [
     "contDynamics/linProbSys/initReach",
-    "contDynamics/linProbSys/post"
+    "contDynamics/linProbSys/post",
+    "contDynamics/linProbSys/priv_inputSolution",
+    "contDynamics/linProbSys/priv_pexpm",
+    "contDynamics/linProbSys/priv_tie"
    ]
   },
   "linProbSys.step": {
@@ -10011,7 +10021,10 @@
    ],
    "rows": [
     "contDynamics/linProbSys/initReach",
-    "contDynamics/linProbSys/post"
+    "contDynamics/linProbSys/post",
+    "contDynamics/linProbSys/priv_inputSolution",
+    "contDynamics/linProbSys/priv_pexpm",
+    "contDynamics/linProbSys/priv_tie"
    ]
   },
   "linearARX.build": {
@@ -10266,6 +10279,7 @@
     "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
     "contDynamics/linearSys/reachBackward"
    ]
   },
@@ -10285,6 +10299,7 @@
     "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
     "contDynamics/linearSys/reachBackward"
    ]
   },
@@ -11057,7 +11072,9 @@
     "contDynamics/linearSys/affineSolution",
     "contDynamics/linearSys/homogeneousSolution",
     "contDynamics/linearSys/particularSolution_constant",
-    "contDynamics/linearSys/particularSolution_timeVarying"
+    "contDynamics/linearSys/particularSolution_timeVarying",
+    "contDynamics/linearSys/priv_curvatureInput",
+    "contDynamics/linearSys/priv_curvatureState"
    ]
   },
   "linearSys.taylorMatrices": {
@@ -11452,6 +11469,45 @@
     "contDynamics/nonlinearSysDT/falsify"
    ]
   },
+  "linearSysDT.observeCzn": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
+   "lean": [
+    "LinearSysDT.observeCznCoraFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.observeCznCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
+    "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
+    "contDynamics/linearSysDT/priv_observe_FRadA",
+    "contDynamics/linearSysDT/priv_observe_FRadB",
+    "contDynamics/linearSysDT/priv_observe_FRadC",
+    "contDynamics/linearSysDT/priv_observe_HinfG",
+    "contDynamics/linearSysDT/priv_observe_NomG",
+    "contDynamics/linearSysDT/priv_observe_PRadA",
+    "contDynamics/linearSysDT/priv_observe_PRadB",
+    "contDynamics/linearSysDT/priv_observe_PRadC",
+    "contDynamics/linearSysDT/priv_observe_PRadD",
+    "contDynamics/linearSysDT/priv_observe_PRadE",
+    "contDynamics/linearSysDT/priv_observe_intersectionFree",
+    "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
+    "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
+    "contDynamics/linearSysDT/priv_observe_volMinB"
+   ]
+  },
   "linearSysDT.observeInterval": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
    "lean": [
@@ -11469,7 +11525,11 @@
    ],
    "rows": [
     "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
     "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -11483,6 +11543,7 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
     "contDynamics/linearSysDT/priv_observe_volMinB"
    ]
   },
@@ -11503,7 +11564,11 @@
    ],
    "rows": [
     "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
     "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -11517,6 +11582,7 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
     "contDynamics/linearSysDT/priv_observe_volMinB"
    ]
   },
@@ -11537,7 +11603,11 @@
    ],
    "rows": [
     "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
     "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -11551,6 +11621,7 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
     "contDynamics/linearSysDT/priv_observe_volMinB"
    ]
   },
@@ -14463,6 +14534,7 @@
     "contDynamics/nonlinDASys/linReach",
     "contDynamics/nonlinDASys/linReach_adaptive",
     "contDynamics/nonlinDASys/post",
+    "contDynamics/nonlinDASys/priv_abstractionError_adaptive",
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
     "contDynamics/nonlinDASys/reach_adaptive",
@@ -14513,6 +14585,8 @@
    "rows": [
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/linearize",
     "contDynamics/nonlinParamSys/post"
    ]
@@ -14536,6 +14610,8 @@
    "rows": [
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/post"
    ]
   },
@@ -14923,6 +14999,7 @@
    ],
    "rows": [
     "contDynamics/contDynamics/linReachInner",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
     "contDynamics/linearSys/reachBackward",
     "contDynamics/nonlinearSys/reachInner"
    ]
@@ -15512,6 +15589,7 @@
     "contDynamics/nonlinearSysDT/executeObserver",
     "contDynamics/nonlinearSysDT/priv_observe_FRadA",
     "contDynamics/nonlinearSysDT/priv_observe_FRadB",
+    "contDynamics/nonlinearSysDT/priv_observe_volMinA",
     "contDynamics/nonlinearSysDT/priv_observe_volMinB"
    ]
   },
@@ -25061,9 +25139,16 @@
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/mtimes",
@@ -25182,10 +25267,17 @@
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
     "tests/global/oracle/test_lean_linear_sys_float_step.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/mtimes",
@@ -25324,9 +25416,16 @@
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/plus",
     "contSet/zonotope/plus",
     "coracpp/linearSys/block_ops",
@@ -25425,9 +25524,16 @@
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/plus",
     "contSet/zonotope/plus",
     "coracpp/linearSys/block_ops",
@@ -29516,27 +29622,76 @@
   },
   "tests/global/oracle/test_lean_getfcn.cpp": {
    "ops": [
-    "global.expr:points"
+    "global.expr:points",
+    "zonotope.mtimes",
+    "zonotope.mtimesInterval",
+    "zonotope.plus",
+    "zonotope.plusBox"
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linParamSys/getfcn": {
+     "ops": [
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/getfcn": {
+     "ops": [
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSys/getfcn": {
+     "ops": [
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contDynamics/nonlinDASys/getfcn": {
      "ops": [
-      "global.expr:points"
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
      ],
      "certified": true,
      "kind": "rounded"
     },
     "contDynamics/nonlinParamSys/getfcn": {
      "ops": [
-      "global.expr:points"
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
      ],
      "certified": true,
      "kind": "rounded"
     },
     "contDynamics/nonlinearSys/getfcn": {
      "ops": [
-      "global.expr:points"
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
      ],
      "certified": true,
      "kind": "rounded"
@@ -32315,6 +32470,30 @@
      ],
      "certified": true,
      "kind": "rounded"
+    },
+    "contDynamics/linProbSys/priv_inputSolution": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/priv_pexpm": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/priv_tie": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -32423,6 +32602,7 @@
   },
   "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp": {
    "ops": [
+    "linearSysDT.observeCzn",
     "linearSysDT.observeInterval",
     "linearSysDT.observePropagation",
     "linearSysDT.observeStripBased"
@@ -32431,6 +32611,27 @@
    "rows": {
     "contDynamics/contDynamics/observe_stripBased": {
      "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I": {
+     "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II": {
+     "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32440,6 +32641,27 @@
     },
     "contDynamics/linearSysDT/executeObserver": {
      "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/priv_observe_CZN_A": {
+     "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/priv_observe_CZN_B": {
+     "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32449,6 +32671,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_FRadA": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32458,6 +32681,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_FRadB": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32467,6 +32691,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_FRadC": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32476,6 +32701,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_HinfG": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32485,6 +32711,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_NomG": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32494,6 +32721,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadA": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32503,6 +32731,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadB": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32512,6 +32741,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadC": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32521,6 +32751,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadD": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32530,6 +32761,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadE": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32539,6 +32771,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_intersectionFree": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32548,6 +32781,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32557,6 +32791,17 @@
     },
     "contDynamics/linearSysDT/priv_observe_interval": {
      "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/priv_observe_volMinA": {
+     "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32566,6 +32811,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_volMinB": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32745,6 +32991,15 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint": {
+     "ops": [
+      "linearSys.backReachPoint",
+      "linearSys.backReachRows",
+      "nonlinearSys.innerBoxHeld"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contDynamics/linearSys/reachBackward": {
      "ops": [
       "linearSys.backReachPoint",
@@ -32890,6 +33145,20 @@
      "kind": "rounded"
     },
     "contDynamics/linearSys/particularSolution_timeVarying": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSys/priv_curvatureInput": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSys/priv_curvatureState": {
      "ops": [
       "linearSys.stepSolutions"
      ],
@@ -35800,6 +36069,13 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contDynamics/nonlinDASys/priv_abstractionError_adaptive": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contDynamics/nonlinDASys/reach_adaptive": {
      "ops": [
       "nonlinDASys.reach"
@@ -35999,6 +36275,13 @@
      "kind": "rounded"
     },
     "contDynamics/nonlinearSysDT/priv_observe_FRadB": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_volMinA": {
      "ops": [
       "nonlinearSysDT.observeStripBased"
      ],
@@ -36694,6 +36977,26 @@
      "kind": "rounded"
     },
     "contDynamics/linParamSys/post": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linParamSys/priv_dependentHomSol": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix": {
      "ops": [
       "linParamSys.initReachInputDependence",
       "linParamSys.reachConst",
