@@ -344,7 +344,14 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
     NnVerifyResult result = aux_verify(problem, start, timeout);
     // 5. what the options asked for and another method replaced
     result.stats["peak_rounding"] = problem.rounding;
+    result.stats["outward_rounding"] = problem.options().outward_rounding == "on" ? 1 : 0;
     result.fallbacks = priv_fallbacks(result.stats);
+    // 6. outward rounding that "auto" left off
+    if (!problem.not_outward.empty()) {
+        result.fallbacks.push_back(
+            {"outward rounding", "rounding to nearest with a margin", problem.not_outward});
+    }
+    // 7. the result
     return result;
 }
 

@@ -109,6 +109,7 @@ aux_window_bounds(const ZonoNet &net, const ZonoBounds &bounds, const std::vecto
     const NeuralNetwork nn(detail::Pairs{}, layers, acts);
     ZonoNet wnet(nn, 0.0, 0.0, net.poly_method, net.approx_error_order);
     wnet.deadline = net.deadline;
+    wnet.outward = net.outward;
     // each window's biases, bounds, start slopes and interval
     ZonoBounds wbounds;
     wbounds.l.resize(k + 2);

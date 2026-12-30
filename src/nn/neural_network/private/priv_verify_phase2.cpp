@@ -83,16 +83,15 @@ void ConZonotopeBounding::aux_fit_memory(const NnProblem &problem, int64_t eleme
         }
         const int64_t half = widest / 2;
         slots = double(half);
-        net_ = std::make_unique<ZonoNet>(problem.net(), o_.num_init_gens, slots, o_.poly_method,
-                                         o_.approx_error_order);
+        net_ =
+            std::make_unique<ZonoNet>(aux_new_net(o_.num_init_gens, slots, o_.approx_error_order));
     }
 
     // 3. then fewer input generators, halved (the rest goes into the interval center)
     while (bytes(*net_) > problem.memory_budget && net_->q0 > 1) {
         const int64_t half = net_->q0 / 2;
         gens = double(half);
-        net_ = std::make_unique<ZonoNet>(problem.net(), gens, slots, o_.poly_method,
-                                         o_.approx_error_order);
+        net_ = std::make_unique<ZonoNet>(aux_new_net(gens, slots, o_.approx_error_order));
     }
 
     // 4. the slot budget is kept if it changed
@@ -515,6 +514,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
         const ZonoPropagation out_s = searching ? priv_record_to(out, sdt) : ZonoPropagation();
         const ZonoBounds bounds_s = searching ? priv_bounds_to(bounds, sdt) : ZonoBounds();
         net_s.deadline = net.deadline;
+        net_s.outward = net.outward && !searching; // the copy chooses only: its bounds never decide
         const CrownBabSearch store{&out_s, &net_s, &bounds_s};
         const CrownBabSearch *search = searching ? &store : nullptr;
         // the tests' record: a search each, of polytope p (-1: the roots)
@@ -1042,7 +1042,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
 std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
                                                            const std::vector<int64_t> &per) const {
     // 1. a net of gens input generators and per[k] slots in layer k
-    auto net = std::make_unique<ZonoNet>(problem_->net(), gens, kInf, o_.poly_method, "length");
+    auto net = std::make_unique<ZonoNet>(aux_new_net(gens, kInf, "length"));
     net->q = net->q0;
 
     // 2. each layer's slots, at most its crossing neurons

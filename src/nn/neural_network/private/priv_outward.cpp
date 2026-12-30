@@ -77,7 +77,10 @@ struct LinearSize {
 
 /// |W| sizes[0] + |b| and the residuals' shares |R_i| sizes[i + 1] of layer k.
 LinearSize aux_linear_size(const ZonoNet &net, std::size_t k, const std::vector<Tensor> &sizes) {
-    LinearSize s{net.map_abs(k, sizes[0]) + net.b[k].abs(), aux_terms(net.maps[k]) + 1.0};
+    // (the windows' net has a bias per set, with an axis for the rows)
+    const Tensor bias = net.b[k].abs();
+    LinearSize s{net.map_abs(k, sizes[0]) + (bias.ndim() == 3 ? bias.squeeze(1) : bias),
+                 aux_terms(net.maps[k]) + 1.0};
     for (std::size_t i = 0; i < net.residuals[k].size(); ++i) {
         s.size = s.size + net.residual(k, i, sizes[i + 1], true, false);
         const auto &map = net.residuals[k][i].map;

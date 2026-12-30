@@ -31,8 +31,11 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_outward_rows.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
@@ -83,6 +86,17 @@ void aux_split(Tensor &lo, Tensor &hi, Tensor &cases, const std::vector<int64_t>
 }
 
 
+/// The generators (B, g, n) of the intervals' radii r (B, n) along the g dimensions.
+Tensor aux_generators(const Tensor &r, const std::vector<int64_t> &dims) {
+    const int64_t g = int64_t(dims.size()), n = r.shape()[1];
+    std::vector<double> sel(std::size_t(g * n), 0.0);
+    for (int64_t j = 0; j < g; ++j) {
+        sel[std::size_t(j * n + dims[std::size_t(j)])] = 1.0;
+    }
+    return Tensor::like(r, sel, {1, g, n}).multiply(r.expand_dims(1));
+}
+
+
 // The bounding ------------------------------------------------------------------------------------
 
 /// The output zonotope of NeuralNetwork::evaluate, with the naive branch and bound.
@@ -110,22 +124,14 @@ class ZonotopeBounding : public Bounding {
 
     /// The lower bounds (B, P, K) of A y - b over each interval.
     Tensor lower(const NnProblem &problem, const Tensor &lo, const Tensor &hi) const {
-        const int64_t B = lo.shape()[0], n = lo.shape()[1];
+        if (problem.options().outward_rounding == "on") {
+            return outward_lower(problem, lo, hi);
+        }
+        const int64_t B = lo.shape()[0];
         const Tensor c = (lo + hi) * 0.5, r = (hi - lo) * 0.5;
         // a generator for each dimension that some interval of the batch perturbs
-        std::vector<int64_t> active;
-        const std::vector<double> wide = r.max(0).data();
-        for (int64_t i = 0; i < n; ++i) {
-            if (wide[std::size_t(i)] > 0) {
-                active.push_back(i);
-            }
-        }
-        const int64_t g = int64_t(active.size());
-        std::vector<double> sel(std::size_t(g * n), 0.0);
-        for (int64_t j = 0; j < g; ++j) {
-            sel[std::size_t(j * n + active[std::size_t(j)])] = 1.0;
-        }
-        const Tensor G = Tensor::like(lo, sel, {1, g, n}).multiply(r.expand_dims(1));
+        const std::vector<int64_t> active = r.max(0).greater(r.zeros_like({1})).nonzero();
+        const Tensor G = aux_generators(r, active);
         // the output zonotope, and the lower bounds of its rows
         const Zonotope Y = problem.net().evaluate(Zonotope(c, G));
         const Tensor A = problem.A, b = problem.b;
@@ -134,6 +140,28 @@ class ZonotopeBounding : public Bounding {
         const Tensor Ac = Y.center().matmul(AT);
         const Tensor AG = Y.generators().matmul(AT).abs().sum(-2).reshape({B, P * K});
         return priv_sure_lower(Ac - AG - b.reshape({P * K})).reshape({B, P, K});
+    }
+
+    /// The same with what every step rounds: the zonotope in the batch's rows, a generator per
+    /// perturbed dimension and per error, its rounding and that of the points in the radius.
+    static Tensor outward_lower(const NnProblem &problem, const Tensor &lo, const Tensor &hi) {
+        const auto [c, r] = priv_center_radius(lo, hi, true);
+        const Tensor wide = hi.greater(lo).max(0);
+        const Tensor G = aux_generators(r, wide.nonzero());
+        ZonotopeBatchOptions options;
+        options.poly_method = "singh";
+        ZonoNet net = priv_batch_net(problem.net(), G.shape()[1], options);
+        net.outward = true;
+        const ZonoPropagation out =
+            net.forward(c, r.multiply(1.0 - wide), G, Tensor(), nullptr, false);
+        // the lower bounds of its rows, less what they round
+        const int64_t P = problem.A.shape()[0], K = problem.A.shape()[1];
+        const Tensor AT = problem.A.reshape({P * K, problem.A.shape()[2]}).matrix_transpose();
+        const Tensor b = problem.b.reshape({P * K});
+        const Tensor low = out.c.matmul(AT) - out.G.matmul(AT).abs().sum(1) -
+                           out.dr.matmul(AT.abs()) - b -
+                           priv_output_rounding(out.c, out.G, out.dr, AT.abs(), b);
+        return priv_sure_lower(low).reshape({lo.shape()[0], P, K});
     }
 
     std::string branch_and_bound(NnProblem &problem, double deadline,

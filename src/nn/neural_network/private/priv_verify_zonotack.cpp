@@ -205,10 +205,17 @@ Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &cent
 
 // The bounding ------------------------------------------------------------------------------------
 
+ZonoNet ConZonotopeBounding::aux_new_net(double gens, double slots,
+                                         const std::string &order) const {
+    ZonoNet net(problem_->net(), gens, slots, o_.poly_method, order);
+    net.outward = problem_->options().outward_rounding == "on";
+    return net;
+}
+
 bool ConZonotopeBounding::prepare(NnProblem &problem) {
     problem_ = &problem;
-    net_ = std::make_unique<ZonoNet>(problem.net(), o_.num_init_gens, o_.num_approx_err,
-                                     o_.poly_method, o_.approx_error_order);
+    net_ = std::make_unique<ZonoNet>(
+        aux_new_net(o_.num_init_gens, o_.num_approx_err, o_.approx_error_order));
     A_ = problem.A;
     b_ = problem.b;
     P_ = A_.shape()[0];

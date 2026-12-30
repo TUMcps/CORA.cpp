@@ -131,7 +131,7 @@ Forms aux_forms(const AffineTable &t, const ZonoPropagation &out, const ZonoNet 
         *lines = got;
     }
     const Tensor low = value.squeeze(0), reach = A.abs().sum(-1);
-    Forms f{A, low + reach, Tensor()};
+    Forms f{A, low + reach, Tensor(), Tensor()};
     if (net.outward) {
         // the center's sum; either way also the pass's error and what lowered its value
         const auto n = double(A.shape()[1]);
@@ -377,7 +377,8 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
     // the constraints sigma z <= 0 and l <= z (inactive), z <= u (active) at the factors 0
     const Tensor b0 = sg.multiply(cz);
     const Tensor b1 = Tensor::where(off, P.l.slice(0, 0, D) - cz, cz - P.u.slice(0, 0, D));
-    const Tensor w = P.w.defined() ? P.w.slice(0, 0, D) : Tensor();
+    // (w: outward rounding, not for the search's values, which decide nothing)
+    const Tensor w = a.rounded && P.w.defined() ? P.w.slice(0, 0, D) : Tensor();
     const Tensor reach = w.defined() ? aux_reach(P, a1, cz, w) : a1 + kEmptySide;
     const Tensor empty = b0.greater(reach).maximum(b1.greater(reach)).max(-1);
     // the rounding of a value's sums and products: 2 (n + D + 16) ulps of the terms' sizes
@@ -385,7 +386,7 @@ Tensor aux_ascent(const Problem &P, const Tensor &sg, Tensor &p, Tensor &q, cons
     const Tensor shift = Tensor::where(off, P.s_off.slice(0, 0, D), P.s_on.slice(0, 0, D));
     const Tensor sizes = (shift.abs() + ratio.abs().multiply(a1)).sum(-1) + (std::abs(P.c0) + P.d1);
     const auto rounding = [&](const Tensor &pp, const Tensor &qq) {
-        if (a.rounded && w.defined()) {
+        if (w.defined()) {
             // outward: with how far each neuron is from its form
             return aux_node_rounding(
                 P, D, ratio,

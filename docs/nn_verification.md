@@ -59,14 +59,18 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
 
 ### Outward rounding
 
-`outward_rounding` `on` counts the rounding of every step against "unsat"; `auto`, the default, is on
-for a network on the backend lean alone. The products stay as they are (rounded to nearest, in any
-order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
-or an offset. Everything is in float64. **Status: the formulas below are derived by hand, not proven.
-The code (`priv_outward.h`, `priv_outward_rows.h`) has the sets, the output's rows, the backward pass,
-the constraints, the multipliers and affine-bab, for networks of ReLUs and products; no option uses it
-yet.** The network is the one that is stored: what rewriting or folding a graph (a residual's bias
-added to the layer's) rounds when it is read comes before and is not covered.
+`outward_rounding` `on` counts the rounding of every step against "unsat"; no margin is estimated then.
+`auto`, the default, is on for a network on the backend lean alone. The products stay as they are
+(rounded to nearest, in any order, with or without fma, on every backend): each step adds a bound `e`
+of its rounding to a radius or an offset. Only the bounds that decide have it, in float64; the search's
+copies (float32) choose slopes and multipliers, which may be any numbers.
+
+**Status: the formulas below are derived by hand, not proven.** The code (`priv_outward.h`,
+`priv_outward_rows.h`) has them for networks of ReLUs and products, in the boundings `zonotope`,
+`conzonotope` and `zonotope-alpha`. For another activation, `dual_certificate`, `crown_product_steps`
+with a product, or a registered bounding, `on` is refused; `auto` stays off, and the result's
+`fallbacks` have the reason. The network is the one that is stored: what rewriting or folding a graph
+(a residual's bias added to the layer's) rounds when it is read comes before and is not covered.
 
 **The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
 to zero). For a sum of `k` products (a bias counts as one), whose sizes `|W| |x| + |b|` add up to `M`,

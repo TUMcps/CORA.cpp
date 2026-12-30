@@ -128,7 +128,8 @@ struct NnVerifyOptions {
     int64_t max_verif_iter = std::numeric_limits<int64_t>::max();
     double verified_margin = numerics::kVerifiedMargin; ///< float32 net vs float64 bounds
     /// Whether the bounds round outward, every step's rounding counted against "unsat": "on",
-    /// "off" or "auto", which is on for a network on the lean backend alone (slower).
+    /// "off" or "auto": on for a network on the lean backend alone (slower), off with the reason
+    /// in the result's fallbacks where a step has no formula; "on" refuses those.
     std::string outward_rounding = "auto";
     int64_t memory_budget = 0;       ///< bytes per set; 0: 1 GiB
     int64_t batch_memory_budget = 0; ///< bytes per batch of sets; 0: memory_budget

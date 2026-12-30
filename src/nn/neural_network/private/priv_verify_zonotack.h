@@ -199,6 +199,9 @@ class ConZonotopeBounding : public Bounding {
     // relu-bab's root slots, its CROWN bounds and its nodes
     void aux_relu_bab_slots(NnProblem &problem, const Tensor &xi, const Tensor &ri,
                             std::map<std::string, double> &stats);
+    /// The problem's net of gens input generators and `slots` per layer, rounding as the options
+    /// say.
+    ZonoNet aux_new_net(double gens, double slots, const std::string &order) const;
     std::unique_ptr<ZonoNet> aux_root_net(double gens, const std::vector<int64_t> &per) const;
     /// Every interval by one unrecorded zonotope: a generator per moved input, a slot per neuron
     /// with an error (lean_root_check); true: every interval's polytopes are excluded.
