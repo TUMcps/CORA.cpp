@@ -4996,6 +4996,7 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "contDynamics/linearSysDT/simulateConstrained": "without process noise: each state follows x+ = A x + B u + c from the one before with its input in U, within 1e-3; how close the states come to the targets is not claimed",
   "hybridDynamics/hybridAutomaton/falsify": "a reported violation of an unsafe box: the run from its start under its inputs is checked as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; 'not falsified' is no claim",
   "contDynamics/contDynamics/verify": "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas and classes are not run",
   "contDynamics/linearSysDT/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",

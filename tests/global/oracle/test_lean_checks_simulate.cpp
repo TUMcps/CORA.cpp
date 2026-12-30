@@ -22,6 +22,7 @@
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/simulate.m [checked]
 // ORACLE: hybridDynamics/@parallelHybridAutomaton/simulateRandom.m [checked]
 // ORACLE: hybridDynamics/@hybridAutomaton/falsify.m [checked]
+// ORACLE: contDynamics/@linearSysDT/simulateConstrained.m [checked]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -30,6 +31,7 @@
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_prob_sys/algorithms/exact_noise.h"
 #include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
+#include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -536,6 +538,44 @@ void aux_thermostats() {
     aux_check_hybrid("parallelHybridAutomaton random", modes, 1, Rp);
 }
 
+// The constrained inputs --------------------------------------------------------------------------
+
+/// simulate_constrained without noise: each state is A x + B u + c of the one before, with its
+/// input in the box U, checked as a jump with the reset [A B] from [x; u] under the rows of U.
+void aux_constrained() {
+    const LinearSysDT sys(Tensor({{1.0, 0.1}, {0.0, 1.0}}), Tensor::eye(2), Tensor({0.05, 0.0}),
+                          std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                          0.1);
+    const Zonotope U(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    const Zonotope target(Tensor({0.2, 0.0}), Tensor({{0.2, 0.0}, {0.0, 0.2}}));
+    Rng rng(3);
+    const Trajectory T = sys.simulate_constrained(Tensor({0.1, -0.1}), {target, target, target}, U,
+                                                  std::nullopt, std::nullopt, rng);
+    const std::vector<double> x = T.x()->data(), u = T.u()->data();
+    for (std::size_t k = 0; k < 3; ++k) {
+        const State from{x[2 * k], x[2 * k + 1], u[2 * k], u[2 * k + 1]};
+        State next{x[2 * k + 2], x[2 * k + 3]};
+        const auto request = [&](const State &y) {
+            return Json::object()
+                .set("n", Json(int64_t{4}))
+                .set("nAfter", Json(int64_t{2}))
+                .set("C", cora::lean::wire_rows(std::vector<State>{
+                              {0, 0, 1, 0}, {0, 0, 0, 1}, {0, 0, -1, 0}, {0, 0, 0, -1}}))
+                .set("d", vec(State{1, 1, 1, 1}))
+                .set("Ce", Json::array())
+                .set("de", Json::array())
+                .set("A", cora::lean::wire_rows(std::vector<State>{{1, 0.1, 1, 0}, {0, 1, 0, 1}}))
+                .set("c", vec(State{0.05, 0}))
+                .set("x", vec(from))
+                .set("y", vec(y))
+                .set("tol", num(kSimulationTol));
+        };
+        holds("simulateConstrained", "global.checkJump", request(next));
+        next[0] += 0.01;
+        refused("simulateConstrained, a moved state", "global.checkJump", request(next));
+    }
+}
+
 } // namespace
 
 
@@ -553,6 +593,7 @@ int main() {
         aux_ball();
         aux_thermostats();
         aux_falsify();
+        aux_constrained();
     });
     return test::finish("lean checks of simulations");
 }

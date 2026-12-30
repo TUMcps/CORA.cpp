@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("b55111eaa20ec06513ef10c18b7e2d6c4ec687e8")
+PROOF_COMMIT("795737719eaf552510c63ac325b33c31061a4f25")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -5256,6 +5256,12 @@ PROOF_ROW(
     "",
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
     "")
+PROOF_ROW(
+    "contDynamics/linearSysDT/simulateConstrained",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "without process noise: each state follows x+ = A x + B u + c from the one before with its "
+    "input in U, within 1e-3; how close the states come to the targets is not claimed")
 PROOF_ROW(
     "contDynamics/neurNetContrSys/neurNetContrSys",
     "",

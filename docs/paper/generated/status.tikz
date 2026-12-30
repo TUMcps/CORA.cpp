@@ -37,52 +37,52 @@
 \addplot[draw=none, forget plot] coordinates {(0,0) (0,5)};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:835,0) -- ([yshift=5.5pt]axis cs:835,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:636,0);
-\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:636,0) rectangle ([yshift=5.5pt]axis cs:686,0);
-\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:686,0) rectangle ([yshift=5.5pt]axis cs:784,0);
+\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:636,0) rectangle ([yshift=5.5pt]axis cs:708,0);
+\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:708,0) rectangle ([yshift=5.5pt]axis cs:784,0);
 \fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:784,0) rectangle ([yshift=5.5pt]axis cs:835,0);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:835,0) -- ([yshift=5.5pt]axis cs:835,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:835,0) {82\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:151,1) -- ([yshift=5.5pt]axis cs:151,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:835,0) {85\%};
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:157.394,1) -- ([yshift=5.5pt]axis cs:157.394,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,1) rectangle ([yshift=5.5pt]axis cs:90,1);
-\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:90,1) rectangle ([yshift=5.5pt]axis cs:106,1);
-\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:106,1) rectangle ([yshift=5.5pt]axis cs:126,1);
-\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:126,1) rectangle ([yshift=5.5pt]axis cs:151,1);
+\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:90,1) rectangle ([yshift=5.5pt]axis cs:120,1);
+\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:120,1) rectangle ([yshift=5.5pt]axis cs:132.394,1);
+\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:132.394,1) rectangle ([yshift=5.5pt]axis cs:157.394,1);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:151,1) -- ([yshift=5.5pt]axis cs:151,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:151,1) {70\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:79.3944,2) -- ([yshift=5.5pt]axis cs:79.3944,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,1) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:157.394,1) -- ([yshift=5.5pt]axis cs:157.394,1) [sharp corners] -- ([yshift=5.5pt]axis cs:0,1) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:157.394,1) {79\%};
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:82.7887,2) -- ([yshift=5.5pt]axis cs:82.7887,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,2) rectangle ([yshift=5.5pt]axis cs:28,2);
-\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:28,2) rectangle ([yshift=5.5pt]axis cs:51,2);
-\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:51,2) rectangle ([yshift=5.5pt]axis cs:67,2);
-\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:67,2) rectangle ([yshift=5.5pt]axis cs:79.3944,2);
+\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:28,2) rectangle ([yshift=5.5pt]axis cs:58,2);
+\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:58,2) rectangle ([yshift=5.5pt]axis cs:70.3944,2);
+\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:70.3944,2) rectangle ([yshift=5.5pt]axis cs:82.7887,2);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:79.3944,2) -- ([yshift=5.5pt]axis cs:79.3944,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:79.3944,2) {72\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,3) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:115.789,3) -- ([yshift=5.5pt]axis cs:115.789,3) [sharp corners] -- ([yshift=5.5pt]axis cs:0,3) -- cycle;
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,2) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:82.7887,2) -- ([yshift=5.5pt]axis cs:82.7887,2) [sharp corners] -- ([yshift=5.5pt]axis cs:0,2) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:82.7887,2) {82\%};
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,3) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:112.789,3) -- ([yshift=5.5pt]axis cs:112.789,3) [sharp corners] -- ([yshift=5.5pt]axis cs:0,3) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,3) rectangle ([yshift=5.5pt]axis cs:51,3);
 \fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:51,3) rectangle ([yshift=5.5pt]axis cs:63.3944,3);
-\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:63.3944,3) rectangle ([yshift=5.5pt]axis cs:103.394,3);
-\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:103.394,3) rectangle ([yshift=5.5pt]axis cs:115.789,3);
+\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:63.3944,3) rectangle ([yshift=5.5pt]axis cs:100.394,3);
+\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:100.394,3) rectangle ([yshift=5.5pt]axis cs:112.789,3);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,3) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:115.789,3) -- ([yshift=5.5pt]axis cs:115.789,3) [sharp corners] -- ([yshift=5.5pt]axis cs:0,3) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:115.789,3) {54\%};
-\begin{scope}\clip([yshift=-5.5pt]axis cs:0,4) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:217.789,4) -- ([yshift=5.5pt]axis cs:217.789,4) [sharp corners] -- ([yshift=5.5pt]axis cs:0,4) -- cycle;
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,3) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:112.789,3) -- ([yshift=5.5pt]axis cs:112.789,3) [sharp corners] -- ([yshift=5.5pt]axis cs:0,3) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:112.789,3) {57\%};
+\begin{scope}\clip([yshift=-5.5pt]axis cs:0,4) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:216.183,4) -- ([yshift=5.5pt]axis cs:216.183,4) [sharp corners] -- ([yshift=5.5pt]axis cs:0,4) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,4) rectangle ([yshift=5.5pt]axis cs:179,4);
 \fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:179,4) rectangle ([yshift=5.5pt]axis cs:191.394,4);
-\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:191.394,4) rectangle ([yshift=5.5pt]axis cs:205.394,4);
-\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:205.394,4) rectangle ([yshift=5.5pt]axis cs:217.789,4);
+\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:191.394,4) rectangle ([yshift=5.5pt]axis cs:203.789,4);
+\fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:203.789,4) rectangle ([yshift=5.5pt]axis cs:216.183,4);
 \end{scope}
-\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,4) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:217.789,4) -- ([yshift=5.5pt]axis cs:217.789,4) [sharp corners] -- ([yshift=5.5pt]axis cs:0,4) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:217.789,4) {90\%};
+\draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,4) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:216.183,4) -- ([yshift=5.5pt]axis cs:216.183,4) [sharp corners] -- ([yshift=5.5pt]axis cs:0,4) -- cycle;
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:216.183,4) {91\%};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,5) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:200,5) -- ([yshift=5.5pt]axis cs:200,5) [sharp corners] -- ([yshift=5.5pt]axis cs:0,5) -- cycle;
 \fill[fill=CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,5) rectangle ([yshift=5.5pt]axis cs:88,5);
-\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:88,5) rectangle ([yshift=5.5pt]axis cs:121,5);
-\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:121,5) rectangle ([yshift=5.5pt]axis cs:175,5);
+\fill[fill=CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:88,5) rectangle ([yshift=5.5pt]axis cs:123,5);
+\fill[fill=CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:123,5) rectangle ([yshift=5.5pt]axis cs:175,5);
 \fill[preaction={fill=CORAcolorReachSet2}, pattern=north east lines, pattern color=white] ([yshift=-5.5pt]axis cs:175,5) rectangle ([yshift=5.5pt]axis cs:200,5);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,5) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:200,5) -- ([yshift=5.5pt]axis cs:200,5) [sharp corners] -- ([yshift=5.5pt]axis cs:0,5) -- cycle;
-\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:200,5) {60\%};
+\node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:200,5) {62\%};
 \end{axis}
 \begin{axis}[at={(groups.south west)}, anchor=south west, height=3.0cm, width=0.50\linewidth-2.55cm, xmax=1100, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,5)};
