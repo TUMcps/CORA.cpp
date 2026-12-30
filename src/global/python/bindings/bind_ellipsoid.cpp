@@ -65,11 +65,14 @@ Ellipsoid::StripMeasurement strip_measurement_of(const py::handle &o) {
 Ellipsoid ellipsoid_of(const py::handle &o) { return py::cast<Ellipsoid>(o); }
 
 /// A Ellipsoid from Python arguments.
-auto aux_from_matrix(const py::object &Q, Tol tol) { return Ellipsoid(tensor_of(Q, "Q"), tol); }
+auto aux_from_matrix(const py::object &Q, Tol tol) {
+    return Ellipsoid(given(tensor_of(Q, "Q"), "Q"), tol);
+}
 
 /// A Ellipsoid from Python arguments.
 auto aux_from_center_matrix(const py::object &q, const py::object &Q, Tol tol) {
-    return Ellipsoid(point_of(q, "the center"), tensor_of(Q, "Q"), tol);
+    return Ellipsoid(given(point_of(q, "the center"), "the center"), given(tensor_of(Q, "Q"), "Q"),
+                     tol);
 }
 
 /// Ellipsoid `empty_mask` for Python.

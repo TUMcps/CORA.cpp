@@ -9,9 +9,11 @@ Each line: the name, the file, the audience (user or contributor), then the firs
 - [contributing](CONTRIBUTING.md) (contributor): How CORA.cpp is written and tested.
 - [architecture](architecture.md) (contributor): The design decisions of CORA.cpp: each paragraph below states one decision, how it is built, and where it lives.
 - [adding_an_algorithm](adding_an_algorithm.md) (user): An operation that takes an algorithm (`reach`, `simulate`, `verify`, `identify`, `conform`) runs a built-in one or one of your own.
+- [adding_a_set](adding_a_set.md) (user): A set class of your own, written in Python, works with the operations, the plots and the specifications of CORA++ like a built-in one.
 - [naming](naming.md) (user): CORA.cpp names things the way C++ and Python name them, and it keeps the meaning of CORA's names.
 - [cora-differences](cora-differences.md) (user): Where CORA.cpp deliberately differs from CORA's MATLAB code, because CORA's result is wrong or unsound, or lists the same set in the order of the CORALean oracle.
 - [backend](backend.md) (user): A backend lets sets, systems and networks run on another array library.
+- [linear_programs](linear_programs.md) (user): Many operations on sets solve small linear programs with CORA++'s own solver (`cora.linprog`); this page says when the answers are checked, how to plug in a solver of your own, and where an answer is used without a check.
 - [tensor](tensor.md) (user): `cora::Tensor` is the one array type that sets, systems and networks are written against.
 - [conformance](conformance.md) (user): Reachset conformance asks whether the reachable sets of a model hold every behaviour measured on the real system (checking, CORA's `isconform`), and which uncertain sets make them do so at least cost (synthesis, CORA's `conform`).
 - [nn_training](nn_training.md) (user): CORA.cpp trains the dense networks it verifies, with the six methods of CORA's `train.m`: point-based training, set-based training (Koller, Ladner, Althoff, TMLR 2025), PGD adversarial training (`madry`), interval bound propagation (`gowal`), `trades` and `sabr`.

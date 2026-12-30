@@ -578,7 +578,7 @@ class LinearSys : public ContDynamics {
     /// disturbance and noise in the sets of the problem. `specs` are over the output space.
     VerifyResult verify(const ReachProblem<> &problem,
                         const std::vector<specification::Specification> &specs,
-                        const alg::LinearVerify &alg) const;
+                        const alg::LinearVerify &alg = {}) const;
 
     /// The same with the algorithm named `name` (cora::choices("LinearSys.verify", "alg")) and its
     /// options by name.

@@ -59,8 +59,7 @@ alg::LinearReach linear_reach_algorithm(const std::string &name, py::dict kwargs
 py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
     // CanonicalForm -------------------------------------------------------------------------------
 
-    py::class_<CanonicalForm> canonical(m, "CanonicalForm",
-                                        "A system in canonical form with its input.");
+    py::class_<CanonicalForm> canonical(m, "CanonicalForm", docs::CanonicalForm);
     canonical.def_readonly("U", &CanonicalForm::U, docs::CanonicalForm_U)
         .def_property_readonly(
             "u", [](const CanonicalForm &c) { return matrix(c.u); }, docs::CanonicalForm_u)
@@ -160,7 +159,7 @@ auto aux_from_matrices(const Array &A, const py::object &B, const py::object &C,
 #endif
         if (custom_backward)
             CORA_FAIL(Error::install, "custom_backward needs the torch build");
-        return matrix_of(o, what);
+        return given(matrix_of(o, what), what);
     };
     // every term is optional; an offset is a vector
     const auto term = [&](const py::object &o, const char *what) {
@@ -339,8 +338,7 @@ auto aux_reach_backward(const LinearSys &sys, const Polytope &target_set, double
 auto aux_verify(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     // verify needs the specifications
     const LinearSys &sys = py::cast<const LinearSys &>(self);
-    const std::vector<Specification> specs =
-        py::cast<std::vector<Specification>>(required(kwargs, "specs"));
+    const std::vector<Specification> specs = specifications_of(kwargs, "specs");
     return run_with_kwargs<ReachProblem<>, alg::LinearVerify>(
         self, "verify", args, kwargs, {"specs"},
         [&](const ReachProblem<> &p, const alg::LinearVerify &a) {
@@ -359,6 +357,14 @@ auto aux_identify(const Trajectory &trajectories, const std::string &alg,
     return LinearSys::identify(trajectories, step_algorithm<alg::LinearIdentify>(alg, options));
 }
 
+/// The text of a FalsifyResult.
+std::string aux_falsify_text(const FalsifyResult &r) {
+    return std::string("FalsifyResult(") +
+           (r.falsified ? "falsified: r.run violates the specification"
+                        : "no violation found, which proves nothing") +
+           ", robustness " + shortest(r.robustness) + ")";
+}
+
 } // namespace
 
 
@@ -374,13 +380,16 @@ void bind_linear_sys(py::module_ &m) {
             "u", [](const FalsifyRun &r) { return matrix(r.u); }, docs::FalsifyRun_u)
         .def_property_readonly(
             "tu", [](const FalsifyRun &r) { return values(r.tu); }, docs::FalsifyRun_tu);
-    py::class_<FalsifyResult>(m, "FalsifyResult", docs::FalsifyResult)
+    py::class_<FalsifyResult> falsify_result(m, "FalsifyResult", docs::FalsifyResult);
+    def_no_truth_value(falsify_result, "ask r.falsified; False means that no violation was found, "
+                                       "not that there is none");
+    falsify_result.def("__repr__", &aux_falsify_text)
         .def_readonly("falsified", &FalsifyResult::falsified, docs::FalsifyResult_falsified)
         .def_readonly("robustness", &FalsifyResult::robustness, docs::FalsifyResult_robustness)
         .def_readonly("n_const_inp", &FalsifyResult::n_const_inp, docs::FalsifyResult_n_const_inp)
         .def_readonly("run", &FalsifyResult::run, docs::FalsifyResult_run);
     py::class_<LinearSys, ContDynamics> cls(m, "LinearSys", docs::LinearSys);
-    canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
+    canonical.def_readonly("sys", &CanonicalForm::sys, docs::CanonicalForm_sys);
 
 
     // Construction --------------------------------------------------------------------------------

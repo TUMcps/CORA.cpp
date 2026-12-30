@@ -197,7 +197,8 @@ std::vector<const DocRecord *> aux_run_of(const std::string &name, const DocReco
 
 /// The kind and name of a topic, the name, or its rest without leading namespaces; empty if none.
 std::pair<std::string, std::string> aux_known_rest(const std::vector<std::string> &parts) {
-    if (parts.size() == 1 && parts[0] == "register") {
+    const std::vector<std::string> pages = topics();
+    if (parts.size() == 1 && std::find(pages.begin(), pages.end(), parts[0]) != pages.end()) {
         return {"topic", parts[0]};
     }
     for (std::size_t from = 0; from < parts.size(); ++from) {
@@ -404,6 +405,48 @@ std::optional<Resolved> aux_call_or_method(const std::string &name, std::size_t 
                               : Resolved{"several", name, having, ""};
 }
 
+
+// Other spellings ---------------------------------------------------------------------------------
+
+/// The page "onnx".
+constexpr const char *kOnnxPage =
+    "Verify a neural network from an ONNX file against a property from a VNN-LIB file (Python, "
+    "with "
+    "the package onnx installed):\n\n"
+    "  result = cora.nn.verify_instance(\"net.onnx\", \"prop.vnnlib\", timeout=60)\n"
+    "  result.status    # \"unsat\" (verified), \"sat\" (a counterexample: result.x, result.y) or "
+    "\"unknown\"\n\n"
+    "Its options: cora.help(\"NnVerifyOptions\"). A network built layer by layer: "
+    "cora.help(\"NeuralNetwork\").\n";
+
+/// What a name written as in MATLAB is, `name` being `raw` with dots; none if it is none.
+std::optional<Resolved> aux_matlab_name(const std::string &raw, const std::string &name) {
+    const std::string library = library_spelling(name);
+    if (library == name) {
+        return std::nullopt;
+    }
+    const std::vector<std::string> parts = aux_parts(library);
+    const auto [kind, rest] = aux_known_any_case(parts);
+    if (!kind.empty()) {
+        return Resolved{kind, rest, {}, raw};
+    }
+    // a member that the class inherits
+    std::optional<Resolved> found =
+        aux_call_or_method(aux_join(aux_class_case(parts), 0), parts.size());
+    if (found) {
+        found->spelled = raw;
+    }
+    return found;
+}
+
+/// What a name is that is no known one: as in MATLAB, a call name of a message, or a bare method
+/// name of one class or several; none if it is none. It has `n` parts.
+std::optional<Resolved> aux_other_name(const std::string &raw, const std::string &name,
+                                       std::size_t n) {
+    const std::optional<Resolved> found = aux_matlab_name(raw, name);
+    return found ? found : aux_call_or_method(name, n);
+}
+
 } // namespace
 
 
@@ -491,7 +534,12 @@ std::string first_sentence(const std::string &text) {
 
 std::vector<std::string> topics() {
     // 1. the pages that are no name of the library
-    return {"register"};
+    return {"register", "onnx"};
+}
+
+std::string topic_text(const std::string &topic) {
+    // 1. the one that is only text
+    return topic == "onnx" ? kOnnxPage : "";
 }
 
 Resolved resolve(const std::string &raw, const std::string &who) {
@@ -503,8 +551,8 @@ Resolved resolve(const std::string &raw, const std::string &who) {
     if (!kind.empty()) {
         return {kind, rest, {}, aux_other_spelling(raw, name, rest) ? raw : ""};
     }
-    // 3. a call name of a message, else a bare method name: one class that has it, or several
-    if (const std::optional<Resolved> found = aux_call_or_method(name, parts.size()); found) {
+    // 3. a name as in MATLAB's CORA, a call name of a message, or a bare method name
+    if (const std::optional<Resolved> found = aux_other_name(raw, name, parts.size()); found) {
         return *found;
     }
     // 4. else the closest topic, module or name

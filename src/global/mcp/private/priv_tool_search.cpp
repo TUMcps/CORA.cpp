@@ -2,23 +2,25 @@
 //
 // The index holds every name of help (help_names) with its kind, module, class, summary, guarantee
 // and differentiability, read from help_json at the first call and kept. A name matches when its
-// name or summary holds every word of the query (case ignored) and it passes the filters; the
-// names whose name holds every word come first, an exact name before them, then the order of
-// help_names. The result counts all matches and lists at most `limit` of them.
+// name or summary holds every word of the query (case and endings ignored) and it passes the
+// filters; the names whose name holds every word come first, an exact name before them, then the
+// order of help_names. If no name holds every word, those that hold at least half of them match,
+// the ones that miss the fewest first, and a note says so. The result counts all matches and lists
+// at most `limit` of them.
 //
 // Syntax:
 //           tool = priv_tool_search();
 //
 // Outputs:
 //           tool - the tool search: {query, kind, module, class, guarantee, proof, limit} ->
-//             {count, results: [{name, kind, module, class, summary, guarantee, differentiable,
-//             proof}]}
+//             {count, note, results: [{name, kind, module, class, summary, guarantee,
+//             differentiable, proof}]}
 //
 // See also: priv.h, cora/global/help.h
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   21-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -29,6 +31,7 @@
 #include "cora/global/help.h"
 #include "cora/global/json.h"
 #include "cora/global/mcp.h"
+#include "global/help_text.h"
 #include "global/mcp/private/priv.h"
 #include "global/proof_of.h"
 
@@ -129,18 +132,52 @@ bool aux_passes(const Json &entry, const Json &arguments) {
     return found;
 }
 
-/// How an entry matches the words: 0 the exact name, 1 every word in the name, 2 every word in
-/// the name or the summary, 3 no match.
+/// The rank of an entry that matches too few words.
+constexpr int kNoMatch = 1 << 20;
+
+/// The word without the ending of a plural or of a verb, so that "programs" finds "program" and
+/// "solver" finds "solve".
+std::string aux_stem(const std::string &word) {
+    for (const std::string ending : {"ing", "ers", "er", "s"}) {
+        if (word.size() >= ending.size() + 4 && word.ends_with(ending)) {
+            return word.substr(0, word.size() - ending.size());
+        }
+    }
+    return word;
+}
+
+/// The query with each name in camelCase as the library spells it (docs/naming.md).
+std::string aux_library_words(const std::string &query) {
+    std::string out;
+    std::istringstream split(query);
+    for (std::string w; split >> w;) {
+        const bool camel = std::any_of(w.begin() + 1, w.end(),
+                                       [](unsigned char c) { return std::isupper(c) != 0; }) &&
+                           std::islower(static_cast<unsigned char>(w[0])) != 0;
+        out += (out.empty() ? "" : " ") + (camel ? detail::library_spelling(w) : w);
+    }
+    return out;
+}
+
+/// How an entry matches the words: 0 the exact name, 1 every word in the name, 2 every word in the
+/// name or the summary, 2 + 100 k - j if k words are missing (at most half of them) and j stand in
+/// the name; else kNoMatch.
 int aux_rank(const Json &entry, const std::string &query, const std::vector<std::string> &words) {
     const std::string name = aux_lower(entry["name"].text);
     const std::string summary = aux_lower(entry["summary"].text);
-    bool in_name = true, anywhere = true;
+    int in_name = 0, missing = 0;
     for (const std::string &w : words) {
-        in_name = in_name && name.find(w) != std::string::npos;
-        anywhere =
-            anywhere && (name.find(w) != std::string::npos || summary.find(w) != std::string::npos);
+        const bool named = name.find(w) != std::string::npos;
+        in_name += named ? 1 : 0;
+        missing += named || summary.find(w) != std::string::npos ? 0 : 1;
     }
-    return name == query ? 0 : in_name ? 1 : anywhere ? 2 : 3;
+    const int asked = static_cast<int>(words.size());
+    if (name == query || in_name == asked) {
+        return name == query ? 0 : 1;
+    }
+    return 2 * missing > asked ? kNoMatch
+           : missing == 0      ? 2
+                               : 2 + 100 * missing - std::min(in_name, 99);
 }
 
 /// The result of a search of the index.
@@ -148,30 +185,36 @@ Json aux_search(const std::vector<Json> &entries, const Json &arguments) {
     aux_known_status(priv_argument(arguments, "proof"));
     const Json query = priv_argument(arguments, "query");
     const Json limit = priv_argument(arguments, "limit");
-    const std::string lowered = aux_lower(query.kind == Json::Kind::string ? query.text : "");
+    const std::string lowered =
+        aux_lower(query.kind == Json::Kind::string ? aux_library_words(query.text) : "");
     std::vector<std::string> words;
     std::istringstream split(lowered);
     for (std::string w; split >> w;) {
-        words.push_back(w);
+        words.push_back(aux_stem(w));
     }
     // the matches by rank, in the order of the index within one rank
     std::vector<std::pair<int, std::size_t>> matches;
     for (std::size_t i = 0; i < entries.size(); ++i) {
         const int rank = aux_rank(entries[i], lowered, words);
-        if (rank < 3 && aux_passes(entries[i], arguments)) {
+        if (rank < kNoMatch && aux_passes(entries[i], arguments)) {
             matches.emplace_back(rank, i);
         }
     }
     std::sort(matches.begin(), matches.end());
+    // names that miss a word only where no name holds every word
+    const bool partly = !matches.empty() && matches.front().first > 2;
+    std::erase_if(matches, [partly](const auto &m) { return !partly && m.first > 2; });
     const int64_t most =
         limit.kind == Json::Kind::number ? std::clamp<int64_t>(limit.integer(), 1, 500) : 20;
     Json results = Json::array();
     for (std::size_t k = 0; k < matches.size() && static_cast<int64_t>(k) < most; ++k) {
         results.push(entries[matches[k].second]);
     }
-    return Json::object()
-        .set("count", static_cast<int64_t>(matches.size()))
-        .set("results", results);
+    Json out = Json::object().set("count", static_cast<int64_t>(matches.size()));
+    if (partly) {
+        out.set("note", "no name holds every word: these hold at least half of them");
+    }
+    return out.set("results", results);
 }
 
 } // namespace

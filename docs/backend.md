@@ -50,6 +50,8 @@ On every other backend the check is off by default: the answers are the solver's
 The setting is `"auto"` (that default), `"on"` or `"off"`: `with cora.linprog_check("on"):`
 (`LinProgCheckScope` in C++), `cora.set_default_linprog_check`, or `CORACPP_LINPROG_CHECK`. `"auto"`
 reads this thread's backend (`cora.backend`, `set_default_backend`), not the one of a set's tensors.
+[linear_programs.md](linear_programs.md) lists where an answer is used without the check, and how to plug
+in a solver of your own.
 
 **What the core must agree with.** The lean backend is the reference: it computes in the order of
 operations of the CORALean oracle, and every other backend agrees with it as the `agreement` column of

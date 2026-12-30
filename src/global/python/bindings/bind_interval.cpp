@@ -52,7 +52,7 @@ std::vector<Interval> intervals_of(const py::list &items) {
 /// A Interval from Python arguments.
 auto aux_from_bounds(const Array &inf, const Array &sup) {
     // an interval from its bounds
-    return Interval(point_of(inf, "inf"), point_of(sup, "sup"));
+    return Interval(given(point_of(inf, "inf"), "inf"), given(point_of(sup, "sup"), "sup"));
 }
 
 /// Interval `matrix` for Python.

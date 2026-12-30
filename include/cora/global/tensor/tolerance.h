@@ -277,6 +277,9 @@ inline constexpr int64_t kSubsetBlock = int64_t{1} << 22;      ///< entries per 
 inline constexpr double kSimplexPivot = 1e-9;    ///< smallest usable tableau entry in a ratio test
 inline constexpr double kSimplexOptimal = 1e-9;  ///< reduced costs above -this are optimal
 inline constexpr double kSimplexFeasible = 1e-8; ///< relative phase-1 residual that is feasible
+/// The relative violation of a row, and gap of the value to its proved bound, up to which the
+/// answer of a linear program solver of one's own is taken.
+inline constexpr double kLinProgForeign = 1e-6;
 /// The relative spread of a factor range that counts as one point.
 inline constexpr double kNullSpaceSpread = 1e-12;
 inline constexpr double kSimplexTie = 1e-12;    ///< relative gap under which two ratios tie

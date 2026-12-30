@@ -143,6 +143,13 @@ std::optional<Violation> aux_first_violation_of(const std::vector<Specification>
                                           : py::cast<std::vector<double>>(time));
 }
 
+/// Specification(S) says not whether S is safe or unsafe: refused, with the two ways.
+Specification aux_without_kind(const py::args & /*args*/, const py::kwargs & /*kwargs*/) {
+    CORA_FAIL(Error::wrong_value,
+              "say what the set is: Specification.safe_set(S), which must hold the "
+              "states, or Specification.unsafe_set(S), which they must avoid");
+}
+
 } // namespace
 
 
@@ -162,6 +169,7 @@ void bind_specification(py::module_ &m) {
 
     py::class_<Specification> cls(m, "Specification", docs::Specification);
 
+    cls.def(py::init(&aux_without_kind), docs::Specification);
     cls.def_static(
            "safe_set", [](const py::object &S) { return Specification::safe_set(set_of(S)); },
            py::arg("S"), docs::Specification_safe_set)

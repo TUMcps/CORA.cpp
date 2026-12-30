@@ -49,8 +49,8 @@ namespace {
 /// A PolyZonotope from Python arguments.
 auto aux_from_generators(const py::object &c, const py::object &G, const py::object &GI,
                          const py::object &E, const py::object &id) {
-    const Tensor center = point_of(c, "the center");
-    const Tensor dependent = generators_from_python(G, center, "G");
+    const Tensor center = given(point_of(c, "the center"), "the center");
+    const Tensor dependent = given(generators_from_python(G, center, "G"), "G");
     const auto h = std::size_t(dependent.shape()[0]);
     // the exponents, and new identifiers unless they are given
     Exponents exps = exponents_from_python(E, h);
@@ -61,7 +61,7 @@ auto aux_from_generators(const py::object &c, const py::object &G, const py::obj
     } else {
         ids = py::cast<std::vector<int64_t>>(id);
     }
-    return PolyZonotope(center, dependent, generators_from_python(GI, center, "GI"),
+    return PolyZonotope(center, dependent, given(generators_from_python(GI, center, "GI"), "GI"),
                         std::move(exps), std::move(ids));
 }
 

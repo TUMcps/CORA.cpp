@@ -68,11 +68,13 @@ auto aux_from_constraints(const py::object &c, const py::object &G, const py::ob
                   "give the constraint matrix and the offset together");
     }
     if (A.is_none()) {
-        return ConZonotope(point_of(c, "the center"), tensor_of(G, "G"));
+        return ConZonotope(given(point_of(c, "the center"), "the center"),
+                           given(tensor_of(G, "G"), "G"));
     }
     // the set with its constraints
-    return ConZonotope(point_of(c, "the center"), tensor_of(G, "G"), tensor_of(A, "A"),
-                       point_of(b, "b"));
+    return ConZonotope(given(point_of(c, "the center"), "the center"),
+                       given(tensor_of(G, "G"), "G"), given(tensor_of(A, "A"), "A"),
+                       given(point_of(b, "b"), "b"));
 }
 
 /// ConZonotope `approximate_bounds` for Python.

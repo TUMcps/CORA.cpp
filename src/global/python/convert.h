@@ -33,6 +33,7 @@
 #include "cora/global/backend/host.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -116,11 +117,20 @@ inline std::shared_ptr<const void> keep_alive(const py::handle &o) {
     });
 }
 
+/// Refuses complex numbers: numpy would drop the imaginary part with a mere warning.
+inline void refuse_complex(const py::handle &o) {
+    if (py::isinstance<py::array>(o) && py::cast<py::array>(o).dtype().kind() == 'c') {
+        CORA_FAIL(Error::wrong_value, "complex numbers are not supported: give the real part, or "
+                                      "the real and the imaginary part as two rows");
+    }
+}
+
 /// A numpy array (or a list) as a host tensor over the array's memory, without a copy; a copy
 /// only for an array that is not C-contiguous or not float64/float32. `column` makes a 1-D array
 /// a column.
 inline Tensor host_tensor(const py::handle &o, bool column) {
     const uint8_t id = backend().id() == backend_id::lean ? backend_id::lean : backend_id::eigen;
+    refuse_complex(o);
     py::array a = py::array::ensure(o);
     if (!a) {
         CORA_FAIL(Error::wrong_value, "expected a numpy array");
@@ -196,6 +206,7 @@ inline std::optional<Tensor> as_tensor(const py::handle &o) {
     }
     if (py::isinstance<py::array>(o) || py::isinstance<py::list>(o) ||
         py::isinstance<py::tuple>(o)) {
+        refuse_complex(o);
         const py::array a = py::array_t<double, py::array::forcecast>::ensure(o);
         if (!a || a.ndim() == 0) {
             return std::nullopt;
@@ -223,6 +234,7 @@ inline Tensor point_of(const py::handle &o, const char *what) {
     if (py::isinstance<py::array>(o) || py::isinstance<py::list>(o) ||
         py::isinstance<py::tuple>(o) || py::isinstance<py::float_>(o) ||
         py::isinstance<py::int_>(o)) {
+        refuse_complex(o);
         py::array a = py::array_t<double, py::array::forcecast>::ensure(o);
         if (a && a.ndim() >= 1) {
             return host_tensor(o, false);
@@ -277,6 +289,27 @@ inline Tensor tensor_of(const py::handle &o, const char *what) {
         return *t;
     }
     CORA_FAIL(Error::wrong_value, std::string(what) + " must be a numpy array or a torch tensor");
+}
+
+/// The numbers that define an object of the user, without NaN: found later, a NaN shows as a
+/// failed step or an unbounded set. Read while the inputs are checked, up to 10000 numbers: a
+/// larger array enters without a copy, and reading it would cost more than the call.
+inline Tensor given(Tensor t, const char *what) {
+    if (checks_enabled() && t.numel() > 0 && t.numel() <= 10000 && t.isnan().max().item() > 0) {
+        CORA_FAIL(Error::wrong_value, std::string(what) + " holds NaN");
+    }
+    return t;
+}
+
+/// The numbers of an array row by row, none for None.
+inline std::vector<double> numbers_of(const py::object &o, const char *what) {
+    return o.is_none() ? std::vector<double>() : point_of(o, what).data();
+}
+
+/// The rows of a matrix with n columns as an array (m, n).
+inline py::array_t<double> matrix_array(const std::vector<double> &A, int n) {
+    const py::ssize_t rows = n > 0 ? py::ssize_t(A.size()) / n : 0;
+    return py::array_t<double>({rows, py::ssize_t(n)}, A.data());
 }
 
 /// A matrix (rows, cols) from Python as it is: a torch tensor, a numpy array or a list of rows.

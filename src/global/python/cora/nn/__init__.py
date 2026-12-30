@@ -6,9 +6,10 @@ layers, one class per layer (`Linear`, `Conv2d`, `BatchNorm`, ...) and per activ
 `verify_strategies` and `vnncomp_options` run and describe its verification;
 `OptimizerOptions`, `Loss` and `make_loss` train it. The modules of this package read the files of
 VNN-COMP: `cora.nn.vnnlib` (properties), `cora.nn.onnx_network` (ONNX networks), `cora.nn.verify`
-(an instance into the verifier), `cora.nn.counterexample`, ... Reinforcement learning stands in
-`cora.nn.rl`. The training losses, `Loss`, `make_loss` and the custom batch evaluations need a build
-with libtorch: this module imports without it, and reading one of these names says so.
+(an instance into the verifier; `verify_instance` takes the two files),
+`cora.nn.counterexample`, ... Reinforcement learning stands in `cora.nn.rl`. The training losses,
+`Loss`, `make_loss` and the custom batch evaluations need a build with libtorch: this module imports
+without it, and reading one of these names says so.
 
     from cora.nn import NeuralNetwork, ReLU
 
@@ -65,6 +66,7 @@ from .._cora import (
     vnncomp_options,
 )
 from .._home import adopt, torch_only
+from .instance import verify_instance
 
 
 __all__ = [
@@ -104,6 +106,7 @@ __all__ = [
     "OptimizerOptions",
     "cora_vnncomp_options",
     "rl",
+    "verify_instance",
     "verify_strategies",
     "vnncomp_options",
 ]

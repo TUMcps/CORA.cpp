@@ -3,7 +3,7 @@
 // Three levels, so that a long doc never floods the assistant's context. Without a name: the text
 // of AGENTS.md (the guide for AI assistants that scripts/gen_agents_guide.py writes from the help
 // registry), followed by the list of the project docs of docs/index.md (name, audience, size,
-// summary). With a name: a short doc (at most 150 lines) whole, a longer one as its table of
+// summary). With a name: a short doc (at most 165 lines) whole, a longer one as its table of
 // contents (each heading with its level and the size of its section in lines). With a name and a
 // section: that section with its subsections, the section matched on its heading (case ignored;
 // an exact heading first, else a unique prefix). An unknown name or section raises
@@ -53,7 +53,7 @@ namespace {
 // Files -------------------------------------------------------------------------------------------
 
 /// The longest doc that comes back whole; a longer one comes as its table of contents.
-constexpr int64_t whole_lines = 150;
+constexpr int64_t whole_lines = 165;
 
 /// The text of a file of the data folders, its line ends as LF; Error::file_not_found with the
 /// folders searched if none has it.

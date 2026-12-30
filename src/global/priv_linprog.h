@@ -51,6 +51,18 @@ namespace cora::detail {
 std::vector<LinProgResult> priv_linprog_simplex(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs);
 
+/// The solver of one's own in force on this thread, null for the built-in one.
+const LinProgSolver *priv_linprog_solver();
+
+/// The answers of a solver of one's own to the costs, with the values of their points. An answer
+/// whose point misses a row or bound claims nothing; one of the wrong size raises
+/// Error::wrong_value.
+std::vector<LinProgResult> priv_linprog_foreign(const LinProgSolver &solver, const LinProg &lp,
+                                                const std::vector<std::vector<double>> &costs);
+
+/// Whether the exact check confirms a checked answer: a bound at its value, or emptiness.
+bool priv_linprog_confirmed(const LinProgResult &r);
+
 /// Sets lower, upper, feasible and empty of the answers where an exact check proves them.
 void priv_linprog_certify(const LinProg &lp, const std::vector<std::vector<double>> &directions,
                           const std::vector<double> *G, const std::vector<double> *c,

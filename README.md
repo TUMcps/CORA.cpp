@@ -80,11 +80,68 @@ ctest --preset core
 - Linux and WSL2 also have `scripts/setup_local.sh` (a conda environment). In VS Code, open an example
   and press `F5`.
 
+## Quickstart
+
+Python:
+
+```python
+import numpy as np
+from cora.dynamics import LinearSys
+from cora.sets import Interval, Zonotope
+from cora.specification import Specification
+
+X0 = Zonotope([1, 1], 0.1 * np.eye(2))    # center, then one generator per row (MATLAB: one per column)
+sys = LinearSys([[-1, -4], [4, -1]])
+
+R = sys.reach(initial_set=X0, t_final=5, time_step=0.05)
+R.plot()
+
+safe = Specification.safe_set(Interval([-2, -2], [2, 2]))
+print(sys.verify(initial_set=X0, t_final=5, specs=safe).verified)    # True
+```
+
+C++, with `find_package(CORA REQUIRED)` and `target_link_libraries(app PRIVATE CORA::cora)` in the `CMakeLists.txt`
+(after `cmake --install`):
+
+```cpp
+#include <cora/dynamics/linear_sys/linear_sys.h>
+#include <cora/sets/interval/interval.h>
+#include <cora/sets/zonotope/zonotope.h>
+#include <cora/specification/specification.h>
+
+#include <iostream>
+
+int main() {
+    using namespace cora;
+    // center, then one generator per row
+    const sets::Zonotope X0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    const dynamics::LinearSys sys(Tensor({{-1.0, -4.0}, {4.0, -1.0}}));
+    const auto safe = specification::Specification::safe_set(
+        sets::Interval(Tensor({-2.0, -2.0}), Tensor({2.0, 2.0})));
+
+    const auto res = sys.verify({.initial_set = X0, .t_final = 5}, {safe});
+    std::cout << (res.verified ? "verified" : "not verified") << "\n";
+}
+```
+
+A neural network from an ONNX file and a property from a VNN-LIB file (needs `pip install onnx`):
+
+```python
+import cora
+
+result = cora.nn.verify_instance("network.onnx", "property.vnnlib", timeout=60)
+print(result.status)    # "unsat" (verified), "sat" (a counterexample) or "unknown"
+```
+
+Coming from CORA in MATLAB: [docs/naming.md](docs/naming.md) lists the names, and `cora.help("reduce")` takes them too.
+
 ## Examples and Help
 
 Examples can be found in `./examples`. In Python, `cora.help()` gives an overview of what is available, and e.g. `cora.help(LinearSys.reach)` explains one function, including the algorithms you can choose and their options.
 
-Advanced users can also define their own [algorithms](docs/adding_an_algorithm.md) and [backends](docs/backend.md).
+`cora.settings()` lists every global setting.
+
+Advanced users can also define their own [algorithms](docs/adding_an_algorithm.md), [set classes](docs/adding_a_set.md), [backends](docs/backend.md) and [solvers of linear programs](docs/linear_programs.md).
 
 ## Connection to CORALean
 
