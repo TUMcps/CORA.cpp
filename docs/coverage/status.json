@@ -1634,7 +1634,7 @@
   "specification/onlineAnalyzerNode/propagate": "oracle",
   "specification/onlineAnalyzerNode/setPropagated": "oracle",
   "specification/onlineAnalyzerNode/toStr": "property",
-  "specification/onlineReachSetAnalyzer/forcePropagation": "property",
+  "specification/onlineReachSetAnalyzer/forcePropagation": "oracle",
   "specification/onlineReachSetAnalyzer/getVerdict": "oracle",
   "specification/onlineReachSetAnalyzer/observeSet": "oracle",
   "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer": "oracle",

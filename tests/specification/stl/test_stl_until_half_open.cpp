@@ -4,7 +4,8 @@
 // Signals of one value per step, switching where the left operand fails exactly at the witness, and
 // random formulas on random ones: the trace check, evaluate_signal, the finite until, the
 // robustness and its encoding give what a direct evaluation on the samples gives; the sound methods
-// on the reachable set of the same signal never claim more.
+// on the reachable set of the same signal never claim more. The online analyzer on observations
+// that leave the left operand false or unknown at one instant.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
@@ -17,6 +18,7 @@
 // PROPERTY: specification/@stl/robustness.m
 // PROPERTY: specification/@stl/gradientRobustness.m
 // PROPERTY: specification/signals/@finiteSignal/until.m
+// PROPERTY: specification/onlineAnalyzerNode.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -26,13 +28,17 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
+#include "cora/specification/atomic_proposition.h"
 #include "cora/specification/finite_signal.h"
+#include "cora/specification/four_valued.h"
 #include "cora/specification/kleene.h"
+#include "cora/specification/online_reach_set_analyzer.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
 #include "testing.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <string>
 #include <utility>
@@ -288,10 +294,45 @@ void random_cases(const std::string &b) {
           b + ": the sound methods show some");
 }
 
+/// One observation: the box [lo, hi] of (x1, x2) over the times I.
+struct Observation {
+    StlInterval I;
+    std::vector<double> lo, hi;
+};
+
+/// The verdict of the analyzer of phi after the observations.
+FourValued verdict(const Stl &phi, const std::vector<Observation> &obs) {
+    OnlineReachSetAnalyzer a(phi);
+    for (const Observation &o : obs) {
+        a.observe_set(Set(Interval(test::vec({o.lo[0], o.lo[1]}), test::vec({o.hi[0], o.hi[1]}))),
+                      o.I);
+    }
+    return a.get_verdict();
+}
+
+/// The analyzer reads until half-open too: p false or unknown at the single instant 0.
+void analyzer(const std::string &b) {
+    const Set unit = Set(Interval(test::vec({-1.0}), test::vec({1.0})));
+    const Stl p = Stl::proposition("p", AtomicProposition(unit, std::vector<int64_t>{0}));
+    const Stl q = Stl::proposition("q", AtomicProposition(unit, std::vector<int64_t>{1}));
+    const Stl phi = p.until(q, StlInterval(0, 3));
+    const StlInterval at0(0, 0);
+    // p false at 0 alone and q not there: false at once
+    const std::vector<Observation> ended{{at0, {2.0, 2.0}, {3.0, 3.0}}};
+    check(verdict(phi, ended) == FourValued::false_, b + ": analyzer, p false at the instant 0");
+    check(verdict(~phi, ended) == FourValued::true_, b + ": analyzer, its negation");
+    // unknown as each refinement; & and | of the four-valued signals would leave inconclusive
+    const std::vector<Observation> open{{at0, {0.5, 2.0}, {1.5, 3.0}},
+                                        {StlInterval(0, 1, false, false), {0.0, 2.0}, {0.5, 3.0}},
+                                        {StlInterval(1, 2, true, false), {0.0, 0.5}, {0.5, 1.5}}};
+    check(verdict(phi, open) == FourValued::unknown, b + ": analyzer, p unknown at the instant 0");
+}
+
 void run(const std::string &b) {
     switches(b);
     gradient(b);
     instants(b);
+    analyzer(b);
     random_cases(b);
 }
 
