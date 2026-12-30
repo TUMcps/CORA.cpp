@@ -18,6 +18,7 @@ from pathlib import Path
 
 import cora
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import customizable  # noqa: E402  a script of the repository
 

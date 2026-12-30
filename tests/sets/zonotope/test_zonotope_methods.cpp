@@ -1,4 +1,4 @@
-// test_zonotope_register_reduction - own order reductions by name, and the table of the methods
+// test_zonotope_methods - own order reductions by name, and the table of the methods
 
 // Authors:       Claude Opus 5.6
 // Written:       30-December-2026
@@ -11,10 +11,11 @@
 #include "cora/global/help.h"
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
-#include "cora/sets/zonotope/register_reduction.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <functional>
 #include <string>
 
 using namespace cora;
@@ -34,9 +35,9 @@ Zonotope aux_zonotope() {
 /// An own method is found by its name, listed, and replaced only where asked for.
 void own_method() {
     const Zonotope Z = aux_zonotope();
-    register_reduction("test_box",
-                       [](const Zonotope &S, int /*order*/) { return S.interval().zonotope(); },
-                       {"the box", {}, "here", "C++", ""});
+    methods::zonotope_reduce().add("test_box",
+                                   [](const Zonotope &S) { return S.interval().zonotope(); },
+                                   {"the box", {}, "here", "C++", "", "outer"});
     // by its name, and in the table
     const Zonotope box = Z.reduce("test_box", 1);
     check(box.nr_generators() == 2 && box.interval().sup().data() == Z.interval().sup().data(),
@@ -45,13 +46,15 @@ void own_method() {
     check(all.at("test_box").description == "the box" && all.at("girard").is_default,
           "it stands in the table beside the built-in ones");
     // a taken name, with the checks on and off
-    const Reduction same = [](const Zonotope &S, int order) { return S.reduce(order); };
-    check(test::raises([&] { register_reduction("test_box", same); }, Error::wrong_value),
-          "a taken name is refused");
-    check(test::raises([&] { register_reduction("girard", same, {}, true); }, Error::wrong_value),
+    const auto same = [](const Zonotope &S, int order) { return S.reduce(order); };
+    check(
+        test::raises([&] { methods::zonotope_reduce().add("test_box", same); }, Error::wrong_value),
+        "a taken name is refused");
+    check(test::raises([&] { methods::zonotope_reduce().add("girard", same, {}, true); },
+                       Error::wrong_value),
           "a built-in one is never replaced");
     const ChecksScope off(false);
-    register_reduction("test_box", same, {}, true);
+    methods::zonotope_reduce().add("test_box", same, {}, true);
     check(Z.reduce("test_box", 2).nr_generators() == 4, "an own one is replaced where asked for");
 }
 
@@ -59,15 +62,22 @@ void own_method() {
 void refused() {
     const Zonotope Z = aux_zonotope();
     // too many generators, another dimension
-    register_reduction("test_nothing", [](const Zonotope &S, int /*order*/) { return S; });
+    methods::zonotope_reduce().add("test_nothing",
+                                   [](const Zonotope &S, int /*order*/) { return S; });
     check(test::raises([&] { (void)Z.reduce("test_nothing", 1); }, Error::wrong_value),
           "too many generators are refused");
-    register_reduction("test_dimension", [](const Zonotope & /*S*/, int /*order*/) {
+    methods::zonotope_reduce().add("test_dimension", [](const Zonotope & /*S*/, int /*order*/) {
         return Zonotope(Tensor({0.0}), Tensor({{1.0}}));
     });
     check(test::raises([&] { (void)Z.reduce("test_dimension", 1); }, Error::wrong_value),
           "another dimension is refused");
-    check(test::raises([] { register_reduction("test_empty", nullptr); }, Error::wrong_value),
+    check(test::raises(
+              [] {
+                  methods::zonotope_reduce().add(
+                      "test_empty", std::function<Zonotope(const Zonotope &, int,
+                                                           const methods::ReduceOptions &)>());
+              },
+              Error::wrong_value),
           "an empty function is refused");
     // an unknown name, and an order that is no whole number
     check(test::raises([&] { (void)Z.reduce("girad", 1); }, Error::wrong_value),
@@ -99,7 +109,7 @@ int main() {
     own_method();
     refused();
     table();
-    return test::finish("zonotope register_reduction");
+    return test::finish("zonotope methods");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

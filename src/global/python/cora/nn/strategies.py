@@ -1,8 +1,8 @@
 """strategies - own attacks, boundings and heuristics of the network verifier
 
-Each decorator gives a function a name, which the options of verify then take:
+cora.register gives a function a name, which the options of verify then take:
 
-    @cora.nn.register_attack("corners")
+    @cora.register(cora.nn.NeuralNetwork.verify, "corners", "falsification_method")
     def corners(task):
         return np.concatenate([task.lo, task.hi])
 
@@ -29,39 +29,30 @@ See also: cora.nn.verify_strategies, cora.nn.NnVerifyOptions, docs/nn_verificati
 from .. import _cora
 
 
-def register_attack(name):
-    """A decorator: f(task) returns points that may be counterexamples, one per row, or None; the
-    option is falsification_method."""
-    return _register(_cora._register_attack, name)
-
-
-def register_bounding(name):
-    """A decorator: f(task) returns "unsat" (no input reaches an unsafe polytope) or "unknown"; the
-    option is bounding_method. Nothing checks its "unsat": result.trusted names it."""
-    return _register(_cora._register_bounding, name)
-
-
-def register_heuristic(name, sens=False, grad=False):
-    """A decorator: f(l, u, er, sens, grad) returns the score of every neuron (B, n) from its
-    bounds, approximation errors, sensitivities and gradients, the last two only if asked for here
-    (else None); the option is neuron_split_heuristic."""
-    return _register(_cora._register_heuristic, name, sens, grad)
-
-
-def register_input_split_heuristic(name):
-    """A decorator: f(lo, hi) returns the dimension to split of every interval (B, n); the option is
-    input_split_heuristic, for the bounding "zonotope"."""
-    return _register(_cora._register_input_split_heuristic, name)
-
-
-# -----------------------------------------  AUXILIARY  ------------------------------------------ #
-
-
-def _register(store, name, *more):
-    """The decorator that stores the function under the name."""
-    def register(function):
-        store(name, function, *more)
+def register_strategy(name, argument, replace=False, **options):
+    """The decorator of cora.register(NeuralNetwork.verify, name, argument)."""
+    if argument not in STORES:
+        raise ValueError(f"NeuralNetwork.verify takes own methods for {', '.join(STORES)}; say "
+                         f"which one, argument={next(iter(STORES))!r}, got {argument!r}")
+    def store(function):
+        STORES[argument](name, function, **options)
         return function
-    return register
+    return store
+
+
+# how each argument of NnVerifyOptions stores an own method
+STORES = {
+    # f(task) returns points that may be counterexamples, one per row, or None
+    "falsification_method": _cora._register_attack,
+    # f(task) returns "unsat" (no input reaches an unsafe polytope) or "unknown"; nothing checks
+    # its "unsat": result.trusted names it
+    "bounding_method": _cora._register_bounding,
+    # f(l, u, er, sens, grad) returns the score of every neuron (B, n) from its bounds and
+    # approximation errors; the last two only with sens=True and grad=True, else None
+    "neuron_split_heuristic": lambda name, f, sens=False, grad=False:
+        _cora._register_heuristic(name, f, sens, grad),
+    # f(lo, hi) returns the dimension to split of every interval (B, n), for "zonotope"
+    "input_split_heuristic": _cora._register_input_split_heuristic,
+}
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

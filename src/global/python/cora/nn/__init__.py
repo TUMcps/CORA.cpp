@@ -67,13 +67,8 @@ from .._cora import (
     vnncomp_options,
 )
 from .._home import adopt, torch_only
+from . import strategies  # noqa: F401  the strategies of cora.register
 from .instance import verify_instance
-from .strategies import (
-    register_attack,
-    register_bounding,
-    register_heuristic,
-    register_input_split_heuristic,
-)
 
 
 __all__ = [
@@ -112,10 +107,6 @@ __all__ = [
     "NnVerifyOptions",
     "OptimizerOptions",
     "cora_vnncomp_options",
-    "register_attack",
-    "register_bounding",
-    "register_heuristic",
-    "register_input_split_heuristic",
     "rl",
     "verify_instance",
     "verify_strategies",

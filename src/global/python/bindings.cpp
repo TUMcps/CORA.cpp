@@ -105,6 +105,7 @@ PYBIND11_MODULE(_cora, m) {
 #endif
     bind_verify(m);
     bind_verify_strategies(m);
+    bind_methods(m);
     bind_plot(m);
     // the specifications, their logics and signals
     bind_specification(m);

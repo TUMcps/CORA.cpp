@@ -522,7 +522,7 @@ struct Caller {
             owner, name,
             entry_of<A, Op>(label, std::make_index_sequence<std::tuple_size_v<Operations>>()),
             MethodDoc{description, describe_fields<A>(), source_of(where), "C++",
-                      call_of_struct<A>()},
+                      call_of_struct<A>(), ""},
             replace);
     }
 };

@@ -23,7 +23,9 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -351,6 +353,12 @@ auto aux_zonotope_norm_minimizer(const Zonotope &Z, const py::object &p) {
     return py::make_tuple(values(value), values(beta));
 }
 
+/// The reduction by a Python function in place of a name.
+Zonotope aux_reduce_by(const Zonotope &Z, const py::function &method, int order) {
+    return call_python_method(methods::zonotope_reduce(), method, Z, order,
+                              methods::ReduceOptions{double(order), {}, {}, 1});
+}
+
 } // namespace
 
 
@@ -506,6 +514,8 @@ void bind_zonotope(py::module_ &m) {
              py::arg("method"), py::arg("order") = 1, py::arg("filter_length1") = py::none(),
              py::arg("filter_length2") = py::none(), py::arg("option") = 1,
              docs::Zonotope_reduce_string_double_optionalint_optionalint_int)
+        .def("reduce", &aux_reduce_by, py::arg("method"), py::arg("order") = 1,
+             "The reduction by a function f(Z, order)")
         .def("reduce_combastel", &Zonotope::reduce_combastel, py::arg("order") = 1,
              docs::Zonotope_reduce_combastel)
         .def("reduce_idx", &Zonotope::reduce_idx, py::arg("idx"), docs::Zonotope_reduce_idx)

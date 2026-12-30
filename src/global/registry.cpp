@@ -94,14 +94,15 @@ Globals &aux_globals() {
     return globals;
 }
 
-/// Whether a name is made of letters, digits, '_', '-', '.' and ':' and starts with no digit.
-bool aux_valid_name(const std::string &name) {
+/// Whether a name is made of letters, digits, '_', '-' and '.' and starts with no digit; one of the
+/// library may have a ':' ("exact:venum"), which in a backend sets off the device.
+bool aux_valid_name(const std::string &name, bool built_in) {
     if (name.empty() || (name[0] >= '0' && name[0] <= '9')) {
         return false;
     }
-    return std::all_of(name.begin(), name.end(), [](char c) {
+    return std::all_of(name.begin(), name.end(), [built_in](char c) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
-               c == '_' || c == '-' || c == '.' || c == ':';
+               c == '_' || c == '-' || c == '.' || (built_in && c == ':');
     });
 }
 
@@ -131,11 +132,12 @@ std::string aux_quoted(const std::vector<std::string> &names) {
 }
 
 /// Raises Error::wrong_value for a name that is no name of a method.
-void aux_check_name(const Owner &owner, const std::string &name, const std::string &noun) {
-    if (!aux_valid_name(name)) {
+void aux_check_name(const Owner &owner, const std::string &name, const std::string &noun,
+                    bool built_in) {
+    if (!aux_valid_name(name, built_in)) {
         CORA_FAIL(Error::wrong_value,
                   "'" + name + "' is no name of " + noun + " of " + owner.name() +
-                      "; use letters, digits, '_', '-', '.' and ':', not starting with a digit");
+                      "; use letters, digits, '_', '-' and '.', not starting with a digit");
     }
 }
 
@@ -230,7 +232,7 @@ std::shared_ptr<const void> RegistryBase::add_entry(const Owner &owner, const st
                                                     const MethodDoc &doc, bool replace,
                                                     bool built_in) {
     // 1. the name must be valid
-    aux_check_name(owner, name, noun_);
+    aux_check_name(owner, name, noun_, built_in);
     // 2. the table is locked while it changes
     const std::lock_guard<std::mutex> lock(table_->mutex);
     const std::ptrdiff_t at = table_->at(owner, name);

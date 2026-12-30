@@ -22,7 +22,6 @@
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
-#include "cora/sets/zonotope/register_reduction.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -165,27 +164,7 @@ auto aux_register_binary(const std::string &op, const py::type &left, const py::
     }
 }
 
-/// The Python function `_register_reduction`: a function of (Z, order) as an order reduction.
-void aux_register_reduction(const std::string &name, const py::function &f,
-                            const std::string &description, const std::string &source,
-                            bool replace) {
-    const std::shared_ptr<py::object> fn = kept_function(f);
-    // its result has to be a zonotope
-    const auto run = [fn, name](const Zonotope &Z, int order) {
-        py::gil_scoped_acquire gil;
-        const py::object reduced = (*fn)(Z, order);
-        if (!py::isinstance<Zonotope>(reduced)) {
-            CORA_FAIL(Error::wrong_value, "the reduction '" + name +
-                                              "' has to return a Zonotope, "
-                                              "got " +
-                                              std::string(py::repr(py::type::of(reduced))));
-        }
-        return py::cast<Zonotope>(reduced);
-    };
-    register_reduction(name, run, {description, {}, source, "Python", ""}, replace);
-}
-
-/// The functions of the registry, and registering a pair or a reduction from Python.
+/// The functions of the registry, and registering a pair from Python.
 void bind_registry(py::module_ &m) {
     // Binary operations ---------------------------------------------------------------------------
 
@@ -203,9 +182,6 @@ void bind_registry(py::module_ &m) {
     m.def("binary_pairs", &aux_binary_pairs, docs::binary_pairs);
     m.def("register_binary", &aux_register_binary, py::arg("op"), py::arg("left"), py::arg("right"),
           py::arg("f"), docs::register_binary_BinaryOp_string_string_SetFunction);
-    m.def("_register_reduction", &aux_register_reduction, py::arg("name"), py::arg("function"),
-          py::arg("description"), py::arg("source"), py::arg("replace"),
-          "Stores an order reduction of Python in the registry");
 }
 
 Tensor::Norm norm_of(const py::object &type);

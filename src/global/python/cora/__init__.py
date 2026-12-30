@@ -129,6 +129,7 @@ from ._help import help, help_json, proofs  # noqa: A004, F401  not exported by 
 from ._home import adopt
 from ._progress import progress
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
+from ._register import register
 from ._settings import settings
 from ._terminal import set_output, set_verbose, verbose
 from ._torch_backend import _register as _register_torch
@@ -194,6 +195,7 @@ __all__ = [
     "output_format",
     "plotting",
     "progress",
+    "register",
     "register_backend",
     "reset_verbose",
     "sets",

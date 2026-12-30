@@ -34,7 +34,7 @@ class Strategies(unittest.TestCase):
     def test_every_point_of_an_attack_is_checked(self):
         seen = []
 
-        @cora.nn.register_attack("py-corner")
+        @cora.register(cora.nn.NeuralNetwork.verify, "py-corner", "falsification_method")
         def corner(task):
             seen.append((task.seconds, np.asarray(task.lo).tolist(), task.poly_case))
             return np.array([[0.0, 0.0], np.asarray(task.hi)[0]])
@@ -48,21 +48,21 @@ class Strategies(unittest.TestCase):
         self.assertEqual((out["status"], out["trusted"]), ("unsat", ""))
 
     def test_an_own_bounding_is_named_as_trusted(self):
-        cora.nn.register_bounding("py-yes")(lambda task: "unsat")
-        cora.nn.register_attack("py-none")(lambda task: None)
+        cora.register(cora.nn.NeuralNetwork.verify, "py-yes", "bounding_method")(lambda task: "unsat")
+        cora.register(cora.nn.NeuralNetwork.verify, "py-none", "falsification_method")(lambda task: None)
         own = {"bounding_method": "py-yes", "falsification_method": "py-none"}
         out = run(2.5, **own)
         self.assertEqual((out["status"], out["trusted"]), ("unsat", "py-yes"))
         # it may be wrong, which is why the result names it
         self.assertEqual(run(1.5, **own)["trusted"], "py-yes")
-        cora.nn.register_bounding("py-yes")(lambda task: "sure")
+        cora.register(cora.nn.NeuralNetwork.verify, "py-yes", "bounding_method")(lambda task: "sure")
         with self.assertRaisesRegex(ValueError, "unsat"):
             run(2.5, **own)
 
     def test_heuristics(self):
         calls = []
 
-        @cora.nn.register_input_split_heuristic("py-second")
+        @cora.register(cora.nn.NeuralNetwork.verify, "py-second", "input_split_heuristic")
         def second(lo, hi):
             calls.append(len(lo))
             return [1] * len(lo)
@@ -72,7 +72,7 @@ class Strategies(unittest.TestCase):
         self.assertEqual(out["status"], "unsat")
 
         # one score per neuron, and nothing else
-        @cora.nn.register_heuristic("py-width")
+        @cora.register(cora.nn.NeuralNetwork.verify, "py-width", "neuron_split_heuristic")
         def width(l, u, er, sens, grad):
             self.assertIsNone(grad)
             return np.asarray(u) - np.asarray(l)
@@ -85,9 +85,9 @@ class Strategies(unittest.TestCase):
         self.assertIn("pgd", kinds["attacks"])
         # a name of the library is refused
         with self.assertRaisesRegex(ValueError, "library"):
-            cora.nn.register_attack("pgd")(lambda task: None)
+            cora.register(cora.nn.NeuralNetwork.verify, "pgd", "falsification_method")(lambda task: None)
         with self.assertRaisesRegex(ValueError, "library"):
-            cora.nn.register_bounding("zonotope")(lambda task: "unsat")
+            cora.register(cora.nn.NeuralNetwork.verify, "zonotope", "bounding_method")(lambda task: "unsat")
 
     @unittest.skipUnless(importlib.util.find_spec("torch"), "the ONNX reader needs torch")
     def test_the_result_of_verify_says_so(self):

@@ -872,6 +872,7 @@ void bind_rl(py::module_ &m);
 #endif
 void bind_verify(py::module_ &m);
 void bind_verify_strategies(py::module_ &m);
+void bind_methods(py::module_ &m);
 void bind_plot(py::module_ &m);
 void bind_specification(py::module_ &m);
 void bind_stl_interval(py::module_ &m);

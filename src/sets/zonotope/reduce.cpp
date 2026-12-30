@@ -3,7 +3,7 @@
 // The generators that cost the most to box stay, by the metric ||g||_1 - ||g||_inf (zero on an
 // axis-aligned one); the others are replaced by the box that encloses them. The result contains the
 // zonotope and has at most order * n generators (n the dimension). A batch reduces member by
-// member. With a method, the reduction of that name (register_reduction.cpp lists them; a prefix
+// member. With a method, the reduction of that name (methods/ lists them; a prefix
 // "approxdep_" is ignored): "adaptive" takes a share of the box instead of the order. The methods
 // that take other arguments or give several zonotopes are functions: reduce_idx and reduce_meth_e.
 // A method does not reduce a batch.
@@ -24,7 +24,7 @@
 //             distance may reach (diag_percent of reduce_adaptive)
 //           method - the reduction method; optional, default "girard"; any string that
 //             cora::choices("Zonotope.reduce", "method") lists, with what each is good for: the
-//             methods of the library and the ones of register_reduction; "approxdep_" is ignored
+//             methods of the library and own ones (cora::help("register")); "approxdep_" is ignored
 //           filter_length1 - the length of the first filter (methB, methC); optional
 //           filter_length2 - the length of the second filter (methC); optional
 //           option - the cluster method (cluster), only 1 is supported; optional, default 1
@@ -64,7 +64,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
-#include "cora/sets/zonotope/register_reduction.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -113,10 +113,9 @@ void aux_check_method(const std::string &name, double order) {
         CORA_FAIL(Error::not_supported, "the reduction method '" + name +
                                             "' is not ported; use 'scale' or 'scaleHausdorff'");
     }
-    const bool fraction =
-        detail::reduction_registry().find(detail::reduction_owner(), name).fraction;
+    methods::zonotope_reduce().require(name);
     const bool whole = order >= 1 && order == std::floor(order) && order <= 1e9;
-    if (!fraction && !whole) {
+    if (!whole && !methods::reduce_takes_fraction(name)) {
         CORA_FAIL(Error::wrong_value,
                   "the zonotope order must be a whole number >= 1, got " + std::to_string(order));
     }
@@ -163,10 +162,9 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
     }
 
     // 1. the method of that name, of the library or an own one
-    const detail::ReductionEntry entry =
-        detail::reduction_registry().find(detail::reduction_owner(), aux_bare_name(method));
-    // 2. result
-    return entry.run(*this, {order, filter_length1, filter_length2, option});
+    return methods::zonotope_reduce().call(
+        aux_bare_name(method), *this, int(std::fmin(std::fmax(order, 0), 1e9)),
+        methods::ReduceOptions{order, filter_length1, filter_length2, option});
 }
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }
