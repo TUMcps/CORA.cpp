@@ -54,6 +54,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -175,6 +176,7 @@ Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, method);
+        priv_check_range({c_, G_});
     }
 
     // 1. the generators of length above 0 are the rows of G (m, n)

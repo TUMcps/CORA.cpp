@@ -32,6 +32,7 @@
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <string>
@@ -62,6 +63,7 @@ Ellipsoid Ellipsoid::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, M);
+        priv_check_range({q_, Q_.abs().sqrt(), M});
     }
 
     // 1. empty

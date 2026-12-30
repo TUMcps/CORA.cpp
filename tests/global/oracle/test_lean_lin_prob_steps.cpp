@@ -11,6 +11,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@linProbSys/private/priv_inputSolution.m
+// ORACLE: contDynamics/@linProbSys/private/priv_tie.m
+// ORACLE: contDynamics/@linProbSys/private/priv_pexpm.m
 // ORACLE: contDynamics/@linProbSys/initReach.m
 // ORACLE: contDynamics/@linProbSys/post.m
 

@@ -37,6 +37,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -97,6 +98,7 @@ PolyZonotope Polytope::poly_zonotope() const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this);
+        priv_check_range({A_, b_, Ae_, be_, V_});
     }
 
     // 1. the vertices: a vertex form keeps its extreme ones, and with them their gradients

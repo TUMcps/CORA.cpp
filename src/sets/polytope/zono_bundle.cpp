@@ -37,6 +37,7 @@
 #include "global/gram_schmidt.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <string>
@@ -94,6 +95,7 @@ ZonoBundle Polytope::zono_bundle() const {
 
     if (checks.on()) {
         aux_check_inputs(*this, is_h_rep() ? A_ : V_);
+        priv_check_range({A_, b_, Ae_, be_, V_});
     }
 
     // 1. the backend of the points

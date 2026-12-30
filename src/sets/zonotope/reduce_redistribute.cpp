@@ -40,6 +40,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cmath>
@@ -142,6 +143,11 @@ Tensor aux_scaled_generators(const Tensor &Grem, const Tensor &Gdel) {
         const Tensor spread = Tensor::like(Grem, onehot, {n, k});
         scale = scale + spread.matrix_transpose().matmul(share.divide(length.take(chosen, -2)));
     }
+    // kept generators that are parallel span no frame
+    if (scale.detach().isnan().max().item() != 0.0) {
+        CORA_FAIL(Error::not_supported, std::string("the kept generators are parallel; use "
+                                                    "reduce('girard', order)"));
+    }
     return Grem.multiply(scale);
 }
 
@@ -169,6 +175,7 @@ Zonotope Zonotope::reduce_redistribute(int order) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(G_, order);
+        priv_check_range({c_, G_});
     }
 
     // 1. the nonzero generators

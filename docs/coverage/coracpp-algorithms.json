@@ -433,7 +433,7 @@
    "description": "The slope of an activation as a map of its layer: the halves of a product layer, the slope times rows, its transpose neuron by neuron, and the ReLU's derivative"
   },
   "coracpp/neuralNetwork/elementary_activations": {
-   "description": "Values of the elementary activations at points, derivatives beyond the ReLU's and the transpose of a product's slope, in plain floating point: no theorem of CORALean yet"
+   "description": "Values of the elementary activations at points, derivatives beyond the ReLU's and the transpose of a product's slope, as CORALean's NamedNet.evaluateBox, ActivationName.derivRange and productLineBackward give them at nearest; no certificate for the values of the softplus, root and inverse layers and the derivatives of those and of inv_sqrt_root"
   },
   "coracpp/neuralNetwork/evaluate_factors": {
    "description": "A network on a polynomial zonotope with the errors as new factors, or with layers of order above 1"

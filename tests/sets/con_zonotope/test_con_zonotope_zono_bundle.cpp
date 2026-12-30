@@ -16,6 +16,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "testing.h"
 
@@ -45,6 +46,15 @@ void zono_bundle_known(const std::string &b) {
             close((point.zono_bundle().zonotopes()[0]).center().expand_dims(-1), {1.5, 1.25}, 1e-9),
         b + ": the constraints fix the factors");
     check(ConZonotope::empty(2).zono_bundle().representsa("emptySet"), b + ": the empty set");
+    // one factor is fixed, the others are free: its row of the null space is zero
+    const ConZonotope fixed(vec({0.125, 0.3125}),
+                            Tensor({{0.03125, 8.0}, {1.25, -0.015625}, {0.0, 20.0}}),
+                            Tensor({{-0.25, 0.0, 0.0}}), vec({-0.25}));
+    const Interval box = fixed.zono_bundle().interval();
+    // NaN is the one value that differs from itself
+    check(close(box.inf(), box.inf().data(), 0) && close(box.sup(), box.sup().data(), 0) &&
+              fixed.zono_bundle().contains(Tensor({0.15625, 8.3125}), "exact", 1e-9).all(),
+          b + ": one factor fixed");
 }
 
 /// Stated property: the bundle contains the sampled points and lies in the interval enclosure of

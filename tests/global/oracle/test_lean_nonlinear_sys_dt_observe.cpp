@@ -1,21 +1,23 @@
 // test_lean_nonlinear_sys_dt_observe - the set-based observers of NonlinearSysDT against CORALean
 //
-// NonlinearSysDT::observe with FRad-A, FRad-B and VolMin-B on the lean backend against the
-// oracle's nonlinearSysDT.observeStripBased (NonlinearSysDT.observeStripBasedCoraFloat: every
+// NonlinearSysDT::observe with FRad-A, FRad-B, VolMin-A and VolMin-B on the lean backend against
+// the oracle's nonlinearSysDT.observeStripBased (NonlinearSysDT.observeStripBasedCoraFloat: every
 // estimate holds the true state), bit for bit at nearest: the prediction by one linearized step,
 // the strips and their cuts, the reduction. The output is linear, y = C x + D u + k + v. FRad-B's
-// gains (a matrix inverse) and VolMin-B's choice of the generator (singular values) are inputs,
+// gains (a matrix inverse), VolMin-A's (a linear program) and VolMin-B's choice of the generator
+// (singular values) are inputs,
 // recomputed here by CORA.cpp's own operations from its estimates.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSysDT/executeObserver.m
 // ORACLE: contDynamics/@nonlinearSysDT/private/priv_observe_FRadA.m
 // ORACLE: contDynamics/@nonlinearSysDT/private/priv_observe_FRadB.m
 // ORACLE: contDynamics/@nonlinearSysDT/private/priv_observe_volMinB.m
+// ORACLE: contDynamics/@nonlinearSysDT/private/priv_observe_volMinA.m
 // ORACLE: contDynamics/@contDynamics/observe.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -25,6 +27,7 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/f_rad_b.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/vol_min_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -194,6 +197,20 @@ int main() {
         Json bravo = aux_request(c, "bravo", 3);
         bravo.set("choices", std::move(choices));
         aux_compare("VolMin-B", RV, cora::lean::call(bravo));
+        // VolMin-A: the gain of each strip from the zonotope it cuts, by its linear program
+        const ReachSet<Set> RL = sys.observe(problem, alg::VolMinA{.zonotope_order = 3});
+        Json volume = Json::array();
+        for (std::size_t k = 0; k < RL.time_point.size(); ++k) {
+            const Tensor u = c.u.slice(0, int64_t(k), int64_t(k) + 1).squeeze(0);
+            const Tensor y = c.y.slice(0, int64_t(k), int64_t(k) + 1).squeeze(0) -
+                             D.matmul(u.reshape(Shape{1, 1})).reshape(Shape{2}) - offset -
+                             c.V.center();
+            volume.push(aux_wire(
+                test::observe::volume_gains(aux_cut_zonotope(sys, c, RL, k, 3), C, sigma, y)));
+        }
+        Json alamo = aux_request(c, "columns", 3);
+        alamo.set("gains", volume);
+        aux_compare("VolMin-A", RL, cora::lean::call(alamo));
     });
     return test::finish("lean nonlinear_sys_dt observe");
 }

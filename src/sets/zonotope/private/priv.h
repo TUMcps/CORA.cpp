@@ -108,6 +108,10 @@ void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux);
 /// The gain "normGen" of intersect_strip: G G' C' (C G G' C' + diag(phi^2))^-1 (phi a column).
 Tensor priv_gain_norm_gen(const Zonotope &Z, const Tensor &C, const Tensor &phi);
 
+/// The gain "alamo-volume" of intersect_strip for one strip (C (1, n), phi a column) of a single
+/// zonotope, the solution of a linear program.
+Tensor priv_gain_alamo_volume(const Zonotope &Z, const Tensor &C, const Tensor &phi);
+
 /// The n-subsets of {0, ..., total - 1} in lexicographic order, produced in blocks:
 /// next(count) returns up to `count` subsets as one flat list, empty when done.
 class Combinations {

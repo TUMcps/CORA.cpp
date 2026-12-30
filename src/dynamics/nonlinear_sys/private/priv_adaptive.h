@@ -90,10 +90,21 @@ sets::Zonotope priv_error_solution_float(const Tensor &A, double dt, int eta,
                                          const sets::Zonotope &Vdyn,
                                          const std::optional<sets::Zonotope> &Vstat);
 
-/// Whether the main loop takes another step (CORALean's reachAdaptiveFloat, exactly): more than
-/// kHorizonEnd of the time is left, and it is at most 10^9 times the last ten steps (CORA's
-/// aux_checkForAbortion: the step sizes have not converged to 0).
+/// The most steps of an adaptive run; ordinary ones take a few thousand, and beyond this the
+/// steps have all but vanished (CORA and CORALean allow about 10^9, hours of them).
+inline constexpr std::size_t kMostAdaptiveSteps = 100000;
+
+/// Whether the main loop takes another step (CORALean's reachAdaptiveFloat, but for the bound on
+/// their number): more than kHorizonEnd of the time is left, and it is at most 10^9 times the last
+/// ten steps (CORA's aux_checkForAbortion: the step sizes have not converged to 0).
 inline bool priv_adaptive_continues(const Vec &steps, const ExactTime &t, double t_final) {
+    if (steps.size() >= kMostAdaptiveSteps) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "the adaptive algorithm took " + std::to_string(kMostAdaptiveSteps) +
+                      " steps and is at the time " + std::to_string(t.nearest()) +
+                      " of t_final = " + std::to_string(t_final) +
+                      "; take a fixed time_step or a shorter t_final");
+    }
     const ExactTime left = ExactTime(t_final) - t;
     ExactTime last;
     for (std::size_t k = 0; k < std::min<std::size_t>(10, steps.size()); ++k) {

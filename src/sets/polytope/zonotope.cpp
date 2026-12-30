@@ -43,6 +43,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/polytope/private/priv.h"
 
 #include <string>
@@ -98,6 +99,7 @@ Zonotope Polytope::zonotope(const std::string &method) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(method);
+        priv_check_range({A_, b_, Ae_, be_, V_});
     }
 
     // 1. the source must be a single, bounded set

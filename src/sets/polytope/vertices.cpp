@@ -30,6 +30,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/cont_set/private/priv_require_proved.h"
 #include "sets/cont_set/private/priv_vertex_tensor.h"
 #include "sets/polytope/private/priv.h"
@@ -86,17 +87,19 @@ std::vector<double> aux_flat(const Rows &points) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polytope::vertices_impl() const {
-    // 1. the extreme points
+    // 1. the data in a range where no point is lost
+    priv_check_range({A_, b_, Ae_, be_, V_});
+    // 2. the extreme points
     Rows points = aux_vertices(*this);
-    // 2. checked: points of the set, a vertex form's are among the given ones
+    // 3. checked: points of the set, a vertex form's are among the given ones
     priv_require_proved([&] {
         return is_v_rep() || priv_points_hold(priv_host_h(constraints()), points, kPointsProved);
     });
-    // 3. in the plane counter-clockwise around their mean
+    // 4. in the plane counter-clockwise around their mean
     if (dim() == 2) {
         aux_counter_clockwise(points);
     }
-    // 4. as rows (p, n) of the polytope's backend
+    // 5. as rows (p, n) of the polytope's backend
     const Tensor &data = is_h_rep() ? A_ : V_;
     return priv_vertex_tensor({aux_flat(points)}, data.zeros_like({dim()}));
 }

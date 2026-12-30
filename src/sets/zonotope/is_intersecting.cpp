@@ -179,11 +179,11 @@ Interval aux_bounded(const Interval &I, const Zonotope &Z, double tol) {
 }
 
 
-/// Whether the zonotope contains the points p at tol or exactly: the rounded test can miss a point
-/// of the set where the scales are far apart.
+/// Whether the zonotope contains the points p at tol, for badly scaled data also exactly: there
+/// the rounded test can miss a point of the set.
 Mask aux_meets_points(const Zonotope &Z, const Tensor &p, double tol) {
     const Mask within = Z.contains(p, "exact", tol);
-    if (within.all()) {
+    if (within.all() || !linprog_badly_scaled({Z.center(), Z.generators(), p})) {
         return within;
     }
     return Mask(within.tensor().maximum(Z.contains(p, "exact", 0.0).tensor()));
