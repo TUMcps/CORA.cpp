@@ -61,7 +61,8 @@
     "NonlinearSys.FloatHessModel.checkInvariant"
    ],
    "theorems": [
-    "NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound"
+    "NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound",
+    "NonlinearSys.dynModelFloat_checkInvariant_outer"
    ]
   },
   "global.checkLeastSquares": {
@@ -82,7 +83,7 @@
    ],
    "theorems": [
     "NonlinearSys.FloatHessModel.Encloses.checkTrajectory_sound",
-    "NonlinearSys.dynModelFloat_checkTrajectory_sound"
+    "NonlinearSys.dynModelFloat_checkTrajectory_outer"
    ]
   },
   "global.checkJump": {
