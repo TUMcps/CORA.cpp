@@ -1,5 +1,5 @@
 {
- "coralean_commit": "dccf473f52a8e89679225ff1fcd9698f8ede7d2e",
+ "coralean_commit": "f035bbd889e376b163542d2f1bc201349b58ce98",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -164,6 +164,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -1596,6 +1597,7 @@
     "contSet/zonotope/generators",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -2403,6 +2405,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -3407,9 +3410,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_empty_set.cpp"
    ],
    "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
     "contSet/emptySet/volume_"
    ]
   },
@@ -5112,9 +5118,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_fullspace_sets.cpp"
    ],
    "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
     "contSet/fullspace/fullspace",
     "contSet/fullspace/volume_"
    ]
@@ -5663,7 +5672,8 @@
     "contDynamics/linParamSys/linParamSys",
     "contDynamics/linProbSys/linProbSys",
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
-    "hybridDynamics/location/location"
+    "hybridDynamics/location/location",
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton"
    ]
   },
   "hybridAutomaton.instantJumps": {
@@ -6106,9 +6116,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_boundary_point.cpp"
    ],
    "rows": [
+    "contSet/contSet/boundaryPoint",
     "contSet/interval/boundaryPoint"
    ]
   },
@@ -6148,6 +6160,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -6164,9 +6177,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_capsule.cpp"
+    "tests/global/oracle/test_lean_capsule.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
+    "contSet/contSet/capsule",
     "contSet/interval/capsule"
    ]
   },
@@ -6500,9 +6515,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_elementary.cpp"
    ],
    "rows": [
+    "contSet/contSet/ellipsoid",
     "contSet/interval/ellipsoid"
    ]
   },
@@ -6563,9 +6580,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_enclose_points.cpp"
    ],
    "rows": [
+    "contSet/contSet/enclosePoints",
     "contSet/interval/enclosePoints"
    ]
   },
@@ -7688,11 +7707,13 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_representsa.cpp"
    ],
    "rows": [
     "contSet/contSet/representsa",
     "contSet/contSet/representsa_",
+    "contSet/contSet/representsa_emptyObject",
     "contSet/interval/representsa_"
    ]
   },
@@ -8580,7 +8601,8 @@
     "tests/global/oracle/test_lean_interval_matrix_infimum.cpp"
    ],
    "rows": [
-    "others/intervalMatrix/infimum"
+    "others/intervalMatrix/infimum",
+    "others/intervalMatrix/interval"
    ]
   },
   "intervalMatrix.matZonotope": {
@@ -9774,7 +9796,8 @@
     "contDynamics/linParamSys/linParamSys",
     "contDynamics/linProbSys/linProbSys",
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
-    "hybridDynamics/location/location"
+    "hybridDynamics/location/location",
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton"
    ]
   },
   "linParamSys.initReachInputDependence": {
@@ -9977,7 +10000,8 @@
     "contDynamics/linParamSys/linParamSys",
     "contDynamics/linProbSys/linProbSys",
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
-    "hybridDynamics/location/location"
+    "hybridDynamics/location/location",
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton"
    ]
   },
   "linProbSys.noiseCovariance": {
@@ -11701,7 +11725,8 @@
     "contDynamics/linParamSys/linParamSys",
     "contDynamics/linProbSys/linProbSys",
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
-    "hybridDynamics/location/location"
+    "hybridDynamics/location/location",
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton"
    ]
   },
   "location.calcBasis": {
@@ -12088,6 +12113,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -12197,6 +12223,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -15819,7 +15846,9 @@
    "lean": [
     "OnlineAnalyzerNode.mk?",
     "OnlineAnalyzerNode.observeSetFloat",
-    "OnlineAnalyzerNode.setPropagatedFloat"
+    "OnlineAnalyzerNode.setPropagatedFloat",
+    "OnlineAnalyzerNode.addParent",
+    "OnlineAnalyzerNode.propagateFloat"
    ],
    "theorems": [
     {
@@ -15833,17 +15862,52 @@
     {
      "name": "CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode",
      "states": "states the result"
+    },
+    {
+     "name": "CORALean.OnlineAnalyzerNode.getAllPropFloat_addParent",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.OnlineAnalyzerNode.propagateFloat_toRealNode",
+     "states": "states the result"
     }
    ],
    "status": "proven",
-   "note": "the node is built as mk?_spec says; its observations and propagated intervals are those of the exact node on the times read as reals",
+   "note": "the node is built as mk?_spec says; its observations, propagated intervals and propagations are those of the exact node on the times read as reals, and a new parent has taken nothing (addChild only appends an index)",
    "tests": [
     "tests/global/oracle/test_lean_online_analyzer_node.cpp"
    ],
    "rows": [
+    "specification/onlineAnalyzerNode/addChild",
+    "specification/onlineAnalyzerNode/addParent",
     "specification/onlineAnalyzerNode/observeSet",
     "specification/onlineAnalyzerNode/onlineAnalyzerNode",
+    "specification/onlineAnalyzerNode/propagate",
     "specification/onlineAnalyzerNode/setPropagated"
+   ]
+  },
+  "parallelHybridAutomaton.build": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ResetOps.lean: handleParallelHybridAutomatonOp",
+   "lean": [
+    "ParallelHybridAutomaton.stateBinds"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ParallelHybridAutomaton.stateBinds_partition",
+     "states": "states the result"
+    }
+   ],
+   "status": "constructor",
+   "note": "the state blocks that the constructor gives the components, one after the other, partition the joint state (`ParallelHybridAutomaton.stateBinds_partition`); the name, the components and the input binds are kept as given",
+   "tests": [
+    "tests/global/oracle/test_lean_constructor_objects.cpp"
+   ],
+   "rows": [
+    "contDynamics/linParamSys/linParamSys",
+    "contDynamics/linProbSys/linProbSys",
+    "hybridDynamics/hybridAutomaton/hybridAutomaton",
+    "hybridDynamics/location/location",
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton"
    ]
   },
   "parallelHybridAutomaton.isequal": {
@@ -17858,6 +17922,26 @@
    "rows": [
     "contSet/contSet/empty",
     "contSet/polygon/empty",
+    "contSet/polygon/lift_"
+   ]
+  },
+  "polygon.getRegions": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.Polygon.getRegions"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Polygon.getRegions_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/getRegions",
     "contSet/polygon/lift_"
    ]
   },
@@ -21467,11 +21551,16 @@
   },
   "stl.getTimes": {
    "handler": "src/CORALean/Examples/Oracle/Ops/StlOps.lean: handleStlOp",
-   "lean": [],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the oracle computes the times inline (`aux_times`); no theorem about them",
-   "missing": "the oracle computes the times inline (`aux_times`); no theorem about them",
+   "lean": [
+    "STL.Tree.getTimesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.satisfies_iff_of_getTimesFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_spec_stl.cpp"
    ],
@@ -23658,6 +23747,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -24355,6 +24445,7 @@
     "contSet/zonotope/generators",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -24568,6 +24659,36 @@
    "rows": [
     "contSet/contSet/cubMap",
     "contSet/zonotope/cubMap"
+   ]
+  },
+  "zonotope.dH2box": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.hausdorffDistBoxNaiveSq",
+    "Float.Zonotope.hausdorffDistBoxGreedySq",
+    "Float.Zonotope.hausdorffDistBoxOptSq"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.hausdorffDistBoxNaiveSq_ge",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.hausdorffDistBoxGreedySq_ge",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.hausdorffDistBoxOptSq_ge",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs the square of the bound of the method; its root (twice it for wgreedy and wopt) bounds the distance from the box to the zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_measures.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/dH2box"
    ]
   },
   "zonotope.dominantDirections": {
@@ -27694,7 +27815,8 @@
     "hybridAutomaton.build",
     "linParamSys.build",
     "linProbSys.build",
-    "location.build"
+    "location.build",
+    "parallelHybridAutomaton.build"
    ],
    "certified": true,
    "rows": {
@@ -27703,7 +27825,8 @@
       "hybridAutomaton.build",
       "linParamSys.build",
       "linProbSys.build",
-      "location.build"
+      "location.build",
+      "parallelHybridAutomaton.build"
      ],
      "certified": true,
      "kind": "constructor"
@@ -27713,7 +27836,8 @@
       "hybridAutomaton.build",
       "linParamSys.build",
       "linProbSys.build",
-      "location.build"
+      "location.build",
+      "parallelHybridAutomaton.build"
      ],
      "certified": true,
      "kind": "constructor"
@@ -27723,7 +27847,8 @@
       "hybridAutomaton.build",
       "linParamSys.build",
       "linProbSys.build",
-      "location.build"
+      "location.build",
+      "parallelHybridAutomaton.build"
      ],
      "certified": true,
      "kind": "constructor"
@@ -27733,7 +27858,19 @@
       "hybridAutomaton.build",
       "linParamSys.build",
       "linProbSys.build",
-      "location.build"
+      "location.build",
+      "parallelHybridAutomaton.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton": {
+     "ops": [
+      "hybridAutomaton.build",
+      "linParamSys.build",
+      "linProbSys.build",
+      "location.build",
+      "parallelHybridAutomaton.build"
      ],
      "certified": true,
      "kind": "constructor"
@@ -27875,6 +28012,20 @@
      "kind": "constructor"
     },
     "others/matPolytope/matPolytope": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
+    "others/matPolytope/vertices": {
      "ops": [
       "capsule.build",
       "conZonotope.build",
@@ -28240,11 +28391,46 @@
     "capsule.lift",
     "capsule.volume",
     "conZonotope.lift",
+    "emptySet.volume",
+    "fullspace.volume",
+    "interval.boundaryPoint",
+    "interval.capsule",
+    "interval.ellipsoid",
+    "interval.enclosePoints",
+    "interval.representsa",
     "interval.volume",
     "zonotope.lift"
    ],
    "certified": true,
    "rows": {
+    "contSet/contSet/boundaryPoint": {
+     "ops": [
+      "interval.boundaryPoint"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/capsule": {
+     "ops": [
+      "interval.capsule"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/ellipsoid": {
+     "ops": [
+      "interval.ellipsoid"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/enclosePoints": {
+     "ops": [
+      "interval.enclosePoints"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
     "contSet/contSet/lift": {
      "ops": [
       "capsule.lift",
@@ -28263,19 +28449,32 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contSet/contSet/representsa_emptyObject": {
+     "ops": [
+      "interval.representsa"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
     "contSet/contSet/volume": {
      "ops": [
       "capsule.volume",
+      "emptySet.volume",
+      "fullspace.volume",
       "interval.volume"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "contSet/contSet/volume_": {
      "ops": [
       "capsule.volume",
+      "emptySet.volume",
+      "fullspace.volume",
       "interval.volume"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -31010,6 +31209,13 @@
    "certified": true,
    "rows": {
     "others/intervalMatrix/infimum": {
+     "ops": [
+      "intervalMatrix.infimum"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/intervalMatrix/interval": {
      "ops": [
       "intervalMatrix.infimum"
      ],
@@ -36687,6 +36893,20 @@
    ],
    "certified": true,
    "rows": {
+    "specification/onlineAnalyzerNode/addChild": {
+     "ops": [
+      "onlineReachSetAnalyzer.node"
+     ],
+     "certified": true,
+     "kind": "query"
+    },
+    "specification/onlineAnalyzerNode/addParent": {
+     "ops": [
+      "onlineReachSetAnalyzer.node"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "specification/onlineAnalyzerNode/observeSet": {
      "ops": [
       "onlineReachSetAnalyzer.node"
@@ -36695,6 +36915,13 @@
      "kind": "rounded"
     },
     "specification/onlineAnalyzerNode/onlineAnalyzerNode": {
+     "ops": [
+      "onlineReachSetAnalyzer.node"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "specification/onlineAnalyzerNode/propagate": {
      "ops": [
       "onlineReachSetAnalyzer.node"
      ],
@@ -37798,6 +38025,7 @@
     "polygon.contains",
     "polygon.convHull",
     "polygon.empty",
+    "polygon.getRegions",
     "polygon.interval",
     "polygon.isBounded",
     "polygon.isConvex",
@@ -37902,6 +38130,13 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contSet/polygon/getRegions": {
+     "ops": [
+      "polygon.getRegions"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contSet/polygon/interval": {
      "ops": [
       "polygon.interval"
@@ -37949,6 +38184,7 @@
       "polygon.contains",
       "polygon.convHull",
       "polygon.empty",
+      "polygon.getRegions",
       "polygon.interval",
       "polygon.isBounded",
       "polygon.isConvex",
@@ -40913,7 +41149,7 @@
     "stl.times",
     "stl.until"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "specification/stl/and": {
      "ops": [
@@ -40989,7 +41225,8 @@
      "ops": [
       "stl.getTimes"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "specification/stl/getVariables": {
      "ops": [
@@ -42959,6 +43196,7 @@
   },
   "tests/global/oracle/test_lean_zonotope_measures.cpp": {
    "ops": [
+    "zonotope.dH2box",
     "zonotope.encloseMany",
     "zonotope.enclosePoints",
     "zonotope.exactPlus",
@@ -42991,6 +43229,13 @@
      ],
      "certified": true,
      "kind": "rounded"
+    },
+    "contSet/zonotope/dH2box": {
+     "ops": [
+      "zonotope.dH2box"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     },
     "contSet/zonotope/encloseMany": {
      "ops": [

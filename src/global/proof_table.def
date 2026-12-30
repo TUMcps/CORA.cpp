@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("dccf473f52a8e89679225ff1fcd9698f8ede7d2e")
+PROOF_COMMIT("f035bbd889e376b163542d2f1bc201349b58ce98")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2762,7 +2762,15 @@ PROOF_OP(
     proven,
     "",
     "CORALean.OnlineAnalyzerNode.mk?_spec;CORALean.OnlineAnalyzerNode.observeSetFloat_"
-    "toRealNode;CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode",
+    "toRealNode;CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode;CORALean."
+    "OnlineAnalyzerNode.getAllPropFloat_addParent;CORALean.OnlineAnalyzerNode.propagateFloat_"
+    "toRealNode",
+    "")
+PROOF_OP(
+    "parallelHybridAutomaton.build",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.ParallelHybridAutomaton.stateBinds_partition",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.isequal",
@@ -3116,6 +3124,7 @@ PROOF_OP(
 PROOF_OP("polygon.contains", proven, "", "CORALean.Float.Polygon.containsPoint_sound", "")
 PROOF_OP("polygon.convHull", proven, "", "CORALean.Float.Polygon.convHull_outer", "")
 PROOF_OP("polygon.empty", proven, "", "CORALean.Float.Polygon.toSet_empty", "")
+PROOF_OP("polygon.getRegions", proven, "", "CORALean.Float.Polygon.getRegions_sound", "")
 PROOF_OP(
     "polygon.interval",
     proven,
@@ -3764,12 +3773,7 @@ PROOF_OP(
     "CORALean.STL.Tree.sat_getClausesCnf;CORALean.STL.Tree.sat_getClausesDnf;CORALean.STL.Tree."
     "getClauses_toReal",
     "")
-PROOF_OP(
-    "stl.getTimes",
-    unproven,
-    "the oracle computes the times inline (`aux_times`); no theorem about them",
-    "",
-    "")
+PROOF_OP("stl.getTimes", proven, "", "CORALean.STL.Tree.satisfies_iff_of_getTimesFloat", "")
 PROOF_OP(
     "stl.getVariables",
     proven,
@@ -4260,6 +4264,13 @@ PROOF_OP(
 PROOF_OP("zonotope.convHull", proven, "", "CORALean.Float.Zonotope.linComb_outer", "")
 PROOF_OP("zonotope.cubMap", proven, "", "CORALean.Float.Zonotope.cubMap_outer", "")
 PROOF_OP(
+    "zonotope.dH2box",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.hausdorffDistBoxNaiveSq_ge;CORALean.Float.Zonotope."
+    "hausdorffDistBoxGreedySq_ge;CORALean.Float.Zonotope.hausdorffDistBoxOptSq_ge",
+    "")
+PROOF_OP(
     "zonotope.dominantDirections",
     proven,
     "",
@@ -4563,7 +4574,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "matrix zonotope, B and c, all given")
 PROOF_ROW(
     "contDynamics/linParamSys/post",
@@ -4634,7 +4646,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "A, B and C, all given")
 PROOF_ROW(
     "contDynamics/linProbSys/post",
@@ -5662,6 +5675,16 @@ PROOF_ROW(
     "two intervals or two polytopes in halfspace form; the intersection of zonotopes is "
     "another algorithm than the oracle's")
 PROOF_ROW(
+    "contSet/contSet/boundaryPoint",
+    "",
+    "interval.boundaryPoint",
+    "intervals, from the center; not the other classes")
+PROOF_ROW(
+    "contSet/contSet/capsule",
+    "",
+    "interval.capsule",
+    "the capsule of an interval; not of the other classes")
+PROOF_ROW(
     "contSet/contSet/cartProd",
     "",
     "conPolyZono.cartProd conZonotope.cartProd ellipsoid.cartProd interval.cartProd "
@@ -5737,6 +5760,11 @@ PROOF_ROW(
     "")
 PROOF_ROW("contSet/contSet/dim", "", "query.dim", "")
 PROOF_ROW(
+    "contSet/contSet/ellipsoid",
+    "",
+    "interval.ellipsoid",
+    "the ellipsoid of an interval (method 'outer'); not of the other classes")
+PROOF_ROW(
     "contSet/contSet/empty",
     "",
     "capsule.empty conZonotope.empty emptySet.empty interval.empty polygon.empty polytope."
@@ -5748,6 +5776,11 @@ PROOF_ROW(
     "capsule.enclose capsule.enclosePoints interval.enclose polyZonotope.enclose zonotope."
     "enclose",
     "sets of Capsule, Interval, PolyZonotope and Zonotope")
+PROOF_ROW(
+    "contSet/contSet/enclosePoints",
+    "",
+    "interval.enclosePoints",
+    "intervals, capsules and the full space; not the other classes")
 PROOF_ROW("contSet/contSet/enlarge", "", "interval.enlarge zonotope.enlarge", "")
 PROOF_ROW(
     "contSet/contSet/eq",
@@ -5908,6 +5941,11 @@ PROOF_ROW(
     "the types its test asks (of emptySet, point, origin, interval, fullspace); polytopes for "
     "fullspace only")
 PROOF_ROW(
+    "contSet/contSet/representsa_emptyObject",
+    "",
+    "interval.representsa",
+    "empty sets of the classes empty set, interval and capsule")
+PROOF_ROW(
     "contSet/contSet/supportFunc",
     "",
     "interval.supportFunc polytope.supportFunc zonotope.supportFunc",
@@ -5934,14 +5972,14 @@ PROOF_ROW(
     "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)")
 PROOF_ROW(
     "contSet/contSet/volume",
-    "proven through the base class for intervals and capsules only, not for the other classes",
-    "capsule.volume interval.volume",
-    "")
+    "",
+    "capsule.volume emptySet.volume fullspace.volume interval.volume",
+    "intervals, capsules, the empty set and the full space; not the other classes")
 PROOF_ROW(
     "contSet/contSet/volume_",
-    "proven through the base class for intervals and capsules only, not for the other classes",
-    "capsule.volume interval.volume",
-    "")
+    "",
+    "capsule.volume emptySet.volume fullspace.volume interval.volume",
+    "intervals, capsules, the empty set and the full space; not the other classes")
 PROOF_ROW(
     "contSet/contSet/zonoBundle",
     "",
@@ -6391,6 +6429,12 @@ PROOF_ROW(
     "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
     "that every point lies in the polygon, where the linear programs are checked (backend lean "
     "or the check switched on)")
+PROOF_ROW(
+    "contSet/polygon/getRegions",
+    "",
+    "polygon.getRegions",
+    "the regions make up the polygon and no two of them meet; that each is connected is as "
+    "sharp as the intersection test")
 PROOF_ROW("contSet/polygon/interval", "", "polygon.interval", "")
 PROOF_ROW("contSet/polygon/isBounded", "", "polygon.isBounded", "")
 PROOF_ROW("contSet/polygon/isConvex", "", "polygon.isConvex", "")
@@ -6400,10 +6444,11 @@ PROOF_ROW("contSet/polygon/isequal", "", "polygon.isequal", "")
 PROOF_ROW(
     "contSet/polygon/lift_",
     "",
-    "polygon.contains polygon.convHull polygon.empty polygon.interval polygon.isBounded "
-    "polygon.isConvex polygon.isFullDim polygon.isIntersecting polygon.isequal polygon.linComb "
-    "polygon.minus polygon.mtimes polygon.or polygon.plus polygon.polytope polygon.project "
-    "polygon.representsa polygon.splitIntoConvexSets polygon.supportFunc polygon.times",
+    "polygon.contains polygon.convHull polygon.empty polygon.getRegions polygon.interval "
+    "polygon.isBounded polygon.isConvex polygon.isFullDim polygon.isIntersecting polygon."
+    "isequal polygon.linComb polygon.minus polygon.mtimes polygon.or polygon.plus polygon."
+    "polytope polygon.project polygon.representsa polygon.splitIntoConvexSets polygon."
+    "supportFunc polygon.times",
     "")
 PROOF_ROW("contSet/polygon/linComb", "", "polygon.linComb", "")
 PROOF_ROW("contSet/polygon/minus", "", "polygon.minus", "")
@@ -6923,6 +6968,11 @@ PROOF_ROW(
     "zonotope.cubMap",
     "the map of one zonotope with every column in every output (no ind); the map of three "
     "zonotopes has no theorem")
+PROOF_ROW(
+    "contSet/zonotope/dH2box",
+    "",
+    "zonotope.dH2box",
+    "the methods 'naive', 'wgreedy' and 'wopt'; not 'exact', the default up to dimension 3")
 PROOF_ROW("contSet/zonotope/dim", "", "query.dim", "")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections", "")
 PROOF_ROW(
@@ -7522,7 +7572,8 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/isequal",
@@ -7638,7 +7689,8 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/location/location",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "linear flows without inputs, polytope invariant and guards, linear resets")
 PROOF_ROW(
     "hybridDynamics/location/ne",
@@ -7751,6 +7803,12 @@ PROOF_ROW(
     "hybridAutomaton.isequal location.isequal parallelHybridAutomaton.isequal transition."
     "isequal",
     "the answer 'equal'; locations as of location")
+PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
+    "the state blocks of the components; which binds are refused is not compared")
 PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock",
     "",
@@ -8044,6 +8102,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("others/intervalMatrix/infNorm", "", "intervalMatrix.infNorm", "")
 PROOF_ROW("others/intervalMatrix/infimum", "", "intervalMatrix.infimum", "")
+PROOF_ROW("others/intervalMatrix/interval", "", "intervalMatrix.infimum", "")
 PROOF_ROW("others/intervalMatrix/intervalMatrix", "", "interval.intervalMatrix", "")
 PROOF_ROW("others/intervalMatrix/isempty", "", "query.isempty", "")
 PROOF_ROW(
@@ -8141,6 +8200,12 @@ PROOF_ROW(
     "plus",
     "")
 PROOF_ROW("others/matPolytope/size", "", "query.size", "")
+PROOF_ROW(
+    "others/matPolytope/vertices",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center", "")
 PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets", "")
 PROOF_ROW("others/matZonotope/dependentTerms", "", "matZonotope.dependentTerms", "")
@@ -8522,12 +8587,15 @@ PROOF_ROW(
     "",
     "fourValuedSignal.or kleeneSignal.or pointSegmentSignal.or",
     "")
+PROOF_ROW("specification/onlineAnalyzerNode/addChild", "", "onlineReachSetAnalyzer.node", "")
+PROOF_ROW("specification/onlineAnalyzerNode/addParent", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW("specification/onlineAnalyzerNode/observeSet", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineAnalyzerNode/onlineAnalyzerNode",
     "",
     "onlineReachSetAnalyzer.node",
     "")
+PROOF_ROW("specification/onlineAnalyzerNode/propagate", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
@@ -8657,7 +8725,12 @@ PROOF_ROW("specification/stl/eliminateTrueFalse", "", "stl.eliminateTrueFalse", 
 PROOF_ROW("specification/stl/finally", "", "stl.finally", "")
 PROOF_ROW("specification/stl/ge", "", "stl.ge", "")
 PROOF_ROW("specification/stl/getClauses", "", "stl.getClauses", "")
-PROOF_ROW("specification/stl/getTimes", "", "stl.getTimes", "")
+PROOF_ROW(
+    "specification/stl/getTimes",
+    "",
+    "stl.getTimes",
+    "every time at which an identified part is looked at is listed; a next outside every "
+    "window has to add exactly")
 PROOF_ROW("specification/stl/getVariables", "", "stl.getVariables", "")
 PROOF_ROW("specification/stl/globally", "", "stl.globally", "")
 PROOF_ROW("specification/stl/gt", "", "stl.gt", "")
