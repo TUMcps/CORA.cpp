@@ -30,7 +30,6 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "nn/neural_network/private/priv_layers.h"
-#include "nn/neural_network/private/priv_poly_power.h"
 #include "nn_poly_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"

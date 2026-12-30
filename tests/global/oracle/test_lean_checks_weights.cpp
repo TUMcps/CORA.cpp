@@ -19,6 +19,7 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/scalars.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "oracle_testing.h"
@@ -28,7 +29,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
-#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -112,7 +112,8 @@ void aux_init(oracle::Random &rnd) {
 void aux_copy(oracle::Random &rnd) {
     for (const auto &sizes : {std::vector<int64_t>{3, 2}, {4, 5, 3}}) {
         const NeuralNetwork nn = aux_chain(rnd, sizes);
-        const NeuralNetwork copy = nn;
+        // the copy is what is checked
+        const NeuralNetwork copy = nn; // NOLINT(performance-unnecessary-copy-initialization)
         for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
             const std::vector<double> w = nn.pairs().layers[k].W.data();
             std::vector<double> w2 = copy.pairs().layers[k].W.data();

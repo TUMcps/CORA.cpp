@@ -41,6 +41,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -467,6 +468,7 @@ std::vector<std::vector<double>> aux_rows_of(const Polytope &P) {
     const Polytope::Constraints c = P.constraints();
     const std::vector<double> A = c.A.data(), b = c.b.data();
     std::vector<std::vector<double>> out;
+    out.reserve(b.size());
     for (std::size_t i = 0; i < b.size(); ++i) {
         out.push_back({A[2 * i], A[2 * i + 1], b[i]});
     }
@@ -509,6 +511,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
             for (const auto &piece : pieces) {
                 wire.push(lean::wire_rows(piece));
                 std::vector<std::vector<double>> in;
+                in.reserve(rows_p.size());
                 for (const std::vector<double> &row : rows_p) {
                     in.push_back(aux_multiplier(piece, row));
                 }
@@ -549,6 +552,7 @@ void aux_polytope_difference(oracle::Random &rnd) {
         };
         // the answer of CORA.cpp, then wrong ones
         std::vector<std::vector<std::vector<double>>> pieces;
+        pieces.reserve(parts.size());
         for (const Polytope &part : parts) {
             pieces.push_back(aux_rows_of(part));
         }
