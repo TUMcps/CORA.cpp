@@ -59,6 +59,7 @@
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <algorithm>
@@ -206,6 +207,7 @@ Ellipsoid Ellipsoid::plus(const std::vector<Ellipsoid> &list, const std::string 
     if (checks.on()) {
         for (const Ellipsoid &S : list) {
             aux_check_inputs(*this, S, method, Q_.ndim() == 2 && S.Q().ndim() == 2);
+            priv_check_range({q_, Q_.abs().sqrt(), S.q(), S.Q().abs().sqrt()});
         }
     }
 

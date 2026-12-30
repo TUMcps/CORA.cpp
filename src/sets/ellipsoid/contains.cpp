@@ -85,6 +85,82 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Scale -------------------------------------------------------------------------------------------
+
+/// The power of two 2^k that brings E to unit size where its radii are below 2^-20 (the absolute
+/// tolerances of the tests cannot judge it there); 0 for every other E, a point and a batch.
+int aux_magnification(const Ellipsoid &E) {
+    if (E.Q().ndim() != 2 || E.Q().numel() == 0) {
+        return 0;
+    }
+    const double size = E.Q().abs().max().item();
+    return size > 0 && size < 0x1p-40 ? -(std::ilogb(size) / 2) : 0;
+}
+
+/// Raises for a shape matrix beyond 2^80 or below 2^-40 with a diagonal entry that vanishes next
+/// to the largest one: the rounded tests treat that direction, of any length, as flat.
+void aux_check_condition(const Ellipsoid &E) {
+    if (linprog_checked() || E.Q().ndim() != 2 || E.Q().numel() == 0) {
+        return;
+    }
+    const double largest = E.Q().abs().max().item();
+    const bool huge = largest > 0x1p80;
+    if (!huge && !(largest > 0 && largest < 0x1p-40)) {
+        return;
+    }
+    const std::vector<double> Q = E.Q().data();
+    const std::size_t n = std::size_t(E.dim());
+    for (std::size_t i = 0; i < n; ++i) {
+        const double d = Q[i * n + i];
+        // in a huge shape also an exactly flat direction: the other set may be long in it
+        if ((huge || d > 0) && d < largest * 0x1p-52) {
+            CORA_FAIL(
+                Error::not_supported,
+                std::string("containment cannot be decided for an ellipsoid this large or small "
+                            "whose radii differ by more than 2^26"));
+        }
+    }
+}
+
+/// x times 2^k, exact.
+Tensor aux_times(const Tensor &x, int k) { return x * std::ldexp(1.0, k); }
+
+/// E times 2^k: containment does not change if the other set is scaled by 2^k as well.
+Ellipsoid aux_times(const Ellipsoid &E, int k) {
+    return {aux_times(E.q(), k), aux_times(aux_times(E.Q(), k), k), E.tol()};
+}
+
+/// The tolerance for the scaled sets: a tol beyond rounding is a distance and is scaled too.
+Tol aux_times(const Tol &tol_arg, DType dtype, int k) {
+    const double tol = resolve_tol(tol_arg, dtype);
+    return distance_beyond_rounding(tol) > 0 ? Tol(std::ldexp(tol, k)) : tol_arg;
+}
+
+
+/// S times 2^k, exact.
+Zonotope aux_times(const Zonotope &S, int k) {
+    return {aux_times(S.center(), k), aux_times(S.generators(), k)};
+}
+
+/// S times 2^k, exact.
+Interval aux_times(const Interval &S, int k) {
+    return {aux_times(S.inf(), k), aux_times(S.sup(), k)};
+}
+
+/// The answer for a tiny E, asked at unit size, and nothing else; raises for an E that cannot be
+/// judged. Contained: the flags of points or one bool.
+template <class Result, class Set>
+std::optional<Result> aux_at_unit_size(const Ellipsoid &E, const Set &S, const std::string &method,
+                                       const Tol &tol_arg) {
+    aux_check_condition(E);
+    const int k = aux_magnification(E);
+    if (k == 0) {
+        return std::nullopt;
+    }
+    return aux_times(E, k).contains(aux_times(S, k), method, aux_times(tol_arg, E.Q().dtype(), k));
+}
+
+
 // Search ------------------------------------------------------------------------------------------
 
 // The search works on columns: points and generators are the columns of P and G (n, N).
@@ -335,7 +411,7 @@ void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method) 
 /// (a point `q`, a column, empty, or neither) is contained.
 std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tensor *s_point,
                                    double tol) {
-    if (priv_is_empty(E)) {
+    if (s_empty || priv_is_empty(E)) {
         return s_empty;
     }
     if (!priv_is_point(E)) {
@@ -350,7 +426,7 @@ std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tenso
                                          std::max(s_point->abs().max().item(),
                                                   aux_center(E).abs().max().item()));
     }
-    return s_empty;
+    return false;
 }
 
 
@@ -430,12 +506,16 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
         aux_check_inputs(*this, tol_arg, Q_, p, method);
     }
 
-    // 1. the tolerance, of finite data only
+    // 1. a tiny ellipsoid is asked at unit size, an unjudgeable one refused
+    if (const auto done = aux_at_unit_size<Mask>(*this, p, method, tol_arg)) {
+        return *done;
+    }
+    // 2. the tolerance, of finite data only
     const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, p);
 
-    // 2. one flag per point
+    // 3. one flag per point
     const Tensor flags = aux_point_flags(*this, p, tol);
-    // 3. the mask
+    // 4. the mask
     return Mask(flags);
 }
 
@@ -446,18 +526,22 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. the tolerance, of finite data only
+    // 1. a tiny ellipsoid is asked at unit size, an unjudgeable one refused
+    if (const auto done = aux_at_unit_size<bool>(*this, S, method, tol_arg)) {
+        return *done;
+    }
+    // 2. the tolerance, of finite data only
     const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, S);
 
-    // 2. a zonotope that is a point is decided as a point
+    // 3. a zonotope that is a point is decided as a point
     const Tensor &c = S.center().expand_dims(-1);
-    // 3. a point
+    // 4. a point
     const bool s_point = S.representsa("point");
-    // 4. degenerate cases
+    // 5. degenerate cases
     if (const auto done = aux_degenerate(*this, false, s_point ? &c : nullptr, tol)) {
         return *done;
     }
-    // 5. proved, a point, or by the bound or the search
+    // 6. proved, a point, or by the bound or the search
     return aux_contains_proper(*this, S, s_point, method, tol);
 }
 
@@ -468,16 +552,16 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. data that is not finite proves nothing
+    // 1. a tiny ellipsoid is asked at unit size, an unjudgeable one refused
+    if (const auto done = aux_at_unit_size<bool>(*this, S, method, tol_arg)) {
+        return *done;
+    }
+    // 2. data that is not finite proves nothing
     priv_check_data(*this);
     priv_check_data(S);
-    // 2. an empty interval is contained anywhere, an unbounded one nowhere (E is bounded)
-    if (S.is_empty()) {
-        return true;
-    }
-    // 3. unbounded: not contained
-    if (!S.is_bounded().all()) {
-        return false;
+    // 3. an empty interval is contained anywhere, an unbounded one nowhere (E is bounded)
+    if (S.is_empty() || !S.is_bounded().all()) {
+        return S.is_empty();
     }
     // 4. the tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
@@ -496,20 +580,20 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, S);
-
-    // 2. a point
-    const bool s_point = priv_is_point(S);
-    // 3. its center
-    const Tensor c = aux_center(S);
-    // 4. degenerate cases
-    if (const auto done = aux_degenerate(*this, priv_is_empty(S), s_point ? &c : nullptr, tol)) {
+    // 1. a tiny ellipsoid is asked at unit size, an unjudgeable one refused
+    if (const auto done = aux_at_unit_size<bool>(*this, S, method, tol_arg)) {
         return *done;
     }
-    // 5. empty: contained
-    if (priv_is_empty(S)) {
-        return true;
+    // 2. the tolerance, of finite data only
+    const double tol = priv_finite_tol(tol_arg, Q_.dtype(), *this, S);
+
+    // 3. a point
+    const bool s_point = priv_is_point(S);
+    // 4. its center
+    const Tensor c = aux_center(S);
+    // 5. degenerate cases
+    if (const auto done = aux_degenerate(*this, priv_is_empty(S), s_point ? &c : nullptr, tol)) {
+        return *done;
     }
     // 6. proved
     if (aux_needs_proof(*this, tol)) {

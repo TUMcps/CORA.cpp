@@ -38,6 +38,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -84,6 +85,7 @@ Polytope ConZonotope::polytope() const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(c_);
+        priv_check_range({c_, G_, A(), b()});
     }
 
     // 1. the facets of the lifted zonotope, cut at 0 in the constraint coordinates

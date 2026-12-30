@@ -49,6 +49,7 @@
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <algorithm>
@@ -128,6 +129,7 @@ Ellipsoid Ellipsoid::unite(const std::vector<Ellipsoid> &list, const std::string
     if (checks.on()) {
         for (const Ellipsoid &S : list) {
             aux_check_inputs(*this, method, S);
+            priv_check_range({q_, Q_.abs().sqrt(), S.q(), S.Q().abs().sqrt()});
         }
     }
 

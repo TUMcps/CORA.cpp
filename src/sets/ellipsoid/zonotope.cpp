@@ -52,6 +52,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 #include "sets/ellipsoid/private/priv_meet_held.h"
 
@@ -138,6 +139,7 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, method, number_of_generators, Q_);
+        priv_check_range({q_, Q_.abs().sqrt()});
     }
 
     // 1. a root of the shape matrix, one generator per column

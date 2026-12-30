@@ -44,6 +44,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
@@ -134,6 +135,7 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(method, order, c_.ndim() > elem_rank_);
+        priv_check_range({c_, G_});
     }
 
     // 1. a matrix zonotope by its stacked matrices; "reduce" exactly after the reduction
