@@ -12,6 +12,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA chooses the strategies of verify by fixed strings.
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"

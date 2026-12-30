@@ -10,6 +10,7 @@ y = x_0 + x_1 on the box [-1, 1]^2: at most 2, reached at the corner (1, 1).
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import importlib.util
 import unittest
 
 import cora
@@ -88,6 +89,7 @@ class Strategies(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "library"):
             cora.nn.register_bounding("zonotope")(lambda task: "unsat")
 
+    @unittest.skipUnless(importlib.util.find_spec("torch"), "the ONNX reader needs torch")
     def test_the_result_of_verify_says_so(self):
         from cora.nn.verify import VerifyResult
 
