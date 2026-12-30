@@ -20,15 +20,20 @@ import importlib.util
 from pathlib import Path
 
 
+# what reading an ONNX network and checking a counterexample need beyond numpy
+PACKAGES = ("onnx", "onnxruntime", "torch")
+
+
 def verify_instance(onnx, vnnlib, timeout=60.0, options=None, *, backend="eigen", device="cpu"):
     """The verdict on the network of an ONNX file and the property of a VNN-LIB file within timeout
     seconds: a VerifyResult with status "unsat" (no input violates the property), "sat" (with a
     counterexample x, y) or "unknown". options: a NnVerifyOptions; backend: "eigen", "torch" (on
     device) or "auto"."""
     # what is missing, said before the files are read
-    if importlib.util.find_spec("onnx") is None:
-        raise ImportError("verify_instance reads ONNX files with the package onnx: "
-                          "pip install onnx onnxruntime")
+    missing = [name for name in PACKAGES if importlib.util.find_spec(name) is None]
+    if missing:
+        raise ImportError("verify_instance reads ONNX files and checks counterexamples with the "
+                          f"packages {', '.join(PACKAGES)}: pip install {' '.join(missing)}")
     # a field with parentheses names several networks, which load splits
     for path in (onnx, vnnlib):
         if "(" not in str(path) and not Path(path).is_file():

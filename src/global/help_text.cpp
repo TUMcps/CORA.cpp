@@ -413,7 +413,7 @@ std::optional<Resolved> aux_call_or_method(const std::string &name, std::size_t 
 constexpr const char *kOnnxPage =
     "Verify a neural network from an ONNX file against a property from a VNN-LIB file (Python, "
     "with "
-    "the package onnx installed):\n\n"
+    "the packages onnx, onnxruntime and torch installed):\n\n"
     "  result = cora.nn.verify_instance(\"net.onnx\", \"prop.vnnlib\", timeout=60)\n"
     "  result.status    # \"unsat\" (verified), \"sat\" (a counterexample: result.x, result.y) or "
     "\"unknown\"\n\n"

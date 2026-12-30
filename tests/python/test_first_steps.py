@@ -15,13 +15,14 @@ system, math's and branches name the way out.
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import importlib.util
 import math
 import unittest
+from unittest import mock
 
 import cora
 import numpy as np
 from cora.dynamics import LinearSys, NonlinearSys
-from cora.nn import verify
 from cora.sets import Interval, Polytope, Zonotope
 from cora.specification import FourValued, Kleene, Specification
 
@@ -44,8 +45,18 @@ class Verdicts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "r.falsified"):
             bool(found)
         self.assertIn("falsified: r.run", repr(found))
+
+    @unittest.skipUnless(importlib.util.find_spec("torch"), "the ONNX reader needs torch")
+    def test_a_verdict_on_a_network_is_no_truth_value(self):
+        from cora.nn.verify import VerifyResult
+
         with self.assertRaisesRegex(ValueError, "unsat"):
-            bool(verify.VerifyResult("sat"))
+            bool(VerifyResult("sat"))
+
+    def test_a_missing_package_is_named(self):
+        with mock.patch("importlib.util.find_spec", lambda name: None if name == "torch" else name):
+            with self.assertRaisesRegex(ImportError, "pip install torch$"):
+                cora.nn.verify_instance("net.onnx", "prop.vnnlib")
 
     def test_a_decided_truth_value_converts(self):
         # true and false convert, unknown and inconclusive do not
