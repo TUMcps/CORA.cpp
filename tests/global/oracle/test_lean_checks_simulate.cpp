@@ -26,11 +26,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "check_testing.h"
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/dynamics/falsify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/lin_prob_sys/algorithms/exact_noise.h"
 #include "cora/dynamics/lin_prob_sys/lin_prob_sys.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/nonlin_param_sys/nonlin_param_sys.h"
@@ -39,6 +42,7 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
+#include "cora/global/oracle/scalars.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -55,7 +59,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -132,6 +135,7 @@ void aux_check_runs(const std::string &what, const Vars &f, int64_t m, const Tra
 /// The rows of a matrix (N, m).
 std::vector<State> aux_rows(const Tensor &M) {
     std::vector<State> out;
+    out.reserve(std::size_t(M.size(0)));
     for (int64_t i = 0; i < M.size(0); ++i) {
         out.push_back(M.slice(0, i, i + 1).data());
     }
