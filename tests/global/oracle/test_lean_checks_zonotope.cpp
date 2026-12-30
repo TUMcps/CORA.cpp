@@ -14,6 +14,7 @@
 // ORACLE: contSet/@zonotope/orthVectors.m [checked]
 // ORACLE: contSet/@zonotope/boundaryPoint.m [checked]
 // ORACLE: contSet/@zonotope/capsule.m [checked]
+// ORACLE: matrixSet/@matZonotope/volume.m [checked]
 // ORACLE: contSet/@contSet/volume.m [one-sided]
 // ORACLE: contSet/@contSet/volume_.m [one-sided]
 // ORACLE: contSet/@contSet/boundaryPoint.m [one-sided]
@@ -77,6 +78,16 @@ void aux_volume(oracle::Random &rnd) {
         // the volume, and wrong ones
         yes("volume", "zonotope.checkVolume", ask(v));
         no("a wrong volume", "zonotope.checkVolume", ask(v * 1.0001 + 1e-4));
+    }
+    // a matrix zonotope has the volume of its stacked matrices
+    for (const int64_t h : {3, 4, 6}) {
+        const Zonotope M = rnd.mat_zonotope(2, 2, h);
+        const double v = M.volume().data()[0];
+        const auto ask = [&](double value) {
+            return aux_generated(M.stacked()).set("v", num(value));
+        };
+        yes("volume of a matrix zonotope", "zonotope.checkVolume", ask(v));
+        no("a wrong volume of a matrix zonotope", "zonotope.checkVolume", ask(v * 1.0001 + 1e-4));
     }
 }
 

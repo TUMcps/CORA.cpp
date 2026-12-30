@@ -1,7 +1,6 @@
 // test_lean_nn_order_k - the layers of order k against the CORALean oracle, bit for bit
 //
-// The powers of one neuron (priv_eval_poly) against polyZonotope.evalPowers at orders 1 to 5; the
-// layer of order k (priv_layer_poly, the errors as independent generators) against the oracle's
+// The layer of order k (priv_layer_poly, the errors as independent generators) against the oracle's
 // layer "poly" at every poly_method (the largest set in the long tier), the neurons at one order or
 // at several; NeuralNetwork::evaluate with the orders of NnOptions (one for all neurons, one per
 // neuron, a count that fits neither: the largest). The fits and their errors are data to the
@@ -13,7 +12,6 @@
 // Last update:   25-December-2026
 // Reviewed:      ---
 
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -33,6 +31,7 @@
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_poly_power.h"
+#include "nn_poly_testing.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -52,65 +51,11 @@ using namespace cora::sets;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
+using namespace test::oracle::nn_poly;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The shape of a random set: n dimensions, h dependent generators over p factors, q independent.
-struct Dims {
-    int64_t n, h, p, q;
-};
-
-/// A random set with exponents 0..2 (none constant), every third column repeating an earlier one.
-PolyZonotope aux_set(oracle::Random &rnd, const Dims &s) {
-    Exponents E;
-    for (int64_t l = 0; l < s.h; ++l) {
-        std::vector<int> col(std::size_t(s.p), 0);
-        for (int &e : col) {
-            e = static_cast<int>(rnd.uniform(0, 3));
-        }
-        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; })) {
-            col[0] = 1;
-        }
-        E.push_back(l % 3 == 2 ? E[std::size_t(l - 2)] : col);
-    }
-    std::vector<int64_t> id(std::size_t(s.p));
-    for (int64_t i = 0; i < s.p; ++i) {
-        id[std::size_t(i)] = i + 1;
-    }
-    // small generators, so that the powers stay in range; the draws of CORA's columns, as rows
-    const Tensor c = rnd.point(s.n), G = rnd.matrix(s.n, s.h) * 0.5,
-                 GI = rnd.matrix(s.n, s.q) * 0.25;
-    return {c, G.matrix_transpose(), GI.matrix_transpose(), E, id, cora::sets::detail::Verbatim{}};
-}
-
-/// Row i of an (n, m) tensor.
-std::vector<double> aux_row(const Tensor &T, int64_t i) {
-    const int64_t m = T.shape()[1];
-    const std::vector<double> data = T.data();
-    return {data.begin() + i * m, data.begin() + (i + 1) * m};
-}
-
-/// The (n, m) tensor of n rows of m entries.
-Tensor aux_tensor(const std::vector<std::vector<double>> &rows, int64_t m) {
-    std::vector<double> data;
-    for (const std::vector<double> &row : rows) {
-        data.insert(data.end(), row.begin(), row.end());
-    }
-    return Tensor::from_data(data, {int64_t(rows.size()), m});
-}
-
-/// The coefficients (n, k + 1) lowest degree first, of lists highest first padded to degree k.
-Tensor aux_lowest_first(const std::vector<std::vector<double>> &highest_first, int k) {
-    std::vector<std::vector<double>> rows;
-    for (const std::vector<double> &a : highest_first) {
-        std::vector<double> row(a.rbegin(), a.rend());
-        row.resize(std::size_t(k) + 1, 0.0);
-        rows.push_back(row);
-    }
-    return aux_tensor(rows, k + 1);
-}
 
 /// Whether row j of an (m, n) tensor is zero.
 bool aux_zero_row(const std::vector<double> &data, int64_t n, int64_t j) {
@@ -177,43 +122,6 @@ PolyZonotope aux_by_exponents(const PolyZonotope &P) {
             X.ids(),    cora::sets::detail::Verbatim{}};
 }
 
-/// CORA.cpp's powers of every row of the set, as one set: priv_eval_poly row by row.
-PolyZonotope aux_powers(const PolyZonotope &P, const std::vector<std::vector<double>> &coeffs) {
-    const int64_t n = P.dim();
-    const int k = int(coeffs[0].size()) - 1;
-    const int64_t h = P.num_dependent(), q = P.independent_generators().shape()[0];
-    const int64_t dep = priv_power_dep_size(h, k), ind = priv_power_ind_size(h, q, k);
-    // CORA's columns: row i holds coordinate i of every generator
-    const Tensor Gc = P.generators().matrix_transpose(),
-                 GIc = P.independent_generators().matrix_transpose();
-    // each row through its polynomial
-    std::vector<double> c;
-    std::vector<std::vector<double>> G, GI;
-    for (int64_t i = 0; i < n; ++i) {
-        const PrivNeuron y = priv_eval_poly(P.center().data()[std::size_t(i)], aux_row(Gc, i),
-                                            aux_row(GIc, i), coeffs[std::size_t(i)]);
-        c.push_back(y.c);
-        G.push_back(y.G);
-        GI.push_back(y.GI);
-    }
-    return {Tensor::from_data(c, {n}),
-            aux_tensor(G, dep).matrix_transpose(),
-            aux_tensor(GI, ind).matrix_transpose(),
-            priv_power_exponents(P.exponents(), k),
-            P.ids(),
-            cora::sets::detail::Verbatim{}};
-}
-
-/// Random coefficients of degree k, highest first, one list per row.
-std::vector<std::vector<double>> aux_coeffs(oracle::Random &rnd, int64_t n, int k) {
-    std::vector<std::vector<double>> out(static_cast<std::size_t>(n));
-    for (std::vector<double> &a : out) {
-        for (int j = 0; j <= k; ++j) {
-            a.push_back(rnd.uniform(-1.0, 1.0));
-        }
-    }
-    return out;
-}
 
 /// The tracked rows of a set, as evaluate.cpp's layers of order k take them.
 PrivRows aux_rows(const PolyZonotope &X) {
@@ -356,8 +264,6 @@ void aux_check_out_of_range() {
                 "an error that is not CORA's");
 }
 
-/// The shapes the ops are tried on.
-const std::vector<Dims> kDims = {{1, 1, 1, 0}, {2, 2, 2, 1}, {2, 4, 2, 0}, {3, 3, 3, 2}};
 
 } // namespace
 
@@ -368,18 +274,6 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-
-    // the powers of every row, orders 1 to 5
-    oracle::run("polyZonotope.evalPowers", [](oracle::Random &rnd) {
-        for (const Dims &s : kDims) {
-            for (int k = 1; k <= 5; ++k) {
-                const PolyZonotope P = aux_set(rnd, s);
-                const std::vector<std::vector<double>> a = aux_coeffs(rnd, s.n, k);
-                oracle::check("order " + std::to_string(k), aux_powers(P, a),
-                              lean::PolyZonotope(P).eval_powers(aux_lowest_first(a, k)));
-            }
-        }
-    });
 
     // the layer at every method and activation, one order for all neurons and mixed orders
     oracle::run("nnLayer.evaluatePolyZonotope", [](oracle::Random &rnd) {

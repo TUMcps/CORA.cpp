@@ -44,6 +44,13 @@
   }
  },
  "overrides": {
+  "neuralNetwork.bufferVisual": {"status": "proven", "reason": "the handler runs `bufferVisual`: the rows of the entries are the old ones followed by the trajectory", "lean": ["NeuralNetwork.bufferVisual"], "theorems": ["NeuralNetwork.bufferVisual_rows"], "flags": []},
+  "neuralNetwork.checkClose": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.NeuralNetwork.checkClose"], "theorems": ["Float.NeuralNetwork.checkClose_sound"]},
+  "neuralNetwork.checkWeightBound": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.NeuralNetwork.checkWeightBound"], "theorems": ["Float.NeuralNetwork.checkWeightBound_sound"]},
+  "zonotope.checkHoldsPoints": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.Zonotope.checkHoldsPoints"], "theorems": ["Float.Zonotope.checkHoldsPoints_sound"]},
+  "polytope.checkInsideRows": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.Ellipsoid.checkInsideRows"], "theorems": ["Float.Ellipsoid.checkInsideRows_sound"]},
+  "neuralNetwork.checkSgdStep": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.NeuralNetwork.checkSgdStep"], "theorems": ["Float.NeuralNetwork.checkSgdStep_sound"]},
+  "neuralNetwork.checkAdamStep": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.NeuralNetwork.checkAdamStep"], "theorems": ["Float.NeuralNetwork.checkAdamStep_sound"]},
   "polygon.checkSum": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkSum"], "theorems": ["Float.VPolytope.checkSum_sound"]},
   "polygon.checkSeparated": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkSeparated"], "theorems": ["Float.VPolytope.checkSeparated_sound"]},
   "polygon.checkNear": {"status": "checked", "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means", "lean": ["Float.VPolytope.checkNear"], "theorems": ["Float.VPolytope.checkNear_sound"]},
@@ -4978,6 +4985,10 @@
   ]
  },
  "row_kinds": {
+  "nn/neuralNetwork/initWeights": "one-sided",
+  "contSet/polytope/ellipsoid": "one-sided",
+  "others/matPolytope/matZonotope": "one-sided",
+  "nn/buffer/buffer": "constructor",
   "contSet/polygon/and_": "one-sided",
   "contSet/polygon/subtract": "one-sided",
   "contSet/polygon/mldivide": "one-sided",
@@ -5010,6 +5021,11 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "nn/neuralNetwork/castWeights": "float32 from float64 on the host: every weight and bias within 2^-24 of its original",
+  "nn/neuralNetwork/initWeights": "glorot: every drawn weight lies within 1/sqrt(inputs); how the weights are distributed, and shi (unbounded normals), are not certified",
+  "contSet/polytope/ellipsoid": "method inner: the ellipsoid lies in the polytope within 1e-6; that it is the largest is not claimed, and the outer methods are not certified",
+  "others/matPolytope/matZonotope": "proven: the matrix zonotope holds every vertex matrix, hence the polytope, within 1e-8",
+  "nn/nnOptimizer/step": "the step of SGD and of Adam on the CPU in binary64 within 1e-10, over three steps",
   "contSet/polygon/and_": "proven: the answer lies in both polygons (each piece of it in one piece of each); that it holds all of their intersection is not claimed",
   "contSet/polygon/subtract": "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex minuends); that it holds all of the difference is not claimed",
   "contSet/polygon/mldivide": "proven: the answer lies in the minuend and overlaps no piece of the subtrahend (convex minuends); that it holds all of the difference is not claimed",

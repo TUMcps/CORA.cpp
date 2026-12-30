@@ -1,0 +1,131 @@
+// test_lean_checks_enclosures - the answers of polytope ellipsoid and matPolytope matZonotope
+//
+// The inner ellipsoid of a halfspace polytope and the matrix zonotope around a matrix polytope:
+// the oracle checks that the ellipsoid lies in every halfspace, and that the zonotope holds
+// every vertex matrix, hence the whole polytope, exactly over the rationals.
+
+// Authors:       Claude Sonnet 5.6
+// Written:       30-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// ORACLE: contSet/@polytope/ellipsoid.m [one-sided]
+// ORACLE: matrixSet/@matPolytope/matZonotope.m [one-sided]
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "check_testing.h"
+#include "cora/global/json.h"
+#include "cora/global/oracle/scalars.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "oracle_testing.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+namespace oracle = test::oracle;
+using namespace test::oracle::check_answer;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+void aux_inner(oracle::Random &rnd) {
+    for (const int64_t n : {2, 3}) {
+        for (int t = 0; t < 3; ++t) {
+            // a box with one more halfspace
+            std::vector<double> A, b;
+            for (int64_t i = 0; i < n; ++i) {
+                for (const double s : {1.0, -1.0}) {
+                    for (int64_t j = 0; j < n; ++j) {
+                        A.push_back(j == i ? s : 0.0);
+                    }
+                    b.push_back(rnd.uniform(1.0, 2.0));
+                }
+            }
+            for (int64_t j = 0; j < n; ++j) {
+                A.push_back(1.0);
+            }
+            b.push_back(rnd.uniform(1.0, 2.0));
+            const int64_t m = int64_t(b.size());
+            const Polytope P(Tensor::from_data(A, {m, n}), Tensor::from_data(b, {m}));
+            const Ellipsoid E = P.ellipsoid("inner");
+            const auto ask = [&](const Tensor &Q) {
+                std::vector<std::vector<double>> R;
+                for (int64_t i = 0; i < m; ++i) {
+                    std::vector<double> row(A.begin() + i * n, A.begin() + (i + 1) * n);
+                    row.push_back(b[std::size_t(i)]);
+                    R.push_back(row);
+                }
+                return Json::object()
+                    .set("n", Json(n))
+                    .set("tol", num(1e-6))
+                    .set("Q", rows(Q))
+                    .set("q", vec(E.q()))
+                    .set("R", lean::wire_rows(R));
+            };
+            yes("ellipsoid inner", "polytope.checkInsideRows", ask(E.Q()));
+            no("a larger ellipsoid", "polytope.checkInsideRows", ask(E.Q() * 1.1));
+        }
+    }
+}
+
+void aux_mat_zonotope(oracle::Random &rnd) {
+    for (const int64_t p : {2, 4, 6}) {
+        const Tensor W = rnd.matrix(p, 4).reshape({p, 2, 2});
+        const Zonotope Z = Polytope::matrix(W).mat_zonotope().stacked();
+        // the vertex matrices stacked column by column
+        const Tensor V = W.matrix_transpose().reshape({p, 4});
+        const std::vector<double> c = Z.center().data(), G = Z.generators().data(),
+                                  x = V.data();
+        const std::size_t h = G.size() / 4;
+        // the factors in the orthogonal generators of the enclosure
+        std::vector<std::vector<double>> B;
+        for (std::size_t v = 0; v < std::size_t(p); ++v) {
+            std::vector<double> beta;
+            for (std::size_t j = 0; j < h; ++j) {
+                double along = 0, length = 0;
+                for (std::size_t i = 0; i < 4; ++i) {
+                    along += G[4 * j + i] * (x[4 * v + i] - c[i]);
+                    length += G[4 * j + i] * G[4 * j + i];
+                }
+                beta.push_back(std::clamp(along / length, -1.0, 1.0));
+            }
+            B.push_back(beta);
+        }
+        const auto ask = [&](const Tensor &generators) {
+            return request(4)
+                .set("c", vec(Z.center()))
+                .set("G", rows(generators))
+                .set("points", rows(V))
+                .set("B", lean::wire_rows(B));
+        };
+        yes("matZonotope", "zonotope.checkHoldsPoints", ask(Z.generators()));
+        no("a smaller zonotope", "zonotope.checkHoldsPoints", ask(Z.generators() * 0.9));
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    if (!oracle::available() || !oracle::serves("zonotope.checkHoldsPoints")) {
+        return test::finish("lean checks enclosures");
+    }
+    oracle::run("polytope.checkInsideRows", aux_inner);
+    oracle::run("zonotope.checkHoldsPoints", aux_mat_zonotope);
+    return test::finish("lean checks enclosures");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
