@@ -181,6 +181,9 @@ class Ellipsoid(unittest.TestCase):
         L, sigma_liu = E.intersect_strip(C, sys, np.array([0.5]), 1.0, method="Liu2016")
         self.assertAlmostEqual(sigma_liu, 15.0 / 16.0, places=12)
         np.testing.assert_allclose([L.Q[0, 0], L.q[0]], [15.0 / 16.0, 0.25], atol=1e-12)
+        # without a level E counts as it stands (CORA's default 0 gives the empty set here)
+        L, _ = E.intersect_strip(C, sys, np.array([1.5]), method="Liu2016")
+        self.assertTrue(all(L.ellipsoid_norm(np.array([p]) - L.q) <= 1 + 1e-12 for p in (0.5, 1.0)))
         with self.assertRaises(cora.errors.WrongValue):
             E.intersect_strip(C, 3.0, y, method="Liu2016")
         with self.assertRaises(cora.errors.WrongValue):
