@@ -1,11 +1,14 @@
-// test_lean_interval_matrix_infimum - Interval::infimum against the CORALean oracle
+// test_lean_interval_matrix_infimum - Interval::infimum and supremum against the CORALean oracle
+//
+// The two bounds of an interval matrix are also what CORA's intervalMatrix/interval returns.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // ORACLE: matrixSet/@intervalMatrix/infimum.m
+// ORACLE: matrixSet/@intervalMatrix/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -33,6 +36,7 @@ int main() {
             const Interval A = rnd.box_matrix(m, n);
             const lean::IntervalMatrix L{lean::Interval(A)};
             test::oracle::check(A.infimum(), L.infimum());
+            test::oracle::check(A.supremum(), L.supremum());
         }
     });
     return test::finish("lean interval_matrix infimum");

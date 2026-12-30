@@ -31,7 +31,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   13-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -123,7 +123,7 @@ Tensor aux_wgreedy(const Tensor &G) {
 
 /// 2 sqrt(sum_i (sum_k |G_ik| (1 - G_ik^2 / |g_k|^2))^2).
 Tensor aux_wopt(const Tensor &G) {
-    const Tensor lsquared = G.vector_norm(Tensor::Norm::two, -2, true).square();
+    const Tensor lsquared = G.square().sum(-2, true);
     const Tensor zero = lsquared.detach().equal(lsquared.zeros_like());
     const Tensor safe = Tensor::where(zero, lsquared.ones_like(), lsquared);
     const Tensor terms = G.abs().multiply(G.square().divide(safe).negative() + 1.0);
