@@ -18,6 +18,7 @@
 // ORACLE: contSet/@zonoBundle/zonoBundle.m [constructor]
 // ORACLE: matrixSet/@matZonotope/matZonotope.m [constructor]
 // ORACLE: matrixSet/@matPolytope/matPolytope.m [constructor]
+// ORACLE: matrixSet/@matPolytope/vertices.m [constructor]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

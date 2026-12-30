@@ -58,6 +58,10 @@ void intersect_strip_known(const std::string &b) {
           b + ": Liu: shape and center");
     check(test::all_inside(L, vec({1.0})) && test::all_inside(L, vec({-0.5})),
           b + ": Liu: the ends of the intersection are in the result");
+    // without a level E counts as it stands (CORA's default 0 gives the empty set here)
+    const auto [D, level_default] = E.intersect_strip(C, sys, vec({1.5}));
+    check(level_default > 0.0 && test::all_inside(D, vec({0.5})) && test::all_inside(D, vec({1.0})),
+          b + ": Liu: the default level is that of E");
     // a strip far away: the combination has no point
     const auto [none, negative] = E.intersect_strip(C, 1.0, vec({200.0}));
     check(none.is_empty() && negative < 0.0, b + ": a strip that misses E: empty");

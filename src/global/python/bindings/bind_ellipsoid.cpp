@@ -191,7 +191,7 @@ auto aux_intersect(const Ellipsoid &E, const py::object &S, const std::string &m
 
 /// Ellipsoid `intersect_strip` for Python.
 auto aux_intersect_strip(const Ellipsoid &E, const py::object &C, const py::object &phi,
-                         const py::object &y, double sigma_sq_prev,
+                         const py::object &y, std::optional<double> sigma_sq_prev,
                          const std::optional<std::string> &method) {
     const bool liu = py::isinstance<py::dict>(phi);
     if (method && *method != (liu ? "Liu2016" : "Gollamudi1996")) {
@@ -201,8 +201,10 @@ auto aux_intersect_strip(const Ellipsoid &E, const py::object &C, const py::obje
                       "a dict of V and bar_V: 'Liu2016')");
     }
     const Tensor Ct = tensor_of(C, "C"), yt = point_of(y, "y");
-    const auto result = liu ? E.intersect_strip(Ct, strip_measurement_of(phi), yt, sigma_sq_prev)
-                            : E.intersect_strip(Ct, py::cast<double>(phi), yt, sigma_sq_prev);
+    // the level of an ellipsoid as it stands is 1 for Liu; Gollamudi only chooses its weight by it
+    const double level = sigma_sq_prev.value_or(liu ? 1.0 : 0.0);
+    const auto result = liu ? E.intersect_strip(Ct, strip_measurement_of(phi), yt, level)
+                            : E.intersect_strip(Ct, py::cast<double>(phi), yt, level);
     // the strip intersection returns the ellipsoid and its sigma
     return py::make_tuple(result.first, result.second);
 }
@@ -347,7 +349,7 @@ void bind_ellipsoid(py::module_ &m) {
         .def("intersect", &aux_intersect, py::arg("S"), py::arg("method") = "outer",
              docs::Ellipsoid_intersect_Ellipsoid_string)
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
-             py::arg("sigma_sq_prev") = 0.0, py::arg("method") = py::none(),
+             py::arg("sigma_sq_prev") = py::none(), py::arg("method") = py::none(),
              docs::Ellipsoid_intersect_strip_Tensor_double_Tensor_double)
         .def("is_bad_dir", &aux_is_bad_dir, py::arg("E2"), py::arg("L"), docs::Ellipsoid_is_bad_dir)
         .def("is_bigger", &Ellipsoid::is_bigger, py::arg("E2"), docs::Ellipsoid_is_bigger)

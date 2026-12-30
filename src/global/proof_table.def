@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("dccf473f52a8e89679225ff1fcd9698f8ede7d2e")
+PROOF_COMMIT("21a1ecfc9f7eca020a97d668df48503bf469d8d8")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -455,6 +455,78 @@ PROOF_OP(
     "CORALean.Float.Ellipsoid.cartProdVec_exact;CORALean.Float.Ellipsoid.cartProd_outer",
     "")
 PROOF_OP("ellipsoid.center", proven, "", "CORALean.Float.Ellipsoid.center_mem_toSet", "")
+PROOF_OP(
+    "ellipsoid.checkGram",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkGram_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkHyperplaneDist",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkHyperplaneDist_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkLevelSet",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkLevelSet_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkPolygon",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkPolygon_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkQuadForm",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkQuadForm_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkRadius",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkRadius_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkRank",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkRank_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkStrip",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkStrip_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "ellipsoid.checkVolume",
+    proven,
+    "",
+    "CORALean.Float.Ellipsoid.checkVolume_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP("ellipsoid.conPolyZono", proven, "", "CORALean.Float.Ellipsoid.conPolyZono_contains", "")
 PROOF_OP(
     "ellipsoid.containsExact",
@@ -1924,10 +1996,23 @@ PROOF_OP(
     "only the answer 'equal' is proven, up to the tolerance")
 PROOF_OP("location.potInt", proven, "", "CORALean.Location.potInt_complete", "")
 PROOF_OP(
+    "location.potOut",
+    proven,
+    "",
+    "CORALean.Location.potOut_outer",
+    "the handler runs `Location.potOut` on a box invariant and boxes; the states of a set that "
+    "lie in the invariant stay")
+PROOF_OP(
     "markovChain.build",
     proven,
     "",
     "CORALean.MarkovChain.sharesFloat_eq",
+    "except for rounding errors")
+PROOF_OP(
+    "markovChain.build4road",
+    proven,
+    "",
+    "CORALean.MarkovChain.shiftColumn_keeps;CORALean.MarkovChain.sharesFloat_eq",
     "except for rounding errors")
 PROOF_OP(
     "markovChain.convertTransitionMatrix",
@@ -2203,10 +2288,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.evaluateTaylm",
-    unproven,
-    "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer."
-    "activationTaylmFit_encloses` is about another definition",
+    proven,
     "",
+    "CORALean.Layer.activationTaylmFit_encloses;CORALean.Layer.affineTaylm_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.explain",
@@ -2286,11 +2370,12 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.refine",
-    unproven,
-    "served at nearest only: the reply decides on rounded values, which a box cannot (refused "
-    "at guaranteed dtypes; no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.raiseOrders_bounds",
+    "the new orders are `raiseOrders` of the neurons that CORA.cpp's heuristic chooses; "
+    "whatever it chooses, the shape is kept and every order goes up by at most one, never past "
+    "the largest")
 PROOF_OP(
     "neuralNetwork.resetApproxOrder",
     proven,
@@ -2410,11 +2495,12 @@ PROOF_OP(
     "linear and average pooling layers, nor strided or grouped transposed convolution")
 PROOF_OP(
     "nnLayer.findRegionPolys",
-    unproven,
-    "served at nearest only: the regions are decisions on rounded values (refused at "
-    "guaranteed dtypes; no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.reluRegionFit_encloses;CORALean.regionsCover_sound",
+    "the loop is CORA.cpp's; every polynomial and radius it reports is `reluRegionFit`'s, "
+    "which holds the ReLU on the region, and `regionsCover` checks that the regions reach "
+    "across the range")
 PROOF_OP(
     "nnLayer.generatorReduction",
     proven,
@@ -2762,7 +2848,15 @@ PROOF_OP(
     proven,
     "",
     "CORALean.OnlineAnalyzerNode.mk?_spec;CORALean.OnlineAnalyzerNode.observeSetFloat_"
-    "toRealNode;CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode",
+    "toRealNode;CORALean.OnlineAnalyzerNode.setPropagatedFloat_toRealNode;CORALean."
+    "OnlineAnalyzerNode.getAllPropFloat_addParent;CORALean.OnlineAnalyzerNode.propagateFloat_"
+    "toRealNode",
+    "")
+PROOF_OP(
+    "parallelHybridAutomaton.build",
+    proven,
+    "nothing to prove: the constructed object is compared field by field",
+    "CORALean.ParallelHybridAutomaton.stateBinds_partition",
     "")
 PROOF_OP(
     "parallelHybridAutomaton.isequal",
@@ -3116,6 +3210,7 @@ PROOF_OP(
 PROOF_OP("polygon.contains", proven, "", "CORALean.Float.Polygon.containsPoint_sound", "")
 PROOF_OP("polygon.convHull", proven, "", "CORALean.Float.Polygon.convHull_outer", "")
 PROOF_OP("polygon.empty", proven, "", "CORALean.Float.Polygon.toSet_empty", "")
+PROOF_OP("polygon.getRegions", proven, "", "CORALean.Float.Polygon.getRegions_sound", "")
 PROOF_OP(
     "polygon.interval",
     proven,
@@ -3178,6 +3273,14 @@ PROOF_OP(
     "CORALean.Float.HPolytope.cartProd_exact;CORALean.Float.HPolytope.cartProd_nominal_exact",
     "")
 PROOF_OP("polytope.center", proven, "", "CORALean.Float.VPolytope.centerBox_meets", "")
+PROOF_OP(
+    "polytope.checkDistance",
+    proven,
+    "",
+    "CORALean.Float.HPolytope.checkDistance_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP(
     "polytope.compactRows:compactToEquality",
     proven,
@@ -3353,6 +3456,38 @@ PROOF_OP(
     "")
 PROOF_OP("polytope.supportFunc", proven, "", "CORALean.Float.VPolytope.boundDot_le", "")
 PROOF_OP("probZonotope.abs", proven, "", "CORALean.Float.ProbZonotope.abs_laws_outer", "")
+PROOF_OP(
+    "probZonotope.checkGenerators",
+    proven,
+    "",
+    "CORALean.Float.ProbZonotope.checkGenerators_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "probZonotope.checkInterval",
+    proven,
+    "",
+    "CORALean.Float.ProbZonotope.checkInterval_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "probZonotope.checkMax",
+    proven,
+    "",
+    "CORALean.Float.ProbZonotope.checkMax_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "probZonotope.checkZonotope",
+    proven,
+    "",
+    "CORALean.Float.ProbZonotope.checkZonotope_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP("probZonotope.mean", proven, "", "CORALean.Float.ProbZonotope.mean_outer", "")
 PROOF_OP("probZonotope.mtimes", proven, "", "CORALean.Float.ProbZonotope.mtimes_laws_outer", "")
 PROOF_OP("probZonotope.plus", proven, "", "CORALean.Float.ProbZonotope.plus_laws_outer", "")
@@ -3568,7 +3703,23 @@ PROOF_OP(
     "CORALean.SparseMatrixData.augmentColumnFloat_row",
     "")
 PROOF_OP("specification.check", proven, "", "CORALean.Specification.check_sound", "")
+PROOF_OP(
+    "specification.inverse",
+    proven,
+    "",
+    "CORALean.Specification.inverseCells_cover",
+    "`Specification.inverseCells`: a point beyond every set lies in a cell and every cell is "
+    "beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` "
+    "accepts")
 PROOF_OP("specification.lists", proven, "", "CORALean.Specification.lists_spec", "")
+PROOF_OP(
+    "specification.robustness",
+    proven,
+    "",
+    "CORALean.ballInRows_sound",
+    "`ballInRows` accepts a value only as the distance of a point in the set to its boundary, "
+    "from both sides (`ballInRows_sound`), decided in exact arithmetic for whatever value it "
+    "is given")
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
 PROOF_OP(
     "spectraShadow.build",
@@ -3764,12 +3915,7 @@ PROOF_OP(
     "CORALean.STL.Tree.sat_getClausesCnf;CORALean.STL.Tree.sat_getClausesDnf;CORALean.STL.Tree."
     "getClauses_toReal",
     "")
-PROOF_OP(
-    "stl.getTimes",
-    unproven,
-    "the oracle computes the times inline (`aux_times`); no theorem about them",
-    "",
-    "")
+PROOF_OP("stl.getTimes", proven, "", "CORALean.STL.Tree.satisfies_iff_of_getTimesFloat", "")
 PROOF_OP(
     "stl.getVariables",
     proven,
@@ -4235,6 +4381,46 @@ PROOF_OP(
     "nothing to prove: an accessor or a query of the stored data: nothing computed",
     "",
     "")
+PROOF_OP(
+    "zonotope.checkBoundaryPoint",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkBoundaryPoint_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "zonotope.checkCapsule",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkCapsule_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "zonotope.checkOrthVectors",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkOrthVectors_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "zonotope.checkRank",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkRank_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "zonotope.checkVolume",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.checkVolume_sound",
+    "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the "
+    "tolerance of the request, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
 PROOF_OP("zonotope.compact", proven, "", "CORALean.Float.Zonotope.compactZeros_exact", "")
 PROOF_OP("zonotope.conZonotope", proven, "", "CORALean.Float.Zonotope.conZonotope_contains", "")
 PROOF_OP("zonotope.constrSat", proven, "", "CORALean.Float.Zonotope.constrSat_sound", "")
@@ -4259,6 +4445,13 @@ PROOF_OP(
     "")
 PROOF_OP("zonotope.convHull", proven, "", "CORALean.Float.Zonotope.linComb_outer", "")
 PROOF_OP("zonotope.cubMap", proven, "", "CORALean.Float.Zonotope.cubMap_outer", "")
+PROOF_OP(
+    "zonotope.dH2box",
+    proven,
+    "",
+    "CORALean.Float.Zonotope.hausdorffDistBoxNaiveSq_ge;CORALean.Float.Zonotope."
+    "hausdorffDistBoxGreedySq_ge;CORALean.Float.Zonotope.hausdorffDistBoxOptSq_ge",
+    "")
 PROOF_OP(
     "zonotope.dominantDirections",
     proven,
@@ -4563,7 +4756,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linParamSys/linParamSys",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "matrix zonotope, B and c, all given")
 PROOF_ROW(
     "contDynamics/linParamSys/post",
@@ -4634,7 +4828,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linProbSys/linProbSys",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "A, B and C, all given")
 PROOF_ROW(
     "contDynamics/linProbSys/post",
@@ -5662,6 +5857,19 @@ PROOF_ROW(
     "two intervals or two polytopes in halfspace form; the intersection of zonotopes is "
     "another algorithm than the oracle's")
 PROOF_ROW(
+    "contSet/contSet/boundaryPoint",
+    "",
+    "interval.boundaryPoint zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope."
+    "checkOrthVectors zonotope.checkRank zonotope.checkVolume",
+    "intervals, from the center, and as a checked answer zonotopes; not the other classes")
+PROOF_ROW(
+    "contSet/contSet/capsule",
+    "",
+    "interval.capsule zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope."
+    "checkOrthVectors zonotope.checkRank zonotope.checkVolume",
+    "the capsule of an interval, and as a checked answer that of a zonotope holds it; not of "
+    "the other classes")
+PROOF_ROW(
     "contSet/contSet/cartProd",
     "",
     "conPolyZono.cartProd conZonotope.cartProd ellipsoid.cartProd interval.cartProd "
@@ -5737,6 +5945,11 @@ PROOF_ROW(
     "")
 PROOF_ROW("contSet/contSet/dim", "", "query.dim", "")
 PROOF_ROW(
+    "contSet/contSet/ellipsoid",
+    "",
+    "interval.ellipsoid",
+    "the ellipsoid of an interval (method 'outer'); not of the other classes")
+PROOF_ROW(
     "contSet/contSet/empty",
     "",
     "capsule.empty conZonotope.empty emptySet.empty interval.empty polygon.empty polytope."
@@ -5748,6 +5961,11 @@ PROOF_ROW(
     "capsule.enclose capsule.enclosePoints interval.enclose polyZonotope.enclose zonotope."
     "enclose",
     "sets of Capsule, Interval, PolyZonotope and Zonotope")
+PROOF_ROW(
+    "contSet/contSet/enclosePoints",
+    "",
+    "interval.enclosePoints",
+    "intervals, capsules and the full space; not the other classes")
 PROOF_ROW("contSet/contSet/enlarge", "", "interval.enlarge zonotope.enlarge", "")
 PROOF_ROW(
     "contSet/contSet/eq",
@@ -5908,6 +6126,11 @@ PROOF_ROW(
     "the types its test asks (of emptySet, point, origin, interval, fullspace); polytopes for "
     "fullspace only")
 PROOF_ROW(
+    "contSet/contSet/representsa_emptyObject",
+    "",
+    "interval.representsa",
+    "empty sets of the classes empty set, interval and capsule")
+PROOF_ROW(
     "contSet/contSet/supportFunc",
     "",
     "interval.supportFunc polytope.supportFunc zonotope.supportFunc",
@@ -5934,14 +6157,24 @@ PROOF_ROW(
     "sets of EmptySet, Interval, Interval (matrices), Polygon, Zonotope and Zonotope (matrices)")
 PROOF_ROW(
     "contSet/contSet/volume",
-    "proven through the base class for intervals and capsules only, not for the other classes",
-    "capsule.volume interval.volume",
-    "")
+    "",
+    "capsule.volume ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet "
+    "ellipsoid.checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank "
+    "ellipsoid.checkStrip ellipsoid.checkVolume emptySet.volume fullspace.volume interval."
+    "volume zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors "
+    "zonotope.checkRank zonotope.checkVolume",
+    "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids "
+    "of full rank and zonotopes; not the other classes")
 PROOF_ROW(
     "contSet/contSet/volume_",
-    "proven through the base class for intervals and capsules only, not for the other classes",
-    "capsule.volume interval.volume",
-    "")
+    "",
+    "capsule.volume ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet "
+    "ellipsoid.checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank "
+    "ellipsoid.checkStrip ellipsoid.checkVolume emptySet.volume fullspace.volume interval."
+    "volume zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors "
+    "zonotope.checkRank zonotope.checkVolume",
+    "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids "
+    "of full rank and zonotopes; not the other classes")
 PROOF_ROW(
     "contSet/contSet/zonoBundle",
     "",
@@ -5978,11 +6211,28 @@ PROOF_ROW(
     "is the least")
 PROOF_ROW("contSet/ellipsoid/dim", "", "ellipsoid.dim", "")
 PROOF_ROW(
+    "contSet/ellipsoid/distance",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "the measure of points for a shape matrix of full rank and the distance to a hyperplane; "
+    "not the distance to an ellipsoid or a polytope; a check of the answer of CORA.cpp, up to "
+    "1e-8, not a computation of it")
+PROOF_ROW(
     "contSet/ellipsoid/ellipsoid",
     "",
     "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
     "matZonotope.build zonoBundle.build zonotope.build",
     "")
+PROOF_ROW(
+    "contSet/ellipsoid/ellipsoidNorm",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "the norm for a shape matrix of full rank; not the branch of a degenerate one; a check of "
+    "the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW(
     "contSet/ellipsoid/enclose",
     "",
@@ -5991,6 +6241,23 @@ PROOF_ROW(
     "with an interior, where the linear programs are checked (backend lean or the check "
     "switched on); not that its volume is the least")
 PROOF_ROW("contSet/ellipsoid/enclosePoints", "", "ellipsoid.enclosePoints", "")
+PROOF_ROW(
+    "contSet/ellipsoid/generators",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "that the generators reproduce the shape matrix; a check of the answer of CORA.cpp, up to "
+    "1e-8, not a computation of it")
+PROOF_ROW(
+    "contSet/ellipsoid/intersectStrip",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "that the result holds the common points of the ellipsoid (for Liu at its level 1, the "
+    "default) and the strip, not that it is small; a check of the answer of CORA.cpp, up to "
+    "1e-8, not a computation of it")
 PROOF_ROW("contSet/ellipsoid/interval", "", "ellipsoid.interval", "")
 PROOF_ROW("contSet/ellipsoid/isBadDir", "", "ellipsoid.isBadDirExact", "the answer 'bad'")
 PROOF_ROW("contSet/ellipsoid/isBigger", "", "ellipsoid.isBigger", "")
@@ -6003,9 +6270,25 @@ PROOF_ROW(
     "'contained' for points, 'no common point' for two ellipsoids, both with an interior")
 PROOF_ROW("contSet/ellipsoid/isequal", "", "ellipsoid.isequal", "")
 PROOF_ROW("contSet/ellipsoid/isnan", "", "ellipsoid.isnan", "")
+PROOF_ROW(
+    "contSet/ellipsoid/levelSet",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "that the function is the quadratic form of the ellipsoid; a check of the answer of CORA."
+    "cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/ellipsoid/lift_", "", "ellipsoid.lift", "")
 PROOF_ROW("contSet/ellipsoid/minkDiff", "", "ellipsoid.minkDiff", "")
 PROOF_ROW("contSet/ellipsoid/mtimes", "", "ellipsoid.mtimesCora", "")
+PROOF_ROW(
+    "contSet/ellipsoid/norm_",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "that the 2-norm around the origin is right (CORA.cpp has no other norm and refuses "
+    "another center); a check of the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW(
     "contSet/ellipsoid/or",
     "",
@@ -6020,8 +6303,24 @@ PROOF_ROW(
     "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones "
     "(a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)")
 PROOF_ROW("contSet/ellipsoid/polyZonotope", "", "ellipsoid.polyZonotope", "")
+PROOF_ROW(
+    "contSet/ellipsoid/polygon",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "that the vertices lie on the boundary, hence the polygon in the ellipsoid; not how close "
+    "it is; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/ellipsoid/priv_plusEllipsoid", "", "ellipsoid.plus", "")
 PROOF_ROW("contSet/ellipsoid/project", "", "ellipsoid.project", "")
+PROOF_ROW(
+    "contSet/ellipsoid/radius",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "the radius, up to 1e-8 relative in its square; a check of the answer of CORA.cpp, up to "
+    "1e-8, not a computation of it")
 PROOF_ROW(
     "contSet/ellipsoid/randPoint_",
     "",
@@ -6029,6 +6328,14 @@ PROOF_ROW(
     "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
     "that every point lies in the set, up to 1e-8, where the linear programs are checked "
     "(backend lean or the check switched on), not how the points are distributed")
+PROOF_ROW(
+    "contSet/ellipsoid/rank",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "the number of eigenvalues above the tolerance times the largest; a check of the answer of "
+    "CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/ellipsoid/reduce", "", "ellipsoid.reduce", "")
 PROOF_ROW("contSet/ellipsoid/representsa_", "", "ellipsoid.representsa", "")
 PROOF_ROW(
@@ -6046,6 +6353,14 @@ PROOF_ROW(
     "",
     "ellipsoid.vertices",
     "dimension 1, the only one that CORA has")
+PROOF_ROW(
+    "contSet/ellipsoid/volume_",
+    "",
+    "ellipsoid.checkGram ellipsoid.checkHyperplaneDist ellipsoid.checkLevelSet ellipsoid."
+    "checkPolygon ellipsoid.checkQuadForm ellipsoid.checkRadius ellipsoid.checkRank ellipsoid."
+    "checkStrip ellipsoid.checkVolume",
+    "the volume for a shape matrix of full rank; a check of the answer of CORA.cpp, up to "
+    "1e-8, not a computation of it")
 PROOF_ROW(
     "contSet/ellipsoid/zonotope",
     "",
@@ -6391,6 +6706,12 @@ PROOF_ROW(
     "provedPoints polytope.provedPoints spectraShadow.provedPoints zonoBundle.provedPoints",
     "that every point lies in the polygon, where the linear programs are checked (backend lean "
     "or the check switched on)")
+PROOF_ROW(
+    "contSet/polygon/getRegions",
+    "",
+    "polygon.getRegions",
+    "the regions make up the polygon and no two of them meet; that each is connected is as "
+    "sharp as the intersection test")
 PROOF_ROW("contSet/polygon/interval", "", "polygon.interval", "")
 PROOF_ROW("contSet/polygon/isBounded", "", "polygon.isBounded", "")
 PROOF_ROW("contSet/polygon/isConvex", "", "polygon.isConvex", "")
@@ -6400,10 +6721,11 @@ PROOF_ROW("contSet/polygon/isequal", "", "polygon.isequal", "")
 PROOF_ROW(
     "contSet/polygon/lift_",
     "",
-    "polygon.contains polygon.convHull polygon.empty polygon.interval polygon.isBounded "
-    "polygon.isConvex polygon.isFullDim polygon.isIntersecting polygon.isequal polygon.linComb "
-    "polygon.minus polygon.mtimes polygon.or polygon.plus polygon.polytope polygon.project "
-    "polygon.representsa polygon.splitIntoConvexSets polygon.supportFunc polygon.times",
+    "polygon.contains polygon.convHull polygon.empty polygon.getRegions polygon.interval "
+    "polygon.isBounded polygon.isConvex polygon.isFullDim polygon.isIntersecting polygon."
+    "isequal polygon.linComb polygon.minus polygon.mtimes polygon.or polygon.plus polygon."
+    "polytope polygon.project polygon.representsa polygon.splitIntoConvexSets polygon."
+    "supportFunc polygon.times",
     "")
 PROOF_ROW("contSet/polygon/linComb", "", "polygon.linComb", "")
 PROOF_ROW("contSet/polygon/minus", "", "polygon.minus", "")
@@ -6454,6 +6776,13 @@ PROOF_ROW("contSet/polytope/constraints", "", "interval.polytope polytope.and", 
 PROOF_ROW("contSet/polytope/contains_", "", "polytope.contains polytope.containsPoint", "")
 PROOF_ROW("contSet/polytope/convHull_", "", "polytope.convHull", "")
 PROOF_ROW("contSet/polytope/dim", "", "query.dim", "")
+PROOF_ROW(
+    "contSet/polytope/distance",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "the distance of points; not the distance of two polytopes; a check of the answer of CORA."
+    "cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/polytope/empty", "", "polytope.empty", "")
 PROOF_ROW(
     "contSet/polytope/enclose",
@@ -6461,6 +6790,13 @@ PROOF_ROW(
     "polytope.enclosePoints",
     "the form enclose(P2) for polytopes in vertex form; enclose(M, Pplus) is refused")
 PROOF_ROW("contSet/polytope/enclosePoints", "", "polytope.enclosePoints", "")
+PROOF_ROW(
+    "contSet/polytope/hausdorffDist",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "the distance of a point cloud, as that of its farthest point; not of two polytopes or of "
+    "an interval; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW(
     "contSet/polytope/interval",
     "",
@@ -6621,6 +6957,26 @@ PROOF_ROW(
     "probZonotope.sigma",
     "")
 PROOF_ROW("contSet/probZonotope/dim", "", "query.dim", "")
+PROOF_ROW(
+    "contSet/probZonotope/generators",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "that the generators reproduce a positive semidefinite covariance; a check of the answer "
+    "of CORA.cpp, up to 1e-8, not a computation of it")
+PROOF_ROW(
+    "contSet/probZonotope/interval",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "that the box is that of the m-sigma zonotope of the covariance; a check of the answer of "
+    "CORA.cpp, up to 1e-8, not a computation of it")
+PROOF_ROW(
+    "contSet/probZonotope/max",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "")
 PROOF_ROW("contSet/probZonotope/mean", "", "probZonotope.mean", "")
 PROOF_ROW("contSet/probZonotope/mtimes", "", "probZonotope.mtimes", "")
 PROOF_ROW("contSet/probZonotope/plus", "", "probZonotope.plus", "")
@@ -6630,7 +6986,21 @@ PROOF_ROW("contSet/probZonotope/project", "", "probZonotope.project", "")
 PROOF_ROW("contSet/probZonotope/reduce", "", "probZonotope.reduce", "")
 PROOF_ROW("contSet/probZonotope/representsa_", "", "probZonotope.representsa", "")
 PROOF_ROW("contSet/probZonotope/sigma", "", "probZonotope.sigma", "")
+PROOF_ROW(
+    "contSet/probZonotope/sup",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "the largest magnitude of the box of the m-sigma zonotope; a check of the answer of CORA."
+    "cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/probZonotope/vertices_", "", "zonotope.vertices", "sets in the plane")
+PROOF_ROW(
+    "contSet/probZonotope/zonotope",
+    "",
+    "polytope.checkDistance probZonotope.checkGenerators probZonotope.checkInterval "
+    "probZonotope.checkMax probZonotope.checkZonotope",
+    "the center, the generators of the means, and that the others reproduce m^2 times the "
+    "covariance; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/spectraShadow/Inf", "", "spectraShadow.inf", "")
 PROOF_ROW("contSet/spectraShadow/and_", "", "spectraShadow.and", "")
 PROOF_ROW("contSet/spectraShadow/cartProd_", "", "spectraShadow.cartProd", "")
@@ -6897,7 +7267,21 @@ PROOF_ROW(
     "that the zonotope holds the intersection, up to 1e-8 or that share of its size, where the "
     "linear programs are checked (backend lean or the check switched on); the generators may "
     "be longer than without the check")
+PROOF_ROW(
+    "contSet/zonotope/boundaryPoint",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "that the point is in the zonotope and no later point of the ray is; a check of the answer "
+    "of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/zonotope/box", "", "zonotope.box", "")
+PROOF_ROW(
+    "contSet/zonotope/capsule",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "that the capsule holds the zonotope, not that it is small; a check of the answer of CORA."
+    "cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/zonotope/cartProd_", "", "zonotope.cartProd", "")
 PROOF_ROW("contSet/zonotope/center", "", "interval.center zonotope.center", "")
 PROOF_ROW("contSet/zonotope/compact_", "", "zonotope.compact", "")
@@ -6923,6 +7307,11 @@ PROOF_ROW(
     "zonotope.cubMap",
     "the map of one zonotope with every column in every output (no ind); the map of three "
     "zonotopes has no theorem")
+PROOF_ROW(
+    "contSet/zonotope/dH2box",
+    "",
+    "zonotope.dH2box",
+    "the methods 'naive', 'wgreedy' and 'wopt'; not 'exact', the default up to dimension 3")
 PROOF_ROW("contSet/zonotope/dim", "", "query.dim", "")
 PROOF_ROW("contSet/zonotope/dominantDirections", "", "zonotope.dominantDirections", "")
 PROOF_ROW(
@@ -6985,6 +7374,13 @@ PROOF_ROW(
     "programs are checked (backend lean or the check switched on); the generators may be "
     "longer than without the check")
 PROOF_ROW("contSet/zonotope/origin", "", "zonotope.origin", "")
+PROOF_ROW(
+    "contSet/zonotope/orthVectors",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "that the vectors are orthonormal and orthogonal to the generators, and their number; a "
+    "check of the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/zonotope/plus", "", "zonotope.plus zonotope.plusBox", "")
 PROOF_ROW("contSet/zonotope/polyZonotope", "", "interval.polyZonotope zonotope.polyZonotope", "")
 PROOF_ROW("contSet/zonotope/polytope", "", "zonotope.polytope", "")
@@ -7014,6 +7410,13 @@ PROOF_ROW(
     "randPoint",
     "the types 'standard' and 'extreme' (the walks, the boundary points and the gaussian draws "
     "are not repeated)")
+PROOF_ROW(
+    "contSet/zonotope/rank",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "the number of singular values above the tolerance; a check of the answer of CORA.cpp, up "
+    "to 1e-8, not a computation of it")
 PROOF_ROW("contSet/zonotope/reduce", "", "zonotope.reduce", "")
 PROOF_ROW(
     "contSet/zonotope/reduceUnderApprox",
@@ -7058,6 +7461,13 @@ PROOF_ROW(
     "zonotope.vertices",
     "the corners are computed at nearest without the error box of the theorem (`polygon_"
     "contains`)")
+PROOF_ROW(
+    "contSet/zonotope/volume_",
+    "",
+    "zonotope.checkBoundaryPoint zonotope.checkCapsule zonotope.checkOrthVectors zonotope."
+    "checkRank zonotope.checkVolume",
+    "the volume of the exact method (the default), up to 1e-8 of one plus the volume; not "
+    "alamo or reduce; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it")
 PROOF_ROW("contSet/zonotope/zonoBundle", "", "interval.zonoBundle zonotope.zonoBundle", "")
 PROOF_ROW(
     "contSet/zonotope/zonotope",
@@ -7522,7 +7932,8 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "locations as of location")
 PROOF_ROW(
     "hybridDynamics/hybridAutomaton/isequal",
@@ -7638,7 +8049,8 @@ PROOF_ROW(
 PROOF_ROW(
     "hybridDynamics/location/location",
     "",
-    "hybridAutomaton.build linParamSys.build linProbSys.build location.build",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
     "linear flows without inputs, polytope invariant and guards, linear resets")
 PROOF_ROW(
     "hybridDynamics/location/ne",
@@ -7652,6 +8064,7 @@ PROOF_ROW(
     "proven",
     "location.potInt",
     "")
+PROOF_ROW("hybridDynamics/location/potOut", "", "location.potOut", "box sets under a box invariant")
 PROOF_ROW(
     "hybridDynamics/location/reach",
     "compared only with CORALean's float steps as the flow and time_point_swap false; the "
@@ -7752,6 +8165,12 @@ PROOF_ROW(
     "isequal",
     "the answer 'equal'; locations as of location")
 PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton",
+    "",
+    "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
+    "parallelHybridAutomaton.build",
+    "the state blocks of the components; which binds are refused is not compared")
+PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/priv_checkLivelock",
     "",
     "hybridAutomaton.instantJumps",
@@ -7815,13 +8234,17 @@ PROOF_ROW(
     "neuralNetwork.evaluate nnLayer.evaluatePolyZonotope:poly",
     "")
 PROOF_ROW("nn/layers/evaluatePolyZonotopeNeuron", "", "nnLayer.evaluatePolyZonotope:poly", "")
-PROOF_ROW("nn/layers/evaluateTaylm", "", "neuralNetwork.evaluateTaylm", "")
+PROOF_ROW(
+    "nn/layers/evaluateTaylm",
+    "",
+    "neuralNetwork.evaluateTaylm",
+    "linear, ReLU, sigmoid and tanh layers at order 1, ReLU at singh also at order 2")
 PROOF_ROW(
     "nn/layers/evaluateZonotopeBatch",
     "",
     "neuralNetwork.evaluate neuralNetwork.evaluateGraph nnLayer.softmaxSumBounds",
     "")
-PROOF_ROW("nn/layers/findRegionPolys", "", "nnLayer.findRegionPolys", "")
+PROOF_ROW("nn/layers/findRegionPolys", "", "nnLayer.findRegionPolys", "ReLU only")
 PROOF_ROW("nn/layers/getMergeBuckets", "", "nnLayer.mergeBuckets", "")
 PROOF_ROW("nn/layers/nnActivationLayer", "", "neuralNetwork.evaluate", "")
 PROOF_ROW("nn/layers/nnAvgPool2DLayer", "", "neuralNetwork.evaluate", "")
@@ -7972,7 +8395,12 @@ PROOF_ROW(
     "neuralNetwork.prepareForZonoBatchEval",
     "")
 PROOF_ROW("nn/neuralNetwork/propagateBounds", "", "neuralNetwork.propagateBounds", "")
-PROOF_ROW("nn/neuralNetwork/refine", "", "neuralNetwork.refine", "")
+PROOF_ROW(
+    "nn/neuralNetwork/refine",
+    "",
+    "neuralNetwork.refine",
+    "which neurons are chosen is compared bit for bit, not proven; the theorem bounds the "
+    "change")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
 PROOF_ROW("nn/neuralNetwork/verify", "", "neuralNetwork.combineVerdicts", "")
 PROOF_ROW(
@@ -7987,6 +8415,12 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "",
+    "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
+    "segCenter road.segData road.segPolytope road.vehicleBody",
+    "")
+PROOF_ROW(
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "",
     "road.convertInteractionMatrix road.createPath road.deviationProbability road.rot2d road."
     "segCenter road.segData road.segPolytope road.vehicleBody",
@@ -8044,6 +8478,7 @@ PROOF_ROW(
     "")
 PROOF_ROW("others/intervalMatrix/infNorm", "", "intervalMatrix.infNorm", "")
 PROOF_ROW("others/intervalMatrix/infimum", "", "intervalMatrix.infimum", "")
+PROOF_ROW("others/intervalMatrix/interval", "", "intervalMatrix.infimum", "")
 PROOF_ROW("others/intervalMatrix/intervalMatrix", "", "interval.intervalMatrix", "")
 PROOF_ROW("others/intervalMatrix/isempty", "", "query.isempty", "")
 PROOF_ROW(
@@ -8094,7 +8529,8 @@ PROOF_ROW("others/intervalMatrix/size", "", "query.size", "")
 PROOF_ROW("others/intervalMatrix/supremum", "", "intervalMatrix.supremum", "")
 PROOF_ROW("others/intervalMatrix/vertices", "", "intervalMatrix.vertices", "")
 PROOF_ROW("others/intervalMatrix/volume", "", "intervalMatrix.volume", "")
-PROOF_ROW("others/markovchain/build", "", "markovChain.build", "")
+PROOF_ROW("others/markovchain/build", "", "markovChain.build markovChain.build4road", "")
+PROOF_ROW("others/markovchain/build4road", "", "markovChain.build markovChain.build4road", "")
 PROOF_ROW(
     "others/markovchain/convertTransitionMatrix",
     "",
@@ -8141,6 +8577,12 @@ PROOF_ROW(
     "plus",
     "")
 PROOF_ROW("others/matPolytope/size", "", "query.size", "")
+PROOF_ROW(
+    "others/matPolytope/vertices",
+    "",
+    "capsule.build conZonotope.build ellipsoid.build interval.build matPolytope.build "
+    "matZonotope.build zonoBundle.build zonotope.build",
+    "")
 PROOF_ROW("others/matZonotope/center", "", "matZonotope.center", "")
 PROOF_ROW("others/matZonotope/contains", "", "zonotope.containsBox zonotope.containsFacets", "")
 PROOF_ROW("others/matZonotope/dependentTerms", "", "matZonotope.dependentTerms", "")
@@ -8522,12 +8964,15 @@ PROOF_ROW(
     "",
     "fourValuedSignal.or kleeneSignal.or pointSegmentSignal.or",
     "")
+PROOF_ROW("specification/onlineAnalyzerNode/addChild", "", "onlineReachSetAnalyzer.node", "")
+PROOF_ROW("specification/onlineAnalyzerNode/addParent", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW("specification/onlineAnalyzerNode/observeSet", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineAnalyzerNode/onlineAnalyzerNode",
     "",
     "onlineReachSetAnalyzer.node",
     "")
+PROOF_ROW("specification/onlineAnalyzerNode/propagate", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
@@ -8625,10 +9070,21 @@ PROOF_ROW(
     "of a specification given by a function only what that function shows; for a polytope "
     "against a zonotope the limit of polytope/isIntersecting_")
 PROOF_ROW("specification/specification/eq", "", "interval.isequal interval.project stl.isequal", "")
+PROOF_ROW(
+    "specification/specification/inverse",
+    "",
+    "specification.inverse",
+    "two or more unsafe halfspace polytopes without equalities; the other cases only convert")
 PROOF_ROW("specification/specification/isempty", "", "specification.lists", "")
 PROOF_ROW("specification/specification/isequal", "", "interval.isequal stl.isequal", "")
 PROOF_ROW("specification/specification/ne", "", "interval.isequal interval.project stl.isequal", "")
 PROOF_ROW("specification/specification/project", "", "interval.project", "")
+PROOF_ROW(
+    "specification/specification/robustness",
+    "",
+    "specification.robustness",
+    "points inside an untimed safe or unsafe halfspace polytope without equalities, to a "
+    "relative 2^-30; not the distance from outside, time windows or trajectories")
 PROOF_ROW(
     "specification/specification/specification",
     "",
@@ -8657,7 +9113,12 @@ PROOF_ROW("specification/stl/eliminateTrueFalse", "", "stl.eliminateTrueFalse", 
 PROOF_ROW("specification/stl/finally", "", "stl.finally", "")
 PROOF_ROW("specification/stl/ge", "", "stl.ge", "")
 PROOF_ROW("specification/stl/getClauses", "", "stl.getClauses", "")
-PROOF_ROW("specification/stl/getTimes", "", "stl.getTimes", "")
+PROOF_ROW(
+    "specification/stl/getTimes",
+    "",
+    "stl.getTimes",
+    "every time at which an identified part is looked at is listed; a next outside every "
+    "window has to add exactly")
 PROOF_ROW("specification/stl/getVariables", "", "stl.getVariables", "")
 PROOF_ROW("specification/stl/globally", "", "stl.globally", "")
 PROOF_ROW("specification/stl/gt", "", "stl.gt", "")

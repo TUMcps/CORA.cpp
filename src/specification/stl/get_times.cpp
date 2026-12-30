@@ -2,9 +2,10 @@
 //
 // The formula walks from time 0. next shifts the time, a window operator (finally, globally, until,
 // release) turns it into a window (the sum of the windows), and & and | without identifier pass it
-// on. Every identified non-temporal part records the time it is looked at: as a point while no
-// window operator has been passed, else as a window. A negation is looked through with the time
-// unchanged.
+// on. The left operand of until and release holds from 0 to the witness, so it has the window
+// [0, b]; CORA takes [a, b] there too and misses the times before a. Every identified non-temporal
+// part records the time it is looked at: as a point while no window operator has been passed, else
+// as a window. A negation is looked through with the time unchanged.
 //
 // Syntax:
 //           times = phi.get_times();
@@ -20,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -94,9 +95,9 @@ void aux_walk(const Stl &phi, const Time &time, Collected &out) {
         // next shifts the time
         aux_walk(phi.lhs(), aux_shifted(time, phi.from()), out);
     } else if (phi.kind() == StlKind::until || phi.kind() == StlKind::release) {
-        const Time inner = aux_under(phi.interval(), time);
-        aux_walk(phi.lhs(), inner, out);
-        aux_walk(phi.rhs(), inner, out);
+        // the left operand holds from time 0 to the witness, the right one at the witness
+        aux_walk(phi.lhs(), aux_under(StlInterval(0.0, phi.to()), time), out);
+        aux_walk(phi.rhs(), aux_under(phi.interval(), time), out);
     } else {
         // finally, globally; a temporal ~ is looked through (docs/cora-differences.md)
         aux_walk(phi.lhs(), phi.kind() == StlKind::not_ ? time : aux_under(phi.interval(), time),

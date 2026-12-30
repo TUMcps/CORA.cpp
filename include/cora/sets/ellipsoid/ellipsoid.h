@@ -293,8 +293,9 @@ class Ellipsoid : public ContSet {
     /// The same for the method of Liu (2016) with the measurement model sys (the fields V and
     /// bar_V); the measurement set is (y - C x)' V^-1 (y - C x) <= 1. The shape is
     /// corrected as above (docs/cora-differences.md).
+    // sigma_sq_prev is the level of this ellipsoid: 1 for an ellipsoid as it stands
     StripResult intersect_strip(const Tensor &C, const StripMeasurement &sys, const Tensor &y,
-                                double sigma_sq_prev = 0.0) const;
+                                double sigma_sq_prev = 1.0) const;
 
     /// For every row l of L (k, n): whether l is a bad direction of the Minkowski difference
     /// of this ellipsoid and E2. Needs Q positive definite. Not a batch.

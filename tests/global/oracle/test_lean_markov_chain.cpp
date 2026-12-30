@@ -13,6 +13,7 @@
 // ORACLE: discrDynamics/@partition/intersectingCells.m [reals]
 // ORACLE: discrDynamics/@markovchain/markovchain.m [reals]
 // ORACLE: discrDynamics/@markovchain/build.m [reals]
+// ORACLE: discrDynamics/@markovchain/build4road.m [reals]
 // ORACLE: discrDynamics/@markovchain/stretch.m [reals]
 // ORACLE: discrDynamics/@markovchain/convertTransitionMatrix.m [reals]
 
@@ -225,6 +226,27 @@ void aux_build(oracle::Random &rnd) {
     }
 }
 
+/// The columns of a cell copied along the positions (`MarkovChain.shiftColumn_keeps`).
+void aux_build4road(oracle::Random &rnd) {
+    const Partition C(Interval(Tensor({0.0, 0.0}), Tensor({4.0, 2.0})), {4, 2});
+    MarkovChain chain(C);
+    // points that reach over the positions and past the end of the road
+    const Tensor ends = rnd.matrix(9, 2) + 2.0, during = rnd.matrix(13, 2) + 1.0;
+    const int64_t cell = 4;
+    chain.build4road(ends, during, 0, cell);
+    const lean::Reply reply =
+        lean::ask("markovChain.build4road", {{"dividers", aux_dividers(C)},
+                                             {"ends", lean::Tensor(ends)},
+                                             {"during", lean::Tensor(during)},
+                                             oracle::number("tol", kTolerance),
+                                             {"cell", cell}});
+    for (const auto &[key, matrix] :
+         {std::pair{"T", chain.T(0).dense()}, std::pair{"OT", chain.OT(0).dense()}}) {
+        oracle::check(std::string("build4road: ") + key, matrix.slice(1, cell + 1, cell + 5),
+                      reply.get<lean::Tensor>(key));
+    }
+}
+
 } // namespace
 
 
@@ -237,6 +259,7 @@ int main() {
     oracle::run("partition.intersectingCells", aux_intersecting_cells);
     oracle::run("markovChain.stretch", aux_chain);
     oracle::run("markovChain.build", aux_build);
+    oracle::run("markovChain.build4road", aux_build4road);
     return test::finish("lean markov chain");
 }
 

@@ -66,8 +66,9 @@ of its rounding to a radius or an offset. Only the bounds that decide have it, i
 copies (float32) choose slopes and multipliers, which may be any numbers.
 
 **Status.** The last column names the theorem of CORALean that a row rests on (`outward...` in
-`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-8e53cf94a` on). The
-theorems are about this model of the code, not about its tensors:
+`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-d8972b685` on, which is
+later than the oracle that the tests run). The theorems are about this model of the code, not about its
+tensors:
 - a product, sum or quotient `x` is computed with an error of at most `u |x| + t`;
 - sums are taken in any order;
 - the one addition `abs(f_c) + f_r` of the rescaling does not underflow;
@@ -76,7 +77,7 @@ theorems are about this model of the code, not about its tensors:
 
 The link from the code to the model is tested, not proven: `test_neural_network_outward_formulas`
 compares each bound with its formula in rational arithmetic, and the steps are checked on exact
-points. One row has a derivation "by hand", but no theorem: half the chord's offset in affine-bab.
+points.
 
 The certified share of the lines that the VNN-COMP instances run (docs/coverage/benchmarks.md) does not
 speak about this code: they run on torch, where `auto` is off. There a verified row has the estimated
@@ -190,7 +191,7 @@ Two assumptions go beyond the model above and are not checked by the code:
 
 | Step | Computed | Bound of the rounding | Theorem |
 |---|---|---|---|
-| half the chord's offset `h` | `o_h / 2`, `o_h` with the line's `e` added | none: the line's underflow uses at most a quarter of the `4 N t` in `e`, and the halving loses at most `t / 2` | by hand |
+| half the chord's offset `h` | `o_h / 2`, `o_h` with the line's `e` added | none: with the line's `e` added `o_h` is at least `4 t`, so the half is exact | `outwardReluHalf_holds` (only with that `e`) |
 | a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + 4 t sum(abs(A)_1 + w) + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself; `4 t` for a ratio that is flushed to zero | `outwardAffineNode_le` |
 | an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack | `outwardEmptySide` |
 

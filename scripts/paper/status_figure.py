@@ -65,7 +65,7 @@ SEGMENTS = [
     ("display", "visualizations etc.", "CORAcolorReachSet2", (0.6902, 0.8235, 1.0)),
 ]
 # the kinds of certificates with a restriction: except for rounding errors, or one answer of a verdict only
-PARTIAL = ("reals", "one-sided")
+PARTIAL = ("reals", "checked", "one-sided")
 # the segments with white stripes on their colour: property tested like their neighbour, but nothing to certify
 STRIPED = ("display",)
 # the segments that the legend names only while a bar has them: every function is translated and tested
