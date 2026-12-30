@@ -41,7 +41,7 @@ Tensor aux_moved_rounding(const PrivRefined &set, const Tensor &bc, const Tensor
     const auto q = double(size.shape()[1]);
     Tensor M = set.c.abs() + (bc.abs() + br).expand_dims(1).matmul(size).squeeze(1);
     M = set.dr.defined() ? M + set.dr : M;
-    const Tensor e = priv_rounding(q + 4.0, 2.0 * q, M), zero = e.zeros_like();
+    const Tensor e = priv_rounding(q + 4.0, 2.0 * q + 2.0, M), zero = e.zeros_like();
     return Tensor::where(size.max(1).equal(zero), zero, e);
 }
 
@@ -50,7 +50,7 @@ Tensor aux_row_rounding(const PrivRefined &set, const Tensor &bc, const Tensor &
     const auto q = double(set.C.shape()[2]);
     const Tensor reach = (bc.abs() + br).expand_dims(-1);
     const Tensor M = set.d.abs() + set.C.abs().matmul(reach).squeeze(-1);
-    return priv_rounding(2.0 * q + 4.0, 3.0 * q, M);
+    return priv_rounding(2.0 * q + 4.0, 3.0 * q + 2.0, M);
 }
 
 } // namespace
@@ -135,7 +135,7 @@ Tensor priv_raised_split(const Tensor &raise, const Tensor &offsets) {
 Tensor priv_raised_relu(const Tensor &d, const Tensor &sizes, int64_t factors) {
     // 1. three sums behind an offset, one behind each entry of the row, the 1-norms in the sizes
     const auto q = double(factors);
-    return d + priv_rounding(q + 6.0, 2.0 * q + 6.0, sizes);
+    return d + priv_rounding(2.0 * q + 6.0, 2.0 * q + 6.0, sizes);
 }
 
 std::pair<Tensor, Tensor> priv_factor_bounds(const Tensor &A, const Tensor &b, int64_t passes,
@@ -211,7 +211,7 @@ Tensor priv_dual_rounding(const Tensor &w, const Tensor &base, const Tensor &siz
 
     // 2. the rounding of the rows and of the sums over the rows and the factors
     const auto q = double(w.shape()[1]), d = double(mu.shape()[2]);
-    const Tensor e = priv_rounding(q + 3.0 * d + 24.0, (q + 1.0) * (3.0 * d + 4.0), M);
+    const Tensor e = priv_rounding(2.0 * q + 3.0 * d + 24.0, (q + 1.0) * (3.0 * d + 4.0), M);
 
     // 3. what the rows lose by a flush to zero, times their multipliers
     const Tensor flushed = priv_rounding(0.0, 3.0 * q + 16.0, size.zeros_like({1}));

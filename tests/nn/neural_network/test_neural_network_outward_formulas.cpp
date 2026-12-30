@@ -563,7 +563,7 @@ void aux_check_intervals(Sizes &s, int at) {
     // the rows of a ReLU
     const Tensor sizes = size().abs();
     check(aux_near(priv_raised_relu(d, sizes, 7).item(),
-                   aux_q(d.item()) + aux_e(13, aux_q(sizes.item()), 20)),
+                   aux_q(d.item()) + aux_e(20, aux_q(sizes.item()), 20)),
           "the rows relu(z) >= 0, relu(z) >= z");
 }
 
@@ -588,19 +588,19 @@ void aux_check_factors(Sizes &s, int at) {
     const PrivRefined to = priv_rescaled({c, G, dr, C, d}, bc, br, true);
     // |d| + |C| (|bc| + br) = 5.5 + 3 + 1 + 3.125 + 3, and the other factors' share 0.625 + 2
     const Q M = aux_q(15.625) * aux_q(entry), share = aux_q(2.625) * aux_q(entry);
-    check(aux_near(to.d.item(), share + aux_e(12, M, 12)), "the rows on the new factors");
+    check(aux_near(to.d.item(), share + aux_e(12, M, 14)), "the rows on the new factors");
     // without that share the error alone is left: 2 - 2 at the sizes 2 + 3 + 1
     const Tensor C0 = Tensor::from_data({3.0, -2.0, 0.0, 0.0}, {1, 1, 4}) * entry;
     const PrivRefined own = priv_rescaled({c, G, dr, C0, Tensor({{2.0}}) * entry}, bc, br, true);
-    check(aux_near(own.d.item(), aux_e(12, aux_q(6.0) * aux_q(entry), 12)),
+    check(aux_near(own.d.item(), aux_e(12, aux_q(6.0) * aux_q(entry), 14)),
           "the rows on the new factors: without a share of others");
-    // the set: e(2 + 4, |c| + |G| (|bc| + br) + dr; 4)
+    // the set: e(2 + 4, |c| + |G| (|bc| + br) + dr; 6)
     std::vector<Q> want;
     for (std::size_t j = 0; j < 3; ++j) {
         const Q rad = aux_q(dr.data()[j]);
         const Q size = aux_abs(c.data()[j]) + aux_abs(G.data()[j]) +
                        aux_abs(G.data()[3 + j]) * aux_q(0.5) + rad;
-        want.push_back(rad + aux_e(6, size, 4));
+        want.push_back(rad + aux_e(6, size, 6));
     }
     check(aux_all_near(to.dr, want), "the input set on the new factors");
 }
@@ -637,7 +637,7 @@ void aux_check_multipliers(Sizes &s, int at) {
     if (at >= -960) {
         check(aux_all_near(size, sizes), "a row from a neuron's input and output rows");
     }
-    // e(q + 9 + 24, |base| + |w| + v s; (q + 1) (9 + 4)), and the flushes times the multipliers
+    // e(2 q + 27 + 24, |base| + |w| + v s; (q + 1) (27 + 4)), and the flushes times the multipliers
     const Tensor w = s.tensor({1, q}, at), base = s.tensor({1}, at),
                  mu = s.tensor({1, 1, 3 * U}, 0).abs();
     Q M = aux_norm(w.data()), sum(0);
@@ -646,7 +646,7 @@ void aux_check_multipliers(Sizes &s, int at) {
         sum = sum + aux_q(mu.data()[i]);
     }
     const auto lost = [&](const Q &all) {
-        return aux_up(13, aux_e(q + 51, all, (q + 1) * 31) + sum * aux_e(0, Q(0), 3 * q + 16));
+        return aux_up(13, aux_e(2 * q + 51, all, (q + 1) * 31) + sum * aux_e(0, Q(0), 3 * q + 16));
     };
     check(aux_near(priv_dual_rounding(w, base, size, mu).item(), lost(M + aux_abs(base.item()))) &&
               aux_near(priv_dual_rounding(w, Tensor(), size, mu).item(), lost(M)),

@@ -136,11 +136,11 @@ at most the sum of its entries' errors, so everything goes to `d`.
 | the unsafe set `A y <= b` | `C = A G`, `d = b - A c + abs(A) dr + margin` | `e_out + e(3, abs(margin) + abs(d); 3)` |
 | a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none, provided that the split changes no line of a ReLU: then both children have the same set and take the same number, so they cover every `beta` |
 | a split that is remembered | the same `+ dr` | `e(3, abs(p) + abs(c) + dr; 3)`; `dr` is above 0 here, so the row is always raised (`remember_point_splits_only` has no point center left) |
-| the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(q + 6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
+| the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(2 q + 6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` |
 | a factor's bound, `q` factors in `[-1, 1]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 8, abs(d) + abs(C)_1; 4 q + 8)` to `d` once, before the passes: it covers the sums and the quotients of every pass |
 | the box as center and radius | `f_c`, `f_r` as an interval above | as above, `f_r` at most 1 |
-| the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q)` |
-| the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r) + dr; 2 q0)`, to the input's `dr`; none for an input without a generator |
+| the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q + 2)` |
+| the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r) + dr; 2 q0 + 2)`, to the input's `dr`; none for an input without a generator |
 | `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; 6)`, none for a point |
 
 A child is empty only if some `f_l > f_h` after these steps, or a held side is out of reach:
@@ -154,7 +154,7 @@ child empty.
 |---|---|---|
 | a row from a neuron's input and output rows | `C = a G_in + g G_out`, `d` from the centers, radii and the chord | in the sum below, by its size `s = (1 + slope) (abs(G_in)_1 + abs(c) + dr + max(abs(l), abs(h))) + abs(G_out)_1 + abs(c_out) + dr_out` |
 | the chord above, any slope `>= 0` | offset `max(-slope l, h - slope h)` | in `s` |
-| `base + L(v)`, `j` multipliers | the sums | less `up(e(q + 3 j + 24, abs(base) + abs(w)_1 + v s; (q + 1) (3 j + 4)) + 4 (3 q + 16) t sum(v))`; `base` and `w` are a row of the output, which loses its `e_out` |
+| `base + L(v)`, `j` multipliers | the sums | less `up(e(2 q + 3 j + 24, abs(base) + abs(w)_1 + v s; (q + 1) (3 j + 4)) + 4 (3 q + 16) t sum(v))`; `base` and `w` are a row of the output, which loses its `e_out` |
 
 **affine-bab.** A neuron's input is `z = A e + c +- w` for the factors `e`. Its center is the value of
 the backward pass, which has lost `E` (the table above), plus `abs(A)_1`: so
