@@ -92,6 +92,8 @@ struct MethodDoc {
     std::string language = "C++";
     /// How a C++ call writes it, "alg::Standard"; empty if it has no C++ form.
     std::string call;
+    /// What its author promises of its result: "outer", "inner", "exact"; empty for nothing.
+    std::string guarantee;
 };
 
 /// One entry of a table of choices: a registered method, or a member of a class in the help.
@@ -117,6 +119,8 @@ struct Choice {
     std::string language = "C++";
     /// How a C++ call writes it, "alg::Standard"; empty if it has no C++ form.
     std::string call;
+    /// What its author promises of its result: "outer", "inner", "exact"; empty for nothing.
+    std::string guarantee;
 };
 
 

@@ -94,14 +94,14 @@ Globals &aux_globals() {
     return globals;
 }
 
-/// Whether a name is made of letters, digits, '_', '-' and '.' and starts with no digit.
+/// Whether a name is made of letters, digits, '_', '-', '.' and ':' and starts with no digit.
 bool aux_valid_name(const std::string &name) {
     if (name.empty() || (name[0] >= '0' && name[0] <= '9')) {
         return false;
     }
     return std::all_of(name.begin(), name.end(), [](char c) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
-               c == '_' || c == '-' || c == '.';
+               c == '_' || c == '-' || c == '.' || c == ':';
     });
 }
 
@@ -135,7 +135,7 @@ void aux_check_name(const Owner &owner, const std::string &name, const std::stri
     if (!aux_valid_name(name)) {
         CORA_FAIL(Error::wrong_value,
                   "'" + name + "' is no name of " + noun + " of " + owner.name() +
-                      "; use letters, digits, '_', '-' and '.', not starting with a digit");
+                      "; use letters, digits, '_', '-', '.' and ':', not starting with a digit");
     }
 }
 
@@ -176,7 +176,8 @@ std::vector<Choice> aux_entries(const std::vector<Entry> &entries,
             if (e.owner == Owner{type, "", owner.operation} && seen.insert(e.name).second) {
                 out.push_back({e.name, e.doc.description, e.doc.options,
                                e.built_in ? "built-in" : e.doc.source, false, e.built_in,
-                               owner.name(), argument, e.doc.language, e.doc.call});
+                               owner.name(), argument, e.doc.language, e.doc.call,
+                               e.doc.guarantee});
             }
         }
     }
