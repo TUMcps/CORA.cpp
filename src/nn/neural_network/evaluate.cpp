@@ -81,6 +81,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
+#include "nn/neural_network/private/priv_outward.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -577,7 +578,7 @@ PrivRows priv_rows(const Tensor &c, const Tensor &G, const Tensor &GI, const Exp
     return r;
 }
 
-PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
+PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr, bool outward) {
     const auto [ca, cb] = priv_halves(c, -1);
     const auto [Ga, Gb] = priv_halves(G, -1);
     Tensor ra, rb;
@@ -609,7 +610,15 @@ PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
     // the rounding: 2 q + 16 ulps of the largest end (sums, squares), 16 of the centers' product
     const double q = double(G.shape()[1]) + 2.0, eps = machine_eps(c.dtype());
     const Tensor big = hi.maximum(lo.negative()), cc = ca.multiply(cb);
-    const Tensor widen = big * ((2.0 * q + 16.0) * eps) + cc.abs() * (16.0 * eps);
+    Tensor widen = big * ((2.0 * q + 16.0) * eps) + cc.abs() * (16.0 * eps);
+    if (outward) {
+        // both scales' ends by the sizes of their sums: S or D itself may cancel
+        const double rows = q - 2.0;
+        const Tensor T1 = priv_rounded_up(rows + 10.0, A + Bn);
+        const Tensor T2 = priv_rounded_up(rows + 10.0, A.multiply(lam) + Bn.divide(lam));
+        widen = priv_rounding(2.0 * rows + 16.0, 4.0 * rows + 16.0,
+                              T1.square() + T2.square() + cc.abs());
+    }
     const Tensor offset = (lo + hi) * 0.5 - cc, radius = (hi - lo) * 0.5 + widen;
     return {Tensor::concat({cb, ca}, -1), Tensor::concat({offset, offset.zeros_like()}, -1),
             Tensor::concat({radius, radius.zeros_like()}, -1)};

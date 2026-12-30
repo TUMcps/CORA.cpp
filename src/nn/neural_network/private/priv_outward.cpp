@@ -86,6 +86,12 @@ LinearSize aux_linear_size(const ZonoNet &net, std::size_t k, const std::vector<
     return s;
 }
 
+/// The sizes of a product layer's output [a o b; 0] at the sizes m of [a; b].
+Tensor aux_product_size(const Tensor &m) {
+    const auto [a, b] = priv_halves(m, -1);
+    return Tensor::concat({priv_rounded_up(1.0, a.multiply(b)), b.zeros_like()}, -1);
+}
+
 /// The entries of `sizes` (of each output, the input first) that layer k reads.
 std::vector<Tensor> aux_read(const ZonoNet &net, std::size_t k, const std::vector<Tensor> &sizes) {
     std::vector<Tensor> read{sizes[std::size_t(net.sources[k] + 1)]};
@@ -93,6 +99,25 @@ std::vector<Tensor> aux_read(const ZonoNet &net, std::size_t k, const std::vecto
         read.push_back(sizes[std::size_t(r.source + 1)]);
     }
     return read;
+}
+
+/// The sizes of the input (undefined: no activation) and of the output of layer k's activation, at
+/// its input's bounds and the sizes of the outputs before it.
+std::pair<Tensor, Tensor> aux_layer_sizes(const ZonoNet &net, std::size_t k,
+                                          const std::vector<Tensor> &sizes,
+                                          const std::pair<Tensor, Tensor> &bounds) {
+    const Activation act = net.activations[k];
+    if (act == Activation::identity) {
+        const LinearSize s = aux_linear_size(net, k, aux_read(net, k, sizes));
+        return {Tensor(), priv_rounded_up(s.terms, s.size)};
+    }
+    // refused: an activation without a formula
+    if (act != Activation::relu && act != Activation::product) {
+        CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
+    }
+    // a ReLU's output is at most its input
+    const Tensor m = bounds.first.abs().maximum(bounds.second.abs());
+    return {m, act == Activation::product ? aux_product_size(m) : m};
 }
 
 } // namespace
@@ -162,11 +187,11 @@ PrivLine priv_rounded_relu_line(const PrivLine &line, const Tensor &l, const Ten
     return {line.slope, line.offset, line.radius + priv_relu_ends_rounding(line.slope, l, u)};
 }
 
-Tensor priv_activation_rounding(const PrivLine &line, const Tensor &c, const Tensor &G,
-                                const Tensor &dr) {
-    // 1. the sizes of the image, its offset and its error
-    const Tensor M =
-        line.slope.abs().multiply(priv_set_size(c, G, dr)) + line.offset.abs() + line.radius.abs();
+Tensor priv_activation_rounding(Activation act, const PrivLine &line, const Tensor &c,
+                                const Tensor &G, const Tensor &dr) {
+    // 1. the sizes of the image (a product's: of both its terms), its offset and its error
+    const Tensor M = priv_slope_times(act, line.slope.abs(), priv_set_size(c, G, dr)) +
+                     line.offset.abs() + line.radius.abs();
 
     // 2. the center, each generator and the radius
     const auto r = double(G.shape()[1]);
@@ -204,27 +229,25 @@ PrivBackwardRounding::PrivBackwardRounding(const ZonoNet &net, std::size_t top, 
     // 1. the input's sizes
     sizes_.push_back(priv_rounded_up(2.0, reach_));
 
-    // 2. those of each layer's output: a ReLU's at most its input's, else the linear part's
+    // 2. those of each layer's activation's input and output
     for (std::size_t k = 0; k < top; ++k) {
-        if (net.activations[k] == Activation::relu) {
-            sizes_.push_back(bounds[k].first.abs().maximum(bounds[k].second.abs()));
-        } else if (net.activations[k] == Activation::identity) {
-            const LinearSize s = aux_linear_size(net, k, aux_read(net, k, sizes_));
-            sizes_.push_back(priv_rounded_up(s.terms, s.size));
-        } else {
-            CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
-        }
+        auto [input, output] = aux_layer_sizes(net, k, sizes_, bounds[k]);
+        inputs_.push_back(std::move(input));
+        sizes_.push_back(std::move(output));
     }
 }
 
 void PrivBackwardRounding::activation(std::size_t k, const Tensor &lam, const Tensor &a,
                                       const Tensor &o, const Tensor &beta) {
-    // 1. the slopes' products at the sizes of the layer's input, and the offsets' sum
-    const Tensor &m = sizes_[k + 1];
-    const auto n = double(lam.shape()[2]);
-    aux_add(lam, priv_rounding(n + 6.0, 4.0, a.abs().multiply(m) + o.abs()), n + 4.0, {m});
+    // 1. the sizes of the activation's input, and of the lines on it
+    const Tensor &m = inputs_[k];
+    const Tensor lines = priv_slope_times(net_.activations[k], a.abs(), m) + o.abs();
 
-    // 2. the multipliers beside them
+    // 2. the slopes' products and the offsets' sum
+    const auto n = double(lam.shape()[2]);
+    aux_add(lam, priv_rounding(n + 6.0, 4.0, lines), n + 4.0, {m});
+
+    // 3. the multipliers beside them
     if (beta.defined()) {
         aux_add(beta, priv_rounding(n + 6.0, 4.0, m), 1.0, {m});
     }

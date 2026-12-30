@@ -148,10 +148,15 @@ PrivLine priv_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, con
                          const Tensor &dr, const Tensor &lc, const Tensor &uc) {
     // 1. a product's line from the set itself
     if (net.activations[k] == Activation::product) {
-        return priv_product_line(c, G, dr);
+        return priv_product_line(c, G, dr, net.outward);
     }
 
-    // 2. the others' from the bounds
+    // 2. refused with outward rounding: a line whose rounding has no formula
+    if (net.outward && net.activations[k] != Activation::relu) {
+        CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
+    }
+
+    // 3. the others' from the bounds
     return priv_verify_line(net.activations[k], lc, uc, net.poly_method);
 }
 
@@ -555,10 +560,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         if (const Tensor *a = priv_alpha_of(*this, alpha, k)) {
             line = priv_alpha_line(line, lc, uc, *a);
         }
-        if (outward && activations[k] != Activation::relu) {
-            CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
-        }
-        if (outward) {
+        if (outward && activations[k] == Activation::relu) {
             line = priv_rounded_relu_line(line, lc, uc);
         }
         line = {held(line.slope), held(line.offset), held(line.radius)};
@@ -579,7 +581,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             rec.held_u = held_u;
         }
         const Activation act = activations[k];
-        const Tensor turned = outward ? priv_activation_rounding(line, c, G, dr) : Tensor();
+        const Tensor turned = outward ? priv_activation_rounding(act, line, c, G, dr) : Tensor();
         c = priv_slope_times(act, line.slope, c) + 0.0 + middle;
         G = priv_slope_times(act, line.slope.expand_dims(1), G) + 0.0;
         if (dr.defined()) {

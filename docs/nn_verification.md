@@ -64,8 +64,9 @@ for a network on the backend lean alone. The products stay as they are (rounded 
 order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
 or an offset. Everything is in float64. **Status: the formulas below are derived by hand, not proven.
 The code (`priv_outward.h`, `priv_outward_rows.h`) has the sets, the output's rows, the backward pass,
-the constraints, the multipliers and affine-bab, for ReLU networks; no option uses it yet.** The network is the one that is stored:
-what its construction rounds (a residual's bias added to the layer's) comes before.
+the constraints, the multipliers and affine-bab, for networks of ReLUs and products; no option uses it
+yet.** The network is the one that is stored: what rewriting or folding a graph (a residual's bias
+added to the layer's) rounds when it is read comes before and is not covered.
 
 **The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
 to zero). For a sum of `k` products (a bias counts as one), whose sizes `|W| |x| + |b|` add up to `M`,
@@ -92,11 +93,12 @@ stored numbers contains the exact image of the set of the stored numbers before 
 | line `a z + o +- d` of a ReLU on `[l, h]` | the ends of `relu(z) - a z` at `l`, `0`, `h` | `d + e(8, (1 + abs(a)) max(abs(l), abs(h)); 8)` |
 | line of a product, for each scale `s` of the two | `S^2 / 4`, `-D^2 / 4`, the centers' product | `d + e(2 r + 16, T_1^2 + T_s^2 + abs(c_a c_b); 4 r + 16)`, `T_s = up(s A + B / s)` |
 | line of another activation | the ends of `f(z) - a z` | **open**: the accuracy of the library's `f`, and of the point where the end is taken |
-| the line applied | `a c + o`, `a G_i`, `abs(a) dr` | `e_act = e(r + 6, abs(a) m + abs(o) + d; 3 r + 6)`, to `dr` |
+| the line applied | `a c + o`, `a G_i`, `abs(a) dr` | `e_act = e(r + 6, abs(a) m + abs(o) + d; 3 r + 6)`, to `dr`; a product: `abs(a) m` is the sum over both operands |
 | lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(n + r + 4, abs(A) m + abs(b); n (r + 2))` |
 
 `A` and `B` are the 1-norm radii of the product's two operands. `T_s`, not the resulting interval,
 bounds the rounding: `S` or `D` may cancel, and the interval takes the better scale at each end.
+`T_s` is rounded up for `r + 10` terms.
 
 **The backward pass** (CROWN, its slopes, crown-bab's nodes with their multipliers). `L_k` are the rows'
 coefficients of layer `k`'s output, any numbers; `m_x`, `m_z` bound the sizes of the layer's input and
@@ -108,6 +110,9 @@ of the activation's input on the set.
 | linear layer, `n` outputs | `L W`, `L b` | `up(abs(L) e(n + 4, abs(W) m_x + abs(b); n)) + 4 n^2 t + 4 n t sum(m_x)`, `n` plus the number of layers (an output that several layers read) |
 | the sum of the constants, `j` of them | `C` | `e(j, sum abs(C_i); j)` |
 | the input interval, `n0` inputs | `L_0 x - abs(L_0) rad` | `e(2 n0 + 4, abs(L_0) (abs(x) + rad); 2 n0)` |
+
+A product layer `[a; b] -> [a o b; 0]`: a row's `a m_z` is the sum over both operands, and the layer that
+reads its output has `m_x = up(m_a m_b)`, which may be larger than `m_z`.
 
 The terms with `t` alone: a product that is flushed to zero loses up to `t`, however small `L` is. Linear
 layer: `n` products in an entry of `L W`, times `m_x`, and the `n` products of `L b`. Lines: at most 3
@@ -152,7 +157,7 @@ neuron's own factor is replaced by its form of `z`, `ratio` its coefficient.
 
 | Step | Computed | Bound of the rounding |
 |---|---|---|
-| half the chord's offset `h` | `o_h / 2` | exact; `o_h` has the line's `e` |
+| half the chord's offset `h` | `o_h / 2`, `o_h` with the line's `e` added | none: the line's underflow uses at most a quarter of the `4 N t` in `e`, and the halving loses at most `t / 2` |
 | a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself |
 | an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack |
 

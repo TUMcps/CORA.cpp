@@ -75,6 +75,38 @@ NeuralNetwork aux_network(Random &rnd, const std::vector<int64_t> &sizes) {
     return {cora::nn::detail::Pairs{}, layers, acts};
 }
 
+/// The product of two numbers.
+Exact aux_times(const Exact &a, const Exact &b) {
+    Exact y;
+    for (const double p : a.parts) {
+        y.add(p, b);
+    }
+    return y;
+}
+
+/// The exact values of an activation: a ReLU's, a product's [a o b; 0], or z itself.
+Point aux_activation(Activation act, Point z) {
+    if (act == Activation::product) {
+        const std::size_t half = z.size() / 2;
+        for (std::size_t j = 0; j < half; ++j) {
+            z[j] = aux_times(z[j], z[half + j]);
+            z[half + j] = Exact{};
+        }
+        return z;
+    }
+    for (Exact &v : z) {
+        v = act == Activation::relu && v.sign() < 0 ? Exact{} : v;
+    }
+    return z;
+}
+
+/// The same network with a product in place of its second activation.
+NeuralNetwork aux_with_product(const NeuralNetwork &nn) {
+    std::vector<Activation> acts = nn.pairs().activations;
+    acts[1] = Activation::product;
+    return {cora::nn::detail::Pairs{}, nn.pairs().layers, acts};
+}
+
 /// The net with `slots` errors as generators per layer.
 ZonoNet aux_net(const NeuralNetwork &nn, double slots, bool outward) {
     ZonoNet net(nn, kInf, slots, "singh", "length");
@@ -187,11 +219,13 @@ void aux_check_pending(Random &rnd) {
     check(same, "errors that wait for the next layer count for its rounding");
 }
 
-/// ReLU networks without error slots: every factor of the output set is one of the input's.
-Outside aux_check_relu(Random &rnd) {
+/// Networks without error slots, of ReLUs or (`product`) also of a product: every factor of the
+/// output set is one of the input's.
+Outside aux_check_relu(Random &rnd, bool product) {
     Outside count;
     for (int trial = 0; trial < 60; ++trial) {
-        const NeuralNetwork nn = aux_network(rnd, {3, 6, 6, 2});
+        const NeuralNetwork relus = aux_network(rnd, {3, 6, 6, 2});
+        const NeuralNetwork nn = product ? aux_with_product(relus) : relus;
         const Tensor c = rnd.matrix(1, 3), r = rnd.matrix(1, 3).abs() * 0x1p-30;
         for (const bool outward : {true, false}) {
             const ZonoNet net = aux_net(nn, 0, outward);
@@ -203,9 +237,7 @@ Outside aux_check_relu(Random &rnd) {
                 // the exact output
                 for (std::size_t k = 0; k < 3; ++k) {
                     z = exact_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
-                    for (Exact &x : z) {
-                        x = k < 2 && x.sign() < 0 ? Exact{} : x;
-                    }
+                    z = aux_activation(nn.pairs().activations[k], z);
                 }
                 (outward ? count.on : count.off) += !exact_inside(z, out.c, out.G, out.dr, beta);
             }
@@ -335,26 +367,66 @@ Outside aux_check_line(Random &rnd) {
     return count;
 }
 
+/// A product's line: a b - c_b a - c_a b - o is within the radius at the corners of the set, of
+/// which one is extreme (few factors, some of them of operands that nearly cancel). Without: the
+/// radius of the line itself, less the few digits by which every line is widened.
+Outside aux_check_product(Random &rnd) {
+    Outside count;
+    for (int trial = 0; trial < 400; ++trial) {
+        const Tensor c = rnd.matrix(1, 2), dr = rnd.matrix(1, 2).abs() * (trial % 2);
+        Tensor G = rnd.matrix(3, 2);
+        if (trial % 4 < 2) {
+            // b = +- a up to a few digits: one of the two squares cancels
+            const Tensor a = G.slice(1, 0, 1);
+            const double sign = trial % 8 < 4 ? 1.0 : -1.0;
+            G = Tensor::concat({a, a.multiply(rnd.matrix(3, 1) * 0x1p-40 + sign)}, 1);
+        }
+        for (const bool outward : {true, false}) {
+            const PrivLine line = priv_product_line(c, G.expand_dims(0), dr, outward);
+            const double radius = line.radius.data()[0] * (outward ? 1.0 : 1.0 - 0x1p-46);
+            // the corners of the three factors and the two radii
+            bool inside = true;
+            for (unsigned i = 0; i < 32; ++i) {
+                const auto side = [&](unsigned bit) { return (i >> bit) % 2 ? 1.0 : -1.0; };
+                const Point z =
+                    exact_point(c, G, dr, {side(0), side(1), side(2)}, {side(3), side(4)});
+                Exact gap = aux_times(z[0], z[1]);
+                gap.add(-line.slope.data()[0], z[0]);
+                gap.add(-line.slope.data()[1], z[1]);
+                gap.add(-line.offset.data()[0]);
+                const double sign = gap.sign() > 0 ? 1.0 : -1.0;
+                Exact beyond{{-radius}};
+                beyond.add(sign, gap);
+                inside = inside && beyond.sign() <= 0;
+            }
+            (outward ? count.on : count.off) += !inside;
+        }
+    }
+    return count;
+}
+
 /// The step of an activation: a z + o +- d of the points z of a stored set, in the stored image.
-Outside aux_check_activation(Random &rnd) {
+Outside aux_check_activation(Random &rnd, Activation act) {
     Outside count;
     for (int trial = 0; trial < 200; ++trial) {
         const Tensor c = rnd.matrix(1, 4), G = rnd.matrix(3, 4).expand_dims(0),
                      dr = rnd.matrix(1, 4).abs();
         const PrivLine line{rnd.matrix(1, 4).abs(), rnd.matrix(1, 4), rnd.matrix(1, 4).abs()};
-        const Tensor e = priv_activation_rounding(line, c, G, dr);
+        const Tensor e = priv_activation_rounding(act, line, c, G, dr);
         // the image as forward computes it, the error in the radius
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
         const Tensor middle = (lo + hi) * 0.5, reach = (hi - middle).maximum(middle - lo);
-        const Tensor to = line.slope.multiply(c) + 0.0 + middle;
-        const Tensor image = line.slope.expand_dims(1).multiply(G);
-        const Tensor radius = line.slope.multiply(dr) + reach;
+        const Tensor to = priv_slope_times(act, line.slope, c) + 0.0 + middle;
+        const Tensor image = priv_slope_times(act, line.slope.expand_dims(1), G);
+        const Tensor radius = priv_slope_times(act, line.slope, dr) + reach;
         const Vec beta = rnd.corner(3), side = rnd.corner(4);
         const Point z = exact_point(c, G, dr, beta, side);
         const Vec a = line.slope.data(), o = line.offset.data(), d = line.radius.data();
         Point y(4);
         for (std::size_t j = 0; j < 4; ++j) {
-            y[j].add(a[j], z[j]);
+            // a product's row j < 2 reads both halves, the others none
+            const bool product = act == Activation::product;
+            y[product ? j % 2 : j].add(a[j], z[j]);
             y[j].add(o[j]);
             y[j].add(side[j] * d[j]);
         }
@@ -373,8 +445,8 @@ bool aux_output(const NeuralNetwork &nn, Point &z, const std::vector<Tensor> &si
         z = exact_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
         for (std::size_t j = 0; j < z.size() && k + 1 < L; ++j) {
             kept = kept && (signs.empty() || signs[k].data()[j] * z[j].sign() <= 0);
-            z[j] = z[j].sign() < 0 ? Exact{} : z[j];
         }
+        z = aux_activation(nn.pairs().activations[k], z);
     }
     return kept;
 }
@@ -396,14 +468,17 @@ NeuralNetwork aux_on_border(const NeuralNetwork &nn, double x, std::size_t n = 2
     return {cora::nn::detail::Pairs{}, layers, nn.pairs().activations};
 }
 
-/// The backward passes on networks of one input: their bounds of random rows are at most the exact
-/// values at both ends of the interval, where a chord is tight. `mode` 0: CROWN, 1: a node of
+/// Backward passes on networks of one input (`product`: through a product): bounds of random rows
+/// against the exact values at both ends, where a chord is tight. `mode` 0: CROWN, 1: a node of
 /// splits with multipliers (at the ends on its sides), 2: the optimized slopes.
-Outside aux_check_backward(Random &rnd, int mode) {
+Outside aux_check_backward(Random &rnd, int mode, bool product) {
     Outside count;
     for (int trial = 0; trial < 150; ++trial) {
         NeuralNetwork nn = aux_network(rnd, {1, 4, 4, 2});
-        const Tensor x = rnd.matrix(1, 1), rad = rnd.matrix(1, 1).abs() * (trial % 2 ? 1.0 : 1e-6);
+        const double small = product ? 1e-10 : 1e-6;
+        const Tensor x = rnd.matrix(1, 1);
+        const Tensor rad = rnd.matrix(1, 1).abs() * (trial % 2 ? 1.0 : small);
+        nn = product ? aux_with_product(nn) : nn;
         const Tensor rows = rnd.matrix(3, 2);
         // a node: two neurons that cross zero at the interval's end are split there (no slack)
         std::vector<Tensor> signs, beta;
@@ -525,6 +600,61 @@ Outside aux_check_shares(Random &rnd, int step) {
         const Vec v = coefficients.data();
         count.on += aux_beyond(exact, v, constant, x.data(), lost);
         count.off += aux_beyond(exact, v, constant, x.data(), 0.0);
+    }
+    return count;
+}
+
+/// The same for the steps of a product layer: its lines, or (`behind`) the linear layer that reads
+/// its output [a o b; 0] at the values [a; b] of x, where every b is a power of 2.
+Outside aux_check_product_shares(Random &rnd, bool behind) {
+    Outside count;
+    for (int trial = 0; trial < 200; ++trial) {
+        std::vector<Layer> layers = aux_network(rnd, {4, 4, 4}).pairs().layers;
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, layers,
+                               {Activation::product, Activation::identity});
+        const Tensor L = rnd.matrix(1, 4).expand_dims(0), a = rnd.matrix(1, 4),
+                     o = rnd.matrix(1, 4);
+        // large operands: the output is far larger than the input
+        const Tensor factor = Tensor({{1.0, 1.0}}) * std::ldexp(1.0, trial % 2 == 0 ? 0 : 12);
+        const Tensor x = behind ? Tensor::concat({rnd.matrix(1, 2), factor}, 1) : rnd.matrix(1, 4);
+        // the pass over both layers
+        const ZonoNet net = aux_net(nn, kInf, true);
+        PrivBackwardRounding pass(net, 2, x, x.zeros_like(), {{x.abs().negative(), x.abs()}, {}});
+        // the numbers of both
+        const Vec l = L.data(), v = x.data(), slope = a.data(), offset = o.data();
+        // the computed coefficients and constant, the exact value, and the values they multiply
+        Tensor coefficients;
+        double constant = 0;
+        Exact exact;
+        Vec at = v;
+        // each step as the pass computes it
+        if (behind) {
+            coefficients = L.matmul(layers[1].W);
+            constant = L.squeeze(1).multiply(layers[1].b).sum().item();
+            pass.linear(1, L);
+            at = {v[0] * v[2], v[1] * v[3], 0.0, 0.0};
+            Point z(4);
+            z[0].add(at[0]);
+            z[1].add(at[1]);
+            exact = exact_linear(L.squeeze(1), Tensor({0.0}),
+                                 exact_linear(layers[1].W, layers[1].b, z))[0];
+        } else {
+            coefficients = priv_slope_times_t(Activation::product, a.expand_dims(1), L);
+            constant = L.squeeze(1).multiply(o).sum().item();
+            pass.activation(0, L, a.abs(), o.abs(), Tensor());
+            for (std::size_t j = 0; j < 4; ++j) {
+                Exact line{{offset[j]}};
+                if (j < 2) {
+                    line.add(slope[j], Exact{{v[j]}});
+                    line.add(slope[j + 2], Exact{{v[j + 2]}});
+                }
+                exact.add(l[j], line);
+            }
+        }
+        // what the step loses
+        const double lost = pass.lost(Tensor::zeros({1, 1, 4})).item();
+        count.on += aux_beyond(exact, coefficients.data(), constant, at, lost);
+        count.off += aux_beyond(exact, coefficients.data(), constant, at, 0.0);
     }
     return count;
 }
@@ -721,11 +851,15 @@ int main() {
         }
         step("a graph, native convolution", aux_check_graph(rnd, 1, true));
         aux_check_pending(rnd);
-        step("a ReLU network", aux_check_relu(rnd));
+        step("a ReLU network", aux_check_relu(rnd, false));
+        // (a product's line is widened without outward rounding too: no point outside then)
+        check(aux_check_relu(rnd, true).on == 0, "a network with a product: every point is inside");
         step("errors as generators", aux_check_slots(rnd));
         step("the interval of a layer's input", aux_check_interval(rnd));
         step("a ReLU's line", aux_check_line(rnd));
-        step("the step of an activation", aux_check_activation(rnd));
+        step("a product's line", aux_check_product(rnd));
+        step("the step of an activation", aux_check_activation(rnd, Activation::relu));
+        step("the step of a product", aux_check_activation(rnd, Activation::product));
         step("the rows of the output", aux_check_rows(rnd));
         // the backward pass: each step's own share, the chords, then whole passes
         const std::vector<std::string> shares{"weights", "lines", "multipliers", "constants",
@@ -733,10 +867,15 @@ int main() {
         for (std::size_t k = 0; k < shares.size(); ++k) {
             step("the backward pass's " + shares[k], aux_check_shares(rnd, int(k)));
         }
+        step("the backward pass's product", aux_check_product_shares(rnd, false));
+        step("the backward pass behind a product", aux_check_product_shares(rnd, true));
         step("the backward pass's chords", aux_check_chords(rnd));
-        step("CROWN's backward pass", aux_check_backward(rnd, 0));
-        step("a node's backward pass", aux_check_backward(rnd, 1));
-        step("the optimized slopes", aux_check_backward(rnd, 2));
+        step("CROWN's backward pass", aux_check_backward(rnd, 0, false));
+        step("CROWN's backward pass, a product", aux_check_backward(rnd, 0, true));
+        step("a node's backward pass", aux_check_backward(rnd, 1, false));
+        step("a node's backward pass, a product", aux_check_backward(rnd, 1, true));
+        step("the optimized slopes", aux_check_backward(rnd, 2, false));
+        step("the optimized slopes, a product", aux_check_backward(rnd, 2, true));
         step("affine-bab, large neurons", aux_check_affine(rnd, false));
         step("affine-bab, a large row", aux_check_affine(rnd, true));
         aux_check_wider(rnd);

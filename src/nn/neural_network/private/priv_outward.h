@@ -55,8 +55,8 @@ Tensor priv_lower_minus(const Tensor &v, const Tensor &b, bool outward);
 PrivLine priv_rounded_relu_line(const PrivLine &line, const Tensor &l, const Tensor &u);
 
 /// What an activation rounds that maps the set (c, G, dr) by its line.
-Tensor priv_activation_rounding(const PrivLine &line, const Tensor &c, const Tensor &G,
-                                const Tensor &dr);
+Tensor priv_activation_rounding(Activation act, const PrivLine &line, const Tensor &c,
+                                const Tensor &G, const Tensor &dr);
 
 /// What the lower bounds of the rows A y - b over the set (c, G, dr) round; abs_AT is |A|^T (m, R).
 Tensor priv_output_rounding(const Tensor &c, const Tensor &G, const Tensor &dr,
@@ -91,6 +91,7 @@ class PrivBackwardRounding {
 
     const ZonoNet &net_;
     Tensor reach_;                  ///< |x| + rad
+    std::vector<Tensor> inputs_;    ///< the sizes of the input of each layer's activation
     std::vector<Tensor> sizes_;     ///< of the input (0) and of the output of each layer k (k + 1)
     Tensor lost_, constants_;       ///< the sums of the shares and of the constants' sizes (B, R)
     double widest_ = 0, count_ = 0; ///< the most products summed for a share, and the additions

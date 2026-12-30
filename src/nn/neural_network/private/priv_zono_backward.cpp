@@ -16,6 +16,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
@@ -320,6 +321,11 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
             // what the lines and the split's multipliers round
             const bool held = sign && beta && k < beta->size() && (*beta)[k].defined();
             if (rounding) {
+                if (planes.ly.defined() || soft.ok.defined()) {
+                    CORA_FAIL(Error::not_supported,
+                              "outward rounding has no formula for a product's planes and a "
+                              "softmax's line");
+                }
                 rounding->activation(k, lam, su.abs().maximum(slr.abs().max(1)),
                                      bl.abs().maximum(bu.abs()),
                                      held ? (*beta)[k].maximum(0.0) : Tensor());

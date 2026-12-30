@@ -168,8 +168,9 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
                 const Tensor below = pos.multiply(L.bl).sum(-1), above = neg.multiply(L.bu).sum(-1);
                 constant = constant + below + above;
                 if (rounding) {
-                    // (every slope is in [0, 1])
-                    rounding->activation(k, lam, L.su.squeeze(1).ones_like(),
+                    // (every slope of a ReLU is in [0, 1])
+                    const Tensor su = L.su.squeeze(1).abs();
+                    rounding->activation(k, lam, su.maximum(L.cross.defined() ? 1.0 : 0.0),
                                          L.bl.abs().maximum(L.bu.abs()).squeeze(1), Tensor());
                     rounding->constant(below);
                     rounding->constant(above);
