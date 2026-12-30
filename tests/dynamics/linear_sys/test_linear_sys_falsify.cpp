@@ -37,6 +37,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 #include "testing.h"
 
