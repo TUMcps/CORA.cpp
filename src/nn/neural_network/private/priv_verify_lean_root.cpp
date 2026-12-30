@@ -18,7 +18,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -80,7 +79,7 @@ bool ConZonotopeBounding::aux_lean_root(const NnProblem &problem,
                 return false;
             }
             // the net: no record, a layer's slots where its errors are (the rest: the interval)
-            ZonoNet net(problem.net(), double(p), kInf, o_.poly_method, "length");
+            ZonoNet net = aux_new_net(double(p), kInf, "length");
             net.dynamic_slot_bytes = budget;
             net.deadline = net_->deadline;
             std::vector<double> ids;

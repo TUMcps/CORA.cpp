@@ -150,8 +150,9 @@ Tensor priv_product_slope_times_t(const Tensor &m, const Tensor &g);
 
 /// The line of a product layer on its input zonotope c (B, n), G (B, q, n), dr (B, n) (or none):
 /// slopes [c_b; c_a], the rest (G_a beta)(G_b beta) by two scaled squares (docs/nn_verification.md,
-/// "Products"), widened by the rounding; the second half's line is 0.
-PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr);
+/// "Products"), widened by the rounding (`outward`: by its bound); the second half's line is 0.
+PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr,
+                           bool outward = false);
 
 /// The line of the activation over the ranges by the method of the options (singh or regression).
 PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,

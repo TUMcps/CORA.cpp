@@ -28,6 +28,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
@@ -65,6 +66,49 @@ DType aux_search_dtype(const NnVerifyOptions &options, const NeuralNetwork &net)
     }
     // NOLINTNEXTLINE(backend): lean has no float32
     return net.pairs().layers[0].b.computes_as_lean() ? DType::float64 : DType::float32;
+}
+
+/// The first part of the network or the options whose rounding has no formula (empty: none).
+std::string aux_no_formula(const NnVerifyOptions &options, const NeuralNetwork &net) {
+    // the built-in boundings, without the check's dual bound
+    if (options.bounding_method != "zonotope" && options.bounding_method != "conzonotope" &&
+        options.bounding_method != "zonotope-alpha") {
+        return "the bounding " + options.bounding_method;
+    }
+    if (options.dual_certificate) {
+        return "the option dual_certificate";
+    }
+    // the activations, and a product's planes
+    for (const Activation a : net.pairs().activations) {
+        if (a == Activation::product && options.crown_product_steps > 0) {
+            return "the option crown_product_steps";
+        }
+        if (a != Activation::identity && a != Activation::relu && a != Activation::product) {
+            return "an activation other than the ReLU and the product";
+        }
+    }
+    return "";
+}
+
+/// Whether the bounds round outward, "on" or "off": "auto" is on for a net on the lean backend, if
+/// every step has a formula; else `why` is what has none, and "on" is refused.
+std::string aux_outward(const NnVerifyOptions &options, const NeuralNetwork &net,
+                        std::string &why) {
+    // NOLINTNEXTLINE(backend): certificates come from lean
+    const bool lean = net.pairs().layers[0].b.computes_as_lean();
+    if (options.outward_rounding == "off" || (options.outward_rounding == "auto" && !lean)) {
+        return "off";
+    }
+    // asked for: only where every step has a formula
+    const std::string missing = aux_no_formula(options, net);
+    if (missing.empty()) {
+        return "on";
+    }
+    if (options.outward_rounding == "on") {
+        CORA_FAIL(Error::not_supported, "outward rounding has no formula for " + missing);
+    }
+    why = "no formula for " + missing;
+    return "off";
 }
 
 /// The network with its weights in the dtype, on the device (empty: where they are).
@@ -178,6 +222,7 @@ aux_default_confirm(const NeuralNetwork &net, const NnProperty &prop, std::vecto
 
 // The problem -------------------------------------------------------------------------------------
 
+// NOLINT(length): one statement per member of the problem
 NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
                      const NnVerifyOptions &options, ConfirmFn confirm)
     : property_(property), options_(options), confirm_(std::move(confirm)) {
@@ -188,14 +233,15 @@ NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
     const DType search = aux_search_dtype(options, *net_);
     options_.dtype = search;
     net32_ = aux_network(net, search, options.device, options.native_conv);
-    // 3. the memory budgets: the options', else the default and the memory budget
+    // 3. outward rounding or not; the memory budgets: the options', else the default
+    options_.outward_rounding = aux_outward(options, *net_, not_outward);
     memory_budget = options.memory_budget > 0 ? options.memory_budget : kBudget;
     batch_memory_budget =
         options.batch_memory_budget > 0 ? options.batch_memory_budget : memory_budget;
     // 4. the property's tensors
     aux_set_property(property);
-    // 5. no bound counts within its own rounding: the margin of a verified row is at least that
-    rounding = priv_rounding_margin(*this);
+    // 5. the margin of a verified row: at least the bounds' rounding, if they do not count it
+    rounding = options_.outward_rounding == "on" ? 0.0 : priv_rounding_margin(*this);
     options_.verified_margin = std::max(options_.verified_margin, rounding);
 }
 

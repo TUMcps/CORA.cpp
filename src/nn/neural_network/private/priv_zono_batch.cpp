@@ -38,6 +38,7 @@
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_layers.h"
+#include "nn/neural_network/private/priv_outward.h"
 
 #include <algorithm>
 #include <cmath>
@@ -147,10 +148,15 @@ PrivLine priv_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, con
                          const Tensor &dr, const Tensor &lc, const Tensor &uc) {
     // 1. a product's line from the set itself
     if (net.activations[k] == Activation::product) {
-        return priv_product_line(c, G, dr);
+        return priv_product_line(c, G, dr, net.outward);
     }
 
-    // 2. the others' from the bounds
+    // 2. refused with outward rounding: a line whose rounding has no formula
+    if (net.outward && net.activations[k] != Activation::relu) {
+        CORA_FAIL(Error::not_supported, "outward rounding has no formula for the activation");
+    }
+
+    // 3. the others' from the bounds
     return priv_verify_line(net.activations[k], lc, uc, net.poly_method);
 }
 
@@ -397,7 +403,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
 
     // 4. whether there are splits; pending errors (no record: diagonal until the next linear map)
     const bool split = splits.defined() && splits.shape()[1] > 0;
-    Tensor pending_values, pending_neurons;
+    Tensor pending_values, pending_neurons, pending_radius;
     bool pending_all = false;
 
     // 5. the pending errors as rows of the next layer's map
@@ -457,6 +463,12 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             out.in_dr[k] = dr;
             out.in_G[k] = G;
         }
+        // with outward rounding: the sizes of the values in the sets that the layer reads
+        std::vector<Tensor> sizes;
+        if (outward) {
+            sizes.push_back(priv_set_size(c, G, dr, pending_radius));
+            pending_radius = Tensor();
+        }
         c = map(k, c) + b[k];
         if (const int64_t own = G.shape()[1];
             dynamic_slot_bytes > 0 && !record && own > kLeanRows) {
@@ -485,6 +497,13 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
                 const Tensor r = residual(k, i, from.dr, true, false);
                 dr = dr.defined() ? dr + r : r;
             }
+            if (outward) {
+                sizes.push_back(priv_set_size(from.c, from.G, from.dr));
+            }
+        }
+        if (outward) {
+            const Tensor e = priv_linear_rounding(*this, k, sizes, G.shape()[1]);
+            dr = dr.defined() ? dr + e : e;
         }
         if (activations[k] == Activation::identity) {
             if (!chain && kept[k + 1]) {
@@ -499,6 +518,11 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         if (dr.defined()) {
             l = l - dr;
             u = u + dr;
+        }
+        if (outward) {
+            const Tensor e = priv_interval_rounding(c, G, dr);
+            l = l - e;
+            u = u + e;
         }
         // no bound beyond the float range: a NaN is on no side of 0 and would pass as stable
         l = priv_sure_lower(l);
@@ -536,6 +560,9 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         if (const Tensor *a = priv_alpha_of(*this, alpha, k)) {
             line = priv_alpha_line(line, lc, uc, *a);
         }
+        if (outward && activations[k] == Activation::relu) {
+            line = priv_rounded_relu_line(line, lc, uc);
+        }
         line = {held(line.slope), held(line.offset), held(line.radius)};
         // CORALean's Layer.activation: the slope map, the interval of the offset and the error
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
@@ -554,6 +581,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             rec.held_u = held_u;
         }
         const Activation act = activations[k];
+        const Tensor turned = outward ? priv_activation_rounding(act, line, c, G, dr) : Tensor();
         c = priv_slope_times(act, line.slope, c) + 0.0 + middle;
         G = priv_slope_times(act, line.slope.expand_dims(1), G) + 0.0;
         if (dr.defined()) {
@@ -610,6 +638,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
                 pending_values = values;
                 pending_neurons = neurons;
                 pending_all = dn == n;
+                pending_radius = reach;
             } else {
                 G = Tensor::concat({G, hot.multiply(values.expand_dims(-1))}, 1);
             }
@@ -619,6 +648,10 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             }
             rec.slot_neurons = neurons;
             rec.slot_values = values;
+        }
+        // the sum of the radii is at most the sizes behind `turned`: it is added last
+        if (outward) {
+            dr = dr.defined() ? dr + turned : turned;
         }
         if (record) {
             // the layer's output set, for the ReLU rows

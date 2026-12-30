@@ -88,8 +88,8 @@ void options_and_strategies() {
     check(test::raises([&] { o.validate(); }, Error::wrong_field_value),
           "neuron splits need the conzonotope bounding");
     // every other switch refuses an unknown value, each field set wrong on its own
-    for (const std::string field :
-         {"order", "dequeue", "enqueue", "refinement", "fm", "position", "affine_slopes"}) {
+    for (const std::string field : {"order", "dequeue", "enqueue", "refinement", "fm", "outward",
+                                    "position", "affine_slopes"}) {
         NnVerifyOptions w = vnncomp_options("x");
         if (field == "order") {
             w.falsification_order = "x";
@@ -106,6 +106,9 @@ void options_and_strategies() {
         if (field == "fm") {
             w.fourier_motzkin_order = "x";
         }
+        if (field == "outward") {
+            w.outward_rounding = "x";
+        }
         if (field == "position") {
             w.neuron_split_position = "x";
         }
@@ -118,7 +121,8 @@ void options_and_strategies() {
     for (const std::string field :
          {"alpha_iterations", "alpha_step_size", "candidates", "pgd_min_steps",
           "batch_memory_budget", "min_move", "affine_share", "affine_steps", "affine_batch",
-          "affine_bisections", "affine_polyak", "product_steps", "crown_share", "folded_margin"}) {
+          "affine_bisections", "affine_polyak", "product_steps", "crown_share", "folded_margin",
+          "verified_margin", "no margin"}) {
         NnVerifyOptions w = vnncomp_options("x");
         w.bounding_method = "zonotope-alpha";
         // one count out of range
@@ -165,6 +169,13 @@ void options_and_strategies() {
         }
         if (field == "folded_margin") {
             w.folded_margin = 0;
+        }
+        // a margin below 0, and none (NaN)
+        if (field == "verified_margin") {
+            w.verified_margin = -1e-300;
+        }
+        if (field == "no margin") {
+            w.verified_margin = std::numeric_limits<double>::quiet_NaN();
         }
         check(test::raises([&] { w.validate(); }, Error::wrong_field_value), "a wrong " + field);
     }

@@ -57,6 +57,148 @@ NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b)
   `device`). The gradients are written out (CORA's backprop), not taken from autograd: library code
   does not ask which backend it runs on, and the same code then runs on lean and eigen too.
 
+### Outward rounding
+
+`outward_rounding` `on` counts the rounding of every step against "unsat"; no margin is estimated then.
+`auto`, the default, is on for a network on the backend lean alone. The products stay as they are
+(rounded to nearest, in any order, with or without fma, on every backend): each step adds a bound `e`
+of its rounding to a radius or an offset. Only the bounds that decide have it, in float64; the search's
+copies (float32) choose slopes and multipliers, which may be any numbers.
+
+**Status.** The last column names the theorem of CORALean that a row rests on (`outward...` in
+`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-d8972b685` on, which is
+later than the oracle that the tests run). The theorems are about this model of the code, not about its
+tensors:
+- a product, sum or quotient `x` is computed with an error of at most `u |x| + t`;
+- sums are taken in any order;
+- the one addition `abs(f_c) + f_r` of the rescaling does not underflow;
+- a product with a multiplier of exactly 0 is 0 (a row that is not finite gives no bound);
+- a point `lo = hi`, whose radius is not raised, is its own center (no flush of a subnormal `lo`).
+
+The link from the code to the model is tested, not proven: `test_neural_network_outward_formulas`
+compares each bound with its formula in rational arithmetic, and the steps are checked on exact
+points.
+
+The certified share of the lines that the VNN-COMP instances run (docs/coverage/benchmarks.md) does not
+speak about this code: they run on torch, where `auto` is off. There a verified row has the estimated
+margin instead (`priv_verify_rounding.cpp`), whose lines count as open.
+
+The formulas (`priv_outward.h`, `priv_outward_rows.h`) are for networks of ReLUs and products, in the
+boundings `zonotope`, `conzonotope` and `zonotope-alpha`. For another activation, `dual_certificate`,
+`crown_product_steps` with a product, or a registered bounding, `on` is refused; `auto` stays off, and
+the result's `fallbacks` have the reason. The network is the one that is stored: what rewriting or folding a graph
+(a residual's bias added to the layer's) rounds when it is read comes before and is not covered.
+
+**The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
+to zero). For a sum of `k` products (a bias counts as one), whose sizes `|W| |x| + |b|` add up to `M`,
+computed to nearest as well, and `N` operations behind one entry:
+
+    e(k, M; N) = 2 (k + 4) u M + 4 N t        for (k + 4) u <= 2^-10; NaN counts as +inf
+
+The products are the usual sums of products (no fast, Strassen-like kernel). The exact error is at most
+`g (|W| |x| + |b|) + N t` with `g = k u / (1 - k u)`. The factor 2 pays for the rounding of `M`, of `e`
+and of adding `e` to a sum, which must be at most `M`: every step keeps this condition. Where
+`(k + 4) u <= 2^-10` is not true, or `M` is infinite or no number, `e` is `+inf`. `up(S)` stands for
+`S + e(k, S; k)`, the upper bound of a computed sum of `k` nonnegative numbers.
+
+**The set.** `(c, G, dr)` is `{c + G' beta + p : |beta| <= 1, |p| <= dr}` with `r` generators `G_i` and
+`m = up(|c| + sum_i |G_i| + dr)`, the largest size of a value in it. After each step the set of the
+stored numbers contains the exact image of the set of the stored numbers before it.
+
+| Step | Computed | Bound of the rounding, and where it goes | Theorem |
+|---|---|---|---|
+| an interval `[lo, hi]` as center and radius | `x = (lo + hi) / 2`, `rad = (hi - lo) / 2` | `rad + e(2, abs(lo) + abs(hi); 3)` | `outwardInterval_holds` |
+| linear layer with residuals, `k` terms in all | `W c + b`, `W G_i`, `abs(W) dr` | `e_lin = e(k + r + 4, abs(W) m + abs(b); k (r + 2))`, to `dr` | `outwardLinearLayer_holds` |
+| bounds of a layer's input | `l = c - s`, `h = c + s`, `s = sum_i abs(G_i) + dr` | both ends out by `e(r + 3, abs(c) + s; r + 3)` | `outwardUpperEnd_holds` |
+| clamps, given bounds, slopes, multipliers, split points | any numbers | none: sound for every value | - |
+| line `a z + o +- d` of a ReLU on `[l, h]` | the ends of `relu(z) - a z` at `l`, `0`, `h` | `d + e(8, (1 + abs(a)) max(abs(l), abs(h)); 8)` | `outwardReluLine_holds`; the line above alone (backward pass): `outwardReluUpper_le` |
+| line of a product, for each scale `s` of the two | `S^2 / 4`, `-D^2 / 4`, the centers' product | `d + e(2 r + 16, T_1^2 + T_s^2 + abs(c_a c_b); 4 r + 16)`, `T_s = up(s A + B / s)` | `outwardProductLine_holds` |
+| line of another activation | the ends of `f(z) - a z` | **open**: the accuracy of the library's `f`, and of the point where the end is taken | - |
+| the line applied | `a c + o`, `a G_i`, `abs(a) dr` | `e_act = e(r + 6, abs(a) m + abs(o) + d; 3 r + 6)`, to `dr`; a product: `abs(a) m` is the sum over both operands | `outwardLine_holds` |
+| lower bound of a row `A y - b`, `n` outputs | `A c - sum_i abs(A G_i) - abs(A) dr - b` | less `e_out = e(2 n + r + 4, abs(A) m + abs(b); n (r + 2) + 2)` | `outwardOutputRow_le` |
+
+`A` and `B` are the 1-norm radii of the product's two operands. `T_s`, not the resulting interval,
+bounds the rounding: `S` or `D` may cancel, and the interval takes the better scale at each end.
+`T_s` is rounded up for `r + 10` terms.
+
+**The backward pass** (CROWN, its slopes, crown-bab's nodes with their multipliers). `L_k` are the rows'
+coefficients of layer `k`'s output, any numbers; `m_x`, `m_z` bound the sizes of the layer's input and
+of the activation's input on the set.
+
+| Step | Computed | Taken from the constant | Theorem |
+|---|---|---|---|
+| lines `a_l, o_l` below, `a_h, o_h` above; a split's multiplier | `L+ a_l + L- a_h (+ s max(b, 0))`, `L+ o_l + L- o_h` | `up(abs(L) e(n + 6, a m_z + o; 4) + abs(b) e(n + 6, m_z; 4)) + 4 (n + 4) t (n + sum(m_z))`, with a multiplier `+ 4 t (n + sum(m_z))`; `a, o` are the larger sizes of the two lines | `outwardBackwardActivation_le` |
+| linear layer, `n` outputs | `L W`, `L b` | `up(abs(L) e(n + 4, abs(W) m_x + abs(b); n)) + 4 n^2 t + 4 n t sum(m_x)`, `n` plus the number of layers (an output that several layers read) | `outwardBackwardLinear_le` |
+| the input interval, `n0` inputs, and the sum of the constants `C_i` | `L_0 x - abs(L_0) rad + C` | `e(2 n0 + j + 4, abs(L_0) (abs(x) + rad) + sum abs(C_i); 2 n0 + j)` | `SumTree.sum_add_le_raised` |
+
+`j` counts the constants and the additions of the shares above (one per share, one per output that it
+reads). The sum of all shares is rounded up once more, for `n0 + j + 8` terms and the most entries of
+a share's sum.
+
+A product layer `[a; b] -> [a o b; 0]`: a row's `a m_z` is the sum over both operands, and the layer that
+reads its output has `m_x = up(m_a m_b)`, which may be larger than `m_z`.
+
+The terms with `t` alone: a product that is flushed to zero loses up to `t`, however small `L` is. Linear
+layer: `n` products in an entry of `L W`, times `m_x`, and the `n` products of `L b`. Lines: at most 3
+products of a neuron in the coefficient, times `m_z`, and as many in the constant. The products with
+`e` are in the same terms. The chord's offset has the `e` of a ReLU's line.
+
+A pass on converted records or on windows takes the same vectors, converted or gathered.
+
+**The constraints** (`zonotack`): rows `C beta <= d` over `|beta| <= 1`. An error of `C` moves a row by
+at most the sum of its entries' errors, so everything goes to `d`.
+
+| Step | Computed | Added to `d` | Theorem |
+|---|---|---|---|
+| the unsafe set `A y <= b` | `C = A G`, `d = b - A c + abs(A) dr + margin` | `e_out + e(3, abs(margin) + abs(d); 3)` | `outwardMarginRow_holds` |
+| a split `z <= p`, `z >= p`, not remembered | `+-G beta <= +-(p - c)` | none, provided that the split changes no line of a ReLU: then both children have the same set and take the same number, so they cover every `beta` | - |
+| a split that is remembered | the same `+ dr` | `e(3, abs(p - c) + dr; 3)`, added to `dr`; two pieces are cut at `p = 0` or `p = c`, where `p - c` is exact; `dr` is above 0 here, so the row is always raised (`remember_point_splits_only` has no point center left) | `outwardRememberedSplit_le` |
+| the rows `relu(z) >= 0`, `relu(z) >= z` | from `c, G, dr` before and after | `e(2 q + 6, sizes of the centers and radii + 1-norms of both rows; 2 q + 6)` | `outwardRow_holds` |
+| a factor's bound, `q` factors in `[-1, 1]` | `(d - sum_(k != j) min(C_k beta_k)) / C_j` | `e(q + 8, abs(d) + abs(C)_1; 4 q + 8)` to `d` once, before the passes: it covers the sums and the quotients of every pass | `outwardFactorBound_holds`, for `fourier_motzkin_order` `cora` |
+| the box as center and radius | `f_c`, `f_r` as an interval above | as above, `f_r` at most 1 | `outwardInterval_holds` |
+| the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q + 2)` | `outwardRow_holds` |
+| the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r) + dr; 2 q0 + 2)`, to the input's `dr`; none for an input without a generator | `outwardRescaled_holds` |
+| `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; k + 6)`, none for a point; the center has the error of `w` up to `2 k - 1` times | `outwardPieces_cover` |
+
+A child is empty only if some `f_l > f_h` after these steps, or a held side is out of reach:
+`c + dr + sum_i abs(G_i) + e(r + 3, ...) < 0`. A bound that is not finite is no bound; it never makes a
+child empty.
+
+**The multipliers** (relu-bab, and its test for empty nodes): `L(v) = -|w + v C|_1 - v d` for any
+`v >= 0`, over `j` rows and `q` factors.
+
+| Step | Computed | Bound of the rounding | Theorem |
+|---|---|---|---|
+| a row from a neuron's input and output rows | `C = a G_in + g G_out`, `d` from the centers, radii and the chord | in the sum below, by its size `s = (1 + slope) (abs(G_in)_1 + abs(c) + dr + max(abs(l), abs(h))) + abs(G_out)_1 + abs(c_out) + dr_out` | `outwardMultiplierRow_holds`, `outwardMultiplierSize_ge` |
+| the chord above, any slope `>= 0` | offset `max(-slope l, h - slope h)` | in `s` | `outwardChordOffset_le` |
+| `base + L(v)`, `j` multipliers | the sums | less `up(e(2 q + 3 j + 24, abs(base) + abs(w)_1 + v s; (q + 1) (3 j + 4)) + 4 (3 q + 16) t sum(v))`; `base` and `w` are a row of the output, which loses its `e_out` | `outwardMultipliers_le`; `base` and `w`: `outwardRow_holds`; without rows `SumTree.sum_le_raised`, negated |
+
+**affine-bab.** A neuron's input is `z = A e + c +- w` for the factors `e`. Its center is the value of
+the backward pass, which has lost `E` (the table above), plus `abs(A)_1`: so
+`w = up(2 E + w')`, `w' = e(n + 6, abs(value) + 2 abs(A)_1; 2 n)`. The row needs its lower side alone,
+where the pass's loss counts already: `w_0 = up(w' + e(2, abs(center) + abs(b); 2))`. The split
+neuron's own factor is replaced by its form of `z`, `ratio` its coefficient. The theorems of this
+paragraph are `outwardAffineForm_holds` (`w`), `outwardAffineRowDistance_holds` (`w_0`),
+`outwardSubstitution_holds` (the replaced factor) and `outwardAffineRoot_le` (the root without splits).
+
+Two assumptions go beyond the model above and are not checked by the code:
+- gradual underflow: sums and differences that are multiplied afterwards (`p - q`, `l - c`, `c - h`,
+  `abs(ratio) + p + q`, `abs(c) + w`, the 1-norms) have a relative error only. IEEE arithmetic does
+  this; a kernel that flushes to zero is not covered here. The product of a ratio is the exception in
+  the code: `4 t sum(abs(A)_1 + w)` pays for its flush, but the theorem is stated without it.
+- the sizes: `16 (n + 3 D + 1) (D + 1) u <= 1` (`n D` up to `5e14`) and `t (abs(c) + abs(A)_1 + w) <= u`
+  (sizes below `1e291`).
+
+| Step | Computed | Bound of the rounding | Theorem |
+|---|---|---|---|
+| half the chord's offset `h` | `o_h / 2`, `o_h` with the line's `e` added | none: with the line's `e` added `o_h` is at least `4 t`, so the half is exact | `outwardReluHalf_holds` (only with that `e`) |
+| a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + 4 t sum(abs(A)_1 + w) + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself; `4 t` for a ratio that is flushed to zero | `outwardAffineNode_le` |
+| an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack | `outwardEmptySide` |
+
+**Not in the table yet:** the softmax's upper line (`crown_softmax_lse`), a product's planes
+(`crown_product_steps`), the image that a layer reads of its source's interval, and the smooth
+activations. Until they have a row, `on` refuses a network or an option that needs them.
+
 ## The front end (Python)
 
 ```

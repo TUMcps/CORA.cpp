@@ -157,6 +157,17 @@ class Verdicts(unittest.TestCase):
             self.assertEqual(result.status, "unsat", options.bounding_method)
             self.assertGreater(result.stats["boxes"], 0)
 
+    def test_backend_by_its_scope(self):
+        # a name that load does not have is refused; in lean's scope the bounds round outward
+        path = self.property("unsat.vnnlib", float(self.low) - 0.5)
+        with self.assertRaisesRegex(ValueError, "cora.backend"):
+            nn_verify.load(self.onnx, path, backend="lean")
+        for name, outward in (("eigen", 0), ("lean", 1)):
+            with self.subTest(backend=name), cora.backend(name):
+                result = nn_verify.verify(nn_verify.load(self.onnx, path), 30)
+                self.assertEqual(result.status, "unsat")
+                self.assertEqual(result.stats["outward_rounding"], outward)
+
     def test_unknown(self):
         # no time: unknown; a graph that is no dense chain: unknown with the reason
         path = self.property("hard.vnnlib", float(self.low) - 0.5)

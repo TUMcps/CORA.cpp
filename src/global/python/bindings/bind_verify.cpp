@@ -122,6 +122,7 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(verify_enqueue_type, "'prepend' or 'append'");
     CORA_VERIFY_FIELD(max_verif_iter, "The batches of the branch and bound at most");
     CORA_VERIFY_FIELD(verified_margin, "The margin of a verified row");
+    CORA_VERIFY_FIELD(outward_rounding, "'auto' (on for lean alone), 'on' or 'off'");
     CORA_VERIFY_FIELD(folded_margin, "A folded property's verified_margin at most");
     CORA_VERIFY_FIELD(folded_bounding, "A folded property: cora.nn.verify's FOLDED_BOUNDING");
     CORA_VERIFY_FIELD(fold_one_group, "A property folded in one group is folded as well");
