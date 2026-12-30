@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
@@ -67,10 +67,11 @@ void run(const std::string &b) {
           b + ": 2.9");
     // CORA's third pair
     const FB q3({1, 4, 8, 10, 14}, {ff, tt, ff, tt, ff});
-    check(fin_test::is(p2.until(StlInterval(0, 1), q3), {2.0, 4.0, 7.0, 10.0, 14.0},
+    // a delay 0 makes q3 its own witness, also where p2 is false ([1, 2))
+    check(fin_test::is(p2.until(StlInterval(0, 1), q3), {1.0, 4.0, 7.0, 10.0, 14.0},
                        {ff, tt, ff, tt, ff}),
           b + ": 3.1");
-    check(fin_test::is(p2.until(StlInterval(0), q3), {2.0, 4.0, 8.0, 10.0, 14.0},
+    check(fin_test::is(p2.until(StlInterval(0), q3), {1.0, 4.0, 8.0, 10.0, 14.0},
                        {ff, tt, ff, tt, ff}),
           b + ": 3.2");
     check(fin_test::is(p2.until(StlInterval(1, 2), q3), {2.0, 3.0, 6.0, 9.0, 14.0},
@@ -98,6 +99,9 @@ void run(const std::string &b) {
                                           tp <= C.upper());
                         }
                     }
+                }
+                for (const StlInterval &C : R) {
+                    ref = ref || (lo == 0 && C.lower() <= t && t <= C.upper());
                 }
                 check(k.at(t) == (ref ? up : kf), b + ": by the definition");
             }

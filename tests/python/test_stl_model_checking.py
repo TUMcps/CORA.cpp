@@ -3,7 +3,7 @@
 
 # Authors:       Claude Opus 5.5
 # Written:       15-December-2026
-# Last update:   ---
+# Last update:   30-December-2026
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Benedikt Seidl, Florian Lercher
@@ -96,7 +96,7 @@ class Propositions(unittest.TestCase):
         sigs = {"P": sp.FiniteKleeneSignal([1.5, 2.5, 7.0, 8.5, 10], [F, U, T, U, F]),
                 "Q": sp.FiniteKleeneSignal([2.0, 3.5, 4.5, 5.5, 6.5, 7.5, 9.0, 10], [F, U, T, U, T, F, U, F])}
         s = p.until(q, sp.StlInterval(0, 0.5)).evaluate_signal(9, sigs)
-        np.testing.assert_allclose(s.time, [1.5, 3.0, 4.5, 5.0, 6.5, 7.0, 8.5, 9])
+        np.testing.assert_allclose(s.time, [1.5, 3.0, 4.5, 5.0, 6.5, 7.0, 9])
         b = p.evaluate_signal(1, {"P": sp.FiniteSignal([2.0], [True])})
         self.assertTrue(b.at(0.5))
 

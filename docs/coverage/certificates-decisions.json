@@ -2687,7 +2687,7 @@
   },
   "finiteSignal.until": {
    "status": "reals",
-   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds, or the interval contains 0 and the right one holds at that time (low is the least truth value)",
    "lean": [
     "FiniteSignal.untilCora?"
    ],

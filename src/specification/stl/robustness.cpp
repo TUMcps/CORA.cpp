@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       24-November-2026
-// Last update:   22-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -258,10 +258,10 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
             }
             res[cnt] = v;
         } else {
-            // until: the best witness of the right operand with the left one holding up to it
+            // until: the best witness of the right operand, the left one up to, not at, it
             for (const std::size_t i : index) {
                 double low = r2[i];
-                for (std::size_t j = cnt; j <= i; ++j) {
+                for (std::size_t j = cnt; j < i; ++j) {
                     low = aux_min(low, r1[j]);
                 }
                 res[cnt] = aux_max(res[cnt], low);
