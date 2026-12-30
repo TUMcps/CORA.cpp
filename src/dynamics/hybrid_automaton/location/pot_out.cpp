@@ -1,8 +1,8 @@
 // pot_out - the reachable sets of a location cut to its invariant
 //
 // The sets whose index lies in one of the ranges (those next to a guard) are intersected with the
-// invariant; the last set is dropped if nothing of it is left. The caller cuts its times to the
-// number of sets returned.
+// invariant; the last set of all is dropped if nothing of it lies in the invariant. The caller cuts
+// its times to the number of sets returned.
 //
 // Syntax:
 //           std::vector<sets::Set> cut = loc.pot_out(R, ranges);
@@ -19,9 +19,9 @@
 //
 // See also: Location, sets::intersect
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -79,6 +79,15 @@ sets::Set aux_cut(const Region &invariant, const sets::Set &S) {
     return std::visit([&](const auto &inv) { return sets::intersect(inv, **P); }, invariant);
 }
 
+/// Whether nothing of the set S lies in the invariant; S may be cut already. A set without a
+/// polytope is not tested and stays.
+bool aux_left(const Region &invariant, const sets::Set &S, bool cut) {
+    if (cut) {
+        return S->representsa("emptySet");
+    }
+    return S->representsa_as("polytope") && aux_cut(invariant, S)->representsa("emptySet");
+}
+
 } // namespace
 
 
@@ -98,8 +107,8 @@ std::vector<sets::Set> Location::pot_out(std::vector<sets::Set> R,
             R[k] = aux_cut(invariant(), R[k]);
         }
     }
-    // 2. without the last set if it has left the invariant
-    if (!R.empty() && aux_in(ranges, int64_t(R.size()) - 1) && R.back()->representsa("emptySet")) {
+    // 2. without the last set if it has left the invariant, in a range or not
+    if (!R.empty() && aux_left(invariant(), R.back(), aux_in(ranges, int64_t(R.size()) - 1))) {
         R.pop_back();
     }
     // 3. the sets that are left

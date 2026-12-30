@@ -12,7 +12,7 @@
 // Last update:   25-December-2026
 // Reviewed:      ---
 
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
