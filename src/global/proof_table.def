@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("a3f40a16499b6d46a4011452ab7c736e54487f47")
+PROOF_COMMIT("264f167bae362c4f072b892ef874f9a4dcdceadb")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -3599,6 +3599,14 @@ PROOF_OP(
     "beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` "
     "accepts")
 PROOF_OP("specification.lists", proven, "", "CORALean.Specification.lists_spec", "")
+PROOF_OP(
+    "specification.robustness",
+    proven,
+    "",
+    "CORALean.ballInRows_sound",
+    "`ballInRows` accepts a value only as the distance of a point in the set to its boundary, "
+    "from both sides (`ballInRows_sound`), decided in exact arithmetic for whatever value it "
+    "is given")
 PROOF_OP("spectraShadow.and", proven, "", "CORALean.Float.SpectraShadow.inter_outer", "")
 PROOF_OP(
     "spectraShadow.build",
@@ -8699,6 +8707,12 @@ PROOF_ROW("specification/specification/isempty", "", "specification.lists", "")
 PROOF_ROW("specification/specification/isequal", "", "interval.isequal stl.isequal", "")
 PROOF_ROW("specification/specification/ne", "", "interval.isequal interval.project stl.isequal", "")
 PROOF_ROW("specification/specification/project", "", "interval.project", "")
+PROOF_ROW(
+    "specification/specification/robustness",
+    "",
+    "specification.robustness",
+    "points inside an untimed safe or unsafe halfspace polytope without equalities, to a "
+    "relative 2^-30; not the distance from outside, time windows or trajectories")
 PROOF_ROW(
     "specification/specification/specification",
     "",
