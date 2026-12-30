@@ -708,8 +708,8 @@
   },
   "include/cora/sets/ellipsoid/ellipsoid.h": {
    "sha256": "e55898a8acc65243fd30c230a27bbced358412deb779fca311dbc9d302147a7a",
-   "lines": [ 129, 132, 135, 451 ],
-   "functions": [ [ 451, 451 ], [ 463, 466 ], [ 470, 472 ], [ 473, 473 ] ]
+   "lines": [ 129, 132, 135, 452 ],
+   "functions": [ [ 452, 452 ], [ 464, 467 ], [ 471, 473 ], [ 474, 474 ] ]
   },
   "include/cora/sets/empty_mask.h": {
    "sha256": "f4a9b5091dd2c7460a39d2dd24bc8f177a64cd7c88d5dc450aea02e5a9bad8cc",
