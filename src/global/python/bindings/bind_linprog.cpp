@@ -19,6 +19,7 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -138,7 +139,8 @@ void bind_linprog(py::module_ &m) {
     bind_scope<LinProgSolverScope, LinProgSolver>(m, "_LinProgSolverScope",
                                                   "A solver of linear programs in a with block");
     m.def(
-        "linprog_solver", [](LinProgSolver solver) { return new Solver{solver, std::nullopt}; },
+        "linprog_solver",
+        [](LinProgSolver solver) { return new Solver{std::move(solver), std::nullopt}; },
         py::arg("solver").none(true),
         "with cora.linprog_solver(solve): the linear programs in the block are solved by "
         "solve(lp, costs), which returns a LinProgResult (status, x, dual_ineq, dual_eq) per cost; "
