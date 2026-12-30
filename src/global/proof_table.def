@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("fae6a910c88e6b949030b41bf210eb6e34531a55")
+PROOF_COMMIT("a3f40a16499b6d46a4011452ab7c736e54487f47")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2216,10 +2216,9 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.evaluateTaylm",
-    unproven,
-    "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer."
-    "activationTaylmFit_encloses` is about another definition",
+    proven,
     "",
+    "CORALean.Layer.activationTaylmFit_encloses;CORALean.Layer.affineTaylm_encloses",
     "")
 PROOF_OP(
     "neuralNetwork.explain",
@@ -2299,11 +2298,12 @@ PROOF_OP(
     "")
 PROOF_OP(
     "neuralNetwork.refine",
-    unproven,
-    "served at nearest only: the reply decides on rounded values, which a box cannot (refused "
-    "at guaranteed dtypes; no theorem)",
+    proven,
     "",
-    "")
+    "CORALean.raiseOrders_bounds",
+    "the new orders are `raiseOrders` of the neurons that CORA.cpp's heuristic chooses; "
+    "whatever it chooses, the shape is kept and every order goes up by at most one, never past "
+    "the largest")
 PROOF_OP(
     "neuralNetwork.resetApproxOrder",
     proven,
@@ -7861,7 +7861,11 @@ PROOF_ROW(
     "neuralNetwork.evaluate nnLayer.evaluatePolyZonotope:poly",
     "")
 PROOF_ROW("nn/layers/evaluatePolyZonotopeNeuron", "", "nnLayer.evaluatePolyZonotope:poly", "")
-PROOF_ROW("nn/layers/evaluateTaylm", "", "neuralNetwork.evaluateTaylm", "")
+PROOF_ROW(
+    "nn/layers/evaluateTaylm",
+    "",
+    "neuralNetwork.evaluateTaylm",
+    "linear, ReLU, sigmoid and tanh layers at order 1, ReLU at singh also at order 2")
 PROOF_ROW(
     "nn/layers/evaluateZonotopeBatch",
     "",
@@ -8018,7 +8022,12 @@ PROOF_ROW(
     "neuralNetwork.prepareForZonoBatchEval",
     "")
 PROOF_ROW("nn/neuralNetwork/propagateBounds", "", "neuralNetwork.propagateBounds", "")
-PROOF_ROW("nn/neuralNetwork/refine", "", "neuralNetwork.refine", "")
+PROOF_ROW(
+    "nn/neuralNetwork/refine",
+    "",
+    "neuralNetwork.refine",
+    "which neurons are chosen is compared bit for bit, not proven; the theorem bounds the "
+    "change")
 PROOF_ROW("nn/neuralNetwork/resetApproxOrder", "", "neuralNetwork.resetApproxOrder", "")
 PROOF_ROW("nn/neuralNetwork/verify", "", "neuralNetwork.combineVerdicts", "")
 PROOF_ROW(

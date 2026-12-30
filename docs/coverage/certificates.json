@@ -1,5 +1,5 @@
 {
- "coralean_commit": "fae6a910c88e6b949030b41bf210eb6e34531a55",
+ "coralean_commit": "a3f40a16499b6d46a4011452ab7c736e54487f47",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -13285,19 +13285,21 @@
   "neuralNetwork.evaluateTaylm": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Layer.linear",
-    "Layer.relu",
-    "Layer.sigmoid",
-    "Layer.square",
-    "Layer.tanh",
-    "NeuralNetwork.enclose",
-    "SoundLayer.activationTaylmFit",
-    "SoundLayer.affineTaylm"
+    "Layer.activationTaylmFit",
+    "Layer.affineTaylm"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition",
-   "missing": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition",
+   "theorems": [
+    {
+     "name": "CORALean.Layer.activationTaylmFit_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.Layer.affineTaylm_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm`, whose enclosures are `Layer.activationTaylmFit` and `Layer.affineTaylm`: every image of a point of the input models is in the output models",
    "tests": [
     "tests/global/oracle/test_lean_nn_evaluate_taylm.cpp"
    ],
@@ -13535,15 +13537,16 @@
   "neuralNetwork.refine": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnWeightOps.lean: handleNnWeightOp",
    "lean": [
-    "Layer.refinable",
-    "Layer.square",
-    "NeuralNetwork.enclose",
-    "NeuralNetwork.eval"
+    "raiseOrders"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the reply decides on rounded values, which a box cannot (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the reply decides on rounded values, which a box cannot (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.raiseOrders_bounds",
+     "states": "bound holds"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the new orders are `raiseOrders` of the neurons that CORA.cpp's heuristic chooses; whatever it chooses, the shape is kept and every order goes up by at most one, never past the largest",
    "tests": [
     "tests/global/oracle/test_lean_nn_weights.cpp"
    ],
@@ -34847,7 +34850,7 @@
     "taylm.constant",
     "taylm.fromRange"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/computeApproxPoly": {
      "ops": [
@@ -34855,19 +34858,22 @@
       "taylm.constant",
       "taylm.fromRange"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "nn/layers/evaluateTaylm": {
      "ops": [
       "neuralNetwork.evaluateTaylm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "nn/neuralNetwork/evaluate": {
      "ops": [
       "neuralNetwork.evaluateTaylm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -35881,7 +35887,8 @@
      "ops": [
       "neuralNetwork.refine"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "nn/neuralNetwork/resetApproxOrder": {
      "ops": [

@@ -17,7 +17,7 @@
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluate.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m [one-sided]
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
