@@ -16,6 +16,7 @@
 
 #include "check_testing.h"
 #include "cora/global/json.h"
+#include "cora/global/linprog.h"
 #include "cora/global/oracle/scalars.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
@@ -88,17 +89,33 @@ void aux_mat_zonotope(oracle::Random &rnd) {
         const std::vector<double> c = Z.center().data(), G = Z.generators().data(),
                                   x = V.data();
         const std::size_t h = G.size() / 4;
-        // the factors in the orthogonal generators of the enclosure
+        // the factors of every vertex, by a linear program with the least misfit
         std::vector<std::vector<double>> B;
         for (std::size_t v = 0; v < std::size_t(p); ++v) {
-            std::vector<double> beta;
+            LinProg lp;
+            lp.n = int(h) + 8;
+            lp.f.assign(std::size_t(lp.n), 0.0);
+            lp.lb.assign(std::size_t(lp.n), 0.0);
+            lp.ub.assign(std::size_t(lp.n), 1e6);
             for (std::size_t j = 0; j < h; ++j) {
-                double along = 0, length = 0;
-                for (std::size_t i = 0; i < 4; ++i) {
-                    along += G[4 * j + i] * (x[4 * v + i] - c[i]);
-                    length += G[4 * j + i] * G[4 * j + i];
+                lp.lb[j] = -1.0;
+                lp.ub[j] = 1.0;
+            }
+            for (std::size_t i = 0; i < 4; ++i) {
+                std::vector<double> row(std::size_t(lp.n), 0.0);
+                for (std::size_t j = 0; j < h; ++j) {
+                    row[j] = G[4 * j + i];
                 }
-                beta.push_back(std::clamp(along / length, -1.0, 1.0));
+                row[h + 2 * i] = 1.0;
+                row[h + 2 * i + 1] = -1.0;
+                lp.f[h + 2 * i] = lp.f[h + 2 * i + 1] = 1.0;
+                lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
+                lp.beq.push_back(x[4 * v + i] - c[i]);
+            }
+            std::vector<double> beta = linprog(lp).x;
+            beta.resize(h);
+            for (double &value : beta) {
+                value = std::clamp(value, -1.0, 1.0);
             }
             B.push_back(beta);
         }
