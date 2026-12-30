@@ -44,6 +44,16 @@
   }
  },
  "overrides": {
+  "global.checkLeastSquares": {
+   "status": "checked",
+   "reason": "the oracle takes the predictions of the model that CORA.cpp identified and accepts them only if their sum of squares is within the tolerance of the least sum of squares of the same regressors, found by solving the normal equations in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "LinearSysDT.checkLeastSquares"
+   ],
+   "theorems": [
+    "LinearSysDT.checkLeastSquares_sound"
+   ]
+  },
   "global.checkTrajectory": {
    "status": "checked",
    "reason": "the oracle takes the states of CORA.cpp's simulation and accepts them only if they are within the tolerance of CORALean's proven reach sets of the same start point; the theorem says what an accepted answer means",
@@ -4966,6 +4976,13 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "contDynamics/linearSysDT/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",
+  "contDynamics/linearARX/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",
+  "contDynamics/linearSys/identify": "alg dmd (the default): the returned model's derivative errors (central differences) have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",
+  "contDynamics/nonlinearSys/identify": "alg dmd (the default): the returned model's derivative errors (central differences) have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified; templates of the user",
+  "contDynamics/nonlinearSysDT/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified; templates of the user",
+  "contDynamics/nonlinearARX/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified; templates of the user",
+  "contDynamics/nonlinParamSys/estimateParameter": "dynamics linear in the parameters and multi_step off: the derivative errors have a sum of squares within 1e-8 of the least; nonlinear parameters and multi_step are local searches and not certified",
   "contDynamics/nonlinearSys/simulate": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs; expression trees",
   "contDynamics/nonlinParamSys/simulate": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs; a constant parameter",
   "contDynamics/linProbSys/simulate": "each step without its drawn noise within 1e-3 of the solution of x' = A x + B u from the state before; the noise and its law are not checked",

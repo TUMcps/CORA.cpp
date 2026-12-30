@@ -1,5 +1,5 @@
 {
- "coralean_commit": "2a5c8563a5c2584ebcdc718edd095926d37af821",
+ "coralean_commit": "a900520c97274f2823be55468694b948331f7f8c",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -5434,6 +5434,32 @@
     "hybridDynamics/location/simulate",
     "hybridDynamics/parallelHybridAutomaton/simulate",
     "hybridDynamics/parallelHybridAutomaton/simulateRandom"
+   ]
+  },
+  "global.checkLeastSquares": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "LinearSysDT.checkLeastSquares"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.checkLeastSquares_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the predictions of the model that CORA.cpp identified and accepts them only if their sum of squares is within the tolerance of the least sum of squares of the same regressors, found by solving the normal equations in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_identify.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/identify",
+    "contDynamics/linearSys/identify",
+    "contDynamics/linearSysDT/identify",
+    "contDynamics/nonlinParamSys/estimateParameter",
+    "contDynamics/nonlinearARX/identify",
+    "contDynamics/nonlinearSys/identify",
+    "contDynamics/nonlinearSysDT/identify"
    ]
   },
   "global.checkTrajectory": {
@@ -27585,6 +27611,63 @@
       "ellipsoid.checkRank",
       "ellipsoid.checkStrip",
       "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_identify.cpp": {
+   "ops": [
+    "global.checkLeastSquares"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearARX/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/linearSys/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/linearSysDT/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinParamSys/estimateParameter": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearARX/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearSys/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearSysDT/identify": {
+     "ops": [
+      "global.checkLeastSquares"
      ],
      "certified": true,
      "kind": "checked"

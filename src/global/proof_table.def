@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("2a5c8563a5c2584ebcdc718edd095926d37af821")
+PROOF_COMMIT("a900520c97274f2823be55468694b948331f7f8c")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -952,6 +952,15 @@ PROOF_OP(
     "the oracle takes a jump and accepts it only if it is on the guard and applies the linear "
     "reset up to the tolerance, decided in exact rational arithmetic; the theorem says what an "
     "accepted answer means")
+PROOF_OP(
+    "global.checkLeastSquares",
+    proven,
+    "",
+    "CORALean.LinearSysDT.checkLeastSquares_sound",
+    "the oracle takes the predictions of the model that CORA.cpp identified and accepts them "
+    "only if their sum of squares is within the tolerance of the least sum of squares of the "
+    "same regressors, found by solving the normal equations in exact rational arithmetic; the "
+    "theorem says what an accepted answer means")
 PROOF_OP(
     "global.checkTrajectory",
     proven,
@@ -4878,6 +4887,13 @@ PROOF_ROW(
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "")
 PROOF_ROW(
+    "contDynamics/linearARX/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified")
+PROOF_ROW(
     "contDynamics/linearARX/linearARX",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
@@ -4915,6 +4931,14 @@ PROOF_ROW(
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
 PROOF_ROW("contDynamics/linearSys/homogeneousSolution", "", "linearSys.stepSolutions", "")
+PROOF_ROW(
+    "contDynamics/linearSys/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's derivative errors (central differences) have "
+    "a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower "
+    "rank that DMD keeps because it simulates better, and the other algorithms, are not "
+    "certified")
 PROOF_ROW(
     "contDynamics/linearSys/initReach",
     "",
@@ -5068,6 +5092,13 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
+PROOF_ROW(
+    "contDynamics/linearSysDT/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified")
 PROOF_ROW(
     "contDynamics/linearSysDT/isconform_dyn",
     "",
@@ -5293,6 +5324,13 @@ PROOF_ROW(
     "that exactly one solution lies within 1e-8 of the point (or that share of its largest "
     "entry), where the linear programs are checked (backend lean or the check switched on)")
 PROOF_ROW(
+    "contDynamics/nonlinParamSys/estimateParameter",
+    "",
+    "global.checkLeastSquares",
+    "dynamics linear in the parameters and multi_step off: the derivative errors have a sum of "
+    "squares within 1e-8 of the least; nonlinear parameters and multi_step are local searches "
+    "and not certified")
+PROOF_ROW(
     "contDynamics/nonlinParamSys/getfcn",
     "",
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
@@ -5335,6 +5373,14 @@ PROOF_ROW(
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
 PROOF_ROW(
+    "contDynamics/nonlinearARX/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified; templates of "
+    "the user")
+PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearARX",
     "",
     "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
@@ -5376,6 +5422,14 @@ PROOF_ROW(
     "",
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's derivative errors (central differences) have "
+    "a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower "
+    "rank that DMD keeps because it simulates better, and the other algorithms, are not "
+    "certified; templates of the user")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -5475,6 +5529,14 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified; templates of "
+    "the user")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/linReach",
     "",
