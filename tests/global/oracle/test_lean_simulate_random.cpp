@@ -4,8 +4,8 @@
 // one start state and one constant input per run from their zonotopes. The test repeats the draws
 // and compares the states and inputs that the runs record with CORALean's points, bit for bit; that
 // they lie in the sets is `Zonotope.randPointFloat_mem` at the reals (a certificate of the kind
-// `reals`). The runs are checked in test_lean_checks_simulate, which certifies simulate_random; a draw
-// in its set alone does not.
+// `reals`). The runs are checked in test_lean_checks_simulate, which certifies simulate_random; a
+// draw in its set alone does not.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
