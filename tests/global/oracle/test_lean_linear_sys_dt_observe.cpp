@@ -296,6 +296,7 @@ void aux_czn(const std::string &what, const Case &c, const Set &X0, int order, b
         }
         request.set("gains", aux_gains(gains));
     }
+    // every estimate against the oracle's
     const Json reply = cora::lean::call(request);
     const Json &out = reply.at("R");
     test::check(out.size() == R.time_point.size(), what + ": one estimate per measurement");
@@ -409,8 +410,7 @@ int main() {
         }
     });
     oracle::run("linearSysDT.observeCzn", [](oracle::Random &rnd) {
-        // a small order, so that the estimates are reduced; X0 a zonotope and a constrained one.
-        // Three measurements: the oracle's equality rows grow by two per step and cost it dearly
+        // few steps: the oracle's equality rows grow by two per step and cost it dearly
         const Case r = aux_case(rnd, 3);
         const Case c = aux_measured(r, r.X0.center());
         const Set Z(c.X0);

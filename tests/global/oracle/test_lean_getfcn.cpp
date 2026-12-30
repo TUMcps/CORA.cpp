@@ -170,6 +170,7 @@ Vars aux_functions(const Vars &x, const Vars &u) {
             sqrt(x[2] + 4.0) * 0.3 - x[0] * x[1] * x[2]};
 }
 
+
 // Linear systems ----------------------------------------------------------------------------------
 
 /// The oracle's point zonotope of the vector v.

@@ -63,9 +63,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
-#include <algorithm>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -113,8 +111,6 @@ Tensor aux_gain_wang_frad(const Zonotope &Z, const Tensor &C, const Zonotope::St
     return gain;
 }
 
-
-// Alamo's volume ----------------------------------------------------------------------------------
 
 // Bravo -------------------------------------------------------------------------------------------
 
