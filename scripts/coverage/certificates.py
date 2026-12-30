@@ -5,7 +5,7 @@ on the path the nearest run takes. For every operation that a test names, the sc
 `Examples/Oracle/Ops/`, the definitions it evaluates and the theorems that mention them. It never guesses
 in favour of proven: a flagged operation is undecided until a reviewed override decides it, and a `proven`
 override names a theorem per definition and lists the flags it checked (certificates-decisions.json). The
-overrides `reals`, `one-sided`, `constructor` and `query` certify in that kind (docs/coverage/README.md). The flags:
+other kinds of certificates are those of docs/coverage/README.md. The flags:
           unmatched             no definition the handler evaluates is named like the operation
           interface             no definition found, only an interface instance
           no-theorem:<def>      no named theorem mentions the definition
@@ -23,7 +23,7 @@ Reads:
 
 Writes:
           docs/coverage/certificates.json: the rule, the CORALean commit, per operation its status
-          (proven, trivial, reals, one-sided, constructor, query,
+          (proven, trivial, reals, checked, one-sided, constructor, query,
           conditional, unproven), definitions, theorems or what is
           missing, tests and rows; per test its operations and whether all are certified in some kind, and per row
           the operations it depends on, whether certified and in which kind
@@ -170,14 +170,16 @@ CERTIFIED = ("proven", "trivial")
 
 # the kinds of a certificate; a row of operations of several kinds takes the first extended one of this order
 ROUNDED = "rounded"
-EXTENDED = ("constructor", "query", "reals", "one-sided")
+EXTENDED = ("constructor", "query", "reals", "checked", "one-sided")
 
 RULE = ("A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the "
         "CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a "
         "sound verdict) that names it and covers the path the nearest run takes, or the operation computes "
         "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 "
         "Extended certificates, counted as such and marked: `reals` (the theorem is about the "
-        "definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is "
+        "definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a "
+        "theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), "
+        "`constructor` (the object is "
         "CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off "
         "or rearranged, compared with CORALean's answer; nothing to prove).")
 

@@ -22,6 +22,7 @@
 // ORACLE: discrDynamics/ProbOccupancyPrediction/@road/segPolytope.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/getPolytopeForSegment.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/@road/createPath.m [reals]
+// ORACLE: discrDynamics/ProbOccupancyPrediction/getSegmentsForPath.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/interaction/convertInteractionMatrix.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/vehicleBodyDistribution.m [reals]
 // ORACLE: discrDynamics/ProbOccupancyPrediction/@road/deviationProbability.m [reals]

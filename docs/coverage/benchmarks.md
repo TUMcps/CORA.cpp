@@ -34,7 +34,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | AFF | 0 | 90 | 178 | 199 | 502 | 98 | 72 | 54 | 1042 | 0 | 86 | 0 |
 | NLN | 0 | 132 | 178 | 193 | 496 | 141 | 72 | 54 | 1145 | 0 | 66 | 1 |
 | AINNCS | 0 | 75 | 181 | 64 | 493 | 68 | 76 | 59 | 1047 | 0 | 66 | 0 |
-| VNN-COMP | 3953 | 44 | 201 | 248 | 378 | 0 | 147 | 23 | 635 | 23 | 13 | 113 |
+| VNN-COMP | 3952 | 44 | 201 | 248 | 378 | 0 | 147 | 23 | 635 | 23 | 13 | 113 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 

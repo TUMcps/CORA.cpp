@@ -44,6 +44,196 @@
   }
  },
  "overrides": {
+  "ellipsoid.checkGram": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkGram"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkGram_sound"
+   ]
+  },
+  "ellipsoid.checkHyperplaneDist": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkHyperplaneDist"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkHyperplaneDist_sound"
+   ]
+  },
+  "ellipsoid.checkLevelSet": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkLevelSet"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkLevelSet_sound"
+   ]
+  },
+  "ellipsoid.checkPolygon": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkPolygon"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkPolygon_sound"
+   ]
+  },
+  "ellipsoid.checkQuadForm": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkQuadForm"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkQuadForm_sound"
+   ]
+  },
+  "ellipsoid.checkRadius": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkRadius"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkRadius_sound"
+   ]
+  },
+  "ellipsoid.checkRank": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkRank"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkRank_sound"
+   ]
+  },
+  "ellipsoid.checkStrip": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkStrip"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkStrip_sound"
+   ]
+  },
+  "ellipsoid.checkVolume": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkVolume"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkVolume_sound"
+   ]
+  },
+  "polytope.checkDistance": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.HPolytope.checkDistance"
+   ],
+   "theorems": [
+    "Float.HPolytope.checkDistance_sound"
+   ]
+  },
+  "probZonotope.checkGenerators": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkGenerators"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkGenerators_sound"
+   ]
+  },
+  "probZonotope.checkInterval": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkInterval"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkInterval_sound"
+   ]
+  },
+  "probZonotope.checkMax": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkMax"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkMax_sound"
+   ]
+  },
+  "probZonotope.checkZonotope": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkZonotope"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkZonotope_sound"
+   ]
+  },
+  "zonotope.checkBoundaryPoint": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkBoundaryPoint"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkBoundaryPoint_sound"
+   ]
+  },
+  "zonotope.checkCapsule": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkCapsule"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkCapsule_sound"
+   ]
+  },
+  "zonotope.checkOrthVectors": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkOrthVectors"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkOrthVectors_sound"
+   ]
+  },
+  "zonotope.checkRank": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkRank"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkRank_sound"
+   ]
+  },
+  "zonotope.checkVolume": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkVolume"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkVolume_sound"
+   ]
+  },
   "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
   "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
   "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
@@ -1225,9 +1415,31 @@
     "Layer.conv2d_encloses_convTranspose"
    ]
   },
+  "neuralNetwork.refine": {
+   "status": "one-sided",
+   "reason": "the new orders are `raiseOrders` of the neurons that CORA.cpp's heuristic chooses; whatever it chooses, the shape is kept and every order goes up by at most one, never past the largest",
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "lean": [
+    "raiseOrders"
+   ],
+   "theorems": [
+    "raiseOrders_bounds"
+   ]
+  },
   "neuralNetwork.evaluateTaylm": {
-   "status": "unproven",
-   "reason": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition"
+   "status": "proven",
+   "reason": "the handler runs `SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm`, whose enclosures are `Layer.activationTaylmFit` and `Layer.affineTaylm`: every image of a point of the input models is in the output models",
+   "lean": [
+    "Layer.activationTaylmFit",
+    "Layer.affineTaylm"
+   ],
+   "theorems": [
+    "Layer.activationTaylmFit_encloses",
+    "Layer.affineTaylm_encloses"
+   ]
   },
   "neuralNetwork.generateRandom": {
    "status": "unproven",
@@ -3715,6 +3927,66 @@
     "MarkovChain.columnsFloat_dense"
    ]
   },
+  "markovChain.build4road": {
+   "status": "reals",
+   "reason": "the columns of `MarkovChain.sharesFloat` moved by `MarkovChain.shiftColumn`, CORA.cpp's additions generic in the scalar; at the reals the move keeps the total and shifts every state that stays on the road",
+   "lean": [
+    "MarkovChain.shiftColumn",
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    "MarkovChain.shiftColumn_keeps",
+    "MarkovChain.sharesFloat_eq"
+   ]
+  },
+  "location.potOut": {
+   "status": "one-sided",
+   "reason": "the handler runs `Location.potOut` on a box invariant and boxes; the states of a set that lie in the invariant stay",
+   "lean": [
+    "Location.potOut"
+   ],
+   "theorems": [
+    "Location.potOut_outer"
+   ]
+  },
+  "specification.robustness": {
+   "status": "one-sided",
+   "reason": "`ballInRows` accepts a value only as the distance of a point in the set to its boundary, from both sides (`ballInRows_sound`), decided in exact arithmetic for whatever value it is given",
+   "lean": [
+    "ballInRows"
+   ],
+   "theorems": [
+    "ballInRows_sound"
+   ]
+  },
+  "specification.inverse": {
+   "status": "one-sided",
+   "reason": "`Specification.inverseCells`: a point beyond every set lies in a cell and every cell is beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` accepts",
+   "lean": [
+    "Specification.inverseCells",
+    "farkasEmpty"
+   ],
+   "theorems": [
+    "Specification.inverseCells_cover",
+    "farkasEmpty_sound"
+   ]
+  },
+  "nnLayer.findRegionPolys": {
+   "status": "one-sided",
+   "reason": "the loop is CORA.cpp's; every polynomial and radius it reports is `reluRegionFit`'s, which holds the ReLU on the region, and `regionsCover` checks that the regions reach across the range",
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ],
+   "lean": [
+    "reluRegionFit",
+    "regionsCover"
+   ],
+   "theorems": [
+    "reluRegionFit_encloses",
+    "regionsCover_sound"
+   ]
+  },
   "markovChain.build": {
    "status": "reals",
    "reason": "`MarkovChain.sharesFloat`, CORA.cpp's counts generic in the scalar; at the reals it is the share of the points (the quotient rounds in the run)",
@@ -4657,23 +4929,38 @@
   "contSet/contSet/enclosePoints": "one-sided",
   "contSet/contSet/representsa_emptyObject": "one-sided",
   "contSet/zonotope/dH2box": "one-sided",
+  "specification/specification/robustness": "one-sided",
+  "nn/layers/evaluateTaylm": "one-sided",
+  "nn/neuralNetwork/refine": "one-sided",
+  "hybridDynamics/location/potOut": "one-sided",
+  "specification/specification/inverse": "one-sided",
+  "nn/layers/findRegionPolys": "one-sided",
   "specification/finiteSignal/until": "one-sided",
   "specification/onlineAnalyzerNode/addChild": "query",
   "contSet/conZonotope/vertices_": "one-sided",
   "contSet/polytope/vertices_": "one-sided",
-  "contSet/zonoBundle/vertices_": "one-sided"
+  "contSet/zonoBundle/vertices_": "one-sided",
+  "contSet/ellipsoid/distance": "one-sided",
+  "contSet/polytope/distance": "one-sided",
+  "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
-  "contSet/contSet/volume": "intervals, capsules, the empty set and the full space; not the other classes",
-  "contSet/contSet/volume_": "intervals, capsules, the empty set and the full space; not the other classes",
-  "contSet/contSet/boundaryPoint": "intervals, from the center; not the other classes",
-  "contSet/contSet/capsule": "the capsule of an interval; not of the other classes",
+  "contSet/contSet/volume": "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids of full rank and zonotopes; not the other classes",
+  "contSet/contSet/volume_": "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids of full rank and zonotopes; not the other classes",
+  "contSet/contSet/boundaryPoint": "intervals, from the center, and as a checked answer zonotopes; not the other classes",
+  "contSet/contSet/capsule": "the capsule of an interval, and as a checked answer that of a zonotope holds it; not of the other classes",
   "contSet/contSet/ellipsoid": "the ellipsoid of an interval (method 'outer'); not of the other classes",
   "contSet/contSet/enclosePoints": "intervals, capsules and the full space; not the other classes",
   "contSet/contSet/representsa_emptyObject": "empty sets of the classes empty set, interval and capsule",
   "contSet/zonotope/dH2box": "the methods 'naive', 'wgreedy' and 'wopt'; not 'exact', the default up to dimension 3",
   "contSet/polygon/getRegions": "the regions make up the polygon and no two of them meet; that each is connected is as sharp as the intersection test",
   "specification/stl/getTimes": "every time at which an identified part is looked at is listed; a next outside every window has to add exactly",
+  "specification/specification/robustness": "points inside an untimed safe or unsafe halfspace polytope without equalities, to a relative 2^-30; not the distance from outside, time windows or trajectories",
+  "nn/layers/evaluateTaylm": "linear, ReLU, sigmoid and tanh layers at order 1, ReLU at singh also at order 2",
+  "nn/neuralNetwork/refine": "which neurons are chosen is compared bit for bit, not proven; the theorem bounds the change",
+  "hybridDynamics/location/potOut": "box sets under a box invariant",
+  "specification/specification/inverse": "two or more unsafe halfspace polytopes without equalities; the other cases only convert",
+  "nn/layers/findRegionPolys": "ReLU only",
   "coracpp/neuralNetwork/elementary_activations": "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; not the softplus, root and inverse layers",
   "coracpp/neuralNetwork/activation_box": "every activation with a box but inverse, softplus, root and inv_sqrt_root",
   "coracpp/expr/peak_ranges": "sine, cosine and powers of at least 0; not negative powers and roots",
@@ -4986,7 +5273,28 @@
   "contSet/ellipsoid/and_": "that the outer ellipsoid holds the common points with another ellipsoid or with a polytope, one halfspace after the other, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not that its volume is the least, not the inner one, not equality constraints",
   "contSet/ellipsoid/zonotope": "that the outer zonotope of as many generators as dimensions (the default) holds the ellipsoid, for a result with an interior, where the linear programs are checked (backend lean or the check switched on); not the inner ones",
   "contSet/polyZonotope/supportFunc_": "the value along a direction alone, by the zonotope around the set, and that of the method interval; not the other methods",
-  "contSet/conPolyZono/supportFunc_": "the value along a direction alone, by the zonotope around the set without its constraints; not the values of the methods"
+  "contSet/conPolyZono/supportFunc_": "the value along a direction alone, by the zonotope around the set without its constraints; not the values of the methods",
+  "contSet/ellipsoid/radius": "the radius, up to 1e-8 relative in its square; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/norm_": "that the 2-norm around the origin is right (CORA.cpp has no other norm and refuses another center); a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/ellipsoidNorm": "the norm for a shape matrix of full rank; not the branch of a degenerate one; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/distance": "the measure of points for a shape matrix of full rank and the distance to a hyperplane; not the distance to an ellipsoid or a polytope; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/generators": "that the generators reproduce the shape matrix; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/volume_": "the volume for a shape matrix of full rank; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/rank": "the number of eigenvalues above the tolerance times the largest; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/intersectStrip": "that the result holds the common points of the ellipsoid (for Liu at its level 1, the default) and the strip, not that it is small; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/levelSet": "that the function is the quadratic form of the ellipsoid; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/ellipsoid/polygon": "that the vertices lie on the boundary, hence the polygon in the ellipsoid; not how close it is; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/zonotope/volume_": "the volume of the exact method (the default), up to 1e-8 of one plus the volume; not alamo or reduce; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/zonotope/rank": "the number of singular values above the tolerance; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/zonotope/orthVectors": "that the vectors are orthonormal and orthogonal to the generators, and their number; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/zonotope/boundaryPoint": "that the point is in the zonotope and no later point of the ray is; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/zonotope/capsule": "that the capsule holds the zonotope, not that it is small; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/probZonotope/generators": "that the generators reproduce a positive semidefinite covariance; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/probZonotope/zonotope": "the center, the generators of the means, and that the others reproduce m^2 times the covariance; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/probZonotope/interval": "that the box is that of the m-sigma zonotope of the covariance; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/probZonotope/sup": "the largest magnitude of the box of the m-sigma zonotope; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/polytope/distance": "the distance of points; not the distance of two polytopes; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it",
+  "contSet/polytope/hausdorffDist": "the distance of a point cloud, as that of its farthest point; not of two polytopes or of an interval; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it"
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",

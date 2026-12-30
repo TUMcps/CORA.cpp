@@ -102,11 +102,14 @@ int main() {
     check(cut.size() == 2, "the last set has left the invariant");
     check(cut.size() == 2 && test::close(test::support(*cut[1], {1.0}), 2.0), "cut at x = 2");
     check(cut.size() == 2 && test::close(test::support(*cut[0], {1.0}), 1.0), "not in a range");
-    check(location().pot_out(sets_of_time(), {}).size() == 3, "no range");
+    check(location().pot_out(sets_of_time(), {}).size() == 2, "the last set outside, in no range");
+    std::vector<Set> two = sets_of_time();
+    two.pop_back();
+    check(location().pot_out(two, {}).size() == 2, "a last set that meets the invariant stays");
     check(test::raises([] { location().pot_out(sets_of_time(), {{0, 3}}); }, Error::wrong_value),
           "a range past the sets");
     ChecksScope off(false);
-    check(location().pot_out(sets_of_time(), {{0, 0}}).size() == 3, "with the checks off");
+    check(location().pot_out(sets_of_time(), {{0, 0}}).size() == 2, "with the checks off");
     aux_random();
     return test::finish("location pot out");
 }

@@ -17,7 +17,8 @@
 //           y - its center (m)
 //           phi - the half-width of the strip ||C x - y|| <= phi (Gollamudi 1996)
 //           sys - the measurement model with V and bar_V (m, m) (Liu 2016), instead of phi
-//           sigma_sq_prev - the level of the previous update (optional, default 0)
+//           sigma_sq_prev - the level of the previous update (optional): default 0 for Gollamudi;
+//             for Liu the level of E itself, default 1 (CORA: 0, which treats E as its center)
 //
 // Outputs:
 //           E2 - the ellipsoid of the combination (1 - lambda) E + lambda strip

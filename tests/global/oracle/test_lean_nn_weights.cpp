@@ -17,7 +17,7 @@
 // ORACLE: nn/@neuralNetwork/generateRandom.m
 // ORACLE: nn/@neuralNetwork/initWeights.m
 // ORACLE: nn/@neuralNetwork/resetApproxOrder.m
-// ORACLE: nn/@neuralNetwork/refine.m
+// ORACLE: nn/@neuralNetwork/refine.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
