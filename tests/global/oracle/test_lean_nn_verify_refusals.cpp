@@ -179,6 +179,8 @@ std::vector<Case> aux_numbers() {
             aux_number("pgd_momentum", &O::pgd_momentum, 1, 0.9),
             aux_number("pgd_momentum", &O::pgd_momentum, -0.1, 0),
             aux_number("pgd_polish_step", &O::pgd_polish_step, 0, 0.1),
+            aux_number("verified_margin", &O::verified_margin, -0.1, 0),
+            aux_number("verified_margin", &O::verified_margin, nan, 0),
             aux_number("folded_margin", &O::folded_margin, 0, 0.1),
             aux_number("dual_step_size", &O::dual_step_size, 0, 0.1),
             aux_number("alpha_step_size", &O::alpha_step_size, 0, 0.1),

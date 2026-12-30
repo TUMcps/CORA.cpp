@@ -1,5 +1,5 @@
 {
- "coralean_commit": "d07e229cd1ee88e337ade8b6cba1d54fa7ade290",
+ "coralean_commit": "194295f764326cbb58d28599df4a9a2c40e2288f",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -4333,6 +4333,10 @@
      "states": "meets its spec"
     },
     {
+     "name": "CORALean.FourValuedSignal.untilHalfOpen_spec",
+     "states": "meets its spec"
+    },
+    {
      "name": "CORALean.FourValuedSignal.until_spec",
      "states": "meets its spec"
     },
@@ -4499,6 +4503,10 @@
      "states": "meets its spec"
     },
     {
+     "name": "CORALean.FourValuedSignal.releaseHalfOpen_spec",
+     "states": "meets its spec"
+    },
+    {
      "name": "CORALean.FourValuedSignal.set_spec",
      "states": "meets its spec"
     },
@@ -4525,6 +4533,18 @@
     {
      "name": "CORALean.FourValuedSignal.untilFloat_sound",
      "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.untilHalfOpenFloat_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.untilHalfOpen_refines",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.untilHalfOpen_spec",
+     "states": "meets its spec"
     },
     {
      "name": "CORALean.FourValuedSignal.until_refines",
@@ -4761,6 +4781,10 @@
      "states": "states the result"
     },
     {
+     "name": "CORALean.FourValuedSignal.releaseHalfOpen_spec",
+     "states": "meets its spec"
+    },
+    {
      "name": "aux_verdict (private, Specification/OnlineReachSetAnalyzer/Theorems/ObserveSetErasedKeepsVerdict.lean)",
      "states": "states the result"
     }
@@ -4819,7 +4843,15 @@
      "states": "meets its spec"
     },
     {
+     "name": "CORALean.FourValuedSignal.releaseHalfOpen_spec",
+     "states": "meets its spec"
+    },
+    {
      "name": "CORALean.FourValuedSignal.set_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.untilHalfOpen_spec",
      "states": "meets its spec"
     },
     {
@@ -4876,6 +4908,10 @@
     },
     {
      "name": "CORALean.FourValuedSignal.toKleeneSignal_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.FourValuedSignal.untilHalfOpen_spec",
      "states": "meets its spec"
     },
     {
@@ -5405,6 +5441,75 @@
     "contSet/contSet/volume_",
     "contSet/fullspace/fullspace",
     "contSet/fullspace/volume_"
+   ]
+  },
+  "global.checkArxModel": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "LinearSysDT.checkArxModel"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.checkArxModel_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the matrices of the input-output model that CORA.cpp computes and accepts them only if the free response and the Markov parameters are those of the system up to the tolerance, in exact rational arithmetic; the theorem bounds the residual of the recursion on every run",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_arx.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearSysDT/linearARX"
+   ]
+  },
+  "global.checkGuardCut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "HybridAutomaton.checkGuardCut"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.checkGuardCut_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle accepts a zonotope only if the points of the given sets on the hyperplane (without one: the sets) are within the tolerance of it, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_conform.cpp",
+    "tests/global/oracle/test_lean_checks_dae.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/conform",
+    "contDynamics/contDynamics/createTestSuite",
+    "contDynamics/contDynamics/isconform",
+    "contDynamics/nonlinDASys/simulate"
+   ]
+  },
+  "global.checkGuardReach": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkGuardReach"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.checkGuardReach_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_checkGuardReach_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the set on the guard that CORA.cpp computes and accepts it only if every state of CORALean's proven reach sets of the flow from the same start set that lies on the hyperplane is within the tolerance of it; the theorem says that then so is every such state of every run",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_guard.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/location/guardIntersect_hyperplaneMap",
+    "hybridDynamics/location/guardIntersect_pancake"
    ]
   },
   "global.checkInside": {
@@ -6229,11 +6334,13 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_checks_hybrid_verify.cpp",
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
     "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach",
+    "hybridDynamics/hybridDynamics/verify",
     "hybridDynamics/location/guardIntersect_polytope"
    ]
   },
@@ -9481,6 +9588,14 @@
      "states": "sound verdict"
     },
     {
+     "name": "CORALean.KleeneSignal.untilHalfOpenFloat_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.KleeneSignal.untilHalfOpen_spec",
+     "states": "meets its spec"
+    },
+    {
      "name": "CORALean.KleeneSignal.until_between_refinements",
      "states": "states the result"
     },
@@ -9696,6 +9811,10 @@
     },
     {
      "name": "CORALean.KleeneSignal.set_spec",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.KleeneSignal.untilHalfOpen_spec",
      "states": "meets its spec"
     },
     {
@@ -16288,6 +16407,7 @@
    "lean": [
     "OnlineReachSetAnalyzer.mk?",
     "OnlineReachSetAnalyzer.observeSetFloat",
+    "OnlineReachSetAnalyzer.forcePropagationFloat",
     "OnlineReachSetAnalyzer.getVerdict"
    ],
    "theorems": [
@@ -16309,7 +16429,7 @@
     }
    ],
    "status": "proven",
-   "note": "the handler builds the analyzer of the formula (`mk?`), runs `observeSetFloat` on every observation and reads the verdict of the root: with exact ties (`eps = 0`), a propagation after every observation and disjoint times a True or False is the exact analyzer's, whose root is the four-valued semantics of the formula; the dtype branch only refuses another `eps` at the guaranteed dtypes",
+   "note": "the handler builds the analyzer of the formula (`mk?`), runs `observeSetFloat` on every observation, `forcePropagationFloat` if asked, and reads the verdict of the root: with exact ties (`eps = 0`) and disjoint times a True or False is that of the exact analyzer that propagates after every observation, whose root is the four-valued semantics of the formula; the dtype branch only refuses another `eps` at the guaranteed dtypes",
    "tests": [
     "tests/global/oracle/test_lean_online_reach_set_analyzer.cpp"
    ],
@@ -27480,6 +27600,65 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_checks_arx.cpp": {
+   "ops": [
+    "global.checkArxModel"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearSysDT/linearARX": {
+     "ops": [
+      "global.checkArxModel"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_conform.cpp": {
+   "ops": [
+    "global.checkGuardCut"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/conform": {
+     "ops": [
+      "global.checkGuardCut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contDynamics/contDynamics/createTestSuite": {
+     "ops": [
+      "global.checkGuardCut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contDynamics/contDynamics/isconform": {
+     "ops": [
+      "global.checkGuardCut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_dae.cpp": {
+   "ops": [
+    "global.checkGuardCut"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinDASys/simulate": {
+     "ops": [
+      "global.checkGuardCut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_checks_ellipsoid.cpp": {
    "ops": [
     "ellipsoid.checkGram",
@@ -27673,6 +27852,43 @@
      ],
      "certified": true,
      "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_guard.cpp": {
+   "ops": [
+    "global.checkGuardReach"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/location/guardIntersect_hyperplaneMap": {
+     "ops": [
+      "global.checkGuardReach"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/location/guardIntersect_pancake": {
+     "ops": [
+      "global.checkGuardReach"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_hybrid_verify.cpp": {
+   "ops": [
+    "hybridAutomaton.reachSound"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/hybridDynamics/verify": {
+     "ops": [
+      "hybridAutomaton.reachSound"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -34165,7 +34381,8 @@
      "ops": [
       "linearSysDT.conformExact"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "contDynamics/linearSysDT/confSynth_dyn": {
      "ops": [
@@ -38354,7 +38571,8 @@
      "ops": [
       "onlineReachSetAnalyzer.getVerdict"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "specification/onlineReachSetAnalyzer/getVerdict": {
      "ops": [

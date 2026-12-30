@@ -22,6 +22,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <cstdint>
@@ -33,6 +34,7 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The clamps --------------------------------------------------------------------------------------
 
 /// The neurons (B, n) of the layer from first_id that an earlier split held at least 0 (-id) and
 /// at most 0 (+id).
@@ -70,13 +72,20 @@ ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor
     return {lc, uc, lc_l, zero, zero, uc_u};
 }
 
+
+// The empty sides ---------------------------------------------------------------------------------
+
 /// The held sides (B, s) of the layer's neurons that hold no point of v = c + G beta +- dr.
-Tensor aux_empty_sides(const ZonoLayerRecord &rec, const Tensor &splits) {
+Tensor aux_empty_sides(const ZonoLayerRecord &rec, const Tensor &splits, bool outward) {
     const Tensor zero = splits.zeros_like(), at = splits.abs() - double(rec.first_id);
     const Tensor j = at.clip(0.0, double(rec.c_in.shape()[1] - 1));
     const Tensor c = rec.c_in.take_along_axis(j, 1);
     const Tensor dr = rec.dr_in.defined() ? rec.dr_in.take_along_axis(j, 1) : zero;
-    const Tensor reach = rec.G_in.abs().sum(1).take_along_axis(j, 1);
+    Tensor reach = rec.G_in.abs().sum(1);
+    if (outward) {
+        reach = reach + priv_interval_rounding(rec.c_in, rec.G_in, rec.dr_in);
+    }
+    reach = reach.take_along_axis(j, 1);
     // v >= 0: e = c + dr; v <= 0: e = -c + dr; beyond the float range nothing is empty
     const auto none = [&](const Tensor &center) {
         const Tensor top = (center + dr) + reach;
@@ -117,13 +126,14 @@ std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, cons
     return {held.lc, held.uc};
 }
 
-Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits) {
+Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits,
+                        bool outward) {
     // 1. no side is empty yet
     Tensor empty = splits.zeros_like();
 
     // 2. the empty sides of each layer's held neurons
     for (const ZonoLayerRecord &rec : layers) {
-        empty = empty + aux_empty_sides(rec, splits);
+        empty = empty + aux_empty_sides(rec, splits, outward);
     }
 
     // 3. the sets with such a side

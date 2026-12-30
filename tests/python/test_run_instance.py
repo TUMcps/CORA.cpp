@@ -9,7 +9,9 @@
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import importlib.util
+import json
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -68,6 +70,46 @@ class RunInstanceOptions(unittest.TestCase):
         with mock.patch.dict(os.environ, env), \
                 mock.patch.object(self.script, "batch_budget", return_value=1 << 30):
             self.assertEqual(self.script.options_for("lsnc_relu", "cuda").mini_batch_size, 7)
+
+
+@unittest.skipUnless(torch is not None and cora.has_torch, "needs torch")
+class RunInstanceBackend(unittest.TestCase):
+    def run_on(self, *arguments):
+        """The scopes that load and verify ran in, load's backend and the one of the statistics."""
+        script, scopes = load_script(), []
+        instance = mock.Mock(backend="eigen")
+        result = mock.Mock(status="unknown", stats={}, fallbacks=[])
+
+        def seen(value):
+            def call(*_arguments, **_options):
+                scopes.append(cora.current_backend())
+                return value
+            return call
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(cora.nn.verify, "load", side_effect=seen(instance)) as load, \
+                mock.patch.object(cora.nn.verify, "verify", side_effect=seen(result)), \
+                mock.patch.object(script, "write_result"):
+            # the script on its command line, and what it wrote
+            path = os.path.join(folder, "result")
+            line = ["run_instance.py", *arguments, "acasxu", "n.onnx", "p.vnnlib", path, "10"]
+            with mock.patch("sys.argv", line):
+                script.main()
+            with open(path + ".stats.json") as file:
+                stats = json.load(file)
+        return scopes, load.call_args.kwargs["backend"], stats["backend"]
+
+    def test_lean_by_its_scope_on_every_device(self):
+        for device in ("cpu", "cuda"):
+            with self.subTest(device=device):
+                scopes, name, stated = self.run_on("--backend", "lean", "--device", device)
+                self.assertEqual(scopes, ["lean", "lean"])
+                self.assertEqual((name, stated), ("eigen", "lean"))
+
+    def test_the_others_by_their_name(self):
+        scopes, name, stated = self.run_on("--backend", "eigen", "--device", "cpu")
+        self.assertNotIn("lean", scopes)
+        self.assertEqual((name, stated), ("eigen", "eigen"))
 
 
 if __name__ == "__main__":

@@ -44,7 +44,6 @@
   }
  },
  "overrides": {
-  "conZonotope.polytope": {"status": "proven", "reason": "the facet rows of the lifted zonotope, cut at 0 in the constraint coordinates, hold every point of the set on sound floats", "lean": ["Float.ConZonotope.hPolytopeFacets"], "theorems": ["Float.ConZonotope.hPolytopeFacets_contains"]},
   "global.checkInside": {
    "status": "checked",
    "reason": "the oracle takes the state of a counterexample and accepts it only if every state within the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; the theorem says what an accepted answer means",

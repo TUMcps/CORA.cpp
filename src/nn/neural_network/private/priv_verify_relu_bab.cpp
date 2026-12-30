@@ -24,6 +24,8 @@
 #include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_outward_rows.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -158,7 +160,11 @@ std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
         }
         // 2.c the crossing neurons, split in the order of their lines' errors (largest first)
         PrivSplitTable table = priv_split_table(out, net);
-        table.rounding = priv_table_rounding(problem, i, out, net, table);
+        if (net.outward) {
+            table.size = priv_split_sizes(table);
+        } else {
+            table.rounding = priv_table_rounding(problem, i, out, net, table);
+        }
         const std::vector<double> er = table.er.data();
         std::vector<int64_t> order(er.size());
         for (std::size_t j = 0; j < order.size(); ++j) {
@@ -214,12 +220,18 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         base = base - out.dr.matmul(A.abs().matrix_transpose()).squeeze(0);
     }
 
-    // 5. a row of padding or beyond the float range decides nothing; the order is the table's
+    // 5. with outward rounding also less what the rows round
+    if (net_->outward) {
+        const Tensor abs_at = A.abs().matrix_transpose();
+        base = base - priv_output_rounding(out.c, out.G, out.dr, abs_at, b).squeeze(0);
+    }
+
+    // 6. a row of padding or beyond the float range decides nothing; the order is the table's
     base = priv_sure_lower(Tensor::where(real, base, base.full_like({1}, -kInf)));
     const Tensor zero_w = w.zeros_like({1, q});
     std::vector<int64_t> order = order_;
 
-    // 6. order "output": the neurons with the largest |w_k| at their slot first
+    // 7. order "output": the neurons with the largest |w_k| at their slot first
     if (o_.relu_bab_order == "output") {
         const std::vector<double> col = table.col.data(), wa = w.abs().max(0).data();
         std::vector<double> score(col.size(), -1); // no slot: after all, as the error orders
@@ -233,17 +245,17 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         });
     }
 
-    // 7. the search in the tests' record
+    // 8. the search in the tests' record
     if (priv_relu_guide_trace()) {
         aux_record_search(out, *net_, table, order, int64_t(ci.item()), p);
     }
 
-    // 8. the root's bound: the best row's, the weakest open polytope's (below 0: open)
+    // 9. the root's bound: the best row's, the weakest open polytope's (below 0: open)
     const double root = (base - w.abs().sum(-1)).max().item();
     stats["relu_bab_root_margin"] =
         std::min(stats.count("relu_bab_root_margin") ? stats["relu_bab_root_margin"] : kInf, root);
 
-    // 9. a node of depth d: its d splits, then the faces of the next min(relu_bab_faces, U - d)
+    // 10. a node of depth d: its d splits, then the faces of the next min(relu_bab_faces, U - d)
     const auto faces = [&](int64_t d) { return std::min<int64_t>(o_.relu_bab_faces, U - d); };
     const auto subset = [&](int64_t n) {
         const std::vector<int64_t> j(order.begin(), order.begin() + n);
@@ -257,11 +269,12 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         t.dr_out = table.dr_out.take(j, 0);
         t.l = table.l.take(j, 0);
         t.u = table.u.take(j, 0);
-        t.rounding = table.rounding.take(j, 0);
+        t.rounding = table.rounding.defined() ? table.rounding.take(j, 0) : Tensor();
+        t.size = table.size.defined() ? table.size.take(j, 0) : Tensor();
         return t;
     };
 
-    // 10. the nodes' signs (0 for the faces), their dual bound less the rounding of its rows
+    // 11. the nodes' signs (0 for the faces), their dual bound less the rounding of its rows
     const auto signs = [&](const Tensor &sg, int64_t m) {
         return m == 0 ? sg : Tensor::concat({sg, sg.zeros_like({sg.shape()[0], m})}, 1);
     };
@@ -276,11 +289,12 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         if (priv_relu_guide_trace()) {
             aux_record_nodes(sg, low, mu, sg.shape()[1] + m);
         }
-        return priv_sure_lower(low - priv_rows_rounding(sub, mu));
+        return priv_sure_lower(low - (sub.size.defined() ? priv_dual_rounding(w, base, sub.size, mu)
+                                                         : priv_rows_rounding(sub, mu)));
     };
     Tensor L;
 
-    // 11. the root: no split, the faces only, more steps; above the margin it is decided
+    // 12. the root: no split, the faces only, more steps; above the margin it is decided
     {
         const int64_t m = faces(0);
         Tensor lows;
@@ -288,7 +302,12 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
             lows = bound(subset(m), w.zeros_like({1, 0}), m, w.zeros_like({1, K_, 3 * m}), &L,
                          o_.relu_bab_root_steps);
         } else {
-            lows = priv_sure_lower(base - w.abs().sum(-1)).expand_dims(0);
+            lows = base - w.abs().sum(-1);
+            if (net_->outward) {
+                const auto n = double(q) + 2.0;
+                lows = lows - priv_rounding(n, n, base.abs() + w.abs().sum(-1));
+            }
+            lows = priv_sure_lower(lows).expand_dims(0);
             L = w.zeros_like({1, K_, 0}).to(dtype);
             if (priv_relu_guide_trace()) {
                 aux_record_nodes(w.zeros_like({1, 0}), lows, Tensor(), 0);
@@ -302,7 +321,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         }
     }
 
-    // 12. the open nodes in parts of one depth, the last part's children first
+    // 13. the open nodes in parts of one depth, the last part's children first
     struct Part {
         Tensor S, L;
         int64_t d = 0;
@@ -314,12 +333,12 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
     const int64_t cap = o_.relu_bab_frontier_bytes > 0 ? o_.relu_bab_frontier_bytes
                                                        : problem.batch_memory_budget / 4;
 
-    // 13. the largest part, the first part (no split, the root's multipliers) and the bytes held
+    // 14. the largest part, the first part (no split, the root's multipliers) and the bytes held
     const int64_t part_cap = std::max<int64_t>(1, cap / 16);
     std::vector<Part> parts{{w.zeros_like({1, 0}), L, 0}};
     int64_t held = bytes(parts.back());
 
-    // 14. the parts: split the next neuron of the last part, bound the children, keep the open ones
+    // 15. the parts: split the next neuron of the last part, bound the children, keep the open ones
     while (!parts.empty()) {
         if (aux_late()) {
             return 0;
@@ -440,7 +459,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         }
     }
 
-    // 15. no node is left open: the polytope is verified
+    // 16. no node is left open: the polytope is verified
     stats["relu_bab_polytopes_verified"] += 1;
     return 1;
 }

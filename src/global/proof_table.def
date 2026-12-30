@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("d07e229cd1ee88e337ade8b6cba1d54fa7ade290")
+PROOF_COMMIT("194295f764326cbb58d28599df4a9a2c40e2288f")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -799,11 +799,13 @@ PROOF_OP(
     "CORALean.FourValuedSignal.findIntervals_spec;CORALean.FourValuedSignal.fromKleeneSignal_"
     "spec;CORALean.FourValuedSignal.indicator_spec;CORALean.FourValuedSignal.isRefinedBy_iff;"
     "CORALean.FourValuedSignal.merge_spec;CORALean.FourValuedSignal.minMax_spec;CORALean."
-    "FourValuedSignal.set_spec;CORALean.FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean."
-    "FourValuedSignal.toKleeneSignal_at_iff;CORALean.FourValuedSignal.toKleeneSignal_spec;"
-    "CORALean.FourValuedSignal.uniformSignal_spec;CORALean.FourValuedSignal.untilExact_exact;"
-    "CORALean.FourValuedSignal.untilFloat_sound;CORALean.FourValuedSignal.until_refines;"
-    "CORALean.FourValuedSignal.until_spec",
+    "FourValuedSignal.releaseHalfOpen_spec;CORALean.FourValuedSignal.set_spec;CORALean."
+    "FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean.FourValuedSignal.toKleeneSignal_at_"
+    "iff;CORALean.FourValuedSignal.toKleeneSignal_spec;CORALean.FourValuedSignal.uniformSignal_"
+    "spec;CORALean.FourValuedSignal.untilExact_exact;CORALean.FourValuedSignal.untilFloat_"
+    "sound;CORALean.FourValuedSignal.untilHalfOpenFloat_sound;CORALean.FourValuedSignal."
+    "untilHalfOpen_refines;CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean."
+    "FourValuedSignal.until_refines;CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP("fourValuedSignal.combine", proven, "", "CORALean.FourValuedSignal.combine_spec", "")
 PROOF_OP(
@@ -843,7 +845,8 @@ PROOF_OP(
     "fourValuedSignal.not",
     proven,
     "",
-    "CORALean.FourValuedSignal.not_isRefinedBy;CORALean.FourValuedSignal.not_isValid",
+    "CORALean.FourValuedSignal.not_isRefinedBy;CORALean.FourValuedSignal.not_isValid;CORALean."
+    "FourValuedSignal.releaseHalfOpen_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.or",
@@ -856,7 +859,8 @@ PROOF_OP(
     proven,
     "",
     "CORALean.FourValuedSignal.conclusiveInterval_spec;CORALean.FourValuedSignal.indicator_"
-    "spec;CORALean.FourValuedSignal.set_spec;CORALean.FourValuedSignal.until_spec",
+    "spec;CORALean.FourValuedSignal.releaseHalfOpen_spec;CORALean.FourValuedSignal.set_spec;"
+    "CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.toKleeneSignal",
@@ -865,7 +869,8 @@ PROOF_OP(
     "CORALean.FourValuedSignal.at_eq_join;CORALean.FourValuedSignal.isRefinedBy_iff;CORALean."
     "FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean.FourValuedSignal.toKleeneSignal_at_"
     "iff;CORALean.FourValuedSignal.toKleeneSignal_isRefinedBy;CORALean.FourValuedSignal."
-    "toKleeneSignal_spec;CORALean.FourValuedSignal.until_spec",
+    "toKleeneSignal_spec;CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean."
+    "FourValuedSignal.until_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.uniformSignal",
@@ -944,6 +949,32 @@ PROOF_OP(
     "")
 PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
+PROOF_OP(
+    "global.checkArxModel",
+    proven,
+    "",
+    "CORALean.LinearSysDT.checkArxModel_sound",
+    "the oracle takes the matrices of the input-output model that CORA.cpp computes and "
+    "accepts them only if the free response and the Markov parameters are those of the system "
+    "up to the tolerance, in exact rational arithmetic; the theorem bounds the residual of the "
+    "recursion on every run")
+PROOF_OP(
+    "global.checkGuardCut",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.checkGuardCut_sound",
+    "the oracle accepts a zonotope only if the points of the given sets on the hyperplane "
+    "(without one: the sets) are within the tolerance of it, decided in exact rational "
+    "arithmetic; the theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkGuardReach",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkGuardReach_sound",
+    "the oracle takes the set on the guard that CORA.cpp computes and accepts it only if every "
+    "state of CORALean's proven reach sets of the flow from the same start set that lies on "
+    "the hyperplane is within the tolerance of it; the theorem says that then so is every such "
+    "state of every run")
 PROOF_OP(
     "global.checkInside",
     proven,
@@ -1474,7 +1505,8 @@ PROOF_OP(
     "KleeneSignal.minMax_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
     "toBoolSignal?_eq_none_iff;CORALean.KleeneSignal.toBoolSignal_at_iff;CORALean.KleeneSignal."
     "toBoolSignal_spec;CORALean.KleeneSignal.untilExact_exact;CORALean.KleeneSignal.untilFloat_"
-    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.until_between_"
+    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.untilHalfOpenFloat_"
+    "sound;CORALean.KleeneSignal.untilHalfOpen_spec;CORALean.KleeneSignal.until_between_"
     "refinements;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP("kleeneSignal.combine", proven, "", "CORALean.KleeneSignal.combine_spec", "")
@@ -1500,7 +1532,7 @@ PROOF_OP(
     proven,
     "",
     "CORALean.KleeneSignal.indicator_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
-    "until_spec",
+    "untilHalfOpen_spec;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP(
     "kleeneSignal.toBoolSignal",
@@ -4691,10 +4723,24 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 // the rows: key, why it is not certified whatever its operations say, its operations, what a
 // certified one is restricted to
 PROOF_ROW(
+    "contDynamics/contDynamics/conform",
+    "",
+    "global.checkGuardCut",
+    "white-box conformance of linear discrete-time systems and ARX models: the returned sets "
+    "hold every measurement; that they are the smallest is not checked; not nonlinear systems, "
+    "gray and black box")
+PROOF_ROW(
     "contDynamics/contDynamics/contDynamics",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "")
+PROOF_ROW(
+    "contDynamics/contDynamics/createTestSuite",
+    "",
+    "global.checkGuardCut",
+    "ARX models: each output lies within 1e-8 of the reach set of its time (without "
+    "uncertainty: the output of the recursion); not that the outputs of one realization come "
+    "from one start, nor how they are drawn; not the other classes")
 PROOF_ROW(
     "contDynamics/contDynamics/derivatives",
     "",
@@ -4702,10 +4748,11 @@ PROOF_ROW(
     "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones")
 PROOF_ROW(
     "contDynamics/contDynamics/isconform",
-    "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of "
-    "linearSysDT isconform_dyn), not for the other systems and algorithms",
-    "linearSysDT.conformExact",
-    "")
+    "",
+    "global.checkGuardCut linearSysDT.conformExact",
+    "linear discrete-time systems with the algorithm 'dyn' and ARX models with a finite "
+    "horizon: a sample reported inside is within the tolerance of the set; not the brute "
+    "force, not the infinite horizon on ARX models")
 PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
@@ -5128,6 +5175,12 @@ PROOF_ROW(
     "linearSysDT.conformExact",
     "the answer that a measurement is inside, up to the tolerance")
 PROOF_ROW(
+    "contDynamics/linearSysDT/linearARX",
+    "",
+    "global.checkArxModel",
+    "the model of either method has the free response and the Markov parameters of the system "
+    "within 1e-8")
+PROOF_ROW(
     "contDynamics/linearSysDT/linearSys",
     "",
     "linearSys.sampledDistance",
@@ -5346,6 +5399,13 @@ PROOF_ROW(
     "",
     "nonlinDASys.reach",
     "that the sets of every step hold the solutions; not how the step sizes are chosen")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/simulate",
+    "",
+    "global.checkGuardCut",
+    "systems with a constant input: every differential state of the run is within 1e-3 of the "
+    "exact solution from the same start; the algebraic variables are not checked against the "
+    "constraint")
 PROOF_ROW(
     "contDynamics/nonlinDASys/steadyState",
     "",
@@ -8110,6 +8170,13 @@ PROOF_ROW(
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "
     "earlier; linear flows")
+PROOF_ROW(
+    "hybridDynamics/hybridDynamics/verify",
+    "",
+    "hybridAutomaton.reachSound",
+    "hybrid automata with linear flows, invariants globally(x_i < b): the answer 'verified' "
+    "holds (no set of CORALean's proven reach at binary64 meets the complement); 'not "
+    "verified' is no claim; not parallel automata, nonlinear flows and other formulas")
 PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -8172,10 +8239,24 @@ PROOF_ROW(
     "location.guardIntersect_conZonotope",
     "")
 PROOF_ROW(
+    "hybridDynamics/location/guardIntersect_hyperplaneMap",
+    "",
+    "global.checkGuardReach",
+    "linear and nonlinear flows with a hyperplane guard: the set on the guard holds, within "
+    "1e-3, every state of a run up to the time of the check that is on the guard; two state "
+    "variables are run")
+PROOF_ROW(
     "hybridDynamics/location/guardIntersect_nondetGuard",
     "",
     "location.guardIntersect_nondetGuard",
     "")
+PROOF_ROW(
+    "hybridDynamics/location/guardIntersect_pancake",
+    "",
+    "global.checkGuardReach",
+    "nonlinear flows with a hyperplane guard: the set on the guard holds, within 1e-3, every "
+    "state of a run up to the time of the check that is on the guard; two state variables are "
+    "run")
 PROOF_ROW(
     "hybridDynamics/location/guardIntersect_polytope",
     "",
@@ -9141,10 +9222,9 @@ PROOF_ROW("specification/onlineAnalyzerNode/propagate", "", "onlineReachSetAnaly
 PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
-    "a forced propagation ends the observations early: no theorem speaks of the verdict after "
-    "it (`observeSetFloat_sound` covers the observations alone)",
+    "",
     "onlineReachSetAnalyzer.getVerdict",
-    "")
+    "as for observeSet; the forced propagation after the observations")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/getVerdict",
     "",
@@ -9154,9 +9234,8 @@ PROOF_ROW(
     "specification/onlineReachSetAnalyzer/observeSet",
     "",
     "onlineReachSetAnalyzer.getVerdict",
-    "observations of nonempty, pairwise disjoint times that are final, with a propagation "
-    "after every one; a verdict true or false (unknown is not claimed); propositions that are "
-    "boxes")
+    "observations of nonempty, pairwise disjoint times that are final; a verdict true or false "
+    "(unknown is not claimed); propositions that are boxes")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
     "",
@@ -11418,6 +11497,12 @@ PROOF_FILE(
     "src/nn/neural_network/private/priv_merge_buckets.cpp",
     "nn/layers/getMergeBuckets nn/layers/nnReLULayer")
 PROOF_FILE("src/nn/neural_network/private/priv_merge_buckets.h", "nn/layers/getMergeBuckets")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_outward.cpp",
+    "coracpp/neuralNetwork/outward_rounding")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_outward_rows.cpp",
+    "coracpp/neuralNetwork/outward_rounding")
 PROOF_FILE("src/nn/neural_network/private/priv_poly_error.cpp", "nn/layers/computeApproxPoly")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_poly_layer.cpp",
@@ -11431,6 +11516,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/nn/neural_network/private/priv_product_planes.cpp",
     "coracpp/neuralNetwork/product_planes")
+PROOF_FILE(
+    "src/nn/neural_network/private/priv_refine_steps.cpp",
+    "coracpp/neuralNetwork/verify_loop")
 PROOF_FILE(
     "src/nn/neural_network/private/priv_slopes.cpp",
     "coracpp/neuralNetwork/activation_slopes")

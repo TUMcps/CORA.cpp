@@ -32,6 +32,8 @@
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
+#include "nn/neural_network/private/priv_outward.h"
+#include "nn/neural_network/private/priv_refine_steps.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -125,16 +127,15 @@ void ConZonotopeBounding::aux_fit_memory(const NnProblem &problem, int64_t eleme
         }
         const int64_t half = widest / 2;
         slots = double(half);
-        net_ = std::make_unique<ZonoNet>(problem.net(), o_.num_init_gens, slots, o_.poly_method,
-                                         o_.approx_error_order);
+        net_ =
+            std::make_unique<ZonoNet>(aux_new_net(o_.num_init_gens, slots, o_.approx_error_order));
     }
 
     // 3. then fewer input generators, halved (the rest goes into the interval center)
     while (bytes(*net_) > problem.memory_budget && net_->q0 > 1) {
         const int64_t half = net_->q0 / 2;
         gens = double(half);
-        net_ = std::make_unique<ZonoNet>(problem.net(), gens, slots, o_.poly_method,
-                                         o_.approx_error_order);
+        net_ = std::make_unique<ZonoNet>(aux_new_net(gens, slots, o_.approx_error_order));
     }
 
     // 4. the slot budget is kept if it changed
@@ -303,7 +304,8 @@ Tensor ConZonotopeBounding::aux_crown_lower(const ZonoPropagation &out, const Te
                                : priv_backward_lower(out, *net_, si, xi, ri, R, nullptr, &soft);
 
     // 6. the bound relative to the polytopes' offsets
-    const Tensor crown = bound - b_.reshape({P_ * K_}).take(rows, 0);
+    const Tensor offsets = b_.reshape({P_ * K_}).take(rows, 0);
+    const Tensor crown = net_->outward ? priv_lower_minus(bound, offsets) : bound - offsets;
     const Tensor flat = lower.reshape({B, P_ * K_}).matrix_transpose();
 
     // 7. the better of the two bounds on those rows, the others as they are
@@ -556,6 +558,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
         const ZonoPropagation out_s = searching ? priv_record_to(out, sdt) : ZonoPropagation();
         const ZonoBounds bounds_s = searching ? priv_bounds_to(bounds, sdt) : ZonoBounds();
         net_s.deadline = net.deadline;
+        net_s.outward = net.outward && !searching; // the copy chooses only: its bounds never decide
         const CrownBabSearch store{&out_s, &net_s, &bounds_s};
         const CrownBabSearch *search = searching ? &store : nullptr;
         // the tests' record: a search each, of polytope p (-1: the roots)
@@ -806,7 +809,8 @@ std::tuple<Tensor, Tensor, Tensor> ConZonotopeBounding::aux_box(const NnProblem 
                                                                 int64_t i) const {
     // 1. the box i as center and radius, with its case
     const Tensor lo = problem.outer_lo.slice(0, i, i + 1), hi = problem.outer_hi.slice(0, i, i + 1);
-    return {(lo + hi) * 0.5, (hi - lo) * 0.5, problem.box_case.slice(0, i, i + 1)};
+    const auto [x, r] = priv_center_radius(lo, hi, net_->outward);
+    return {x, r, problem.box_case.slice(0, i, i + 1)};
 }
 
 std::vector<int64_t> ConZonotopeBounding::aux_open_polytopes(const ZonoPropagation &out,
@@ -1082,7 +1086,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
 std::unique_ptr<ZonoNet> ConZonotopeBounding::aux_root_net(double gens,
                                                            const std::vector<int64_t> &per) const {
     // 1. a net of gens input generators and per[k] slots in layer k
-    auto net = std::make_unique<ZonoNet>(problem_->net(), gens, kInf, o_.poly_method, "length");
+    auto net = std::make_unique<ZonoNet>(aux_new_net(gens, kInf, "length"));
     net->q = net->q0;
 
     // 2. each layer's slots, at most its crossing neurons

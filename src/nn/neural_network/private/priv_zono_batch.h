@@ -130,6 +130,8 @@ class ZonoNet {
     /// forward without a record: a layer's slots are the neurons of an error above 0 alone (at
     /// most slots[k], and while the generators stay within these bytes; 0: slots[k] always).
     int64_t dynamic_slot_bytes = 0;
+    /// whether forward adds what every step rounds to the radii (priv_outward.h)
+    bool outward = false;
     /// The deadline of the passes: evaluate, sensitivity, forward and the reverse and backward
     /// passes check it once per layer (check_deadline raises, is_deadline tells).
     double deadline = std::numeric_limits<double>::infinity();
@@ -184,7 +186,8 @@ Tensor priv_held_positive(int64_t first_id, const Tensor &l, const Tensor &split
 
 /// The sets (B, 1) that contain no input on the sides they hold (splits (B, s), signed ids), by the
 /// records of a pass with every side held: the side's row a beta <= e has e + sum |a| < 0.
-Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits);
+Tensor priv_sides_empty(const std::vector<ZonoLayerRecord> &layers, const Tensor &splits,
+                        bool outward = false);
 
 /// The clamps of the layer's bounds by the remembered splits and their derivatives (splits
 /// undefined or empty: the bounds themselves).
@@ -249,6 +252,7 @@ struct ZonoLineCache {
 struct ZonoAffineRows {
     std::vector<Tensor> lambda, slope, offset;
     Tensor input;
+    Tensor lost; ///< (B, R): with outward rounding what the bounds lost to it
 };
 
 /// The options of priv_backward_lower's pass beyond the default (CROWN on the output).
@@ -388,6 +392,7 @@ struct AffineTable {
     Tensor A, c;                           ///< (U, n), (U)
     Tensor l, u, slope, half;              ///< (U): the bounds, the line's slope, half its offset
     std::vector<Tensor> slopes;            ///< the slopes asked for (ZonoBackward::one_slope)
+    Tensor w; ///< (U): with outward rounding how far z_j may be from its form
 };
 
 /// The options of priv_affine_bab (NnVerifyOptions' affine_bab_*).
@@ -457,6 +462,7 @@ struct PrivSplitTable {
     Tensor l, u;                    ///< (U): its input's bounds (the faces of an unsplit one)
     int64_t slotless = 0;           ///< crossing neurons whose error has no slot (only in dr)
     Tensor rounding;                ///< (U): the rounding error of its input (none: undefined)
+    Tensor size; ///< (U): with outward rounding the sizes of its rows (priv_split_sizes)
 };
 
 /// What the rounding of the table's rows adds to the bounds (N, K) at the multipliers (N, K, 3 D):
