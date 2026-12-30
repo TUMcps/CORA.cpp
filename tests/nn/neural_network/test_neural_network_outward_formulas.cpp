@@ -29,10 +29,12 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -143,12 +145,13 @@ void aux_check_helper(Sizes &s) {
                            (M + priv_rounding(double(k), double(k), M)).data();
         }
     }
-    check(formula, "the helper's formula");
-    check(up, "a sum rounded up");
+    check(formula, "the helper e(k, M; N): its formula");
+    check(up, "up(S): a sum rounded up");
     // no bound where the size is not finite, or for too many terms
     const Vec none = priv_rounding(3.0, 3.0, Tensor({kInf, std::nan("")})).data();
-    check(none == Vec{kInf, kInf}, "no bound without a finite size");
-    check(priv_rounding(0x1p43 - 3, 1.0, Tensor({1.0})).item() == kInf, "nor for more terms");
+    check(none == Vec{kInf, kInf}, "the helper e(k, M; N): no bound without a finite size");
+    check(priv_rounding(0x1p43 - 3, 1.0, Tensor({1.0})).item() == kInf,
+          "the helper e(k, M; N): nor for more terms");
 }
 
 /// How a kernel rounds: with fused multiply-adds, with flushes to zero.
@@ -197,8 +200,9 @@ void aux_check_sums(Sizes &s) {
             without += aux_q(y) != exact;
         }
     }
-    check(outside == 0, "the helper covers sums of products, not " + std::to_string(outside));
-    check(without > 0, "which are not exact");
+    check(outside == 0,
+          "the helper e(k, M; N): it covers sums of products, not " + std::to_string(outside));
+    check(without > 0, "the helper e(k, M; N): the sums are not exact");
 }
 
 
@@ -252,23 +256,25 @@ void aux_check_set(Sizes &s, int at) {
     // m, with and without the radii
     check(aux_all_near(priv_set_size(c, G, dr), aux_map(aux_sizes(c, G, d, {}), up)) &&
               aux_all_near(priv_set_size(c, G, Tensor()), aux_map(aux_sizes(c, G, {}, {}), up)),
-          "the size of a set");
+          "the set: m");
     check(aux_all_near(priv_set_size(c, G, dr, more), aux_map(aux_sizes(c, G, d, more.data()), up)),
-          "with a radius on top");
+          "the set: m with a radius on top");
     // the interval
     const auto ends = [&](const Q &x) { return aux_e(r + 3, x, r + 3); };
     const Tensor e = priv_interval_rounding(c, G, dr);
-    check(aux_all_near(e, aux_map(aux_sizes(c, G, d, {}), ends)), "the interval of a set");
+    check(aux_all_near(e, aux_map(aux_sizes(c, G, d, {}), ends)),
+          "bounds of a layer's input: the rounding");
     const Tensor radius = G.abs().sum(1) + dr;
     const auto [lo, hi] = priv_set_interval(c, G, dr, true);
-    check(lo.data() == (c - radius - e).data() && hi.data() == (c + radius + e).data(), "its ends");
+    check(lo.data() == (c - radius - e).data() && hi.data() == (c + radius + e).data(),
+          "bounds of a layer's input: both ends");
     // the rows A y - b, the entries of A of size 1
     const Tensor A = s.tensor({3, n}, 0), b = s.tensor({3}, at);
     const std::vector<Q> M = aux_through(A, aux_map(aux_sizes(c, G, d, {}), up), b.data());
     check(
         aux_all_near(priv_output_rounding(c, G, dr, A.abs().matrix_transpose(), b),
                      aux_map(M, [&](const Q &x) { return aux_e(n + r + 4, x, n * (r + 2) + 2); })),
-        "the rows of the output");
+        "lower bound of a row A y - b");
 }
 
 /// The ends of a ReLU's line, the line applied, and a subtraction.
@@ -282,11 +288,13 @@ void aux_check_lines(Sizes &s, int at) {
         const double most = std::max(-l.data()[j], u.data()[j]);
         ends.push_back(aux_e(8, (Q(1) + aux_abs(a.data()[j])) * aux_q(most), 8));
     }
-    check(aux_all_near(priv_relu_ends_rounding(a, l, u), ends), "the ends of a ReLU's line");
-    check(priv_relu_ends_rounding(a, u, u * 2.0).max().item() == 0, "a stable neuron has none");
+    check(aux_all_near(priv_relu_ends_rounding(a, l, u), ends), "line of a ReLU: the ends");
+    check(priv_relu_ends_rounding(a, u, u * 2.0).max().item() == 0,
+          "line of a ReLU: none for a stable neuron");
     // on the line's radius
     const PrivLine line{a, s.tensor({1, n}, at), l.zeros_like()};
-    check(aux_all_near(priv_rounded_relu_line(line, l, u).radius, ends), "the line's radius");
+    check(aux_all_near(priv_rounded_relu_line(line, l, u).radius, ends),
+          "line of a ReLU: the radius");
     // the image of a set by the lines, a product's over both operands
     const Tensor c = s.tensor({1, n}, at), G = s.tensor({1, r, n}, at);
     const PrivLine on{a, line.offset, u};
@@ -304,13 +312,26 @@ void aux_check_lines(Sizes &s, int at) {
             }
             want.push_back(aux_e(r + 6, M, 3 * r + 6));
         }
-        check(aux_all_near(priv_activation_rounding(act, on, c, G, u), want), "a line applied");
+        check(aux_all_near(priv_activation_rounding(act, on, c, G, u), want), "the line applied");
     }
     // v - b
     const Tensor lower = priv_lower_minus(c, l, true);
     check(lower.data() == ((c - l) - priv_rounding(2.0, 2.0, c.abs() + l.abs())).data() &&
               priv_lower_minus(c, l, false).data() == (c - l).data(),
           "a lower bound less a number");
+}
+
+
+/// The line of a product whose generators are far smaller than its centers: of the rounding
+/// e(2 r + 16, T_1^2 + T_s^2 + |c_a c_b|; 4 r + 16) the centers' product alone is left to see.
+void aux_check_product(Sizes &s, int at) {
+    const int64_t r = s.between(1, 6);
+    const int half = at / 2;
+    const Tensor c = s.tensor({1, 2}, half), G = s.tensor({1, r, 2}, half - 60);
+    const Q size = aux_abs(c.data()[0]) * aux_abs(c.data()[1]);
+    check(aux_near(priv_product_line(c, G, Tensor(), true).radius.data()[0],
+                   aux_e(2 * r + 16, size, 4 * r + 16)),
+          "line of a product: the centers' product");
 }
 
 
@@ -347,80 +368,156 @@ Q aux_share(const Tensor &lam, const std::vector<Q> &e, int64_t n, const std::ve
     return aux_through(lam, e, {0.0})[0] + Q(4 * n) * Q::pow2(-1022) * sum;
 }
 
-/// A linear layer, and a backward pass over all steps.
-void aux_check_network(Sizes &s, int at) {
+/// A linear layer of 3 inputs and the bias on r rows.
+void aux_check_linear(Sizes &s, int at) {
     const NeuralNetwork nn = aux_network(s, at);
     const ZonoNet net(nn, kInf, kInf, "singh", "length");
-    const auto &layers = nn.pairs().layers;
-    // the first layer: 3 inputs and the bias on r rows
     const int64_t r = s.between(1, 9);
     const Tensor size = s.tensor({1, 3}, at).abs();
-    std::vector<Q> m0;
+    std::vector<Q> m;
+    m.reserve(3);
     for (const double x : size.data()) {
-        m0.push_back(aux_q(x));
+        m.push_back(aux_q(x));
     }
-    const std::vector<Q> M = aux_through(layers[0].W, m0, layers[0].b.data());
+    const std::vector<Q> M = aux_through(nn.pairs().layers[0].W, m, nn.pairs().layers[0].b.data());
     check(aux_all_near(priv_linear_rounding(net, 0, {size}, r),
                        aux_map(M, [&](const Q &x) { return aux_e(r + 8, x, 4 * (r + 2)); })),
-          "a linear layer");
-    // the pass: the input and the bounds of the two activations' inputs
-    const Tensor x = s.tensor({1, 3}, at), rad = s.tensor({1, 3}, at).abs();
-    std::vector<std::pair<Tensor, Tensor>> bounds(3);
-    for (std::size_t k = 0; k < 2; ++k) {
-        bounds[k] = {s.tensor({1, 4}, at), s.tensor({1, 4}, at)};
+          "linear layer with residuals");
+}
+
+/// A backward pass and, beside it, the formulas of the steps that it was given.
+class Pass {
+  public:
+    Pass(Sizes &s, int at)
+        : s_(s), at_(at), nn_(aux_network(s, at)), net_(nn_, kInf, kInf, "singh", "length"),
+          x_(s.tensor({1, 3}, at)), rad_(s.tensor({1, 3}, at).abs()), bounds_(3) {
+        // the bounds of the two activations' inputs
+        for (std::size_t k = 0; k < 2; ++k) {
+            bounds_[k] = {s.tensor({1, 4}, at), s.tensor({1, 4}, at)};
+            reads_[k] = aux_reach(bounds_[k]);
+        }
+        pass_ = std::make_unique<PrivBackwardRounding>(net_, 3, x_, rad_, bounds_);
+        // the sizes of the input
+        input_.reserve(3);
+        for (std::size_t j = 0; j < 3; ++j) {
+            input_.push_back(aux_abs(x_.data()[j]) + aux_q(rad_.data()[j]));
+        }
     }
-    PrivBackwardRounding pass(net, 3, x, rad, bounds);
-    // the sizes of the input, and of what each activation reads
-    std::vector<Q> reach;
-    reach.reserve(3);
-    for (std::size_t j = 0; j < 3; ++j) {
-        reach.push_back(aux_abs(x.data()[j]) + aux_q(rad.data()[j]));
-    }
-    const std::vector<Q> first = aux_reach(bounds[0]), second = aux_reach(bounds[1]);
-    const std::vector<Q> product{aux_up(1, second[0] * second[2]), aux_up(1, second[1] * second[3]),
-                                 Q(0), Q(0)};
-    Q lost(0);
-    // a linear layer of n outputs in a net of 3 layers: e(n + 3 + 4, |W| m + |b|; n + 3)
-    const auto linear = [&](std::size_t k, int64_t n, const std::vector<Q> &m) {
-        const Tensor lam = s.tensor({1, 1, n}, 0);
-        pass.linear(k, lam);
-        const std::vector<Q> e = aux_map(aux_through(layers[k].W, m, layers[k].b.data()),
+
+    /// Layer k's linear part with n outputs: e(n + 3 + 4, |W| m + |b|; n + 3), 3 layers in all.
+    void linear(std::size_t k, int64_t n) {
+        const std::vector<Q> m = aux_output(k);
+        const Tensor lam = s_.tensor({1, 1, n}, 0);
+        pass_->linear(k, lam);
+        const Layer &layer = nn_.pairs().layers[k];
+        const std::vector<Q> e = aux_map(aux_through(layer.W, m, layer.b.data()),
                                          [&](const Q &v) { return aux_e(n + 7, v, n + 3); });
-        lost = lost + aux_share(lam, e, n + 3, m);
-    };
-    // the lines of slopes a and offsets o, with a split's multipliers
-    const auto lines = [&](std::size_t k, const std::vector<Q> &m) {
-        const Tensor lam = s.tensor({1, 1, 4}, 0), a = s.tensor({1, 4}, 0),
-                     o = s.tensor({1, 4}, at), beta = s.tensor({1, 1, 4}, 0);
-        pass.activation(k, lam, a, o, beta);
+        lost_ = lost_ + aux_share(lam, e, n + 3, m);
+        widest_ = 4;
+        count_ += 2;
+    }
+
+    /// Layer k's lines of random slopes and offsets, with a split's multipliers or without.
+    void lines(std::size_t k, bool split) {
+        const std::vector<Q> &m = reads_[k];
+        const Tensor lam = s_.tensor({1, 1, 4}, 0), a = s_.tensor({1, 4}, 0),
+                     o = s_.tensor({1, 4}, at_), beta = s_.tensor({1, 1, 4}, 0);
+        pass_->activation(k, lam, a, o, split ? beta : Tensor());
         std::vector<Q> e;
         for (std::size_t j = 0; j < 4; ++j) {
-            Q size_j = aux_abs(o.data()[j]);
+            Q size = aux_abs(o.data()[j]);
+            // a product's line takes both operands, its second half is 0
             if (k == 0 || j < 2) {
-                size_j = size_j + aux_abs(a.data()[j]) * m[j];
+                size = size + aux_abs(a.data()[j]) * m[j];
             }
             if (k == 1 && j < 2) {
-                size_j = size_j + aux_abs(a.data()[j + 2]) * m[j + 2];
+                size = size + aux_abs(a.data()[j + 2]) * m[j + 2];
             }
-            e.push_back(aux_e(10, size_j, 4));
+            e.push_back(aux_e(10, size, 4));
         }
-        const auto split = [](const Q &v) { return aux_e(10, v, 4); };
-        lost = lost + aux_share(lam, e, 8, m) + aux_share(beta, aux_map(m, split), 1, m);
-    };
-    // from the output to the input
-    linear(2, 2, product);
-    lines(1, second);
-    linear(1, 4, first);
-    lines(0, first);
-    linear(0, 4, aux_map(reach, [](const Q &v) { return aux_up(2, v); }));
-    // two constants, and the input interval: 2 n0 + 4 terms, 14 for the shares and the constants 2
-    const Tensor c1 = s.tensor({1, 1}, at), c2 = s.tensor({1, 1}, at),
-                 lam0 = s.tensor({1, 1, 3}, 0);
-    pass.constant(c1);
-    pass.constant(c2);
-    const Q sum = aux_through(lam0, reach, {0.0})[0] + aux_abs(c1.item()) + aux_abs(c2.item());
-    lost = lost + aux_e(6 + 16 + 4, sum, 6 + 16);
-    check(aux_near(pass.lost(lam0).item(), aux_up(4 + 3 + 16 + 8, lost)), "a backward pass");
+        lost_ = lost_ + aux_share(lam, e, 8, m);
+        widest_ = 4;
+        count_ += 2;
+        if (split) {
+            const auto own = [](const Q &v) { return aux_e(10, v, 4); };
+            lost_ = lost_ + aux_share(beta, aux_map(m, own), 1, m);
+            count_ += 2;
+        }
+    }
+
+    /// A constant.
+    void constant() {
+        const Tensor c = s_.tensor({1, 1}, at_);
+        pass_->constant(c);
+        constants_ = constants_ + aux_abs(c.item());
+        count_ += 1;
+    }
+
+    /// The end over the 3 inputs, with the sum of the shares.
+    void finish(const std::string &what) {
+        const Tensor lam = s_.tensor({1, 1, 3}, 0);
+        const Q sum = aux_through(lam, input_, {0.0})[0] + constants_;
+        const Q all = lost_ + aux_e(6 + count_ + 4, sum, 6 + count_);
+        check(aux_near(pass_->lost(lam).item(), aux_up(widest_ + 3 + count_ + 8, all)), what);
+    }
+
+  private:
+    /// The sizes of what layer k reads: the input, a ReLU's output, a product's.
+    std::vector<Q> aux_output(std::size_t k) const {
+        if (k == 0) {
+            return aux_map(input_, [](const Q &v) { return aux_up(2, v); });
+        }
+        const std::vector<Q> &m = reads_[k - 1];
+        return k == 1 ? m
+                      : std::vector<Q>{aux_up(1, m[0] * m[2]), aux_up(1, m[1] * m[3]), Q(0), Q(0)};
+    }
+
+    Sizes &s_;
+    int at_;
+    NeuralNetwork nn_;
+    ZonoNet net_;
+    Tensor x_, rad_;
+    std::vector<std::pair<Tensor, Tensor>> bounds_;
+    std::array<std::vector<Q>, 2> reads_;
+    std::vector<Q> input_;
+    std::unique_ptr<PrivBackwardRounding> pass_;
+    Q lost_{0}, constants_{0}; ///< the shares, and the constants' sizes
+    int64_t count_ = 0;        ///< the additions
+    int64_t widest_ = 0;       ///< the most entries of a share's sum
+};
+
+/// The rows of the backward pass, one by one and together.
+void aux_check_pass(Sizes &s, int at) {
+    // the lines of a ReLU and of a product, with a split's multipliers
+    for (const std::size_t k : {0U, 1U}) {
+        for (const bool split : {false, true}) {
+            Pass one(s, at);
+            one.lines(k, split);
+            one.finish(split ? "backward pass, lines: with a split's multiplier"
+                             : "backward pass, lines");
+        }
+    }
+    // a linear layer on the input, on a ReLU's output and on a product's
+    for (const std::size_t k : {0U, 1U, 2U}) {
+        Pass one(s, at);
+        one.linear(k, k == 2 ? 2 : 4);
+        one.finish("backward pass, linear layer");
+    }
+    // the end alone
+    Pass end(s, at);
+    end.constant();
+    end.constant();
+    end.finish("backward pass, the input interval and the sum of the constants");
+    // the whole pass
+    Pass all(s, at);
+    for (std::size_t k = 3; k-- > 0;) {
+        all.linear(k, k == 2 ? 2 : 4);
+        if (k > 0) {
+            all.lines(k - 1, true);
+        }
+    }
+    all.constant();
+    all.finish("backward pass, all rows");
 }
 
 
@@ -437,37 +534,37 @@ void aux_check_intervals(Sizes &s, int at) {
         const Q wide = (aux_q(hi.item()) - aux_q(lo.item())) / Q(2);
         check(aux_near(priv_center_radius(lo, hi, true).second.item(),
                        wide + aux_e(2, aux_abs(lo.item()) + aux_abs(hi.item()), 3)),
-              "the radius of an interval");
+              "an interval [lo, hi] as center and radius");
     }
     // its pieces
     const Tensor x = size(), r = small();
     check(
         aux_near(priv_pieces(x, r, 4, true).second.item(),
                  aux_q(r.item()) / Q(4) + aux_e(6, aux_abs(x.item()) + Q(2) * aux_q(r.item()), 6)),
-        "the radius of a piece");
+        "an interval in k pieces");
     // of a wide interval too, bit by bit
     const Tensor wide = x.abs() * 2.0;
     check(priv_pieces(x, wide, 4, true).second.item() ==
               (wide / 4.0 + priv_rounding(6.0, 6.0, x.abs() + wide * 2.0)).item(),
-          "the radius of a wide piece");
+          "an interval in k pieces: a wide one");
     // the unsafe rows
     const Tensor d = small();
     const double margin = std::abs(size().item());
     check(aux_near(priv_raised_offsets(d, margin).item(),
                    aux_q(d.item()) + aux_e(3, aux_q(d.item()) + aux_q(margin), 3)),
-          "an offset with a margin");
+          "the unsafe set A y <= b: the margin");
     // a remembered split of two offsets
     const Tensor offsets = s.tensor({1, 1, 2}, at);
     const double most = std::max(std::abs(offsets.data()[0]), std::abs(offsets.data()[1]));
     check(aux_near(priv_raised_split(d, offsets).item(),
                    aux_q(d.item()) + aux_e(3, aux_q(most) + aux_q(d.item()), 3)),
-          "a split's rows");
-    check(priv_raised_split(d.zeros_like(), offsets).item() == 0, "none that is not remembered");
+          "a split that is remembered");
+    check(priv_raised_split(d.zeros_like(), offsets).item() == 0, "a split that is not remembered");
     // the rows of a ReLU
     const Tensor sizes = size().abs();
     check(aux_near(priv_raised_relu(d, sizes, 7).item(),
                    aux_q(d.item()) + aux_e(13, aux_q(sizes.item()), 20)),
-          "a ReLU's rows");
+          "the rows relu(z) >= 0, relu(z) >= z");
 }
 
 /// The bound of a factor, and the set and its rows on new factors.
@@ -480,7 +577,7 @@ void aux_check_factors(Sizes &s, int at) {
     // (below the least normal number the raise is larger than the entry: no bound)
     if (at >= -960) {
         const Tensor hi = priv_factor_bounds(A, b, 1, sets::FmOrder::cora, true).second;
-        check(aux_near(hi.data()[1], raised / aux_q(entry)), "the bound of a factor");
+        check(aux_near(hi.data()[1], raised / aux_q(entry)), "a factor's bound");
     }
     // rows of small integers: d - C bc = 0 without rounding, over 2 factors of the set and 2 more
     const Tensor bc({{0.5, -0.25, 0.5, 0.25}}), br({{0.5, 0.25, 0.125, 0.5}});
@@ -491,11 +588,12 @@ void aux_check_factors(Sizes &s, int at) {
     const PrivRefined to = priv_rescaled({c, G, dr, C, d}, bc, br, true);
     // |d| + |C| (|bc| + br) = 5.5 + 3 + 1 + 3.125 + 3, and the other factors' share 0.625 + 2
     const Q M = aux_q(15.625) * aux_q(entry), share = aux_q(2.625) * aux_q(entry);
-    check(aux_near(to.d.item(), share + aux_e(12, M, 12)), "the rows on new factors");
+    check(aux_near(to.d.item(), share + aux_e(12, M, 12)), "the rows on the new factors");
     // without that share the error alone is left: 2 - 2 at the sizes 2 + 3 + 1
     const Tensor C0 = Tensor::from_data({3.0, -2.0, 0.0, 0.0}, {1, 1, 4}) * entry;
     const PrivRefined own = priv_rescaled({c, G, dr, C0, Tensor({{2.0}}) * entry}, bc, br, true);
-    check(aux_near(own.d.item(), aux_e(12, aux_q(6.0) * aux_q(entry), 12)), "their error alone");
+    check(aux_near(own.d.item(), aux_e(12, aux_q(6.0) * aux_q(entry), 12)),
+          "the rows on the new factors: without a share of others");
     // the set: e(2 + 4, |c| + |G| (|bc| + br) + dr; 4)
     std::vector<Q> want;
     for (std::size_t j = 0; j < 3; ++j) {
@@ -504,7 +602,7 @@ void aux_check_factors(Sizes &s, int at) {
                        aux_abs(G.data()[3 + j]) * aux_q(0.5) + rad;
         want.push_back(rad + aux_e(6, size, 4));
     }
-    check(aux_all_near(to.dr, want), "the set on new factors");
+    check(aux_all_near(to.dr, want), "the input set on the new factors");
 }
 
 /// The sizes of the neurons' rows and what a bound at their multipliers rounds.
@@ -537,7 +635,7 @@ void aux_check_multipliers(Sizes &s, int at) {
     // (their products are exact above the subnormal range alone; e covers what is lost)
     const Tensor size = priv_split_sizes(t);
     if (at >= -960) {
-        check(aux_all_near(size, sizes), "the sizes of the neurons' rows");
+        check(aux_all_near(size, sizes), "a row from a neuron's input and output rows");
     }
     // e(q + 9 + 24, |base| + |w| + v s; (q + 1) (9 + 4)), and the flushes times the multipliers
     const Tensor w = s.tensor({1, q}, at), base = s.tensor({1}, at),
@@ -552,7 +650,7 @@ void aux_check_multipliers(Sizes &s, int at) {
     };
     check(aux_near(priv_dual_rounding(w, base, size, mu).item(), lost(M + aux_abs(base.item()))) &&
               aux_near(priv_dual_rounding(w, Tensor(), size, mu).item(), lost(M)),
-          "a bound at multipliers");
+          "base + L(v)");
 }
 
 } // namespace
@@ -570,7 +668,9 @@ int main() {
         for (int trial = 0; trial < 20; ++trial) {
             aux_check_set(s, at);
             aux_check_lines(s, at);
-            aux_check_network(s, at);
+            aux_check_linear(s, at);
+            aux_check_product(s, at);
+            aux_check_pass(s, at);
             // the constraints
             aux_check_intervals(s, at);
             aux_check_factors(s, at);
