@@ -9,7 +9,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: nn/rl/@buffer/buffer.m
+// ORACLE: nn/rl/@buffer/buffer.m [constructor]
 // ORACLE: nn/rl/@buffer/fillBuffer.m
 // ORACLE: nn/rl/@buffer/getRandomBatch.m
 // ORACLE: nn/rl/@buffer/storeVisualData.m
