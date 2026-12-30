@@ -41,34 +41,35 @@ using namespace test::oracle::check_answer;
 namespace {
 
 /// A damped pendulum.
-std::vector<Expr> aux_field(const std::vector<Expr> &x) {
-    return {x[1], -sin(x[0]) - 0.5 * x[1]};
-}
+std::vector<Expr> aux_field(const std::vector<Expr> &x) { return {x[1], -sin(x[0]) - 0.5 * x[1]}; }
 
 /// verify of globally x1 < bound against the check of the proven sets.
 void aux_verdict(const NonlinearSys &sys, double bound) {
     const Zonotope X0(Tensor({0.5, 0.0}), Tensor({{0.02, 0.0}, {0.0, 0.02}}));
     const auto x = StlExpr::variables("x", 2);
     const Stl below = (x[0] < bound).globally(StlInterval(0, 1));
-    const bool verified =
-        sys.verify({.initial_set = X0, .t_final = 1.0}, below,
-                   alg::Linearization{.time_step = 1.0 / 16});
+    // the verdict of CORA.cpp
+    const bool verified = sys.verify({.initial_set = X0, .t_final = 1.0}, below,
+                                     alg::Linearization{.time_step = 1.0 / 16});
+    // the same problem for the oracle, with the row of the bound
     const std::vector<Expr> f = aux_field({Expr::var(0), Expr::var(1)});
-    const Json request = Json::object()
-                             .set("n", Json(int64_t{2}))
-                             .set("m", Json(int64_t{0}))
-                             .set("f", field_trees(f, 2))
-                             .set("p", Json(int64_t{10}))
-                             .set("taylorTerms", Json(int64_t{3}))
-                             .set("zonotopeOrder", Json(int64_t{5}))
-                             .set("timeStep", num(1.0 / 16))
-                             .set("steps", Json(int64_t{16}))
-                             .set("c", vec(X0.center()))
-                             .set("G", rows(X0.generators()))
-                             .set("uc", vec(std::vector<double>{}))
-                             .set("uG", Json::array())
-                             .set("C", cora::lean::wire_rows(std::vector<std::vector<double>>{{1, 0}}))
-                             .set("d", vec(std::vector<double>{bound}));
+    const Json request =
+        Json::object()
+            .set("n", Json(int64_t{2}))
+            .set("m", Json(int64_t{0}))
+            .set("f", field_trees(f, 2))
+            .set("p", Json(int64_t{10}))
+            .set("taylorTerms", Json(int64_t{3}))
+            .set("zonotopeOrder", Json(int64_t{5}))
+            .set("timeStep", num(1.0 / 16))
+            .set("steps", Json(int64_t{16}))
+            // the sets as centers and rows of generators, the invariant as one row
+            .set("c", vec(X0.center()))
+            .set("G", rows(X0.generators()))
+            .set("uc", vec(std::vector<double>{}))
+            .set("uG", Json::array())
+            .set("C", cora::lean::wire_rows(std::vector<std::vector<double>>{{1, 0}}))
+            .set("d", vec(std::vector<double>{bound}));
     const std::string what = "verify x1 < " + std::to_string(bound);
     if (verified) {
         holds(what, "global.checkInvariant", request);

@@ -43,8 +43,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/prob_zonotope/prob_zonotope.h"
-#include "cora/specification/specification.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "dynamics/neur_net_contr_sys/neur_net_contr_sys_fixture.h"
 #include "dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton_testing.h"
 #include "oracle_testing.h"
@@ -112,7 +112,7 @@ void aux_check_run(const std::string &what, const Vars &f, int64_t m, const Stat
     Segments moved = segs;
     moved.list.back().x.at(0) += 0.01;
     refused(what + ", a moved state", "global.checkTrajectory",
-       trajectory_request(f, m, x0, moved));
+            trajectory_request(f, m, x0, moved));
 }
 
 /// Every run of the trajectory under its constant input, a row of U (one for all, or one per run).
@@ -167,14 +167,14 @@ void aux_nonlinear(oracle::Random &rnd) {
         other.add(1.0 / 32, {u.data()[0] + 1}, aux_point(T, k + 1, 0));
     }
     refused("nonlinearSys, another input", "global.checkTrajectory",
-       trajectory_request(f, 1, aux_point(T, 0, 0), other));
+            trajectory_request(f, 1, aux_point(T, 0, 0), other));
 
     // drawn starts and inputs
     const Zonotope X0(Tensor({0.75, 0.0}), Tensor({{0.25, 0.0}, {0.0, 0.5}})),
         U(Tensor({0.0}), Tensor({{1.0}}));
     Rng rng(11), again(11);
-    const Trajectory R = sys.simulate_random(
-        {.initial_set = X0, .input_set = U, .t_final = 0.25}, options, 3, rng);
+    const Trajectory R =
+        sys.simulate_random({.initial_set = X0, .input_set = U, .t_final = 0.25}, options, 3, rng);
     // the draws of the run: the starts, then one input per run
     const Tensor starts = X0.rand_point(3, again), inputs = U.rand_point(3, again);
     test::check(starts.data() == R.points_at(0).data(), "nonlinearSys random: the starts");
@@ -211,9 +211,9 @@ void aux_noise(oracle::Random &rnd) {
                                       alg::ExactNoise{.time_step = h}, rng);
     // the noise of every step, drawn again, and the step without it
     const Tensor N = sys.noise_covariance(h);
-    const Tensor G = ProbZonotope::from_covariance(
-                         Zonotope(N.zeros_like({2}), N.zeros_like({0, 2})), N)
-                         .generators();
+    const Tensor G =
+        ProbZonotope::from_covariance(Zonotope(N.zeros_like({2}), N.zeros_like({0, 2})), N)
+            .generators();
     Segments segs;
     for (int64_t k = 0; k + 1 < T.num_steps(); ++k) {
         const State w = Tensor::from_data(again.normal(2, 1.0), {1, 2}).matmul(G).data();
@@ -261,6 +261,7 @@ struct Mode {
 
 /// The flow from x after t under u by small Runge-Kutta steps: a witness that the oracle checks.
 State aux_flow(const Vars &f, State x, const State &u, double t) {
+    // classical Runge-Kutta steps of one size
     const int steps = 64;
     const double h = t / steps;
     const auto slope = [&](const State &at) {
@@ -272,6 +273,7 @@ State aux_flow(const Vars &f, State x, const State &u, double t) {
         }
         return d;
     };
+    // the steps: four slopes and their weighted sum
     for (int s = 0; s < steps; ++s) {
         const auto shifted = [&](const State &d, double w) {
             State y = x;
@@ -280,6 +282,7 @@ State aux_flow(const Vars &f, State x, const State &u, double t) {
             }
             return y;
         };
+        // the four slopes and their weighted sum
         const State k1 = slope(x), k2 = slope(shifted(k1, h / 2)), k3 = slope(shifted(k2, h / 2)),
                     k4 = slope(shifted(k3, h));
         for (std::size_t i = 0; i < x.size(); ++i) {
@@ -327,9 +330,9 @@ int aux_check_hybrid(const std::string &what, const std::vector<Mode> &modes, in
                 continue;
             }
             // the jump of this step, and the time at which the flow meets its guard
-            const auto jump = std::find_if(
-                modes[l].jumps.begin(), modes[l].jumps.end(),
-                [&](const Mode::Jump &j) { return std::size_t(j.target) == l1; });
+            const auto jump =
+                std::find_if(modes[l].jumps.begin(), modes[l].jumps.end(),
+                             [&](const Mode::Jump &j) { return std::size_t(j.target) == l1; });
             test::check(jump != modes[l].jumps.end(), what + ": no such transition");
             const auto side = [&](const State &at) { return dot(jump->a, at) - jump->b; };
             double lo = 0, hi = h;
@@ -338,6 +341,7 @@ int aux_check_hybrid(const std::string &what, const std::vector<Mode> &modes, in
                 const double mid = (lo + hi) / 2;
                 ((side(aux_flow(modes[l].flow, x, u, mid)) < 0) == below ? lo : hi) = mid;
             }
+            // the states before and after the jump
             const State before = aux_flow(modes[l].flow, x, u, hi);
             State after = jump->c;
             for (std::size_t i = 0; i < after.size(); ++i) {
@@ -393,6 +397,7 @@ int aux_check_ball(const Trajectory &T, const State &inputs) {
         // the time of the fall from a to the ground
         const double g = 9.81 - in[0];
         const double t = (a[1] + std::sqrt(a[1] * a[1] + 2 * g * a[0])) / g;
+        // the states before and after the bounce
         const State before = aux_flow(f, a, in, t), after{before[0], -0.75 * before[1]};
         visit.add(t, in, before);
         aux_check_run("ball to the ground", f, 1, start, visit);
@@ -449,11 +454,11 @@ void aux_falsify() {
         inputs.push_back(found.run.u.data()[piece]);
         test::check(std::abs(inputs.back()) <= 1, "falsify: an input outside its set");
     }
-    const Trajectory T = ball.simulate(
-        {.initial_state = found.run.x0.expand_dims(0),
-         .t_final = p.t_final,
-         .input = Tensor::from_data(inputs, {int64_t(inputs.size()), 1}),
-         .time_step = h});
+    const Trajectory T =
+        ball.simulate({.initial_state = found.run.x0.expand_dims(0),
+                       .t_final = p.t_final,
+                       .input = Tensor::from_data(inputs, {int64_t(inputs.size()), 1}),
+                       .time_step = h});
     test::check(aux_check_ball(T, inputs) >= 1, "the violating run bounces");
     // the highest state in the window of the specification
     State top{0.0, 0.0};
@@ -480,6 +485,7 @@ void aux_falsify() {
 void aux_thermostats() {
     const Vars x = aux_vars(0, 1), u = aux_vars(1, 1);
     const Vars on{-1.0 * x[0] + 3.0 + u[0]}, off{-1.0 * x[0]};
+    // the flows and jumps of one thermostat
     const Mode::Jump up{{1}, 2, {{1}}, {0}, 1}, down{{1}, 1, {{1}}, {0}, 0};
     const std::vector<Mode> one{{on, {up}}, {off, {down}}};
     const HybridAutomaton A(
@@ -489,17 +495,18 @@ void aux_thermostats() {
               Location("off", test::half({-1}, -1),
                        {Transition(test::plane({1}, 1), LinearReset(Tensor::eye(1)), 0)},
                        LinearSys(test::m1(-1)))});
+    // from one start, then from drawn ones
     const Trajectory T = A.simulate({.initial_state = Tensor({{1.5}}),
                                      .t_final = 1.0,
                                      .input = Tensor({0.0}),
                                      .time_step = 1.0 / 16});
     test::check(aux_check_hybrid("hybridAutomaton", one, 1, T) >= 1, "the thermostat switches");
     Rng rng(5);
-    const Trajectory R = A.simulate_random(
-        {.initial_set = Zonotope(Tensor({1.5}), Tensor({{0.25}})),
-         .t_final = 0.5,
-         .input_set = {Zonotope(Tensor({0.0}), Tensor({{0.1}}))}},
-        2, rng, 1.0 / 16);
+    const Trajectory R =
+        A.simulate_random({.initial_set = Zonotope(Tensor({1.5}), Tensor({{0.25}})),
+                           .t_final = 0.5,
+                           .input_set = {Zonotope(Tensor({0.0}), Tensor({{0.1}}))}},
+                          2, rng, 1.0 / 16);
     aux_drawn("hybridAutomaton random", R, Interval(Tensor({1.25}), Tensor({1.75})),
               Interval(Tensor({-0.1}), Tensor({0.1})));
     aux_check_hybrid("hybridAutomaton random", one, 1, R);
@@ -508,6 +515,7 @@ void aux_thermostats() {
     const Vars z = aux_vars(0, 2), v = aux_vars(2, 1);
     const std::vector<Expr> ax{-1.0 * z[0] + 3.0 + v[0], -1.0 * z[0]};
     const std::vector<Expr> by{-1.0 * z[1] + 4.0 + 0.5 * z[0], -0.5 * z[1] + 0.5 * z[0]};
+    // the jumps of either component, both with the identity reset
     const std::vector<State> I{{1, 0}, {0, 1}};
     std::vector<Mode> modes;
     for (int l2 = 0; l2 < 2; ++l2) {
@@ -517,6 +525,7 @@ void aux_thermostats() {
                               {{0, 1}, l2 == 0 ? 3.0 : 1.5, I, {0, 0}, l1 + 2 * (1 - l2)}}});
         }
     }
+    // the composed runs, from one start and from drawn ones
     const ParallelHybridAutomaton P = test::thermostats();
     const Trajectory Tp = P.simulate({.initial_state = Tensor({{1.5, 2.5}}),
                                       .start_locations = {0, 0},
@@ -532,11 +541,12 @@ void aux_thermostats() {
          .t_final = 0.5,
          .input_set = Zonotope(Tensor({0.0}), Tensor({{0.1}}))},
         2, rp, 1.0 / 16);
-    aux_drawn("parallelHybridAutomaton random", Rp, Interval(Tensor({1.25, 2.25}),
-                                                              Tensor({1.75, 2.75})),
+    aux_drawn("parallelHybridAutomaton random", Rp,
+              Interval(Tensor({1.25, 2.25}), Tensor({1.75, 2.75})),
               Interval(Tensor({-0.1}), Tensor({0.1})));
     aux_check_hybrid("parallelHybridAutomaton random", modes, 1, Rp);
 }
+
 
 // The constrained inputs --------------------------------------------------------------------------
 
@@ -551,10 +561,12 @@ void aux_constrained() {
     Rng rng(3);
     const Trajectory T = sys.simulate_constrained(Tensor({0.1, -0.1}), {target, target, target}, U,
                                                   std::nullopt, std::nullopt, rng);
+    // each step as a jump from [x; u]
     const std::vector<double> x = T.x()->data(), u = T.u()->data();
     for (std::size_t k = 0; k < 3; ++k) {
         const State from{x[2 * k], x[2 * k + 1], u[2 * k], u[2 * k + 1]};
         State next{x[2 * k + 2], x[2 * k + 3]};
+        // the rows of |u| <= 1 and the reset [A B]
         const auto request = [&](const State &y) {
             return Json::object()
                 .set("n", Json(int64_t{4}))

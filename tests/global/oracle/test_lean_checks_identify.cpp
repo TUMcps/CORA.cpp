@@ -95,8 +95,7 @@ Trajectory aux_linear_data(Rng &rng, int64_t M = 3, int64_t K = 12) {
 
 /// The regressors [x, 1, u] of the linear systems.
 Tensor aux_linear_regressors(const DataPoints &points) {
-    return Tensor::concat(
-        {points.x, points.x.slice(1, 0, 1) * 0.0 + 1.0, points.u}, 1);
+    return Tensor::concat({points.x, points.x.slice(1, 0, 1) * 0.0 + 1.0, points.u}, 1);
 }
 
 /// x A^T + c + u B^T.
@@ -207,8 +206,8 @@ void aux_nonlinear_arx(Rng &rng) {
     for (int64_t r = 0; r < M; ++r) {
         for (int64_t k = 0; k < K; ++k) {
             const auto i = std::size_t(r * K + k);
-            y[i] = k < 1 ? w[i] * 50
-                         : 0.5 * y[i - 1] + 0.1 * y[i - 1] * y[i - 1] + 0.3 * u[i] + w[i];
+            y[i] =
+                k < 1 ? w[i] * 50 : 0.5 * y[i - 1] + 0.1 * y[i - 1] * y[i - 1] + 0.3 * u[i] + w[i];
         }
     }
     const Trajectory T(Tensor::from_data(u, {M, K, 1}), std::nullopt,
@@ -229,8 +228,9 @@ void aux_nonlinear_arx(Rng &rng) {
         }
     }
     const int64_t N = M * (K - 1);
-    aux_check("nonlinearARX", Tensor::from_data(X, {N, 5}), Tensor::from_data(Y, {N, 1}),
-              sys.next_output(Tensor::from_data(window, {N, 1}), Tensor::from_data(inputs, {N, 2})));
+    aux_check(
+        "nonlinearARX", Tensor::from_data(X, {N, 5}), Tensor::from_data(Y, {N, 1}),
+        sys.next_output(Tensor::from_data(window, {N, 1}), Tensor::from_data(inputs, {N, 2})));
 }
 
 void aux_parameters(Rng &rng) {
@@ -248,8 +248,8 @@ void aux_parameters(Rng &rng) {
     const Tensor first = Tensor::concat({x2, x2 * 0.0}, 1),
                  second = Tensor::concat({x1.multiply(x2), x1}, 1);
     const Tensor X = Tensor::concat({first, second}, 0);
-    const Tensor Y = Tensor::concat(
-        {points.dx.slice(1, 0, 1) - points.u, points.dx.slice(1, 1, 2)}, 0);
+    const Tensor Y =
+        Tensor::concat({points.dx.slice(1, 0, 1) - points.u, points.dx.slice(1, 1, 2)}, 0);
     aux_check("estimateParameter", X, Y, X.matmul(Tensor({{p[0]}, {p[1]}})));
 }
 

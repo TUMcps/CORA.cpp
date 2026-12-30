@@ -12,6 +12,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
 // CORA: contDynamics/@contDynamics/simulateRandom.m
 // CORA: hybridDynamics/@hybridAutomaton/simulateRandom.m
 // CORA: hybridDynamics/@parallelHybridAutomaton/simulateRandom.m
