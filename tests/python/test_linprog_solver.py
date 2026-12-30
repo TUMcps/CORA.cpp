@@ -19,6 +19,7 @@ import cora
 import numpy as np
 from cora.sets import Polytope
 
+
 # the triangle x, y >= 0, x + y <= 1
 TRIANGLE = {"Aineq": np.array([[-1.0, 0.0], [0.0, -1.0], [1.0, 1.0]]),
             "bineq": np.array([0.0, 0.0, 1.0])}
