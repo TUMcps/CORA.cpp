@@ -44,6 +44,27 @@
   }
  },
  "overrides": {
+  "global.checkTrajectory": {
+   "status": "checked",
+   "reason": "the oracle takes the states of CORA.cpp's simulation and accepts them only if they are within the tolerance of CORALean's proven reach sets of the same start point; the theorem says what an accepted answer means",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkTrajectory"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.checkTrajectory_sound",
+    "NonlinearSys.dynModelFloat_checkTrajectory_sound"
+   ]
+  },
+  "global.checkJump": {
+   "status": "checked",
+   "reason": "the oracle takes a jump and accepts it only if it is on the guard and applies the linear reset up to the tolerance, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "HybridAutomaton.checkJump"
+   ],
+   "theorems": [
+    "HybridAutomaton.checkJump_sound"
+   ]
+  },
   "ellipsoid.checkGram": {
    "status": "checked",
    "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
@@ -4945,6 +4966,16 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "contDynamics/nonlinearSys/simulate": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs; expression trees",
+  "contDynamics/nonlinParamSys/simulate": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs; a constant parameter",
+  "contDynamics/linProbSys/simulate": "each step without its drawn noise within 1e-3 of the solution of x' = A x + B u from the state before; the noise and its law are not checked",
+  "contDynamics/neurNetContrSys/simulate": "the plant within 1e-3 of the exact solution under the network's outputs at the simulated states, held over each control period (the network's evaluation has its own certificate)",
+  "contDynamics/contDynamics/simulateRandom": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs, for nonlinear systems with uniform constant inputs; the other samplings and classes are not run; the drawn start and input lie in their sets",
+  "hybridDynamics/location/simulate": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier",
+  "hybridDynamics/hybridAutomaton/simulate": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier",
+  "hybridDynamics/parallelHybridAutomaton/simulate": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier",
+  "hybridDynamics/hybridAutomaton/simulateRandom": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier; linear flows",
+  "hybridDynamics/parallelHybridAutomaton/simulateRandom": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier; linear flows",
   "contSet/contSet/volume": "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids of full rank and zonotopes; not the other classes",
   "contSet/contSet/volume_": "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids of full rank and zonotopes; not the other classes",
   "contSet/contSet/boundaryPoint": "intervals, from the center, and as a checked answer zonotopes; not the other classes",
@@ -5298,9 +5329,6 @@
  },
  "rows": {
   "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
-  "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
-  "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
-  "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
