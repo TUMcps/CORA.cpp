@@ -44,6 +44,12 @@
   }
  },
  "overrides": {
+  "conZonotope.polytope": {"status": "proven", "reason": "the facet rows of the lifted zonotope, cut at 0 in the constraint coordinates, hold every point of the set on sound floats", "lean": ["Float.ConZonotope.hPolytopeFacets"], "theorems": ["Float.ConZonotope.hPolytopeFacets_contains"]},
+  "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
+  "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
+  "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "global.checkInside": {
    "status": "checked",
    "reason": "the oracle takes the state of a counterexample and accepts it only if every state within the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; the theorem says what an accepted answer means",
@@ -4997,6 +5003,9 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+    "contSet/conZonotope/polytope": "generators of the lifted zonotope in general position, as the facet enumeration expects",
+    "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
+    "contSet/probZonotope/vertices_": "sets in the plane",
   "contDynamics/linearSysDT/simulateConstrained": "without process noise: each state follows x+ = A x + B u + c from the one before with its input in U, within 1e-3; how close the states come to the targets is not claimed",
   "hybridDynamics/hybridAutomaton/falsify": "a reported violation of an unsafe box: the run from its start under its inputs is checked as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; 'not falsified' is no claim",
   "contDynamics/contDynamics/verify": "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas and classes are not run",

@@ -6,11 +6,12 @@
 // own, has that robustness, and no sampled initial state and input does better (the optimum is
 // global); a finer input grid is never worse; a safe set that is too small is falsified, one
 // that holds everything is not; a window that holds no grid point gets its centre; the output
-// y = C x is checked; wrong calls are refused.
+// y = C x is checked; a formula violated at the grid points alone is not reported; wrong calls are
+// refused.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   25-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -35,6 +36,7 @@
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "cora/specification/stl.h"
 #include "dynamics/linear_sys/falsify/private/priv_falsify.h"
 #include "testing.h"
 
@@ -342,6 +344,28 @@ void replay(const std::string &b) {
           b + ": no specification, no robustness");
 }
 
+/// A formula that is violated at the grid points alone is not reported.
+void formulas_between_the_grid(const std::string &b) {
+    // x' = u = 1 from 0: x(t) = t, on the grid 0, 1/4, ..., 1
+    const LinearSys sys(Tensor::zeros({1, 1}), Tensor::eye(1));
+    FalsifyProblem p;
+    p.initial_set = Set(Zonotope(Tensor({0.0}), Tensor::zeros({0, 1})));
+    p.input_set = Set(Zonotope(Tensor({1.0}), Tensor::zeros({0, 1})));
+    p.t_final = 1;
+    FalsifyOptions o;
+    o.n_const_inp = 4;
+    const StlExpr x = StlExpr::variables("x", 1)[0];
+    const StlInterval all(0, 1);
+    // F (0.3 < x < 0.45) holds, but no grid point shows it
+    const Stl seen = ((x > 0.3) & (x < 0.45)).finally(all);
+    const FalsifyResult held = falsify(sys, p, {Specification::logic(seen)}, o);
+    check(!held.falsified && held.robustness > 0, b + ": holds between the grid points");
+    // F (x > 1.1) is violated everywhere
+    const FalsifyResult broken = falsify(sys, p, {Specification::logic((x > 1.1).finally(all))}, o);
+    check(broken.falsified && std::abs(broken.robustness + 0.1) < 1e-6,
+          b + ": violated between the grid points too");
+}
+
 /// Wrong calls are refused.
 void refusals(const std::string &b) {
     // a system, a problem and an unsafe box
@@ -407,6 +431,7 @@ int main() {
         slanted_sets(b);
         nominal_pieces(b);
         replay(b);
+        formulas_between_the_grid(b);
         refusals(b);
         // while results are checked the violations are proved, and the verdicts are the same
         const LinProgCheckScope checked("on");
@@ -419,6 +444,7 @@ int main() {
         slanted_sets(c);
         nominal_pieces(c);
         replay(c);
+        formulas_between_the_grid(c);
     });
     return test::finish("linear_sys falsify");
 }

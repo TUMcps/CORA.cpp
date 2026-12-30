@@ -1,5 +1,5 @@
 {
- "coralean_commit": "21a1ecfc9f7eca020a97d668df48503bf469d8d8",
+ "coralean_commit": "d07e229cd1ee88e337ade8b6cba1d54fa7ade290",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -4092,7 +4092,7 @@
     }
    ],
    "status": "reals",
-   "note": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "note": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds, or the interval contains 0 and the right one holds at that time (low is the least truth value)",
    "tests": [
     "tests/global/oracle/test_lean_finite_signal.cpp"
    ],
@@ -5405,6 +5405,153 @@
     "contSet/contSet/volume_",
     "contSet/fullspace/fullspace",
     "contSet/fullspace/volume_"
+   ]
+  },
+  "global.checkInside": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "NonlinearSys.checkInside"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.checkInside_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the state of a counterexample and accepts it only if every state within the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_simulate.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/simulateRandom",
+    "contDynamics/linProbSys/simulate",
+    "contDynamics/linearSysDT/simulateConstrained",
+    "contDynamics/neurNetContrSys/simulate",
+    "contDynamics/nonlinParamSys/simulate",
+    "contDynamics/nonlinearSys/simulate",
+    "hybridDynamics/hybridAutomaton/falsify",
+    "hybridDynamics/hybridAutomaton/simulate",
+    "hybridDynamics/hybridAutomaton/simulateRandom",
+    "hybridDynamics/location/simulate",
+    "hybridDynamics/parallelHybridAutomaton/simulate",
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom"
+   ]
+  },
+  "global.checkInvariant": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkInvariant"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_checkInvariant_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes CORA.cpp's verdict `verified` and accepts it only if CORALean's proven reach sets of the same problem satisfy the invariant; the theorem says that then every run does",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_verify.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/verify"
+   ]
+  },
+  "global.checkJump": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "HybridAutomaton.checkJump"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.HybridAutomaton.checkJump_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes a jump and accepts it only if it is on the guard and applies the linear reset up to the tolerance, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_simulate.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/simulateRandom",
+    "contDynamics/linProbSys/simulate",
+    "contDynamics/linearSysDT/simulateConstrained",
+    "contDynamics/neurNetContrSys/simulate",
+    "contDynamics/nonlinParamSys/simulate",
+    "contDynamics/nonlinearSys/simulate",
+    "hybridDynamics/hybridAutomaton/falsify",
+    "hybridDynamics/hybridAutomaton/simulate",
+    "hybridDynamics/hybridAutomaton/simulateRandom",
+    "hybridDynamics/location/simulate",
+    "hybridDynamics/parallelHybridAutomaton/simulate",
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom"
+   ]
+  },
+  "global.checkLeastSquares": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "LinearSysDT.checkLeastSquares"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.checkLeastSquares_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the predictions of the model that CORA.cpp identified and accepts them only if their sum of squares is within the tolerance of the least sum of squares of the same regressors, found by solving the normal equations in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_identify.cpp"
+   ],
+   "rows": [
+    "contDynamics/linearARX/identify",
+    "contDynamics/linearSys/identify",
+    "contDynamics/linearSysDT/identify",
+    "contDynamics/nonlinParamSys/estimateParameter",
+    "contDynamics/nonlinearARX/identify",
+    "contDynamics/nonlinearSys/identify",
+    "contDynamics/nonlinearSysDT/identify"
+   ]
+  },
+  "global.checkTrajectory": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckDynamicsOps.lean: handleSimulationCheckOp",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkTrajectory"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.checkTrajectory_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.NonlinearSys.dynModelFloat_checkTrajectory_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the states of CORA.cpp's simulation and accepts them only if they are within the tolerance of CORALean's proven reach sets of the same start point; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_simulate.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/simulateRandom",
+    "contDynamics/linProbSys/simulate",
+    "contDynamics/linearSysDT/simulateConstrained",
+    "contDynamics/neurNetContrSys/simulate",
+    "contDynamics/nonlinParamSys/simulate",
+    "contDynamics/nonlinearSys/simulate",
+    "hybridDynamics/hybridAutomaton/falsify",
+    "hybridDynamics/hybridAutomaton/simulate",
+    "hybridDynamics/hybridAutomaton/simulateRandom",
+    "hybridDynamics/location/simulate",
+    "hybridDynamics/parallelHybridAutomaton/simulate",
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom"
    ]
   },
   "global.drawIds": {
@@ -26503,11 +26650,9 @@
    "status": "reals",
    "note": "at the reals, the point of factors in [-1, 1] lies in the zonotope",
    "tests": [
-    "tests/global/oracle/test_lean_rand_point.cpp",
-    "tests/global/oracle/test_lean_simulate_random.cpp"
+    "tests/global/oracle/test_lean_rand_point.cpp"
    ],
    "rows": [
-    "contDynamics/contDynamics/simulateRandom",
     "contSet/capsule/randPoint_",
     "contSet/contSet/randPoint",
     "contSet/contSet/randPoint_",
@@ -26515,8 +26660,6 @@
     "contSet/interval/randPoint_",
     "contSet/polyZonotope/randPoint_",
     "contSet/zonotope/randPoint_",
-    "hybridDynamics/hybridAutomaton/simulateRandom",
-    "hybridDynamics/parallelHybridAutomaton/simulateRandom",
     "others/intervalMatrix/randPoint",
     "others/matZonotope/randPoint"
    ]
@@ -27533,6 +27676,63 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_checks_identify.cpp": {
+   "ops": [
+    "global.checkLeastSquares"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/linearARX/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/linearSys/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/linearSysDT/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinParamSys/estimateParameter": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearARX/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearSys/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearSysDT/identify": {
+     "ops": [
+      "global.checkLeastSquares"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_checks_sets.cpp": {
    "ops": [
     "polytope.checkDistance",
@@ -27616,6 +27816,139 @@
       "probZonotope.checkInterval",
       "probZonotope.checkMax",
       "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_simulate.cpp": {
+   "ops": [
+    "global.checkInside",
+    "global.checkJump",
+    "global.checkTrajectory"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/simulateRandom": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/linProbSys/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/linearSysDT/simulateConstrained": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/neurNetContrSys/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinParamSys/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contDynamics/nonlinearSys/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/hybridAutomaton/falsify": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/hybridAutomaton/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/hybridAutomaton/simulateRandom": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/location/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/parallelHybridAutomaton/simulate": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "hybridDynamics/parallelHybridAutomaton/simulateRandom": {
+     "ops": [
+      "global.checkInside",
+      "global.checkJump",
+      "global.checkTrajectory"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_verify.cpp": {
+   "ops": [
+    "global.checkInvariant"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/contDynamics/verify": {
+     "ops": [
+      "global.checkInvariant"
      ],
      "certified": true,
      "kind": "checked"
@@ -41753,32 +42086,6 @@
      ],
      "certified": true,
      "kind": "rounded"
-    }
-   }
-  },
-  "tests/global/oracle/test_lean_simulate_random.cpp": {
-   "ops": [
-    "zonotope.randPoint"
-   ],
-   "certified": true,
-   "rows": {
-    "contDynamics/contDynamics/simulateRandom": {
-     "ops": [
-      "zonotope.randPoint"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/hybridAutomaton/simulateRandom": {
-     "ops": [
-      "zonotope.randPoint"
-     ],
-     "certified": false
-    },
-    "hybridDynamics/parallelHybridAutomaton/simulateRandom": {
-     "ops": [
-      "zonotope.randPoint"
-     ],
-     "certified": false
     }
    }
   },

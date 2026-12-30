@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   22-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -365,6 +365,30 @@ std::vector<double> aux_simulate(const LinearSys &sys, const FalsifyRun &run, st
     return x;
 }
 
+/// The points between two times of the grid at which a violated formula is judged again.
+constexpr int64_t kBetween = 16;
+
+/// The least robustness of the formulas on the samples s of the run. A violation at the grid times
+/// alone does not count: then the run is judged again on a finer grid.
+double aux_formulas(const LinearSys &sys, const FalsifyProblem &p, const FalsifyRun &run,
+                    const std::vector<FalsifySpec> &specs, double step, const FalsifySamples &s) {
+    const double least = priv_falsify_formulas(specs, p.t_start, step, s.times, s.ys);
+    if (least >= 0) {
+        return least;
+    }
+    // the same run at kBetween times as many points
+    const double fine = step / double(kBetween);
+    const auto K = int64_t(std::llround((p.t_final - p.t_start) / fine));
+    FalsifyGrid grid;
+    for (int64_t k = 0; k <= K; ++k) {
+        FalsifyOutput o;
+        o.t = p.t_start + double(k) * fine;
+        grid.outputs.push_back(std::move(o));
+    }
+    const FalsifySamples between = priv_falsify_samples(sys, p, run, grid);
+    return priv_falsify_formulas(specs, p.t_start, fine, between.times, between.ys);
+}
+
 } // namespace
 
 
@@ -427,7 +451,7 @@ double priv_falsify_replay(const LinearSys &sys, const FalsifyProblem &problem,
         least = std::min(least, priv_falsify_robustness(specs, s.times[k], eps, y));
     }
     // 5. the formulas on the whole run
-    return std::min(least, priv_falsify_formulas(specs, problem.t_start, grid.step, s.times, s.ys));
+    return std::min(least, aux_formulas(sys, problem, run, specs, grid.step, s));
 }
 
 } // namespace cora::dynamics
