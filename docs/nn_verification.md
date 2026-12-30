@@ -66,7 +66,7 @@ of its rounding to a radius or an offset. Only the bounds that decide have it, i
 copies (float32) choose slopes and multipliers, which may be any numbers.
 
 **Status.** The last column names the theorem of CORALean that a row rests on (`outward...` in
-`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-206406f76` on). The
+`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-21a1ecfc9` on). The
 theorems are about this model of the code, not about its tensors:
 - a product, sum or quotient `x` is computed with an error of at most `u |x| + t`;
 - sums are taken in any order;
@@ -76,8 +76,7 @@ theorems are about this model of the code, not about its tensors:
 
 The link from the code to the model is tested, not proven: `test_neural_network_outward_formulas`
 compares each bound with its formula in rational arithmetic, and the steps are checked on exact
-points. Rows with "by hand" have a derivation, but no theorem yet: the multipliers of affine-bab and
-the pieces of `naive`.
+points. Rows with "by hand" have a derivation, but no theorem yet: the multipliers of affine-bab.
 
 The formulas (`priv_outward.h`, `priv_outward_rows.h`) are for networks of ReLUs and products, in the
 boundings `zonotope`, `conzonotope` and `zonotope-alpha`. For another activation, `dual_certificate`,
@@ -154,7 +153,7 @@ at most the sum of its entries' errors, so everything goes to `d`.
 | the box as center and radius | `f_c`, `f_r` as an interval above | as above, `f_r` at most 1 | `outwardInterval_holds` |
 | the rows on the new factors | `d - C f_c`, `C f_r`, the error factors' share into `d` | `e(2 q + 4, abs(d) + abs(C) (abs(f_c) + f_r); 3 q + 2)` | `outwardRow_holds` |
 | the input set on them | `x + G f_c`, `G f_r` | `e(q0 + 4, abs(x) + abs(G) (abs(f_c) + f_r) + dr; 2 q0 + 2)`, to the input's `dr`; none for an input without a generator | `outwardRescaled_holds` |
-| `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; k + 6)`, none for a point; the center has the error of `w` up to `2 k - 1` times | by hand |
+| `naive`: an interval in `k` pieces | centers `x - rad + w (2 p + 1)`, `w = rad / k` | `w + e(6, abs(x) + 2 rad; k + 6)`, none for a point; the center has the error of `w` up to `2 k - 1` times | `outwardPieces_cover` |
 
 A child is empty only if some `f_l > f_h` after these steps, or a held side is out of reach:
 `c + dr + sum_i abs(G_i) + e(r + 3, ...) < 0`. A bound that is not finite is no bound; it never makes a
@@ -166,7 +165,7 @@ child empty.
 | Step | Computed | Bound of the rounding | Theorem |
 |---|---|---|---|
 | a row from a neuron's input and output rows | `C = a G_in + g G_out`, `d` from the centers, radii and the chord | in the sum below, by its size `s = (1 + slope) (abs(G_in)_1 + abs(c) + dr + max(abs(l), abs(h))) + abs(G_out)_1 + abs(c_out) + dr_out` | `outwardMultiplierRow_holds`, `outwardMultiplierSize_ge` |
-| the chord above, any slope `>= 0` | offset `max(-slope l, h - slope h)` | in `s` | `outwardMultiplierRow_holds`; that the offset is within its `4 u (1 + slope) max(abs(l), abs(h)) + 4 t`: by hand |
+| the chord above, any slope `>= 0` | offset `max(-slope l, h - slope h)` | in `s` | `outwardChordOffset_le` |
 | `base + L(v)`, `j` multipliers | the sums | less `up(e(2 q + 3 j + 24, abs(base) + abs(w)_1 + v s; (q + 1) (3 j + 4)) + 4 (3 q + 16) t sum(v))`; `base` and `w` are a row of the output, which loses its `e_out` | `outwardMultipliers_le`; `base` and `w`: `outwardRow_holds`; without rows `SumTree.sum_le_raised`, negated |
 
 **affine-bab.** A neuron's input is `z = A e + c +- w` for the factors `e`. Its center is the value of
@@ -178,7 +177,8 @@ neuron's own factor is replaced by its form of `z`, `ratio` its coefficient.
 Two assumptions go beyond the model above and are not checked by the code:
 - gradual underflow: sums and differences that are multiplied afterwards (`p - q`, `l - c`, `c - h`,
   `abs(ratio) + p + q`, `abs(c) + w`, the 1-norms) have a relative error only. IEEE arithmetic does
-  this; a kernel that flushes to zero is not covered here.
+  this; a kernel that flushes to zero is not covered here. The product of a ratio is the exception in
+  the code: `4 t sum(abs(A)_1 + w)` pays for its flush, but the theorem is stated without it.
 - the sizes: `16 (n + 3 D + 1) (D + 1) u <= 1` (`n D` up to `5e14`) and `t (abs(c) + abs(A)_1 + w) <= u`
   (sizes below `1e291`).
 
