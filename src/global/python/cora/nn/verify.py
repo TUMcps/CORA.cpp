@@ -100,9 +100,12 @@ class Instance:
 def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     """The instance of the files; the network and the property are read once. backend: the Tensor
     backend of the verifier's network, "eigen" (numpy weights), "torch" (on device) or "auto"
-    (choose_backend)."""
+    (choose_backend). For another one: load and verify within its scope, cora.backend("lean")."""
     import cora
 
+    if backend not in ("eigen", "torch", "auto"):
+        raise ValueError(f'nn_verify: the backend is "eigen", "torch" or "auto", not "{backend}"; '
+                         'for another one use its scope, as in with cora.backend("lean")')
     if len(parse_network_field(onnx_path)) > 1:
         # several networks (VNN-LIB 2.0's equal-to and isomorphic-to pairs): one joint network
         return _load_joint(onnx_path, read_text(vnnlib_path), backend, device)
