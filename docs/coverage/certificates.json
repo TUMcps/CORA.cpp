@@ -1,5 +1,5 @@
 {
- "coralean_commit": "e413aa77d2231e2e88760a612936be69d5127fd8",
+ "coralean_commit": "59382e0dacb8ba947d8d5c6b86061f347056403c",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -6341,8 +6341,7 @@
     "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach",
     "hybridDynamics/hybridDynamics/verify",
-    "hybridDynamics/location/guardIntersect_polytope",
-    "hybridDynamics/location/reach"
+    "hybridDynamics/location/guardIntersect_polytope"
    ]
   },
   "hybridAutomaton.reachSoundNonlinear": {
@@ -6364,8 +6363,7 @@
    "rows": [
     "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach",
-    "hybridDynamics/location/guardIntersect_polytope",
-    "hybridDynamics/location/reach"
+    "hybridDynamics/location/guardIntersect_polytope"
    ]
   },
   "hybridAutomaton.reachSoundPoly": {
@@ -32386,8 +32384,7 @@
      "ops": [
       "hybridAutomaton.reach"
      ],
-     "certified": true,
-     "kind": "rounded"
+     "certified": false
     }
    }
   },
@@ -32415,14 +32412,6 @@
      "kind": "rounded"
     },
     "hybridDynamics/location/guardIntersect_polytope": {
-     "ops": [
-      "hybridAutomaton.reachSound",
-      "hybridAutomaton.reachSoundNonlinear"
-     ],
-     "certified": true,
-     "kind": "rounded"
-    },
-    "hybridDynamics/location/reach": {
      "ops": [
       "hybridAutomaton.reachSound",
       "hybridAutomaton.reachSoundNonlinear"

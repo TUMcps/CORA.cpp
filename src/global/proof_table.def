@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("e413aa77d2231e2e88760a612936be69d5127fd8")
+PROOF_COMMIT("59382e0dacb8ba947d8d5c6b86061f347056403c")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -8488,13 +8488,11 @@ PROOF_ROW(
 PROOF_ROW("hybridDynamics/location/potOut", "", "location.potOut", "box sets under a box invariant")
 PROOF_ROW(
     "hybridDynamics/location/reach",
-    "",
-    "hybridAutomaton.reach hybridAutomaton.reachSound hybridAutomaton.reachSoundNonlinear",
-    "on the lean backend, where the proven reach takes the call (linear flows by "
-    "alg::Standard, nonlinear flows by alg::Linearization): the sets of a stay hold every run "
-    "of positive length until it leaves the location, runs into a final location not followed; "
-    "other flows and algorithms are not proven (CORA's loop is compared with float steps as "
-    "the flow and time_point_swap false)")
+    "the loop itself is compared only with CORALean's float steps as the flow and time_point_"
+    "swap false, while benchmarks run it with other flows (BRKNP01: uncertain parameters); the "
+    "proven reach of the lean backend counts for hybridAutomaton/reach",
+    "hybridAutomaton.reach",
+    "")
 PROOF_ROW(
     "hybridDynamics/location/simulate",
     "",

@@ -1381,7 +1381,7 @@
   "hybridDynamics/location/potInt": "oracle",
   "hybridDynamics/location/potOut": "oracle",
   "hybridDynamics/location/priv_indexList": "out-of-scope",
-  "hybridDynamics/location/reach": "oracle",
+  "hybridDynamics/location/reach": "property",
   "hybridDynamics/location/simulate": "oracle",
   "hybridDynamics/nonlinearReset/derivatives": "oracle",
   "hybridDynamics/nonlinearReset/eq": "oracle",

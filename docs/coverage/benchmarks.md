@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 89 instances, 2135 of 2221 rows (96.1%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 89 instances, 2110 of 2221 rows (95.0%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,8 +22,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 7083 | 6968 | 6955 | 45 | 29 | 41 | 0 | 0 | 0 | 437 | 291 |
-| NLN | 12 | 7029 | 6867 | 6854 | 23 | 37 | 102 | 0 | 0 | 0 | 208 | 395 |
+| AFF | 51 | 7083 | 6927 | 6914 | 37 | 29 | 90 | 0 | 0 | 0 | 437 | 291 |
+| NLN | 12 | 7029 | 6857 | 6844 | 23 | 37 | 112 | 0 | 0 | 0 | 208 | 395 |
 | AINNCS | 26 | 3558 | 3520 | 3520 | 7 | 12 | 19 | 0 | 0 | 0 | 227 | 376 |
 | VNN-COMP | 79 | 4698 | 4415 | 4177 | 4 | 0 | 279 | 0 | 0 | 0 | 425 | 105 |
 
@@ -59,9 +59,9 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | Airplane-continuous | 88 | 86 | 2 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
 | Attitude_Control-avoid | 88 | 85 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
 | BRKDC01 | 43 | 40 | 3 | 0 | 0 | 0 | 0 | 23 | 5 | 14/15 |
-| BRKNC01 | 60 | 57 | 3 | 0 | 0 | 0 | 0 | 30 | 11 | 18/19 |
+| BRKNC01 | 60 | 56 | 4 | 0 | 0 | 0 | 0 | 30 | 11 | 17/19 |
 | BRKNC01-sampled | 45 | 42 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 15/16 |
-| BRKNP01 | 78 | 76 | 2 | 0 | 0 | 0 | 0 | 29 | 11 | 37/38 |
+| BRKNP01 | 78 | 75 | 3 | 0 | 0 | 0 | 0 | 29 | 11 | 36/38 |
 | BRKNP01-sampled | 60 | 57 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 29/30 |
 | CBC01 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | CBC02 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
@@ -69,22 +69,22 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | CBF01 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | CBF02 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | CBF03 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
-| CVDP23 | 112 | 108 | 4 | 0 | 0 | 0 | 0 | 28 | 13 | 69/71 |
+| CVDP23 | 112 | 107 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 68/71 |
 | CartPole-reach | 94 | 91 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 49/50 |
 | CartPole-reach-report | 101 | 98 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
-| DTN01 | 44 | 42 | 2 | 0 | 0 | 0 | 0 | 24 | 9 | 10/11 |
-| DTN02 | 44 | 42 | 2 | 0 | 0 | 0 | 0 | 24 | 9 | 10/11 |
-| DTN03 | 44 | 42 | 2 | 0 | 0 | 0 | 0 | 24 | 9 | 10/11 |
-| DTN04 | 44 | 42 | 2 | 0 | 0 | 0 | 0 | 24 | 9 | 10/11 |
-| DTN05 | 44 | 42 | 2 | 0 | 0 | 0 | 0 | 24 | 9 | 10/11 |
-| DTN06 | 44 | 42 | 2 | 0 | 0 | 0 | 0 | 24 | 9 | 10/11 |
+| DTN01 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
+| DTN02 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
+| DTN03 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
+| DTN04 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
+| DTN05 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
+| DTN06 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
 | Docking-constraint | 86 | 84 | 2 | 0 | 0 | 0 | 0 | 31 | 8 | 46/47 |
 | Docking-constraint-polygon | not measured: failed or over 3600 s | | | | | | | | | |
 | Double_Pendulum-less-robust | 88 | 85 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
 | Double_Pendulum-less-robust-script | 82 | 79 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
 | Double_Pendulum-more-robust | 88 | 86 | 2 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
-| GRBX01 | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 28 | 11 | 22/23 |
-| GRBX02 | 56 | 53 | 3 | 0 | 0 | 0 | 0 | 27 | 10 | 18/19 |
+| GRBX01 | 62 | 58 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 21/23 |
+| GRBX02 | 56 | 52 | 4 | 0 | 0 | 0 | 0 | 27 | 10 | 17/19 |
 | HEAT01 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | HEAT02 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | HEAT03 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 4 | 11/12 |
@@ -96,8 +96,8 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | LALO20_W001 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
 | LALO20_W005 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
 | LALO20_W01 | 60 | 58 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 29/30 |
-| LOVO25 | 114 | 112 | 2 | 0 | 0 | 0 | 0 | 32 | 14 | 67/68 |
-| LOVO25-script | 134 | 131 | 3 | 0 | 0 | 0 | 0 | 34 | 16 | 83/84 |
+| LOVO25 | 114 | 111 | 3 | 0 | 0 | 0 | 0 | 32 | 14 | 66/68 |
+| LOVO25-script | 134 | 130 | 4 | 0 | 0 | 0 | 0 | 34 | 16 | 82/84 |
 | NAV-robust | 92 | 89 | 3 | 0 | 0 | 0 | 0 | 36 | 11 | 44/45 |
 | NAV-standard | 98 | 95 | 3 | 0 | 0 | 0 | 0 | 36 | 11 | 50/51 |
 | PLAA01_BND42 | 59 | 56 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 28/29 |
@@ -117,18 +117,18 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | ROBE25_1 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
 | ROBE25_2 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
 | ROBE25_3 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
-| SPRE22 | 68 | 64 | 4 | 0 | 0 | 0 | 0 | 29 | 11 | 27/28 |
-| SRA01 | 61 | 57 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 21/22 |
-| SRA02 | 63 | 59 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 23/24 |
-| SRA03 | 63 | 59 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 23/24 |
-| SRA04 | 62 | 58 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 22/23 |
-| SRA05 | 63 | 59 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 23/24 |
-| SRA06 | 63 | 59 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 23/24 |
-| SRA07 | 78 | 74 | 4 | 0 | 0 | 0 | 0 | 29 | 12 | 36/37 |
-| SRA08 | 78 | 74 | 4 | 0 | 0 | 0 | 0 | 29 | 12 | 36/37 |
-| SRNA01 | 50 | 47 | 3 | 0 | 0 | 0 | 0 | 25 | 10 | 14/15 |
-| SRU01 | 65 | 61 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 25/26 |
-| SRU02 | 78 | 74 | 4 | 0 | 0 | 0 | 0 | 29 | 12 | 36/37 |
+| SPRE22 | 68 | 63 | 5 | 0 | 0 | 0 | 0 | 29 | 11 | 26/28 |
+| SRA01 | 61 | 56 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 20/22 |
+| SRA02 | 63 | 58 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 22/24 |
+| SRA03 | 63 | 58 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 22/24 |
+| SRA04 | 62 | 57 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 21/23 |
+| SRA05 | 63 | 58 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 22/24 |
+| SRA06 | 63 | 58 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 22/24 |
+| SRA07 | 78 | 73 | 5 | 0 | 0 | 0 | 0 | 29 | 12 | 35/37 |
+| SRA08 | 78 | 73 | 5 | 0 | 0 | 0 | 0 | 29 | 12 | 35/37 |
+| SRNA01 | 50 | 46 | 4 | 0 | 0 | 0 | 0 | 25 | 10 | 13/15 |
+| SRU01 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 24/26 |
+| SRU02 | 78 | 73 | 5 | 0 | 0 | 0 | 0 | 29 | 12 | 35/37 |
 | Single_Pendulum-reach | 91 | 88 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
 | TORA-reach-sigmoid | 92 | 89 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 47/48 |
 | TORA-reach-tanh | 91 | 88 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
@@ -153,6 +153,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | row | status | CORALean | instances | which |
 |---|---|---|---|---|
 | `contSet/contSet/polygon` | property | proved | 84 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01, BRKNP01-sampled, CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT01, HEAT02, HEAT03, HEAT04, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, RND06, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
+| `hybridDynamics/location/reach` | property | float | 25 | BRKNC01, BRKNP01, CVDP23, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, GRBX01, GRBX02, LOVO25, LOVO25-script, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02 |
 | `others/matZonotope/plot` | property | out-of-scope | 23 | BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01-sampled, GRBX01, GRBX02, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRU01, SRU02, TRAF22 |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
 | `contSet/polytope/priv_feasiblePoint` | property | - | 1 | CVDP23 |
@@ -516,9 +517,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKNC01: 18/19</summary>
+<details><summary>BRKNC01: 17/19</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
@@ -528,9 +529,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKNP01: 37/38</summary>
+<details><summary>BRKNP01: 36/38</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
@@ -576,9 +577,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CVDP23: 69/71</summary>
+<details><summary>CVDP23: 68/71</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `contSet/polytope/priv_feasiblePoint` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `contSet/polytope/priv_feasiblePoint` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
@@ -594,39 +595,39 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>DTN01: 10/11</summary>
+<details><summary>DTN01: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>DTN02: 10/11</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
-<details><summary>DTN03: 10/11</summary>
+<details><summary>DTN02: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>DTN04: 10/11</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
-<details><summary>DTN05: 10/11</summary>
+<details><summary>DTN03: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
-<details><summary>DTN06: 10/11</summary>
+<details><summary>DTN04: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
+
+</details>
+
+<details><summary>DTN05: 9/11</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
+
+</details>
+
+<details><summary>DTN06: 9/11</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
@@ -654,15 +655,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>GRBX01: 22/23</summary>
+<details><summary>GRBX01: 21/23</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>GRBX02: 18/19</summary>
+<details><summary>GRBX02: 17/19</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
@@ -732,15 +733,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>LOVO25: 67/68</summary>
+<details><summary>LOVO25: 66/68</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
-<details><summary>LOVO25-script: 83/84</summary>
+<details><summary>LOVO25-script: 82/84</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/taylm/dim` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/taylm/dim` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
@@ -858,75 +859,75 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>SPRE22: 27/28</summary>
+<details><summary>SPRE22: 26/28</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
-
-</details>
-
-<details><summary>SRA01: 21/22</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>SRA02: 23/24</summary>
+<details><summary>SRA01: 20/22</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
-
-</details>
-
-<details><summary>SRA03: 23/24</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>SRA04: 22/23</summary>
+<details><summary>SRA02: 22/24</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
-
-</details>
-
-<details><summary>SRA05: 23/24</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>SRA06: 23/24</summary>
+<details><summary>SRA03: 22/24</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
-
-</details>
-
-<details><summary>SRA07: 36/37</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>SRA08: 36/37</summary>
+<details><summary>SRA04: 21/23</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
-
-</details>
-
-<details><summary>SRNA01: 14/15</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>SRU01: 25/26</summary>
+<details><summary>SRA05: 22/24</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>SRU02: 36/37</summary>
+<details><summary>SRA06: 22/24</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `others/matZonotope/plot` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
+
+</details>
+
+<details><summary>SRA07: 35/37</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
+
+</details>
+
+<details><summary>SRA08: 35/37</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
+
+</details>
+
+<details><summary>SRNA01: 13/15</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property)
+
+</details>
+
+<details><summary>SRU01: 24/26</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
+
+</details>
+
+<details><summary>SRU02: 35/37</summary>
+
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property), `hybridDynamics/location/reach` (property), `others/matZonotope/plot` (property)
 
 </details>
 
