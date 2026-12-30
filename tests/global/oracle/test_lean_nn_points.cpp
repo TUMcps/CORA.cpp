@@ -14,12 +14,15 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       24-December-2026
-// Last update:   ---
+// Last update:   29-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluate.m
 // ORACLE: coracpp/neuralNetwork/evaluate_points
 // ORACLE: coracpp/neuralNetwork/activation_slopes
+// ORACLE: coracpp/neuralNetwork/elementary_activations
+// ORACLE: coracpp/neuralNetwork/trig_layers
+// ORACLE: coracpp/neuralNetwork/product_layer
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -32,8 +35,12 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/avg_pool2d.h"
 #include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/cos.h"
 #include "cora/nn/layer/nonlinear/max_pool2d.h"
+#include "cora/nn/layer/nonlinear/product.h"
 #include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sin.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -163,6 +170,41 @@ void aux_check_named(oracle::Random &rnd) {
     }
 }
 
+/// The outputs of nn at the points against the oracle's box of `ref`, both ends of which are the
+/// value of that network.
+void aux_check_boxes(const std::string &what, const NeuralNetwork &nn, const NeuralNetwork &ref,
+                     const Tensor &x) {
+    const std::vector<lean::NnGraphLayer> layers = aux_graph(ref, {true, true});
+    const Tensor y = nn.evaluate(x);
+    for (int64_t i = 0; i < x.shape()[0]; ++i) {
+        const auto [lo, hi] =
+            lean::evaluate_point(layers, x.slice(0, i, i + 1).squeeze(0)).gather();
+        const Tensor mine = aux_zero(y.slice(0, i, i + 1).matrix_transpose());
+        oracle::check(what + " inf", mine, aux_zero(lo));
+        oracle::check(what + " sup", mine, aux_zero(hi));
+    }
+}
+
+/// The network of the layer class between two dense layers against the oracle's network of the
+/// activation it stands for, which the test names itself.
+template <class L>
+void aux_check_class(oracle::Random &rnd, Activation a) {
+    const Linear in(rnd.matrix(4, 3), rnd.point(4)), out(rnd.matrix(2, 4), rnd.point(2));
+    const NeuralNetwork ref(cora::nn::detail::Pairs{}, {in, out}, {a, Activation::identity});
+    aux_check_boxes("the layer of " + aux_activation(a), NeuralNetwork({in, L(), out}), ref,
+                    aux_points(rnd, 3, 1.0));
+}
+
+/// The layer classes of the sine, the cosine and the product (which fills the first half with the
+/// product of the halves, the second with zeros).
+void aux_check_classes(oracle::Random &rnd) {
+    for (int trial = 0; trial < kDraws; ++trial) {
+        aux_check_class<Sin>(rnd, Activation::sin);
+        aux_check_class<Cos>(rnd, Activation::cos);
+        aux_check_class<Product>(rnd, Activation::product);
+    }
+}
+
 /// The maps with a plan (convolution, pools), and three layers with the input itself as residual.
 void aux_check_maps(oracle::Random &rnd) {
     Conv2dOptions spec;
@@ -248,7 +290,12 @@ int main() {
         aux_check_maps(rnd);
     };
     oracle::run("neuralNetwork.evaluateGraph", points, rounding);
-    oracle::run("neuralNetwork.evaluatePoint", aux_check_named, rounding);
+    // the named activations, and the layer classes that stand for three of them
+    const auto named = [](oracle::Random &rnd) {
+        aux_check_named(rnd);
+        aux_check_classes(rnd);
+    };
+    oracle::run("neuralNetwork.evaluatePoint", named, rounding);
     const auto gradients = [&](oracle::Random &rnd) {
         for (int trial = 0; trial < kDraws; ++trial) {
             aux_check_gradient(rnd, {3, 4, 2});

@@ -63,6 +63,7 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &d) {
 Tensor ConZonotope::support_function_impl(const Tensor &d) const {
     // 1. data that is not finite proves nothing
     priv_check_data(*this);
+    priv_check_range({c_, G_, A(), b()});
     priv_check_direction(d);
     // 2. no constraint: the zonotope
     if (A().shape()[A().ndim() - 2] == 0) {
@@ -89,6 +90,7 @@ Interval ConZonotope::support_function_range(const Tensor &d) const {
 
     // 1. data that is not finite proves nothing
     priv_check_data(*this);
+    priv_check_range({c_, G_, A(), b()});
     priv_check_direction(d);
     // 2. both ends from the programs over the factors; none if the set is empty
     const auto range = priv_range(priv_host_con_zonotope(*this), d.data());

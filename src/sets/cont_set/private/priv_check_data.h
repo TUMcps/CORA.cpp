@@ -40,6 +40,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
 
+#include <initializer_list>
 #include <vector>
 
 namespace cora::sets {
@@ -68,6 +69,10 @@ double priv_finite_tol(Tol tol, DType dtype, const ContSet &S, const Tensor &poi
 
 /// priv_check_points, then resolve_tol(tol, dtype).
 double priv_finite_tol(Tol tol, DType dtype, const Tensor &points);
+
+/// Unless the programs are checked: raises Error::reach_set_explosion for data whose largest finite
+/// entry is beyond 2^60 or below 2^-60, where conversions and hulls lose points of a set.
+void priv_check_range(std::initializer_list<Tensor> data);
 
 /// Whether an offset alone leaves no point: an entry -Inf of b or an infinite entry of be.
 bool priv_infeasible_offset(const std::vector<double> &b, const std::vector<double> &be);

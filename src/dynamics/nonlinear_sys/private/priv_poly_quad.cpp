@@ -39,6 +39,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -49,6 +50,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -128,6 +130,13 @@ std::vector<Vec> aux_matrices(const std::vector<Tensor> &Q) {
 Columns aux_products(const std::vector<Vec> &Q, int64_t d, const std::vector<Vec> &A,
                      const std::vector<Vec> &B) {
     const auto dd = static_cast<std::size_t>(d), m = Q.size();
+    // more products than any memory holds in good time: the sets have exploded
+    if (double(A.size()) * double(B.size()) * double(m) > 2e8) {
+        CORA_FAIL(Error::reach_set_explosion,
+                  "a quadratic map of " + std::to_string(A.size()) + " times " +
+                      std::to_string(B.size()) +
+                      " generators; the reachable set has exploded, take a shorter t_final");
+    }
     const Vec w = aux_apply(Q, d, B);
     Columns out;
     out.m = m;

@@ -137,6 +137,23 @@ Mask aux_members_points(const ZonoBundle &bundle, const Tensor &p, double tol) {
 }
 
 
+// Scale -------------------------------------------------------------------------------------------
+
+/// Raises for data beyond 2^40 or below 2^-40: the facets and programs of the test can then call a
+/// bundle contained that is not.
+void aux_check_scale(const std::vector<Zonotope> &outer, const std::vector<Zonotope> &inner) {
+    for (const std::vector<Zonotope> *list : {&outer, &inner}) {
+        for (const Zonotope &Z : *list) {
+            if (linprog_badly_scaled({Z.center(), Z.generators()})) {
+                CORA_FAIL(Error::not_supported,
+                          std::string("whether the bundle contains the other one cannot be "
+                                      "decided for entries beyond 2^40 or below 2^-40"));
+            }
+        }
+    }
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::contains are wrong.
@@ -268,7 +285,8 @@ bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol to
                    con_zonotope().contains(S.vertices(), "exact", tol).all();
         }
     }
-    // 5. contained
+    // 5. contained, as far as the scale of the data lets the test say so
+    aux_check_scale(Z_, S.zonotopes());
     return true;
 }
 

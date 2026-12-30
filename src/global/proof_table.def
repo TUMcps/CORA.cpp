@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("102684b0bea3b418dd09965cbe9f5595d07cc7f4")
+PROOF_COMMIT("dccf473f52a8e89679225ff1fcd9698f8ede7d2e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -1851,6 +1851,7 @@ PROOF_OP(
     "",
     "CORALean.LinearSysDT.falsifyExact_sound",
     "only the answer 'falsified' is proven")
+PROOF_OP("linearSysDT.observeCzn", proven, "", "CORALean.LinearSysDT.observeCznCoraFloat_outer", "")
 PROOF_OP(
     "linearSysDT.observeInterval",
     proven,
@@ -2373,6 +2374,7 @@ PROOF_OP(
     "CORALean.Float.CrownNet.windowBounds_holds",
     "chains of convolutions with ReLU between them; no other activation, no products, no "
     "softmax, no residuals")
+PROOF_OP("nnLayer.activationImage", proven, "", "CORALean.ActivationName.image_mem", "")
 PROOF_OP(
     "nnLayer.backpropZonotopeBatch",
     proven,
@@ -3997,6 +3999,8 @@ PROOF_OP(
 PROOF_OP("taylm.polyZonotope", proven, "", "CORALean.Float.Taylm.polyZonotopeCora_contains", "")
 PROOF_OP("taylm.power", proven, "", "CORALean.Float.Taylm.powBinary_outer", "")
 PROOF_OP("taylm.prod", proven, "", "CORALean.Float.Taylm.prodMerged_outer", "")
+PROOF_OP("taylm.rangePow", proven, "", "CORALean.Float.Taylm.rangePow_mem", "")
+PROOF_OP("taylm.rangeTrig", proven, "", "CORALean.Float.Taylm.rangeTrig_mem", "")
 PROOF_OP("taylm.rdivide", proven, "", "CORALean.Float.Taylm.rdivideLagrange_outer", "")
 PROOF_OP("taylm.reexpand", proven, "", "CORALean.Float.Taylm.reexpandMerged_outer", "")
 PROOF_OP(
@@ -4490,7 +4494,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/contDynamics/observe_stripBased",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "for linear systems: FRad-A and B, PRad-A to D and VolMin-B; not VolMin-A, whose gain is a "
     "linear program's")
 PROOF_ROW(
@@ -4505,6 +4510,18 @@ PROOF_ROW(
     "nonlinearSys.linReach nonlinearSys.reach",
     "")
 PROOF_ROW("contDynamics/contDynamics/priv_abstrerr_poly", "", "nonlinearSys.reachPoly", "")
+PROOF_ROW(
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
+    "",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
+    "")
 PROOF_ROW("contDynamics/contDynamics/priv_precompStatError", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW(
     "contDynamics/contDynamics/reach",
@@ -4524,6 +4541,11 @@ PROOF_ROW(
     "at constant parameters any A, with several generators for intermediate_terms from 2 up to "
     "below taylor_terms; at time-varying parameters any A with intermediate_terms up to taylor_"
     "terms")
+PROOF_ROW(
+    "contDynamics/linParamSys/getfcn",
+    "",
+    "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
+    "")
 PROOF_ROW(
     "contDynamics/linParamSys/initReach",
     "",
@@ -4551,6 +4573,18 @@ PROOF_ROW(
     "constant parameters (the default), with several generators for intermediate_terms from 2 "
     "up to below taylor_terms; the steps of several parameters that change arbitrarily have no "
     "theorem")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "",
+    "linParamSys.initReachInputDependence linParamSys.reachConst nonlinParamSys.linearize "
+    "nonlinParamSys.step",
+    "")
+PROOF_ROW(
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
+    "",
+    "linParamSys.initReachInputDependence linParamSys.reachConst nonlinParamSys.linearize "
+    "nonlinParamSys.step",
+    "")
 PROOF_ROW(
     "contDynamics/linParamSys/priv_inputSolution",
     "",
@@ -4586,6 +4620,11 @@ PROOF_ROW(
     "the states, for inputs that are constant between the time points; the matrix of the drawn "
     "parameters is taken as computed")
 PROOF_ROW(
+    "contDynamics/linProbSys/getfcn",
+    "",
+    "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
+    "")
+PROOF_ROW(
     "contDynamics/linProbSys/initReach",
     "",
     "linProbSys.noiseCovariance linProbSys.step",
@@ -4604,6 +4643,17 @@ PROOF_ROW(
     "the ellipsoids of radius gamma of the laws, whose means and covariances lie in and below "
     "those of the result; systems and sets on the CPU in doubles, with alg::Standard's proven "
     "steps for the means")
+PROOF_ROW(
+    "contDynamics/linProbSys/priv_inputSolution",
+    "",
+    "linProbSys.noiseCovariance linProbSys.step",
+    "")
+PROOF_ROW(
+    "contDynamics/linProbSys/priv_pexpm",
+    "",
+    "linProbSys.noiseCovariance linProbSys.step",
+    "")
+PROOF_ROW("contDynamics/linProbSys/priv_tie", "", "linProbSys.noiseCovariance linProbSys.step", "")
 PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
@@ -4641,6 +4691,11 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
+PROOF_ROW(
+    "contDynamics/linearSys/getfcn",
+    "",
+    "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
+    "")
 PROOF_ROW("contDynamics/linearSys/homogeneousSolution", "", "linearSys.stepSolutions", "")
 PROOF_ROW(
     "contDynamics/linearSys/initReach",
@@ -4684,6 +4739,8 @@ PROOF_ROW(
     "and the wrapping-free algorithm; one system without disturbance")
 PROOF_ROW("contDynamics/linearSys/priv_correctionMatrixInput", "", "linearSys.verifyCorrection", "")
 PROOF_ROW("contDynamics/linearSys/priv_correctionMatrixState", "", "linearSys.verifyCorrection", "")
+PROOF_ROW("contDynamics/linearSys/priv_curvatureInput", "", "linearSys.stepSolutions", "")
+PROOF_ROW("contDynamics/linearSys/priv_curvatureState", "", "linearSys.stepSolutions", "")
 PROOF_ROW("contDynamics/linearSys/priv_expmRemainder", "", "linearSys.taylorMatrices", "")
 PROOF_ROW(
     "contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput",
@@ -4694,6 +4751,11 @@ PROOF_ROW("contDynamics/linearSys/priv_initReach_Krylov", "", "linearSys.reachKr
 PROOF_ROW("contDynamics/linearSys/priv_inputSolution_Krylov", "", "linearSys.reachKrylovSound", "")
 PROOF_ROW("contDynamics/linearSys/priv_krylov_R_uTrans", "", "linearSys.reachKrylovSound", "")
 PROOF_ROW("contDynamics/linearSys/priv_reach_adaptive", "", "linearSys.reachAdaptiveSound", "")
+PROOF_ROW(
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
+    "",
+    "linearSys.backReachPoint linearSys.backReachRows nonlinearSys.innerBoxHeld",
+    "the outer approximation at the end time only; the inner approximation is not proven")
 PROOF_ROW("contDynamics/linearSys/priv_reach_krylov", "", "linearSys.reachKrylovSound", "")
 PROOF_ROW(
     "contDynamics/linearSys/priv_reach_standard",
@@ -4775,7 +4837,8 @@ PROOF_ROW(
 PROOF_ROW(
     "contDynamics/linearSysDT/executeObserver",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "the observers FRad-A to C, PRad-A to E, Nom-G, VolMin-B (over zonotopes) and Hinf-G (over "
     "boxes); not VolMin-A, whose gain is a linear program's, nor those over ellipsoids and "
     "constrained zonotopes")
@@ -4810,74 +4873,106 @@ PROOF_ROW(
     "linearSysDT.reach",
     "the step of reach, from a zonotope")
 PROOF_ROW(
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
+    "",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_FRadC",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_HinfG",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_NomG",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_PRadA",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_PRadB",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_PRadC",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_PRadD",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_PRadE",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_interval",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
+    "contDynamics/linearSysDT/priv_observe_volMinA",
+    "",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/priv_observe_volMinB",
     "",
-    "linearSysDT.observeInterval linearSysDT.observePropagation linearSysDT.observeStripBased",
+    "linearSysDT.observeCzn linearSysDT.observeInterval linearSysDT.observePropagation "
+    "linearSysDT.observeStripBased",
     "")
 PROOF_ROW(
     "contDynamics/linearSysDT/reach",
@@ -4915,7 +5010,11 @@ PROOF_ROW(
     "for the algebraic variables: that exactly one solution lies within 1e-8 of the point (or "
     "that share of its largest entry), where the linear programs are checked (backend lean or "
     "the check switched on)")
-PROOF_ROW("contDynamics/nonlinDASys/getfcn", "", "global.expr:points", "")
+PROOF_ROW(
+    "contDynamics/nonlinDASys/getfcn",
+    "",
+    "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
+    "")
 PROOF_ROW(
     "contDynamics/nonlinDASys/initReach",
     "",
@@ -4948,6 +5047,7 @@ PROOF_ROW(
     "",
     "nonlinDASys.checkDecomposition nonlinDASys.reach",
     "")
+PROOF_ROW("contDynamics/nonlinDASys/priv_abstractionError_adaptive", "", "nonlinDASys.reach", "")
 PROOF_ROW(
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
     "",
@@ -4969,7 +5069,11 @@ PROOF_ROW(
     "nonlinDASys.newtonTest",
     "that exactly one solution lies within 1e-8 of the point (or that share of its largest "
     "entry), where the linear programs are checked (backend lean or the check switched on)")
-PROOF_ROW("contDynamics/nonlinParamSys/getfcn", "", "global.expr:points", "")
+PROOF_ROW(
+    "contDynamics/nonlinParamSys/getfcn",
+    "",
+    "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
+    "")
 PROOF_ROW(
     "contDynamics/nonlinParamSys/initReach",
     "",
@@ -5039,7 +5143,11 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
-PROOF_ROW("contDynamics/nonlinearSys/getfcn", "", "global.expr:points", "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/getfcn",
+    "",
+    "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
+    "")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -5172,6 +5280,11 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/priv_observe_FRadB",
+    "",
+    "nonlinearSysDT.observeStripBased",
+    "")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/priv_observe_volMinA",
     "",
     "nonlinearSysDT.observeStripBased",
     "")
@@ -7056,6 +7169,11 @@ PROOF_ROW(
     "global.expr:points",
     "points: a real power other than 1/2 and atanh are refused by CORALean and not compared; "
     "the ranges over boxes are not certified")
+PROOF_ROW(
+    "coracpp/expr/peak_ranges",
+    "",
+    "taylm.rangePow taylm.rangeTrig",
+    "sine, cosine and powers of at least 0; not negative powers and roots")
 PROOF_ROW("coracpp/expr/range_arithmetic", "", "interval.power", "")
 PROOF_ROW("coracpp/expr/substitute", "", "global.exprSubstitute", "")
 PROOF_ROW("coracpp/global/directed_rounding", "", "floatPrimitives.directed", "")
@@ -7161,6 +7279,11 @@ PROOF_ROW(
 PROOF_ROW("coracpp/neurNetContrSys/reach_poly", "", "neurNetContrSys.reachPoly", "")
 PROOF_ROW("coracpp/neurNetContrSys/time_grid", "", "neurNetContrSys.reach", "")
 PROOF_ROW(
+    "coracpp/neuralNetwork/activation_box",
+    "",
+    "nnLayer.activationImage",
+    "every activation with a box but inverse, softplus, root and inv_sqrt_root")
+PROOF_ROW(
     "coracpp/neuralNetwork/activation_slopes",
     "",
     "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
@@ -7191,6 +7314,12 @@ PROOF_ROW(
     "chains of dense and convolution layers with ReLU between them; no other activation, no "
     "products, no softmax, no residuals")
 PROOF_ROW(
+    "coracpp/neuralNetwork/crown_product_planes",
+    "",
+    "neuralNetwork.backwardBound nnLayer.productBackward nnLayer.productPlanes nnLayer."
+    "softmaxUpperLine",
+    "")
+PROOF_ROW(
     "coracpp/neuralNetwork/crown_same_forms",
     "",
     "neuralNetwork.crownBounds neuralNetwork.sameForms",
@@ -7201,6 +7330,13 @@ PROOF_ROW(
     "neuralNetwork.crownBounds neuralNetwork.windowBounds",
     "chains of convolutions with ReLU between them, the only ones with windows; no other "
     "activation, no products, no softmax, no residuals")
+PROOF_ROW(
+    "coracpp/neuralNetwork/elementary_activations",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
+    "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; "
+    "not the softplus, root and inverse layers")
 PROOF_ROW(
     "coracpp/neuralNetwork/evaluate_points",
     "",
@@ -7217,6 +7353,12 @@ PROOF_ROW(
     "coracpp/neuralNetwork/lean_root_check",
     "",
     "neuralNetwork.evaluateGraph neuralNetwork.rootCheck",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/product_layer",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW(
     "coracpp/neuralNetwork/product_planes",
@@ -7247,6 +7389,12 @@ PROOF_ROW(
     "coracpp/neuralNetwork/split_memory",
     "",
     "neuralNetwork.verifyCrownBab neuralNetwork.verifyReluBab neuralNetwork.verifyZonotack",
+    "")
+PROOF_ROW(
+    "coracpp/neuralNetwork/trig_layers",
+    "",
+    "neuralNetwork.backprop neuralNetwork.evaluateGraph neuralNetwork.evaluatePoint nnLayer."
+    "derivative",
     "")
 PROOF_ROW("coracpp/neuralNetwork/trig_lines", "", "nnLayer.relaxation", "")
 PROOF_ROW(
@@ -11948,6 +12096,9 @@ PROOF_FILE(
     "contSet/zonotope/contains_ coracpp/zonotope/contains_rounded")
 PROOF_FILE("src/sets/zonotope/private/priv_cubic_map_problem.cpp", "contSet/zonotope/cubMap")
 PROOF_FILE("src/sets/zonotope/private/priv_full_dim.cpp", "coracpp/zonotope/full_dim_tolerance")
+PROOF_FILE(
+    "src/sets/zonotope/private/priv_gain_alamo_volume.cpp",
+    "contSet/zonotope/intersectStrip")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_girard_generators.cpp",

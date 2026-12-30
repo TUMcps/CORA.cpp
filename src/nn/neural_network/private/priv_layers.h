@@ -142,8 +142,8 @@ Tensor priv_slope_times_t(Activation activation, const Tensor &m, const Tensor &
 /// product [b; a] (a ReLU's is 0 at 0, as autograd's; sign's 0).
 Tensor priv_derivative(Activation activation, const Tensor &x);
 
-/// The parts of priv_apply, priv_derivative and of a product's priv_slope_times_t without a theorem
-/// of CORALean, which those call (priv_elementary_activations.cpp).
+/// The elementary parts of priv_apply, priv_derivative and of a product's priv_slope_times_t, which
+/// those call (priv_elementary_activations.cpp).
 Tensor priv_elementary_value(Activation activation, const Tensor &x);
 Tensor priv_elementary_derivative(Activation activation, const Tensor &x);
 Tensor priv_product_slope_times_t(const Tensor &m, const Tensor &g);

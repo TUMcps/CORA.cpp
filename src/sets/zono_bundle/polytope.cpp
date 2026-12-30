@@ -27,6 +27,7 @@
 #include "cora/global/settings.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zono_bundle/private/priv.h"
 
 #include <cstddef>
@@ -50,6 +51,9 @@ Polytope ZonoBundle::polytope() const {
     InputChecks checks;
     if (checks.on()) {
         priv_check_batch(Z_.front().center().expand_dims(-1));
+        for (const Zonotope &Z : Z_) {
+            priv_check_range({Z.center(), Z.generators()});
+        }
     }
 
     // 1. the polytope of the first member

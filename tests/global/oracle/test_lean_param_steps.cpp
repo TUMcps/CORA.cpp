@@ -11,6 +11,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: contDynamics/@linParamSys/private/priv_dependentHomSol.m
+// ORACLE: contDynamics/@linParamSys/private/priv_highOrderMappingMatrix.m
 // ORACLE: contDynamics/@linParamSys/initReach.m
 // ORACLE: contDynamics/@linParamSys/initReach_inputDependence.m
 // ORACLE: contDynamics/@linParamSys/post.m

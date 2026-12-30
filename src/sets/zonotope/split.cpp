@@ -55,6 +55,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "global/gram_schmidt.h"
+#include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <cmath>
@@ -217,6 +218,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N) const {
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, N);
+        priv_check_range({c_, G_});
     }
 
     // 1. the halves of the box, which has a generator for every coordinate
