@@ -360,7 +360,11 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
 
     // 15. less what the pass rounds
     if (rounding) {
-        value = value - rounding->lost(lam);
+        const Tensor lost = rounding->lost(lam);
+        value = value - lost;
+        if (opt && opt->affine) {
+            opt->affine->lost = lost;
+        }
     }
 
     // 16. the corner of the minimum, if asked for

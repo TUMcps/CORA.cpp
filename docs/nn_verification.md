@@ -64,7 +64,7 @@ for a network on the backend lean alone. The products stay as they are (rounded 
 order, with or without fma, on every backend): each step adds a bound `e` of its rounding to a radius
 or an offset. Everything is in float64. **Status: the formulas below are derived by hand, not proven.
 The code (`priv_outward.h`, `priv_outward_rows.h`) has the sets, the output's rows, the backward pass,
-the constraints and the multipliers, for ReLU networks; no option uses it yet.** The network is the one that is stored:
+the constraints, the multipliers and affine-bab, for ReLU networks; no option uses it yet.** The network is the one that is stored:
 what its construction rounds (a residual's bias added to the layer's) comes before.
 
 **The one helper.** `u = 2^-53`, `t = 2^-1022` (the least normal number, so that a kernel may flush
@@ -144,14 +144,17 @@ child empty.
 | the chord above, any slope `>= 0` | offset `max(-slope l, h - slope h)` | in `s` |
 | `base + L(v)`, `j` multipliers | the sums | less `up(e(q + 3 j + 24, abs(base) + abs(w)_1 + v s; (q + 1) (3 j + 4)) + 4 (3 q + 16) t sum(v))`; `base` and `w` are a row of the output, which loses its `e_out` |
 
-**affine-bab.** A neuron's input is `z = A z' + c +- w`, `w` from the backward pass that made the form;
-likewise the row with `w_0`. The split neuron's own factor is replaced by its form of `z`.
+**affine-bab.** A neuron's input is `z = A e + c +- w` for the factors `e`. Its center is the value of
+the backward pass, which has lost `E` (the table above), plus `abs(A)_1`: so
+`w = up(2 E + w')`, `w' = e(n + 6, abs(value) + 2 abs(A)_1; 2 n)`. The row needs its lower side alone,
+where the pass's loss counts already: `w_0 = up(w' + e(2, abs(center) + abs(b); 2))`. The split
+neuron's own factor is replaced by its form of `z`, `ratio` its coefficient.
 
 | Step | Computed | Bound of the rounding |
 |---|---|---|
-| half the chord's offset `h` | `o_h / 2` | rounded up by the line's `e` |
-| a node's value at multipliers `p, q >= 0` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w) + w_0 + e(2 (n + D + 16), sizes; n D)` |
-| an empty side | `b > a_1` | only if `b > up(a_1) + w + e(n + 3, abs(c) + abs(l) + abs(h); 3)`, no absolute slack |
+| half the chord's offset `h` | `o_h / 2` | exact; `o_h` has the line's `e` |
+| a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself |
+| an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack |
 
 **Not in the table yet:** the softmax's upper line (`crown_softmax_lse`), a product's planes
 (`crown_product_steps`), the image that a layer reads of its source's interval, and the smooth

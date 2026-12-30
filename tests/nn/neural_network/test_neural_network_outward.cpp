@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <limits>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -378,14 +379,20 @@ bool aux_output(const NeuralNetwork &nn, Point &z, const std::vector<Tensor> &si
     return kept;
 }
 
-/// The network of one input with the first two neurons zero at x, up to the rounding.
-NeuralNetwork aux_on_border(const NeuralNetwork &nn, double x) {
+/// The network of one input with its first `n` neurons zero at x, up to the rounding, and the
+/// biases of the later layers times `later`.
+NeuralNetwork aux_on_border(const NeuralNetwork &nn, double x, std::size_t n = 2,
+                            double later = 1.0) {
     std::vector<Layer> layers = nn.pairs().layers;
     const Tensor &W = layers[0].W;
     Vec b = layers[0].b.data();
-    b[0] = -W.data()[0] * x;
-    b[1] = -W.data()[1] * x;
+    for (std::size_t j = 0; j < n; ++j) {
+        b[j] = -W.data()[j] * x;
+    }
     layers[0] = {W, Tensor::from_data(b, {4})};
+    for (std::size_t k = 1; k < layers.size(); ++k) {
+        layers[k].b = layers[k].b * later;
+    }
     return {cora::nn::detail::Pairs{}, layers, nn.pairs().activations};
 }
 
@@ -557,6 +564,95 @@ Outside aux_check_chords(Random &rnd) {
     return count;
 }
 
+/// The exact inputs of the table's neurons (layer by layer: 1 at most 0, else -1) at the point z of
+/// the input, which becomes the output.
+Vec aux_sides(const NeuralNetwork &nn, const AffineTable &t, Point &z) {
+    Vec sides;
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        z = exact_linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b, z);
+        for (const int64_t j : t.pos[k]) {
+            sides.push_back(z[std::size_t(j)].sign() > 0 ? -1.0 : 1.0);
+        }
+        for (Exact &v : z) {
+            v = nn.pairs().activations[k] == Activation::relu && v.sign() < 0 ? Exact{} : v;
+        }
+    }
+    return sides;
+}
+
+/// affine-bab at points of networks of one input: the exact value of the row is at least the root's
+/// bound and that of the point's node, which is not empty. Large values cancel, which the forms
+/// alone round: in the neurons' inputs, or (`output`) in the row.
+Outside aux_check_affine(Random &rnd, bool output) {
+    Outside count;
+    int compared = 0;
+    for (int trial = 0; trial < 150; ++trial) {
+        const Tensor x = rnd.matrix(1, 1);
+        const double small = std::ldexp(1.0, -int(rnd.rng.uniform(0.0, 49.0)));
+        const Tensor rad = (x.abs() + 0x1p-20) * small;
+        const NeuralNetwork any = aux_network(rnd, {1, 4, 3, 1});
+        const NeuralNetwork nn =
+            output ? aux_on_border(any, x.item(), 1) : aux_on_border(any, x.item(), 4, small);
+        // every other row's offset is far above its value: the pass's own loss does not hide it
+        const double far = trial % 2 == 0 ? 1.0 : rnd.rng.uniform(1e3, 1e4);
+        const Tensor row = Tensor({{1.0}}),
+                     offset = output ? nn.evaluate(x).reshape({1}) * far : Tensor({0.0});
+        for (const bool outward : {true, false}) {
+            const ZonoNet net = aux_net(nn, kInf, outward);
+            const ZonoInput in = net.input_zonotope(x, rad);
+            const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
+            const AffineTable t = priv_affine_table(out, net, ZonoBounds{}, x, rad, {}, 1 << 30);
+            if (!t.applicable || t.U == 0) {
+                continue;
+            }
+            // the root's bound (no node: the margin is below every bound), the order of the splits
+            std::map<std::string, double> stats;
+            AffineBabOptions options;
+            options.margin = -kInf;
+            priv_affine_bab(t, out, net, ZonoBounds{}, row, offset, options, stats);
+            std::vector<int64_t> order;
+            priv_affine_node_bounds(t, out, net, ZonoBounds{}, row, offset, Tensor::ones({1, t.U}),
+                                    0, &order);
+            for (const double at : {-1.0, 0.0, 1.0}) {
+                Point z(1);
+                z[0].add(x.item());
+                z[0].add(at * rad.item());
+                const Vec sides = aux_sides(nn, t, z);
+                // the node's bound where the call has the order of these sides (near ties may swap)
+                const auto bound = [&](int64_t steps) {
+                    for (int i = 0; i < 4; ++i) {
+                        Vec sg;
+                        for (const int64_t j : order) {
+                            sg.push_back(sides[std::size_t(j)]);
+                        }
+                        // the bound counts if the call had the order of these sides
+                        std::vector<int64_t> used;
+                        const double low =
+                            priv_affine_node_bounds(t, out, net, ZonoBounds{}, row, offset,
+                                                    Tensor::from_data(sg, {1, t.U}), steps, &used)
+                                .item();
+                        if (used == order) {
+                            ++compared;
+                            return low;
+                        }
+                        order = used;
+                    }
+                    return -kInf;
+                };
+                // without steps, with steps, and the root's
+                for (const double low : {bound(0), bound(6), stats["affine_bab_root_margin"]}) {
+                    Exact gap = z[0];
+                    gap.add(-offset.item());
+                    gap.add(-std::clamp(low, -1e300, 1e300));
+                    (outward ? count.on : count.off) += gap.sign() < 0;
+                }
+            }
+        }
+    }
+    check(compared > 1000, "most of affine-bab's nodes are compared");
+    return count;
+}
+
 /// Every bound of a layer's input and of the output is at least as wide with outward rounding.
 void aux_check_wider(Random &rnd) {
     bool wider = true;
@@ -641,6 +737,8 @@ int main() {
         step("CROWN's backward pass", aux_check_backward(rnd, 0));
         step("a node's backward pass", aux_check_backward(rnd, 1));
         step("the optimized slopes", aux_check_backward(rnd, 2));
+        step("affine-bab, large neurons", aux_check_affine(rnd, false));
+        step("affine-bab, a large row", aux_check_affine(rnd, true));
         aux_check_wider(rnd);
     }
     return test::finish("outward rounding of the network's sets");

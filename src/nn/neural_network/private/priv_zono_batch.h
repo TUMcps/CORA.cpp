@@ -252,6 +252,7 @@ struct ZonoLineCache {
 struct ZonoAffineRows {
     std::vector<Tensor> lambda, slope, offset;
     Tensor input;
+    Tensor lost; ///< (B, R): with outward rounding what the bounds lost to it
 };
 
 /// The options of priv_backward_lower's pass beyond the default (CROWN on the output).
@@ -391,6 +392,7 @@ struct AffineTable {
     Tensor A, c;                           ///< (U, n), (U)
     Tensor l, u, slope, half;              ///< (U): the bounds, the line's slope, half its offset
     std::vector<Tensor> slopes;            ///< the slopes asked for (ZonoBackward::one_slope)
+    Tensor w; ///< (U): with outward rounding how far z_j may be from its form
 };
 
 /// The options of priv_affine_bab (NnVerifyOptions' affine_bab_*).
