@@ -1,15 +1,16 @@
 // evaluate_signal - the signal of a formula on the signals of its propositions
 //
 // The formula, desugared (true, false, propositions, ~, &, | and until only; a comparison counts
-// as the proposition named by its text), is evaluated on the signals of its propositions, all cut
-// to the shortest of their durations (at least dur + maximum_time(), what the formula reads, so the
-// value at that time is the one of the cell that starts there): the connectives act at every time,
-// and phi1 U[I] phi2 is the until of the signals. On Kleene signals the until is
-// unknown where a witness exists only if unknown counts as true, true where one exists with true
-// values alone, and false elsewhere (the join of the two untils with up = unknown and up = true).
-// The result is cut to [0, dur]. Raises Error::wrong_value for a negative dur, a signal shorter
-// than dur + maximum_time() or a proposition without a signal, and Error::not_supported for a
-// formula that is not desugared.
+// as the proposition named by its text), is evaluated on the signals of its propositions, each as
+// long as dur + maximum_time(), what the formula reads. The connectives act at every time, and
+// phi1 U[I] phi2 is the half-open until of Stl::until, in Kleene's sense on Kleene signals. The
+// signals are evaluated as PointSegmentSignals, which hold a value at a single instant: the until
+// is (phi1 & phi1.until(I, phi2)) | phi2, the last part only if I contains 0, with the strict until
+// of PointSegmentSignal, whose time shifts are exact. The result is the signal on [0, dur]; an
+// instant that differs from what follows it is a cell up to the next double. So it has the value of
+// the formula at every double in [0, dur); at dur itself it has the value just before, unless dur
+// is 0. Raises Error::wrong_value for a negative dur, a signal shorter than dur + maximum_time() or
+// a proposition without a signal, and Error::not_supported for a formula that is not desugared.
 //
 // Syntax:
 //           sig = phi.evaluate_signal(dur, signals);
@@ -29,12 +30,12 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
 // CORA: specification/@stl/evaluateSignal.m
-// CORALean: Specification/FiniteSignal/Operations/Until.lean
+// CORALean: Specification/KleeneSignal/Operations/Until.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -42,14 +43,18 @@
 #include "cora/global/settings.h"
 #include "cora/specification/finite_signal.h"
 #include "cora/specification/kleene.h"
+#include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
 #include "cora/specification/truth_value.h"
 
-#include <algorithm>
-#include <concepts>
+#include <cmath>
+#include <cstddef>
+#include <limits>
 #include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::specification {
 
@@ -60,53 +65,100 @@ namespace {
 template <TruthValue V>
 using Signals = std::map<std::string, FiniteSignal<V>>;
 
-/// The until of two signals: Boolean, or for Kleene values the join of its two refinements.
+// The signals as point-segment signals and back ---------------------------------------------------
+
+/// The signal of the same values on [0, duration]; after it the last value, which nothing reads.
 template <TruthValue V>
-FiniteSignal<V> aux_until(const FiniteSignal<V> &l, const StlInterval &I,
-                          const FiniteSignal<V> &r) {
-    if constexpr (std::same_as<V, bool>) {
-        return l.until(I, r);
-    } else {
-        return l.until(I, r, Kleene::false_, Kleene::unknown) |
-               l.until(I, r, Kleene::false_, Kleene::true_);
+PointSegmentSignal<V> aux_points(const FiniteSignal<V> &s) {
+    std::vector<double> t;
+    std::vector<V> v;
+    double start = 0;
+    for (std::size_t i = 0; i < s.time().size(); start = s.time()[i++]) {
+        // an empty first cell holds no time
+        if (start < s.time()[i] || i + 1 == s.time().size()) {
+            t.push_back(start);
+            v.insert(v.end(), 2, s.value()[i]);
+        }
+    }
+    return PointSegmentSignal<V>(std::move(t), std::move(v));
+}
+
+/// The cells of the signal on [0, dur]: the values at the doubles below dur, at 0 if dur is 0.
+template <TruthValue V>
+FiniteSignal<V> aux_cells(const PointSegmentSignal<V> &s, double dur) {
+    const std::vector<double> &t = s.time_points();
+    std::vector<double> start;
+    std::vector<V> value;
+    const auto from = [&](double a, V v) {
+        if (value.empty() || (a < dur && value.back() != v)) {
+            start.push_back(a);
+            value.push_back(v);
+        }
+    };
+    for (std::size_t k = 0; k < t.size() && (k == 0 || t[k] < dur); ++k) {
+        // the instant, and from the next double on the value after it
+        from(t[k], s.values()[2 * k]);
+        const double next = std::nextafter(t[k], std::numeric_limits<double>::infinity());
+        if (k + 1 == t.size() || next < t[k + 1]) {
+            from(next, s.values()[2 * k + 1]);
+        }
+    }
+    start.erase(start.begin());
+    start.push_back(dur);
+    return FiniteSignal<V>(std::move(start), std::move(value));
+}
+
+
+// The recursion -----------------------------------------------------------------------------------
+
+/// The half-open until of two signals: phi1 on [t, t') and phi2 at t', with t' - t in I.
+template <TruthValue V>
+PointSegmentSignal<V> aux_until(const PointSegmentSignal<V> &l, const StlInterval &I,
+                                const PointSegmentSignal<V> &r) {
+    // the window of a formula is read by its bounds
+    const StlInterval window(I.lower(), I.upper());
+    // a delay above 0: phi1 at t too, where the until of the signals asks it only after t
+    const PointSegmentSignal<V> later = l & l.until(window, r);
+    // the delay 0: phi2 at t itself
+    return window.lower() <= 0 ? later | r : later;
+}
+
+/// The signal of the formula, on the signals of its propositions.
+template <TruthValue V>
+PointSegmentSignal<V> aux_inner(const Stl &phi,
+                                const std::map<std::string, PointSegmentSignal<V>> &signals) {
+    switch (phi.kind()) {
+    case StlKind::true_:
+        return PointSegmentSignal<V>::uniform_signal(true_value<V>());
+    case StlKind::false_:
+        return PointSegmentSignal<V>::uniform_signal(false_value<V>());
+    case StlKind::proposition:
+    case StlKind::comparison:
+        return signals.at(phi.to_string());
+    case StlKind::not_:
+        return ~aux_inner(phi.lhs(), signals);
+    case StlKind::and_:
+        return aux_inner(phi.lhs(), signals) & aux_inner(phi.rhs(), signals);
+    case StlKind::or_:
+        return aux_inner(phi.lhs(), signals) | aux_inner(phi.rhs(), signals);
+    default:
+        return aux_until(aux_inner(phi.lhs(), signals), phi.interval(),
+                         aux_inner(phi.rhs(), signals));
     }
 }
 
-/// The signal of the formula on [0, dur], where the inputs are read.
+/// The signal of the formula on [0, dur].
 template <TruthValue V>
-FiniteSignal<V> aux_inner(const Stl &phi, double dur, const Signals<V> &signals) {
-    switch (phi.kind()) {
-    case StlKind::true_:
-        return FiniteSignal<V>({dur}, {true_value<V>()});
-    case StlKind::false_:
-        return FiniteSignal<V>({dur}, {false_value<V>()});
-    case StlKind::proposition:
-    case StlKind::comparison:
-        return signals.at(phi.to_string()).cutoff(dur);
-    case StlKind::not_:
-        return ~aux_inner(phi.lhs(), dur, signals);
-    case StlKind::and_:
-        return aux_inner(phi.lhs(), dur, signals) & aux_inner(phi.rhs(), dur, signals);
-    case StlKind::or_:
-        return aux_inner(phi.lhs(), dur, signals) | aux_inner(phi.rhs(), dur, signals);
-    default:
-        return aux_until(aux_inner(phi.lhs(), dur, signals), phi.interval(),
-                         aux_inner(phi.rhs(), dur, signals));
+FiniteSignal<V> aux_evaluate(const Stl &phi, double dur, const Signals<V> &signals) {
+    std::map<std::string, PointSegmentSignal<V>> points;
+    for (const auto &[name, s] : signals) {
+        points.emplace(name, aux_points(s));
     }
+    return aux_cells(aux_inner(phi, points), dur);
 }
 
 
 // Checks ------------------------------------------------------------------------------------------
-
-/// The duration of the evaluation: the shortest signal, else what the formula reads.
-template <TruthValue V>
-double aux_duration(const Stl &phi, double dur, const Signals<V> &signals) {
-    double d = signals.empty() ? dur + phi.maximum_time() : signals.begin()->second.duration();
-    for (const auto &[name, s] : signals) {
-        d = std::min(d, s.duration());
-    }
-    return d;
-}
 
 /// Raises if a node is not of a desugared formula, or a proposition has no signal.
 template <TruthValue V>
@@ -159,8 +211,8 @@ Stl::evaluate_signal(double dur, const std::map<std::string, FiniteSignal<Kleene
         aux_check_inputs(*this, dur, signals);
     }
 
-    // 1. evaluated on the signals as long as all of them, cut to [0, dur]
-    return aux_inner(*this, aux_duration(*this, dur, signals), signals).cutoff(dur);
+    // 1. evaluated on the signals, the values up to dur
+    return aux_evaluate(*this, dur, signals);
 }
 
 // The Boolean form: the same evaluation on Boolean signals.
@@ -172,8 +224,8 @@ Stl::evaluate_signal(double dur, const std::map<std::string, FiniteSignal<bool>>
         aux_check_inputs(*this, dur, signals);
     }
 
-    // 1. evaluated on the signals as long as all of them, cut to [0, dur]
-    return aux_inner(*this, aux_duration(*this, dur, signals), signals).cutoff(dur);
+    // 1. evaluated on the signals, the values up to dur
+    return aux_evaluate(*this, dur, signals);
 }
 
 } // namespace cora::specification

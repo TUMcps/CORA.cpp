@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -55,9 +55,10 @@ void run(const std::string &b) {
     check(f.release(p, w).eliminate_true_false().isequal(p.globally(w)), b + ": false R p is G p");
     // a constant operand of until and release decides them
     check(p.until(f, w).eliminate_true_false().kind() == StlKind::false_, b + ": until false");
-    check(p.release(t, w).eliminate_true_false().kind() == StlKind::true_ &&
-              t.release(p, w).eliminate_true_false().kind() == StlKind::true_,
-          b + ": release true");
+    check(p.release(t, w).eliminate_true_false().kind() == StlKind::true_, b + ": release true");
+    // true R[0,2] p is p now, not true: the node stays
+    check(t.release(p, w).eliminate_true_false().isequal(t.release(p, w)),
+          b + ": true release stays");
     // CORA rewrites phi U true to true; false U[0,2] true is false, so the node stays
     check(p.until(t, w).eliminate_true_false().isequal(p.until(t, w)), b + ": until true stays");
     check(p.next(1).eliminate_true_false().isequal(p.next(1)) &&

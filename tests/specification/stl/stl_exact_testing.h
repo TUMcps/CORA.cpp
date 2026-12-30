@@ -3,12 +3,12 @@
 // A signal holds the states x1, x2 at the times 0, 1/8, 2/8, ... (the unit is an eighth). The
 // formulas of random_formula have their windows on multiples of an eighth, so that holds() reads
 // them with integers: a window [a, b] reads the samples a, ..., b after the current one, until
-// needs its left operand up to and including the witness, release is its dual. The signal must be
+// needs its left operand before the witness (half-open), release is its dual. The signal must be
 // long enough for every window of the formula.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       29-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -86,11 +86,11 @@ inline bool holds(const Stl &phi, const Signal &x, int64_t i, int64_t stride = 1
         }
         return all;
     }
-    // until, and release as its dual: a witness of the right one, the left one up to it
+    // until, and release as its dual: a witness of the right one, the left one before it
     const bool dual = k == StlKind::release;
     for (int64_t d = a; d <= b; d += stride) {
         bool found = holds(phi.rhs(), x, i + d, stride) != dual;
-        for (int64_t l = 0; found && l <= d; l += stride) {
+        for (int64_t l = 0; found && l < d; l += stride) {
             found = holds(phi.lhs(), x, i + l, stride) != dual;
         }
         if (found) {

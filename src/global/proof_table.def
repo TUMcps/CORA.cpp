@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("21a1ecfc9f7eca020a97d668df48503bf469d8d8")
+PROOF_COMMIT("194295f764326cbb58d28599df4a9a2c40e2288f")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -799,11 +799,13 @@ PROOF_OP(
     "CORALean.FourValuedSignal.findIntervals_spec;CORALean.FourValuedSignal.fromKleeneSignal_"
     "spec;CORALean.FourValuedSignal.indicator_spec;CORALean.FourValuedSignal.isRefinedBy_iff;"
     "CORALean.FourValuedSignal.merge_spec;CORALean.FourValuedSignal.minMax_spec;CORALean."
-    "FourValuedSignal.set_spec;CORALean.FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean."
-    "FourValuedSignal.toKleeneSignal_at_iff;CORALean.FourValuedSignal.toKleeneSignal_spec;"
-    "CORALean.FourValuedSignal.uniformSignal_spec;CORALean.FourValuedSignal.untilExact_exact;"
-    "CORALean.FourValuedSignal.untilFloat_sound;CORALean.FourValuedSignal.until_refines;"
-    "CORALean.FourValuedSignal.until_spec",
+    "FourValuedSignal.releaseHalfOpen_spec;CORALean.FourValuedSignal.set_spec;CORALean."
+    "FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean.FourValuedSignal.toKleeneSignal_at_"
+    "iff;CORALean.FourValuedSignal.toKleeneSignal_spec;CORALean.FourValuedSignal.uniformSignal_"
+    "spec;CORALean.FourValuedSignal.untilExact_exact;CORALean.FourValuedSignal.untilFloat_"
+    "sound;CORALean.FourValuedSignal.untilHalfOpenFloat_sound;CORALean.FourValuedSignal."
+    "untilHalfOpen_refines;CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean."
+    "FourValuedSignal.until_refines;CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP("fourValuedSignal.combine", proven, "", "CORALean.FourValuedSignal.combine_spec", "")
 PROOF_OP(
@@ -843,7 +845,8 @@ PROOF_OP(
     "fourValuedSignal.not",
     proven,
     "",
-    "CORALean.FourValuedSignal.not_isRefinedBy;CORALean.FourValuedSignal.not_isValid",
+    "CORALean.FourValuedSignal.not_isRefinedBy;CORALean.FourValuedSignal.not_isValid;CORALean."
+    "FourValuedSignal.releaseHalfOpen_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.or",
@@ -856,7 +859,8 @@ PROOF_OP(
     proven,
     "",
     "CORALean.FourValuedSignal.conclusiveInterval_spec;CORALean.FourValuedSignal.indicator_"
-    "spec;CORALean.FourValuedSignal.set_spec;CORALean.FourValuedSignal.until_spec",
+    "spec;CORALean.FourValuedSignal.releaseHalfOpen_spec;CORALean.FourValuedSignal.set_spec;"
+    "CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.toKleeneSignal",
@@ -865,7 +869,8 @@ PROOF_OP(
     "CORALean.FourValuedSignal.at_eq_join;CORALean.FourValuedSignal.isRefinedBy_iff;CORALean."
     "FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean.FourValuedSignal.toKleeneSignal_at_"
     "iff;CORALean.FourValuedSignal.toKleeneSignal_isRefinedBy;CORALean.FourValuedSignal."
-    "toKleeneSignal_spec;CORALean.FourValuedSignal.until_spec",
+    "toKleeneSignal_spec;CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean."
+    "FourValuedSignal.until_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.uniformSignal",
@@ -944,6 +949,73 @@ PROOF_OP(
     "")
 PROOF_OP("fullspace.vertices", proven, "", "CORALean.Real.Fullspace.vertices_eq_vertexIsTop", "")
 PROOF_OP("fullspace.volume", proven, "", "CORALean.Real.Fullspace.volume_eq", "")
+PROOF_OP(
+    "global.checkArxModel",
+    proven,
+    "",
+    "CORALean.LinearSysDT.checkArxModel_sound",
+    "the oracle takes the matrices of the input-output model that CORA.cpp computes and "
+    "accepts them only if the free response and the Markov parameters are those of the system "
+    "up to the tolerance, in exact rational arithmetic; the theorem bounds the residual of the "
+    "recursion on every run")
+PROOF_OP(
+    "global.checkGuardCut",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.checkGuardCut_sound",
+    "the oracle accepts a zonotope only if the points of the given sets on the hyperplane "
+    "(without one: the sets) are within the tolerance of it, decided in exact rational "
+    "arithmetic; the theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkGuardReach",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkGuardReach_sound",
+    "the oracle takes the set on the guard that CORA.cpp computes and accepts it only if every "
+    "state of CORALean's proven reach sets of the flow from the same start set that lies on "
+    "the hyperplane is within the tolerance of it; the theorem says that then so is every such "
+    "state of every run")
+PROOF_OP(
+    "global.checkInside",
+    proven,
+    "",
+    "CORALean.NonlinearSys.checkInside_sound",
+    "the oracle takes the state of a counterexample and accepts it only if every state within "
+    "the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; "
+    "the theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkInvariant",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound",
+    "the oracle takes CORA.cpp's verdict `verified` and accepts it only if CORALean's proven "
+    "reach sets of the same problem satisfy the invariant; the theorem says that then every "
+    "run does")
+PROOF_OP(
+    "global.checkJump",
+    proven,
+    "",
+    "CORALean.HybridAutomaton.checkJump_sound",
+    "the oracle takes a jump and accepts it only if it is on the guard and applies the linear "
+    "reset up to the tolerance, decided in exact rational arithmetic; the theorem says what an "
+    "accepted answer means")
+PROOF_OP(
+    "global.checkLeastSquares",
+    proven,
+    "",
+    "CORALean.LinearSysDT.checkLeastSquares_sound",
+    "the oracle takes the predictions of the model that CORA.cpp identified and accepts them "
+    "only if their sum of squares is within the tolerance of the least sum of squares of the "
+    "same regressors, found by solving the normal equations in exact rational arithmetic; the "
+    "theorem says what an accepted answer means")
+PROOF_OP(
+    "global.checkTrajectory",
+    proven,
+    "",
+    "CORALean.NonlinearSys.FloatHessModel.Encloses.checkTrajectory_sound",
+    "the oracle takes the states of CORA.cpp's simulation and accepts them only if they are "
+    "within the tolerance of CORALean's proven reach sets of the same start point; the theorem "
+    "says what an accepted answer means")
 PROOF_OP("global.drawIds", proven, "", "CORALean.Float.PolyZonotope.drawIds_fresh", "")
 PROOF_OP(
     "global.exactTime",
@@ -1433,7 +1505,8 @@ PROOF_OP(
     "KleeneSignal.minMax_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
     "toBoolSignal?_eq_none_iff;CORALean.KleeneSignal.toBoolSignal_at_iff;CORALean.KleeneSignal."
     "toBoolSignal_spec;CORALean.KleeneSignal.untilExact_exact;CORALean.KleeneSignal.untilFloat_"
-    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.until_between_"
+    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.untilHalfOpenFloat_"
+    "sound;CORALean.KleeneSignal.untilHalfOpen_spec;CORALean.KleeneSignal.until_between_"
     "refinements;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP("kleeneSignal.combine", proven, "", "CORALean.KleeneSignal.combine_spec", "")
@@ -1459,7 +1532,7 @@ PROOF_OP(
     proven,
     "",
     "CORALean.KleeneSignal.indicator_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
-    "until_spec",
+    "untilHalfOpen_spec;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP(
     "kleeneSignal.toBoolSignal",
@@ -4650,10 +4723,24 @@ PROOF_OP("zonotope.zonoBundle", proven, "", "CORALean.Float.Zonotope.zonoBundle_
 // the rows: key, why it is not certified whatever its operations say, its operations, what a
 // certified one is restricted to
 PROOF_ROW(
+    "contDynamics/contDynamics/conform",
+    "",
+    "global.checkGuardCut",
+    "white-box conformance of linear discrete-time systems and ARX models: the returned sets "
+    "hold every measurement; that they are the smallest is not checked; not nonlinear systems, "
+    "gray and black box")
+PROOF_ROW(
     "contDynamics/contDynamics/contDynamics",
     "",
     "linearARX.build linearSys.build linearSysDT.build partition.build transition.build",
     "")
+PROOF_ROW(
+    "contDynamics/contDynamics/createTestSuite",
+    "",
+    "global.checkGuardCut",
+    "ARX models: each output lies within 1e-8 of the reach set of its time (without "
+    "uncertainty: the output of the recursion); not that the outputs of one realization come "
+    "from one start, nor how they are drawn; not the other classes")
 PROOF_ROW(
     "contDynamics/contDynamics/derivatives",
     "",
@@ -4661,10 +4748,11 @@ PROOF_ROW(
     "the Jacobian and Hessian of nonlinear systems, not of differential-algebraic ones")
 PROOF_ROW(
     "contDynamics/contDynamics/isconform",
-    "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of "
-    "linearSysDT isconform_dyn), not for the other systems and algorithms",
-    "linearSysDT.conformExact",
-    "")
+    "",
+    "global.checkGuardCut linearSysDT.conformExact",
+    "linear discrete-time systems with the algorithm 'dyn' and ARX models with a finite "
+    "horizon: a sample reported inside is within the tolerance of the set; not the brute "
+    "force, not the infinite horizon on ARX models")
 PROOF_ROW(
     "contDynamics/contDynamics/linReach",
     "",
@@ -4723,10 +4811,18 @@ PROOF_ROW(
     "")
 PROOF_ROW(
     "contDynamics/contDynamics/simulateRandom",
-    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
-    "which are the result",
-    "zonotope.randPoint",
-    "")
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact solution from the same start under the same constant "
+    "inputs, for nonlinear systems with uniform constant inputs; the other samplings and "
+    "classes are not run; the drawn start and input lie in their sets")
+PROOF_ROW(
+    "contDynamics/contDynamics/verify",
+    "",
+    "global.checkInvariant",
+    "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' "
+    "holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas "
+    "and classes are not run")
 PROOF_ROW(
     "contDynamics/linParamSys/errorSolution",
     "",
@@ -4850,10 +4946,23 @@ PROOF_ROW(
     "")
 PROOF_ROW("contDynamics/linProbSys/priv_tie", "", "linProbSys.noiseCovariance linProbSys.step", "")
 PROOF_ROW(
+    "contDynamics/linProbSys/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "each step without its drawn noise within 1e-3 of the solution of x' = A x + B u from the "
+    "state before; the noise and its law are not checked")
+PROOF_ROW(
     "contDynamics/linearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "")
+PROOF_ROW(
+    "contDynamics/linearARX/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified")
 PROOF_ROW(
     "contDynamics/linearARX/linearARX",
     "",
@@ -4892,6 +5001,14 @@ PROOF_ROW(
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
 PROOF_ROW("contDynamics/linearSys/homogeneousSolution", "", "linearSys.stepSolutions", "")
+PROOF_ROW(
+    "contDynamics/linearSys/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's derivative errors (central differences) have "
+    "a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower "
+    "rank that DMD keeps because it simulates better, and the other algorithms, are not "
+    "certified")
 PROOF_ROW(
     "contDynamics/linearSys/initReach",
     "",
@@ -5046,10 +5163,23 @@ PROOF_ROW(
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
 PROOF_ROW(
+    "contDynamics/linearSysDT/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified")
+PROOF_ROW(
     "contDynamics/linearSysDT/isconform_dyn",
     "",
     "linearSysDT.conformExact",
     "the answer that a measurement is inside, up to the tolerance")
+PROOF_ROW(
+    "contDynamics/linearSysDT/linearARX",
+    "",
+    "global.checkArxModel",
+    "the model of either method has the free response and the Markov parameters of the system "
+    "within 1e-8")
 PROOF_ROW(
     "contDynamics/linearSysDT/linearSys",
     "",
@@ -5180,6 +5310,12 @@ PROOF_ROW(
     "linearARX.simulate linearSysDT.simulate nonlinearARX.simulate nonlinearSysDT.simulate",
     "")
 PROOF_ROW(
+    "contDynamics/linearSysDT/simulateConstrained",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "without process noise: each state follows x+ = A x + B u + c from the one before with its "
+    "input in U, within 1e-3; how close the states come to the targets is not claimed")
+PROOF_ROW(
     "contDynamics/neurNetContrSys/neurNetContrSys",
     "",
     "levelSet.build neurNetContrSys.build nonlinDASys.build nonlinParamSys.build nonlinearARX."
@@ -5191,7 +5327,12 @@ PROOF_ROW(
     "neurNetContrSys.reach neurNetContrSys.reachPoly neurNetContrSys.verifyReach "
     "neurNetContrSys.verifyReachPoly",
     "")
-PROOF_ROW("contDynamics/neurNetContrSys/simulate", "", "neurNetContrSys.simulateRk4", "")
+PROOF_ROW(
+    "contDynamics/neurNetContrSys/simulate",
+    "",
+    "neurNetContrSys.simulateRk4",
+    "the plant within 1e-3 of the exact solution under the network's outputs at the simulated "
+    "states, held over each control period (the network's evaluation has its own certificate)")
 PROOF_ROW(
     "contDynamics/neurNetContrSys/verify",
     "",
@@ -5259,11 +5400,25 @@ PROOF_ROW(
     "nonlinDASys.reach",
     "that the sets of every step hold the solutions; not how the step sizes are chosen")
 PROOF_ROW(
+    "contDynamics/nonlinDASys/simulate",
+    "",
+    "global.checkGuardCut",
+    "systems with a constant input: every differential state of the run is within 1e-3 of the "
+    "exact solution from the same start; the algebraic variables are not checked against the "
+    "constraint")
+PROOF_ROW(
     "contDynamics/nonlinDASys/steadyState",
     "",
     "nonlinDASys.newtonTest",
     "that exactly one solution lies within 1e-8 of the point (or that share of its largest "
     "entry), where the linear programs are checked (backend lean or the check switched on)")
+PROOF_ROW(
+    "contDynamics/nonlinParamSys/estimateParameter",
+    "",
+    "global.checkLeastSquares",
+    "dynamics linear in the parameters and multi_step off: the derivative errors have a sum of "
+    "squares within 1e-8 of the least; nonlinear parameters and multi_step are local searches "
+    "and not certified")
 PROOF_ROW(
     "contDynamics/nonlinParamSys/getfcn",
     "",
@@ -5294,13 +5449,26 @@ PROOF_ROW(
     "nonlinParamSys.step",
     "functions given as expressions, smooth on the boxes, at parameters that are constant over "
     "a step, without linear_remainder")
-PROOF_ROW("contDynamics/nonlinParamSys/simulate", "", "nonlinearSys.simulateRk4", "")
+PROOF_ROW(
+    "contDynamics/nonlinParamSys/simulate",
+    "",
+    "nonlinearSys.simulateRk4",
+    "accepted within 1e-3 of the exact solution from the same start under the same constant "
+    "inputs; a constant parameter")
 PROOF_ROW(
     "contDynamics/nonlinearARX/computeGO",
     "",
     "linearARX.computeGO linearSysDT.computeGO nonlinearARX.computeGO nonlinearSysDT.computeGO",
     "expressions of sums, products, sin, cos and exp are compared; the trees must be certified "
     "smooth on the run")
+PROOF_ROW(
+    "contDynamics/nonlinearARX/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified; templates of "
+    "the user")
 PROOF_ROW(
     "contDynamics/nonlinearARX/nonlinearARX",
     "",
@@ -5343,6 +5511,14 @@ PROOF_ROW(
     "",
     "global.expr:points zonotope.mtimes zonotope.mtimesInterval zonotope.plus zonotope.plusBox",
     "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's derivative errors (central differences) have "
+    "a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower "
+    "rank that DMD keeps because it simulates better, and the other algorithms, are not "
+    "certified; templates of the user")
 PROOF_ROW(
     "contDynamics/nonlinearSys/initReach",
     "",
@@ -5415,7 +5591,12 @@ PROOF_ROW(
     "nonlinearSys.linReachAdaptive nonlinearSys.linReachPolyAdaptivePass nonlinearSys.reach "
     "nonlinearSys.reachAdaptive nonlinearSys.reachPolyAdaptive",
     "")
-PROOF_ROW("contDynamics/nonlinearSys/simulate", "", "nonlinearSys.simulateRk4", "")
+PROOF_ROW(
+    "contDynamics/nonlinearSys/simulate",
+    "",
+    "nonlinearSys.simulateRk4",
+    "accepted within 1e-3 of the exact solution from the same start under the same constant "
+    "inputs; expression trees")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/computeGO",
     "",
@@ -5437,6 +5618,14 @@ PROOF_ROW(
     "sets, where the linear programs are checked (backend lean or the check switched on); not "
     "that no violation exists, not violations of formulas alone, nor those of the random "
     "algorithms")
+PROOF_ROW(
+    "contDynamics/nonlinearSysDT/identify",
+    "",
+    "global.checkLeastSquares",
+    "alg dmd (the default): the returned model's one-step errors have a sum of squares within "
+    "1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps "
+    "because it simulates better, and the other algorithms, are not certified; templates of "
+    "the user")
 PROOF_ROW(
     "contDynamics/nonlinearSysDT/linReach",
     "",
@@ -7930,6 +8119,14 @@ PROOF_ROW(
     "isequal",
     "the answer 'equal'; locations as of location")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/falsify",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "a reported violation of an unsafe box: the run from its start under its inputs is checked "
+    "as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard "
+    "and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; "
+    "'not falsified' is no claim")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/hybridAutomaton",
     "",
     "hybridAutomaton.build linParamSys.build linProbSys.build location.build "
@@ -7958,11 +8155,28 @@ PROOF_ROW(
     "check_flow on, the runs that stay a positive time in a location before they jump (a jump "
     "at the moment of entry is left out); the queue loop up to one step before the horizon")
 PROOF_ROW(
+    "hybridDynamics/hybridAutomaton/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier")
+PROOF_ROW(
     "hybridDynamics/hybridAutomaton/simulateRandom",
-    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
-    "which are the result",
-    "zonotope.randPoint",
-    "")
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier; linear flows")
+PROOF_ROW(
+    "hybridDynamics/hybridDynamics/verify",
+    "",
+    "hybridAutomaton.reachSound",
+    "hybrid automata with linear flows, invariants globally(x_i < b): the answer 'verified' "
+    "holds (no set of CORALean's proven reach at binary64 meets the complement); 'not "
+    "verified' is no claim; not parallel automata, nonlinear flows and other formulas")
 PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
@@ -8025,10 +8239,24 @@ PROOF_ROW(
     "location.guardIntersect_conZonotope",
     "")
 PROOF_ROW(
+    "hybridDynamics/location/guardIntersect_hyperplaneMap",
+    "",
+    "global.checkGuardReach",
+    "linear and nonlinear flows with a hyperplane guard: the set on the guard holds, within "
+    "1e-3, every state of a run up to the time of the check that is on the guard; two state "
+    "variables are run")
+PROOF_ROW(
     "hybridDynamics/location/guardIntersect_nondetGuard",
     "",
     "location.guardIntersect_nondetGuard",
     "")
+PROOF_ROW(
+    "hybridDynamics/location/guardIntersect_pancake",
+    "",
+    "global.checkGuardReach",
+    "nonlinear flows with a hyperplane guard: the set on the guard holds, within 1e-3, every "
+    "state of a run up to the time of the check that is on the guard; two state variables are "
+    "run")
 PROOF_ROW(
     "hybridDynamics/location/guardIntersect_polytope",
     "",
@@ -8071,6 +8299,14 @@ PROOF_ROW(
     "benchmarks run the default options",
     "hybridAutomaton.reach",
     "")
+PROOF_ROW(
+    "hybridDynamics/location/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier")
 PROOF_ROW(
     "hybridDynamics/nonlinearReset/derivatives",
     "",
@@ -8177,11 +8413,21 @@ PROOF_ROW(
     "")
 PROOF_ROW("hybridDynamics/parallelHybridAutomaton/reach", "", "hybridAutomaton.reach", "")
 PROOF_ROW(
+    "hybridDynamics/parallelHybridAutomaton/simulate",
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier")
+PROOF_ROW(
     "hybridDynamics/parallelHybridAutomaton/simulateRandom",
-    "only the drawn start states and inputs are proven to lie in their sets, not the runs, "
-    "which are the result",
-    "zonotope.randPoint",
-    "")
+    "",
+    "global.checkInside global.checkJump global.checkTrajectory",
+    "accepted within 1e-3 of the exact flow from the state at the start of each visit of a "
+    "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
+    "the test locates itself (the trajectory does not hold it); not that no guard was met "
+    "earlier; linear flows")
 PROOF_ROW(
     "hybridDynamics/transition/eq",
     "",
@@ -8976,10 +9222,9 @@ PROOF_ROW("specification/onlineAnalyzerNode/propagate", "", "onlineReachSetAnaly
 PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
-    "a forced propagation ends the observations early: no theorem speaks of the verdict after "
-    "it (`observeSetFloat_sound` covers the observations alone)",
+    "",
     "onlineReachSetAnalyzer.getVerdict",
-    "")
+    "as for observeSet; the forced propagation after the observations")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/getVerdict",
     "",
@@ -8989,9 +9234,8 @@ PROOF_ROW(
     "specification/onlineReachSetAnalyzer/observeSet",
     "",
     "onlineReachSetAnalyzer.getVerdict",
-    "observations of nonempty, pairwise disjoint times that are final, with a propagation "
-    "after every one; a verdict true or false (unknown is not claimed); propositions that are "
-    "boxes")
+    "observations of nonempty, pairwise disjoint times that are final; a verdict true or false "
+    "(unknown is not claimed); propositions that are boxes")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
     "",

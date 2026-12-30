@@ -44,6 +44,89 @@
   }
  },
  "overrides": {
+  "global.checkInside": {
+   "status": "checked",
+   "reason": "the oracle takes the state of a counterexample and accepts it only if every state within the tolerance of it lies in the unsafe polytope, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "NonlinearSys.checkInside"
+   ],
+   "theorems": [
+    "NonlinearSys.checkInside_sound"
+   ]
+  },
+  "global.checkGuardReach": {
+   "status": "checked",
+   "reason": "the oracle takes the set on the guard that CORA.cpp computes and accepts it only if every state of CORALean's proven reach sets of the flow from the same start set that lies on the hyperplane is within the tolerance of it; the theorem says that then so is every such state of every run",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkGuardReach"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.checkGuardReach_sound",
+    "NonlinearSys.dynModelFloat_checkGuardReach_outer"
+   ]
+  },
+  "global.checkGuardCut": {
+   "status": "checked",
+   "reason": "the oracle accepts a zonotope only if the points of the given sets on the hyperplane (without one: the sets) are within the tolerance of it, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "HybridAutomaton.checkGuardCut"
+   ],
+   "theorems": [
+    "HybridAutomaton.checkGuardCut_sound"
+   ]
+  },
+  "global.checkArxModel": {
+   "status": "checked",
+   "reason": "the oracle takes the matrices of the input-output model that CORA.cpp computes and accepts them only if the free response and the Markov parameters are those of the system up to the tolerance, in exact rational arithmetic; the theorem bounds the residual of the recursion on every run",
+   "lean": [
+    "LinearSysDT.checkArxModel"
+   ],
+   "theorems": [
+    "LinearSysDT.checkArxModel_sound"
+   ]
+  },
+  "global.checkInvariant": {
+   "status": "checked",
+   "reason": "the oracle takes CORA.cpp's verdict `verified` and accepts it only if CORALean's proven reach sets of the same problem satisfy the invariant; the theorem says that then every run does",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkInvariant"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.checkInvariant_sound",
+    "NonlinearSys.dynModelFloat_checkInvariant_outer"
+   ]
+  },
+  "global.checkLeastSquares": {
+   "status": "checked",
+   "reason": "the oracle takes the predictions of the model that CORA.cpp identified and accepts them only if their sum of squares is within the tolerance of the least sum of squares of the same regressors, found by solving the normal equations in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "LinearSysDT.checkLeastSquares"
+   ],
+   "theorems": [
+    "LinearSysDT.checkLeastSquares_sound"
+   ]
+  },
+  "global.checkTrajectory": {
+   "status": "checked",
+   "reason": "the oracle takes the states of CORA.cpp's simulation and accepts them only if they are within the tolerance of CORALean's proven reach sets of the same start point; the theorem says what an accepted answer means",
+   "lean": [
+    "NonlinearSys.FloatHessModel.checkTrajectory"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.checkTrajectory_sound",
+    "NonlinearSys.dynModelFloat_checkTrajectory_outer"
+   ]
+  },
+  "global.checkJump": {
+   "status": "checked",
+   "reason": "the oracle takes a jump and accepts it only if it is on the guard and applies the linear reset up to the tolerance, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "HybridAutomaton.checkJump"
+   ],
+   "theorems": [
+    "HybridAutomaton.checkJump_sound"
+   ]
+  },
   "ellipsoid.checkGram": {
    "status": "checked",
    "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
@@ -2687,7 +2770,7 @@
   },
   "finiteSignal.until": {
    "status": "reals",
-   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "reason": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds, or the interval contains 0 and the right one holds at that time (low is the least truth value)",
    "lean": [
     "FiniteSignal.untilCora?"
    ],
@@ -3565,10 +3648,11 @@
   },
   "onlineReachSetAnalyzer.getVerdict": {
    "status": "proven",
-   "reason": "the handler builds the analyzer of the formula (`mk?`), runs `observeSetFloat` on every observation and reads the verdict of the root: with exact ties (`eps = 0`), a propagation after every observation and disjoint times a True or False is the exact analyzer's, whose root is the four-valued semantics of the formula; the dtype branch only refuses another `eps` at the guaranteed dtypes",
+   "reason": "the handler builds the analyzer of the formula (`mk?`), runs `observeSetFloat` on every observation, `forcePropagationFloat` if asked, and reads the verdict of the root: with exact ties (`eps = 0`) and disjoint times a True or False is that of the exact analyzer that propagates after every observation, whose root is the four-valued semantics of the formula; the dtype branch only refuses another `eps` at the guaranteed dtypes",
    "lean": [
     "OnlineReachSetAnalyzer.mk?",
     "OnlineReachSetAnalyzer.observeSetFloat",
+    "OnlineReachSetAnalyzer.forcePropagationFloat",
     "OnlineReachSetAnalyzer.getVerdict"
    ],
    "theorems": [
@@ -4921,6 +5005,11 @@
   ]
  },
  "row_kinds": {
+  "contDynamics/nonlinDASys/simulate": "one-sided",
+  "hybridDynamics/hybridDynamics/verify": "one-sided",
+  "contDynamics/contDynamics/isconform": "one-sided",
+  "contDynamics/contDynamics/conform": "one-sided",
+  "contDynamics/contDynamics/createTestSuite": "one-sided",
   "contSet/contSet/volume": "one-sided",
   "contSet/contSet/volume_": "one-sided",
   "contSet/contSet/boundaryPoint": "one-sided",
@@ -4945,6 +5034,34 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "contDynamics/nonlinDASys/simulate": "systems with a constant input: every differential state of the run is within 1e-3 of the exact solution from the same start; the algebraic variables are not checked against the constraint",
+  "hybridDynamics/hybridDynamics/verify": "hybrid automata with linear flows, invariants globally(x_i < b): the answer 'verified' holds (no set of CORALean's proven reach at binary64 meets the complement); 'not verified' is no claim; not parallel automata, nonlinear flows and other formulas",
+  "contDynamics/contDynamics/isconform": "linear discrete-time systems with the algorithm 'dyn' and ARX models with a finite horizon: a sample reported inside is within the tolerance of the set; not the brute force, not the infinite horizon on ARX models",
+  "contDynamics/contDynamics/conform": "white-box conformance of linear discrete-time systems and ARX models: the returned sets hold every measurement; that they are the smallest is not checked; not nonlinear systems, gray and black box",
+  "contDynamics/contDynamics/createTestSuite": "ARX models: each output lies within 1e-8 of the reach set of its time (without uncertainty: the output of the recursion); not that the outputs of one realization come from one start, nor how they are drawn; not the other classes",
+  "contDynamics/linearSysDT/linearARX": "the model of either method has the free response and the Markov parameters of the system within 1e-8",
+  "hybridDynamics/location/guardIntersect_hyperplaneMap": "linear and nonlinear flows with a hyperplane guard: the set on the guard holds, within 1e-3, every state of a run up to the time of the check that is on the guard; two state variables are run",
+  "hybridDynamics/location/guardIntersect_pancake": "nonlinear flows with a hyperplane guard: the set on the guard holds, within 1e-3, every state of a run up to the time of the check that is on the guard; two state variables are run",
+  "contDynamics/linearSysDT/simulateConstrained": "without process noise: each state follows x+ = A x + B u + c from the one before with its input in U, within 1e-3; how close the states come to the targets is not claimed",
+  "hybridDynamics/hybridAutomaton/falsify": "a reported violation of an unsafe box: the run from its start under its inputs is checked as a simulation (within 1e-3 of the flow per visit of the location, jumps on the guard and reset) and one of its states lies in the set by more than 1e-3; monte_carlo is run; 'not falsified' is no claim",
+  "contDynamics/contDynamics/verify": "nonlinear systems without inputs, invariants globally(a x < b): the answer 'verified' holds (CORALean's reach sets satisfy it); 'not verified' is no claim, and other formulas and classes are not run",
+  "contDynamics/linearSysDT/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",
+  "contDynamics/linearARX/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",
+  "contDynamics/linearSys/identify": "alg dmd (the default): the returned model's derivative errors (central differences) have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified",
+  "contDynamics/nonlinearSys/identify": "alg dmd (the default): the returned model's derivative errors (central differences) have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified; templates of the user",
+  "contDynamics/nonlinearSysDT/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified; templates of the user",
+  "contDynamics/nonlinearARX/identify": "alg dmd (the default): the returned model's one-step errors have a sum of squares within 1e-8 of the least on the data rows that the test builds; a lower rank that DMD keeps because it simulates better, and the other algorithms, are not certified; templates of the user",
+  "contDynamics/nonlinParamSys/estimateParameter": "dynamics linear in the parameters and multi_step off: the derivative errors have a sum of squares within 1e-8 of the least; nonlinear parameters and multi_step are local searches and not certified",
+  "contDynamics/nonlinearSys/simulate": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs; expression trees",
+  "contDynamics/nonlinParamSys/simulate": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs; a constant parameter",
+  "contDynamics/linProbSys/simulate": "each step without its drawn noise within 1e-3 of the solution of x' = A x + B u from the state before; the noise and its law are not checked",
+  "contDynamics/neurNetContrSys/simulate": "the plant within 1e-3 of the exact solution under the network's outputs at the simulated states, held over each control period (the network's evaluation has its own certificate)",
+  "contDynamics/contDynamics/simulateRandom": "accepted within 1e-3 of the exact solution from the same start under the same constant inputs, for nonlinear systems with uniform constant inputs; the other samplings and classes are not run; the drawn start and input lie in their sets",
+  "hybridDynamics/location/simulate": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier",
+  "hybridDynamics/hybridAutomaton/simulate": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier",
+  "hybridDynamics/parallelHybridAutomaton/simulate": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier",
+  "hybridDynamics/hybridAutomaton/simulateRandom": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier; linear flows",
+  "hybridDynamics/parallelHybridAutomaton/simulateRandom": "accepted within 1e-3 of the exact flow from the state at the start of each visit of a location; at a jump the state is within 1e-3 of the guard and of the linear reset, which the test locates itself (the trajectory does not hold it); not that no guard was met earlier; linear flows",
   "contSet/contSet/volume": "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids of full rank and zonotopes; not the other classes",
   "contSet/contSet/volume_": "intervals, capsules, the empty set and the full space, and as a checked answer ellipsoids of full rank and zonotopes; not the other classes",
   "contSet/contSet/boundaryPoint": "intervals, from the center, and as a checked answer zonotopes; not the other classes",
@@ -5141,7 +5258,8 @@
   "contDynamics/nonlinearSysDT/linReach": "the step of reach, for the same sets and fields",
   "contDynamics/nonlinearARX/reach": "for the fields of nonlinearSysDT/reach; initial sets that are zonotopes",
   "contDynamics/linearARX/reach": "zonotopes as initial, input and noise sets",
-  "specification/onlineReachSetAnalyzer/observeSet": "observations of nonempty, pairwise disjoint times that are final, with a propagation after every one; a verdict true or false (unknown is not claimed); propositions that are boxes",
+  "specification/onlineReachSetAnalyzer/observeSet": "observations of nonempty, pairwise disjoint times that are final; a verdict true or false (unknown is not claimed); propositions that are boxes",
+  "specification/onlineReachSetAnalyzer/forcePropagation": "as for observeSet; the forced propagation after the observations",
   "specification/onlineReachSetAnalyzer/getVerdict": "as for observeSet",
   "contSet/ellipsoid/plus": "without directions; shape matrices that CORALean's Cholesky check certifies, or zero ones (a matrix with nonzero entries below the machine precision counts as zero in CORA.cpp)",
   "contSet/conPolyZono/enclose": "two sets with the same factors, exponents and constraints; an interval as the added set is taken as its zonotope",
@@ -5297,10 +5415,6 @@
   "contSet/polytope/hausdorffDist": "the distance of a point cloud, as that of its farthest point; not of two polytopes or of an interval; a check of the answer of CORA.cpp, up to 1e-8, not a computation of it"
  },
  "rows": {
-  "contDynamics/contDynamics/isconform": "proven only for linear discrete-time systems with the algorithm 'dyn' (the row of linearSysDT isconform_dyn), not for the other systems and algorithms",
-  "contDynamics/contDynamics/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
-  "hybridDynamics/hybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
-  "hybridDynamics/parallelHybridAutomaton/simulateRandom": "only the drawn start states and inputs are proven to lie in their sets, not the runs, which are the result",
   "coracpp/global/linprog_simplex": "the solver only suggests: test_lean_linprog compares its answers (`linprogFloat`, no theorem); what is proven is linprog's check of them",
   "contSet/polytope/priv_feasiblePoint": "the feasible point is the solver's raw answer (`chebyshevCenterFloat`, no theorem)",
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
@@ -5308,7 +5422,6 @@
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
   "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
   "hybridDynamics/location/reach": "compared only with CORALean's float steps as the flow and time_point_swap false; the benchmarks run the default options",
-  "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven",
-  "specification/onlineReachSetAnalyzer/forcePropagation": "a forced propagation ends the observations early: no theorem speaks of the verdict after it (`observeSetFloat_sound` covers the observations alone)"
+  "hybridDynamics/location/potInt": "the time-triggered branch, on by default, keeps one time point by a tolerance and is not proven"
  }
 }

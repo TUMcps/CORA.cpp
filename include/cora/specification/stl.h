@@ -71,7 +71,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -379,7 +379,9 @@ class Stl {
     /// The formula that holds globally over a time interval.
     Stl globally(const StlInterval &time) const;
 
-    /// The formula that holds until another formula, over a time interval.
+    /// The formula that holds until another formula, over a time interval. Half-open in every
+    /// method: the other formula at a time of the window, this one before it, not at it
+    /// (docs/cora-differences.md, "The until").
     Stl until(const Stl &other, const StlInterval &time) const;
 
     /// The formula that releases another formula, over a time interval.

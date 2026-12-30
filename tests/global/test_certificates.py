@@ -163,6 +163,12 @@ class Strict(unittest.TestCase):
         self.assert_problem("`row_kinds` names `contSet/zonotope/minus`", problems)
 
     # an arm that matches the class and the op, and a test whose operation the script cannot read
+    def test_a_doubled_decision_is_refused(self):
+        # a merge leaves an entry twice, and JSON takes the last one
+        self.plant()
+        write(self.repo, "docs/coverage/certificates-decisions.json", '{"rows": {}, "rows": {}}')
+        self.assert_problem("`rows` stands twice", cert.generate(self.lean, self.repo)[1])
+
     def test_a_test_without_an_operation_certifies_nothing(self):
         op, problems = self.run_on(arm='  | "zonotope", "plus" => some (reply (Zonotope.plus Z W))')
         self.assertEqual((op["status"], problems), ("proven", []))

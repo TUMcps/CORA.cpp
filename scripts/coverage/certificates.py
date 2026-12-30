@@ -102,7 +102,7 @@ def generate(lean, repo):
     used = sorted({op for t in tests.values() for op in t["ops"]})
     # 3. every operation classified and flagged, the decisions applied, the variants added
     ops, probes = {}, rounding_probes(decls)
-    problems = unused_decisions(decisions, used) + default_problems(decisions)
+    problems = unused_decisions(decisions, used) + default_problems(decisions) + doubled_keys(repo)
     reach = Reach(decls, defs, probes)
     for op in used:
         found = handlers.find(op)
@@ -813,6 +813,21 @@ def default_call(op, text):
         if '"' not in text[m.end():end]:
             return True
     return False
+
+
+def doubled_keys(repo):
+    """The decisions that stand twice, as a merge leaves them: JSON keeps the last one without a word."""
+    doubled = []
+
+    def once(pairs):
+        names = [k for k, _ in pairs]
+        doubled.extend(k for k in dict.fromkeys(names) if names.count(k) > 1)
+        return dict(pairs)
+
+    path = repo / cov.FOLDER / DECISIONS
+    if path.is_file():
+        json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=once)
+    return [f"{DECISIONS}: `{k}` stands twice: keep one of the entries" for k in doubled]
 
 
 def override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, found):

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -96,7 +96,8 @@ void run(const std::string &b) {
           b + ": G");
     check(near((x1 < 0.9).release(q, StlInterval(0, 1)).robustness(x, t), 0.90000000000000024),
           b + ": release");
-    check(near(q.until(p, StlInterval(0.2, 1)).robustness(x, t), -0.15578231276230869),
+    // half-open (CORA, which asks q at the witness too, gives -0.155782...)
+    check(near(q.until(p, StlInterval(0.2, 1)).robustness(x, t), -0.08264390910047725),
           b + ": until");
     check(near((x1 > 0.3).next(0.3).robustness(x, t), -0.0044797933386601652), b + ": next");
     check(near((x1 + x2 > 0.0)

@@ -55,9 +55,9 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
 | instance | rows | oracle | property | ported | untested | todo | out of scope | CORALean out of scope | plumbing | bit-exact |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ACC-safe-distance | 91 | 86 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
-| Airplane-continuous | 88 | 84 | 4 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
-| Attitude_Control-avoid | 88 | 83 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
+| ACC-safe-distance | 91 | 88 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
+| Airplane-continuous | 88 | 86 | 2 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
+| Attitude_Control-avoid | 88 | 85 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
 | BRKDC01 | 43 | 40 | 3 | 0 | 0 | 0 | 0 | 23 | 5 | 14/15 |
 | BRKNC01 | 60 | 56 | 4 | 0 | 0 | 0 | 0 | 30 | 11 | 17/19 |
 | BRKNC01-sampled | 45 | 42 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 15/16 |
@@ -70,19 +70,19 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | CBF02 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | CBF03 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
 | CVDP23 | 112 | 107 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 68/71 |
-| CartPole-reach | 94 | 89 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 49/50 |
-| CartPole-reach-report | 101 | 96 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
+| CartPole-reach | 94 | 91 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 49/50 |
+| CartPole-reach-report | 101 | 98 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
 | DTN01 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN02 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN03 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN04 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN05 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
 | DTN06 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 9 | 9/11 |
-| Docking-constraint | 86 | 81 | 5 | 0 | 0 | 0 | 0 | 31 | 8 | 46/47 |
+| Docking-constraint | 86 | 84 | 2 | 0 | 0 | 0 | 0 | 31 | 8 | 46/47 |
 | Docking-constraint-polygon | not measured: failed or over 3600 s | | | | | | | | | |
-| Double_Pendulum-less-robust | 88 | 83 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
-| Double_Pendulum-less-robust-script | 82 | 77 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
-| Double_Pendulum-more-robust | 88 | 84 | 4 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
+| Double_Pendulum-less-robust | 88 | 85 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
+| Double_Pendulum-less-robust-script | 82 | 79 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
+| Double_Pendulum-more-robust | 88 | 86 | 2 | 0 | 0 | 0 | 0 | 34 | 10 | 43/44 |
 | GRBX01 | 62 | 58 | 4 | 0 | 0 | 0 | 0 | 28 | 11 | 21/23 |
 | GRBX02 | 56 | 52 | 4 | 0 | 0 | 0 | 0 | 27 | 10 | 17/19 |
 | HEAT01 | 34 | 32 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 6/7 |
@@ -96,16 +96,16 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | LALO20_W001 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
 | LALO20_W005 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
 | LALO20_W01 | 60 | 58 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 29/30 |
-| LOVO25 | 114 | 110 | 4 | 0 | 0 | 0 | 0 | 32 | 14 | 66/68 |
+| LOVO25 | 114 | 111 | 3 | 0 | 0 | 0 | 0 | 32 | 14 | 66/68 |
 | LOVO25-script | 134 | 130 | 4 | 0 | 0 | 0 | 0 | 34 | 16 | 82/84 |
-| NAV-robust | 92 | 87 | 5 | 0 | 0 | 0 | 0 | 36 | 11 | 44/45 |
-| NAV-standard | 98 | 93 | 5 | 0 | 0 | 0 | 0 | 36 | 11 | 50/51 |
+| NAV-robust | 92 | 89 | 3 | 0 | 0 | 0 | 0 | 36 | 11 | 44/45 |
+| NAV-standard | 98 | 95 | 3 | 0 | 0 | 0 | 0 | 36 | 11 | 50/51 |
 | PLAA01_BND42 | 59 | 56 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 28/29 |
 | PLAA01_BND50 | 59 | 56 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 28/29 |
 | PLAD01_BND30 | 42 | 39 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 12/13 |
 | PLAD01_BND42 | 42 | 39 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 12/13 |
 | PLAN01 | 50 | 47 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 20/21 |
-| QUAD-reach | 101 | 96 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
+| QUAD-reach | 101 | 98 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
 | RAND01 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 7/8 |
 | RAND02 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 8/9 |
 | RND01 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 7/8 |
@@ -129,14 +129,14 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | SRNA01 | 50 | 46 | 4 | 0 | 0 | 0 | 0 | 25 | 10 | 13/15 |
 | SRU01 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 11 | 24/26 |
 | SRU02 | 78 | 73 | 5 | 0 | 0 | 0 | 0 | 29 | 12 | 35/37 |
-| Single_Pendulum-reach | 91 | 86 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
-| TORA-reach-sigmoid | 92 | 87 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 47/48 |
-| TORA-reach-tanh | 91 | 86 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
-| TORA-remain | 92 | 87 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 47/48 |
+| Single_Pendulum-reach | 91 | 88 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
+| TORA-reach-sigmoid | 92 | 89 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 47/48 |
+| TORA-reach-tanh | 91 | 88 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 46/47 |
+| TORA-remain | 92 | 89 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 47/48 |
 | TRAF22 | 61 | 58 | 3 | 0 | 0 | 0 | 0 | 27 | 5 | 28/29 |
 | TSPS25 | 61 | 58 | 3 | 0 | 0 | 0 | 0 | 24 | 7 | 28/30 |
-| Unicycle-reach | 82 | 77 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
-| Unicycle-reach-disturbance | 82 | 77 | 5 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
+| Unicycle-reach | 82 | 79 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
+| Unicycle-reach-disturbance | 82 | 79 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 37/38 |
 | VCAS-middle-19.5 | 56 | 54 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 25/26 |
 | VCAS-middle-22.5 | 56 | 54 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 25/26 |
 | VCAS-middle-25.5 | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 12/12 |
@@ -155,9 +155,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/contSet/polygon` | property | proved | 84 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01, BRKNP01-sampled, CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT01, HEAT02, HEAT03, HEAT04, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, RND06, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
 | `hybridDynamics/location/reach` | property | float | 25 | BRKNC01, BRKNP01, CVDP23, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, GRBX01, GRBX02, LOVO25, LOVO25-script, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02 |
 | `others/matZonotope/plot` | property | out-of-scope | 23 | BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01-sampled, GRBX01, GRBX02, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRU01, SRU02, TRAF22 |
-| `contDynamics/nonlinearSys/simulate` | property | - | 19 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, LOVO25, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
-| `contDynamics/neurNetContrSys/simulate` | property | float | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
-| `contDynamics/contDynamics/simulateRandom` | property | out-of-scope | 1 | Docking-constraint |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
 | `contSet/polytope/priv_feasiblePoint` | property | - | 1 | CVDP23 |
 
@@ -498,19 +495,19 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>ACC-safe-distance: 46/47</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>Airplane-continuous: 43/44</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
 <details><summary>Attitude_Control-avoid: 43/44</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
@@ -588,13 +585,13 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>CartPole-reach: 49/50</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>CartPole-reach-report: 56/57</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
@@ -636,25 +633,25 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>Docking-constraint: 46/47</summary>
 
-`contDynamics/contDynamics/simulateRandom` (property), `contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
 <details><summary>Double_Pendulum-less-robust: 43/44</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>Double_Pendulum-less-robust-script: 37/38</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>Double_Pendulum-more-robust: 43/44</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
@@ -738,7 +735,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>LOVO25: 66/68</summary>
 
-`contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
@@ -750,13 +747,13 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>NAV-robust: 44/45</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>NAV-standard: 50/51</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
@@ -792,7 +789,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>QUAD-reach: 56/57</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
@@ -936,25 +933,25 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>Single_Pendulum-reach: 46/47</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>TORA-reach-sigmoid: 47/48</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>TORA-reach-tanh: 46/47</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>TORA-remain: 47/48</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
@@ -972,13 +969,13 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>Unicycle-reach: 37/38</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 
 <details><summary>Unicycle-reach-disturbance: 37/38</summary>
 
-`contDynamics/neurNetContrSys/simulate` (property), `contDynamics/nonlinearSys/simulate` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/contSet/reorder` (property)
 
 </details>
 

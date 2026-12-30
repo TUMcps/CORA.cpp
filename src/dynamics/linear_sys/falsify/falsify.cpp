@@ -2,16 +2,16 @@
 //
 // The system x' = A x + B u + c, y = C x + D u + k runs from a state of the initial set with the
 // input u(t) = u_nom(t) + w(t), w in the input set on each of N equal intervals of the horizon; the
-// output at the grid points must satisfy the specifications. The outputs are affine in the state
-// and the N values of w, so the least robustness of an unsafe set (the largest value of a y - b
-// over its rows, negative inside) or a safe set (the least b - a y over its rows, negative outside)
-// is one linear program per grid point (and row): the least value is the optimum. N starts at 5 and
-// doubles until the optimum has converged, a violation is found, or max_time seconds have passed;
-// with n_const_inp the grid is solved once. The programs only suggest a run: a violation is one
-// that its own simulation confirms, with the initial state and the inputs in their sets without a
-// tolerance (a program's point is moved inside first). Rows are normalized: a robustness is a
-// distance. The sets may be an Interval, Zonotope, Polytope, ConZonotope or ZonoBundle (a
-// specification's set also any bounded set, by its vertices). With E or F it is not supported.
+// output at the grid points must satisfy the specifications. These are affine in the state and the
+// N values of w, so the least robustness of an unsafe set (the largest value of a y - b over its
+// rows, negative inside) or a safe set (the least b - a y over its rows, negative outside) is one
+// linear program per grid point (and row): the least value is the optimum. N doubles from 5 until
+// the optimum has converged, a violation is found or max_time is over; n_const_inp fixes it. A
+// violation is one that a simulation confirms, with the state and the inputs in their sets without
+// a tolerance. Rows are normalized: a robustness is a distance. A formula is optimized on the grid;
+// a violation counts only if the run shows it at 16 times as many points. The sets may be an
+// Interval, Zonotope, Polytope, ConZonotope or ZonoBundle (a specification's set also any bounded
+// set, by its vertices). With E or F it is not supported.
 //
 // Syntax:
 //           FalsifyResult r = falsify(sys, problem, specs);
@@ -42,7 +42,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   27-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
