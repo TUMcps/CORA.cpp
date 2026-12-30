@@ -10,16 +10,16 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@ellipsoid/radius.m
-// ORACLE: contSet/@ellipsoid/norm_.m
-// ORACLE: contSet/@ellipsoid/ellipsoidNorm.m
+// ORACLE: contSet/@ellipsoid/radius.m [checked]
+// ORACLE: contSet/@ellipsoid/norm_.m [checked]
+// ORACLE: contSet/@ellipsoid/ellipsoidNorm.m [checked]
 // ORACLE: contSet/@ellipsoid/distance.m [one-sided]
-// ORACLE: contSet/@ellipsoid/generators.m
-// ORACLE: contSet/@ellipsoid/volume_.m
-// ORACLE: contSet/@ellipsoid/rank.m
-// ORACLE: contSet/@ellipsoid/intersectStrip.m
-// ORACLE: contSet/@ellipsoid/levelSet.m
-// ORACLE: contSet/@ellipsoid/polygon.m
+// ORACLE: contSet/@ellipsoid/generators.m [checked]
+// ORACLE: contSet/@ellipsoid/volume_.m [checked]
+// ORACLE: contSet/@ellipsoid/rank.m [checked]
+// ORACLE: contSet/@ellipsoid/intersectStrip.m [checked]
+// ORACLE: contSet/@ellipsoid/levelSet.m [checked]
+// ORACLE: contSet/@ellipsoid/polygon.m [checked]
 // ORACLE: contSet/@contSet/volume.m [one-sided]
 // ORACLE: contSet/@contSet/volume_.m [one-sided]
 

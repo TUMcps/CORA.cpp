@@ -9,11 +9,11 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@zonotope/volume_.m
-// ORACLE: contSet/@zonotope/rank.m
-// ORACLE: contSet/@zonotope/orthVectors.m
-// ORACLE: contSet/@zonotope/boundaryPoint.m
-// ORACLE: contSet/@zonotope/capsule.m
+// ORACLE: contSet/@zonotope/volume_.m [checked]
+// ORACLE: contSet/@zonotope/rank.m [checked]
+// ORACLE: contSet/@zonotope/orthVectors.m [checked]
+// ORACLE: contSet/@zonotope/boundaryPoint.m [checked]
+// ORACLE: contSet/@zonotope/capsule.m [checked]
 // ORACLE: contSet/@contSet/volume.m [one-sided]
 // ORACLE: contSet/@contSet/volume_.m [one-sided]
 // ORACLE: contSet/@contSet/boundaryPoint.m [one-sided]

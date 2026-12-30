@@ -1,6 +1,6 @@
 {
- "coralean_commit": "f035bbd889e376b163542d2f1bc201349b58ce98",
- "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
+ "coralean_commit": "3f0957c679e76053ef346f1b513ebf1996131af2",
+ "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/FiniteSignalOps.lean: handleAtomicPropositionOp",
@@ -2452,6 +2452,285 @@
    ],
    "rows": [
     "contSet/ellipsoid/center"
+   ]
+  },
+  "ellipsoid.checkGram": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkGram"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkGram_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkHyperplaneDist": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkHyperplaneDist"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkHyperplaneDist_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkLevelSet": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkLevelSet"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkLevelSet_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkPolygon": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkPolygon"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkPolygon_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkQuadForm": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkQuadForm"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkQuadForm_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkRadius": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkRadius"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkRadius_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkRank": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkRank"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkRank_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkStrip": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkStrip"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkStrip_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
+   ]
+  },
+  "ellipsoid.checkVolume": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleEllipsoidCheckOp",
+   "lean": [
+    "Float.Ellipsoid.checkVolume"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Ellipsoid.checkVolume_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_ellipsoid.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/ellipsoid/distance",
+    "contSet/ellipsoid/ellipsoidNorm",
+    "contSet/ellipsoid/generators",
+    "contSet/ellipsoid/intersectStrip",
+    "contSet/ellipsoid/levelSet",
+    "contSet/ellipsoid/norm_",
+    "contSet/ellipsoid/polygon",
+    "contSet/ellipsoid/radius",
+    "contSet/ellipsoid/rank",
+    "contSet/ellipsoid/volume_"
    ]
   },
   "ellipsoid.conPolyZono": {
@@ -11938,6 +12217,26 @@
     "hybridDynamics/location/potInt"
    ]
   },
+  "location.potOut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "Location.potOut"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Location.potOut_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the handler runs `Location.potOut` on a box invariant and boxes; the states of a set that lie in the invariant stay",
+   "tests": [
+    "tests/global/oracle/test_lean_location_pot_int.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/location/potOut"
+   ]
+  },
   "markovChain.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
    "lean": [
@@ -11955,7 +12254,34 @@
     "tests/global/oracle/test_lean_markov_chain.cpp"
    ],
    "rows": [
-    "others/markovchain/build"
+    "others/markovchain/build",
+    "others/markovchain/build4road"
+   ]
+  },
+  "markovChain.build4road": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.shiftColumn",
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.shiftColumn_keeps",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.MarkovChain.sharesFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "the columns of `MarkovChain.sharesFloat` moved by `MarkovChain.shiftColumn`, CORA.cpp's additions generic in the scalar; at the reals the move keeps the total and shifts every state that stays on the road",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/build",
+    "others/markovchain/build4road"
    ]
   },
   "markovChain.convertTransitionMatrix": {
@@ -13261,19 +13587,21 @@
   "neuralNetwork.evaluateTaylm": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Layer.linear",
-    "Layer.relu",
-    "Layer.sigmoid",
-    "Layer.square",
-    "Layer.tanh",
-    "NeuralNetwork.enclose",
-    "SoundLayer.activationTaylmFit",
-    "SoundLayer.affineTaylm"
+    "Layer.activationTaylmFit",
+    "Layer.affineTaylm"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition",
-   "missing": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition",
+   "theorems": [
+    {
+     "name": "CORALean.Layer.activationTaylmFit_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.Layer.affineTaylm_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm`, whose enclosures are `Layer.activationTaylmFit` and `Layer.affineTaylm`: every image of a point of the input models is in the output models",
    "tests": [
     "tests/global/oracle/test_lean_nn_evaluate_taylm.cpp"
    ],
@@ -13511,15 +13839,16 @@
   "neuralNetwork.refine": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnWeightOps.lean: handleNnWeightOp",
    "lean": [
-    "Layer.refinable",
-    "Layer.square",
-    "NeuralNetwork.enclose",
-    "NeuralNetwork.eval"
+    "raiseOrders"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the reply decides on rounded values, which a box cannot (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the reply decides on rounded values, which a box cannot (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.raiseOrders_bounds",
+     "states": "bound holds"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the new orders are `raiseOrders` of the neurons that CORA.cpp's heuristic chooses; whatever it chooses, the shape is kept and every order goes up by at most one, never past the largest",
    "tests": [
     "tests/global/oracle/test_lean_nn_weights.cpp"
    ],
@@ -14079,18 +14408,21 @@
   "nnLayer.findRegionPolys": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnRegionOps.lean: handleNnRegionOp",
    "lean": [
-    "Layer.activation",
-    "Layer.relu",
-    "Layer.sigmoid",
-    "Layer.square",
-    "Layer.tanh",
-    "LayerRelaxation.box",
-    "WeightNetwork.eval"
+    "reluRegionFit",
+    "regionsCover"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the regions are decisions on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the regions are decisions on rounded values (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.reluRegionFit_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.regionsCover_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the loop is CORA.cpp's; every polynomial and radius it reports is `reluRegionFit`'s, which holds the ReLU on the region, and `regionsCover` checks that the regions reach across the range",
    "tests": [
     "tests/global/oracle/test_lean_nn_regions.cpp"
    ],
@@ -18499,6 +18831,32 @@
     "contSet/polytope/center"
    ]
   },
+  "polytope.checkDistance": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handlePolytopeCheckOp",
+   "lean": [
+    "Float.HPolytope.checkDistance"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.checkDistance_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_sets.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/distance",
+    "contSet/polytope/hausdorffDist",
+    "contSet/probZonotope/generators",
+    "contSet/probZonotope/interval",
+    "contSet/probZonotope/max",
+    "contSet/probZonotope/sup",
+    "contSet/probZonotope/zonotope"
+   ]
+  },
   "polytope.compact": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -19550,6 +19908,110 @@
     "contSet/probZonotope/center"
    ]
   },
+  "probZonotope.checkGenerators": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleProbZonotopeCheckOp",
+   "lean": [
+    "Float.ProbZonotope.checkGenerators"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ProbZonotope.checkGenerators_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_sets.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/distance",
+    "contSet/polytope/hausdorffDist",
+    "contSet/probZonotope/generators",
+    "contSet/probZonotope/interval",
+    "contSet/probZonotope/max",
+    "contSet/probZonotope/sup",
+    "contSet/probZonotope/zonotope"
+   ]
+  },
+  "probZonotope.checkInterval": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleProbZonotopeCheckOp",
+   "lean": [
+    "Float.ProbZonotope.checkInterval"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ProbZonotope.checkInterval_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_sets.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/distance",
+    "contSet/polytope/hausdorffDist",
+    "contSet/probZonotope/generators",
+    "contSet/probZonotope/interval",
+    "contSet/probZonotope/max",
+    "contSet/probZonotope/sup",
+    "contSet/probZonotope/zonotope"
+   ]
+  },
+  "probZonotope.checkMax": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleProbZonotopeCheckOp",
+   "lean": [
+    "Float.ProbZonotope.checkMax"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ProbZonotope.checkMax_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_sets.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/distance",
+    "contSet/polytope/hausdorffDist",
+    "contSet/probZonotope/generators",
+    "contSet/probZonotope/interval",
+    "contSet/probZonotope/max",
+    "contSet/probZonotope/sup",
+    "contSet/probZonotope/zonotope"
+   ]
+  },
+  "probZonotope.checkZonotope": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleProbZonotopeCheckOp",
+   "lean": [
+    "Float.ProbZonotope.checkZonotope"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.ProbZonotope.checkZonotope_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_sets.cpp"
+   ],
+   "rows": [
+    "contSet/polytope/distance",
+    "contSet/polytope/hausdorffDist",
+    "contSet/probZonotope/generators",
+    "contSet/probZonotope/interval",
+    "contSet/probZonotope/max",
+    "contSet/probZonotope/sup",
+    "contSet/probZonotope/zonotope"
+   ]
+  },
   "probZonotope.mean": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ProbZonotopeOps.lean: handleProbZonotopeOp",
    "lean": [
@@ -20188,6 +20650,7 @@
    "rows": [
     "others/ProbOccupancyPrediction/convertInteractionMatrix",
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData"
    ]
@@ -20210,6 +20673,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/createPath"
@@ -20233,6 +20697,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/deviationProbability"
@@ -20276,6 +20741,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/rot2d",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData"
@@ -20299,6 +20765,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segCenter"
@@ -20322,6 +20789,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segData"
@@ -20345,6 +20813,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segPolytope"
@@ -20368,6 +20837,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/ProbOccupancyPrediction/vehicleBodyDistribution"
@@ -20564,6 +21034,31 @@
     "specification/specification/specification"
    ]
   },
+  "specification.inverse": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
+   "lean": [
+    "Specification.inverseCells",
+    "farkasEmpty"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Specification.inverseCells_cover",
+     "states": "the pieces cover the set"
+    },
+    {
+     "name": "CORALean.farkasEmpty_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "`Specification.inverseCells`: a point beyond every set lies in a cell and every cell is beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` accepts",
+   "tests": [
+    "tests/global/oracle/test_lean_specification_inverse.cpp"
+   ],
+   "rows": [
+    "specification/specification/inverse"
+   ]
+  },
   "specification.lists": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
    "lean": [
@@ -20586,6 +21081,26 @@
     "specification/specification/add",
     "specification/specification/isempty",
     "specification/specification/splitLogic"
+   ]
+  },
+  "specification.robustness": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
+   "lean": [
+    "ballInRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ballInRows_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "`ballInRows` accepts a value only as the distance of a point in the set to its boundary, from both sides (`ballInRows_sound`), decided in exact arithmetic for whatever value it is given",
+   "tests": [
+    "tests/global/oracle/test_lean_specification_robustness.cpp"
+   ],
+   "rows": [
+    "specification/specification/robustness"
    ]
   },
   "spectraShadow.and": {
@@ -24486,6 +25001,146 @@
     "contSet/zonotope/center"
    ]
   },
+  "zonotope.checkBoundaryPoint": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleZonotopeCheckOp",
+   "lean": [
+    "Float.Zonotope.checkBoundaryPoint"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.checkBoundaryPoint_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_zonotope.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/boundaryPoint",
+    "contSet/contSet/capsule",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/zonotope/boundaryPoint",
+    "contSet/zonotope/capsule",
+    "contSet/zonotope/orthVectors",
+    "contSet/zonotope/rank",
+    "contSet/zonotope/volume_"
+   ]
+  },
+  "zonotope.checkCapsule": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleZonotopeCheckOp",
+   "lean": [
+    "Float.Zonotope.checkCapsule"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.checkCapsule_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_zonotope.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/boundaryPoint",
+    "contSet/contSet/capsule",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/zonotope/boundaryPoint",
+    "contSet/zonotope/capsule",
+    "contSet/zonotope/orthVectors",
+    "contSet/zonotope/rank",
+    "contSet/zonotope/volume_"
+   ]
+  },
+  "zonotope.checkOrthVectors": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleZonotopeCheckOp",
+   "lean": [
+    "Float.Zonotope.checkOrthVectors"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.checkOrthVectors_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_zonotope.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/boundaryPoint",
+    "contSet/contSet/capsule",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/zonotope/boundaryPoint",
+    "contSet/zonotope/capsule",
+    "contSet/zonotope/orthVectors",
+    "contSet/zonotope/rank",
+    "contSet/zonotope/volume_"
+   ]
+  },
+  "zonotope.checkRank": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleZonotopeCheckOp",
+   "lean": [
+    "Float.Zonotope.checkRank"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.checkRank_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_zonotope.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/boundaryPoint",
+    "contSet/contSet/capsule",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/zonotope/boundaryPoint",
+    "contSet/zonotope/capsule",
+    "contSet/zonotope/orthVectors",
+    "contSet/zonotope/rank",
+    "contSet/zonotope/volume_"
+   ]
+  },
+  "zonotope.checkVolume": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/CheckOps.lean: handleZonotopeCheckOp",
+   "lean": [
+    "Float.Zonotope.checkVolume"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.checkVolume_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "checked",
+   "note": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "tests": [
+    "tests/global/oracle/test_lean_checks_zonotope.cpp"
+   ],
+   "rows": [
+    "contSet/contSet/boundaryPoint",
+    "contSet/contSet/capsule",
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
+    "contSet/zonotope/boundaryPoint",
+    "contSet/zonotope/capsule",
+    "contSet/zonotope/orthVectors",
+    "contSet/zonotope/rank",
+    "contSet/zonotope/volume_"
+   ]
+  },
   "zonotope.compact": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
    "lean": [
@@ -26679,6 +27334,402 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_ellipsoid.cpp": {
+   "ops": [
+    "ellipsoid.checkGram",
+    "ellipsoid.checkHyperplaneDist",
+    "ellipsoid.checkLevelSet",
+    "ellipsoid.checkPolygon",
+    "ellipsoid.checkQuadForm",
+    "ellipsoid.checkRadius",
+    "ellipsoid.checkRank",
+    "ellipsoid.checkStrip",
+    "ellipsoid.checkVolume"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/contSet/volume": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/volume_": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/distance": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/ellipsoid/ellipsoidNorm": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/generators": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/intersectStrip": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/levelSet": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/norm_": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/polygon": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/radius": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/rank": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/ellipsoid/volume_": {
+     "ops": [
+      "ellipsoid.checkGram",
+      "ellipsoid.checkHyperplaneDist",
+      "ellipsoid.checkLevelSet",
+      "ellipsoid.checkPolygon",
+      "ellipsoid.checkQuadForm",
+      "ellipsoid.checkRadius",
+      "ellipsoid.checkRank",
+      "ellipsoid.checkStrip",
+      "ellipsoid.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_sets.cpp": {
+   "ops": [
+    "polytope.checkDistance",
+    "probZonotope.checkGenerators",
+    "probZonotope.checkInterval",
+    "probZonotope.checkMax",
+    "probZonotope.checkZonotope"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polytope/distance": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/polytope/hausdorffDist": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/probZonotope/generators": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/probZonotope/interval": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/probZonotope/max": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/probZonotope/sup": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/probZonotope/zonotope": {
+     "ops": [
+      "polytope.checkDistance",
+      "probZonotope.checkGenerators",
+      "probZonotope.checkInterval",
+      "probZonotope.checkMax",
+      "probZonotope.checkZonotope"
+     ],
+     "certified": true,
+     "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_zonotope.cpp": {
+   "ops": [
+    "zonotope.checkBoundaryPoint",
+    "zonotope.checkCapsule",
+    "zonotope.checkOrthVectors",
+    "zonotope.checkRank",
+    "zonotope.checkVolume"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/contSet/boundaryPoint": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/capsule": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/volume": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/contSet/volume_": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    },
+    "contSet/zonotope/boundaryPoint": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/zonotope/capsule": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/zonotope/orthVectors": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/zonotope/rank": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
+    },
+    "contSet/zonotope/volume_": {
+     "ops": [
+      "zonotope.checkBoundaryPoint",
+      "zonotope.checkCapsule",
+      "zonotope.checkOrthVectors",
+      "zonotope.checkRank",
+      "zonotope.checkVolume"
+     ],
+     "certified": true,
+     "kind": "checked"
     }
    }
   },
@@ -33808,7 +34859,8 @@
   },
   "tests/global/oracle/test_lean_location_pot_int.cpp": {
    "ops": [
-    "location.potInt"
+    "location.potInt",
+    "location.potOut"
    ],
    "certified": true,
    "rows": {
@@ -33817,6 +34869,13 @@
       "location.potInt"
      ],
      "certified": false
+    },
+    "hybridDynamics/location/potOut": {
+     "ops": [
+      "location.potOut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -33918,6 +34977,7 @@
   "tests/global/oracle/test_lean_markov_chain.cpp": {
    "ops": [
     "markovChain.build",
+    "markovChain.build4road",
     "markovChain.convertTransitionMatrix",
     "markovChain.markovchain",
     "markovChain.stretch",
@@ -33927,7 +34987,16 @@
    "rows": {
     "others/markovchain/build": {
      "ops": [
-      "markovChain.build"
+      "markovChain.build",
+      "markovChain.build4road"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/build4road": {
+     "ops": [
+      "markovChain.build",
+      "markovChain.build4road"
      ],
      "certified": true,
      "kind": "reals"
@@ -34895,7 +35964,7 @@
     "taylm.constant",
     "taylm.fromRange"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/computeApproxPoly": {
      "ops": [
@@ -34903,19 +35972,22 @@
       "taylm.constant",
       "taylm.fromRange"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "nn/layers/evaluateTaylm": {
      "ops": [
       "neuralNetwork.evaluateTaylm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "nn/neuralNetwork/evaluate": {
      "ops": [
       "neuralNetwork.evaluateTaylm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -35386,13 +36458,14 @@
    "ops": [
     "nnLayer.findRegionPolys"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/findRegionPolys": {
      "ops": [
       "nnLayer.findRegionPolys"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -35928,7 +37001,8 @@
      "ops": [
       "neuralNetwork.refine"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "nn/neuralNetwork/resetApproxOrder": {
      "ops": [
@@ -39921,6 +40995,20 @@
      "certified": true,
      "kind": "reals"
     },
+    "others/ProbOccupancyPrediction/getSegmentsForPath": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.deviationProbability",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope",
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
     "others/ProbOccupancyPrediction/rot2d": {
      "ops": [
       "road.rot2d"
@@ -41582,6 +42670,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_specification_inverse.cpp": {
+   "ops": [
+    "specification.inverse"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/specification/inverse": {
+     "ops": [
+      "specification.inverse"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_specification_lists.cpp": {
    "ops": [
     "specification.lists"
@@ -41608,6 +42711,21 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_specification_robustness.cpp": {
+   "ops": [
+    "specification.robustness"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/specification/robustness": {
+     "ops": [
+      "specification.robustness"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },

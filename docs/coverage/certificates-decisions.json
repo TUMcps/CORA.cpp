@@ -44,6 +44,196 @@
   }
  },
  "overrides": {
+  "ellipsoid.checkGram": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkGram"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkGram_sound"
+   ]
+  },
+  "ellipsoid.checkHyperplaneDist": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkHyperplaneDist"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkHyperplaneDist_sound"
+   ]
+  },
+  "ellipsoid.checkLevelSet": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkLevelSet"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkLevelSet_sound"
+   ]
+  },
+  "ellipsoid.checkPolygon": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkPolygon"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkPolygon_sound"
+   ]
+  },
+  "ellipsoid.checkQuadForm": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkQuadForm"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkQuadForm_sound"
+   ]
+  },
+  "ellipsoid.checkRadius": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkRadius"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkRadius_sound"
+   ]
+  },
+  "ellipsoid.checkRank": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkRank"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkRank_sound"
+   ]
+  },
+  "ellipsoid.checkStrip": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkStrip"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkStrip_sound"
+   ]
+  },
+  "ellipsoid.checkVolume": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Ellipsoid.checkVolume"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.checkVolume_sound"
+   ]
+  },
+  "polytope.checkDistance": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.HPolytope.checkDistance"
+   ],
+   "theorems": [
+    "Float.HPolytope.checkDistance_sound"
+   ]
+  },
+  "probZonotope.checkGenerators": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkGenerators"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkGenerators_sound"
+   ]
+  },
+  "probZonotope.checkInterval": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkInterval"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkInterval_sound"
+   ]
+  },
+  "probZonotope.checkMax": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkMax"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkMax_sound"
+   ]
+  },
+  "probZonotope.checkZonotope": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.ProbZonotope.checkZonotope"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.checkZonotope_sound"
+   ]
+  },
+  "zonotope.checkBoundaryPoint": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkBoundaryPoint"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkBoundaryPoint_sound"
+   ]
+  },
+  "zonotope.checkCapsule": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkCapsule"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkCapsule_sound"
+   ]
+  },
+  "zonotope.checkOrthVectors": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkOrthVectors"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkOrthVectors_sound"
+   ]
+  },
+  "zonotope.checkRank": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkRank"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkRank_sound"
+   ]
+  },
+  "zonotope.checkVolume": {
+   "status": "checked",
+   "reason": "the oracle takes the answer of CORA.cpp and accepts it only if it is right up to the tolerance of the request, decided in exact rational arithmetic; the theorem says what an accepted answer means",
+   "lean": [
+    "Float.Zonotope.checkVolume"
+   ],
+   "theorems": [
+    "Float.Zonotope.checkVolume_sound"
+   ]
+  },
   "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
   "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
   "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},

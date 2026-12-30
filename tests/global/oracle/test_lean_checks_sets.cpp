@@ -10,11 +10,11 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: contSet/@probZonotope/generators.m
-// ORACLE: contSet/@probZonotope/zonotope.m
-// ORACLE: contSet/@probZonotope/interval.m
-// ORACLE: contSet/@probZonotope/sup.m
-// ORACLE: contSet/@probZonotope/max.m
+// ORACLE: contSet/@probZonotope/generators.m [checked]
+// ORACLE: contSet/@probZonotope/zonotope.m [checked]
+// ORACLE: contSet/@probZonotope/interval.m [checked]
+// ORACLE: contSet/@probZonotope/sup.m [checked]
+// ORACLE: contSet/@probZonotope/max.m [checked]
 // ORACLE: contSet/@polytope/distance.m [one-sided]
 // ORACLE: contSet/@polytope/hausdorffDist.m [one-sided]
 

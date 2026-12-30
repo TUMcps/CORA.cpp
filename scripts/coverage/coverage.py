@@ -137,6 +137,7 @@ ROUNDED = "rounded"
 EXTENDED_TITLES = {"constructor": "the object is CORALean's own construction, field by field",
                    "query": "stored data read off or rearranged: nothing to prove",
                    "reals": "the theorem is about the definition at the reals, the rounding is not covered",
+                   "checked": "the oracle checks the answer up to a tolerance; a theorem says what that means",
                    "one-sided": "a theorem proves one of the two answers of the verdict"}
 EXTENDED = tuple(EXTENDED_TITLES)
 
@@ -202,7 +203,11 @@ would add:
 """  # noqa: E501
 
 # the verdicts, and what never counts
-HEADER += """- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
+HEADER += """- `checked`: CORALean does not have the algorithm (eigenvalues, a clipping library, a solver), so the oracle takes
+  CORA.cpp's answer, with a witness such as a factorization, and checks it in exact arithmetic up to a tolerance
+  (`row_limits` names it). A theorem says what an accepted answer means for the exact sets, and the test shows that
+  wrong answers are refused. This holds for the inputs that the test runs; the algorithm itself is not proven.
+- `one-sided`: the function answers yes or no, a theorem proves one of the two answers, both are compared bit for bit,
   and `row_limits` of the decisions says which answer is proven: the one a user relies on (contained, disjoint,
   empty, ...).
 
@@ -210,14 +215,15 @@ A function whose matrices come from a matrix exponential or logarithm computes, 
 a proven bound of their distance to the exact ones (CORALean's `sampledDistanceFloat`, at directed rounding) and
 refuses them unless it is of rounding size; the test checks that the bound is that of the oracle bit for bit.
 
-Not certificates: a comparison with a tolerance or by containment, a value up to the accuracy of a solver, a definition
+Not certificates: a comparison with a tolerance or by containment without such a theorem, a value up to the accuracy of a solver, a definition
 without any theorem, and another formula than CORA.cpp's. A row at `oracle` by extended certificates only is listed
 under `extended` in `status.json` with the status it has without them.
 
-All kinds count, in panel (a) and in panel (b); the figure shows `reals` and `one-sided` as partial
+All kinds count, in panel (a) and in panel (b); the figure shows `reals`, `checked` and `one-sided` as partial
 certificates. [benchmarks.md](benchmarks.md) prints next
 to the certified lines how many of them rest on `rounded` alone. A row that several tests certify is `rounded` if one of them is; else it takes the
-weakest kind of the operations it needs (`constructor` before `query` before `reals` before `one-sided`), or the weaker
+weakest kind of the operations it needs (`constructor` before `query` before `reals` before
+`checked` before `one-sided`), or the weaker
 one that `row_kinds` of the decisions names (half of what a user relies on is proven), and says so: in
 `certificates.json`, in the column `Certificate` of the class tables, in `status.json` (`extended`) and on the tag line
 of its test (`// ORACLE: <path>.m [reals]`), without which `coverage.py --check` fails.
