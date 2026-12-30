@@ -27,7 +27,6 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
-#include <cstdint>
 #include <optional>
 #include <variant>
 
