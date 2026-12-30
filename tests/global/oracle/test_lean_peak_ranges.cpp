@@ -79,7 +79,8 @@ void aux_check_trig(oracle::Random &rnd) {
     for (int trial = 0; trial < 20; ++trial) {
         const tensor::Range a = aux_intervals(rnd);
         for (const bool cosine : {false, true}) {
-            aux_check(cosine ? "cos" : "sin", detail::trig_over_peaks(a, cosine), "taylm.rangeTrig",
+            aux_check(cosine ? "cos" : "sin", cora::detail::trig_over_peaks(a, cosine),
+                      "taylm.rangeTrig",
                       {{"I", lean::Interval(lean::Tensor(a.lo), lean::Tensor(a.hi))},
                        {"cosine", cosine},
                        {"p", 24}});
@@ -91,7 +92,7 @@ void aux_check_powers(oracle::Random &rnd) {
     for (int trial = 0; trial < 5; ++trial) {
         const tensor::Range a = aux_intervals(rnd);
         for (int n = 0; n <= 7; ++n) {
-            aux_check("power " + std::to_string(n), detail::power_by_squares(a, n),
+            aux_check("power " + std::to_string(n), cora::detail::power_by_squares(a, n),
                       "taylm.rangePow",
                       {{"I", lean::Interval(lean::Tensor(a.lo), lean::Tensor(a.hi))}, {"j", n}});
         }
