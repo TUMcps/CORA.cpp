@@ -210,7 +210,7 @@
    "description": "CROWN's lower bounds of rows of the output or of a layer's input, back over a recorded zonotope"
   },
   "coracpp/neuralNetwork/outward_rounding": {
-   "description": "What each step of verify's bounds rounds, added to the radii and offsets (option outward_rounding; formulas by hand, not proven)"
+   "description": "What each step of verify's bounds rounds, added to the radii and offsets (option outward_rounding; theorems in docs/nn_verification.md, their link to the code tested)"
   },
   "coracpp/neuralNetwork/slope_steps": {
    "description": "The lower slopes of the ReLUs' lines: their start, the line at a slope, the steps and the bound they return"

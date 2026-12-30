@@ -48,8 +48,8 @@ Tensor priv_interval_rounding(const Tensor &c, const Tensor &G, const Tensor &dr
 /// its slope is 0 or 1).
 Tensor priv_relu_ends_rounding(const Tensor &a, const Tensor &l, const Tensor &u);
 
-/// The lower bounds v less the numbers b, with outward rounding (`outward`) at most the exact ones.
-Tensor priv_lower_minus(const Tensor &v, const Tensor &b, bool outward);
+/// The lower bounds v less the numbers b, at most the exact ones.
+Tensor priv_lower_minus(const Tensor &v, const Tensor &b);
 
 /// A ReLU's line over [l, u] with its radius widened by its rounding (a stable neuron's is exact).
 PrivLine priv_rounded_relu_line(const PrivLine &line, const Tensor &l, const Tensor &u);

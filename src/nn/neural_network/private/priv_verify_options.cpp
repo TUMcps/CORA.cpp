@@ -215,6 +215,10 @@ void aux_check_pgd(const NnVerifyOptions &o) {
 
 /// The margins and step sizes must be positive, the time share a fraction.
 void aux_check_margins(const NnVerifyOptions &o) {
+    // a row's margin: below 0 (or NaN) a violated row would count as verified
+    if (!(o.verified_margin >= 0)) {
+        CORA_FAIL(Error::wrong_field_value, "verified_margin must be at least 0");
+    }
     // the folded properties' margin
     if (!(o.folded_margin > 0)) {
         CORA_FAIL(Error::wrong_field_value, "folded_margin must be positive");

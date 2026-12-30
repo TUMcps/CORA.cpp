@@ -2,7 +2,7 @@
 //
 // See priv_outward.h. The products are the usual sums of products, in any order, with or without
 // fused multiply-adds, and a kernel may flush to zero; none is a fast (Strassen-like) product. The
-// formulas are derived by hand (docs/nn_verification.md, "Outward rounding"), not proven.
+// theorems behind the formulas are in docs/nn_verification.md, "Outward rounding".
 
 // Authors:       Claude Opus 5.6
 // Written:       29-December-2026
@@ -214,12 +214,9 @@ Tensor priv_output_rounding(const Tensor &c, const Tensor &G, const Tensor &dr,
     return priv_rounding(2.0 * n + r + 4.0, n * (r + 2.0) + 2.0, M);
 }
 
-Tensor priv_lower_minus(const Tensor &v, const Tensor &b, bool outward) {
-    // 1. to nearest
-    const Tensor lower = v - b;
-
-    // 2. less the error of this subtraction and the next
-    return outward ? lower - priv_rounding(2.0, 2.0, v.abs() + b.abs()) : lower;
+Tensor priv_lower_minus(const Tensor &v, const Tensor &b) {
+    // 1. less the error of this subtraction and the next
+    return v - b - priv_rounding(2.0, 2.0, v.abs() + b.abs());
 }
 
 

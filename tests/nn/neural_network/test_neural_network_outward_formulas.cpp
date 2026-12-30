@@ -24,6 +24,7 @@
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_outward.h"
 #include "nn/neural_network/private/priv_outward_rows.h"
+#include "nn/neural_network/private/priv_refine_steps.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "testing.h"
@@ -315,9 +316,8 @@ void aux_check_lines(Sizes &s, int at) {
         check(aux_all_near(priv_activation_rounding(act, on, c, G, u), want), "the line applied");
     }
     // v - b
-    const Tensor lower = priv_lower_minus(c, l, true);
-    check(lower.data() == ((c - l) - priv_rounding(2.0, 2.0, c.abs() + l.abs())).data() &&
-              priv_lower_minus(c, l, false).data() == (c - l).data(),
+    const Tensor lower = priv_lower_minus(c, l);
+    check(lower.data() == ((c - l) - priv_rounding(2.0, 2.0, c.abs() + l.abs())).data(),
           "a lower bound less a number");
 }
 

@@ -334,7 +334,7 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
     priv_set_planes(opt, mix, side, p.x.dtype(), gm, gs);
     const Tensor bound =
         priv_backward_lower(*p.out, *p.net, p.x.zeros_like({N, 0}), xs, rs, p.rows, nullptr, &opt);
-    return priv_lower_minus(bound, p.offsets, p.net->outward);
+    return p.net->outward ? priv_lower_minus(bound, p.offsets) : bound - p.offsets;
 }
 
 void CrownBab::tune_planes() const {
