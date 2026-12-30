@@ -8778,8 +8778,8 @@
   },
   "src/specification/online_analyzer_node/propagate.cpp": {
    "sha256": "7005d3376eeaf2e48aad1031afde9c736fda1249d92bbd71ea3949c6aa19ce63",
-   "lines": [ 59, 61, 64, 65, 66, 67, 69, 75, 103, 106, 107, 112, 113, 114, 117, 118, 121, 123 ],
-   "functions": [ [ 59, 71 ], [ 89, 95 ], [ 103, 124 ] ]
+   "lines": [ 83, 85, 88, 89, 90, 91, 99, 127, 130, 131, 136, 137, 138, 141, 142, 145, 147 ],
+   "functions": [ [ 83, 95 ], [ 113, 119 ], [ 127, 148 ] ]
   },
   "src/specification/online_analyzer_node/set_propagated.cpp": {
    "sha256": "dba1c0b8f5ffa141796662add02f444fc3354f2783582797f2fd66b5a107a229",

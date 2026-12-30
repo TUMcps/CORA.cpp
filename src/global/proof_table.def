@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("81ffd7699f39f146ead72a4d1624dbf12a5c2b8b")
+PROOF_COMMIT("9a998f6178a5838fa73a9bb402a8e3d7abfa7121")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -727,11 +727,13 @@ PROOF_OP(
     "CORALean.FourValuedSignal.findIntervals_spec;CORALean.FourValuedSignal.fromKleeneSignal_"
     "spec;CORALean.FourValuedSignal.indicator_spec;CORALean.FourValuedSignal.isRefinedBy_iff;"
     "CORALean.FourValuedSignal.merge_spec;CORALean.FourValuedSignal.minMax_spec;CORALean."
-    "FourValuedSignal.set_spec;CORALean.FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean."
-    "FourValuedSignal.toKleeneSignal_at_iff;CORALean.FourValuedSignal.toKleeneSignal_spec;"
-    "CORALean.FourValuedSignal.uniformSignal_spec;CORALean.FourValuedSignal.untilExact_exact;"
-    "CORALean.FourValuedSignal.untilFloat_sound;CORALean.FourValuedSignal.until_refines;"
-    "CORALean.FourValuedSignal.until_spec",
+    "FourValuedSignal.releaseHalfOpen_spec;CORALean.FourValuedSignal.set_spec;CORALean."
+    "FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean.FourValuedSignal.toKleeneSignal_at_"
+    "iff;CORALean.FourValuedSignal.toKleeneSignal_spec;CORALean.FourValuedSignal.uniformSignal_"
+    "spec;CORALean.FourValuedSignal.untilExact_exact;CORALean.FourValuedSignal.untilFloat_"
+    "sound;CORALean.FourValuedSignal.untilHalfOpenFloat_sound;CORALean.FourValuedSignal."
+    "untilHalfOpen_refines;CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean."
+    "FourValuedSignal.until_refines;CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP("fourValuedSignal.combine", proven, "", "CORALean.FourValuedSignal.combine_spec", "")
 PROOF_OP(
@@ -771,7 +773,8 @@ PROOF_OP(
     "fourValuedSignal.not",
     proven,
     "",
-    "CORALean.FourValuedSignal.not_isRefinedBy;CORALean.FourValuedSignal.not_isValid",
+    "CORALean.FourValuedSignal.not_isRefinedBy;CORALean.FourValuedSignal.not_isValid;CORALean."
+    "FourValuedSignal.releaseHalfOpen_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.or",
@@ -784,7 +787,8 @@ PROOF_OP(
     proven,
     "",
     "CORALean.FourValuedSignal.conclusiveInterval_spec;CORALean.FourValuedSignal.indicator_"
-    "spec;CORALean.FourValuedSignal.set_spec;CORALean.FourValuedSignal.until_spec",
+    "spec;CORALean.FourValuedSignal.releaseHalfOpen_spec;CORALean.FourValuedSignal.set_spec;"
+    "CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean.FourValuedSignal.until_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.toKleeneSignal",
@@ -793,7 +797,8 @@ PROOF_OP(
     "CORALean.FourValuedSignal.at_eq_join;CORALean.FourValuedSignal.isRefinedBy_iff;CORALean."
     "FourValuedSignal.toKleeneSignal?_eq_none_iff;CORALean.FourValuedSignal.toKleeneSignal_at_"
     "iff;CORALean.FourValuedSignal.toKleeneSignal_isRefinedBy;CORALean.FourValuedSignal."
-    "toKleeneSignal_spec;CORALean.FourValuedSignal.until_spec",
+    "toKleeneSignal_spec;CORALean.FourValuedSignal.untilHalfOpen_spec;CORALean."
+    "FourValuedSignal.until_spec",
     "")
 PROOF_OP(
     "fourValuedSignal.uniformSignal",
@@ -1361,7 +1366,8 @@ PROOF_OP(
     "KleeneSignal.minMax_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
     "toBoolSignal?_eq_none_iff;CORALean.KleeneSignal.toBoolSignal_at_iff;CORALean.KleeneSignal."
     "toBoolSignal_spec;CORALean.KleeneSignal.untilExact_exact;CORALean.KleeneSignal.untilFloat_"
-    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.until_between_"
+    "exactRat;CORALean.KleeneSignal.untilFloat_sound;CORALean.KleeneSignal.untilHalfOpenFloat_"
+    "sound;CORALean.KleeneSignal.untilHalfOpen_spec;CORALean.KleeneSignal.until_between_"
     "refinements;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP("kleeneSignal.combine", proven, "", "CORALean.KleeneSignal.combine_spec", "")
@@ -1387,7 +1393,7 @@ PROOF_OP(
     proven,
     "",
     "CORALean.KleeneSignal.indicator_spec;CORALean.KleeneSignal.set_spec;CORALean.KleeneSignal."
-    "until_spec",
+    "untilHalfOpen_spec;CORALean.KleeneSignal.until_spec",
     "")
 PROOF_OP(
     "kleeneSignal.toBoolSignal",
@@ -8646,10 +8652,9 @@ PROOF_ROW("specification/onlineAnalyzerNode/propagate", "", "onlineReachSetAnaly
 PROOF_ROW("specification/onlineAnalyzerNode/setPropagated", "", "onlineReachSetAnalyzer.node", "")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/forcePropagation",
-    "a forced propagation ends the observations early: no theorem speaks of the verdict after "
-    "it (`observeSetFloat_sound` covers the observations alone)",
+    "",
     "onlineReachSetAnalyzer.getVerdict",
-    "")
+    "as for observeSet; the forced propagation after the observations")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/getVerdict",
     "",
@@ -8659,9 +8664,8 @@ PROOF_ROW(
     "specification/onlineReachSetAnalyzer/observeSet",
     "",
     "onlineReachSetAnalyzer.getVerdict",
-    "observations of nonempty, pairwise disjoint times that are final, with a propagation "
-    "after every one; a verdict true or false (unknown is not claimed); propositions that are "
-    "boxes")
+    "observations of nonempty, pairwise disjoint times that are final; a verdict true or false "
+    "(unknown is not claimed); propositions that are boxes")
 PROOF_ROW(
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer",
     "",
