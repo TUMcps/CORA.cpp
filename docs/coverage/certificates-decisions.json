@@ -1781,7 +1781,7 @@
     "Location.guardIntersectPolytopeHFloat_outer"
    ]
   },
- "location.guardIntersect_levelSet": {
+  "location.guardIntersect_levelSet": {
    "status": "proven",
    "reason": "the handler runs `Location.guardIntersectLevelSetFloat`; a state of one of the sets on the level set lies in the result",
    "lean": [
@@ -1791,7 +1791,7 @@
     "Location.guardIntersectLevelSetFloat_outer"
    ]
   },
-   "location.guardIntersect_nondetGuard": {
+  "location.guardIntersect_nondetGuard": {
    "status": "proven",
    "reason": "the handler runs `Location.guardIntersectNondetFloat`, `Location.guardIntersectNondetHFloat`; `Location.guardIntersectNondetFloat_outer`, `Location.guardIntersectNondetHFloat_outer` state what a sound result is",
    "lean": [
@@ -5683,7 +5683,6 @@
   "hybridDynamics/location/potOut": "box sets under a box invariant",
   "hybridDynamics/location/guardIntersect_levelSet": "crossings of zonotopes (not of polynomial zonotopes, as of alg::Polynomialization) and guard functions with a float tree on finite boxes; one equality",
   "hybridDynamics/location/potInt": "a set that is left out does not meet the guard (polytope guards, zonotopes); the time-triggered branch, which keeps one time point, is proven for linear flows only: for nonlinear and parametric flows its bounds in double have no CORALean theorem",
-  "hybridDynamics/location/reach": "on the lean backend, where the proven reach takes the call (linear flows by alg::Standard, nonlinear flows by alg::Linearization): the sets of a stay hold every run of positive length until it leaves the location, runs into a final location not followed; other flows and algorithms are not proven (CORA's loop is compared with float steps as the flow and time_point_swap false)",
   "specification/specification/inverse": "two or more unsafe halfspace polytopes without equalities; the other cases only convert",
   "nn/layers/findRegionPolys": "ReLU only",
   "coracpp/neuralNetwork/elementary_activations": "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; not the softplus, root and inverse layers",
@@ -6044,6 +6043,7 @@
   "coracpp/polytope/solver_programs": "the answers no theorem covers (Chebyshev center, points of maxima and supports): the solver's",
   "contSet/zonotope/priv_reduceScale": "what is proven is the check that the scaled template contains the zonotope, and only while the programs are checked; the scales are the solver's",
   "nn/layers/nnLeakyReLULayer": "no C++ layer is a leaky ReLU: the ONNX loader rewrites it into a ReLU and a linear map, priv_activation_poly.cpp holds the order-k fit of the ReLU only",
-  "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it"
+  "contDynamics/contDynamics/priv_abstrerr_lin": "no proven path calls it and the test does not execute it",
+  "hybridDynamics/location/reach": "the loop itself is compared only with CORALean's float steps as the flow and time_point_swap false, while benchmarks run it with other flows (BRKNP01: uncertain parameters); the proven reach of the lean backend counts for hybridAutomaton/reach"
  }
 }
