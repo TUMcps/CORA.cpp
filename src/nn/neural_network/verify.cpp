@@ -317,6 +317,14 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
     }
 }
 
+/// The result with the bounding in `trusted` if an "unsat" stands on an own bounding alone.
+NnVerifyResult aux_with_trust(NnVerifyResult result, const std::string &bounding) {
+    if (result.status == "unsat" && priv_is_own_bounding(bounding)) {
+        result.trusted = bounding;
+    }
+    return result;
+}
+
 } // namespace
 
 
@@ -346,17 +354,13 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
     result.stats["peak_rounding"] = problem.rounding;
     result.stats["outward_rounding"] = problem.options().outward_rounding == "on" ? 1 : 0;
     result.fallbacks = priv_fallbacks(result.stats);
-    // 6. an "unsat" that only an own bounding stands for
-    if (result.status == "unsat" && priv_is_own_bounding(options.bounding_method)) {
-        result.trusted = options.bounding_method;
-    }
-    // 7. outward rounding that "auto" left off
+    // 6. outward rounding that "auto" left off
     if (!problem.not_outward.empty()) {
         result.fallbacks.push_back(
             {"outward rounding", "rounding to nearest with a margin", problem.not_outward});
     }
-    // 8. the result
-    return result;
+    // 7. the result, with the own bounding that alone stands for an "unsat"
+    return aux_with_trust(std::move(result), options.bounding_method);
 }
 
 } // namespace cora::nn
