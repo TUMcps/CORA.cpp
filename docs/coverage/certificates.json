@@ -1,5 +1,5 @@
 {
- "coralean_commit": "c5d216170bf2396759de8ab4f1bc08f0d9226a47",
+ "coralean_commit": "52dd8015b929e5470988bea32665872bb0c9643e",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -5441,12 +5441,14 @@
    "status": "checked",
    "note": "the oracle accepts a zonotope only if the points of the given sets on the hyperplane (without one: the sets) are within the tolerance of it, decided in exact rational arithmetic; the theorem says what an accepted answer means",
    "tests": [
-    "tests/global/oracle/test_lean_checks_conform.cpp"
+    "tests/global/oracle/test_lean_checks_conform.cpp",
+    "tests/global/oracle/test_lean_checks_dae.cpp"
    ],
    "rows": [
     "contDynamics/contDynamics/conform",
     "contDynamics/contDynamics/createTestSuite",
-    "contDynamics/contDynamics/isconform"
+    "contDynamics/contDynamics/isconform",
+    "contDynamics/nonlinDASys/simulate"
    ]
   },
   "global.checkGuardReach": {
@@ -6296,11 +6298,13 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_checks_hybrid_verify.cpp",
     "tests/global/oracle/test_lean_hybrid_automaton_reach_sound.cpp"
    ],
    "rows": [
     "coracpp/hybridAutomaton/reach_sound",
     "hybridDynamics/hybridAutomaton/reach",
+    "hybridDynamics/hybridDynamics/verify",
     "hybridDynamics/location/guardIntersect_polytope"
    ]
   },
@@ -27591,6 +27595,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_checks_dae.cpp": {
+   "ops": [
+    "global.checkGuardCut"
+   ],
+   "certified": true,
+   "rows": {
+    "contDynamics/nonlinDASys/simulate": {
+     "ops": [
+      "global.checkGuardCut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_checks_ellipsoid.cpp": {
    "ops": [
     "ellipsoid.checkGram",
@@ -27806,6 +27825,21 @@
      ],
      "certified": true,
      "kind": "checked"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_checks_hybrid_verify.cpp": {
+   "ops": [
+    "hybridAutomaton.reachSound"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/hybridDynamics/verify": {
+     "ops": [
+      "hybridAutomaton.reachSound"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },

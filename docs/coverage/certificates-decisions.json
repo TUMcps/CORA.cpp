@@ -5004,6 +5004,8 @@
   ]
  },
  "row_kinds": {
+  "contDynamics/nonlinDASys/simulate": "one-sided",
+  "hybridDynamics/hybridDynamics/verify": "one-sided",
   "contDynamics/contDynamics/isconform": "one-sided",
   "contDynamics/contDynamics/conform": "one-sided",
   "contDynamics/contDynamics/createTestSuite": "one-sided",
@@ -5031,6 +5033,8 @@
   "contSet/polytope/hausdorffDist": "one-sided"
  },
  "row_limits": {
+  "contDynamics/nonlinDASys/simulate": "systems with a constant input: every differential state of the run is within 1e-3 of the exact solution from the same start; the algebraic variables are not checked against the constraint",
+  "hybridDynamics/hybridDynamics/verify": "hybrid automata with linear flows, invariants globally(x_i < b): the answer 'verified' holds (no set of CORALean's proven reach at binary64 meets the complement); 'not verified' is no claim; not parallel automata, nonlinear flows and other formulas",
   "contDynamics/contDynamics/isconform": "linear discrete-time systems with the algorithm 'dyn' and ARX models with a finite horizon: a sample reported inside is within the tolerance of the set; not the brute force, not the infinite horizon on ARX models",
   "contDynamics/contDynamics/conform": "white-box conformance of linear discrete-time systems and ARX models: the returned sets hold every measurement; that they are the smallest is not checked; not nonlinear systems, gray and black box",
   "contDynamics/contDynamics/createTestSuite": "ARX models: each output lies within 1e-8 of the reach set of its time (without uncertainty: the output of the recursion); not that the outputs of one realization come from one start, nor how they are drawn; not the other classes",

@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("c5d216170bf2396759de8ab4f1bc08f0d9226a47")
+PROOF_COMMIT("52dd8015b929e5470988bea32665872bb0c9643e")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -5394,6 +5394,13 @@ PROOF_ROW(
     "nonlinDASys.reach",
     "that the sets of every step hold the solutions; not how the step sizes are chosen")
 PROOF_ROW(
+    "contDynamics/nonlinDASys/simulate",
+    "",
+    "global.checkGuardCut",
+    "systems with a constant input: every differential state of the run is within 1e-3 of the "
+    "exact solution from the same start; the algebraic variables are not checked against the "
+    "constraint")
+PROOF_ROW(
     "contDynamics/nonlinDASys/steadyState",
     "",
     "nonlinDASys.newtonTest",
@@ -8157,6 +8164,13 @@ PROOF_ROW(
     "location; at a jump the state is within 1e-3 of the guard and of the linear reset, which "
     "the test locates itself (the trajectory does not hold it); not that no guard was met "
     "earlier; linear flows")
+PROOF_ROW(
+    "hybridDynamics/hybridDynamics/verify",
+    "",
+    "hybridAutomaton.reachSound",
+    "hybrid automata with linear flows, invariants globally(x_i < b): the answer 'verified' "
+    "holds (no set of CORALean's proven reach at binary64 meets the complement); 'not "
+    "verified' is no claim; not parallel automata, nonlinear flows and other formulas")
 PROOF_ROW("hybridDynamics/linearReset/eq", "", "linearReset.isequal linearSys.isequal", "")
 PROOF_ROW(
     "hybridDynamics/linearReset/evaluate",
