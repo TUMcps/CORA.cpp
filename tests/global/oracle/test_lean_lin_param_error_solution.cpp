@@ -3,9 +3,10 @@
 // LinParamSys::error_solution against CORALean's LinParamSys.inputSeriesFloat
 // (linParamSys.inputSeries), the series computed from A: with B = I, no offset and no constant
 // input, the input set of the reply before its reduction is the error solution. Bit for bit at
-// nearest on the lean backend, for one constant parameter and for a parameter that changes.
+// nearest on the lean backend, for one and for several constant parameters and for a parameter that
+// changes.
 
-// Authors:       Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       29-December-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -50,6 +51,18 @@ void aux_case(Random &rnd, int64_t n, int eta) {
     test::oracle::check("errorSolution, n = " + std::to_string(n), mine, theirs.input);
 }
 
+/// Several constant parameters: the mixed series with the products of the parameters in its square.
+void aux_const(Random &rnd, int64_t n, int64_t gens) {
+    const double r = 0.1;
+    const Zonotope A = rnd.mat_zonotope(n, n, gens) * 0.3;
+    const Zonotope V(rnd.point(n), rnd.matrix(n, 3).matrix_transpose());
+    const Zonotope mine = LinParamSys(A).error_solution(
+        V, alg::LinParamStandard{.time_step = r, .taylor_terms = 5, .intermediate_terms = 2});
+    const lean::LinParamInputAnswer theirs = lean::lin_param_input_const(
+        {{Tensor::eye(n), Tensor::zeros({n}), V, Tensor::zeros({n}), r, 1000}, A, 5, 2});
+    test::oracle::check("errorSolution, generators = " + std::to_string(gens), mine, theirs.input);
+}
+
 /// Two parameters that change arbitrarily: the mixed series of independent powers.
 void aux_varying(Random &rnd, int64_t n) {
     const double r = 0.1;
@@ -75,6 +88,7 @@ int main() {
             for (const int64_t n : {1, 2, 3}) {
                 aux_case(rnd, n, 4);
                 aux_case(rnd, n, 6);
+                aux_const(rnd, n, n + 1);
                 aux_varying(rnd, n);
             }
         });

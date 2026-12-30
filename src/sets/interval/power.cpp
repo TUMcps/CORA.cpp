@@ -48,6 +48,7 @@
 #include "global/format.h"
 #include "sets/interval/private/priv_broadcastable.h"
 #include "sets/interval/private/priv_check_nan.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -199,7 +200,8 @@ Interval Interval::power(const Tensor &exponent) const {
     // 3. nan
     priv_check_nan(lo, hi, "base >= 0");
     // 4. the interval
-    return with(lo, hi);
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return with(low, high);
 }
 
 
@@ -218,7 +220,8 @@ Interval Interval::power(const Tensor &base, const Interval &exponent) {
     priv_check_nan(lo, hi, "base >= 0");
 
     // 3. the interval
-    return exponent.with(lo, hi);
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return exponent.with(low, high);
 }
 
 Interval Interval::power(const Interval &exponent) const {
@@ -234,7 +237,8 @@ Interval Interval::power(const Interval &exponent) const {
     priv_check_nan(lo, hi, "base >= 0");
 
     // 3. the interval
-    return with(lo, hi);
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return with(low, high);
 }
 
 } // namespace cora::sets

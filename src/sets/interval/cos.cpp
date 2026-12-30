@@ -41,11 +41,16 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-/// The maximum of the cosine on [lb, ub].
+/// Beyond this magnitude the periods taken off in double are off by too much: at 2^32 by 1e-7.
+constexpr double kPeriodRange = 0x1p32;
+
+/// The maximum of the cosine on [lb, ub]; 1 beyond kPeriodRange.
 Tensor aux_max_cos(const Tensor &lb, const Tensor &ub) {
     const Tensor k = (lb / (2 * kPi)).ceil();
     const Tensor a = lb - k * (2 * kPi), b = ub - k * (2 * kPi);
-    return b.sign().maximum(a.cos().maximum(b.cos()));
+    const Tensor largest = lb.abs().maximum(ub.abs());
+    const Tensor far = largest.greater(largest.full_like(largest.shape(), kPeriodRange));
+    return Tensor::where(far, largest.ones_like(), b.sign().maximum(a.cos().maximum(b.cos())));
 }
 
 } // namespace

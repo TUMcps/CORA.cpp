@@ -86,7 +86,8 @@ Zonotope Zonotope::reduce_meth_b(int order, std::optional<int> filter_length) co
         aux_check_inputs(G_, order, filter_length, dim());
     }
 
-    // 1. the generators that stay and those that are reduced
+    // 1. the generators that stay and those that are reduced, for products that exist
+    priv_check_products(G_);
     const auto [unreduced, picked] = priv_picked_generators(G_, order);
     // 2. nothing to reduce
     if (picked.shape()[0] == 0) {
@@ -95,8 +96,10 @@ Zonotope Zonotope::reduce_meth_b(int order, std::optional<int> filter_length) co
     // 3. the choice of the directions is made on detached values, generators as columns
     const Tensor Gr = picked.detach().matrix_transpose(), Gz = G_.detach().matrix_transpose();
     // 4. the longest picked generators, and all n-subsets of them
-    const int length = std::min<int>(filter_length.value_or(int(dim()) + 8), int(Gr.shape()[1]));
-    const Tensor members = priv_subsets(priv_longest_generators(Gr, length), dim());
+    const Tensor members = priv_subsets(
+        priv_longest_generators(
+            Gr, std::min<int>(filter_length.value_or(int(dim()) + 8), int(Gr.shape()[1]))),
+        dim());
     // 5. their matrices, the subset whose parallelotope has the least volume
     const Tensor candidates = priv_column_subsets(Gr, members);
     const Tensor chosen =

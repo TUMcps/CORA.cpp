@@ -1,10 +1,11 @@
 // priv_sampled_distance - how far computed matrices of a step are from the exact ones, proven
 //
 // The exponential of [A M; 0 0] dt is enclosed with directed rounding (global/directed_rounding.h):
-// the balance scales, the Taylor sum of A dt / 2^sigma over interval matrices, its squarings and a
-// balanced radius; d is the farthest entry of S from that enclosure. While programs are checked
-// (linprog_checked, "auto": on lean), matrices computed with a matrix exponential or logarithm are
-// refused unless d is of rounding size.
+// the balance scales (of the matrix with 2^-40 of its largest entry for the zeros), the Taylor sum
+// of A dt / 2^sigma over interval matrices, its squarings and a balanced radius; d is the farthest
+// entry of S from that enclosure. While programs are checked (linprog_checked, "auto": on lean),
+// matrices computed with a matrix exponential or logarithm are refused unless d is of rounding
+// size.
 //
 // Syntax:
 //           std::optional<double> d = priv_sampled_distance(A, M, dt, S);

@@ -50,6 +50,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_closed_form_step.h"
@@ -59,6 +60,7 @@
 #include "dynamics/nonlinear_sys/private/priv.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "dynamics/nonlinear_sys/private/priv_domain.h"
+#include "dynamics/nonlinear_sys/private/priv_inner.h"
 #include "dynamics/nonlinear_sys/private/priv_lin_loop.h"
 #include "global/nearest_interval.h"
 
@@ -223,6 +225,47 @@ NonlinearStep aux_other_step(const NonlinearSys &sys, const Zonotope &R, const T
     return aux_loop_step(sys, R, error, U, alg);
 }
 
+
+// A step of the inner approximation ---------------------------------------------------------------
+
+/// A box that holds b in its interior: wider by 1/16 of the width and 2^-40.
+Box aux_wider(Box b) {
+    for (std::size_t i = 0; i < b.lo.size(); ++i) {
+        const double w = (b.hi[i] - b.lo[i]) * 0x1p-4 + 0x1p-40;
+        b.lo[i] -= w;
+        b.hi[i] += w;
+    }
+    return b;
+}
+
+/// The options of the proven step inside a step of the inner approximation.
+alg::Linearization aux_inner_options(double time_step) {
+    alg::Linearization alg;
+    alg.time_step = time_step;
+    alg.taylor_terms = 10;
+    alg.zonotope_order = 50;
+    alg.linear_step = alg::LinearStep::coralean;
+    alg.error_bound = alg::ErrorBound::loop;
+    return alg;
+}
+
+/// The remainder of the linearization L over the set S of all runs of a step under the point U.
+/// Raises Error::out_of_domain unless f is smooth on a box around S.
+Zonotope aux_inner_remainder(const NonlinearSys &sys, const Zonotope &S,
+                             const std::optional<Zonotope> &U, const AdaptiveLinearization &L,
+                             const alg::Linearization &alg) {
+    const Tensor &like = L.xs_t;
+    const std::optional<Box> Ub = U ? std::optional<Box>(priv_zonotope_box(*U)) : std::nullopt;
+    priv_check_domain(sys, like, aux_wider(priv_zonotope_box(S.reduce(alg.zonotope_order))), Ub);
+    // the box of the set with x*
+    const Box X = priv_hull(priv_zonotope_box(S), L.xs);
+    priv_check_domain(sys, like, X, Ub);
+    const Vec us = U ? U->center().data() : Vec{};
+    return priv_box_zonotope(like, priv_hessian_remainder(priv_hessian(sys, like, X, Ub), {}, X, Ub,
+                                                          L.xs, us, sys.dim(),
+                                                          priv_slope(sys, like, X, Ub, L.xs, us)));
+}
+
 } // namespace
 
 
@@ -337,6 +380,25 @@ NonlinearStep priv_lin_reach(const NonlinearSys &sys, const Zonotope &R, const T
     // 7. the sets return to the coordinates of the state
     return {(step.time_interval + lin.x_star) + R_error, (step.time_point + lin.x_star) + R_error,
             err.bound};
+}
+
+InnerError priv_inner_error(const NonlinearSys &sys, const Interval &X, const Tensor &error,
+                            const std::optional<Tensor> &u, double time_step) {
+    // 1. the proven step of the box under the constant input
+    const alg::Linearization alg = aux_inner_options(time_step);
+    const Zonotope R = priv_box_zonotope(error, {X.inf().data(), X.sup().data()});
+    const std::optional<Zonotope> U =
+        u ? std::optional(Zonotope(*u, u->zeros_like({0, u->size(0)}))) : std::nullopt;
+    // 2. the set of all its runs, and its linearization
+    const NonlinearStep S = aux_loop_step(sys, R, error, U, alg);
+    const AdaptiveLinearization L =
+        priv_linearize_adaptive(sys, U, R.center().expand_dims(-1), time_step);
+    // 3. the runs exist on a box around that set; the remainder over it
+    const Zonotope rest = aux_inner_remainder(sys, S.time_interval, U, L, alg);
+    // 4. one linear step from x* alone
+    const Tensor xs = L.xs_t.squeeze(-1);
+    const LeanStepper step(L.J.x, L.xs_t, Zonotope(xs, xs.zeros_like({0, sys.dim()})), alg);
+    return {L.J.x, L.xs, step(L.Vbase + rest).second, S.error};
 }
 
 } // namespace cora::dynamics

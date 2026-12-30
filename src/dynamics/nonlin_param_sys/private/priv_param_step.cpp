@@ -199,11 +199,12 @@ ParamStep aux_linear_remainder(const NonlinParamSys &sys, const Zonotope &R,
 std::pair<Zonotope, Tensor> aux_error(const DependentStepper &step, const Region &region,
                                       const ParamLinearized &L, const Zonotope &over,
                                       const Tensor &before) {
-    const Zonotope inputs = step.input(region.inputs(L.B));
+    // the inputs and the error are one input set, so that they share its remainder
+    const Zonotope inputs = region.inputs(L.B);
+    const auto solution = [&](const Zonotope &V) { return step.input(inputs + V); };
     const AbstractionError err = priv_error_loop(
-        before, [&](const Zonotope &V) { return step.input(V); },
-        [&](const Zonotope &guess) { return region.error(over + inputs + guess); });
-    return {inputs + step.input(err.set), err.bound};
+        before, solution, [&](const Zonotope &added) { return region.error(over + added); });
+    return {solution(err.set), err.bound};
 }
 
 } // namespace

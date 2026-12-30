@@ -179,6 +179,17 @@ Interval aux_bounded(const Interval &I, const Zonotope &Z, double tol) {
 }
 
 
+/// Whether the zonotope contains the points p at tol or exactly: the rounded test can miss a point
+/// of the set where the scales are far apart.
+Mask aux_meets_points(const Zonotope &Z, const Tensor &p, double tol) {
+    const Mask within = Z.contains(p, "exact", tol);
+    if (within.all()) {
+        return within;
+    }
+    return Mask(within.tensor().maximum(Z.contains(p, "exact", 0.0).tensor()));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::is_intersecting are wrong.
@@ -279,7 +290,7 @@ Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol t
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
     // 2. a point intersects if the zonotope contains it
-    return contains(p, "exact", tol);
+    return aux_meets_points(*this, p, tol);
 }
 
 } // namespace cora::sets

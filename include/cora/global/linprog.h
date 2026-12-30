@@ -30,9 +30,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <initializer_list>
 #include <limits>
+#include <optional>
 #include <string>
 #include <vector>
+
+#include "cora/global/tensor/tensor.h"
 
 namespace cora {
 
@@ -85,6 +89,16 @@ struct LinProgResult {
 /// default) checks while this thread's backend (not that of a set's tensors) is lean.
 bool linprog_checked();
 
+/// Whether the absolute tolerances of the solver cannot judge the data: a tensor with an entry
+/// above 2^40, or one whose largest entry is below 2^-40.
+bool linprog_badly_scaled(std::initializer_list<Tensor> data);
+
+/// linprog_checked, and under "auto" also true if badly_scaled.
+bool linprog_checked_if(bool badly_scaled);
+
+/// linprog_checked, and under "auto" also for badly scaled data.
+bool linprog_checked_for(std::initializer_list<Tensor> data);
+
 /// The setting in force on this thread, "auto", "on" or "off": its innermost LinProgCheckScope,
 /// else the process default.
 std::string current_linprog_check();
@@ -123,15 +137,16 @@ LinProg linprog_scale_rows(LinProg lp, double keep = 1.0);
 
 // The programs ------------------------------------------------------------------------------------
 
-/// The solver's answer for the minimum of lp. With check (default: linprog_checked) lower, upper,
-/// feasible and empty hold of the program in exact arithmetic, whatever the solver answered, and
-/// data that is not finite (infinite bounds may be) claims nothing; without it they are the answer.
-LinProgResult linprog(const LinProg &lp, bool check = linprog_checked());
+// An unset check: linprog_checked, under "auto" also for data beyond 2^40 or a row below 2^-40
+
+/// The solver's answer for the minimum of lp. With check lower, upper, feasible and empty hold in
+/// exact arithmetic, and data that is not finite claims nothing; without it they are the answer.
+LinProgResult linprog(const LinProg &lp, std::optional<bool> check = std::nullopt);
 
 /// linprog for each of the costs over the constraints of lp (its cost f is not used), one result
 /// per cost; the constraints are prepared (and phase 1 of the simplex method run) once.
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vector<double>> &costs,
-                                   bool check = linprog_checked());
+                                   std::optional<bool> check = std::nullopt);
 
 /// linprog for the functions d'(c + G x) of the directions over the program's points: G (row-major)
 /// has a row per entry of c and lp.n columns; fval, lower and upper include d'c, and the check
@@ -139,7 +154,7 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vec
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> &G,
                                    const std::vector<double> &c,
                                    const std::vector<std::vector<double>> &directions,
-                                   bool check = linprog_checked());
+                                   std::optional<bool> check = std::nullopt);
 
 } // namespace cora
 

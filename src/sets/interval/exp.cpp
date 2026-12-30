@@ -25,6 +25,7 @@
 
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
+#include "sets/interval/private/priv_times.h"
 
 namespace cora::sets {
 
@@ -36,7 +37,8 @@ Interval Interval::exp() const {
     InputChecks checks;
 
     // 1. increasing
-    return with(inf_.exp(), sup_.exp());
+    const auto [lo, hi] = priv_real_ends(inf_.exp(), sup_.exp());
+    return with(lo, hi);
 }
 
 } // namespace cora::sets

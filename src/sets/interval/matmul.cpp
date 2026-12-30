@@ -40,9 +40,9 @@
 #include "cora/sets/interval/interval.h"
 #include "global/format.h"
 #include "sets/interval/private/priv_matmul.h"
+#include "sets/interval/private/priv_times.h"
 
 #include <string>
-#include <utility>
 
 namespace cora::sets {
 
@@ -98,7 +98,8 @@ Interval Interval::matmul(const Tensor &M) const {
     // 1. the product with the matrix
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
     // 2. the interval
-    return from_matrix_bounds(std::move(lo), std::move(hi));
+    const auto [low, high] = priv_real_ends(lo, hi);
+    return from_matrix_bounds(low, high);
 }
 
 } // namespace cora::sets

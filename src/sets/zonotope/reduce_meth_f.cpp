@@ -93,6 +93,20 @@ Tensor aux_merge_shortest(const Tensor &G) {
 }
 
 
+/// The parallelotope P box(P^+ Z), P the generators G (m <= n, n) as columns. With fewer generators
+/// than dimensions Z itself, and flat ones give the box: P P^+ would move the center of Z.
+Zonotope aux_parallelotope(const Zonotope &Z, const Tensor &G) {
+    if (G.shape()[0] < Z.dim()) {
+        return Z;
+    }
+    const Tensor P = G.matrix_transpose();
+    if (P.detach().matrix_rank() < Z.dim()) {
+        return Z.box();
+    }
+    return Z.linear_map(P.pinv()).box().linear_map(P);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::reduce_meth_f are wrong.
@@ -114,7 +128,8 @@ Zonotope Zonotope::reduce_meth_f() const {
         aux_check_inputs(G_);
     }
 
-    // 1. the nonzero generators
+    // 1. the nonzero generators, for products that exist
+    priv_check_products(G_);
     Tensor G = priv_nonzero_generators(G_);
     // 2. no generators: nothing to reduce
     if (G.shape()[0] == 0) {
@@ -124,9 +139,8 @@ Zonotope Zonotope::reduce_meth_f() const {
     while (G.shape()[0] > dim()) {
         G = aux_merge_shortest(G);
     }
-    // 4. the parallelotope P box(P^+ Z), P the generators as columns
-    const Tensor P = G.matrix_transpose();
-    return linear_map(P.pinv()).box().linear_map(P);
+    // 4. the parallelotope of the generators left
+    return aux_parallelotope(*this, G);
 }
 
 } // namespace cora::sets

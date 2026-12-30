@@ -152,7 +152,8 @@ Tensor aux_flags_proved(const ConZonotope &cz, const Tensor &P, double tol) {
 /// offsets.
 Tensor aux_flags_points(const ConZonotope &cz, const Tensor &P, double tol) {
     // up to rounding, checked: only with a proof
-    if (linprog_checked() && distance_beyond_rounding(tol) == 0 && P.numel() > 0) {
+    if (distance_beyond_rounding(tol) == 0 && P.numel() > 0 &&
+        linprog_checked_for({cz.c(), cz.generators(), cz.A(), P})) {
         return aux_flags_proved(cz, P, tol);
     }
     const ConZonotope compacted = priv_compact(cz);
@@ -237,7 +238,8 @@ Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_a
     }
 
     // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, p);
+    const double tol =
+        tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, p), tol_arg, {c_, generators()});
 
     // 2. the shape of the flags: that of the points
     Shape batch = p.shape();
@@ -260,7 +262,8 @@ bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol
     }
 
     // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, S);
+    const double tol =
+        tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, S), tol_arg, {c_, generators()});
 
     // 2. a convex set holds a zonotope exactly if it holds its corners
     return aux_contains_points(*this, S.compact().corners().matrix_transpose(), tol);
@@ -274,7 +277,8 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
     }
 
     // 1. the tolerance, of finite data only
-    const double tol = priv_finite_tol(tol_arg, c_.dtype(), *this, I);
+    const double tol =
+        tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, I), tol_arg, {c_, generators()});
     // 2. an interval is the zonotope of its axes
     const Zonotope Z = I.zonotope();
     // 3. it holds the corners of the interval

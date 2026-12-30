@@ -42,6 +42,15 @@ std::vector<Operand> aux_operands(const LinParamInputs &in) {
     return operands;
 }
 
+/// The operands of a mixed series: also A and the two orders.
+std::vector<Operand> aux_operands(const LinParamMixedProblem &problem) {
+    std::vector<Operand> operands = aux_operands(problem.inputs);
+    operands.push_back({"A", Wire(MatZonotope(problem.A).to_json(), "")});
+    operands.push_back({"taylorTerms", problem.taylor_terms});
+    operands.push_back({"intermediateTerms", problem.intermediate_terms});
+    return operands;
+}
+
 /// The three sets and the mapping of a reply.
 LinParamInputAnswer aux_answer(const Reply &r) {
     return {r.get<Zonotope>("Z"), r.get<Zonotope>("trans"), r.get<Zonotope>("correction"),
@@ -60,12 +69,12 @@ LinParamInputAnswer lin_param_input(const LinParamInputProblem &problem) {
     return aux_answer(ask("linParamSys.inputSeries", operands));
 }
 
-LinParamInputAnswer lin_param_input_varying(const LinParamVaryingProblem &problem) {
-    std::vector<Operand> operands = aux_operands(problem.inputs);
-    operands.push_back({"A", Wire(MatZonotope(problem.A).to_json(), "")});
-    operands.push_back({"taylorTerms", problem.taylor_terms});
-    operands.push_back({"intermediateTerms", problem.intermediate_terms});
-    return aux_answer(ask("linParamSys.inputSeriesVarying", operands));
+LinParamInputAnswer lin_param_input_varying(const LinParamMixedProblem &problem) {
+    return aux_answer(ask("linParamSys.inputSeriesVarying", aux_operands(problem)));
+}
+
+LinParamInputAnswer lin_param_input_const(const LinParamMixedProblem &problem) {
+    return aux_answer(ask("linParamSys.inputSeriesConst", aux_operands(problem)));
 }
 
 LinParamInputAnswer lin_param_input_supplied(const LinParamSuppliedProblem &problem) {

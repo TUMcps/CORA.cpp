@@ -40,6 +40,11 @@ Tensor priv_keep_nan(const Tensor &a, const Tensor &b, const Tensor &c, const Te
 std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
                                      const Tensor &b_sup);
 
+/// The bounds of a result of finite numbers that overflowed: a lower end +Inf is the largest
+/// double and an upper end -Inf its negative, so that no product or quotient of the interval is
+/// computed from an infinity that is none.
+std::pair<Tensor, Tensor> priv_real_ends(const Tensor &lo, const Tensor &hi);
+
 /// priv_times with a corner 0 * Inf kept as NaN.
 std::pair<Tensor, Tensor> priv_times_nan(const Tensor &a_inf, const Tensor &a_sup,
                                          const Tensor &b_inf, const Tensor &b_sup);

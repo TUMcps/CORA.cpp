@@ -161,7 +161,7 @@ Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol
     // 1. method
     const std::string method = method_arg.value_or("zeros");
     // 2. tolerance
-    const double tol = resolve_tol(tol_arg, c_.dtype());
+    const double tol = tol_of_data(resolve_tol(tol_arg, c_.dtype()), tol_arg, {G_});
     // 3. aligned generators are kept as they are
     if (method == "aligned") {
         return *this;
