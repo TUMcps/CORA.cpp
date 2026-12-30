@@ -124,7 +124,7 @@ int main() {
 }
 ```
 
-A neural network from an ONNX file and a property from a VNN-LIB file (needs `pip install onnx`):
+A neural network from an ONNX file and a property from a VNN-LIB file (needs `pip install onnx onnxruntime torch`):
 
 ```python
 import cora
