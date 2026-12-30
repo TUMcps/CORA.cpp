@@ -66,7 +66,7 @@ of its rounding to a radius or an offset. Only the bounds that decide have it, i
 copies (float32) choose slopes and multipliers, which may be any numbers.
 
 **Status.** The last column names the theorem of CORALean that a row rests on (`outward...` in
-`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-21a1ecfc9` on). The
+`NN/Theorems`, `SumTree...` in `Global/Float`; from the tag `oracle-20261230-8e53cf94a` on). The
 theorems are about this model of the code, not about its tensors:
 - a product, sum or quotient `x` is computed with an error of at most `u |x| + t`;
 - sums are taken in any order;
@@ -76,7 +76,7 @@ theorems are about this model of the code, not about its tensors:
 
 The link from the code to the model is tested, not proven: `test_neural_network_outward_formulas`
 compares each bound with its formula in rational arithmetic, and the steps are checked on exact
-points. Rows with "by hand" have a derivation, but no theorem yet: the multipliers of affine-bab.
+points. One row has a derivation "by hand", but no theorem: half the chord's offset in affine-bab.
 
 The formulas (`priv_outward.h`, `priv_outward_rows.h`) are for networks of ReLUs and products, in the
 boundings `zonotope`, `conzonotope` and `zonotope-alpha`. For another activation, `dual_certificate`,
@@ -172,7 +172,9 @@ child empty.
 the backward pass, which has lost `E` (the table above), plus `abs(A)_1`: so
 `w = up(2 E + w')`, `w' = e(n + 6, abs(value) + 2 abs(A)_1; 2 n)`. The row needs its lower side alone,
 where the pass's loss counts already: `w_0 = up(w' + e(2, abs(center) + abs(b); 2))`. The split
-neuron's own factor is replaced by its form of `z`, `ratio` its coefficient.
+neuron's own factor is replaced by its form of `z`, `ratio` its coefficient. The theorems of this
+paragraph are `outwardAffineForm_holds` (`w`), `outwardAffineRowDistance_holds` (`w_0`),
+`outwardSubstitution_holds` (the replaced factor) and `outwardAffineRoot_le` (the root without splits).
 
 Two assumptions go beyond the model above and are not checked by the code:
 - gradual underflow: sums and differences that are multiplied afterwards (`p - q`, `l - c`, `c - h`,
@@ -185,8 +187,8 @@ Two assumptions go beyond the model above and are not checked by the code:
 | Step | Computed | Bound of the rounding | Theorem |
 |---|---|---|---|
 | half the chord's offset `h` | `o_h / 2`, `o_h` with the line's `e` added | none: the line's underflow uses at most a quarter of the `4 N t` in `e`, and the halving loses at most `t / 2` | by hand |
-| a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + 4 t sum(abs(A)_1 + w) + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself; `4 t` for a ratio that is flushed to zero | by hand |
-| an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack | by hand |
+| a node's value at multipliers `p, q >= 0`, depth `D` | `c_0 + p b_0 + q b_1 - abs(r)_1` | less `up((p + q + abs(ratio)) w + w_0 + 4 t sum(abs(A)_1 + w) + e(2 (n + D + 16), M; (n + 4) (D + 1)))`; `M` the sizes of all terms, also `(p + q + abs(ratio)) (abs(c) + abs(A)_1 + w)`, as the ratio is a quotient itself; `4 t` for a ratio that is flushed to zero | `outwardAffineNode_le` |
+| an empty side | `b > a_1` | only if `b > up(a_1 + w + e(n + 3, abs(c) + abs(l) + abs(h); 3))`, no absolute slack | `outwardEmptySide` |
 
 **Not in the table yet:** the softmax's upper line (`crown_softmax_lse`), a product's planes
 (`crown_product_steps`), the image that a layer reads of its source's interval, and the smooth
