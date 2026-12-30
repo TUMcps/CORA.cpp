@@ -179,7 +179,8 @@ RULE = ("A test certifies a row (status oracle) only if the oracle operations th
         "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 "
         "Extended certificates, counted as such and marked: `reals` (the theorem is about the "
         "definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a "
-        "theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is "
+        "theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), "
+        "`constructor` (the object is "
         "CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off "
         "or rearranged, compared with CORALean's answer; nothing to prove).")
 
