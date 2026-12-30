@@ -6,9 +6,8 @@
 // separates a set on either side of the hyperplane (CORALean tests both halves of the row).
 //
 // potOut of boxes under a box invariant is the oracle's `location.potOut`, bit for bit the bounds:
-// the sets in the ranges cut, the last one dropped if it is cut to nothing (`Location.potOut`,
-// `Location.potOut_outer`). Boxes only; a last set outside the ranges always meets the invariant
-// here, since the oracle would drop one that does not and CORA.cpp keeps it.
+// the sets in the ranges cut, the last one dropped if it misses the invariant, in a range
+// or not (`Location.potOut`, `Location.potOut_outer`). Boxes only.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
@@ -120,15 +119,11 @@ void aux_pot_out(test::oracle::Random &rnd) {
         }
         const Polytope inv(Tensor::from_data(rows, {2 * n, n}), Tensor::ones({2 * n}));
         const Location loc("l", inv, {}, LinearSys(Tensor::zeros({n, n})));
-        // every second set in the middle misses the invariant, the last one where it is cut
-        bool last_cut = false;
-        for (const auto &range : cut) {
-            last_cut = last_cut || range[1] == 3;
-        }
+        // every third set of the others misses the invariant, every second time the last one
         std::vector<Set> R;
         std::vector<double> lo(static_cast<std::size_t>(4 * n)), up(lo.size());
         for (int k = 0; k < 4; ++k) {
-            const bool meets = k == 3 ? !(last_cut && trial % 2 == 0) : (k + trial) % 3 != 0;
+            const bool meets = k == 3 ? trial % 4 < 2 : (k + trial) % 3 != 0;
             const Interval I = aux_box(rnd, n, meets);
             R.emplace_back(I);
             for (std::size_t j = 0; j < std::size_t(n); ++j) {

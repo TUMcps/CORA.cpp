@@ -4751,7 +4751,7 @@
   "specification/specification/robustness": "points inside an untimed safe or unsafe halfspace polytope without equalities, to a relative 2^-30; not the distance from outside, time windows or trajectories",
   "nn/layers/evaluateTaylm": "linear, ReLU, sigmoid and tanh layers at order 1, ReLU at singh also at order 2",
   "nn/neuralNetwork/refine": "which neurons are chosen is compared bit for bit, not proven; the theorem bounds the change",
-  "hybridDynamics/location/potOut": "box sets under a box invariant; a last set outside the ranges and outside the invariant is kept by CORA.cpp and dropped by the oracle",
+  "hybridDynamics/location/potOut": "box sets under a box invariant",
   "specification/specification/inverse": "two or more unsafe halfspace polytopes without equalities; the other cases only convert",
   "nn/layers/findRegionPolys": "ReLU only",
   "coracpp/neuralNetwork/elementary_activations": "the values of sigmoid, tanh, exp, sin, cos, reciprocal and cube and their derivatives; not the softplus, root and inverse layers",
