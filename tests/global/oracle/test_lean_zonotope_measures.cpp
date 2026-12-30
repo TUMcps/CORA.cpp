@@ -1,6 +1,6 @@
 // test_lean_zonotope_measures - exact_plus, is_bounded, is_full_dim, isequal, norm, enclose_points,
 //
-// enclose_many, lift and the approx is_intersecting of Zonotope against the CORALean oracle
+// enclose_many, lift, hausdorff_distance_to_box and the approx is_intersecting of Zonotope against the CORALean oracle
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -16,6 +16,7 @@
 // ORACLE: contSet/@zonotope/enclosePoints.m
 // ORACLE: contSet/@zonotope/encloseMany.m
 // ORACLE: contSet/@zonotope/lift_.m
+// ORACLE: contSet/@zonotope/dH2box.m
 // ORACLE: contSet/@contSet/isequal.m
 // ORACLE: contSet/@contSet/norm.m
 // ORACLE: contSet/@contSet/norm_.m
@@ -48,6 +49,21 @@ int main() {
         return 0;
     }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 200}};
+
+    // the bounds 'naive', 'wgreedy' and 'wopt': the oracle gives the square under the root
+    oracle::run("zonotope.dH2box", [&](oracle::Random &rnd) {
+        for (const auto &[n, m] : sizes) {
+            const Zonotope Z = rnd.zonotope(n, m);
+            for (const auto &[method, factor] :
+                 {std::pair{"naive", 1.0}, {"wgreedy", 2.0}, {"wopt", 2.0}}) {
+                const double sq =
+                    lean::ask("zonotope.dH2box", {{"Z", lean::Zonotope(Z)}, {"method", method}})
+                        .get<double>("sq");
+                oracle::check(Z.hausdorff_distance_to_box(method),
+                              Tensor::from_data({factor * std::sqrt(sq)}, {}));
+            }
+        }
+    });
 
     oracle::run("zonotope.exactPlus", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {

@@ -1,5 +1,5 @@
 {
- "coralean_commit": "d2b362287b88478a65a3418de8a2faf10cb0c388",
+ "coralean_commit": "84c853321aace842464e3fc0b699cfa2ac092798",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -164,6 +164,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -1596,6 +1597,7 @@
     "contSet/zonotope/generators",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -2403,6 +2405,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -3407,9 +3410,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_empty_set.cpp"
    ],
    "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
     "contSet/emptySet/volume_"
    ]
   },
@@ -5112,9 +5118,12 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_fullspace_sets.cpp"
    ],
    "rows": [
+    "contSet/contSet/volume",
+    "contSet/contSet/volume_",
     "contSet/fullspace/fullspace",
     "contSet/fullspace/volume_"
    ]
@@ -5206,6 +5215,9 @@
     "tests/global/oracle/test_lean_system_derivatives.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
     "contDynamics/nonlinDASys/getfcn",
     "contDynamics/nonlinParamSys/getfcn",
     "contDynamics/nonlinearSys/getfcn",
@@ -6103,9 +6115,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_boundary_point.cpp"
    ],
    "rows": [
+    "contSet/contSet/boundaryPoint",
     "contSet/interval/boundaryPoint"
    ]
   },
@@ -6145,6 +6159,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -6161,9 +6176,11 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_capsule.cpp"
+    "tests/global/oracle/test_lean_capsule.cpp",
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp"
    ],
    "rows": [
+    "contSet/contSet/capsule",
     "contSet/interval/capsule"
    ]
   },
@@ -6497,9 +6514,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_elementary.cpp"
    ],
    "rows": [
+    "contSet/contSet/ellipsoid",
     "contSet/interval/ellipsoid"
    ]
   },
@@ -6560,9 +6579,11 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_enclose_points.cpp"
    ],
    "rows": [
+    "contSet/contSet/enclosePoints",
     "contSet/interval/enclosePoints"
    ]
   },
@@ -7685,11 +7706,13 @@
    ],
    "status": "proven",
    "tests": [
+    "tests/global/oracle/test_lean_cont_set_dispatch.cpp",
     "tests/global/oracle/test_lean_interval_representsa.cpp"
    ],
    "rows": [
     "contSet/contSet/representsa",
     "contSet/contSet/representsa_",
+    "contSet/contSet/representsa_emptyObject",
     "contSet/interval/representsa_"
    ]
   },
@@ -8577,7 +8600,8 @@
     "tests/global/oracle/test_lean_interval_matrix_infimum.cpp"
    ],
    "rows": [
-    "others/intervalMatrix/infimum"
+    "others/intervalMatrix/infimum",
+    "others/intervalMatrix/interval"
    ]
   },
   "intervalMatrix.matZonotope": {
@@ -9793,6 +9817,8 @@
     "contDynamics/linParamSys/initReach",
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/initReach",
     "contDynamics/nonlinParamSys/post"
    ]
@@ -9898,6 +9924,8 @@
    "rows": [
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/post"
    ]
   },
@@ -9990,7 +10018,10 @@
    ],
    "rows": [
     "contDynamics/linProbSys/initReach",
-    "contDynamics/linProbSys/post"
+    "contDynamics/linProbSys/post",
+    "contDynamics/linProbSys/priv_inputSolution",
+    "contDynamics/linProbSys/priv_pexpm",
+    "contDynamics/linProbSys/priv_tie"
    ]
   },
   "linProbSys.step": {
@@ -10011,7 +10042,10 @@
    ],
    "rows": [
     "contDynamics/linProbSys/initReach",
-    "contDynamics/linProbSys/post"
+    "contDynamics/linProbSys/post",
+    "contDynamics/linProbSys/priv_inputSolution",
+    "contDynamics/linProbSys/priv_pexpm",
+    "contDynamics/linProbSys/priv_tie"
    ]
   },
   "linearARX.build": {
@@ -10266,6 +10300,7 @@
     "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
     "contDynamics/linearSys/reachBackward"
    ]
   },
@@ -10285,6 +10320,7 @@
     "tests/global/oracle/test_lean_linear_sys_reach_backward.cpp"
    ],
    "rows": [
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
     "contDynamics/linearSys/reachBackward"
    ]
   },
@@ -11057,7 +11093,9 @@
     "contDynamics/linearSys/affineSolution",
     "contDynamics/linearSys/homogeneousSolution",
     "contDynamics/linearSys/particularSolution_constant",
-    "contDynamics/linearSys/particularSolution_timeVarying"
+    "contDynamics/linearSys/particularSolution_timeVarying",
+    "contDynamics/linearSys/priv_curvatureInput",
+    "contDynamics/linearSys/priv_curvatureState"
    ]
   },
   "linearSys.taylorMatrices": {
@@ -11452,6 +11490,45 @@
     "contDynamics/nonlinearSysDT/falsify"
    ]
   },
+  "linearSysDT.observeCzn": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
+   "lean": [
+    "LinearSysDT.observeCznCoraFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.LinearSysDT.observeCznCoraFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp"
+   ],
+   "rows": [
+    "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
+    "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
+    "contDynamics/linearSysDT/priv_observe_FRadA",
+    "contDynamics/linearSysDT/priv_observe_FRadB",
+    "contDynamics/linearSysDT/priv_observe_FRadC",
+    "contDynamics/linearSysDT/priv_observe_HinfG",
+    "contDynamics/linearSysDT/priv_observe_NomG",
+    "contDynamics/linearSysDT/priv_observe_PRadA",
+    "contDynamics/linearSysDT/priv_observe_PRadB",
+    "contDynamics/linearSysDT/priv_observe_PRadC",
+    "contDynamics/linearSysDT/priv_observe_PRadD",
+    "contDynamics/linearSysDT/priv_observe_PRadE",
+    "contDynamics/linearSysDT/priv_observe_intersectionFree",
+    "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
+    "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
+    "contDynamics/linearSysDT/priv_observe_volMinB"
+   ]
+  },
   "linearSysDT.observeInterval": {
    "handler": "src/CORALean/Examples/Oracle/Ops/LinearSysDTOps.lean: handleLinearSysDTOp",
    "lean": [
@@ -11469,7 +11546,11 @@
    ],
    "rows": [
     "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
     "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -11483,6 +11564,7 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
     "contDynamics/linearSysDT/priv_observe_volMinB"
    ]
   },
@@ -11503,7 +11585,11 @@
    ],
    "rows": [
     "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
     "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -11517,6 +11603,7 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
     "contDynamics/linearSysDT/priv_observe_volMinB"
    ]
   },
@@ -11537,7 +11624,11 @@
    ],
    "rows": [
     "contDynamics/contDynamics/observe_stripBased",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I",
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II",
     "contDynamics/linearSysDT/executeObserver",
+    "contDynamics/linearSysDT/priv_observe_CZN_A",
+    "contDynamics/linearSysDT/priv_observe_CZN_B",
     "contDynamics/linearSysDT/priv_observe_FRadA",
     "contDynamics/linearSysDT/priv_observe_FRadB",
     "contDynamics/linearSysDT/priv_observe_FRadC",
@@ -11551,6 +11642,7 @@
     "contDynamics/linearSysDT/priv_observe_intersectionFree",
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive",
     "contDynamics/linearSysDT/priv_observe_interval",
+    "contDynamics/linearSysDT/priv_observe_volMinA",
     "contDynamics/linearSysDT/priv_observe_volMinB"
    ]
   },
@@ -12017,6 +12109,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -12126,6 +12219,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -14463,6 +14557,7 @@
     "contDynamics/nonlinDASys/linReach",
     "contDynamics/nonlinDASys/linReach_adaptive",
     "contDynamics/nonlinDASys/post",
+    "contDynamics/nonlinDASys/priv_abstractionError_adaptive",
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt",
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp",
     "contDynamics/nonlinDASys/reach_adaptive",
@@ -14513,6 +14608,8 @@
    "rows": [
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/linearize",
     "contDynamics/nonlinParamSys/post"
    ]
@@ -14536,6 +14633,8 @@
    "rows": [
     "contDynamics/linParamSys/initReach_inputDependence",
     "contDynamics/linParamSys/post",
+    "contDynamics/linParamSys/priv_dependentHomSol",
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix",
     "contDynamics/nonlinParamSys/post"
    ]
   },
@@ -14923,6 +15022,7 @@
    ],
    "rows": [
     "contDynamics/contDynamics/linReachInner",
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint",
     "contDynamics/linearSys/reachBackward",
     "contDynamics/nonlinearSys/reachInner"
    ]
@@ -15512,6 +15612,7 @@
     "contDynamics/nonlinearSysDT/executeObserver",
     "contDynamics/nonlinearSysDT/priv_observe_FRadA",
     "contDynamics/nonlinearSysDT/priv_observe_FRadB",
+    "contDynamics/nonlinearSysDT/priv_observe_volMinA",
     "contDynamics/nonlinearSysDT/priv_observe_volMinB"
    ]
   },
@@ -17780,6 +17881,26 @@
    "rows": [
     "contSet/contSet/empty",
     "contSet/polygon/empty",
+    "contSet/polygon/lift_"
+   ]
+  },
+  "polygon.getRegions": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.Polygon.getRegions"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Polygon.getRegions_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polygon.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/getRegions",
     "contSet/polygon/lift_"
    ]
   },
@@ -21389,11 +21510,16 @@
   },
   "stl.getTimes": {
    "handler": "src/CORALean/Examples/Oracle/Ops/StlOps.lean: handleStlOp",
-   "lean": [],
-   "theorems": [],
-   "status": "unproven",
-   "note": "the oracle computes the times inline (`aux_times`); no theorem about them",
-   "missing": "the oracle computes the times inline (`aux_times`); no theorem about them",
+   "lean": [
+    "STL.Tree.getTimesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.STL.Tree.satisfies_iff_of_getTimesFloat",
+     "states": "preserves satisfaction"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_spec_stl.cpp"
    ],
@@ -23580,6 +23706,7 @@
     "contSet/zonoBundle/zonoBundle",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -24277,6 +24404,7 @@
     "contSet/zonotope/generators",
     "contSet/zonotope/zonotope",
     "others/matPolytope/matPolytope",
+    "others/matPolytope/vertices",
     "others/matZonotope/matZonotope"
    ]
   },
@@ -24490,6 +24618,36 @@
    "rows": [
     "contSet/contSet/cubMap",
     "contSet/zonotope/cubMap"
+   ]
+  },
+  "zonotope.dH2box": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
+   "lean": [
+    "Float.Zonotope.hausdorffDistBoxNaiveSq",
+    "Float.Zonotope.hausdorffDistBoxGreedySq",
+    "Float.Zonotope.hausdorffDistBoxOptSq"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Zonotope.hausdorffDistBoxNaiveSq_ge",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.hausdorffDistBoxGreedySq_ge",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Zonotope.hausdorffDistBoxOptSq_ge",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs the square of the bound of the method; its root (twice it for wgreedy and wopt) bounds the distance from the box to the zonotope",
+   "tests": [
+    "tests/global/oracle/test_lean_zonotope_measures.cpp"
+   ],
+   "rows": [
+    "contSet/zonotope/dH2box"
    ]
   },
   "zonotope.dominantDirections": {
@@ -25061,9 +25219,16 @@
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/mtimes",
@@ -25182,10 +25347,17 @@
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
     "tests/global/oracle/test_lean_cont_set_generic.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp",
     "tests/global/oracle/test_lean_linear_sys_float_step.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/decompose",
     "contSet/contSet/eq",
     "contSet/contSet/mtimes",
@@ -25324,9 +25496,16 @@
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/plus",
     "contSet/zonotope/plus",
     "coracpp/linearSys/block_ops",
@@ -25425,9 +25604,16 @@
     "tests/global/oracle/test_lean_backend.cpp",
     "tests/global/oracle/test_lean_block_ops.cpp",
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_getfcn.cpp",
     "tests/global/oracle/test_lean_linear_reset_evaluate.cpp"
    ],
    "rows": [
+    "contDynamics/linParamSys/getfcn",
+    "contDynamics/linProbSys/getfcn",
+    "contDynamics/linearSys/getfcn",
+    "contDynamics/nonlinDASys/getfcn",
+    "contDynamics/nonlinParamSys/getfcn",
+    "contDynamics/nonlinearSys/getfcn",
     "contSet/contSet/plus",
     "contSet/zonotope/plus",
     "coracpp/linearSys/block_ops",
@@ -27782,6 +27968,20 @@
      "certified": true,
      "kind": "constructor"
     },
+    "others/matPolytope/vertices": {
+     "ops": [
+      "capsule.build",
+      "conZonotope.build",
+      "ellipsoid.build",
+      "interval.build",
+      "matPolytope.build",
+      "matZonotope.build",
+      "zonoBundle.build",
+      "zonotope.build"
+     ],
+     "certified": true,
+     "kind": "constructor"
+    },
     "others/matZonotope/matZonotope": {
      "ops": [
       "capsule.build",
@@ -28134,11 +28334,46 @@
     "capsule.lift",
     "capsule.volume",
     "conZonotope.lift",
+    "emptySet.volume",
+    "fullspace.volume",
+    "interval.boundaryPoint",
+    "interval.capsule",
+    "interval.ellipsoid",
+    "interval.enclosePoints",
+    "interval.representsa",
     "interval.volume",
     "zonotope.lift"
    ],
    "certified": true,
    "rows": {
+    "contSet/contSet/boundaryPoint": {
+     "ops": [
+      "interval.boundaryPoint"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/capsule": {
+     "ops": [
+      "interval.capsule"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/ellipsoid": {
+     "ops": [
+      "interval.ellipsoid"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/contSet/enclosePoints": {
+     "ops": [
+      "interval.enclosePoints"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contSet/contSet/lift": {
      "ops": [
       "capsule.lift",
@@ -28157,19 +28392,32 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contSet/contSet/representsa_emptyObject": {
+     "ops": [
+      "interval.representsa"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contSet/contSet/volume": {
      "ops": [
       "capsule.volume",
+      "emptySet.volume",
+      "fullspace.volume",
       "interval.volume"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "contSet/contSet/volume_": {
      "ops": [
       "capsule.volume",
+      "emptySet.volume",
+      "fullspace.volume",
       "interval.volume"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -29516,27 +29764,76 @@
   },
   "tests/global/oracle/test_lean_getfcn.cpp": {
    "ops": [
-    "global.expr:points"
+    "global.expr:points",
+    "zonotope.mtimes",
+    "zonotope.mtimesInterval",
+    "zonotope.plus",
+    "zonotope.plusBox"
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linParamSys/getfcn": {
+     "ops": [
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/getfcn": {
+     "ops": [
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSys/getfcn": {
+     "ops": [
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contDynamics/nonlinDASys/getfcn": {
      "ops": [
-      "global.expr:points"
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
      ],
      "certified": true,
      "kind": "rounded"
     },
     "contDynamics/nonlinParamSys/getfcn": {
      "ops": [
-      "global.expr:points"
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
      ],
      "certified": true,
      "kind": "rounded"
     },
     "contDynamics/nonlinearSys/getfcn": {
      "ops": [
-      "global.expr:points"
+      "global.expr:points",
+      "zonotope.mtimes",
+      "zonotope.mtimesInterval",
+      "zonotope.plus",
+      "zonotope.plusBox"
      ],
      "certified": true,
      "kind": "rounded"
@@ -30855,6 +31152,13 @@
    "certified": true,
    "rows": {
     "others/intervalMatrix/infimum": {
+     "ops": [
+      "intervalMatrix.infimum"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "others/intervalMatrix/interval": {
      "ops": [
       "intervalMatrix.infimum"
      ],
@@ -32315,6 +32619,30 @@
      ],
      "certified": true,
      "kind": "rounded"
+    },
+    "contDynamics/linProbSys/priv_inputSolution": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/priv_pexpm": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linProbSys/priv_tie": {
+     "ops": [
+      "linProbSys.noiseCovariance",
+      "linProbSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -32423,6 +32751,7 @@
   },
   "tests/global/oracle/test_lean_linear_sys_dt_observe.cpp": {
    "ops": [
+    "linearSysDT.observeCzn",
     "linearSysDT.observeInterval",
     "linearSysDT.observePropagation",
     "linearSysDT.observeStripBased"
@@ -32431,6 +32760,27 @@
    "rows": {
     "contDynamics/contDynamics/observe_stripBased": {
      "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_I": {
+     "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/contDynamics/priv_observe_intersectionMethod_II": {
+     "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32440,6 +32790,27 @@
     },
     "contDynamics/linearSysDT/executeObserver": {
      "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/priv_observe_CZN_A": {
+     "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/priv_observe_CZN_B": {
+     "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32449,6 +32820,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_FRadA": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32458,6 +32830,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_FRadB": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32467,6 +32840,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_FRadC": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32476,6 +32850,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_HinfG": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32485,6 +32860,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_NomG": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32494,6 +32870,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadA": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32503,6 +32880,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadB": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32512,6 +32890,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadC": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32521,6 +32900,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadD": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32530,6 +32910,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_PRadE": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32539,6 +32920,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_intersectionFree": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32548,6 +32930,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_intersectionFreeAdaptive": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32557,6 +32940,17 @@
     },
     "contDynamics/linearSysDT/priv_observe_interval": {
      "ops": [
+      "linearSysDT.observeCzn",
+      "linearSysDT.observeInterval",
+      "linearSysDT.observePropagation",
+      "linearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSysDT/priv_observe_volMinA": {
+     "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32566,6 +32960,7 @@
     },
     "contDynamics/linearSysDT/priv_observe_volMinB": {
      "ops": [
+      "linearSysDT.observeCzn",
       "linearSysDT.observeInterval",
       "linearSysDT.observePropagation",
       "linearSysDT.observeStripBased"
@@ -32745,6 +33140,15 @@
    ],
    "certified": true,
    "rows": {
+    "contDynamics/linearSys/priv_reach_backward_AE_timepoint": {
+     "ops": [
+      "linearSys.backReachPoint",
+      "linearSys.backReachRows",
+      "nonlinearSys.innerBoxHeld"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contDynamics/linearSys/reachBackward": {
      "ops": [
       "linearSys.backReachPoint",
@@ -32890,6 +33294,20 @@
      "kind": "rounded"
     },
     "contDynamics/linearSys/particularSolution_timeVarying": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSys/priv_curvatureInput": {
+     "ops": [
+      "linearSys.stepSolutions"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linearSys/priv_curvatureState": {
      "ops": [
       "linearSys.stepSolutions"
      ],
@@ -35800,6 +36218,13 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contDynamics/nonlinDASys/priv_abstractionError_adaptive": {
+     "ops": [
+      "nonlinDASys.reach"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contDynamics/nonlinDASys/reach_adaptive": {
      "ops": [
       "nonlinDASys.reach"
@@ -35999,6 +36424,13 @@
      "kind": "rounded"
     },
     "contDynamics/nonlinearSysDT/priv_observe_FRadB": {
+     "ops": [
+      "nonlinearSysDT.observeStripBased"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/nonlinearSysDT/priv_observe_volMinA": {
      "ops": [
       "nonlinearSysDT.observeStripBased"
      ],
@@ -36694,6 +37126,26 @@
      "kind": "rounded"
     },
     "contDynamics/linParamSys/post": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linParamSys/priv_dependentHomSol": {
+     "ops": [
+      "linParamSys.initReachInputDependence",
+      "linParamSys.reachConst",
+      "nonlinParamSys.linearize",
+      "nonlinParamSys.step"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contDynamics/linParamSys/priv_highOrderMappingMatrix": {
      "ops": [
       "linParamSys.initReachInputDependence",
       "linParamSys.reachConst",
@@ -37495,6 +37947,7 @@
     "polygon.contains",
     "polygon.convHull",
     "polygon.empty",
+    "polygon.getRegions",
     "polygon.interval",
     "polygon.isBounded",
     "polygon.isConvex",
@@ -37599,6 +38052,13 @@
      "certified": true,
      "kind": "rounded"
     },
+    "contSet/polygon/getRegions": {
+     "ops": [
+      "polygon.getRegions"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
     "contSet/polygon/interval": {
      "ops": [
       "polygon.interval"
@@ -37646,6 +38106,7 @@
       "polygon.contains",
       "polygon.convHull",
       "polygon.empty",
+      "polygon.getRegions",
       "polygon.interval",
       "polygon.isBounded",
       "polygon.isConvex",
@@ -40610,7 +41071,7 @@
     "stl.times",
     "stl.until"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "specification/stl/and": {
      "ops": [
@@ -40686,7 +41147,8 @@
      "ops": [
       "stl.getTimes"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "specification/stl/getVariables": {
      "ops": [
@@ -42656,6 +43118,7 @@
   },
   "tests/global/oracle/test_lean_zonotope_measures.cpp": {
    "ops": [
+    "zonotope.dH2box",
     "zonotope.encloseMany",
     "zonotope.enclosePoints",
     "zonotope.exactPlus",
@@ -42685,6 +43148,13 @@
     "contSet/contSet/norm_": {
      "ops": [
       "zonotope.norm"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    },
+    "contSet/zonotope/dH2box": {
+     "ops": [
+      "zonotope.dH2box"
      ],
      "certified": true,
      "kind": "rounded"

@@ -26,6 +26,7 @@
 // ORACLE: contSet/@polygon/polytope.m
 // ORACLE: contSet/@polygon/interval.m
 // ORACLE: contSet/@polygon/splitIntoConvexSets.m
+// ORACLE: contSet/@polygon/getRegions.m
 // ORACLE: contSet/@polygon/supportFunc_.m
 // ORACLE: contSet/@polygon/contains_.m
 // ORACLE: contSet/@polygon/isIntersecting_.m
@@ -168,6 +169,23 @@ int main() {
         const Polygon A = aux_polygon(rnd, 3);
         aux_check("splitIntoConvexSets", A.split_into_convex_sets(),
                   lean::Polygon(A).split_into_convex_sets());
+    });
+    // pieces in a row, some overlapping and some apart; the last one joins the two before it
+    oracle::run("polygon.getRegions", [](oracle::Random &rnd) {
+        const Tensor square = Tensor::from_data({0, 0, 1, 0, 1, 1, 0, 1}, {4, 2});
+        std::vector<Polytope> pieces;
+        for (const double x : {5.0, 0.0, 9.0, 0.5, 5.75, 11.0, 1.25, 20.0, 30.0, 31.5, 30.75}) {
+            const double dy = rnd.uniform(-0.125, 0.125);
+            pieces.emplace_back(square + Tensor::from_data({x, dy}, {2}));
+        }
+        const Polygon A(pieces);
+        const std::vector<Polygon> mine = A.get_regions();
+        const std::vector<lean::Reply> theirs =
+            lean::ask("polygon.getRegions", {{"pgon", lean::Polygon(A)}}).list("regions");
+        test::check(mine.size() == theirs.size(), "getRegions: as many regions");
+        for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i) {
+            aux_check("getRegions", mine[i].pieces(), theirs[i].get<lean::Polygon>("pgon").pieces());
+        }
     });
     // the support bound along several directions
     oracle::run("polygon.supportFunc", [](oracle::Random &rnd) {
