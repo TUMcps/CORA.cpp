@@ -53,6 +53,11 @@ void run(const std::string &b) {
         form = form && stl_test::is_sampled(s);
     }
     check(form, b + ": the form of sampled time");
+    // G[0, 1] over a release from 0: the second operand holds over the first step on every branch
+    const Stl below = x[0] < 0.0, above = x[0] > 0.0;
+    const Stl gr = below.release(above, one).globally(one).sampled_time(1);
+    check(gr.kind() == StlKind::and_ && gr.lhs().isequal(above.globally(one)),
+          b + ": G over R, " + gr.to_string());
     // tables of the predicates decide parts on the way
     const Stl h = p.globally(StlInterval(0, 2)).assign_identifiers().first;
     const Stl d = h.sampled_time(1, StlNnf::compute, {{Kleene::true_, Kleene::true_}});
