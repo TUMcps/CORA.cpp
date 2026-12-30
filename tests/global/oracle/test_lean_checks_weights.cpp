@@ -113,7 +113,7 @@ void aux_copy(oracle::Random &rnd) {
     for (const auto &sizes : {std::vector<int64_t>{3, 2}, {4, 5, 3}}) {
         const NeuralNetwork nn = aux_chain(rnd, sizes);
         // the copy is what is checked
-        const NeuralNetwork copy = nn; // NOLINT(performance-unnecessary-copy-initialization)
+        const NeuralNetwork copy = nn; // NOLINT(performance-unnecessary-copy-initialization): copy
         for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
             const std::vector<double> w = nn.pairs().layers[k].W.data();
             std::vector<double> w2 = copy.pairs().layers[k].W.data();
