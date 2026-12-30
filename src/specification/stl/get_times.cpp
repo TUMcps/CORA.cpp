@@ -3,9 +3,9 @@
 // The formula walks from time 0. next shifts the time, a window operator (finally, globally, until,
 // release) turns it into a window (the sum of the windows), and & and | without identifier pass it
 // on. The left operand of until and release holds from 0 to the witness, so it has the window
-// [0, b]; CORA takes [a, b] there too and misses the times before a. Every identified non-temporal part records the time it is looked at: as a point while no
-// window operator has been passed, else as a window. A negation is looked through with the time
-// unchanged.
+// [0, b]; CORA takes [a, b] there too and misses the times before a. Every identified non-temporal
+// part records the time it is looked at: as a point while no window operator has been passed, else
+// as a window. A negation is looked through with the time unchanged.
 //
 // Syntax:
 //           times = phi.get_times();

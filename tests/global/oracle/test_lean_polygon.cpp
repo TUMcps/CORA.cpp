@@ -50,6 +50,7 @@
 
 #include "cora/global/oracle/polygon.h"
 #include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/request.h"
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
@@ -184,7 +185,8 @@ int main() {
             lean::ask("polygon.getRegions", {{"pgon", lean::Polygon(A)}}).list("regions");
         test::check(mine.size() == theirs.size(), "getRegions: as many regions");
         for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i) {
-            aux_check("getRegions", mine[i].pieces(), theirs[i].get<lean::Polygon>("pgon").pieces());
+            aux_check("getRegions", mine[i].pieces(),
+                      theirs[i].get<lean::Polygon>("pgon").pieces());
         }
     });
     // the support bound along several directions

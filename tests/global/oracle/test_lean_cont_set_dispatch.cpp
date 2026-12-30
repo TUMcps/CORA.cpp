@@ -30,6 +30,8 @@
 #include "cora/global/oracle/empty_set.h"
 #include "cora/global/oracle/fullspace.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
@@ -70,8 +72,8 @@ void aux_boundary_point(oracle::Random &rnd) {
         const ContSet &S = I;
         const Tensor dir = rnd.vector(n).squeeze(-1), start = I.center();
         const Tensor x = S.boundary_point(dir);
-        const std::optional<lean::Interval> box = lean::Interval(I).boundary_point(
-            lean::Tensor::from(dir), lean::Tensor::from(start));
+        const std::optional<lean::Interval> box =
+            lean::Interval(I).boundary_point(lean::Tensor::from(dir), lean::Tensor::from(start));
         oracle::check(std::optional<Interval>(Interval(x, x)), box);
     }
 }
@@ -170,6 +172,7 @@ int main() {
             oracle::check(S.volume(), lean::Interval(I).volume());
         }
     });
+    // the sets of one constant volume, then the other entries of the base class
     oracle::run("emptySet.volume", [](oracle::Random &) {
         const EmptySet S(3);
         aux_volume(S, lean::EmptySet(3).volume());

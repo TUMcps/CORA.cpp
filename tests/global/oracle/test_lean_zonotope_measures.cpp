@@ -1,10 +1,11 @@
 // test_lean_zonotope_measures - exact_plus, is_bounded, is_full_dim, isequal, norm, enclose_points,
 //
-// enclose_many, lift, hausdorff_distance_to_box and the approx is_intersecting of Zonotope against the CORALean oracle
+// enclose_many, lift, hausdorff_distance_to_box and the approx is_intersecting of Zonotope against
+// the CORALean oracle
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   30-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // ORACLE: contSet/@zonotope/exactPlus.m
@@ -24,7 +25,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
