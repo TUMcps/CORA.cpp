@@ -1,11 +1,14 @@
 // until - the until of two finite signals over a time interval
 //
-// The result is up at the times that some pair of a run L of this signal and a run R of rhs (the
-// closed intervals of the cells at least up, find_intervals) makes a witness of, and low elsewhere:
-// the piece ((L & R) - I) & L, each intersection empty when its lower bound exceeds the upper one
-// by more than the machine epsilon, and used when its upper bound exceeds the lower one. The left
-// signal holds up to the witness, inclusive, so I = [0, 0] gives the conjunction. Both signals must
-// have one duration (Error::wrong_value otherwise); I is read by its bounds.
+// The until is half-open (docs/cora-differences.md, The until): at t some t' with t' - t in I
+// has rhs at least up, and this signal is at least up on [t, t'). The result is up on the pieces
+// ((L & R) - I) & L of the pairs of a run L of this signal and a run R of rhs (the closed
+// intervals of the cells at least up, find_intervals), each intersection empty when its lower
+// bound exceeds the upper one by more than the machine epsilon, and used when its upper bound
+// exceeds the lower one; if I contains 0, also where rhs is at least up; low elsewhere. So I =
+// [0, 0] gives rhs. A cell cannot hold one instant: where the only witnesses end a run of this
+// signal, a delay above 0 away, the last such instant is low (evaluate_signal keeps it). Both
+// signals must have one duration (Error::wrong_value otherwise); I is read by its bounds.
 //
 // Syntax:
 //           FiniteSignal<V> r = s.until(I, rhs);
@@ -21,13 +24,13 @@
 // Outputs:
 //           r - the until signal
 //
-// Guarantee: exact
+// Guarantee: inner
 //
 // See also: find_intervals, indicator
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
@@ -119,7 +122,11 @@ FiniteSignal<V> FiniteSignal<V>::until(const StlInterval &I, const FiniteSignal 
             }
         }
     }
-    // 4. the until
+    // 4. with the delay 0 the right-hand side is its own witness, whatever this signal is
+    if (I.lower() <= 0) {
+        sig = combine([up](V s, V r) { return r >= up ? std::max(s, up) : s; }, sig, rhs);
+    }
+    // 5. the until
     return sig;
 }
 

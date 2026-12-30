@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -161,13 +161,13 @@ struct Encoder {
     }
 
     /// until, and as its dual release, at sample k: the best sample i of the window for the right
-    /// operand with the left one from k to i.
+    /// operand with the left one from k up to, not at, i.
     int until(const Stl &phi, int64_t k) {
         const bool release = phi.kind() == StlKind::release;
         std::vector<int> over;
         for (const int64_t i : window(phi, k)) {
             std::vector<int> v{value(phi.rhs(), i)};
-            for (int64_t j = k; j <= i; ++j) {
+            for (int64_t j = k; j < i; ++j) {
                 v.push_back(value(phi.lhs(), j));
             }
             over.push_back(extreme(v, release));

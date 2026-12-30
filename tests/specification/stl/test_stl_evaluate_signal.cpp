@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
@@ -48,8 +48,9 @@ void run(const std::string &b) {
         {"Q",
          FiniteSignal<Kleene>({2.0, 3.5, 4.5, 5.5, 6.5, 7.5, 9.0, 10}, {F, U, T, U, T, F, U, F})}};
     const FiniteSignal<Kleene> s1 = p.until(q, StlInterval(0, 0.5)).evaluate_signal(9, sigs);
-    check(test::close(test::vec(s1.time()), {1.5, 3.0, 4.5, 5.0, 6.5, 7.0, 8.5, 9}) &&
-              s1.value() == std::vector<Kleene>{F, U, T, U, T, F, U, F},
+    // CORA's case, half-open: on [8.5, 9) P is false, but the unknown Q is its own witness
+    check(test::close(test::vec(s1.time()), {1.5, 3.0, 4.5, 5.0, 6.5, 7.0, 9}) &&
+              s1.value() == std::vector<Kleene>{F, U, T, U, T, F, U},
           b + ": CORA's case");
     // the connectives and constants act at every time
     const FiniteSignal<Kleene> s2 = ((~p & q) | Stl(false)).evaluate_signal(9, sigs);

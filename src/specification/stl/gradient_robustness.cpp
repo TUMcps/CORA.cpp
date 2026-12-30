@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       28-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -237,9 +237,9 @@ Extrema aux_extrema(const Stl &phi, const Values &t) {
                     w.push_back({{0, i}});
                     continue;
                 }
-                // until and release: the right operand at i, the left one from the start to i
+                // until and release: the right operand at i, the left one from the start up to i
                 std::vector<Read> one{{1, i}};
-                for (std::size_t j = c; j <= i; ++j) {
+                for (std::size_t j = c; j < i; ++j) {
                     one.push_back({0, j});
                 }
                 w.push_back(std::move(one));

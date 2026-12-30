@@ -1,5 +1,5 @@
 {
- "coralean_commit": "f035bbd889e376b163542d2f1bc201349b58ce98",
+ "coralean_commit": "81ffd7699f39f146ead72a4d1624dbf12a5c2b8b",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -3813,7 +3813,7 @@
     }
    ],
    "status": "reals",
-   "note": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds (low is the least truth value)",
+   "note": "at the reals, where the until of two signals is up, a run of the left one holds up to a witness in the interval, at which the right one holds, or the interval contains 0 and the right one holds at that time (low is the least truth value)",
    "tests": [
     "tests/global/oracle/test_lean_finite_signal.cpp"
    ],
@@ -11938,6 +11938,26 @@
     "hybridDynamics/location/potInt"
    ]
   },
+  "location.potOut": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "Location.potOut"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Location.potOut_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the handler runs `Location.potOut` on a box invariant and boxes; the states of a set that lie in the invariant stay",
+   "tests": [
+    "tests/global/oracle/test_lean_location_pot_int.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/location/potOut"
+   ]
+  },
   "markovChain.build": {
    "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
    "lean": [
@@ -11955,7 +11975,34 @@
     "tests/global/oracle/test_lean_markov_chain.cpp"
    ],
    "rows": [
-    "others/markovchain/build"
+    "others/markovchain/build",
+    "others/markovchain/build4road"
+   ]
+  },
+  "markovChain.build4road": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/MarkovChainOps.lean: handleMarkovChainOp",
+   "lean": [
+    "MarkovChain.shiftColumn",
+    "MarkovChain.sharesFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.MarkovChain.shiftColumn_keeps",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.MarkovChain.sharesFloat_eq",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "reals",
+   "note": "the columns of `MarkovChain.sharesFloat` moved by `MarkovChain.shiftColumn`, CORA.cpp's additions generic in the scalar; at the reals the move keeps the total and shifts every state that stays on the road",
+   "tests": [
+    "tests/global/oracle/test_lean_markov_chain.cpp"
+   ],
+   "rows": [
+    "others/markovchain/build",
+    "others/markovchain/build4road"
    ]
   },
   "markovChain.convertTransitionMatrix": {
@@ -13261,19 +13308,21 @@
   "neuralNetwork.evaluateTaylm": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
-    "Layer.linear",
-    "Layer.relu",
-    "Layer.sigmoid",
-    "Layer.square",
-    "Layer.tanh",
-    "NeuralNetwork.enclose",
-    "SoundLayer.activationTaylmFit",
-    "SoundLayer.affineTaylm"
+    "Layer.activationTaylmFit",
+    "Layer.affineTaylm"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition",
-   "missing": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition",
+   "theorems": [
+    {
+     "name": "CORALean.Layer.activationTaylmFit_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.Layer.affineTaylm_encloses",
+     "states": "encloses"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm`, whose enclosures are `Layer.activationTaylmFit` and `Layer.affineTaylm`: every image of a point of the input models is in the output models",
    "tests": [
     "tests/global/oracle/test_lean_nn_evaluate_taylm.cpp"
    ],
@@ -13511,15 +13560,16 @@
   "neuralNetwork.refine": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnWeightOps.lean: handleNnWeightOp",
    "lean": [
-    "Layer.refinable",
-    "Layer.square",
-    "NeuralNetwork.enclose",
-    "NeuralNetwork.eval"
+    "raiseOrders"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the reply decides on rounded values, which a box cannot (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the reply decides on rounded values, which a box cannot (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.raiseOrders_bounds",
+     "states": "bound holds"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the new orders are `raiseOrders` of the neurons that CORA.cpp's heuristic chooses; whatever it chooses, the shape is kept and every order goes up by at most one, never past the largest",
    "tests": [
     "tests/global/oracle/test_lean_nn_weights.cpp"
    ],
@@ -14079,18 +14129,21 @@
   "nnLayer.findRegionPolys": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnRegionOps.lean: handleNnRegionOp",
    "lean": [
-    "Layer.activation",
-    "Layer.relu",
-    "Layer.sigmoid",
-    "Layer.square",
-    "Layer.tanh",
-    "LayerRelaxation.box",
-    "WeightNetwork.eval"
+    "reluRegionFit",
+    "regionsCover"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the regions are decisions on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the regions are decisions on rounded values (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.reluRegionFit_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.regionsCover_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "the loop is CORA.cpp's; every polynomial and radius it reports is `reluRegionFit`'s, which holds the ReLU on the region, and `regionsCover` checks that the regions reach across the range",
    "tests": [
     "tests/global/oracle/test_lean_nn_regions.cpp"
    ],
@@ -20188,6 +20241,7 @@
    "rows": [
     "others/ProbOccupancyPrediction/convertInteractionMatrix",
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData"
    ]
@@ -20210,6 +20264,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/createPath"
@@ -20233,6 +20288,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/deviationProbability"
@@ -20276,6 +20332,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/rot2d",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData"
@@ -20299,6 +20356,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segCenter"
@@ -20322,6 +20380,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segData"
@@ -20345,6 +20404,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/road/segPolytope"
@@ -20368,6 +20428,7 @@
    ],
    "rows": [
     "others/ProbOccupancyPrediction/getPolytopeForSegment",
+    "others/ProbOccupancyPrediction/getSegmentsForPath",
     "others/ProbOccupancyPrediction/segmentCenter",
     "others/ProbOccupancyPrediction/segmentData",
     "others/ProbOccupancyPrediction/vehicleBodyDistribution"
@@ -20564,6 +20625,31 @@
     "specification/specification/specification"
    ]
   },
+  "specification.inverse": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
+   "lean": [
+    "Specification.inverseCells",
+    "farkasEmpty"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Specification.inverseCells_cover",
+     "states": "the pieces cover the set"
+    },
+    {
+     "name": "CORALean.farkasEmpty_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "`Specification.inverseCells`: a point beyond every set lies in a cell and every cell is beyond every set; a cell is left out only on a Farkas certificate that `farkasEmpty` accepts",
+   "tests": [
+    "tests/global/oracle/test_lean_specification_inverse.cpp"
+   ],
+   "rows": [
+    "specification/specification/inverse"
+   ]
+  },
   "specification.lists": {
    "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
    "lean": [
@@ -20586,6 +20672,26 @@
     "specification/specification/add",
     "specification/specification/isempty",
     "specification/specification/splitLogic"
+   ]
+  },
+  "specification.robustness": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/SpecificationOps.lean: handleSpecificationOp",
+   "lean": [
+    "ballInRows"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.ballInRows_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "one-sided",
+   "note": "`ballInRows` accepts a value only as the distance of a point in the set to its boundary, from both sides (`ballInRows_sound`), decided in exact arithmetic for whatever value it is given",
+   "tests": [
+    "tests/global/oracle/test_lean_specification_robustness.cpp"
+   ],
+   "rows": [
+    "specification/specification/robustness"
    ]
   },
   "spectraShadow.and": {
@@ -33808,7 +33914,8 @@
   },
   "tests/global/oracle/test_lean_location_pot_int.cpp": {
    "ops": [
-    "location.potInt"
+    "location.potInt",
+    "location.potOut"
    ],
    "certified": true,
    "rows": {
@@ -33817,6 +33924,13 @@
       "location.potInt"
      ],
      "certified": false
+    },
+    "hybridDynamics/location/potOut": {
+     "ops": [
+      "location.potOut"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -33918,6 +34032,7 @@
   "tests/global/oracle/test_lean_markov_chain.cpp": {
    "ops": [
     "markovChain.build",
+    "markovChain.build4road",
     "markovChain.convertTransitionMatrix",
     "markovChain.markovchain",
     "markovChain.stretch",
@@ -33927,7 +34042,16 @@
    "rows": {
     "others/markovchain/build": {
      "ops": [
-      "markovChain.build"
+      "markovChain.build",
+      "markovChain.build4road"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
+    "others/markovchain/build4road": {
+     "ops": [
+      "markovChain.build",
+      "markovChain.build4road"
      ],
      "certified": true,
      "kind": "reals"
@@ -34895,7 +35019,7 @@
     "taylm.constant",
     "taylm.fromRange"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/computeApproxPoly": {
      "ops": [
@@ -34903,19 +35027,22 @@
       "taylm.constant",
       "taylm.fromRange"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     },
     "nn/layers/evaluateTaylm": {
      "ops": [
       "neuralNetwork.evaluateTaylm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "nn/neuralNetwork/evaluate": {
      "ops": [
       "neuralNetwork.evaluateTaylm"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "rounded"
     }
    }
   },
@@ -35386,13 +35513,14 @@
    "ops": [
     "nnLayer.findRegionPolys"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/findRegionPolys": {
      "ops": [
       "nnLayer.findRegionPolys"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },
@@ -35928,7 +36056,8 @@
      "ops": [
       "neuralNetwork.refine"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "nn/neuralNetwork/resetApproxOrder": {
      "ops": [
@@ -39921,6 +40050,20 @@
      "certified": true,
      "kind": "reals"
     },
+    "others/ProbOccupancyPrediction/getSegmentsForPath": {
+     "ops": [
+      "road.convertInteractionMatrix",
+      "road.createPath",
+      "road.deviationProbability",
+      "road.rot2d",
+      "road.segCenter",
+      "road.segData",
+      "road.segPolytope",
+      "road.vehicleBody"
+     ],
+     "certified": true,
+     "kind": "reals"
+    },
     "others/ProbOccupancyPrediction/rot2d": {
      "ops": [
       "road.rot2d"
@@ -41582,6 +41725,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_specification_inverse.cpp": {
+   "ops": [
+    "specification.inverse"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/specification/inverse": {
+     "ops": [
+      "specification.inverse"
+     ],
+     "certified": true,
+     "kind": "one-sided"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_specification_lists.cpp": {
    "ops": [
     "specification.lists"
@@ -41608,6 +41766,21 @@
      ],
      "certified": true,
      "kind": "rounded"
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_specification_robustness.cpp": {
+   "ops": [
+    "specification.robustness"
+   ],
+   "certified": true,
+   "rows": {
+    "specification/specification/robustness": {
+     "ops": [
+      "specification.robustness"
+     ],
+     "certified": true,
+     "kind": "one-sided"
     }
    }
   },

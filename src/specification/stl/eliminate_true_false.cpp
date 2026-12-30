@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -105,7 +105,8 @@ Stl aux_release(const Stl &f) {
     if (aux_is(l, StlKind::false_)) {
         return r.globally(f.interval());
     }
-    if (aux_is(r, StlKind::true_) || aux_is(l, StlKind::true_)) {
+    // true R[a, b] psi stays: it says psi now for a = 0 and true for a > 0
+    if (aux_is(r, StlKind::true_)) {
         return Stl(true);
     }
     return l.release(r, f.interval());

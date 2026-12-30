@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   29-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -60,7 +60,8 @@ namespace {
 
 using Bools = std::vector<char>;
 
-/// The samples from which a witness of rhs within the window comes before lhs fails.
+/// The samples from which a witness of rhs within the window is reached: lhs holds from the sample
+/// up to, not at, the witness (half-open, see Stl::until).
 Bools aux_until(const Bools &lhs, const Bools &rhs, const std::vector<double> &t, double from,
                 double to) {
     const std::size_t m = t.size();
@@ -88,7 +89,7 @@ Bools aux_until(const Bools &lhs, const Bools &rhs, const std::vector<double> &t
                 a2 = ind.front() + j, has2 = true;
             }
         }
-        if (has2 && (!has1 || (a2 < a1 && a1 + 1 >= ind.front()))) {
+        if (has2 && (!has1 || a2 <= a1)) {
             res[cnt] = 1;
         }
         for (std::size_t &i : ind) {
