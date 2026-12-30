@@ -20,6 +20,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "exact_points.h"
 #include "nn/neural_network/private/priv_outward_rows.h"
+#include "nn/neural_network/private/priv_refine_steps.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "testing.h"

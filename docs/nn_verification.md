@@ -78,6 +78,10 @@ The link from the code to the model is tested, not proven: `test_neural_network_
 compares each bound with its formula in rational arithmetic, and the steps are checked on exact
 points. One row has a derivation "by hand", but no theorem: half the chord's offset in affine-bab.
 
+The certified share of the lines that the VNN-COMP instances run (docs/coverage/benchmarks.md) does not
+speak about this code: they run on torch, where `auto` is off. There a verified row has the estimated
+margin instead (`priv_verify_rounding.cpp`), whose lines count as open.
+
 The formulas (`priv_outward.h`, `priv_outward_rows.h`) are for networks of ReLUs and products, in the
 boundings `zonotope`, `conzonotope` and `zonotope-alpha`. For another activation, `dual_certificate`,
 `crown_product_steps` with a product, or a registered bounding, `on` is refused; `auto` stays off, and
