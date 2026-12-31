@@ -37,8 +37,9 @@ namespace {
 
 /// A Capsule from Python arguments.
 auto aux_from_arrays(const py::object &c, const py::object &g, const py::object &r) {
-    const Tensor center = point_of(c, "the center");
-    const Tensor generator = g.is_none() ? center.zeros_like() : point_of(g, "the generator");
+    const Tensor center = given(point_of(c, "the center"), "the center");
+    const Tensor generator =
+        g.is_none() ? center.zeros_like() : given(point_of(g, "the generator"), "the generator");
     if (r.is_none()) {
         return Capsule(center, generator);
     }
@@ -46,7 +47,7 @@ auto aux_from_arrays(const py::object &c, const py::object &g, const py::object 
         return Capsule(center, generator, py::cast<double>(r));
     }
     // the radius is absent, a number or an array of the batch shape
-    return Capsule(center, generator, tensor_of(r, "the radius"));
+    return Capsule(center, generator, given(tensor_of(r, "the radius"), "the radius"));
 }
 
 /// Capsule `contains` for Python.

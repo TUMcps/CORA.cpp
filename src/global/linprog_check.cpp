@@ -2,11 +2,12 @@
 //
 // linprog checks the solver's answers in exact rational arithmetic, or takes them as they
 // are, within the solver's tolerance. "auto" (the default) checks while this thread's backend is
-// lean: only there does a certificate hold, up to rounding (docs/backend.md). "on" and "off" say so
-// on every backend. This is the one exception to "a backend changes only the arithmetic": nothing
-// else asks for the backend's name, and with the check off the same steps run without it. A scope
-// (LinProgCheckScope) overrides the process default on one thread (set_default_linprog_check, or
-// CORACPP_LINPROG_CHECK in the environment).
+// lean, or a solver of one's own is in force (LinProgSolverScope): only on lean does a certificate
+// hold, up to rounding (docs/backend.md). "on" and "off" say so on every backend. This is the one
+// exception to "a backend changes only the arithmetic": nothing else asks for the backend's name,
+// and with the check off the same steps run without it. A scope (LinProgCheckScope) overrides the
+// process default on one thread (set_default_linprog_check, or CORACPP_LINPROG_CHECK in the
+// environment).
 //
 // Syntax:
 //           LinProgCheckScope on("on");
@@ -25,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   23-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA trusts the solver's optimum
@@ -35,6 +36,7 @@
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "global/priv_linprog.h"
 
 #include <algorithm>
 #include <atomic>
@@ -104,10 +106,11 @@ std::string current_linprog_check() {
 }
 
 bool linprog_checked() {
-    // 1. "on" and "off" say it
+    // 1. "on" and "off" say it; "auto" checks a solver of one's own
     const Check check = aux_current();
-    // 2. "auto": on lean, NOLINTNEXTLINE(backend): certificates come from lean
-    return check == Check::automatic ? backend().name() == "lean" : check == Check::on;
+    const bool own = detail::priv_linprog_solver() != nullptr;
+    // 2. "auto": also on lean, NOLINTNEXTLINE(backend): certificates come from lean
+    return check == Check::automatic ? own || backend().name() == "lean" : check == Check::on;
 }
 
 bool linprog_badly_scaled(std::initializer_list<Tensor> data) {

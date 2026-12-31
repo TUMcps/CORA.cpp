@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -68,7 +68,18 @@ void aux_truth_value(py::enum_<V> &cls, FromBool from_bool, const TruthValueDocs
             "__invert__", [](V a) { return ~a; }, doc.not_)
         .def_static("from_bool", from_bool, py::arg("b"), doc.from_bool)
         .def_property_readonly(
-            "value", [](V a) { return static_cast<int>(a); }, "The code of the truth value.");
+            "value", [](V a) { return static_cast<int>(a); }, "The code of the truth value.")
+        .def(
+            "__bool__",
+            [](V a) {
+                if (a != true_value<V>() && a != false_value<V>()) {
+                    CORA_FAIL(Error::wrong_value,
+                              "the truth value is open, neither true nor false: compare "
+                              "it, as in v == type(v).true_");
+                }
+                return a == true_value<V>();
+            },
+            "True or False; an error for a value that is open.");
 }
 
 /// The members of a point-segment signal of the values V, with the ones of its type.

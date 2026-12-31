@@ -271,6 +271,28 @@ inline py::object required(const py::kwargs &kwargs, const char *key) {
     return kwargs[key];
 }
 
+/// The keyword num_samples of simulate_random; default: 10 runs.
+inline int64_t samples_of(const py::kwargs &kwargs) {
+    return kwargs.contains("num_samples") ? py::cast<int64_t>(kwargs["num_samples"]) : 10;
+}
+
+/// The specifications in the keyword `key`: a list of them, or one alone.
+inline std::vector<specification::Specification> specifications_of(const py::kwargs &kwargs,
+                                                                   const char *key) {
+    const py::object given = required(kwargs, key);
+    if (py::isinstance<specification::Specification>(given)) {
+        return {py::cast<specification::Specification>(given)};
+    }
+    try {
+        return py::cast<std::vector<specification::Specification>>(given);
+    } catch (const py::cast_error &) {
+        CORA_FAIL(Error::wrong_value, std::string("the keyword '") + key +
+                                          "' takes a Specification or a list of them, as in "
+                                          "Specification.safe_set(polytope), got " +
+                                          std::string(py::repr(given)));
+    }
+}
+
 /// S with the fields given in kwargs (the keys used removed), as fill, but a value of the wrong
 /// type raises Error::wrong_value naming `where` and the field instead of pybind's TypeError.
 template <class S>
@@ -531,12 +553,12 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
     return run(problem, *chosen);
 }
 
-/// simulate_random of a system: run_with_kwargs with num_samples (required) and rng (optional,
+/// simulate_random of a system: run_with_kwargs with num_samples (default 10) and rng (optional,
 /// None: a fresh Rng(kSeed)) as the caller's own keywords; run gets both.
 template <class V, class Run>
 inline py::object run_simulate_random(const py::object &self, const py::args &args,
                                       const py::kwargs &kwargs, Run run) {
-    const int64_t num_samples = py::cast<int64_t>(required(kwargs, "num_samples"));
+    const int64_t num_samples = samples_of(kwargs);
     const py::object rng_arg = kwargs.contains("rng") ? py::object(kwargs["rng"]) : py::none();
     cora::Rng *rng = rng_arg.is_none() ? nullptr : &py::cast<cora::Rng &>(rng_arg);
     return run_with_kwargs<dynamics::ReachProblem<sets::Set>, V>(
@@ -578,7 +600,7 @@ dynamics::Trajectory simulate_random_parametric(const Sys &sys, const py::args &
                                                 const py::kwargs &kwargs) {
     const auto problem =
         problem_alone<dynamics::ReachProblem<sets::Set>>(args, kwargs, {"num_samples", "rng"});
-    const int64_t num_samples = py::cast<int64_t>(required(kwargs, "num_samples"));
+    const int64_t num_samples = samples_of(kwargs);
     if (kwargs.contains("rng") && !kwargs["rng"].is_none()) {
         return sys.simulate_random(problem, num_samples, py::cast<cora::Rng &>(kwargs["rng"]));
     }
@@ -801,6 +823,7 @@ void bind_rng(py::module_ &m);
 void bind_errors(py::module_ &m);
 void bind_table(py::module_ &m);
 void bind_progress(py::module_ &m);
+void bind_linprog(py::module_ &m);
 void bind_milinprog(py::module_ &m);
 void bind_settings(py::module_ &m);
 void bind_backend(py::module_ &m);
@@ -865,6 +888,18 @@ void bind_help(py::module_ &m);
 void bind_mcp(py::module_ &m);
 void bind_algorithms(py::module_ &m);
 void bind_display(py::module_ &m);
+
+/// Refuses bool(result): a result object is no verdict, and an object without a truth value counts
+/// as true, also one that says "violated". `ask` names the members to read instead.
+template <class T, class... Options>
+void def_no_truth_value(py::class_<T, Options...> &cls, const std::string &ask) {
+    cls.def(
+        "__bool__",
+        [ask](const T &) -> bool {
+            CORA_FAIL(cora::Error::wrong_value, "a result has no truth value: " + ask);
+        },
+        "Not a truth value: read the members.");
+}
 
 /// The display of a class with record(): str (its block, or its JSON object), repr (its header),
 /// _repr_html_ (Jupyter), to_json and print_code.

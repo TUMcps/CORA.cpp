@@ -24,6 +24,7 @@
 #include <regex>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -124,6 +125,43 @@ void the_other_kinds() {
     check(help_json()["kind"].text == "overview" && help_json()["sections"].size() == 9,
           "the overview");
     check(help_json("register")["kind"].text == "topic", "a topic");
+    check(help_json("onnx")["text"].text.find("verify_instance") != std::string::npos,
+          "a topic that is text");
+    // names as in MATLAB's CORA: by the rule, by the table, a field of params
+    const std::vector<std::pair<std::string, std::string>> cora = {
+        {"zonotope.minkDiff", "Zonotope.mink_diff"},
+        {"linearSys.simulateRandom", "LinearSys.simulate_random"},
+        {"linearSys/simulateRandom", "LinearSys.simulate_random"},
+        {"polytope.supportFunc", "ContSet.support_function"},
+        {"interval.rad", "Interval.half_width"},
+        {"params.R0", "ReachProblem.initial_set"},
+        {"params.U", "ReachProblem.input_set"},
+        {"params.W", "ReachProblem.disturbance_set"},
+        {"params.V", "ReachProblem.noise_set"},
+        {"params.uTransVec", "ReachProblem.input"},
+        {"params.tFinal", "ReachProblem.t_final"},
+        {"params.paramInt", "ReachProblem.parameter_set"},
+        {"params.x0", "SimulationProblem.initial_state"},
+        {"params.u", "SimulationProblem.input"},
+        {"params.startLoc", "HybridReachProblem.start_location"},
+        {"params.finalLoc", "HybridReachProblem.final_locations"},
+        // the options, a field of several algorithms at the standard one
+        {"options.timeStep", "Standard.time_step"},
+        {"options.taylorTerms", "Standard.taylor_terms"},
+        {"options.zonotopeOrder", "Standard.zonotope_order"},
+        {"options.linAlg", "LinearSys.reach"},
+        {"options.error", "Adaptive.error"},
+        {"options.verifyAlg", "LinearSys.verify"},
+        {"options.alg", "NonlinearSys.reach"},
+        {"options.tensorOrder", "Linearization.tensor_order"},
+        {"options.errorOrder", "Linearization.error_order"},
+        {"options.intermediateOrder", "Linearization.intermediate_order"},
+        {"options.guardIntersect", "HybridAutomaton.reach"}};
+    // each leads to the page of its name and says how it was asked for
+    for (const auto &[matlab, name] : cora) {
+        const Json page = help_json(matlab);
+        check(page["name"].text == name && page["spelled"].text == matlab, matlab + " is " + name);
+    }
     check(help_json("sets")["groups"]["classes"].size() > 5, "a module and its classes");
     const Json z = help_json("Zonotope");
     check(z["kind"].text == "class" && z["groups"]["methods"].size() > 20 && z["syntax"].size() > 0,

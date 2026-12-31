@@ -56,6 +56,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_progress(m);
     bind_display(m);
     bind_settings(m);
+    bind_linprog(m);
     bind_milinprog(m);
     bind_backend(m);
     bind_tensor_ops(m);

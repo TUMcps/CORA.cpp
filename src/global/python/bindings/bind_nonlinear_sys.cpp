@@ -166,6 +166,51 @@ bool aux_isequal_linear(const NonlinearSys &a, const LinearSys &b, Tol tol) {
     return a.isequal(b, tol);
 }
 
+/// The functions as members, under numpy's names: np.sin(e) of an object calls e.sin().
+void aux_expr_numpy(py::class_<Expr> &cls) {
+    const std::vector<std::pair<const char *, Expr (*)(const Expr &)>> functions = {
+        {"sin", [](const Expr &e) { return sin(e); }},
+        {"cos", [](const Expr &e) { return cos(e); }},
+        {"tan", [](const Expr &e) { return tan(e); }},
+        {"exp", [](const Expr &e) { return exp(e); }},
+        {"log", [](const Expr &e) { return log(e); }},
+        {"sqrt", [](const Expr &e) { return sqrt(e); }},
+        {"sinh", [](const Expr &e) { return sinh(e); }},
+        {"cosh", [](const Expr &e) { return cosh(e); }},
+        {"tanh", [](const Expr &e) { return tanh(e); }},
+        {"arcsin", [](const Expr &e) { return asin(e); }},
+        {"arccos", [](const Expr &e) { return acos(e); }},
+        {"arctan", [](const Expr &e) { return atan(e); }},
+        {"arcsinh", [](const Expr &e) { return asinh(e); }},
+        {"arccosh", [](const Expr &e) { return acosh(e); }},
+        {"arctanh", [](const Expr &e) { return atanh(e); }}};
+    for (const auto &[name, f] : functions) {
+        cls.def(name, f, "The function of the expression, which numpy's of the same name calls.");
+    }
+}
+
+/// What an expression cannot do, with the way out: it has no value while a function is traced.
+void aux_expr_refusals(py::class_<Expr> &cls) {
+    cls.def(
+        "__float__",
+        [](const Expr &) -> double {
+            CORA_FAIL(Error::wrong_value, "the state is a symbol here, not a number: use numpy or "
+                                          "cora.tensor for sin, cos, exp, ... instead of math");
+        },
+        "Refused: an expression is no number.");
+    for (const char *op : {"__lt__", "__le__", "__gt__", "__ge__", "__bool__"}) {
+        cls.def(
+            op,
+            [](const Expr &, const py::args &) -> bool {
+                CORA_FAIL(Error::wrong_value,
+                          "a function of the dynamics cannot branch on the state, which "
+                          "is a symbol here: model the branches as the locations of a "
+                          "HybridAutomaton");
+            },
+            "Refused: an expression is neither true nor false.");
+    }
+}
+
 } // namespace
 
 
@@ -202,8 +247,10 @@ void bind_nonlinear_sys(py::module_ &m) {
 
     // Expr ----------------------------------------------------------------------------------------
 
-    py::class_<Expr>(m, "Expr", docs::Expr)
-        .def(py::init<double>(), py::arg("value"))
+    py::class_<Expr> expr(m, "Expr", docs::Expr);
+    aux_expr_numpy(expr);
+    aux_expr_refusals(expr);
+    expr.def(py::init<double>(), py::arg("value"))
         .def_static("var", &Expr::var, py::arg("i"), docs::Expr_var)
         .def("__add__", [](const Expr &a, const Expr &b) { return a + b; })
         .def("__radd__", [](const Expr &a, const Expr &b) { return b + a; })

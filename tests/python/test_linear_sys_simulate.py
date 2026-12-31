@@ -167,11 +167,10 @@ class SimulateRandom(unittest.TestCase):
             sys.simulate_random(problem, t_final=2.0, num_samples=4)
         with self.assertRaisesRegex(cora.errors.CORAError, "did you mean 't_final'"):
             sys.simulate_random({"initial_set": Z, "t_fianl": 1.0}, num_samples=4)
-        # a field a simulation does not use is refused, and the number of samples is required
+        # a field a simulation does not use is refused; without a number of samples there are 10
         with self.assertRaises(cora.errors.CORAError):
             sys.simulate_random({"initial_set": Z, "t_final": 1.0, "t_start": 0.5}, num_samples=4)
-        with self.assertRaises(cora.errors.CORAError):
-            sys.simulate_random(problem)
+        self.assertEqual(sys.simulate_random(problem, rng=cora.Rng(3)).x.shape[0], 10)
 
     def test_any_set_is_a_start(self):
         A, _, _ = system()

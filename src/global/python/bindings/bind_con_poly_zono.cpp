@@ -90,8 +90,8 @@ auto aux_contains(const PolyLevelSet &P, const py::object &x, Tol tol) {
 auto aux_from_generators(const py::object &c, const py::object &G, const py::object &E,
                          const py::object &A, const py::object &b, const py::object &EC,
                          const py::object &GI, const py::object &id) {
-    const Tensor center = point_of(c, "the center");
-    const Tensor dependent = generators_from_python(G, center, "G");
+    const Tensor center = given(point_of(c, "the center"), "the center");
+    const Tensor dependent = given(generators_from_python(G, center, "G"), "G");
     const auto h = std::size_t(dependent.shape()[0]);
     Exponents exps = exponents_from_python(E, h);
     // new identifiers unless they are given
@@ -103,11 +103,11 @@ auto aux_from_generators(const py::object &c, const py::object &G, const py::obj
         ids = py::cast<std::vector<int64_t>>(id);
     }
     // the rows: none without A
-    const Tensor coeff = A.is_none() ? center.zeros_like({0, 0}) : tensor_of(A, "A");
-    const Tensor rhs = b.is_none() ? center.zeros_like({0}) : point_of(b, "b");
+    const Tensor coeff = A.is_none() ? center.zeros_like({0, 0}) : given(tensor_of(A, "A"), "A");
+    const Tensor rhs = b.is_none() ? center.zeros_like({0}) : given(point_of(b, "b"), "b");
     Exponents cexps = exponents_or_none(EC, std::size_t(coeff.shape()[1]), ids.size());
     return ConPolyZono(center, dependent, std::move(exps), coeff, rhs, std::move(cexps),
-                       generators_from_python(GI, center, "GI"), ids);
+                       given(generators_from_python(GI, center, "GI"), "GI"), ids);
 }
 
 /// ConPolyZono `E` for Python.

@@ -15,7 +15,7 @@ CORA++ computes reachable sets, verifies specifications and neural networks, and
 
 A page of a function has `summary`, `syntax` (the calls, in the language asked for: `language="cpp"` or `"python"`), `inputs` and `outputs` (with `values` and `fields`), `guarantee`, `differentiable`, `choices`, `examples` (files that use it), `cora` (the CORA files it ports), `see_also` and `help`, the call that shows the same page. A name is written with dots in both languages (`LinearSys.reach`); an unknown name raises an error that names the closest one.
 
-The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `adding_an_algorithm`, `naming`, `cora-differences`, `backend`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
+The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `adding_an_algorithm`, `adding_a_set`, `naming`, `cora-differences`, `backend`, `linear_programs`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
 
 ## Rules
 
@@ -221,11 +221,13 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `checks_enabled`: Whether this thread checks inputs: its innermost ChecksScope, else the process default.
 - `current_linprog_check`: The setting in force on this thread, "auto", "on" or "off": its innermost LinProgCheckScope, else the process default.
 - `current_tolerance`: The tolerance on this thread without an argument: its innermost ToleranceScope, else the process default; empty if both are unset.
-- `linprog_checked`: Whether the solver's answers are checked exactly now: "on" and "off" say it, "auto" (the default) checks while this thread's backend (not that of a set's tensors) is lean.
+- `linprog`: The solution of a linear program: the solver's answer for the minimum of lp.
+- `linprog_checked`: Whether the solver's answers are checked exactly now: "on" and "off" say it, "auto" (the default) checks while this thread's backend (not that of a set's tensors) is lean or a solver of one's own is in force (LinProgSolverScope).
 - `set_checks_enabled`: The process default of the checks, for threads without a ChecksScope (initially true, or false if the environment has CORACPP_CHECKS=0).
 - `set_default_backend`: The backend on which new tensors are made, for every thread without a BackendScope: initially $CORACPP_BACKEND, else Eigen (libtorch only when chosen).
 - `set_default_linprog_check`: The process default, for threads without a LinProgCheckScope: "auto", "on" or "off" (initially $CORACPP_LINPROG_CHECK, else "auto").
 - `set_default_tolerance`: The process default for threads without a ToleranceScope; std::nullopt restores default_tol.
+- `set_linprog_solver`: Sets the solver of this thread as LinProgSolverScope, until it is set again; an empty one stands for the built-in solver.
 - `set_num_threads`: Sets the width of every pool to `n`; `n < 1` goes back to the default above.
 - `version`: The version of the library, "v2027.0.0.dev1" (vYEAR.MAJOR.MINOR, .devN before the release).
 

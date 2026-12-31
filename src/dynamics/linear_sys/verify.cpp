@@ -8,12 +8,13 @@
 // specification is hit. The adaptive algorithms refine the step size until the outer and the inner
 // approximation decide. Raises Error::not_supported for a batch of systems, a specification of
 // another type, or an unsafe set of more than one halfspace with alg::ReachAvoidSupportFunction;
-// Error::wrong_value if the initial set, the input set or the specifications are missing, t_final
+// Error::wrong_value if the initial set or the specifications are missing, t_final
 // is not positive and finite, a normal is zero or not of the output dimension, or the input set is
 // not zero without B and D, or a disturbance or noise set is given without its matrix;
 // Error::dimension_mismatch if a set has the wrong dimension.
 //
 // Syntax:
+//           VerifyResult res = sys.verify(problem, specs);
 //           VerifyResult res = sys.verify(problem, specs, alg);
 //           VerifyResult res = sys.verify(problem, specs, custom);
 //           VerifyResult res = sys.verify(problem, specs, name);
@@ -23,8 +24,8 @@
 //           sys - a linear system, A a single matrix (n, n)
 //           problem - the verification problem:
 //             initial_set - one zonotope of dimension n (required)
-//             input_set - one zonotope of the dimension m of the columns of B (required); zero
-//               without B and D
+//             input_set - one zonotope of the dimension m of the columns of B; zero without B and
+//               D; default: no input
 //             disturbance_set - one zonotope of dimension r (needs E); default: no disturbance
 //             noise_set - one zonotope of dimension s (needs F); default: no noise
 //             t_final - the time horizon, positive and finite
@@ -34,7 +35,7 @@
 //             t_final: reach_avoid_support_function takes a window of at least 1e-6 t_final, the
 //             others only one that covers the horizon (else Error::not_supported); a window after
 //             t_final raises Error::wrong_value
-//           alg - the algorithm:
+//           alg - the algorithm; optional, default alg::ReachAvoidSupportFunction:
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
 //                                             one halfspace. No verdict, with a warning, if the
 //                                             system grows so much over the horizon that the
@@ -128,6 +129,16 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// The problem with an input set: as reach, no input without one.
+ReachProblem<> aux_with_input(const LinearSys &sys, ReachProblem<> problem) {
+    if (problem.initial_set && !problem.input_set) {
+        const int64_t m = sys.input_dim();
+        const Tensor &like = problem.initial_set->center();
+        problem.input_set = Zonotope(like.zeros_like({m}), like.zeros_like({0, m}));
+    }
+    return problem;
+}
+
 /// Raises if the problem and the specifications of LinearSys::verify are wrong.
 void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
                        const std::vector<Specification> &specs) {
@@ -135,9 +146,8 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
     if (!(self.A().shape().size() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("takes a single system, not a batch"));
     }
-    if (!(problem.initial_set.has_value() && problem.input_set.has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("the problem needs an initial_set and an input_set"));
+    if (!problem.initial_set.has_value()) {
+        CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
     }
     // the sizes: the sets of the problem, the matrices of the system
     const int64_t n = self.dim();
@@ -322,14 +332,14 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
                                const alg::LinearVerify &alg) const {
     // check inputs
     InputChecks checks;
-
     if (checks.on()) {
-        aux_check_inputs(*this, problem, specs, alg);
+        aux_check_inputs(*this, aux_with_input(*this, problem), specs, alg);
     }
-    // 1. the specifications with their time windows
+    // 1. the problem with an input set, the specifications with their time windows
+    const ReachProblem<> full = aux_with_input(*this, problem);
     const std::vector<Specification> timed = aux_windows(specs, problem.t_final, alg);
     // 2. the verdict of the algorithm
-    return aux_decide(*this, problem, timed,
+    return aux_decide(*this, full, timed,
                       [&](const LinearSys &sys, const ReachProblem<> &p,
                           const std::vector<Specification> &s) { return aux_run(sys, p, s, alg); });
 }
@@ -344,11 +354,11 @@ VerifyResult LinearSys::verify(
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, problem, specs, alg);
+        aux_check_inputs(*this, aux_with_input(*this, problem), specs, alg);
     }
 
     // 1. the verdict, computed by the algorithm of the user
-    return aux_decide(*this, problem, specs,
+    return aux_decide(*this, aux_with_input(*this, problem), specs,
                       [&](const LinearSys &sys, const ReachProblem<> &p,
                           const std::vector<Specification> &s) { return alg.run(sys, p, s); });
 }

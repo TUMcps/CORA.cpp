@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-September-2026
-// Last update:   23-December-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -48,10 +48,12 @@
 #include "global/priv_linprog.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -74,6 +76,32 @@ std::vector<LinProgResult> aux_answers(const LinProg &lp,
     if (aux_tamper) {
         for (LinProgResult &r : rs) {
             aux_tamper(lp, r);
+        }
+    }
+    return rs;
+}
+
+
+/// The answers of the solver in force, finished by `finish` (their check, or their trust). Checked,
+/// a solver of one's own comes first, and the built-in one gives what the check did not confirm.
+std::vector<LinProgResult>
+aux_solve(const LinProg &lp, const std::vector<std::vector<double>> &costs, bool check,
+          const std::function<void(std::vector<LinProgResult> &)> &finish) {
+    // the solver of one's own, never unchecked
+    std::vector<LinProgResult> own;
+    if (const LinProgSolver *solver = check ? detail::priv_linprog_solver() : nullptr) {
+        own = detail::priv_linprog_foreign(*solver, lp, costs);
+        finish(own);
+        if (std::all_of(own.begin(), own.end(), detail::priv_linprog_confirmed)) {
+            return own;
+        }
+    }
+    // the built-in solver
+    std::vector<LinProgResult> rs = aux_answers(lp, costs);
+    finish(rs);
+    for (std::size_t k = 0; k < own.size(); ++k) {
+        if (detail::priv_linprog_confirmed(own[k])) {
+            rs[k] = std::move(own[k]);
         }
     }
     return rs;
@@ -248,6 +276,12 @@ void aux_finish(const LinProg &lp, const std::vector<std::vector<double>> &direc
 
 // Linear programs ---------------------------------------------------------------------------------
 
+std::string to_string(LinProgResult::Status status) {
+    // 1. the names of the statuses, in their order
+    constexpr std::array<const char *, 3> names{"optimal", "infeasible", "unbounded"};
+    return names[static_cast<std::size_t>(status)];
+}
+
 LinProgResult linprog(const LinProg &lp, std::optional<bool> check) {
     // 1. the program with its own cost
     return linprog(lp, {lp.f}, check).front();
@@ -262,17 +296,15 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<std::vec
     if (check && !aux_finite_data(lp, costs)) {
         return aux_nothing(costs.size());
     }
-    // 3. the solver's answers
-    std::vector<LinProgResult> rs = aux_answers(lp, costs);
-    // 4. checked, only what is proved; else the answer as it is
-    if (check) {
-        detail::priv_linprog_certify(lp, costs, nullptr, nullptr, rs);
-    } else {
-        std::for_each(rs.begin(), rs.end(),
-                      [](LinProgResult &r) { detail::priv_linprog_trust(r, 0.0); });
-    }
-    // 5. the results
-    return rs;
+    // 3. the solver's answers: checked, only what is proved; else as they are
+    return aux_solve(lp, costs, check, [&](std::vector<LinProgResult> &rs) {
+        if (check) {
+            detail::priv_linprog_certify(lp, costs, nullptr, nullptr, rs);
+        } else {
+            std::for_each(rs.begin(), rs.end(),
+                          [](LinProgResult &r) { detail::priv_linprog_trust(r, 0.0); });
+        }
+    });
 }
 
 std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> &G,
@@ -290,11 +322,10 @@ std::vector<LinProgResult> linprog(const LinProg &lp, const std::vector<double> 
     if (lp.n == 0) {
         return aux_constants(lp, G, c, directions);
     }
-    // 4. the solver's answers to the costs G'd
-    std::vector<LinProgResult> rs = aux_answers(lp, aux_hint_costs(G, directions, c.size(), lp.n));
-    // 5. checked against the exact functions, else as they are
-    aux_finish(lp, directions, G, c, rs, check);
-    return rs;
+    // 4. the solver's answers to the costs G'd, checked against the exact functions or as they are
+    return aux_solve(
+        lp, aux_hint_costs(G, directions, c.size(), lp.n), check,
+        [&](std::vector<LinProgResult> &rs) { aux_finish(lp, directions, G, c, rs, check); });
 }
 
 void detail::priv_tamper_linprog(std::function<void(const LinProg &, LinProgResult &)> tamper) {

@@ -8,6 +8,7 @@
 //           std::vector<LinProgResult> rs = linprog(lp, {f1, f2});
 //           std::vector<LinProgResult> as = linprog(lp, G, c, {d1, d2});
 //           LinProgCheckScope on("on");
+//           LinProgSolverScope own(solver);
 //           LinProgResult r = linprog(linprog_scale_rows(lp));
 //
 // Outputs:
@@ -30,6 +31,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <functional>
 #include <initializer_list>
 #include <limits>
 #include <optional>
@@ -86,7 +88,8 @@ struct LinProgResult {
 // The exact check ---------------------------------------------------------------------------------
 
 /// Whether the solver's answers are checked exactly now: "on" and "off" say it, "auto" (the
-/// default) checks while this thread's backend (not that of a set's tensors) is lean.
+/// default) checks while this thread's backend (not that of a set's tensors) is lean or a solver of
+/// one's own is in force (LinProgSolverScope).
 bool linprog_checked();
 
 /// Whether the absolute tolerances of the solver cannot judge the data: a tensor with an entry
@@ -127,6 +130,41 @@ class LinProgCheckScope {
 };
 
 
+// A solver of one's own ---------------------------------------------------------------------------
+
+/// A solver of linear programs: an answer for each of the costs over the constraints of lp (whose
+/// cost f is not used). It sets status, x and the multipliers of the rows, dual_ineq and dual_eq
+/// (without them few bounds are proved); fval, lower, upper, feasible and empty are not read.
+using LinProgSolver = std::function<std::vector<LinProgResult>(
+    const LinProg &lp, const std::vector<std::vector<double>> &costs)>;
+
+/// Sets the solver of this thread until the scope ends. Each answer is checked exactly, and the
+/// built-in solver answers where the check does not confirm it, under the check "off", for steps
+/// that never check, and on threads that a computation starts.
+class LinProgSolverScope {
+  public:
+    /// The solver; an empty one stands for the built-in solver.
+    explicit LinProgSolverScope(LinProgSolver solver);
+
+    /// Restores the solver that was in force before.
+    ~LinProgSolverScope();
+
+    /// A scope cannot be copied.
+    LinProgSolverScope(const LinProgSolverScope &) = delete;
+
+    /// A scope cannot be assigned.
+    LinProgSolverScope &operator=(const LinProgSolverScope &) = delete;
+
+  private:
+    LinProgSolver solver_;
+    const LinProgSolver *previous_;
+};
+
+/// Sets the solver of this thread as LinProgSolverScope, until it is set again; an empty one stands
+/// for the built-in solver.
+void set_linprog_solver(LinProgSolver solver);
+
+
 // The scaling -------------------------------------------------------------------------------------
 
 /// The same program with every constraint row whose largest coefficient is outside [1 / keep, keep]
@@ -139,8 +177,12 @@ LinProg linprog_scale_rows(LinProg lp, double keep = 1.0);
 
 // An unset check: linprog_checked, under "auto" also for data beyond 2^40 or a row below 2^-40
 
-/// The solver's answer for the minimum of lp. With check lower, upper, feasible and empty hold in
-/// exact arithmetic, and data that is not finite claims nothing; without it they are the answer.
+/// The name of a status, "optimal".
+std::string to_string(LinProgResult::Status status);
+
+/// The solution of a linear program: the solver's answer for the minimum of lp. With check lower,
+/// upper, feasible and empty hold in exact arithmetic, and data that is not finite claims nothing;
+/// without it they are the answer.
 LinProgResult linprog(const LinProg &lp, std::optional<bool> check = std::nullopt);
 
 /// linprog for each of the costs over the constraints of lp (its cost f is not used), one result

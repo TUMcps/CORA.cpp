@@ -163,6 +163,33 @@ void tools() {
         aux_tool(server, "search", Json::object().set("query", "NonlinearSys.reach"));
     check(!limited["structuredContent"]["results"][0]["proof"]["limits"].items.empty(),
           "search: the limits of a proof");
+    // search: a question of which every name misses a word, and a plural
+    const Json asked =
+        aux_tool(server, "search", Json::object().set("query", "linear program solver gurobi"));
+    bool linprog = false;
+    for (const Json &r : asked["structuredContent"]["results"].items) {
+        linprog = linprog || r["name"].text == "linprog";
+    }
+    check(linprog && asked["structuredContent"].find("note") != nullptr,
+          "search: the names that hold most of the words, and a note");
+    const Json many = aux_tool(server, "search", Json::object().set("query", "zonotopes"));
+    check(many["structuredContent"]["count"].integer() > 0 &&
+              many["structuredContent"].find("note") == nullptr,
+          "search: a plural finds the singular");
+    // search: a function by its name in MATLAB
+    const Json matlab = aux_tool(server, "search", Json::object().set("query", "simulateRandom"));
+    check(matlab["structuredContent"]["results"][0]["name"].text.ends_with("simulate_random"),
+          "search: a name as in MATLAB's CORA");
+    // help: short, and in full
+    const Json reach = Json::object().set("name", "LinearSys.reach");
+    const std::string brief = aux_tool(server, "help", reach)["structuredContent"].dump();
+    const std::string full =
+        aux_tool(server, "help", Json(reach).set("detail", "full"))["structuredContent"].dump();
+    check(2 * brief.size() < full.size() && brief.find("theorems\":[") == std::string::npos &&
+              brief.find("\"standard\"") != std::string::npos,
+          "help: a short page names the choices, detail full adds the theorems");
+    check(aux_tool(server, "help", Json(reach).set("detail", "all"))["isError"].boolean,
+          "help: another detail is refused");
     // help: a page, and an unknown name
     const Json page = aux_tool(server, "help", Json::object().set("name", "Zonotope.reduce"));
     check(page["structuredContent"]["kind"].text == "function" &&

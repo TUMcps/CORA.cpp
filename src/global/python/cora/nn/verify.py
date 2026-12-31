@@ -75,6 +75,10 @@ class VerifyResult:
     stats: dict = field(default_factory=dict)
     fallbacks: list = field(default_factory=list)
 
+    def __bool__(self):
+        raise ValueError('a result has no truth value: ask r.status == "unsat" (verified), "sat" '
+                         '(a counterexample) or "unknown"')
+
 
 @dataclass
 class Instance:

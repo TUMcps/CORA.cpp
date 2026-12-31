@@ -68,5 +68,12 @@ message("${out}")
 if(NOT ran EQUAL 0)
   message(FATAL_ERROR "install/consumer: the program failed")
 endif()
+# the C++ program of README.md
+file(GLOB_RECURSE program "${consumer}/quickstart" "${consumer}/quickstart.exe")
+list(GET program 0 program)
+execute_process(COMMAND "${program}" OUTPUT_VARIABLE out ERROR_VARIABLE out)
+if(NOT out MATCHES "^verified")
+  message(FATAL_ERROR "install/consumer: the quickstart of README.md printed: ${out}")
+endif()
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #
