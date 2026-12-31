@@ -197,7 +197,7 @@ class RegistryBase {
     Table *table_;
 };
 
-/// Every registry, in the order they were made.
+/// Every registry, sorted by its argument and its first operation.
 std::vector<const RegistryBase *> registries();
 
 /// The table and the function that is given in place of a name, of the calling thread: in the

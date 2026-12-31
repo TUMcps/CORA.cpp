@@ -186,6 +186,13 @@ std::vector<Choice> aux_entries(const std::vector<Entry> &entries,
     return out;
 }
 
+/// The registries in the order they were made.
+std::vector<const RegistryBase *> aux_made() {
+    Globals &globals = aux_globals();
+    const std::lock_guard<std::mutex> lock(globals.mutex);
+    return globals.registries;
+}
+
 } // namespace
 
 /// The entries of one registry and their lock.
@@ -314,14 +321,15 @@ std::string RegistryBase::unknown(const Owner &owner, const std::string &name) c
 // The list of registries and the base classes -----------------------------------------------------
 
 std::vector<const RegistryBase *> registries() {
-    // 1. the list is locked while it is copied
-    Globals &globals = aux_globals();
-    const std::lock_guard<std::mutex> lock(globals.mutex);
-    // 2. sorted by argument, since the order of creation depends on the program
-    std::vector<const RegistryBase *> out = globals.registries;
-    std::sort(out.begin(), out.end(), [](const RegistryBase *a, const RegistryBase *b) {
-        return a->argument() < b->argument();
-    });
+    // 1. all that were made
+    std::vector<const RegistryBase *> out = aux_made();
+    // 2. sorted by argument and first operation, since the order of creation depends on the program
+    const auto key = [](const RegistryBase *r) {
+        const std::vector<Owner> owners = r->owners();
+        return std::pair(r->argument(), owners.empty() ? "" : owners.front().name());
+    };
+    std::sort(out.begin(), out.end(),
+              [&](const RegistryBase *a, const RegistryBase *b) { return key(a) < key(b); });
     // 3. result
     return out;
 }
