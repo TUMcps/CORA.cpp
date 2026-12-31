@@ -22,7 +22,6 @@
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
-#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
