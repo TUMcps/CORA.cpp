@@ -49,6 +49,13 @@ class TestCustomizable(unittest.TestCase):
             self.assertEqual(len(found), 1, found)
             self.assertIn(text, found[0])
 
+    def test_the_options_of_algorithms_count(self):
+        """An option with a fixed list, and the method of the guards; no numbers, no own algorithms."""
+        offers = customizable.offered(cora)
+        self.assertIn("alg.inner.reduction_technique", offers)
+        self.assertIn("alg.standard.guard_intersect", offers)
+        self.assertNotIn("alg.standard.time_step", offers)
+
 
 if __name__ == "__main__":
     unittest.main()

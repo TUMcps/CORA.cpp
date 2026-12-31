@@ -29,6 +29,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = "docs/customization.json"
 
+# the options of algorithms that hold a method as an object
+METHOD_OPTIONS = {"guard_intersect"}
+
 # a source that holds a table of methods, and a name compared with a text: method == "exact"
 TABLE = re.compile(r"\bMethods<")
 COMPARED = re.compile(r'\b(?:method|type|opt_method|contraction|split)\s*[!=]=\s*"[^"]+"')
@@ -59,6 +62,19 @@ def offered(cora):
         page = cora.help_json(name)
         if page.get("kind") == "function":
             walk(page["name"], page)
+            out.update(offered_by_options(page))
+    return out
+
+
+def offered_by_options(page):
+    """{"alg.inner.reduction_technique": what is allowed} of the options of a function's algorithms: a
+    text with a fixed list, or a method as an object (guard_intersect); own algorithms aside."""
+    out = {}
+    for algorithm in page.get("choices", {}).get("alg", []):
+        for option in algorithm["options"] if algorithm["source"] == "built-in" else []:
+            text = option["type"] == "str" and "'" in option["allowed"]
+            if text or option["name"] in METHOD_OPTIONS:
+                out[f"alg.{algorithm['name']}.{option['name']}"] = [option["allowed"] or option["type"]]
     return out
 
 

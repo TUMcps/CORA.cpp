@@ -109,7 +109,16 @@
   "backend:backend": "backend takes an own one by `spec`",
   "expm_different_algorithms:style": "the variants of one algorithm, for tests",
   "expm_taylor_horner_scaling:style": "the variants of one algorithm, for tests",
-  "reach:alg": "forwards to the method of the system, which takes an own algorithm"
+  "reach:alg": "forwards to the method of the system, which takes an own algorithm",
+  "alg.backward_ae.approximation": "the side of the result",
+  "alg.backward_ae.time": "at one time or over the steps",
+  "alg.backward_ea.approximation": "the side of the result",
+  "alg.backward_ea.time": "at one time or over the steps",
+  "alg.white.constraints": "two exact forms of the same constraints",
+  "alg.white.cost": "which cost, a definition",
+  "alg.white.task": "which problem is solved",
+  "alg.white.outlier_method": "the variants of one search; an own identification goes to conform",
+  "alg.white.recursive": "the variants of one algorithm; an own identification goes to conform"
  },
  "open": {
   "ConPolyZono.con_zonotope:contraction": "contraction",
@@ -150,6 +159,8 @@
   "Zonotope.mink_diff:method": "enclosure",
   "Zonotope.polytope:method": "enclosure",
   "Zonotope.reduce_under_approx:method": "reduction",
-  "Zonotope.unite:method": "enclosure"
+  "Zonotope.unite:method": "enclosure",
+  "alg.standard.guard_intersect": "guards",
+  "alg.inner.reduction_technique": "reduction"
  }
 }
