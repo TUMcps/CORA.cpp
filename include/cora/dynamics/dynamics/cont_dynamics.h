@@ -101,6 +101,8 @@ struct ReachSet {
     std::string algorithm = "";
     /// The time the algorithm took, in seconds; 0 if none was recorded.
     double computing_time = 0;
+    /// The own reduction that the sets rest on (ReductionScope), which nothing checks; else "".
+    std::string trusted = "";
 
     /// The fields of the reachable set: the algorithm, the steps, the time span, the class of the
     /// sets and the computing time; the sets themselves in JSON (display.h).

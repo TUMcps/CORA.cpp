@@ -54,6 +54,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -113,19 +114,11 @@ struct ClosedLoopVerdict {
 /// radius times network sensitivity is largest, every piece reached on its own, split at most
 /// depth - 1 times (the whole set counts as one level); a piece that still fails gives UNKNOWN.
 struct VerifySplit {
-    /// Where a piece is cut: by the largest radius times network sensitivity, or by the
-    /// dimension whose radius is largest relative to that of the initial set (CORA.cpp only: it
-    /// shrinks every dimension, which a constraint on the velocities of Docking needs).
-    enum class Rule {
-        /// Split by the input of largest sensitivity.
-        sensitivity,
-        /// Split by the widest input.
-        widest,
-    };
     int depth = 0;       ///< splitR0; 0 and 1 reach the whole set only
     int max_threads = 8; ///< the pieces run on at most this many threads
-    /// The rule that picks the input to split.
-    Rule rule = Rule::sensitivity;
+    // "widest" is CORA.cpp only: it shrinks every dimension, as the velocities of Docking need
+    /// Where a piece is cut: "sensitivity", "widest" or an own rule.
+    std::string rule = "sensitivity";
 };
 
 

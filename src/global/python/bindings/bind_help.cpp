@@ -70,7 +70,7 @@ void aux_register(const std::string &system, const std::string &operation, const
                   const std::vector<std::vector<std::string>> &options, const std::string &source,
                   bool replace) {
     // 1. its options as the tables show them: name, type, default, description
-    MethodDoc doc{description, {}, source, "Python", ""};
+    MethodDoc doc{description, {}, source, "Python", "", ""};
     for (const auto &o : options) {
         OptionInfo info;
         info.name = o.at(0);

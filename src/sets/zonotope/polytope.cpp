@@ -42,6 +42,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -56,7 +57,7 @@ namespace {
 
 /// Raises if the inputs of Zonotope::polytope are wrong.
 void aux_check_inputs(const Tensor &c, const std::string &method) {
-    if (method != "exact" && method != "outer:tight" && method != "outer:volume") {
+    if (!methods::zonotope_polytope().has(method)) {
         CORA_FAIL(Error::wrong_value, "the method must be 'exact', 'outer:tight' or "
                                       "'outer:volume', got '" +
                                           method + "'");
@@ -85,6 +86,21 @@ Polytope aux_outer(const Zonotope &Z, bool both) {
 
 // ===========================================  MAIN  =========================================== //
 
+Polytope priv_polytope_by(const Zonotope &Z, const std::string &method) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. few halfspaces around it
+    if (method != "exact") {
+        return aux_outer(Z, method == "outer:tight");
+    }
+    // 2. halfspaces of the zonotope
+    const auto [C, d] = priv_zonotope_halfspaces(Z);
+    // 3. polytope
+    return {C, d.squeeze(-1)};
+}
+
+
 Polytope Zonotope::polytope(const std::string &method) const {
     // check inputs
     InputChecks checks;
@@ -92,14 +108,8 @@ Polytope Zonotope::polytope(const std::string &method) const {
         aux_check_inputs(c_, method);
     }
 
-    // 1. few halfspaces around it
-    if (method != "exact") {
-        return aux_outer(*this, method == "outer:tight");
-    }
-    // 2. halfspaces of the zonotope
-    const auto [C, d] = priv_zonotope_halfspaces(*this);
-    // 3. polytope
-    return {C, d.squeeze(-1)};
+    // 1. by the method of that name, of the library or an own one
+    return methods::zonotope_polytope().call(method, *this);
 }
 
 } // namespace cora::sets

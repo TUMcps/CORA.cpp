@@ -11,7 +11,7 @@
 //
 // Syntax:
 //           I = priv_direction_range(cPZ, d, method, splits);
-//           priv_check_range_method(method);
+//           priv_check_range_method(method, known);
 //
 // Inputs:
 //           cPZ - a constrained polynomial zonotope of dimension n
@@ -108,7 +108,7 @@ Interval priv_direction_range(const ConPolyZono &S, const Tensor &d, const std::
     return method == "interval" ? Z->interval() : line.con_zonotope().interval();
 }
 
-void priv_check_range_method(const std::string &method) {
+void priv_check_range_method(const std::string &method, bool known) {
     // 1. the quadratic program is not ported
     if (method == "quadProg") {
         CORA_FAIL(
@@ -116,7 +116,7 @@ void priv_check_range_method(const std::string &method) {
             "the method 'quadProg' is not supported; use 'conZonotope', 'interval' or 'split'");
     }
     // 2. the known methods
-    if (!(method == "conZonotope" || method == "interval" || method == "split")) {
+    if (!known) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'conZonotope', 'interval' or 'split', got '" + method + "'");
     }

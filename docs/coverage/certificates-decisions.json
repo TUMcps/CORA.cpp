@@ -44,6 +44,12 @@
   }
  },
  "overrides": {
+  "conZonotope.polytope": {"status": "proven", "reason": "the facet rows of the lifted zonotope, cut at 0 in the constraint coordinates, hold every point of the set on sound floats", "lean": ["Float.ConZonotope.hPolytopeFacets"], "theorems": ["Float.ConZonotope.hPolytopeFacets_contains"]},
+  "intervalMatrix.expmNormInf": {"status": "reals", "reason": "at the reals, the row sums of |e^{Mt} - e^{Ct}| of every matrix M of the set are at most the bound", "lean": ["Float.MatExp.expmNormInfBound"], "theorems": ["Float.MatExp.expmNormInfBound_le"]},
+  "matZonotope.expmMixedSum": {"status": "reals", "reason": "at the reals, the returned zonotope plus the error box holds the exponential of every matrix of the set", "lean": ["Float.MatExp.expMatZonoMixed"], "theorems": ["Float.MatExp.expMatZonoMixed_outer"]},
+  "polyZonotope.jacobianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.hessianHandle": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
+  "polyZonotope.addedTermsHessian": {"status": "reals", "reason": "at the reals, the expressions of the handle are the derivatives of the polynomial of the set", "lean": ["Float.PolyZonotope.coordinateExpr"], "theorems": ["Float.PolyZonotope.coordinateExpr_hasDerivAt"]},
   "kleeneSignal.evaluate": {
    "status": "proven",
    "reason": "the signal of a desugared formula over the exact rationals has its value at every time (`evaluateExact_sound`); no rounding at any dtype",
@@ -5637,6 +5643,9 @@
   "contSet/polytope/mldivide": "one-sided"
  },
  "row_limits": {
+    "contSet/conZonotope/polytope": "generators of the lifted zonotope in general position, as the facet enumeration expects",
+    "others/matZonotope/expmMixed": "the split algorithm with 2 <= order < maxOrder",
+    "contSet/probZonotope/vertices_": "sets in the plane",
   "specification/stl/sampledTime": "a trace that satisfies the result satisfies the formula, not the converse; windows on multiples of a step for which dividing is exact (0.5, 0.25, not 0.1); not the predicate tables",
   "specification/stl/evaluateSignal": "the value at the doubles of [0, dur), at dur the value just before; desugared formulas",
   "contDynamics/nonlinDASys/simulate": "systems with a constant input: every differential state of the run is within 1e-3 of the exact solution from the same start; the algebraic variables are not checked against the constraint",

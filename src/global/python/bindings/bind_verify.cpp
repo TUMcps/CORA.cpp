@@ -283,6 +283,7 @@ void bind_verify(py::module_ &m) {
             out["y"] = r.y;
             out["stats"] = r.stats;
             out["note"] = r.note;
+            out["trusted"] = r.trusted;
             // the methods that others replaced, a dict each
             py::list fallbacks;
             for (const NnFallback &f : r.fallbacks) {
@@ -298,7 +299,7 @@ void bind_verify(py::module_ &m) {
         "A (P, K, m) y <= b (P, K) of the cases poly_case (P); confirm(x) returns the output of a "
         "counterexample or None (default: x, moved into the interval of a case, has its float64 "
         "output in a polytope of that case). A dict: status ('sat', "
-        "'unsat', 'unknown'), x, y, stats, note, "
+        "'unsat', 'unknown'), x, y, stats, note, trusted (the own bounding whose 'unsat' it is), "
         "fallbacks (the methods that others replaced: replaced, by, why, count)");
 }
 

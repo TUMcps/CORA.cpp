@@ -77,6 +77,7 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
         .def_readonly("algebraic", &ReachSet<S>::algebraic,
                       "the algebraic variables over each step (NonlinDASys); else empty")
         .def_readonly("proven", &ReachSet<S>::proven, docs::ReachSet_proven)
+        .def_readonly("trusted", &ReachSet<S>::trusted, docs::ReachSet_trusted)
         .def_readonly("completed", &ReachSet<S>::completed,
                       "whether the horizon was reached (closed loop)")
         .def_readonly("violated", &ReachSet<S>::violated,

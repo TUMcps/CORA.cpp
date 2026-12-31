@@ -46,12 +46,10 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
-#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_poly_zono/private/priv.h"
 
-#include <cstdint>
-#include <optional>
 #include <string>
 
 namespace cora::sets {
@@ -59,24 +57,12 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Steps -------------------------------------------------------------------------------------------
-
-/// The product of the ranges of the coordinates by halving; empty if one is.
-Interval aux_split_box(const ConPolyZono &S) {
-    const Tensor I = S.c().eye_like(S.dim());
-    Interval box = priv_direction_range(S, I.slice(0, 0, 1), "split", 8);
-    for (int64_t i = 1; i < S.dim() && !box.is_empty(); ++i) {
-        const Interval side = priv_direction_range(S, I.slice(0, i, i + 1), "split", 8);
-        box = side.is_empty() ? side : box.cart_prod(side);
-    }
-    return box.is_empty() ? Interval::empty(S.dim()) : box;
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the method of ConPolyZono::interval is unknown or not supported.
-void aux_check_inputs(const std::string &method) { priv_check_range_method(method); }
+void aux_check_inputs(const std::string &method) {
+    priv_check_range_method(method, methods::con_poly_zono_interval().has(method));
+}
 
 } // namespace
 
@@ -97,18 +83,8 @@ Interval ConPolyZono::interval(const std::string &method) const {
         aux_check_inputs(method);
     }
 
-    // 1. the pieces of every coordinate
-    if (method == "split") {
-        return aux_split_box(*this);
-    }
-    // 2. the zonotope on the domain that the constraints leave
-    const std::optional<Zonotope> Z = priv_contracted_zonotope(*this, "linearize");
-    // 3. none: the set is empty
-    if (!Z) {
-        return Interval::empty(dim());
-    }
-    // 4. its interval, or the one of the constrained zonotope
-    return method == "interval" ? Z->interval() : con_zonotope().interval();
+    // 1. the method of that name, of the library or an own one
+    return methods::con_poly_zono_interval().call(method, *this);
 }
 
 Tensor ConPolyZono::support_function_impl(const Tensor &d) const {

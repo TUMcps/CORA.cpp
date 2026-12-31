@@ -92,6 +92,8 @@ struct MethodDoc {
     std::string language = "C++";
     /// How a C++ call writes it, "alg::Standard"; empty if it has no C++ form.
     std::string call;
+    /// What its author promises of its result: "outer", "inner", "exact"; empty for nothing.
+    std::string guarantee;
 };
 
 /// One entry of a table of choices: a registered method, or a member of a class in the help.
@@ -117,6 +119,8 @@ struct Choice {
     std::string language = "C++";
     /// How a C++ call writes it, "alg::Standard"; empty if it has no C++ form.
     std::string call;
+    /// What its author promises of its result: "outer", "inner", "exact"; empty for nothing.
+    std::string guarantee;
 };
 
 
@@ -193,8 +197,12 @@ class RegistryBase {
     Table *table_;
 };
 
-/// Every registry, in the order they were made.
+/// Every registry, sorted by its argument and its first operation.
 std::vector<const RegistryBase *> registries();
+
+/// The table and the function that is given in place of a name, of the calling thread: in the
+/// library, so that a module with hidden symbols sees the same one.
+std::pair<const void *, const void *> &given_slot();
 
 /// Says that the class `derived` derives from `base`: the methods of an owner of `base` are found
 /// for the same operation of `derived`.

@@ -66,6 +66,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -417,8 +418,9 @@ std::string priv_sound_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound(const std::vector<Location> &locations, const HybridReachProblem &problem,
                       const alg::HybridStandard &a) {
-    // 1. the proven reach for the data it reads and the problems its theorems cover
-    return aux_readable(locations, problem) && priv_sound_refusal(locations, problem, a).empty();
+    // 1. the proven reach for data it reads and problems its theorems cover, by Girard's reduction
+    return sets::current_reduction_scope() == nullptr && aux_readable(locations, problem) &&
+           priv_sound_refusal(locations, problem, a).empty();
 }
 
 

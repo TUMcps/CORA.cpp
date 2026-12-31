@@ -46,12 +46,11 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "sets/con_poly_zono/private/priv.h"
 
-#include <algorithm>
 #include <optional>
 #include <string>
-#include <vector>
 
 namespace cora::sets {
 
@@ -63,9 +62,8 @@ namespace {
 
 /// Raises if the method of ConPolyZono::zonotope is unknown.
 void aux_check_inputs(const std::string &method) {
-    const std::vector<std::string> known = {
-        "linearize", "forwardBackward", "polynomial", "interval", "all", "none", "drop"};
-    if (std::find(known.begin(), known.end(), method) == known.end()) {
+    if (!(method == "none" || method == "drop" ||
+          methods::con_poly_zono_contraction().has(method))) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
 }

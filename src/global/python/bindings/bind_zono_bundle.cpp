@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -19,8 +20,10 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
+#include "cora/sets/zono_bundle/methods.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -101,6 +104,12 @@ py::object aux_contains(const ZonoBundle &Z, const py::object &S, const std::str
     }
     // the points
     return values(Z.contains(point_of(S, "the points"), method, tol));
+}
+
+py::object aux_contains_by(const ZonoBundle &Z, const py::object &S, const py::function &method,
+                           Tol tol) {
+    const auto given = given_method(sets::methods::zono_bundle_contains(), method);
+    return aux_contains(Z, S, kGiven, tol);
 }
 
 /// ZonoBundle `enclose` for Python.
@@ -229,6 +238,8 @@ void bind_zono_bundle(py::module_ &m) {
 
     cls.def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ZonoBundle_cart_prod_ZonoBundle)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
+             py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
              py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
         .def("convex_hull", &ZonoBundle::convex_hull, py::arg("S"), docs::ZonoBundle_convex_hull)
         .def_static("empty", &ZonoBundle::empty, py::arg("n"), docs::ZonoBundle_empty)

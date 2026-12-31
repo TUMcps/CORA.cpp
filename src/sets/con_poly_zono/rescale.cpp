@@ -43,11 +43,10 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/interval/interval.h"
-#include "sets/con_poly_zono/private/priv.h"
 #include "sets/poly_zonotope/private/priv.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -84,9 +83,7 @@ ConPolyZono aux_restrict(const ConPolyZono &S, const Interval &D) {
 
 /// Raises if the method of rescale is unknown.
 void aux_check_inputs(const std::string &method) {
-    const std::vector<std::string> known = {"forwardBackward", "linearize", "polynomial",
-                                            "interval", "all"};
-    if (!(std::find(known.begin(), known.end(), method) != known.end())) {
+    if (!methods::con_poly_zono_contraction().has(method)) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
 }
@@ -107,9 +104,10 @@ ConPolyZono ConPolyZono::rescale(const std::string &method) const {
     if (A().shape()[0] == 0) {
         return *this;
     }
-    // 2. the domain of the factors contracted by the constraints
-    const std::optional<Interval> D =
-        priv_contract_poly(A(), b(), constraint_exponents(), int64_t(ids().size()), method);
+    // 2. the domain [-1, 1]^p of the factors contracted by the constraints
+    const Tensor one = A().full_like({int64_t(ids().size())}, 1.0);
+    const std::optional<Interval> D = methods::con_poly_zono_contraction().call(
+        method, A(), b(), constraint_exponents(), Interval(-one, one));
     // 3. no factor value left: the set is empty
     if (!D) {
         CORA_FAIL(Error::empty_set, "the constraints leave no point of the domain");

@@ -216,7 +216,7 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
     }
     // the polygon: verify with the splitting, against the polytope inside the constraint
     if (polygon) {
-        VerifySplit split{.depth = 11, .rule = VerifySplit::Rule::widest};
+        VerifySplit split{.depth = 11, .rule = "widest"};
         if (const char *env = std::getenv("CORACPP_AINNCS_SPLIT")) {
             std::sscanf(env, "%d,%d", &split.depth, &split.max_threads);
         }

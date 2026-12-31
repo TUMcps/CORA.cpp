@@ -41,12 +41,11 @@ its options.
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import inspect
-import os
 import typing
 from typing import Any, Callable
 
 from .. import _cora
-from .._help import _name_of
+from .._help import _description, _name_of, _source
 from ..errors import CORAError
 from .options import REQUIRED, Option
 
@@ -278,19 +277,5 @@ def _accepted(function, options):
         return options
     names = {p.name for p in parameters}
     return {k: v for k, v in options.items() if k in names}
-
-
-def _description(function):
-    """The first line of the docstring of the function; "" without one."""
-    doc = inspect.getdoc(function) or ""
-    return doc.split("\n\n")[0].replace("\n", " ")
-
-
-def _source(function):
-    """The file and line of the function, "my_file.py:12"."""
-    code = getattr(function, "__code__", None)
-    if code is None:
-        return "Python"
-    return os.path.basename(code.co_filename) + ":" + str(code.co_firstlineno)
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

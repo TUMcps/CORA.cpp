@@ -277,11 +277,12 @@ using AttackFactory = std::function<std::unique_ptr<Attack>(const NnVerifyOption
 /// A function that makes a bounding from the options.
 using BoundingFactory = std::function<std::unique_ptr<Bounding>(const NnVerifyOptions &)>;
 
-/// Registers a strategy under its option name (a name registered again is replaced).
+/// Registers an attack under its option name. A name registered again is replaced; a name of the
+/// library is refused, here and below. verify checks every counterexample itself.
 void register_attack(const std::string &name, AttackFactory factory);
 
-/// Registers a bounding by its name. Its "unsat" is not checked and carries no certificate: a
-/// registered bounding is the caller's own code and is trusted.
+/// Registers a bounding by its name. Its "unsat" is not checked and carries no certificate: the
+/// result names the bounding in `trusted`.
 void register_bounding(const std::string &name, BoundingFactory factory);
 
 /// Registers a heuristic by its name.

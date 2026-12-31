@@ -198,6 +198,36 @@ class NormOrthVolume(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             Z.volume_ratio(P, 3)
 
+    def test_an_own_reduction(self):
+        Z = zonotope([0, 0], [[1, 0], [0, 1], [0.5, 0.5]])
+
+        @cora.register(cora.sets.Zonotope.reduce, "py_box", guarantee="outer")
+        def py_box(Z, order):
+            """The box around Z."""
+            return Z.interval().zonotope()
+
+        np.testing.assert_allclose(np.abs(Z.reduce("py_box", 1).generators).sum(0), [1.5, 1.5])
+        entry = cora.choices("Zonotope.reduce", "method")["py_box"]
+        self.assertEqual(entry.description, "The box around Z.")
+        self.assertIn("test_zonotope_reduce_methods.py", entry.source)
+        self.assertIn("py_box", str(cora.choices("Zonotope.reduce", "method")))
+        # the function itself in place of the name, with the same checks
+        self.assertEqual(Z.reduce(lambda Z: Z.interval().zonotope(), 1).generators.shape, (2, 2))
+        with self.assertRaisesRegex(ValueError, "generators"):
+            Z.reduce(lambda Z: Z, 1)
+        with self.assertRaisesRegex(ValueError, "guarantee"):
+            cora.register(cora.sets.Zonotope.reduce, "py_wrong", guarantee="upper")(py_box)
+        # what it returns is no zonotope, or it raises: the error names the cause
+        cora.register(cora.sets.Zonotope.reduce, "py_none")(lambda Z, order: None)
+        with self.assertRaisesRegex(ValueError, "has to return a Zonotope"):
+            Z.reduce("py_none", 1)
+        cora.register(cora.sets.Zonotope.reduce, "py_raise")(lambda Z, order: 1 / 0)
+        with self.assertRaises(ZeroDivisionError):
+            Z.reduce("py_raise", 1)
+        # a built-in one is never replaced
+        with self.assertRaisesRegex(ValueError, "girard"):
+            cora.register(cora.sets.Zonotope.reduce, "girard", replace=True)(py_box)
+
 
 if __name__ == "__main__":
     unittest.main()

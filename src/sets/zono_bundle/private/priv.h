@@ -21,6 +21,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/zono_bundle/methods.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -78,6 +79,11 @@ void priv_require_in_bundle(const ZonoBundle &bundle, const Tensor &points);
 /// support function of A along every facet normal of B stays below the facet's offset. An empty A
 /// lies in everything.
 bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, double tol);
+
+/// ZonoBundle::contains by a method of the library, after its checks (contains.cpp): by the
+/// polytope of the bundle, for points by every member, or by the intersection of the members.
+Mask priv_contains_by(const ZonoBundle &bundle, const methods::BundleOperand &S, bool polytope,
+                      bool members, double tol);
 
 } // namespace cora::sets
 

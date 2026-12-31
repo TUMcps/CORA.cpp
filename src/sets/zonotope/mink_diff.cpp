@@ -62,6 +62,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
@@ -287,11 +288,10 @@ Zonotope aux_mink_diff_con_zonotope(const Zonotope &minuend, const Zonotope &sub
 
 /// Raises if the method is refused: a method that is not in the list.
 void aux_check_inputs(const std::string &method) {
-    for (const char *known : {"exact", "inner", "outer", "outer:coarse", "outer:scaling",
-                              "inner:conZonotope", "inner:RaghuramanKoeln"}) {
-        if (method == known) {
-            return;
-        }
+    // the methods of the table, and the ones that are refused with their own error
+    if (methods::zonotope_mink_diff().has(method) || method == "outer:scaling" ||
+        method == "inner:RaghuramanKoeln") {
+        return;
     }
     CORA_FAIL(Error::wrong_value,
               ("the method must be one of exact, inner, outer, outer:coarse, "
@@ -353,6 +353,15 @@ Zonotope aux_checked(const Zonotope &minuend, const Zonotope &subtrahend,
     const Zonotope D = aux_mink_diff(minuend, subtrahend, method);
     const bool outer = method.rfind("outer", 0) == 0 && minuend.dim() != 2;
     return outer ? D : priv_proved_difference(D, subtrahend, minuend);
+}
+
+/// The difference by the method of that name, of the library or an own one.
+Zonotope aux_by_name(const Zonotope &minuend, const Zonotope &subtrahend,
+                     const std::string &method) {
+    const methods::Difference &table = methods::zonotope_mink_diff();
+    // a name that is refused raises in the method of the library
+    return table.has(method) ? table.call(method, minuend, subtrahend)
+                             : aux_checked(minuend, subtrahend, method);
 }
 
 /// The subtrahend as a zonotope, warning when an interval has to be enclosed.
@@ -418,6 +427,16 @@ void aux_check_inputs(const Zonotope &self, const Tensor &p, const std::string &
 
 // ===========================================  MAIN  =========================================== //
 
+Zonotope priv_difference_by(const Zonotope &minuend, const Zonotope &subtrahend,
+                            const std::string &method) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the difference of the library; checked: an inner one is proved
+    return aux_checked(minuend, subtrahend, method);
+}
+
+
 Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &method) const {
     // check inputs
     InputChecks checks;
@@ -426,7 +445,7 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method; checked: an inner one is proved
-    return aux_checked(*this, subtrahend, method);
+    return aux_by_name(*this, subtrahend, method);
 }
 
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
@@ -437,7 +456,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method, the interval as a zonotope
-    return aux_checked(*this, aux_subtrahend_of_box(subtrahend), method);
+    return aux_by_name(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {

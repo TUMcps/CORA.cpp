@@ -41,12 +41,14 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/own_guard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -61,6 +63,7 @@
 #include <deque>
 #include <optional>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using namespace cora::sets;
@@ -212,6 +215,15 @@ bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, 
     });
 }
 
+/// The result with the own methods that its sets rest on: the reduction and the guard intersection.
+HybridReachSet aux_with_trust(HybridReachSet out, const alg::HybridStandard &a) {
+    out.trusted = sets::end_of_run().trusted;
+    if (const auto *own = std::get_if<alg::OwnGuard>(&a.guard_intersect)) {
+        out.trusted += (out.trusted.empty() ? "" : ", ") + own->method;
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -242,8 +254,8 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
     q.out.verified = q.out.verified && (specs.empty() || aux_all_completed(q.out));
     q.out.verified = q.out.verified &&
                      aux_windows_meet(specs, problem.t_start, problem.t_final, sound != nullptr);
-    // 5. the branches
-    return q.out;
+    // 5. the branches, with the own methods that they rest on
+    return aux_with_trust(std::move(q.out), a);
 }
 
 } // namespace cora::dynamics

@@ -63,6 +63,9 @@ def settings():
             _cora.current_linprog_check(), "whether linear programs are checked exactly: auto (on "
             "lean and for an own solver), on or off", "cora.set_default_linprog_check(check)",
             "cora.linprog_check(check)", "CORACPP_LINPROG_CHECK"),
+        "reduction": Setting(
+            _cora._current_reduction(), "the reduction of zonotopes to an order, so inside reach",
+            "", "cora.reduction(method)", ""),
         "num_threads": Setting(
             _cora.num_threads(), "the threads of one computation", "cora.set_num_threads(n)", "",
             "CORACPP_NUM_THREADS"),

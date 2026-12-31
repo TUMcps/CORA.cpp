@@ -725,7 +725,7 @@ reach-tanh, checked at t = 0.5, 1, ..., 5).
   in it (coefficients shrunk by 1e-9 relative for the rounding of the sines and cosines), checked by `verify` exactly on the
   zonotope of each set. A miss of the polytope is not a violation, so only VERIFIED is taken from it; the falsification is the
   runs against the constraint itself (5000 runs: no violation; the smallest margin of 1000 runs is 0.00736, at t = 0). Splitting by CORA's rule
-  (radius times sensitivity) keeps cutting the positions and ends UNKNOWN at depth 20; `VerifySplit::Rule::widest` (cut the
+  (radius times sensitivity) keeps cutting the positions and ends UNKNOWN at depth 20; `VerifySplit::rule = "widest"` (cut the
   dimension whose radius is largest relative to the initial set's, CORA.cpp only) verifies at depth 11: 507 pieces, 254 leaves,
   10 splits deep. The failure of the whole set is the width of the velocities after the first step
   (the interval enclosure of `vx` grows from [-0.28, 0.28] to [-0.2915, 0.2844] while the margin is

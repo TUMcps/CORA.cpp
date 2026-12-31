@@ -24,7 +24,9 @@
 
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/methods.h"
 #include "cora/sets/polytope/polytope.h"
 
 #include <cstddef>
@@ -345,6 +347,13 @@ Tensor priv_place(const Tensor &M, int64_t N, const std::vector<int64_t> &dims, 
 /// The rows of C at a convex-hull weight w: [A, 0_k, -b/2] <= b/2 (left, the set first) or
 /// [0_k, A, b/2] <= b/2 (right), the equalities likewise (half_scaled_left, half_scaled_right).
 Polytope::Constraints priv_half_scaled(const Polytope::Constraints &C, int64_t k, bool left);
+
+/// Polytope::contains by the method of the library, after its checks (contains.cpp).
+Mask priv_contains_by(const Polytope &P, const methods::PolytopeOperand &operand,
+                      const std::string &method, double tol);
+
+/// Polytope::ellipsoid by the method of the library.
+Ellipsoid priv_ellipsoid_by(const Polytope &P, const std::string &method);
 
 } // namespace cora::sets
 

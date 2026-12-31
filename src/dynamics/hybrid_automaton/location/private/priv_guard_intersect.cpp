@@ -20,7 +20,7 @@
 //           hits - which sets meet which guards (priv_pot_int)
 //           R - the reachable sets of the location
 //           U - the input set in the state space (B U + c)
-//           method - alg::ZonoGirard, alg::NondetGuard or alg::ConZonotopeGuard
+//           method - one of alg::GuardIntersect
 //           check_flow - false: no flow check of the sets of a crossing; optional, default true
 //           dense - true: a generator per axis in every interval; optional, default false
 //
@@ -54,17 +54,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/methods.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/global/error.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
@@ -77,7 +71,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -111,34 +104,19 @@ std::vector<Set> aux_check_flow(const Location &loc, const LevelSet &guard, std:
     }
 }
 
-/// The enclosure of one crossing by the chosen method.
-std::optional<Set> aux_enclose(const Location &loc, const std::vector<Set> &P,
-                               const Polytope &guard, const Zonotope &U_state,
-                               const alg::GuardIntersect &method, bool dense) {
-    return std::visit(
-        [&](const auto &m) -> std::optional<Set> {
-            using M = std::decay_t<decltype(m)>;
-            if constexpr (std::is_same_v<M, alg::HyperplaneMap> ||
-                          std::is_same_v<M, alg::Pancake>) {
-                return std::nullopt; // these map the set before the crossing (aux_map_start)
+/// The enclosure of one crossing by the chosen method, from the table.
+std::optional<Set> aux_enclose(const std::vector<Set> &P, const Polytope &guard,
+                               const GuardCrossing &crossing) {
+    const std::string name = std::visit(
+        [](const auto &m) -> std::string {
+            if constexpr (requires { m.method; }) {
+                return m.method; // one of the user's
             } else {
-                const std::vector<Tensor> B = priv_calc_basis(loc, P, guard, m.enclose, U_state);
-                if constexpr (std::is_same_v<M, alg::ZonoGirard>) {
-                    return priv_guard_intersect_zono_girard(P, guard, B, dense);
-                } else if constexpr (std::is_same_v<M, alg::NondetGuard>) {
-                    return priv_guard_intersect_nondet_guard(P, guard, B, m.box, m.fm_passes,
-                                                             dense);
-                } else if constexpr (std::is_same_v<M, alg::PolytopeGuard>) {
-                    const alg::ConZonotopeGuard cut = m.cut();
-                    return priv_guard_intersect_con_zonotope(P, guard, B, cut.guard_order, cut.box,
-                                                             cut.fm_passes, dense);
-                } else {
-                    return priv_guard_intersect_con_zonotope(P, guard, B, m.guard_order, m.box,
-                                                             m.fm_passes, dense);
-                }
+                return m.name;
             }
         },
-        method);
+        crossing.method);
+    return methods::hybrid_automaton_reach_guard_intersect().call(name, P, guard, crossing);
 }
 
 /// The crossing of the sets of a group: the set at its start, which must be before the guard.
@@ -164,17 +142,15 @@ HyperplaneCrossing aux_crossing(const GuardGroup &group, const ReachSet<Set> &R,
 }
 
 /// The set before the crossing taken to the guard, a hyperplane.
-Set aux_map_start(const Location &loc, const HyperplaneCrossing &K, const Polytope &guard,
-                  const Zonotope &U_state, const alg::GuardIntersect &method) {
+std::optional<Set> aux_map_start(const Location &loc, const HyperplaneCrossing &K,
+                                 const Polytope &guard, const Zonotope &U_state,
+                                 const alg::GuardIntersect &method) {
     if (!priv_is_hyperplane(guard)) {
         CORA_FAIL(Error::not_supported,
                   std::string("the guard intersections hyperplane_map and pancake need a guard "
                               "with an equality constraint, a hyperplane"));
     }
-    if (const auto *map = std::get_if<alg::HyperplaneMap>(&method)) {
-        return priv_guard_intersect_hyperplane_map(loc, K, guard, U_state, *map);
-    }
-    return priv_guard_intersect_pancake(loc, K, guard, U_state, std::get<alg::Pancake>(method));
+    return aux_enclose({}, guard, {loc, U_state, method, &K, false});
 }
 
 /// The guard numbers that were hit, ascending and without repeats.
@@ -245,7 +221,7 @@ std::optional<Set> aux_enclose_crossing(const Location &loc, const GuardGroup &g
             return std::nullopt;
         }
     }
-    return aux_enclose(loc, P, guard, U_state, method, dense);
+    return aux_enclose(P, guard, {loc, U_state, method, nullptr, dense});
 }
 
 /// The enclosure of the crossing of a group: of its sets, or of the set before them.

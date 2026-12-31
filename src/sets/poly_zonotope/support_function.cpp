@@ -46,6 +46,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "sets/cont_set/private/priv_direction_bounds.h"
 #include "sets/poly_zonotope/private/priv.h"
@@ -63,8 +64,9 @@ namespace {
 /// The upper bound of the method along one direction.
 std::function<double(const Tensor &)> aux_bound(const PolyZonotope &S, const std::string &method,
                                                 int splits) {
-    return
-        [&S, method, splits](const Tensor &d) { return priv_support_bound(S, d, method, splits); };
+    return [&S, method, splits](const Tensor &d) {
+        return methods::poly_zonotope_support_function().call(method, S, d, splits);
+    };
 }
 
 
@@ -79,7 +81,7 @@ void aux_check_inputs(const PolyZonotope &S, const Tensor &d, const std::string 
                                             "' is not supported; use "
                                             "'interval', 'split', 'bnb', 'bnbAdv' or 'bernstein'");
     }
-    priv_check_bound_method(method, {"interval", "split", "bnb", "bnbAdv", "bernstein"});
+    priv_check_bound_method(method);
 }
 
 } // namespace

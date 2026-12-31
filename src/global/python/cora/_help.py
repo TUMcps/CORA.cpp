@@ -27,6 +27,7 @@ import *`.
 
 import inspect
 import json
+import os
 import shutil
 import sys
 
@@ -152,8 +153,23 @@ def _member_name(thing):
         for cls in list(vars(module).values()):
             if inspect.isclass(cls):
                 for member, value in vars(cls).items():
-                    if value is thing:
+                    # a static method stands in its class wrapped
+                    if value is thing or getattr(value, "__func__", None) is thing:
                         return cls.__name__ + "." + member
     return None
+
+
+def _description(function):
+    """The first line of the docstring of the function; "" without one."""
+    doc = inspect.getdoc(function) or ""
+    return doc.split("\n\n")[0].replace("\n", " ")
+
+
+def _source(function):
+    """The file and line of the function, "my_file.py:12"."""
+    code = getattr(function, "__code__", None)
+    if code is None:
+        return "Python"
+    return os.path.basename(code.co_filename) + ":" + str(code.co_firstlineno)
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

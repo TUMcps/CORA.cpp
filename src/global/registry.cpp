@@ -94,14 +94,15 @@ Globals &aux_globals() {
     return globals;
 }
 
-/// Whether a name is made of letters, digits, '_', '-' and '.' and starts with no digit.
-bool aux_valid_name(const std::string &name) {
+/// Whether a name is made of letters, digits, '_', '-' and '.' and starts with no digit; one of the
+/// library may have a ':' ("exact:venum"), which in a backend sets off the device.
+bool aux_valid_name(const std::string &name, bool built_in) {
     if (name.empty() || (name[0] >= '0' && name[0] <= '9')) {
         return false;
     }
-    return std::all_of(name.begin(), name.end(), [](char c) {
+    return std::all_of(name.begin(), name.end(), [built_in](char c) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
-               c == '_' || c == '-' || c == '.';
+               c == '_' || c == '-' || c == '.' || (built_in && c == ':');
     });
 }
 
@@ -131,8 +132,9 @@ std::string aux_quoted(const std::vector<std::string> &names) {
 }
 
 /// Raises Error::wrong_value for a name that is no name of a method.
-void aux_check_name(const Owner &owner, const std::string &name, const std::string &noun) {
-    if (!aux_valid_name(name)) {
+void aux_check_name(const Owner &owner, const std::string &name, const std::string &noun,
+                    bool built_in) {
+    if (!aux_valid_name(name, built_in)) {
         CORA_FAIL(Error::wrong_value,
                   "'" + name + "' is no name of " + noun + " of " + owner.name() +
                       "; use letters, digits, '_', '-' and '.', not starting with a digit");
@@ -176,11 +178,19 @@ std::vector<Choice> aux_entries(const std::vector<Entry> &entries,
             if (e.owner == Owner{type, "", owner.operation} && seen.insert(e.name).second) {
                 out.push_back({e.name, e.doc.description, e.doc.options,
                                e.built_in ? "built-in" : e.doc.source, false, e.built_in,
-                               owner.name(), argument, e.doc.language, e.doc.call});
+                               owner.name(), argument, e.doc.language, e.doc.call,
+                               e.doc.guarantee});
             }
         }
     }
     return out;
+}
+
+/// The registries in the order they were made.
+std::vector<const RegistryBase *> aux_made() {
+    Globals &globals = aux_globals();
+    const std::lock_guard<std::mutex> lock(globals.mutex);
+    return globals.registries;
 }
 
 } // namespace
@@ -229,7 +239,7 @@ std::shared_ptr<const void> RegistryBase::add_entry(const Owner &owner, const st
                                                     const MethodDoc &doc, bool replace,
                                                     bool built_in) {
     // 1. the name must be valid
-    aux_check_name(owner, name, noun_);
+    aux_check_name(owner, name, noun_, built_in);
     // 2. the table is locked while it changes
     const std::lock_guard<std::mutex> lock(table_->mutex);
     const std::ptrdiff_t at = table_->at(owner, name);
@@ -311,16 +321,23 @@ std::string RegistryBase::unknown(const Owner &owner, const std::string &name) c
 // The list of registries and the base classes -----------------------------------------------------
 
 std::vector<const RegistryBase *> registries() {
-    // 1. the list is locked while it is copied
-    Globals &globals = aux_globals();
-    const std::lock_guard<std::mutex> lock(globals.mutex);
-    // 2. sorted by argument, since the order of creation depends on the program
-    std::vector<const RegistryBase *> out = globals.registries;
-    std::sort(out.begin(), out.end(), [](const RegistryBase *a, const RegistryBase *b) {
-        return a->argument() < b->argument();
-    });
+    // 1. all that were made
+    std::vector<const RegistryBase *> out = aux_made();
+    // 2. sorted by argument and first operation, since the order of creation depends on the program
+    const auto key = [](const RegistryBase *r) {
+        const std::vector<Owner> owners = r->owners();
+        return std::pair(r->argument(), owners.empty() ? "" : owners.front().name());
+    };
+    std::sort(out.begin(), out.end(),
+              [&](const RegistryBase *a, const RegistryBase *b) { return key(a) < key(b); });
     // 3. result
     return out;
+}
+
+std::pair<const void *, const void *> &given_slot() {
+    // 1. one per thread
+    static thread_local std::pair<const void *, const void *> given{};
+    return given;
 }
 
 void declare_base(std::type_index derived, std::type_index base) {

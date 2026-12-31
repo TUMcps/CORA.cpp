@@ -12,15 +12,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -119,6 +122,12 @@ py::object aux_contains(const ConZonotope &Z, const py::object &S, const std::st
         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
     }
     return values(Z.contains(point_of(S, "the points"), method, tol));
+}
+
+py::object aux_contains_by(const ConZonotope &Z, const py::object &S, const py::function &method,
+                           Tol tol) {
+    const auto given = given_method(sets::methods::con_zonotope_contains(), method);
+    return aux_contains(Z, S, kGiven, tol);
 }
 
 /// ConZonotope `convex_hull` for Python.
@@ -274,6 +283,24 @@ auto aux_unite(const ConZonotope &Z, const py::object &S, const std::string &met
     return Z.unite(point_of(S, "the point"), method, order);
 }
 
+Zonotope aux_zonotope_by(const ConZonotope &Z, const py::function &method) {
+    const auto given = given_method(sets::methods::con_zonotope_zonotope(), method);
+    return Z.zonotope(kGiven);
+}
+
+py::object aux_mink_diff_by(const ConZonotope &Z, const py::object &S2,
+                            const py::function &method) {
+    const auto given = given_method(sets::methods::con_zonotope_mink_diff(), method);
+    return aux_mink_diff(Z, S2, std::string(kGiven));
+}
+
+py::object aux_strip_by(const ConZonotope &Z, const py::object &C, const py::object &phi,
+                        const py::object &y, const py::function &method) {
+    const auto given = given_method(sets::methods::con_zonotope_intersect_strip(), method);
+    return py::cast(
+        Z.intersect_strip(tensor_of(C, "C"), point_of(phi, "phi"), point_of(y, "y"), kGiven));
+}
+
 } // namespace
 
 
@@ -318,6 +345,7 @@ void bind_con_zonotope(py::module_ &m) {
         .def("polytope", &ConZonotope::polytope, docs::ConZonotope_polytope)
         .def("spectra_shadow", &ConZonotope::spectra_shadow, docs::ConZonotope_spectra_shadow)
         .def("zono_bundle", &ConZonotope::zono_bundle, docs::ConZonotope_zono_bundle)
+        .def("zonotope", &aux_zonotope_by, py::arg("method"), docs::ConZonotope_zonotope)
         .def("zonotope", &ConZonotope::zonotope, py::arg("method") = "nullSpace",
              docs::ConZonotope_zonotope);
 
@@ -336,6 +364,8 @@ void bind_con_zonotope(py::module_ &m) {
              docs::ConZonotope_con_intersect)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::ConZonotope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
+             py::arg("tol") = py::none(), docs::ConZonotope_contains_Tensor_string_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), py::arg("method") = "exact:Raghuraman",
              docs::ConZonotope_convex_hull_ConZonotope_string)
         .def("cubic_map", &aux_cubic_map, py::arg("T"), py::arg("ind") = py::none(),
@@ -353,6 +383,8 @@ void bind_con_zonotope(py::module_ &m) {
                     py::arg("nr_generators") = py::none(), py::arg("nr_constraints") = py::none(),
                     docs::ConZonotope_generate_random)
         .def("intersect", &aux_intersect, py::arg("S"), docs::ConZonotope_intersect_ConZonotope)
+        .def("intersect_strip", &aux_strip_by, py::arg("C"), py::arg("phi"), py::arg("y"),
+             py::arg("method"), docs::ConZonotope_intersect_strip_Tensor_Tensor_Tensor_string)
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
              py::arg("method") = "normGen",
              docs::ConZonotope_intersect_strip_Tensor_Tensor_Tensor_string)
@@ -365,6 +397,8 @@ void bind_con_zonotope(py::module_ &m) {
              py::arg("tol") = py::none(), docs::ConZonotope_is_intersecting_ConZonotope_string_Tol)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::ConZonotope_isequal_ConZonotope_Tol)
+        .def("mink_diff", &aux_mink_diff_by, py::arg("S2"), py::arg("method"),
+             docs::ConZonotope_mink_diff)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              docs::ConZonotope_mink_diff)
         .def_static("origin", &ConZonotope::origin, py::arg("n"), docs::ConZonotope_origin)
