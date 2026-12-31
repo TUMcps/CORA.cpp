@@ -564,7 +564,8 @@
     "coracpp/neurNetContrSys/split_rule"
    ],
    "files": [
-    "src/dynamics/neur_net_contr_sys/split_pieces.cpp"
+    "src/dynamics/neur_net_contr_sys/split_pieces.cpp",
+    "src/dynamics/neur_net_contr_sys/methods/neur_net_contr_sys_verify_split.cpp"
    ],
    "reason": "The choice of the cut only decides where verify splits: CORALean's verifySplitFloat is sound for any dimension, so a poor choice costs time",
    "checked_by": "contDynamics/neurNetContrSys/verify"
@@ -605,7 +606,19 @@
    "reason": "names looked up in tables of registered strategies, and the clock of a deadline: no line computes what a verdict rests on",
    "paths": [
     "src/*_registry.cpp",
-    "include/*_registry.h"
+    "include/*_registry.h",
+    "include/cora/dynamics/dynamics/algorithms/register_algorithm.h",
+    "src/dynamics/hybrid_automaton/algorithms/hybrid_automaton_*.cpp",
+    "src/dynamics/lin_param_sys/algorithms/lin_param_sys_*.cpp",
+    "src/dynamics/lin_prob_sys/algorithms/lin_prob_sys_*.cpp",
+    "src/dynamics/linear_arx/algorithms/linear_arx_*.cpp",
+    "src/dynamics/linear_sys/algorithms/linear_sys_*.cpp",
+    "src/dynamics/linear_sys_dt/algorithms/linear_sys_dt_*.cpp",
+    "src/dynamics/nonlin_das_sys/algorithms/nonlin_das_sys_*.cpp",
+    "src/dynamics/nonlin_param_sys/algorithms/nonlin_param_sys_*.cpp",
+    "src/dynamics/nonlinear_arx/algorithms/nonlinear_arx_*.cpp",
+    "src/dynamics/nonlinear_sys/algorithms/nonlinear_sys_*.cpp",
+    "src/dynamics/nonlinear_sys_dt/algorithms/nonlinear_sys_dt_*.cpp"
    ]
   },
   {
@@ -717,10 +730,11 @@
   },
   {
    "kind": "settings",
-   "reason": "the switches of the checks and of the solver of linear programs, per process and per thread",
+   "reason": "the switches of the checks, of the solver of linear programs and of the reduction, per process and per thread",
    "paths": [
     "src/global/linprog_check.cpp",
     "src/global/linprog_solver.cpp",
+    "src/sets/zonotope/current_reduction_scope.cpp",
     "include/cora/global/settings.h",
     "src/global/settings.cpp"
    ]
@@ -744,6 +758,7 @@
     "include/cora/sets/empty_mask.h",
     "include/cora/sets/mask.h",
     "include/cora/sets/set.h",
+    "include/cora/global/methods.h",
     "include/cora/specification/truth_value.h",
     "src/sets/cont_set/empty_mask.cpp",
     "src/sets/interval/private/priv_empty.cpp",

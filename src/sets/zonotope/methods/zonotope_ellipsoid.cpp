@@ -9,13 +9,16 @@
 //           table - the methods of the operation, the default first
 //
 // See also: cora/global/methods.h
+//
+// References: none (a table of names; the papers are with the methods it calls)
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@zonotope/ellipsoid.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -22,19 +22,19 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 8212 | 7987 | 7935 | 80 | 34 | 111 | 0 | 0 | 0 | 508 | 426 |
-| NLN | 12 | 8421 | 8202 | 8184 | 36 | 44 | 139 | 0 | 0 | 0 | 232 | 486 |
-| AINNCS | 27 | 4163 | 4093 | 4093 | 29 | 15 | 26 | 0 | 0 | 0 | 255 | 449 |
-| VNN-COMP | 79 | 5405 | 5042 | 4777 | 21 | 0 | 342 | 0 | 0 | 0 | 509 | 117 |
+| AFF | 51 | 8275 | 8088 | 8036 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 426 |
+| NLN | 12 | 8440 | 8243 | 8225 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 486 |
+| AINNCS | 27 | 4182 | 4136 | 4136 | 5 | 15 | 26 | 0 | 0 | 0 | 266 | 449 |
+| VNN-COMP | 79 | 5729 | 5334 | 5019 | 30 | 0 | 365 | 0 | 0 | 0 | 519 | 127 |
 
 ### Lines that are not counted, by kind
 
 | category | bindings | errors | messages | options | output | plumbing | registries | settings | tensor-backends | test-records | threads | untagged |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 0 | 113 | 221 | 264 | 592 | 128 | 87 | 66 | 1254 | 0 | 91 | 99 |
-| NLN | 0 | 151 | 221 | 253 | 578 | 165 | 87 | 66 | 1376 | 0 | 31 | 44 |
-| AINNCS | 0 | 87 | 224 | 93 | 577 | 86 | 92 | 71 | 1268 | 0 | 72 | 63 |
-| VNN-COMP | 4282 | 55 | 277 | 385 | 504 | 6 | 262 | 28 | 743 | 27 | 17 | 770 |
+| AFF | 0 | 113 | 221 | 264 | 592 | 159 | 87 | 71 | 1254 | 0 | 91 | 0 |
+| NLN | 0 | 151 | 221 | 253 | 578 | 185 | 87 | 71 | 1376 | 0 | 31 | 0 |
+| AINNCS | 0 | 87 | 224 | 93 | 577 | 118 | 92 | 72 | 1268 | 0 | 72 | 0 |
+| VNN-COMP | 4282 | 55 | 277 | 385 | 504 | 46 | 431 | 28 | 743 | 27 | 17 | 217 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
@@ -47,7 +47,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 - **errors**: errors, warnings and the checks of inputs and data that raise them
 - **display**: numbers, shapes and matrices as text, for the display of sets
 - **output**: JSON, the progress line, the terminal and the verbose output, and the tables of the choices by name: no CORA counterpart, no algorithm
-- **settings**: the switches of the checks and of the solver of linear programs, per process and per thread
+- **settings**: the switches of the checks, of the solver of linear programs and of the reduction, per process and per thread
 - **test-records**: the records that tests set before a run and read after it (none by default): they copy numbers of the run, and no number of a result comes from them
 - **plumbing**: class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers
 
@@ -212,7 +212,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/linear_sys/private/priv_verify_ra_krylov.cpp`: 4 instances
 - `src/dynamics/linear_sys/validate.cpp`: 6 instances
 - `src/dynamics/neur_net_contr_sys/algorithms/neur_net_contr_sys_reach_poly.cpp`: 11 instances
-- `src/dynamics/neur_net_contr_sys/methods/neur_net_contr_sys_verify_split.cpp`: 10 instances
 - `src/dynamics/neur_net_contr_sys/private/priv_confirmed.cpp`: 18 instances
 - `src/dynamics/neur_net_contr_sys/private/priv_falsify.cpp`: 18 instances
 - `src/dynamics/neur_net_contr_sys/private/priv_time_grid.h`: 19 instances
@@ -368,7 +367,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/sets/poly_zonotope/private/priv_ids.cpp`: 26 instances
 - `src/sets/polytope/basic.cpp`: 30 instances
 - `src/sets/polytope/linear_programs.cpp`: 3 instances
-- `src/sets/polytope/methods/polytope_contains.cpp`: 22 instances
 - `src/sets/polytope/private/priv_contains_exact.cpp`: 18 instances
 - `src/sets/polytope/private/priv_contains_points.cpp`: 18 instances
 - `src/sets/polytope/private/priv_host.cpp`: 28 instances
@@ -383,8 +381,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/sets/zono_bundle/private/priv_common_point.cpp`: 3 instances
 - `src/sets/zonotope/basic.cpp`: 85 instances
 - `src/sets/zonotope/current_reduction_scope.cpp`: 42 instances
-- `src/sets/zonotope/methods/zonotope_contains.cpp`: 1 instance
-- `src/sets/zonotope/methods/zonotope_reduce.cpp`: 4 instances
 - `src/sets/zonotope/operators.cpp`: 5 instances
 - `src/sets/zonotope/private/priv_check_box.cpp`: 2 instances
 - `src/sets/zonotope/private/priv_host_zonotope.cpp`: 23 instances
@@ -465,7 +461,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/neurNetContrSys/falsify` (oracle): 18 instances
 - `coracpp/neurNetContrSys/falsify_runs` (oracle): 19 instances
 - `coracpp/neurNetContrSys/reach_poly` (oracle): 19 instances
-- `coracpp/neurNetContrSys/split_rule` (property): 4 instances
+- `coracpp/neurNetContrSys/split_rule` (property): 13 instances
 - `coracpp/neurNetContrSys/time_grid` (oracle): 19 instances
 - `coracpp/neuralNetwork/elementary_activations` (oracle): 10 instances
 - `coracpp/neuralNetwork/evaluate_points` (oracle): 27 instances

@@ -15,7 +15,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@polytope/ellipsoid.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

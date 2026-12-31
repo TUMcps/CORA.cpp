@@ -16,13 +16,16 @@
 //           fraction - whether the order of the reduction may be a fraction
 //
 // See also: Zonotope::reduce, cora/global/methods.h
+//
+// References: none (a table of names; the papers are with the methods it calls)
 
 // Authors:       Claude Opus 5.6
 // Written:       30-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/reduce.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
