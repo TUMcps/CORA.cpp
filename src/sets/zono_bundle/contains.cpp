@@ -19,13 +19,10 @@
 //           Z - a zonotope of dimension n
 //           I - an interval of dimension n
 //           S - a zonotope bundle of dimension n
-//           method - how containment is decided (optional):
-//             "exact" (default)   points: a linear program on the constrained zonotope; sets: every
-//                                 member holds the set
-//             "exact:zonotope"    every member holds the points; a set as "exact"
-//             "exact:polytope"    the polytope of the bundle decides
-//             "approx"            the same as "exact" for points; a set is Error::not_supported
-//             any other string is Error::no_specific_alg
+//           method - how containment is decided; optional, default "exact"; any string that
+//             cora::choices("ZonoBundle.contains", "method") lists, with what each is good for: the
+//             tests of the library and own ones (cora::help("register")). "approx" is for points;
+//             a string that is not listed is Error::no_specific_alg
 //           tol - how far a point or set may lie outside the bundle (the intersection), max norm;
 //             "exact:polytope" moves its halfspaces (Polytope::contains); optional, default: the
 //             repository tolerance (docs/architecture.md)
@@ -54,12 +51,14 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/methods.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/zono_bundle/private/priv.h"
 
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace cora::sets {
@@ -73,9 +72,7 @@ namespace {
 /// not supported for a set.
 void aux_check_inputs(const ZonoBundle &bundle, const std::string &method, bool points) {
     priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1));
-    const bool known = method == "exact" || method == "exact:zonotope" ||
-                       method == "exact:polytope" || method == "approx";
-    if (!known) {
+    if (!methods::zono_bundle_contains().has(method)) {
         CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
     }
     if (method == "approx" && !points) {
@@ -137,6 +134,19 @@ Mask aux_members_points(const ZonoBundle &bundle, const Tensor &p, double tol) {
 }
 
 
+// Sets --------------------------------------------------------------------------------------------
+
+/// Whether the bundle contains the interval I.
+bool aux_interval(const ZonoBundle &bundle, const Interval &I, bool polytope, double tol) {
+    // the empty interval is in every set
+    if (I.is_empty()) {
+        return true;
+    }
+    // the polytope of the bundle decides, else every member contains the interval
+    return polytope ? bundle.polytope().contains(I, "exact", tol) : aux_all_members(bundle, I, tol);
+}
+
+
 // Scale -------------------------------------------------------------------------------------------
 
 /// Raises for data beyond 2^40 or below 2^-40: the facets and programs of the test can then call a
@@ -151,6 +161,28 @@ void aux_check_scale(const std::vector<Zonotope> &outer, const std::vector<Zonot
             }
         }
     }
+}
+
+
+/// Whether the bundle contains the bundle S.
+bool aux_bundle(const ZonoBundle &bundle, const ZonoBundle &S, bool polytope, double tol) {
+    // the polytope of the bundle decides
+    if (polytope) {
+        return bundle.polytope().contains(S, "exact", tol);
+    }
+    // the other bundle as one constrained zonotope
+    const ConZonotope inner = S.con_zonotope();
+    // every member must contain it
+    for (const Zonotope &Z : bundle.zonotopes()) {
+        if (!priv_con_zonotope_in_zonotope(inner, Z, rounding_share(tol))) {
+            // at a distance beyond rounding: the vertices of S as points of the intersection
+            return distance_beyond_rounding(tol) > 0 &&
+                   bundle.con_zonotope().contains(S.vertices(), "exact", tol).all();
+        }
+    }
+    // contained, as far as the scale of the data lets the test say so
+    aux_check_scale(bundle.zonotopes(), S.zonotopes());
+    return true;
 }
 
 
@@ -194,6 +226,36 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 
 // ===========================================  MAIN  =========================================== //
 
+Mask priv_contains_by(const ZonoBundle &bundle, const methods::BundleOperand &S, bool polytope,
+                      bool members, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the backend of the flag of a set, from the first member
+    const Tensor &like = bundle.zonotopes().front().center();
+    // 2. points: each member, the polytope or the intersection
+    if (const Tensor *const *p = std::get_if<const Tensor *>(&S)) {
+        if (members && distance_beyond_rounding(tol) == 0) {
+            return aux_members_points(bundle, **p, tol);
+        }
+        return polytope ? bundle.polytope().contains(**p, "exact", tol)
+                        : bundle.con_zonotope().contains(**p, "exact", tol);
+    }
+    // 3. a zonotope
+    if (const Zonotope *const *other = std::get_if<const Zonotope *>(&S)) {
+        return {polytope ? bundle.polytope().contains(**other, "exact", tol)
+                         : aux_all_members(bundle, **other, tol),
+                like};
+    }
+    // 4. an interval
+    if (const Interval *const *I = std::get_if<const Interval *>(&S)) {
+        return {aux_interval(bundle, **I, polytope, tol), like};
+    }
+    // 5. a bundle
+    return {aux_bundle(bundle, *std::get<const ZonoBundle *>(S), polytope, tol), like};
+}
+
+
 // Points ------------------------------------------------------------------------------------------
 
 Mask ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
@@ -206,16 +268,8 @@ Mask ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
     // 1. the tolerance
     const double tol = aux_tolerance(Z_, tol_arg);
 
-    // 2. every member holds the points; at a distance that would not be one to the intersection
-    if (method == "exact:zonotope" && distance_beyond_rounding(tol) == 0) {
-        return aux_members_points(*this, p, tol);
-    }
-    // 3. the polytope of the bundle decides
-    if (method == "exact:polytope") {
-        return polytope().contains(p, "exact", tol);
-    }
-    // 4. else the intersection of the members decides
-    return con_zonotope().contains(p, "exact", tol);
+    // 2. by the method of that name, of the library or an own one
+    return methods::zono_bundle_contains().call(method, *this, &p, tol);
 }
 
 
@@ -231,12 +285,8 @@ bool ZonoBundle::contains(const Zonotope &S, const std::string &method, Tol tol_
     // 1. the tolerance
     const double tol = aux_tolerance(Z_, tol_arg);
 
-    // 2. the polytope of the bundle decides
-    if (method == "exact:polytope") {
-        return polytope().contains(S, "exact", tol);
-    }
-    // 3. every member contains the zonotope
-    return aux_all_members(*this, S, tol);
+    // 2. by the method of that name, of the library or an own one
+    return methods::zono_bundle_contains().call(method, *this, &S, tol);
 }
 
 bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
@@ -249,16 +299,8 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
     // 1. the tolerance
     const double tol = aux_tolerance(Z_, tol_arg);
 
-    // 2. the empty interval is in every set
-    if (I.is_empty()) {
-        return true;
-    }
-    // 3. the polytope of the bundle decides
-    if (method == "exact:polytope") {
-        return polytope().contains(I, "exact", tol);
-    }
-    // 4. every member contains the interval
-    return aux_all_members(*this, I, tol);
+    // 2. by the method of that name, of the library or an own one
+    return methods::zono_bundle_contains().call(method, *this, &I, tol);
 }
 
 bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol tol_arg) const {
@@ -271,23 +313,8 @@ bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol to
     // 1. the tolerance
     const double tol = aux_tolerance(Z_, tol_arg);
 
-    // 2. the polytope of the bundle decides
-    if (method == "exact:polytope") {
-        return polytope().contains(S, "exact", tol);
-    }
-    // 3. the other bundle as one constrained zonotope
-    const ConZonotope inner = S.con_zonotope();
-    // 4. every member must contain it
-    for (const Zonotope &Z : Z_) {
-        if (!priv_con_zonotope_in_zonotope(inner, Z, rounding_share(tol))) {
-            // at a distance beyond rounding: the vertices of S as points of the intersection
-            return distance_beyond_rounding(tol) > 0 &&
-                   con_zonotope().contains(S.vertices(), "exact", tol).all();
-        }
-    }
-    // 5. contained, as far as the scale of the data lets the test say so
-    aux_check_scale(Z_, S.zonotopes());
-    return true;
+    // 2. by the method of that name, of the library or an own one
+    return methods::zono_bundle_contains().call(method, *this, &S, tol);
 }
 
 Mask ZonoBundle::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

@@ -58,6 +58,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Polygon`: The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 - `Polytope`: The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
 - `ProbZonotope`: A probabilistic zonotope: the Gaussian laws N(mu, Sigma) of a covariance Sigma, one for every mean mu of a zonotope.
+- `ReductionArguments`: The further arguments of Zonotope::reduce, for the methods that take them.
 - `SpectraShadow`: A spectrahedral shadow: the image of the solutions beta of a linear matrix inequality.
 - `SupportVector`: The point where a linear function d'x is largest (or least) over a set (support_vector).
 - `Taylm`: A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.

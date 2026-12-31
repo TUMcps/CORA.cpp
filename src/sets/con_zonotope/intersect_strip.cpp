@@ -51,6 +51,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
@@ -88,8 +89,8 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
 /// Why the method is refused for the strips, if it is: an unknown one, one that needs an optimizer
 /// or an observer, one for a single strip, or 'bravo' for a batch.
 void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string &method) {
-    const bool known = method == "normGen" || method == "svd" || method == "radius" ||
-                       method == "alamo-FRad" || method == "wang-FRad" || method == "bravo";
+    const bool known = methods::con_zonotope_intersect_strip().has(method) || method == "svd" ||
+                       method == "radius" || method == "wang-FRad";
     if (!known) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
@@ -144,6 +145,28 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &ph
 
 // ===========================================  MAIN  =========================================== //
 
+ConZonotope priv_strip_by(const ConZonotope &cz, const Tensor &C, const Tensor &phi,
+                          const Tensor &y, const std::string &method) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. "normGen" is its gain in the form of a given one: G - L (C G), as CORALean computes it
+    if (method == "normGen") {
+        const Tensor L =
+            priv_gain_norm_gen(Zonotope(cz.c(), cz.generators()), C, phi.expand_dims(-1));
+        return cz.intersect_strip(C, phi, y, L);
+    }
+    // 2. the zonotope around the strip
+    const Zonotope Z = Zonotope(cz.c(), cz.generators()).intersect_strip(C, phi, y, method);
+    // 3. 'bravo' returns the zonotope around the strip, without the constraints
+    if (method == "bravo") {
+        return ConZonotope(Z);
+    }
+    // 4. the set with the strip constraints
+    return aux_with_strips(cz, Z, C, phi, y);
+}
+
+
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const std::string &method) const {
     // check inputs
@@ -152,19 +175,8 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
         aux_check_inputs(*this, C, phi, y, method);
     }
 
-    // 1. "normGen" is its gain in the form of a given one: G - L (C G), as CORALean computes it
-    if (method == "normGen") {
-        const Tensor L = priv_gain_norm_gen(Zonotope(c_, G_), C, phi.expand_dims(-1));
-        return intersect_strip(C, phi, y, L);
-    }
-    // 2. the zonotope around the strip
-    const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
-    // 3. 'bravo' returns the zonotope around the strip, without the constraints
-    if (method == "bravo") {
-        return ConZonotope(Z);
-    }
-    // 4. the set with the strip constraints
-    return aux_with_strips(*this, Z, C, phi, y);
+    // 1. by the method of that name, of the library or an own one
+    return methods::con_zonotope_intersect_strip().call(method, *this, C, phi, y);
 }
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,

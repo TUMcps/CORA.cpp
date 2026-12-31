@@ -11,7 +11,7 @@
 // Syntax:
 //           double u = priv_support_bound(S, d, bound_method);
 //           double u = priv_support_bound(S, d, bound_method, splits);
-//           priv_check_bound_method(method, known);
+//           priv_check_bound_method(method);
 //
 // Inputs:
 //           S - a polynomial zonotope of dimension n
@@ -43,6 +43,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/taylm.h"
 #include "sets/poly_zonotope/private/priv.h"
@@ -146,9 +147,9 @@ double priv_support_bound(const PolyZonotope &S, const Tensor &d, const std::str
     CORA_FAIL(Error::wrong_value, "unknown method '" + bound_method + "'");
 }
 
-void priv_check_bound_method(const std::string &method, const std::vector<std::string> &known) {
-    // 1. the method is one of the known ones
-    if (!(std::find(known.begin(), known.end(), method) != known.end())) {
+void priv_check_bound_method(const std::string &method) {
+    // 1. the method is one of the table
+    if (!methods::poly_zonotope_support_function().has(method)) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
 }

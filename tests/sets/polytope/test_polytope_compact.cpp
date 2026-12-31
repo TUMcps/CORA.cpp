@@ -53,7 +53,7 @@ Polytope redundant() {
 }
 
 /// Every method of the halfspaces.
-void methods(const std::string &b) {
+void the_methods(const std::string &b) {
     const Polytope P = redundant();
     const Tensor inside = Tensor({{0.5, 0.5}, {0.0, 1.0}, {1.0, 0.0}, {0.2, 0.9}});
     for (const char *method : {"all", "A", "aligned", "zeros", "AtoAe"}) {
@@ -186,7 +186,7 @@ void properties(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         properties(b);
-        methods(b);
+        the_methods(b);
         equalities(b);
         dimensions(b);
     });

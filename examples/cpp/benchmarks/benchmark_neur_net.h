@@ -280,9 +280,10 @@ make_verify(const dynamics::NonlinearSys &plant, const std::string &net, double 
         // CORACPP_AINNCS_SPLIT = depth,threads[,rule] overrides the splitting of verify
         dynamics::VerifySplit tuned = split;
         if (const char *env = std::getenv("CORACPP_AINNCS_SPLIT")) {
-            int rule = int(tuned.rule);
+            // 0 sensitivity, 1 widest
+            int rule = tuned.rule == "widest" ? 1 : 0;
             std::sscanf(env, "%d,%d,%d", &tuned.depth, &tuned.max_threads, &rule);
-            tuned.rule = dynamics::VerifySplit::Rule(rule);
+            tuned.rule = rule == 1 ? "widest" : "sensitivity";
         }
         // CORACPP_AINNCS_POINTS = n sets the number of random runs
         int64_t runs = points;

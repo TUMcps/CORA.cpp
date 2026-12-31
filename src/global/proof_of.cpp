@@ -462,6 +462,12 @@ std::vector<Value> aux_values(const std::string &function) {
             }
             for (const Json &v : values->items) {
                 const Json *standard = v.find("default");
+                // a value of the registry is there already
+                if (std::any_of(out.begin(), out.end(), [&](const Value &have) {
+                        return have.argument == argument && have.name == v["value"].text;
+                    })) {
+                    continue;
+                }
                 out.push_back(
                     {argument, v["value"].text, standard != nullptr && standard->boolean});
             }

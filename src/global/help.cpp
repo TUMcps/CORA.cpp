@@ -53,6 +53,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstring>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -141,6 +142,9 @@ std::vector<std::string> aux_algorithms() {
     return {found.begin(), found.end()};
 }
 
+/// Whether the registry is the table of an operation's methods (cora/global/methods.h).
+bool aux_is_method_table(const RegistryBase &registry) { return registry.noun() == "method"; }
+
 /// The overview: the namespaces by name, the settings, what can be registered, how to go on.
 std::string aux_overview(Language language, std::size_t width) {
     const bool py = language == Language::python;
@@ -164,16 +168,24 @@ std::string aux_overview(Language language, std::size_t width) {
     // what can be registered
     out +=
         "\nCan be registered (own methods; " + detail::help_call(language, "\"register\"") + ")\n";
+    std::size_t tables = 0;
     for (const RegistryBase *registry : registries()) {
         std::set<std::string> functions;
         for (const Owner &owner : registry->owners()) {
             functions.insert(owner.name());
+        }
+        if (aux_is_method_table(*registry)) {
+            tables += functions.size();
+            continue;
         }
         const std::string line = registry->argument() + ": " + registry->doc().what + " (" +
                                  std::to_string(functions.size()) +
                                  (functions.size() == 1 ? " function)" : " functions)");
         out += aux_names_block({line}, width);
     }
+    out += aux_names_block({"method: a method of an operation, as Zonotope.reduce (" +
+                            std::to_string(tables) + " functions)"},
+                           width);
     // what "proven" means, once, and how to list the proofs
     out += "\nProofs (CORALean " + detail::proof_commit().substr(0, 9) + "; " +
            (py ? "cora.proofs" : "cora::proofs") + "(\"proven\"))\n";
@@ -193,6 +205,36 @@ std::string aux_overview(Language language, std::size_t width) {
 
 // The topic and the namespaces --------------------------------------------------------------------
 
+/// The part of the page "register" on the methods of operations: one example, then a line for each
+/// operation, whose own page has its example.
+std::string aux_method_tables_block(Language language, std::size_t width) {
+    const bool py = language == Language::python;
+    std::map<std::string, std::string> lines;
+    std::string example;
+    for (const RegistryBase *registry : registries()) {
+        for (const Owner &owner :
+             aux_is_method_table(*registry) ? registry->owners() : std::vector<Owner>{}) {
+            const std::string argument =
+                registry->argument() == "method" ? "" : " (" + registry->argument() + ")";
+            lines[owner.name() + argument] = registry->doc().what;
+            if (owner.name() == "Zonotope.reduce") {
+                example = py ? registry->doc().python : registry->doc().cpp;
+            }
+        }
+    }
+    // the example, the operations by name, and where to go on
+    std::string out =
+        "method: a method of an operation, chosen by its name\n\n" + example + "\n\n  for:\n";
+    for (const auto &[operation, what] : lines) {
+        for (const std::string &part : detail::wrap(operation + ": " + what, width - 4)) {
+            out += "    " + part + "\n";
+        }
+    }
+    return out + "\n  an example for each: " + detail::help_call(language, "\"Zonotope.unite\"") +
+           "\n  replace one: register it again with " + (py ? "replace=True" : "replace = true") +
+           "; a built-in one is never replaced\n";
+}
+
 /// The page "register": every registry, how to register, list and replace an entry.
 std::string aux_register_page(Language language, std::size_t width) {
     detail::load_registries();
@@ -205,7 +247,11 @@ std::string aux_register_page(Language language, std::size_t width) {
              width)) {
         out += line + "\n";
     }
+    out += "\n" + aux_method_tables_block(language, width);
     for (const RegistryBase *registry : registries()) {
+        if (aux_is_method_table(*registry)) {
+            continue;
+        }
         // what it holds, and for which functions
         std::set<std::string> functions;
         for (const Owner &owner : registry->owners()) {
@@ -311,6 +357,11 @@ std::string aux_function_page(const std::string &name, Language language, std::s
     for (const auto &[registry, owner] : detail::registries_of(name)) {
         out += "\n" + detail::choices_for(name, registry->argument(), detail::help_name(language))
                           .text(language, width);
+        if (aux_is_method_table(*registry)) {
+            out += "\nAn own method (" + detail::help_call(language, "\"register\"") + "):\n\n" +
+                   (language == Language::python ? registry->doc().python : registry->doc().cpp) +
+                   "\n";
+        }
     }
     return out;
 }

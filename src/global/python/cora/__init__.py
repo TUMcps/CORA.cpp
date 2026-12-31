@@ -234,6 +234,6 @@ adopt(
 CORAError.__module__ = CORAWarning.__module__ = __name__
 ArrayApiBackend.__module__ = register_backend.__module__ = __name__
 progress.__module__ = set_output.__module__ = set_verbose.__module__ = verbose.__module__ = __name__
-settings.__module__ = __name__
+settings.__module__ = register.__module__ = __name__
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

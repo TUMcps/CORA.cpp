@@ -75,7 +75,7 @@ aux_own(const std::string &name, const std::function<Zonotope(const Zonotope &, 
         CORA_FAIL(Error::wrong_value, "the reduction '" + name + "' is an empty function");
     }
     return [name, f](const Zonotope &Z, int order) {
-        const auto run = [&f](const Zonotope &S, int k, const methods::ReduceOptions & /*o*/) {
+        const auto run = [&f](const Zonotope &S, int k, const methods::ReductionArguments & /*o*/) {
             return f(S, k);
         };
         return methods::zonotope_reduce().call_own(name, run, Z, order, {double(order), {}, {}, 1});
@@ -88,7 +88,7 @@ aux_own(const std::string &name, const std::function<Zonotope(const Zonotope &, 
 // ===========================================  MAIN  =========================================== //
 
 ReductionScope::ReductionScope(const std::string &name)
-    : name_(name), run_(aux_by_name(name)), own_(!methods::zonotope_reduce().built_in(name)),
+    : name_(name), run_(aux_by_name(name)), own_(!methods::zonotope_reduce().has_built_in(name)),
       previous_(aux_scope) {
     // 1. in force until the scope ends; Girard's method is the one without a scope, with its proofs
     aux_scope = name_ == "girard" ? nullptr : this;

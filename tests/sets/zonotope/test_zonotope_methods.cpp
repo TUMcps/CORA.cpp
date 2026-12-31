@@ -10,6 +10,7 @@
 #include "cora/global/error.h"
 #include "cora/global/help.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -75,7 +76,7 @@ void refused() {
               [] {
                   methods::zonotope_reduce().add(
                       "test_empty", std::function<Zonotope(const Zonotope &, int,
-                                                           const methods::ReduceOptions &)>());
+                                                           const methods::ReductionArguments &)>());
               },
               Error::wrong_value),
           "an empty function is refused");
@@ -100,6 +101,22 @@ void table() {
     }
 }
 
+/// An own under-approximation is called by its name; one that leaves the zonotope is refused.
+void own_under_approx() {
+    const Zonotope Z = aux_zonotope();
+    methods::zonotope_reduce_under_approx().add(
+        "test_point", [](const Zonotope &S) { return Zonotope(S.center(), Tensor({{0.0, 0.0}})); });
+    check(Z.reduce_under_approx("test_point", 1).nr_generators() == 1,
+          "an own under-approximation runs by its name");
+    methods::zonotope_reduce_under_approx().add("test_wider", [](const Zonotope &S) {
+        return Zonotope(S.center(), Tensor({{100.0, 0.0}}));
+    });
+    check(test::raises([&] { (void)Z.reduce_under_approx("test_wider", 1); }, Error::wrong_value),
+          "a zonotope outside the box is refused");
+    check(test::raises([&] { (void)Z.reduce_under_approx("yan", 1); }, Error::wrong_value),
+          "an unknown name is refused");
+}
+
 } // namespace
 
 
@@ -109,6 +126,7 @@ int main() {
     own_method();
     refused();
     table();
+    own_under_approx();
     return test::finish("zonotope methods");
 }
 

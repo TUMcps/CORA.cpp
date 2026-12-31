@@ -42,6 +42,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/methods.h"
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <string>
@@ -54,9 +55,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the method of ConPolyZono::ellipsoid is unknown.
-void aux_check_inputs(const std::string &method) {
-    priv_check_bound_method(method, {"split", "interval", "bnb", "bnbAdv", "bernstein"});
-}
+void aux_check_inputs(const std::string &method) { priv_check_bound_method(method); }
 
 } // namespace
 
@@ -77,7 +76,8 @@ Ellipsoid ConPolyZono::ellipsoid(const std::string &method) const {
     const EllipsoidFrame F = priv_ellipsoid_frame(B, linear_map(B.matrix_transpose()).interval());
     // 3. an upper bound of the quadratic form, without the constraints
     const PolyZonotope S = poly_part().plus(-F.q).quad_map({F.Q0_pinv});
-    const double r = priv_support_bound(S, c().ones_like({1}), method);
+    const double r =
+        methods::poly_zonotope_support_function().call(method, S, c().ones_like({1}), 8);
     // 4. the ellipsoid of the scaled shape around the center
     return {F.q, F.Q0 * r};
 }

@@ -13,9 +13,18 @@
 
 #include "global/python/bindings/bind_methods.h"
 
+#include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
+#include "cora/sets/con_poly_zono/methods.h"
+#include "cora/sets/con_zonotope/methods.h"
+#include "cora/sets/ellipsoid/methods.h"
+#include "cora/sets/poly_zonotope/methods.h"
+#include "cora/sets/polytope/methods.h"
+#include "cora/sets/taylm/methods.h"
+#include "cora/sets/zono_bundle/methods.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/reduction_scope.h"
+#include "global/help_text.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstddef>
@@ -92,7 +101,7 @@ ReductionBlock *aux_reduction(const py::object &method) {
     const auto run =
         python_method(sets::methods::zonotope_reduce(), python_name(f), f, python_count(f));
     const auto own = [run](const sets::Zonotope &Z, int order) {
-        return run(Z, order, sets::methods::ReduceOptions{double(order), {}, {}, 1});
+        return run(Z, order, sets::methods::ReductionArguments{double(order), {}, {}, 1});
     };
     return new ReductionBlock{python_name(f), own, std::nullopt};
 }
@@ -123,12 +132,15 @@ std::string python_name(const py::function &f) {
 } // namespace cora::python
 
 void bind_methods(py::module_ &m) {
-    using sets::methods::ReduceOptions;
-    py::class_<ReduceOptions>(m, "_ReduceOptions", "The further arguments of Zonotope.reduce")
-        .def_readonly("order", &ReduceOptions::order, "The order as given")
-        .def_readonly("filter_length1", &ReduceOptions::filter_length1, "The first filter")
-        .def_readonly("filter_length2", &ReduceOptions::filter_length2, "The second filter")
-        .def_readonly("option", &ReduceOptions::option, "The method of clustering");
+    using sets::methods::ReductionArguments;
+    py::class_<ReductionArguments>(m, "_ReductionArguments", docs::ReductionArguments)
+        .def_readonly("order", &ReductionArguments::order, docs::ReductionArguments_order)
+        .def_readonly("filter_length1", &ReductionArguments::filter_length1,
+                      docs::ReductionArguments_filter_length1)
+        .def_readonly("filter_length2", &ReductionArguments::filter_length2,
+                      docs::ReductionArguments_filter_length2)
+        .def_readonly("option", &ReductionArguments::option, docs::ReductionArguments_option);
+    cora::detail::load_registries();
     bind_table(sets::methods::zonotope_reduce());
     py::class_<ReductionBlock>(m, "_ReductionBlock", "A reduction in a with block")
         .def("__enter__", &ReductionBlock::enter)
@@ -139,6 +151,32 @@ void bind_methods(py::module_ &m) {
           "lists, or a function f(Z, order). No run in it counts as proven; for an own method "
           "result.trusted names it");
     m.def("_current_reduction", &aux_current_reduction, "The name of the reduction in force");
+    bind_table(dynamics::methods::neur_net_contr_sys_verify_split());
+    bind_table(sets::methods::con_zonotope_intersect_strip());
+    bind_table(sets::methods::zonotope_intersect_strip());
+    bind_table(sets::methods::ellipsoid_plus());
+    bind_table(sets::methods::ellipsoid_zonotope());
+    bind_table(sets::methods::ellipsoid_enclose_points());
+    bind_table(sets::methods::polytope_ellipsoid());
+    bind_table(sets::methods::zonotope_polytope());
+    bind_table(sets::methods::zonotope_enclose_points());
+    bind_table(sets::methods::zonotope_ellipsoid());
+    bind_table(sets::methods::zonotope_intersect());
+    bind_table(sets::methods::zonotope_unite());
+    bind_table(sets::methods::zonotope_mink_diff());
+    bind_table(sets::methods::con_zonotope_mink_diff());
+    bind_table(sets::methods::con_zonotope_zonotope());
+    bind_table(sets::methods::polytope_contains());
+    bind_table(sets::methods::con_zonotope_contains());
+    bind_table(sets::methods::zono_bundle_contains());
+    bind_table(sets::methods::zonotope_contains());
+    bind_table(sets::methods::taylm_interval());
+    bind_table(sets::methods::poly_zonotope_support_function());
+    bind_table(sets::methods::con_poly_zono_interval());
+    bind_table(sets::methods::con_poly_zono_support_function());
+    bind_table(sets::methods::con_poly_zono_contraction());
+    bind_table(sets::methods::polytope_reduce());
+    bind_table(sets::methods::zonotope_reduce_under_approx());
     m.def("_register_method", &aux_register_method, py::arg("table"), py::arg("name"),
           py::arg("function"), py::arg("count"), py::arg("description"), py::arg("source"),
           py::arg("guarantee"), py::arg("replace"), "Stores a method of Python in its table");

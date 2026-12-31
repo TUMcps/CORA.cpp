@@ -168,7 +168,7 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
     // 1. the method of that name, of the library or an own one
     return methods::zonotope_reduce().call(
         aux_bare_name(method), *this, int(std::fmin(std::fmax(order, 0), 1e9)),
-        methods::ReduceOptions{order, filter_length1, filter_length2, option});
+        methods::ReductionArguments{order, filter_length1, filter_length2, option});
 }
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }

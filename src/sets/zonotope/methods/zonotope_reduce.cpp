@@ -42,19 +42,19 @@ namespace cora::sets::methods {
 namespace {
 // The reductions ----------------------------------------------------------------------------------
 
-using Reduce = Methods<Zonotope(const Zonotope &, int, const ReduceOptions &)>;
+using Reduce = Methods<Zonotope(const Zonotope &, int, const ReductionArguments &)>;
 
 /// The method that removes generators one by one by the criterion `name`; its order may be a
 /// fraction.
 Reduce::Function aux_min_sub(const std::string &name) {
-    return [name](const Zonotope &Z, int /*order*/, const ReduceOptions &o) {
+    return [name](const Zonotope &Z, int /*order*/, const ReductionArguments &o) {
         return Z.reduce_min_sub(name, o.order).first;
     };
 }
 
 /// Raises if the result of the own method `name` is no reduction of Z to the order.
 void aux_check_reduced(const std::string &name, const Zonotope &reduced, const Zonotope &Z,
-                       const int &order, const ReduceOptions & /*options*/) {
+                       const int &order, const ReductionArguments & /*options*/) {
     const std::string returned = "the method '" + name + "' returned a zonotope with ";
     if (reduced.dim() != Z.dim()) {
         CORA_FAIL(Error::wrong_value, returned + "dimension " + std::to_string(reduced.dim()) +
@@ -99,21 +99,21 @@ std::vector<Reduce::BuiltIn> aux_reductions() {
         {"methA", "tight; searches the parallelotope of least volume, up to 4 dimensions",
          [](const Zonotope &Z, int order) { return Z.reduce_meth_a(order); }},
         {"methB", "methA among the filter_length1 longest generators; slow from 10 dimensions",
-         [](const Zonotope &Z, int order, const ReduceOptions &o) {
+         [](const Zonotope &Z, int order, const ReductionArguments &o) {
              return Z.reduce_meth_b(order, o.filter_length1);
          }},
         {"methC", "methA on normalized generators, with two filters; slow from 10 dimensions",
-         [](const Zonotope &Z, int order, const ReduceOptions &o) {
+         [](const Zonotope &Z, int order, const ReductionArguments &o) {
              return Z.reduce_meth_c(order, o.filter_length1, o.filter_length2);
          }},
         {"cluster", "the generators clustered by direction; tight in 2 dimensions, loose above",
-         [](const Zonotope &Z, int order, const ReduceOptions &o) {
+         [](const Zonotope &Z, int order, const ReductionArguments &o) {
              return Z.reduce_cluster(order, o.option);
          }},
         {"adaptive",
          "fast; boxes as many generators as the share `order` of the box allows, so the number of "
          "generators is not fixed",
-         [](const Zonotope &Z, int /*order*/, const ReduceOptions &o) {
+         [](const Zonotope &Z, int /*order*/, const ReductionArguments &o) {
              return Z.reduce_adaptive(o.order);
          }},
         {"redistribute", "fast and loose; adds the removed generators to the kept ones",

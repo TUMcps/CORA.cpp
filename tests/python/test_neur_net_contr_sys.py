@@ -108,6 +108,29 @@ class ClosedLoop(unittest.TestCase):
         verdict = sys.verify(start(), 0.5, 10, cora.Rng(1), split_depth=3, split_threads=2,
                              poly_method="regression", **options)
         self.assertEqual(verdict, "VERIFIED")
+        # an own rule of the split: asked where the whole set cannot be proved
+        seen = []
+
+        def first(sys, box, initial):
+            seen.append(box.dim)
+            return 0
+
+        cora.register(cora.dynamics.NeurNetContrSys.verify, "py_first", argument="split")(first)
+        for bound in np.arange(2.36, 2.2, -0.01):
+            options["spec"] = cora.specification.Specification.safe_set(
+                cora.sets.Polytope(np.array([[0.0, 1.0]]), np.array([bound]))
+            )
+            verdict = sys.verify(start(), 0.5, 10, cora.Rng(5), split_depth=2, split_rule=first,
+                                 **options)
+            self.assertIn(verdict, ["VERIFIED", "UNKNOWN", "FALSIFIED"])
+            if seen:
+                break
+        self.assertTrue(seen)
+        for rule in ["py_first", "widest"]:
+            sys.verify(start(), 0.5, 10, cora.Rng(5), split_depth=2, split_rule=rule, **options)
+        with self.assertRaisesRegex(ValueError, "dimension"):
+            sys.verify(start(), 0.5, 10, cora.Rng(5), split_depth=2, split_rule=lambda s: 7,
+                       **options)
         # an unknown method is refused
         with self.assertRaises(ValueError):
             sys.verify(start(), 0.5, 10, cora.Rng(1), poly_method="no-such-method", **options)
