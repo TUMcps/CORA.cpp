@@ -43,10 +43,12 @@ def flat(x):
 
 def pairs():
     """Each set with tensors as elements, and the set of the flattened entries."""
-    return [(Zonotope(X, G, elem_shape=SHAPE), Zonotope(flat(X), flat(G))),
-            (ConZonotope(X, G, A, B, elem_shape=SHAPE), ConZonotope(flat(X), flat(G), A, B)),
-            (ConZonotope(X, G, elem_shape=SHAPE), ConZonotope(flat(X), flat(G))),
-            (Interval(X - R, X + R, elem_shape=SHAPE), Interval(flat(X - R), flat(X + R)))]
+    return [
+        (Zonotope(X, G, elem_shape=SHAPE), Zonotope(flat(X), flat(G))),
+        (ConZonotope(X, G, A, B, elem_shape=SHAPE), ConZonotope(flat(X), flat(G), A, B)),
+        (ConZonotope(X, G, elem_shape=SHAPE), ConZonotope(flat(X), flat(G))),
+        (Interval(X - R, X + R, elem_shape=SHAPE), Interval(flat(X - R), flat(X + R))),
+    ]
 
 
 def data(S):
@@ -218,8 +220,14 @@ class TensorElements(unittest.TestCase):
 
     def test_matrix_zonotopes_refuse_the_operations_of_vectors(self):
         M = Zonotope.matrix(X[0], G[:, 0])
-        for call in (M.ball_radius, M.corners, lambda: M.times(2.0), lambda: M.enlarge(2.0),
-                     lambda: M.rand_point_gaussian(3, 0.9), lambda: M.cart_prod(M)):
+        for call in (
+            M.ball_radius,
+            M.corners,
+            lambda: M.times(2.0),
+            lambda: M.enlarge(2.0),
+            lambda: M.rand_point_gaussian(3, 0.9),
+            lambda: M.cart_prod(M),
+        ):
             with self.assertRaisesRegex(cora.errors.NotSupported, "not for a matrix"):
                 call()
 
@@ -228,12 +236,15 @@ class TensorElements(unittest.TestCase):
         for shape in ((3, 4, 5), (4, 5)):
             for batch in ((), (2,)):
                 c, g = RNG.normal(size=(*batch, *shape)), RNG.normal(size=(*batch, 6, *shape))
-                sets = (Zonotope(c, g, elem_shape=shape), ConZonotope(c, g, elem_shape=shape),
-                        Interval(c - 1, c + 1, elem_shape=shape))
+                sets = (
+                    Zonotope(c, g, elem_shape=shape),
+                    ConZonotope(c, g, elem_shape=shape),
+                    Interval(c - 1, c + 1, elem_shape=shape),
+                )
                 v, u = RNG.normal(size=shape[-1]), RNG.normal(size=shape[-2])
                 for S in sets:
                     for image, f in ((S @ v, lambda x, v=v: x @ v), (u @ S, lambda x, u=u: u @ x)):
-                        left = f(c).shape[len(batch):]
+                        left = f(c).shape[len(batch) :]
                         self.assertEqual(tuple(image.elem_shape), left)
                         if isinstance(S, Interval):
                             self.assertEqual(image.inf.shape, f(c).shape)
@@ -249,8 +260,10 @@ class TensorElements(unittest.TestCase):
         """with_elem_shape((r, c)) gives the set of the constructor, and vectors come back."""
         c, g = RNG.normal(size=(2, 3)), RNG.normal(size=(4, 2, 3))
         made = (Zonotope(c, g, elem_shape=(2, 3)), Interval(c - 1, c + 1, elem_shape=(2, 3)))
-        given = (Zonotope(c.ravel(), g.reshape(4, 6)).with_elem_shape((2, 3)),
-                 Interval(c.ravel() - 1, c.ravel() + 1).with_elem_shape((2, 3)))
+        given = (
+            Zonotope(c.ravel(), g.reshape(4, 6)).with_elem_shape((2, 3)),
+            Interval(c.ravel() - 1, c.ravel() + 1).with_elem_shape((2, 3)),
+        )
         for M, N in zip(made, given, strict=True):
             for name in ("center", "generators") if isinstance(M, Zonotope) else ("inf", "sup"):
                 np.testing.assert_array_equal(getattr(M, name), getattr(N, name))
@@ -272,9 +285,13 @@ class TensorElements(unittest.TestCase):
 
     def test_matrix_zonotopes_refuse_what_splits_or_projects_a_vector(self):
         M = Zonotope.matrix(X[0][:2, :2], G[:, 0, :2, :2])
-        for call in (M.split, lambda: M.support_vector(np.ones(4)),
-                     lambda: M.project_on_hyperplane(np.ones(4), 1.0),
-                     lambda: M.project_high_dim(5, [0, 1, 2, 3]), lambda: M.quad_map([np.eye(4)])):
+        for call in (
+            M.split,
+            lambda: M.support_vector(np.ones(4)),
+            lambda: M.project_on_hyperplane(np.ones(4), 1.0),
+            lambda: M.project_high_dim(5, [0, 1, 2, 3]),
+            lambda: M.quad_map([np.eye(4)]),
+        ):
             with self.assertRaisesRegex(cora.errors.NotSupported, "not for a matrix"):
                 call()
 
@@ -289,6 +306,7 @@ class Docs(unittest.TestCase):
 
 
 # Networks --------------------------------------------------------------------------------------------
+
 
 def network():
     """A convolution with stride and padding, ReLU, a second one, ReLU, and a matrix."""
