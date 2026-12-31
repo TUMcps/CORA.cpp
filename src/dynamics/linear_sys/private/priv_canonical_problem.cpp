@@ -39,6 +39,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
 // CORA: contDynamics/@linearSys/reach.m
 // CORA: contDynamics/@linearSys/verify.m
 // CORA: contDynamics/@linearSys/simulate.m

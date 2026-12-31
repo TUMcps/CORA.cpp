@@ -32,6 +32,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@linearSys/linearSys.m
 // CORA: contDynamics/@linearSysDT/linearSysDT.m
 

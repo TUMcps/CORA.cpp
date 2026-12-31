@@ -7,6 +7,7 @@
 // Last update:   28-December-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: specification/syntaxTree.m:backpropagation
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 

@@ -27,6 +27,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
 // CORA: contDynamics/@nonlinDASys/steadyState.m
 // CORA: contDynamics/@nonlinDASys/consistentInitialState.m
 // CORALean: ContDynamics/NonlinDASys/Operations/NewtonTestTrees.lean
