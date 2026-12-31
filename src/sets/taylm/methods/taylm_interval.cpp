@@ -21,11 +21,12 @@
 
 #include "cora/sets/taylm/methods.h"
 
+#include "cora/global/methods.h"
+#include "cora/sets/taylm/taylm.h"
 #include "sets/taylm/private/priv_opt.h"
 
 #include <array>
 #include <string>
-#include <typeinfo>
 
 namespace cora::sets::methods {
 

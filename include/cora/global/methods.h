@@ -52,6 +52,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <functional>
+#include <iterator>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -95,6 +96,7 @@ inline void require_result(bool ok, const std::string &name, const std::string &
 inline constexpr const char *kGiven = "<given>";
 
 
+/// The methods of one operation by name, made for the signature of a method.
 template <class Signature>
 class Methods;
 
@@ -111,8 +113,8 @@ class Methods<R(Args...)> {
     struct BuiltIn {
         /// The name it is chosen by, one line on what it does and when to choose it, the method.
         template <class F>
-        BuiltIn(std::string name, std::string description, const F &f)
-            : name(std::move(name)), description(std::move(description)), run(function_of(f)) {}
+        BuiltIn(std::string key, std::string line, const F &f)
+            : name(std::move(key)), description(std::move(line)), run(function_of(f)) {}
 
         /// The name it is chosen by.
         std::string name;
@@ -164,8 +166,12 @@ class Methods<R(Args...)> {
             registry = new Registry<Function>(argument, "method", registry_.doc());
         }
         std::vector<Choice> choices = registry_.list(owners_.front());
-        std::stable_partition(choices.begin(), choices.end(),
-                              [&](const Choice &c) { return c.name == first; });
+        // the default of this operation comes first, the others keep their order
+        const auto at = std::find_if(choices.begin(), choices.end(),
+                                     [&](const Choice &c) { return c.name == first; });
+        if (at != choices.end()) {
+            std::rotate(choices.begin(), at, std::next(at));
+        }
         for (const Choice &c : choices) {
             registry->add_built_in(owner, c.name, registry_.find(owners_.front(), c.name),
                                    {c.description, {}, "", "C++", "", ""});
@@ -178,6 +184,7 @@ class Methods<R(Args...)> {
     /// The operations with the arguments that choose among these methods, "Class.operation:arg".
     std::vector<std::string> keys() const {
         std::vector<std::string> out;
+        out.reserve(places_.size());
         for (const auto &[registry, owner] : places_) {
             out.push_back(owner.name() + ":" + registry->argument());
         }

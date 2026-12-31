@@ -11,6 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/methods.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/methods.h"
@@ -101,7 +102,7 @@ void bind_taylm(py::module_ &m) {
         .def("interval", &Taylm::interval, py::arg("method") = "int",
              py::arg("eps") = Taylm::kDefaultEps, docs::Taylm_interval)
         .def("interval", &aux_interval_by, py::arg("method"), py::arg("eps") = Taylm::kDefaultEps,
-             "The bounds by a function f(T, eps)")
+             docs::Taylm_interval)
         .def_static("poly_zonotope", &Taylm::poly_zonotope, py::arg("T"),
                     docs::Taylm_poly_zonotope);
 

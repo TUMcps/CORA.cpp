@@ -14,6 +14,7 @@
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"

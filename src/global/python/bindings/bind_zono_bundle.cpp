@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -239,7 +240,7 @@ void bind_zono_bundle(py::module_ &m) {
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
         .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
-             py::arg("tol") = py::none(), "By a function f(Z, S, tol)")
+             py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
         .def("convex_hull", &ZonoBundle::convex_hull, py::arg("S"), docs::ZonoBundle_convex_hull)
         .def_static("empty", &ZonoBundle::empty, py::arg("n"), docs::ZonoBundle_empty)
         .def("enclose_tight", &aux_enclose_tight, py::arg("S"), py::arg("W"),

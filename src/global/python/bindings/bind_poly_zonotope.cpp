@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -319,8 +320,7 @@ void bind_poly_zonotope(py::module_ &m) {
     cls.def("con_poly_zono", &PolyZonotope::con_poly_zono, docs::PolyZonotope_con_poly_zono)
         .def("ellipsoid", &PolyZonotope::ellipsoid, py::arg("method") = "bernstein",
              docs::PolyZonotope_ellipsoid)
-        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"),
-             "The ellipsoid with a bound f(S, d)")
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::PolyZonotope_ellipsoid)
         .def("level_set", &PolyZonotope::level_set, py::arg("order") = 2,
              docs::PolyZonotope_level_set)
         .def("polytope", &aux_polytope, py::arg("directions") = py::none(),
@@ -441,7 +441,7 @@ void bind_poly_zonotope(py::module_ &m) {
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::PolyZonotope_support_function)
         .def("support_function", &aux_support_function_by, py::arg("d"), py::arg("type"),
-             py::arg("method"), py::arg("splits") = 8, "The bound by a function f(S, d, splits)")
+             py::arg("method"), py::arg("splits") = 8, docs::PolyZonotope_support_function)
         .def("support_function_range", &aux_support_function_range, py::arg("d"),
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::PolyZonotope_support_function_range);

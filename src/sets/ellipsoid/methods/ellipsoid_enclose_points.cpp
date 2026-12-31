@@ -21,12 +21,13 @@
 
 #include "cora/sets/ellipsoid/methods.h"
 
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "sets/cont_set/private/priv_check_set.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <string>
-#include <typeinfo>
 
 namespace cora::sets::methods {
 

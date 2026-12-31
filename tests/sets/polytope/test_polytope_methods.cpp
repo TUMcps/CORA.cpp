@@ -8,6 +8,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/methods.h"
 #include "cora/sets/polytope/polytope.h"
 #include "testing.h"

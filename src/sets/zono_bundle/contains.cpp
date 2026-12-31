@@ -58,6 +58,7 @@
 #include "sets/zono_bundle/private/priv.h"
 
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace cora::sets {

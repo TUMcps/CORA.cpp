@@ -22,14 +22,14 @@
 
 #include "cora/sets/con_zonotope/methods.h"
 
+#include "cora/global/methods.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/cont_set/private/priv_check_flags.h"
 
 #include <string>
-#include <typeinfo>
-#include <variant>
 
 namespace cora::sets::methods {
 

@@ -21,15 +21,16 @@
 
 #include "cora/sets/con_poly_zono/methods.h"
 
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_poly_zono/private/priv.h"
 
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <typeinfo>
 
 namespace cora::sets::methods {
 

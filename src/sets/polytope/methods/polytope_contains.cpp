@@ -22,11 +22,14 @@
 
 #include "cora/sets/polytope/methods.h"
 
+#include "cora/global/methods.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/mask.h"
+#include "cora/sets/polytope/polytope.h"
 #include "sets/cont_set/private/priv_check_flags.h"
 #include "sets/polytope/private/priv.h"
 
 #include <string>
-#include <typeinfo>
 #include <variant>
 
 namespace cora::sets::methods {

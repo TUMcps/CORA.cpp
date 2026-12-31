@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -331,7 +332,7 @@ void bind_polytope(py::module_ &m) {
         .def("con_poly_zono", &Polytope::con_poly_zono, docs::Polytope_con_poly_zono)
         .def("poly_zonotope", &Polytope::poly_zonotope, docs::Polytope_poly_zonotope)
         .def("level_set", &Polytope::level_set, docs::Polytope_level_set)
-        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), "By a function f(P)")
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::Polytope_ellipsoid)
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
              docs::Polytope_ellipsoid)
         .def("spectra_shadow", &Polytope::spectra_shadow, docs::Polytope_spectra_shadow)
@@ -364,7 +365,7 @@ void bind_polytope(py::module_ &m) {
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::Polytope_contains_Tensor_string_Tol)
         .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
-             py::arg("tol") = py::none(), "By a function f(Z, S, tol)")
+             py::arg("tol") = py::none(), docs::Polytope_contains_Tensor_string_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Polytope_convex_hull_Polytope)
         .def("distance", &aux_distance, py::arg("S"), docs::Polytope_distance_Polytope)
         .def_static("empty", &Polytope::empty, py::arg("n"), docs::Polytope_empty)
@@ -396,8 +397,7 @@ void bind_polytope(py::module_ &m) {
         .def_static("origin", &Polytope::origin, py::arg("n"), docs::Polytope_origin)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "rand",
              py::arg("rng") = py::none(), docs::Polytope_reduce)
-        .def("reduce", &aux_reduce_by, py::arg("order"), py::arg("method"),
-             "The reduction by a function f(P, order)")
+        .def("reduce", &aux_reduce_by, py::arg("order"), py::arg("method"), docs::Polytope_reduce)
         .def("reduce_over_domain", &Polytope::reduce_over_domain, py::arg("dom"),
              py::arg("type") = "outer", docs::Polytope_reduce_over_domain)
         .def("representsa", &Polytope::representsa, py::arg("type"), py::arg("tol") = py::none(),

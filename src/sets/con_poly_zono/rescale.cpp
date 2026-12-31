@@ -45,7 +45,6 @@
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/interval/interval.h"
-#include "sets/con_poly_zono/private/priv.h"
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <cstddef>

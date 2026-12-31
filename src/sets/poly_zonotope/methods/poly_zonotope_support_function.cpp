@@ -23,16 +23,17 @@
 
 #include "cora/sets/poly_zonotope/methods.h"
 
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <string>
-#include <typeinfo>
 #include <vector>
 
 namespace cora::sets::methods {

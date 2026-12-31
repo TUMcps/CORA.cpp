@@ -31,10 +31,15 @@
 #include "sets/cont_set/private/priv_check_flags.h"
 
 #include "cora/global/methods.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 
 #include <string>
+#include <variant>
 
 namespace cora::sets {
 

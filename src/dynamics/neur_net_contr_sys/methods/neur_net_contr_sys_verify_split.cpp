@@ -23,12 +23,14 @@
 
 #include "cora/dynamics/neur_net_contr_sys/methods.h"
 
+#include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <string>
-#include <typeinfo>
 #include <vector>
 
 namespace cora::dynamics::methods {

@@ -24,9 +24,11 @@
 #include "cora/sets/zonotope/methods.h"
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -34,7 +36,6 @@
 #include <cstdint>
 #include <limits>
 #include <string>
-#include <typeinfo>
 #include <utility>
 #include <vector>
 

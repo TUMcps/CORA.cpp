@@ -22,14 +22,14 @@
 
 #include "cora/sets/ellipsoid/methods.h"
 
+#include "cora/global/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_set.h"
 #include "sets/ellipsoid/private/priv.h"
+
 #include <cstdint>
 #include <optional>
-
 #include <string>
-#include <typeinfo>
 
 namespace cora::sets::methods {
 

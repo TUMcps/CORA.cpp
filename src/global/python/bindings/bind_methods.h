@@ -116,7 +116,7 @@ struct FromPython<std::array<double, 2>> {
         if (result.is_none() || !value.load(result, true)) {
             return std::nullopt;
         }
-        return py::detail::cast_op<std::array<double, 2>>(std::move(value));
+        return py::detail::cast_op<std::array<double, 2>>(value);
     }
 };
 

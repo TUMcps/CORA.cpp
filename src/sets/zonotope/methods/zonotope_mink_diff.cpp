@@ -21,11 +21,12 @@
 
 #include "cora/sets/zonotope/methods.h"
 
+#include "cora/global/methods.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_set.h"
 #include "sets/zonotope/private/priv.h"
 
 #include <string>
-#include <typeinfo>
 
 namespace cora::sets::methods {
 

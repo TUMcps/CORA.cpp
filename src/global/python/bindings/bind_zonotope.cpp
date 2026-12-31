@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
@@ -459,11 +460,11 @@ void bind_zonotope(py::module_ &m) {
     cls.def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
         .def("con_poly_zono", &Zonotope::con_poly_zono, docs::Zonotope_con_poly_zono)
         .def("spectra_shadow", &Zonotope::spectra_shadow, docs::Zonotope_spectra_shadow)
-        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), "By a function f(Z)")
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::Zonotope_ellipsoid)
         .def("ellipsoid", &Zonotope::ellipsoid, py::arg("method") = "outer:norm_bnd",
              docs::Zonotope_ellipsoid)
         .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)
-        .def("polytope", &aux_polytope_by, py::arg("method"), "By a function f(Z)")
+        .def("polytope", &aux_polytope_by, py::arg("method"), docs::Zonotope_polytope)
         .def("polytope", &Zonotope::polytope, py::arg("method") = "exact", docs::Zonotope_polytope);
 
 
@@ -484,7 +485,7 @@ void bind_zonotope(py::module_ &m) {
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::Zonotope_contains_Tensor_string_Tol)
         .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
-             py::arg("tol") = py::none(), "By a function f(Z, S, tol)")
+             py::arg("tol") = py::none(), docs::Zonotope_contains_Tensor_string_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Zonotope_convex_hull_Zonotope)
         .def(
             "corners", [](const Zonotope &Z) { return values(Z.corners()); },
@@ -503,7 +504,7 @@ void bind_zonotope(py::module_ &m) {
         .def_static("enclose_many", &aux_enclose_many, py::arg("zonotopes"), py::arg("direction"),
                     docs::Zonotope_enclose_many)
         .def_static("enclose_points", &aux_enclose_points_by, py::arg("points"), py::arg("method"),
-                    "By a function f(points)")
+                    docs::Zonotope_enclose_points_Tensor_string)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     py::arg("method") = "maiga", docs::Zonotope_enclose_points_Tensor_string)
         .def("exact_plus", &aux_exact_plus, py::arg("Z2"), py::arg("k") = py::none(),
@@ -523,11 +524,11 @@ void bind_zonotope(py::module_ &m) {
         .def("hausdorff_distance_to_box", &aux_hausdorff_distance_to_box,
              py::arg("method") = py::none(), docs::Zonotope_hausdorff_distance_to_box)
         .def("intersect", &aux_intersect_by, py::arg("S"), py::arg("method"),
-             "By a function f(Z1, Z2)")
+             docs::Zonotope_intersect_Zonotope_string)
         .def("intersect", &aux_intersect, py::arg("S"), py::arg("method") = "conZonotope",
              docs::Zonotope_intersect_Zonotope_string)
         .def("intersect_strip", &aux_strip_by, py::arg("C"), py::arg("phi"), py::arg("y"),
-             py::arg("method"), "By a function f(Z, C, phi, y)")
+             py::arg("method"), docs::Zonotope_intersect_strip_Tensor_Tensor_Tensor_string)
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
              py::arg("method") = "normGen",
              docs::Zonotope_intersect_strip_Tensor_Tensor_Tensor_string)
@@ -548,7 +549,7 @@ void bind_zonotope(py::module_ &m) {
         .def("reshape", &Zonotope::reshape, py::arg("rows"), py::arg("cols"),
              docs::Zonotope_reshape)
         .def("mink_diff", &aux_mink_diff_by, py::arg("S2"), py::arg("method"),
-             "By a function f(Z, S)")
+             docs::Zonotope_mink_diff_Zonotope_string)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              docs::Zonotope_mink_diff_Zonotope_string)
         .def("minnorm", &aux_minnorm, docs::Zonotope_minnorm)
@@ -575,7 +576,7 @@ void bind_zonotope(py::module_ &m) {
              py::arg("filter_length2") = py::none(), py::arg("option") = 1,
              docs::Zonotope_reduce_string_double_optionalint_optionalint_int)
         .def("reduce", &aux_reduce_by, py::arg("method"), py::arg("order") = 1,
-             "The reduction by a function f(Z, order)")
+             docs::Zonotope_reduce_int)
         .def("reduce_combastel", &Zonotope::reduce_combastel, py::arg("order") = 1,
              docs::Zonotope_reduce_combastel)
         .def("reduce_idx", &Zonotope::reduce_idx, py::arg("idx"), docs::Zonotope_reduce_idx)
@@ -620,7 +621,7 @@ void bind_zonotope(py::module_ &m) {
         .def("reduce_under_approx", &Zonotope::reduce_under_approx, py::arg("method"),
              py::arg("order"), docs::Zonotope_reduce_under_approx)
         .def("reduce_under_approx", &aux_reduce_under_by, py::arg("method"), py::arg("order"),
-             "The under-approximation by a function f(Z, order)")
+             docs::Zonotope_reduce_under_approx)
         .def("representsa", &Zonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Zonotope_representsa)
         .def("rotate", &Zonotope::rotate, py::arg("dims"), py::arg("angle"), docs::Zonotope_rotate)
@@ -650,7 +651,7 @@ void bind_zonotope(py::module_ &m) {
         .def("underapproximate", &aux_underapproximate, py::arg("S") = py::none(),
              docs::Zonotope_underapproximate_Tensor)
         .def("unite", &aux_unite_by, py::arg("S"), py::arg("method"), py::arg("order") = py::none(),
-             "By a function f(sets, order)")
+             docs::Zonotope_unite_vectorZonotope_string_optionalint)
         .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "linprog",
              py::arg("order") = py::none(), docs::Zonotope_unite_vectorZonotope_string_optionalint)
         .def("vertex_matrices", &aux_vertex_matrices, docs::Zonotope_vertex_matrices)

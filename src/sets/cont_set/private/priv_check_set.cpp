@@ -36,6 +36,11 @@
 #include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
 #include <initializer_list>

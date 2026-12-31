@@ -22,15 +22,15 @@
 
 #include "cora/sets/polytope/methods.h"
 
-#include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
 #include "sets/polytope/private/priv.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <string>
-#include <typeinfo>
 #include <vector>
 
 namespace cora::sets::methods {

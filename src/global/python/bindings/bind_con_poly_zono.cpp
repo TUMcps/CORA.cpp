@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
@@ -356,15 +357,13 @@ void bind_con_poly_zono(py::module_ &m) {
              py::arg("contraction") = "linearize", docs::ConPolyZono_polytope)
         .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
              docs::ConPolyZono_zonotope)
-        .def("zonotope", &aux_zonotope_by, py::arg("method"),
-             "By an own contraction of the factors")
+        .def("zonotope", &aux_zonotope_by, py::arg("method"), docs::ConPolyZono_zonotope)
         .def("con_zonotope", &aux_con_zonotope_by, py::arg("method"), py::arg("contraction"),
-             "By an own contraction of the factors")
+             docs::ConPolyZono_con_zonotope)
         .def("polytope", &aux_polytope_by, py::arg("method"), py::arg("contraction"),
-             "By an own contraction of the factors")
-        .def("interval", &aux_interval_by, py::arg("method"), "The interval by a function f(S)")
-        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"),
-             "The ellipsoid with a bound f(S, d)");
+             docs::ConPolyZono_polytope)
+        .def("interval", &aux_interval_by, py::arg("method"), docs::ConPolyZono_interval)
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::ConPolyZono_ellipsoid);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -410,7 +409,7 @@ void bind_con_poly_zono(py::module_ &m) {
              docs::ConPolyZono_reduce_constraints)
         .def("rescale", &ConPolyZono::rescale, py::arg("method") = "forwardBackward",
              docs::ConPolyZono_rescale)
-        .def("rescale", &aux_rescale_by, py::arg("method"), "By an own contraction of the factors")
+        .def("rescale", &aux_rescale_by, py::arg("method"), docs::ConPolyZono_rescale)
         .def("split", &ConPolyZono::split, py::arg("dim"), py::arg("I") = py::none(),
              docs::ConPolyZono_split)
         .def("split_dep_factor", &ConPolyZono::split_dep_factor, py::arg("id"),
@@ -422,14 +421,14 @@ void bind_con_poly_zono(py::module_ &m) {
              docs::ConPolyZono_is_empty_by_contraction)
         .def("is_empty_by_contraction", &aux_is_empty_by, py::arg("method"),
              py::arg("iterations") = 1, py::arg("splits") = 0,
-             "By an own contraction of the factors")
+             docs::ConPolyZono_is_empty_by_contraction)
         .def("split_longest_gen", &ConPolyZono::split_longest_gen,
              docs::ConPolyZono_split_longest_gen)
         .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::ConPolyZono_support_function)
         .def("support_function", &aux_support_function_by, py::arg("d"), py::arg("type"),
-             py::arg("method"), py::arg("splits") = 8, "The bound by a function f(S, d, splits)")
+             py::arg("method"), py::arg("splits") = 8, docs::ConPolyZono_support_function)
         .def("support_function_range", &aux_support_function_range, py::arg("d"),
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::ConPolyZono_support_function_range)

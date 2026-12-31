@@ -243,7 +243,7 @@ void aux_instants(const std::string &kind, const Set &X0) {
 template <class Set>
 void aux_cases(const std::string &kind, const Set &X0) {
     const auto compare = [&](const std::string &what, const std::vector<Bound> &bounds,
-                             VerifySplit split = {}) {
+                             const VerifySplit &split = {}) {
         return aux_compare(what + " " + kind, X0, bounds, split);
     };
     // one bound that holds, one that the first steps refuse, an unsafe set far away

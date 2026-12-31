@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
@@ -340,7 +341,7 @@ void bind_ellipsoid(py::module_ &m) {
         .def("polygon", &Ellipsoid::polygon, py::arg("N") = 1000, docs::Ellipsoid_polygon)
         .def("spectra_shadow", &Ellipsoid::spectra_shadow, docs::Ellipsoid_spectra_shadow)
         .def("zonotope", &aux_zonotope_by, py::arg("method"),
-             py::arg("number_of_generators") = py::none(), "By a function f(E, m)")
+             py::arg("number_of_generators") = py::none(), docs::Ellipsoid_zonotope)
         .def("zonotope", &Ellipsoid::zonotope, py::arg("method") = "outer:box",
              py::arg("number_of_generators") = py::none(), docs::Ellipsoid_zonotope);
 
@@ -363,7 +364,7 @@ void bind_ellipsoid(py::module_ &m) {
         .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Eplus"),
              docs::Ellipsoid_enclose_Tensor_Ellipsoid)
         .def_static("enclose_points", &aux_enclose_points_by, py::arg("points"), py::arg("method"),
-                    "By a function f(points)")
+                    docs::Ellipsoid_enclose_points)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     py::arg("method") = "cov", docs::Ellipsoid_enclose_points)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
@@ -422,7 +423,7 @@ void bind_ellipsoid(py::module_ &m) {
              py::arg("L") = py::none(), docs::Ellipsoid_mink_diff_Tensor)
         .def_static("origin", &Ellipsoid::origin, py::arg("n"), docs::Ellipsoid_origin)
         .def("plus", &aux_plus_by, py::arg("S"), py::arg("method"), py::arg("L") = py::none(),
-             "By a function f(E, others, L)")
+             docs::Ellipsoid_plus_Ellipsoid_string_Tensor)
         .def("plus", &aux_plus, py::arg("S"), py::arg("method") = "outer:halder",
              py::arg("L") = py::none(), docs::Ellipsoid_plus_Ellipsoid_string_Tensor)
         .def(
