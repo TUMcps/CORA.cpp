@@ -306,7 +306,7 @@ def _verify_parts(instance, parts, timeout, options):
             for key, value in out["stats"].items():
                 stats[key] = _joined(key, stats.get(key), value)
             note = out["note"] or note
-            if out["trusted"]:
+            if out.get("trusted"):
                 stats["trusted"] = out["trusted"]
             _join_fallbacks(fallbacks, out["fallbacks"])
             if out["status"] == "sat":
