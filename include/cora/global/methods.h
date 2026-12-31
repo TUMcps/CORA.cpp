@@ -13,6 +13,8 @@
 //           result = table.call(name, Z, order);
 //           table.require(name);
 //           table.add(name, f, doc, replace);
+//           table.share(owner);
+//           require_result(ok, name, what);
 //
 // Inputs:
 //           owner - the operation, {typeid(Zonotope), "Zonotope", "volume"}
@@ -22,6 +24,8 @@
 //           name - the name of a method
 //           f - an own method, with the arguments of the table or the first of them
 //           replace - whether an own method of the name is replaced; optional, default: false
+//           ok - whether the result of the own method `name` passed one check
+//           what - what it returned, if not: "a zonotope of dimension 3 for one of dimension 2"
 //
 // Outputs:
 //           result - what the method returns
@@ -51,6 +55,8 @@
 #include <vector>
 
 namespace cora {
+// Calling a method --------------------------------------------------------------------------------
+
 namespace detail {
 
 /// Calls f with the first N of the arguments, N the most that f takes.
@@ -68,6 +74,18 @@ R call_with_first(const F &f, const Tuple &args) {
 
 } // namespace detail
 
+
+// The check of an own result ----------------------------------------------------------------------
+
+/// Raises Error::wrong_value for an own method whose result failed a check: what it returned.
+inline void require_result(bool ok, const std::string &name, const std::string &what) {
+    if (!ok) {
+        CORA_FAIL(Error::wrong_value, "the method '" + name + "' returned " + what);
+    }
+}
+
+
+// The table ---------------------------------------------------------------------------------------
 
 template <class Signature>
 class Methods;
@@ -110,16 +128,31 @@ class Methods<R(Args...)> {
 
     /// The table of the operation `owner` with the methods of the library, the default first.
     Methods(Owner owner, RegistryDoc doc, const std::vector<BuiltIn> &builtins, Check check = {})
-        : owner_(std::move(owner)), check_(std::move(check)),
+        : owners_{std::move(owner)}, check_(std::move(check)),
           // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see registry.h
           registry_(*new Registry<Function>("method", "method", std::move(doc))) {
         for (const BuiltIn &b : builtins) {
-            registry_.add_built_in(owner_, b.name, b.run, {b.description, {}, "", "C++", "", ""});
+            registry_.add_built_in(owners_.front(), b.name, b.run,
+                                   {b.description, {}, "", "C++", "", ""});
         }
     }
 
+    /// Makes the table also the one of `owner`, another operation that chooses among the same
+    /// methods; an own method is then one of each. Call it before an own method is added.
+    Methods &share(Owner owner) {
+        for (const Choice &c : registry_.list(owners_.front())) {
+            registry_.add_built_in(owner, c.name, registry_.find(owners_.front(), c.name),
+                                   {c.description, {}, "", "C++", "", ""});
+        }
+        owners_.push_back(std::move(owner));
+        return *this;
+    }
+
+    /// The operations that choose among these methods, the one the table was made for first.
+    const std::vector<Owner> &owners() const { return owners_; }
+
     /// The operation.
-    const Owner &owner() const { return owner_; }
+    const Owner &owner() const { return owners_.front(); }
 
     /// The argument that chooses the method, "method".
     const std::string &argument() const { return registry_.argument(); }
@@ -133,15 +166,23 @@ class Methods<R(Args...)> {
         if (!f) {
             CORA_FAIL(Error::wrong_value, "the method '" + name + "' is an empty function");
         }
-        registry_.add(owner_, name, checked(name, f), doc, replace);
+        const Function own = checked(name, f);
+        for (const Owner &owner : owners_) {
+            registry_.add(owner, name, own, doc, replace);
+        }
     }
 
     /// Raises Error::wrong_value with all names if there is no method of the name.
-    void require(const std::string &name) const { (void)registry_.find(owner_, name); }
+    void require(const std::string &name) const { (void)registry_.find(owner(), name); }
+
+    /// Whether there is a method of the name.
+    bool has(const std::string &name) const {
+        return registry_.try_find(owner(), name).has_value();
+    }
 
     /// Calls the method of the name; an unknown one raises Error::wrong_value with all names.
     R call(const std::string &name, Args... args) const {
-        return registry_.find(owner_, name)(std::forward<Args>(args)...);
+        return registry_.find(owner(), name)(std::forward<Args>(args)...);
     }
 
     /// Calls an own method that is not registered, with the check of its result; `name` stands for
@@ -163,8 +204,8 @@ class Methods<R(Args...)> {
         };
     }
 
-    /// The operation.
-    Owner owner_;
+    /// The operations.
+    std::vector<Owner> owners_;
     /// The check of an own result; empty for none.
     Check check_;
     /// The names and the functions.

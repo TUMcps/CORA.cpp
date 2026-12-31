@@ -53,6 +53,11 @@ Methods<Zonotope(const Zonotope &Z, int order, const ReduceOptions &options)> &z
 /// Whether the order of this method of Zonotope::reduce may be a fraction.
 bool reduce_takes_fraction(const std::string &name);
 
+/// The methods of Zonotope::reduce_under_approx: a zonotope inside Z with at most order * n
+/// generators. Of an own one the dimension, the number of generators and that it stays in the box
+/// of Z are checked.
+Methods<Zonotope(const Zonotope &Z, double order)> &zonotope_reduce_under_approx();
+
 } // namespace cora::sets::methods
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

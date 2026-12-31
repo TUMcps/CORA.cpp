@@ -20,10 +20,12 @@
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/methods.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -245,6 +247,12 @@ auto aux_reduce(const Polytope &P, int order, const std::string &method,
     return P.reduce(order, method, rng ? &rng->get() : nullptr);
 }
 
+Polytope aux_reduce_by(const Polytope &P, int order, const py::function &method) {
+    // the generator of a call without one
+    cora::Rng rng(0);
+    return call_python_method(sets::methods::polytope_reduce(), method, P.compact(), order, &rng);
+}
+
 /// Polytope `set_difference` for Python.
 auto aux_set_difference(const Polytope &P, const Polytope &S) {
     py::list parts;
@@ -374,6 +382,8 @@ void bind_polytope(py::module_ &m) {
         .def_static("origin", &Polytope::origin, py::arg("n"), docs::Polytope_origin)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "rand",
              py::arg("rng") = py::none(), docs::Polytope_reduce)
+        .def("reduce", &aux_reduce_by, py::arg("order"), py::arg("method"),
+             "The reduction by a function f(P, order)")
         .def("reduce_over_domain", &Polytope::reduce_over_domain, py::arg("dom"),
              py::arg("type") = "outer", docs::Polytope_reduce_over_domain)
         .def("representsa", &Polytope::representsa, py::arg("type"), py::arg("tol") = py::none(),

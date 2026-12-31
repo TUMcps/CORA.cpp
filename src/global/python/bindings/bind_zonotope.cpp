@@ -359,6 +359,10 @@ Zonotope aux_reduce_by(const Zonotope &Z, const py::function &method, int order)
                               methods::ReduceOptions{double(order), {}, {}, 1});
 }
 
+Zonotope aux_reduce_under_by(const Zonotope &Z, const py::function &method, double order) {
+    return call_python_method(methods::zonotope_reduce_under_approx(), method, Z, order);
+}
+
 } // namespace
 
 
@@ -559,6 +563,8 @@ void bind_zonotope(py::module_ &m) {
         .def("reduce_pca", &Zonotope::reduce_pca, py::arg("order") = 1, docs::Zonotope_reduce_pca)
         .def("reduce_under_approx", &Zonotope::reduce_under_approx, py::arg("method"),
              py::arg("order"), docs::Zonotope_reduce_under_approx)
+        .def("reduce_under_approx", &aux_reduce_under_by, py::arg("method"), py::arg("order"),
+             "The under-approximation by a function f(Z, order)")
         .def("representsa", &Zonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Zonotope_representsa)
         .def("rotate", &Zonotope::rotate, py::arg("dims"), py::arg("angle"), docs::Zonotope_rotate)

@@ -109,7 +109,9 @@
   "backend:backend": "backend takes an own one by `spec`",
   "expm_different_algorithms:style": "the variants of one algorithm, for tests",
   "expm_taylor_horner_scaling:style": "the variants of one algorithm, for tests",
-  "reach:alg": "forwards to the method of the system, which takes an own algorithm"
+  "reach:alg": "forwards to the method of the system, which takes an own algorithm",
+  "ConZonotope.reduce:method": "the reduction of its lifted zonotope by the method of Zonotope.reduce, which takes an own one",
+  "ZonoBundle.reduce:method": "every member by the method of Zonotope.reduce, which takes an own one"
  },
  "open": {
   "ConPolyZono.con_zonotope:contraction": "contraction",
@@ -123,7 +125,6 @@
   "ConZonotope.contains:method": "containment",
   "ConZonotope.intersect_strip:method": "state estimation",
   "ConZonotope.mink_diff:method": "enclosure",
-  "ConZonotope.reduce:method": "reduction",
   "ConZonotope.unite:method": "enclosure",
   "ConZonotope.zonotope:method": "enclosure",
   "Ellipsoid.enclose_points:method": "enclosure",
@@ -137,11 +138,9 @@
   "Polytope.contains:method": "containment",
   "Polytope.ellipsoid:method": "enclosure",
   "Polytope.mink_diff:method": "enclosure",
-  "Polytope.reduce:method": "reduction",
   "Polytope.zonotope:method": "enclosure",
   "Taylm.interval:method": "range bounds",
   "ZonoBundle.contains:method": "containment",
-  "ZonoBundle.reduce:method": "reduction",
   "Zonotope.contains:method": "containment",
   "Zonotope.ellipsoid:method": "enclosure",
   "Zonotope.enclose_points:method": "enclosure",
@@ -149,7 +148,6 @@
   "Zonotope.intersect_strip:method": "state estimation",
   "Zonotope.mink_diff:method": "enclosure",
   "Zonotope.polytope:method": "enclosure",
-  "Zonotope.reduce_under_approx:method": "reduction",
   "Zonotope.unite:method": "enclosure"
  }
 }
