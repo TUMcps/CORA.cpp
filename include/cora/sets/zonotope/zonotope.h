@@ -770,6 +770,7 @@ class Zonotope : public ContSet {
     // the zonotope of the given element rank, and the operators that keep it
     /// plus of two sets of which one holds tensors (ContSet::tensor_shape).
     Zonotope sum_of_tensors(const Zonotope &Z2) const;
+    Zonotope sum_of_tensors(const Interval &I) const;
 
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);

@@ -77,12 +77,7 @@ Interval Interval::plus(const Interval &I2) const {
     return of_both(I2, lo, hi);
 }
 
-Set Interval::translate_impl(const Tensor &v) const {
-    // 1. a point with the axes of the elements
-    const Tensor p = broadcast_operand(v);
-    // 2. shifted
-    return with(inf_ + p, sup_ + p);
-}
+Set Interval::translate_impl(const Tensor &v) const { return with(inf_ + v, sup_ + v); }
 
 
 } // namespace cora::sets

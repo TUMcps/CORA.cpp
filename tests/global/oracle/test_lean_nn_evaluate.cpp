@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       12-November-2026
-// Last update:   24-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluate.m
@@ -40,7 +40,6 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/layer/linear/gather.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/cos.h"
 #include "cora/nn/layer/nonlinear/cube.h"
@@ -523,7 +522,7 @@ void aux_check_refusals() {
         refused("softplus", 710.0, error, Error::out_of_float_range);
     }
 
-    // the layers without a line of their bounds, and those that are no matrix or no chain
+    // the layers without a line of their bounds, and those that are no chain
     const Tensor eye = Tensor::eye(2), zero = Tensor::zeros({2});
     const Zonotope Z(zero, eye);
     const Linear linear(eye, zero);
@@ -536,7 +535,6 @@ void aux_check_refusals() {
     };
     on_set(NeuralNetwork({linear, Product()}), "a product", unsupported);
     on_set(NeuralNetwork({linear, GroupSort(2)}), "a group sort", unsupported);
-    on_set(NeuralNetwork({Gather({1, 0}, 2, zero), ReLU()}), "a gather", unsupported);
     // a layer that adds the input, and one that reads the input instead of the layer before
     Layer first{eye, zero}, back{eye, zero}, plus{eye, zero}, join{eye, zero};
     back.source = -1;

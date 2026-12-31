@@ -21,9 +21,9 @@
 //
 // See also: support_function, Zonotope::interval_impl
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -47,8 +47,12 @@ Interval ContSet::interval() const {
     // 1. the class checks the rest
     checks.hand_over();
 
-    // 2. the class operation, with the shape of the elements
-    return with_shape_of(interval_impl(), *this);
+    // 2. tensors: with the shape of the elements
+    if (tensor_elements()) {
+        return with_shape_of(interval_impl(), *this);
+    }
+    // 3. the class operation
+    return interval_impl();
 }
 
 } // namespace cora::sets

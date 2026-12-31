@@ -802,8 +802,11 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
         priv_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
     // 3. the output set
-    return with_tensor_shape(Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose()),
-                             pairs_.layers.back().shape(true));
+    if (const Shape out = pairs_.layers.back().shape(true); out.size() > 1) {
+        return with_tensor_shape(Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose()), out);
+    }
+    // 4. of vectors
+    return Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose());
 }
 
 Zonotope NeuralNetwork::evaluate_with_input(const Zonotope &X, const NnOptions &options) const {

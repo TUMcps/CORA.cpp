@@ -1,9 +1,9 @@
 """test_nn_set_evaluation - the network on Taylor models and constrained zonotopes.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.6
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 # Written:       23-November-2026
-# Last update:   27-December-2026
+# Last update:   31-December-2026
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Tobias Ladner, Laura Luetzow
@@ -88,13 +88,14 @@ class SetEvaluation(unittest.TestCase):
         # a known one is taken
         self.assertEqual(nn.evaluate(Z, poly_method="regression", num_generators=20).dim, 2)
 
-    def test_no_poly_zonotope_through_a_plan(self):
+    def test_a_poly_zonotope_through_a_plan_is_that_through_its_matrix(self):
         P = cora.sets.PolyZonotope(np.zeros(2), np.eye(2), np.zeros((0, 2)), [[1, 0], [0, 1]], [1, 2])
         gather = cora.nn.Gather([1, 0], 2, np.zeros(2))
         conv = cora.nn.Conv2d(np.ones((1, 1, 1, 1)), np.zeros(2), [1, 1, 2])
-        for layer in (gather, conv):
-            with self.assertRaisesRegex(Exception, "is a convolution or a gather"):
-                NeuralNetwork([layer, ReLU()]).evaluate(P)
+        for layer, W in ((gather, np.eye(2)[::-1]), (conv, np.eye(2))):
+            Y = NeuralNetwork([layer, ReLU()]).evaluate(P)
+            V = NeuralNetwork([(W, np.zeros(2)), ReLU()]).evaluate(P)
+            np.testing.assert_allclose(Y.center, V.center)
 
     # the explanation of a linear classifier, and the attack that moves each input by epsilon
     def test_explain(self):

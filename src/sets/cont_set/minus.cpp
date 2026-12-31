@@ -91,14 +91,18 @@ Set ContSet::minus(const Tensor &p, const ContSet &S) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(p, S);
+        aux_check_inputs(S.broadcast_operand(p), S);
     }
 
     // 1. -S + p: the matrix -I maps, the vector translates
     checks.hand_over();
 
-    // 2. the set plus the vector
-    return S.map_of_entries(-p.eye_like(S.dim()))->translate_impl(p);
+    // 2. tensors: the negated set keeps their shape
+    if (S.tensor_elements()) {
+        return S.uminus_impl()->translate_impl(S.broadcast_operand(p));
+    }
+    // 3. the set plus the vector
+    return S.linear_map_impl(-p.eye_like(S.dim()))->translate_impl(p);
 }
 
 Set ContSet::translate_impl(const Tensor &) const { priv_noops("minus", *this); }

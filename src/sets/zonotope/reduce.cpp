@@ -171,8 +171,8 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
     if (elem_rank_ == 2 && name != "girard" && c_.ndim() == 2) {
         const Zonotope Z = stacked().reduce(method, order, filter_length1, filter_length2, option);
         const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();
-        return matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
-                      Z.generators().reshape({h, cols, rows}).matrix_transpose());
+        const Tensor C = Z.center().reshape({cols, rows}).matrix_transpose();
+        return matrix(C, Z.generators().reshape({h, cols, rows}).matrix_transpose());
     }
     // 3. the method of that name, of the library or an own one
     return with_shape_of(

@@ -93,22 +93,24 @@ Interval Interval::intersect(const Interval &I2) const {
         aux_check_inputs(*this, I2);
     }
 
-    // 1. an empty operand
+    // 1. tensors: the meet of the vectors, with their shape
+    if (tensor_elements()) {
+        return with_shape_of(with_tensor_shape(*this, {}).intersect(I2), *this);
+    }
+    // 2. an empty operand
     if (is_empty() || I2.is_empty()) {
         return priv_empty(is_empty() ? *this : I2);
     }
-    // 2. the bounds of the meet, if the intervals meet
+    // 3. the bounds of the meet, if the intervals meet
     const auto bounds = aux_meet_bounds(*this, I2);
-    // 3. apart
+    // 4. apart
     if (!bounds) {
         return priv_empty(*this);
     }
-    // 4. the intersection
+    // 5. the intersection
     const auto &[lb, ub] = *bounds;
-    Interval meet(priv_keep_nan(lb, ub, lb, ub, lb.minimum(ub)),
-                  priv_keep_nan(lb, ub, lb, ub, lb.maximum(ub)), elem_rank_,
-                  empty_.either(I2.empty_));
-    return with_shape_of(std::move(meet), *this);
+    return {priv_keep_nan(lb, ub, lb, ub, lb.minimum(ub)),
+            priv_keep_nan(lb, ub, lb, ub, lb.maximum(ub)), elem_rank_, empty_.either(I2.empty_)};
 }
 
 } // namespace cora::sets

@@ -99,7 +99,7 @@ Set ContSet::enlarge_impl(const Tensor &factor) const {
     const Tensor scale = c.ones_like().multiply(factor).expand_dims(-1).diag();
 
     // 4. the scaled set
-    return minus(c)->map_of_entries(scale)->translate_impl(c);
+    return minus(c)->linear_map_impl(scale)->translate_impl(c);
 }
 
 } // namespace cora::sets

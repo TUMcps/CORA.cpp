@@ -18,9 +18,9 @@
 //
 // See also: center, Zonotope::interval
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -101,19 +101,22 @@ Zonotope Interval::zonotope() const {
         aux_check_inputs(*this, elem_rank_, inf_);
     }
 
-    // 1. the center
-    const Tensor c = center();
-    // 2. the radius reaches both ends
-    const Tensor r = (sup_ - c).maximum(c - inf_);
-    // 3. the axes with a radius
-    const std::vector<int64_t> axes = aux_axes_with_radius(r);
-    // 4. one interval: the generators of its axes directly
-    if (r.ndim() == 1 && !r.requires_grad()) {
-        return with_shape_of(aux_axis_generators(c, r, axes), *this);
+    // 1. tensors: the zonotope of the vectors, with their shape
+    if (tensor_elements()) {
+        return with_shape_of(with_tensor_shape(*this, {}).zonotope(), *this);
     }
-    // 5. the rows of the diagonal at the axes with a radius (the diagonal is symmetric)
-    return with_shape_of(Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes)),
-                         *this);
+    // 2. the center
+    const Tensor c = center();
+    // 3. the radius reaches both ends
+    const Tensor r = (sup_ - c).maximum(c - inf_);
+    // 4. the axes with a radius
+    const std::vector<int64_t> axes = aux_axes_with_radius(r);
+    // 5. one interval: the generators of its axes directly
+    if (r.ndim() == 1 && !r.requires_grad()) {
+        return aux_axis_generators(c, r, axes);
+    }
+    // 6. the rows of the diagonal at the axes with a radius (the diagonal is symmetric)
+    return Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes));
 }
 
 } // namespace cora::sets

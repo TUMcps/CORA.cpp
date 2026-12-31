@@ -26,8 +26,9 @@ namespace cora::nn {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_elements(const sets::ContSet &X, const std::vector<int64_t> &shape) {
-    // 1. the shape of the set, against that of the inputs if both are tensors
+    // 1. the shape of the set
     const Shape set = X.tensor_shape();
+    // 2. refused if they differ
     if (set.size() > 1 && shape.size() > 1 && !(set == shape)) {
         CORA_FAIL(Error::dimension_mismatch, "the elements of the set have the shape " +
                                                  shape_text(set) + ", the network takes " +

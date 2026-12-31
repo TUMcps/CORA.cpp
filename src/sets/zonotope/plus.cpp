@@ -71,8 +71,8 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
 
 // Shapes ------------------------------------------------------------------------------------------
 
-/// The generators G with the batch axes of the center c of a sum, its first `axis` ones.
-Tensor aux_widened(const Tensor &G, const Tensor &c, int64_t axis, int64_t elem_rank) {
+/// The shape of the generators G with the batch axes of the center c of a sum, its first `axis`.
+Shape aux_batched(const Tensor &G, const Tensor &c, int64_t axis, int64_t elem_rank) {
     Shape s;
     for (int64_t i = 0; i < axis; ++i) {
         s.push_back(c.shape()[i]);
@@ -80,7 +80,7 @@ Tensor aux_widened(const Tensor &G, const Tensor &c, int64_t axis, int64_t elem_
     for (int64_t i = G.ndim() - elem_rank - 1; i < G.ndim(); ++i) {
         s.push_back(G.shape()[i]);
     }
-    return G.shape() == s ? G : G.broadcast_to(s);
+    return s;
 }
 
 
@@ -142,12 +142,13 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
     const Tensor c = c_ + Z2.center();
     // 3. the axis the generators join along
     const int64_t axis = c.ndim() - elem_rank_;
-    // 4. zonotope: the generators of both, broadcast to the batch of the sum
-    return {c,
-            Tensor::concat({aux_widened(G_, c, axis, elem_rank_),
-                            aux_widened(Z2.generators(), c, axis, elem_rank_)},
-                           int(axis)),
-            elem_rank_};
+    // 4. generators broadcast to the batch of the sum
+    const auto widen = [&](const Tensor &G) {
+        const Shape s = aux_batched(G, c, axis, elem_rank_);
+        return G.shape() == s ? G : G.broadcast_to(s);
+    };
+    // 5. zonotope: the generators of both
+    return {c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_};
 }
 
 Zonotope Zonotope::sum_of_tensors(const Zonotope &Z2) const {
@@ -173,6 +174,22 @@ Zonotope Zonotope::sum_of_tensors(const Zonotope &Z2) const {
     return S;
 }
 
+Zonotope Zonotope::sum_of_tensors(const Interval &I) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. elements of two shapes: the interval as a zonotope, whose generators broadcast
+    if (broadcast_shape(I)) {
+        return plus(I.zonotope());
+    }
+    // 2. else the sum of the vectors
+    Zonotope S = with_tensor_shape(*this, {}).plus(with_tensor_shape(I, {}));
+    // 3. with the shape of the one that holds tensors
+    S.share_tensor_shape(I);
+    S.share_tensor_shape(*this);
+    return S;
+}
+
 Zonotope Zonotope::plus(const Interval &I) const {
     // check inputs
     InputChecks checks;
@@ -180,33 +197,29 @@ Zonotope Zonotope::plus(const Interval &I) const {
         aux_check_inputs(*this, elem_rank_, I);
     }
 
-    // 1. tensors of two shapes: the interval as a zonotope, whose generators broadcast
-    if (broadcast_shape(I)) {
-        return plus(I.zonotope());
+    // 1. tensors: see sum_of_tensors
+    if (tensor_elements() || I.tensor_elements()) {
+        return sum_of_tensors(I);
     }
     // 2. the interval as a zonotope: its center, and its radius as one generator per axis
-    Zonotope S(c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2));
-    S.share_tensor_shape(I);
-    // 3. with the shape of the elements
-    return with_shape_of(std::move(S), *this);
+    return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
 }
 
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
-Zonotope Zonotope::plus(const Tensor &p) const {
+Zonotope Zonotope::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p);
+        aux_check_inputs(*this, v);
     }
 
-    // 1. a point with the axes of the elements; a vector is taken as it is
-    const Tensor wide = tensor_elements() ? broadcast_operand(p) : Tensor();
-    const Tensor &v = tensor_elements() ? wide : p;
+    // 1. tensors: a point with the axes of the elements
+    if (tensor_elements()) {
+        return with_shape_of(Zonotope(c_ + broadcast_operand(v), G_, elem_rank_), *this);
+    }
     // 2. zonotope: shifted center
-    Zonotope S(c_ + v, G_, elem_rank_);
-    S.share_tensor_shape(*this);
-    return S;
+    return {c_ + v, G_, elem_rank_};
 }
 
 } // namespace cora::sets

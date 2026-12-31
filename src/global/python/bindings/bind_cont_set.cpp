@@ -233,17 +233,23 @@ py::object aux_support_vector_factors(const SupportVector &best) {
     return best.factors ? py::object(values(*best.factors)) : py::none();
 }
 
+/// Points of the set in the shape of its elements; points of a set of vectors are handed over as
+/// they are, so the caller may write them.
+py::object aux_in_shape(const ContSet &S, Tensor x) {
+    return values(S.tensor_elements() ? S.shaped(x) : std::move(x));
+}
+
 /// ContSet `rand_point` for Python: a number of points, or "all" extreme ones.
 auto aux_cont_set_rand_point(const ContSet &S,
                              const std::variant<int64_t, std::string> &num_samples,
                              const std::optional<std::string> &type,
                              std::optional<std::reference_wrapper<cora::Rng>> rng) {
     if (const auto *all = std::get_if<std::string>(&num_samples)) {
-        return values(S.shaped(S.rand_point(*all, type.value_or("extreme"))));
+        return aux_in_shape(S, S.rand_point(*all, type.value_or("extreme")));
     }
     cora::Rng fresh(kSeed);
-    return values(S.shaped(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
-                                        rng ? rng->get() : fresh)));
+    return aux_in_shape(S, S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
+                                        rng ? rng->get() : fresh));
 }
 
 /// ContSet `rand_point_gaussian` for Python.
@@ -457,7 +463,7 @@ void bind_cont_set(py::module_ &m) {
     cls.def(py::init<>())
         .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
-            "center", [](const ContSet &S) { return values(S.shaped(S.center())); },
+            "center", [](const ContSet &S) { return aux_in_shape(S, S.center()); },
             docs::ContSet_center)
         .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
         .def("support_function", &aux_cont_set_support_function, py::arg("d"),
