@@ -99,8 +99,9 @@ ReachSet<> LinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> &pr
     // 1.a the output sets, on the time grid of the states
     ReachSet<> Y;
 
-    // 1.b the time step of the states
+    // 1.b the time step of the states, and the own method they rest on
     Y.time_step = R.time_step;
+    Y.trusted = R.trusted;
 
     // 2. the output set of every time point
     for (std::size_t k = 0; k < R.time_point.size(); ++k) {

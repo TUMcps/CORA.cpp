@@ -22,6 +22,7 @@
 #include "global/help_text.h"
 
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/hybrid_automaton/methods.h"
 #include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
@@ -642,6 +643,7 @@ void load_registries() {
     // 2. the tables of methods
     aux_load_method_tables();
     (void)dynamics::methods::neur_net_contr_sys_verify_split();
+    (void)dynamics::methods::hybrid_automaton_reach_guard_intersect();
 }
 
 

@@ -84,6 +84,7 @@ CHECKS = {
     "ConPolyZono.is_empty_by_contraction:method": lambda m: not CPZ.is_empty_by_contraction(m),
     "ConPolyZono.con_zonotope:contraction": lambda m: holds(CPZ.zonotope(m), CPZ.rand_point(30)),
     "NeurNetContrSys.verify:split": None,
+    "HybridAutomaton.reach:guard_intersect": None,  # run by test_hybrid_automaton
 }
 
 

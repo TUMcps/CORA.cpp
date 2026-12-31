@@ -128,6 +128,7 @@ ReachSet<> aux_outputs(const LinearSys &sys, const ReachSet<> &R, const OutputTe
     ReachSet<> Y;
     Y.time_step = R.time_step;
     Y.time = R.time;
+    Y.trusted = R.trusted;
     for (const Zonotope &Z : R.time_interval) {
         Y.time_interval.push_back(aux_output(sys, Z, terms));
     }

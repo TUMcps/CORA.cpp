@@ -116,6 +116,19 @@ class ReachInner(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             sys.reach(X0, time_step=0.1, t_final=1.0, alg="inner", reduction_technique="boxLP")
 
+    def test_an_own_technique(self):
+        @cora.register(cora.sets.Zonotope.reduce_under_approx, "inner_first", guarantee="inner", replace=True)
+        def inner_first(Z, order):
+            return cora.sets.Zonotope(Z.center, Z.generators[:2])
+        # with an output, so that the name survives the output map
+        sys = cora.dynamics.LinearSys(np.array([[-1.0, -4.0], [4.0, -1.0]]), np.eye(2), C=np.eye(2) * 2)
+        X0 = cora.sets.Zonotope(np.ones(2), 0.1 * np.eye(2))
+        U = cora.sets.Zonotope(np.zeros(2), 0.2 * np.eye(2))
+        options = {"time_step": 0.1, "t_final": 1.0, "alg": "inner", "zonotope_order": 1, "input_set": U}
+        R = sys.reach(X0, reduction_technique="inner_first", **options)
+        self.assertEqual((R.proven, R.trusted), (False, "inner_first"))
+        self.assertEqual(sys.reach(X0, reduction_technique="yang", **options).trusted, "")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -127,8 +127,5 @@
   "Polytope.mink_diff:method": "two exact forms of the same set",
   "Polytope.zonotope:method": "one method is implemented; the other names of CORA are refused"
  },
- "open": {
-  "alg.standard.guard_intersect": "guards",
-  "alg.inner.reduction_technique": "reduction"
- }
+ "open": {}
 }

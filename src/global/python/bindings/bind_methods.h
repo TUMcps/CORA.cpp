@@ -53,6 +53,17 @@ py::object to_python(T *x) {
     return py::cast(x, py::return_value_policy::reference);
 }
 
+/// A set whose class is known at run time, as its class.
+inline py::object to_python(const sets::Set &S) { return object_of(S); }
+
+inline py::object to_python(const std::vector<sets::Set> &list) {
+    py::list out;
+    for (const sets::Set &S : list) {
+        out.append(object_of(S));
+    }
+    return std::move(out);
+}
+
 template <class T>
 py::object to_python(const std::optional<T> &x) {
     return x ? to_python(*x) : py::none();
@@ -146,6 +157,16 @@ struct FromPython<sets::Mask> {
             t = point_of(flag, "the result").reshape(Shape{});
         }
         return t ? std::optional(sets::Mask(*t)) : std::nullopt;
+    }
+};
+
+/// A set of any class.
+template <>
+struct FromPython<sets::Set> {
+    static std::string name() { return "set"; }
+
+    static std::optional<sets::Set> get(const py::object &result) {
+        return py::isinstance<sets::ContSet>(result) ? std::optional(set_of(result)) : std::nullopt;
     }
 };
 

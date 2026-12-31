@@ -65,11 +65,12 @@ struct Inner {
             field("time_step", &Inner::time_step, options::time_step),
             field("zonotope_order", &Inner::zonotope_order, options::zonotope_order),
             field("reduction_technique", &Inner::reduction_technique,
-                  options::one_of({{"sum", "the shortest generators become one"},
-                                   {"yang", "the closest pair becomes its sum or difference"},
-                                   {"raghuraman", "each short generator joins the big one it "
-                                                  "is most aligned with"}})));
+                  cora::option::Option{
+                      .doc = "a method of Zonotope.reduce_under_approx, also an own one"}));
     }
+
+    /// Raises if there is no such reduction from inside.
+    void validate_across() const;
 
     /// Raises if the horizon is below one step or the input does not fit the steps.
     void check(const LinearSys &sys, const ReachProblem<> &problem) const;

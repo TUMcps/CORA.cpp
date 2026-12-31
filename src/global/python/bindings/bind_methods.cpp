@@ -13,6 +13,7 @@
 
 #include "global/python/bindings/bind_methods.h"
 
+#include "cora/dynamics/hybrid_automaton/methods.h"
 #include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
 #include "cora/sets/con_poly_zono/methods.h"
@@ -152,6 +153,14 @@ void bind_methods(py::module_ &m) {
           "result.trusted names it");
     m.def("_current_reduction", &aux_current_reduction, "The name of the reduction in force");
     bind_table(dynamics::methods::neur_net_contr_sys_verify_split());
+    py::class_<dynamics::GuardCrossing>(m, "_GuardCrossing", "What a guard intersection may need")
+        .def_property_readonly(
+            "location", [](const dynamics::GuardCrossing &c) { return c.location; },
+            "The location that the sets leave")
+        .def_property_readonly(
+            "input", [](const dynamics::GuardCrossing &c) { return c.input; },
+            "The input as a set of the state space, B U + c");
+    bind_table(dynamics::methods::hybrid_automaton_reach_guard_intersect());
     bind_table(sets::methods::con_zonotope_intersect_strip());
     bind_table(sets::methods::zonotope_intersect_strip());
     bind_table(sets::methods::ellipsoid_plus());

@@ -23,12 +23,14 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/own_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/methods.h"
 #include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
@@ -53,6 +55,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/stl.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>
@@ -132,10 +135,9 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
     if (name == "con_zonotope") {
         return alg::ConZonotopeGuard{methods, guard_order, boxing, fm_passes};
     }
-    CORA_FAIL(Error::wrong_value, "guard_intersect is 'zono_girard', 'nondet_guard', "
-                                  "'con_zonotope', 'polytope', 'hyperplane_map' or 'pancake', "
-                                  "got '" +
-                                      name + "'");
+    // an own one; an unknown name is refused with those there are
+    dynamics::methods::hybrid_automaton_reach_guard_intersect().require(name);
+    return alg::OwnGuard{name};
 }
 
 /// A LinearReset from Python arguments.
@@ -369,6 +371,34 @@ std::vector<alg::FlowAlgorithm> aux_flows(const py::object &flow) {
     return flows;
 }
 
+using GuardTable =
+    std::remove_reference_t<decltype(dynamics::methods::hybrid_automaton_reach_guard_intersect())>;
+
+/// The name of a guard intersection from a name, or from a function that `given` keeps.
+std::string aux_guard_name(const py::object &method, std::optional<GuardTable::Given> &given) {
+    if (py::isinstance<py::str>(method)) {
+        return py::cast<std::string>(method);
+    }
+    if (!PyCallable_Check(method.ptr())) {
+        CORA_FAIL(Error::wrong_value, "guard_intersect is the name of a method or a function "
+                                      "f(sets, guard)");
+    }
+    const GuardTable &table = dynamics::methods::hybrid_automaton_reach_guard_intersect();
+    const auto f = py::cast<py::function>(method);
+    const std::string name = python_name(f);
+    given.emplace(table, name, python_method(table, name, f, python_count(f)));
+    return kGiven;
+}
+
+/// The result with the name of the function that was given in place of a name.
+dynamics::HybridReachSet aux_with_name(dynamics::HybridReachSet R, const py::object &method) {
+    if (const std::size_t at = R.trusted.find(kGiven); at != std::string::npos) {
+        R.trusted.replace(at, std::string(kGiven).size(),
+                          python_name(py::cast<py::function>(method)));
+    }
+    return R;
+}
+
 /// The one algorithm of reach, "standard", with the algorithm of the flows and of the guards.
 alg::HybridStandard aux_hybrid_alg(const py::object &time_step, const std::string &algorithm,
                                    const py::object &flow, const std::string &guard_intersect,
@@ -443,16 +473,20 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
                                 double t_start, const py::object &input_set,
                                 const std::vector<int64_t> &final_locations,
                                 const std::string &algorithm, const py::object &flow,
-                                const std::string &guard_intersect,
+                                const py::object &guard_intersect,
                                 const std::vector<std::string> &enclose, int guard_order,
                                 const std::string &box, int fm_passes, const py::list &specs,
                                 bool intersect_invariant, const py::dict &guard_options) {
     const HybridReachProblem p = aux_hybrid_problem(initial_set, t_final, start_location, t_start,
                                                     input_set, final_locations);
-    return HA.reach(p,
-                    aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
-                                   guard_order, box, fm_passes, intersect_invariant, guard_options),
-                    aux_hybrid_specs(specs));
+    std::optional<GuardTable::Given> given; // an own function, until the call is over
+    return aux_with_name(
+        HA.reach(p,
+                 aux_hybrid_alg(time_step, algorithm, flow, aux_guard_name(guard_intersect, given),
+                                enclose, guard_order, box, fm_passes, intersect_invariant,
+                                guard_options),
+                 aux_hybrid_specs(specs)),
+        guard_intersect);
 }
 
 /// HybridAutomaton `verify` for Python.
@@ -460,16 +494,17 @@ auto aux_hybrid_verify(const HybridAutomaton &HA, const specification::Stl &spec
                        const Zonotope &initial_set, double t_final, const py::object &time_step,
                        int64_t start_location, double t_start, const py::object &input_set,
                        const std::string &method, const std::string &algorithm,
-                       const py::object &flow, const std::string &guard_intersect,
+                       const py::object &flow, const py::object &guard_intersect,
                        const std::vector<std::string> &enclose, int guard_order,
                        const std::string &box, int fm_passes, int64_t refinements,
                        bool intersect_invariant, const py::dict &guard_options) {
     const HybridReachProblem p =
         aux_hybrid_problem(initial_set, t_final, start_location, t_start, input_set, {});
+    std::optional<GuardTable::Given> given; // an own function, until the call is over
     return HA.verify(p, spec,
-                     aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
-                                    guard_order, box, fm_passes, intersect_invariant,
-                                    guard_options),
+                     aux_hybrid_alg(time_step, algorithm, flow,
+                                    aux_guard_name(guard_intersect, given), enclose, guard_order,
+                                    box, fm_passes, intersect_invariant, guard_options),
                      method, refinements);
 }
 
@@ -479,19 +514,20 @@ auto aux_parallel_verify(const ParallelHybridAutomaton &PHA, const specification
                          const std::vector<int64_t> &start_locations, double t_start,
                          const std::optional<Zonotope> &input_set, const std::string &method,
                          const std::string &algorithm, const py::object &flow,
-                         const std::string &guard_intersect,
-                         const std::vector<std::string> &enclose, int guard_order,
-                         const std::string &box, int fm_passes, int64_t refinements,
-                         bool intersect_invariant, const py::dict &guard_options) {
+                         const py::object &guard_intersect, const std::vector<std::string> &enclose,
+                         int guard_order, const std::string &box, int fm_passes,
+                         int64_t refinements, bool intersect_invariant,
+                         const py::dict &guard_options) {
     const ParallelReachProblem p{.initial_set = initial_set,
                                  .start_locations = start_locations,
                                  .t_start = t_start,
                                  .t_final = t_final,
                                  .input_set = input_set};
+    std::optional<GuardTable::Given> given; // an own function, until the call is over
     return PHA.verify(p, spec,
-                      aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
-                                     guard_order, box, fm_passes, intersect_invariant,
-                                     guard_options),
+                      aux_hybrid_alg(time_step, algorithm, flow,
+                                     aux_guard_name(guard_intersect, given), enclose, guard_order,
+                                     box, fm_passes, intersect_invariant, guard_options),
                       method, refinements);
 }
 
@@ -550,7 +586,7 @@ auto aux_parallel_reach(const ParallelHybridAutomaton &PHA, const Zonotope &init
                         const std::optional<Zonotope> &input_set,
                         const std::vector<std::vector<int64_t>> &final_locations,
                         const std::string &algorithm, const py::object &flow,
-                        const std::string &guard_intersect, const std::vector<std::string> &enclose,
+                        const py::object &guard_intersect, const std::vector<std::string> &enclose,
                         int guard_order, const std::string &box, int fm_passes,
                         const py::list &specs, bool intersect_invariant,
                         const py::dict &guard_options) {
@@ -560,11 +596,14 @@ auto aux_parallel_reach(const ParallelHybridAutomaton &PHA, const Zonotope &init
                                  .t_final = t_final,
                                  .input_set = input_set,
                                  .final_locations = final_locations};
-    return PHA.reach(p,
-                     aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
-                                    guard_order, box, fm_passes, intersect_invariant,
-                                    guard_options),
-                     aux_hybrid_specs(specs));
+    std::optional<GuardTable::Given> given; // an own function, until the call is over
+    return aux_with_name(
+        PHA.reach(p,
+                  aux_hybrid_alg(time_step, algorithm, flow, aux_guard_name(guard_intersect, given),
+                                 enclose, guard_order, box, fm_passes, intersect_invariant,
+                                 guard_options),
+                  aux_hybrid_specs(specs)),
+        guard_intersect);
 }
 
 /// ParallelHybridAutomaton `simulate` for Python.

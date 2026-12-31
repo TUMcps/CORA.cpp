@@ -213,9 +213,12 @@ bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, 
     });
 }
 
-/// The result with the own reduction that its sets rest on.
-HybridReachSet aux_with_trust(HybridReachSet out) {
+/// The result with the own methods that its sets rest on: the reduction and the guard intersection.
+HybridReachSet aux_with_trust(HybridReachSet out, const alg::HybridStandard &a) {
     out.trusted = sets::end_of_run().trusted;
+    if (const auto *own = std::get_if<alg::OwnGuard>(&a.guard_intersect)) {
+        out.trusted += (out.trusted.empty() ? "" : ", ") + own->method;
+    }
     return out;
 }
 
@@ -249,8 +252,8 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
     q.out.verified = q.out.verified && (specs.empty() || aux_all_completed(q.out));
     q.out.verified = q.out.verified &&
                      aux_windows_meet(specs, problem.t_start, problem.t_final, sound != nullptr);
-    // 5. the branches, with an own reduction that they rest on
-    return aux_with_trust(std::move(q.out));
+    // 5. the branches, with the own methods that they rest on
+    return aux_with_trust(std::move(q.out), a);
 }
 
 } // namespace cora::dynamics

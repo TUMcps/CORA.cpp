@@ -345,6 +345,9 @@ std::string priv_sound_method_refusal(const alg::HybridStandard &a) {
     if (priv_maps_start(a.guard_intersect)) {
         return "guard_intersect maps the start set (hyperplane_map or pancake)";
     }
+    if (std::holds_alternative<alg::OwnGuard>(a.guard_intersect)) {
+        return "guard_intersect is an own method";
+    }
     // 2. the option that cuts the sets
     return a.intersect_invariant ? "intersect_invariant is on" : "";
 }

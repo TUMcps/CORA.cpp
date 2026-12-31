@@ -67,7 +67,7 @@ def offered(cora):
 
 
 def offered_by_options(page):
-    """{"alg.inner.reduction_technique": what is allowed} of the options of a function's algorithms: a
+    """{"alg.backward_ae.time": what is allowed} of the options of a function's algorithms: a
     text with a fixed list, or a method as an object (guard_intersect); own algorithms aside."""
     out = {}
     for algorithm in page.get("choices", {}).get("alg", []):
@@ -79,9 +79,16 @@ def offered_by_options(page):
 
 
 def registered(cora):
-    """The parameters behind which a registry stands."""
-    return {f"{function}:{r['argument']}" for r in cora.help_json("register")["registries"]
-            for function in r["functions"]}
+    """The parameters behind which a registry stands; an option of an algorithm, too, if the registry of its
+    name is one of the function's (guard_intersect)."""
+    out = {f"{function}:{r['argument']}" for r in cora.help_json("register")["registries"]
+           for function in r["functions"]}
+    for key in list(out):
+        function, argument = key.split(":")
+        if argument in METHOD_OPTIONS:
+            algorithms = cora.help_json(function)["choices"]["alg"]
+            out |= {f"alg.{a['name']}.{argument}" for a in algorithms if a["source"] == "built-in"}
+    return out
 
 
 def compared(root=ROOT):

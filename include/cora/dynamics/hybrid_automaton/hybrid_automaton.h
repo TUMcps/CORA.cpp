@@ -107,7 +107,8 @@ struct HybridReachSet {
     /// Whether the proven reach ran, whose sets, times and jumps hold every run, up to rounding to
     /// nearest; false: the guard intersections of guard_intersect, not proven.
     bool proven = false;
-    /// The own reduction that the sets rest on (ReductionScope), which nothing checks; else "".
+    /// The own methods that the sets rest on, which nothing checks: the reduction (ReductionScope)
+    /// and the guard intersection (alg::OwnGuard); else "".
     std::string trusted = "";
 };
 

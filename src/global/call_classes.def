@@ -20,6 +20,7 @@
 CORA_FOLDER("dynamics", "")
 CORA_FOLDER("dynamics/dynamics", "Dynamics")
 CORA_FOLDER("dynamics/hybrid_automaton", "HybridAutomaton")
+CORA_FOLDER("dynamics/hybrid_automaton/methods", "HybridAutomaton")
 CORA_FOLDER("dynamics/hybrid_automaton/linear_reset", "LinearReset")
 CORA_FOLDER("dynamics/hybrid_automaton/location", "Location")
 CORA_FOLDER("dynamics/hybrid_automaton/nonlinear_reset", "NonlinearReset")

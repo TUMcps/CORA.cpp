@@ -29,6 +29,7 @@ Z.reduce(my_box, 1)            # or the function itself, without registering it
 | a pair of set classes | `cora.sets.register_binary` | `cora.help("register_binary")` |
 | a solver of linear programs | `with cora.linprog_solver(solve):` | [linear_programs.md](linear_programs.md) |
 | the reduction inside `reach` | `with cora.reduction(method):` | below |
+| the guard intersection of hybrid systems | `cora.register(HybridAutomaton.reach, "name", argument="guard_intersect")` | below |
 
 ## What CORA++ checks, and what it does not
 
@@ -46,6 +47,20 @@ R.proven, R.trusted                # False, "my_box"
 ```
 
 In the block, every zonotope that an algorithm reduces to an order is reduced by the method, for all kinds of systems. The proofs are for Girard's method, the default, so with another one (also a built-in one) the result is not proven. If the method served no set of the run, a warning says so: the sets stayed below the order, or the algorithm has a reduction of its own (`alg.Adaptive`). Polynomial zonotopes keep their reduction.
+
+## The guard intersection of hybrid systems
+
+```python
+@cora.register(HybridAutomaton.reach, "whole", argument="guard_intersect")
+def whole(sets, guard):            # the box of all sets, not cut
+    boxes = [S.interval() for S in sets]
+    return functools.reduce(lambda I, J: I.unite(J), boxes).zonotope()
+
+R = HA.reach(X0, t_final=2.0, time_step=0.01, guard_intersect="whole")
+R.proven, R.trusted                # False, "whole"
+```
+
+The method gets the neighbouring sets that meet a guard, and the guard, a polytope. It returns a set that holds their states in the guard, or `None` if there are none; a missing state goes unnoticed. A third argument has the `location` and the `input`. Guards that are level sets keep their own method.
 
 ## In C++
 
