@@ -26,13 +26,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/methods.h"
+#include "cora/global/registry.h"
 #include "cora/sets/zonotope/methods.h"
 
 #include "cora/global/error.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <set>
 #include <string>
-#include <typeinfo>
 #include <vector>
 
 namespace cora::sets::methods {

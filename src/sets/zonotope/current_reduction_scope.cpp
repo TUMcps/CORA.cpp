@@ -31,6 +31,7 @@
 
 #include "cora/global/error.h"
 #include "cora/sets/zonotope/methods.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <functional>
 #include <string>
