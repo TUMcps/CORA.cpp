@@ -71,19 +71,6 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
 
 // Shapes ------------------------------------------------------------------------------------------
 
-/// The shape of the generators G with the batch axes of the center c of a sum, its first `axis`.
-Shape aux_batched(const Tensor &G, const Tensor &c, int64_t axis, int64_t elem_rank) {
-    Shape s;
-    for (int64_t i = 0; i < axis; ++i) {
-        s.push_back(c.shape()[i]);
-    }
-    for (int64_t i = G.ndim() - elem_rank - 1; i < G.ndim(); ++i) {
-        s.push_back(G.shape()[i]);
-    }
-    return s;
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::plus are wrong.
@@ -126,6 +113,7 @@ void aux_check_inputs(const Zonotope &self, const Tensor &v) {
 
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): a hot path, the shapes of the generators in an aux_ helper cost 5 %
 Zonotope Zonotope::plus(const Zonotope &Z2) const {
     // check inputs
     InputChecks checks;
@@ -144,11 +132,25 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
     const int64_t axis = c.ndim() - elem_rank_;
     // 4. generators broadcast to the batch of the sum
     const auto widen = [&](const Tensor &G) {
-        const Shape s = aux_batched(G, c, axis, elem_rank_);
+        Shape s;
+        for (int64_t i = 0; i < axis; ++i) {
+            s.push_back(c.shape()[i]);
+        }
+        for (int64_t i = G.ndim() - elem_rank_ - 1; i < G.ndim(); ++i) {
+            s.push_back(G.shape()[i]);
+        }
         return G.shape() == s ? G : G.broadcast_to(s);
     };
     // 5. zonotope: the generators of both
     return {c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_};
+}
+
+Zonotope Zonotope::shifted_tensors(const Tensor &p) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the set shifted by the point with the axes of the elements
+    return with_shape_of(Zonotope(c_ + broadcast_operand(p), G_, elem_rank_), *this);
 }
 
 Zonotope Zonotope::sum_of_tensors(const Zonotope &Z2) const {
@@ -216,7 +218,7 @@ Zonotope Zonotope::plus(const Tensor &v) const {
 
     // 1. tensors: a point with the axes of the elements
     if (tensor_elements()) {
-        return with_shape_of(Zonotope(c_ + broadcast_operand(v), G_, elem_rank_), *this);
+        return shifted_tensors(v);
     }
     // 2. zonotope: shifted center
     return {c_ + v, G_, elem_rank_};

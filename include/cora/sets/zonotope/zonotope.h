@@ -772,6 +772,9 @@ class Zonotope : public ContSet {
     Zonotope sum_of_tensors(const Zonotope &Z2) const;
     Zonotope sum_of_tensors(const Interval &I) const;
 
+    /// plus of a point to a set of tensors.
+    Zonotope shifted_tensors(const Tensor &p) const;
+
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);
