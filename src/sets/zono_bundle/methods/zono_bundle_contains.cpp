@@ -16,7 +16,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@zonoBundle/contains_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -291,6 +291,14 @@ fails otherwise. Line by line, `python scripts/coverage/property_lines.py` lists
 certificate test nor a property test runs (a build of the preset `coverage`; its docstring).
 """
 
+# how the lines are counted
+HEADER += """
+**How the lines are measured.** The ARCH-COMP instances (`benchmarks.py`), the certificate tests
+(`certified_lines.py`) and the VNN-COMP instances (`vnncomp.py`, a build with torch) run at `-O0`: optimized code
+has no counter for some of its lines. Three instances do not finish in ten hours there: `CartPole-reach-report`,
+`HEAT04` and `RND06` keep the lines of an `-O3` build, without the line numbers that have no counter at `-O0`.
+"""
+
 # the plumbing rows of the benchmark report
 HEADER += """
 **Plumbing rows.** The benchmark report (`benchmarks.py`) counts the bit-exact rows of an instance

@@ -17,7 +17,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA.cpp: coracpp/neurNetContrSys/split_rule
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
