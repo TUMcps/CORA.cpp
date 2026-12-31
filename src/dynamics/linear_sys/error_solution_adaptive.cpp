@@ -31,9 +31,9 @@
 //
 // See also: particular_solution_time_varying, expm_remainder
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   29-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -49,6 +49,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 #include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <algorithm>
@@ -151,9 +152,16 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
         aux_check_inputs(*this, Vdyn, Vstat, time_step, zeta_tabs, taylor_terms);
     }
 
-    // 1. the order of the series, by the growth of the radius of its dynamic part
+    // 1. sets of tensors enter as sets of vectors
+    if (Vdyn.tensor_elements() || (Vstat && Vstat->tensor_elements())) {
+        return error_solution_adaptive(priv_vector(Vdyn),
+                                       Vstat ? std::optional(priv_vector(*Vstat)) : Vstat,
+                                       time_step, zeta_tabs, taylor_terms);
+    }
+
+    // 2. the order of the series, by the growth of the radius of its dynamic part
     const int eta = aux_order(*this, Vdyn, time_step, zeta_tabs, taylor_terms);
-    // 2. CORALean's solution of that order: the series, its proven remainder and the static part
+    // 3. CORALean's solution of that order: the series, its proven remainder and the static part
     return priv_error_solution_float(A(), time_step, eta, Vdyn, Vstat);
 }
 

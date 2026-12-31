@@ -37,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -57,6 +57,7 @@
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 
 #include <cstdint>
 #include <optional>
@@ -207,15 +208,16 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     const Interval E = expm_remainder(o.time_step, o.taylor_terms);
     // 4. the curvature of the state
     const Interval F = correction_matrix_state(o.time_step, o.taylor_terms);
-    // 5. the input set around 0, its center part of the constant input
-    const CenteredInput in_u = priv_center_input(U, u_trans);
+    // 5. the input set as vectors, around 0, its center part of the constant input
+    const CenteredInput in_u = priv_center_input(priv_vector(U), u_trans);
     // 6. the solution of the time-varying input V = B U
     const InputPart in = aux_input_part(*this, taylor, in_u.U, E, o);
     // 7. the solution of the constant input
     const auto [trans_point, R_trans] =
         aux_constant_part(*this, in_u.u, in.integral, E, o.time_step);
     // 8. the homogeneous sets over the step and at its end
-    const auto [Rhom, Rhom_tp] = aux_homogeneous(*this, taylor, R_init, R_trans, trans_point, F, o);
+    const auto [Rhom, Rhom_tp] =
+        aux_homogeneous(*this, taylor, priv_vector(R_init), R_trans, trans_point, F, o);
     // 9. the wrapping-free algorithm accumulates the input solutions as a box
     const Zonotope Rpar = o.wrapping_free ? in.RV.interval().zonotope() : in.RV;
     // 10. the sets of the step, which must be finite, and the state for the next

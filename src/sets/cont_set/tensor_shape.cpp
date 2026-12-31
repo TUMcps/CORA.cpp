@@ -137,6 +137,12 @@ std::pair<Shape, Shape> aux_element_shapes(const Tensor &x, const Shape &shape, 
 
 /// Raises if the shape has not the entries of a set of dimension n.
 void aux_check_inputs(int64_t n, const Shape &shape) {
+    for (const int64_t size : shape) {
+        if (size < 0) {
+            CORA_FAIL(Error::dimension_mismatch,
+                      "a shape has no negative size, got " + shape_text(shape));
+        }
+    }
     if (!shape.empty() && shape.numel() != n) {
         CORA_FAIL(Error::dimension_mismatch, "elements of the shape " + shape_text(shape) +
                                                  " have " + std::to_string(shape.numel()) +
@@ -170,13 +176,17 @@ Tensor ContSet::flattened(const Tensor &x) const {
 }
 
 Tensor ContSet::broadcast_operand(const Tensor &p) const {
-    // 1. vectors and numbers as they are
-    if (!shape_ || p.numel() == 1 || p.size(-1) == shape_->numel()) {
+    // 1. vectors as they are; the shape of the elements comes first, as (1, 1, n) ends with n
+    if (!shape_ || (p.ndim() > 0 && p.size(-1) == shape_->numel() && !aux_ends_with(p, *shape_))) {
         return p;
     }
-    // 2. the shape with every entry
+    // 2. one number, such as of the shape (1, 1, 1), must not become a batch
+    if (p.numel() == 1 && p.ndim() <= shape_->size()) {
+        return p.reshape(Shape{1});
+    }
+    // 3. the shape with every entry
     const std::optional<Shape> full = aux_operand_shape(p, *shape_);
-    // 3. broadcast; what does not broadcast the operation refuses
+    // 4. broadcast; what does not broadcast the operation refuses
     return full ? flattened(p.broadcast_to(*full)) : p;
 }
 

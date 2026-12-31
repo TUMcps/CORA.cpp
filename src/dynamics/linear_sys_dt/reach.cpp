@@ -39,9 +39,9 @@
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Reach set computation and control synthesis for
 //        discrete-time dynamical systems with disturbances", Automatica 47(7), 2011, pp. 1414-1426.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-November-2026
-// Last update:   14-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -58,6 +58,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
 
 #include <cstdint>
@@ -117,7 +118,12 @@ ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem,
         aux_check_inputs(*this, problem, B_, E_, alg);
     }
 
-    // 1. the reachable sets, computed by the algorithm
+    // 1. sets of tensors enter as sets of vectors
+    if (const auto flat = priv_vectors(problem)) {
+        return reach(*flat, alg);
+    }
+
+    // 2. the reachable sets, computed by the algorithm
     return alg.run(*this, problem);
 }
 
@@ -131,7 +137,12 @@ LinearSysDT::reach(const ReachProblem<PolyZonotope> &problem,
         aux_check_inputs(*this, problem, B_, E_, alg);
     }
 
-    // 1. the reachable polynomial zonotopes, computed by the algorithm
+    // 1. sets of tensors enter as sets of vectors
+    if (const auto flat = priv_vectors(problem)) {
+        return reach(*flat, alg);
+    }
+
+    // 2. the reachable polynomial zonotopes, computed by the algorithm
     return alg.run(*this, problem);
 }
 

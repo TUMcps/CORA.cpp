@@ -30,9 +30,9 @@
 //
 // See also: homogeneous_solution, particular_solution_constant, one_step
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -49,6 +49,7 @@
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -96,8 +97,8 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
     TaylorLinSys taylor(A());
     // 2. the whole state as one block
     const Blocks blocks = priv_one_block(dim());
-    // 3. the start set as one block
-    const BlockSets Xb{X};
+    // 3. the start set as one block, a set of tensors as its vectors
+    const BlockSets Xb{priv_vector(X)};
     // 4. the constant input with the offset c is a point of the state space
     const Zonotope point = Zonotope(c_ ? u + *c_ : u, u.zeros_like({0, dim()}));
     // 5. the solution of the constant input

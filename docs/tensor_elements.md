@@ -84,5 +84,6 @@ Scaling, `times` with one factor per entry or per channel, shifts, the Minkowski
 
 - Noise on every pixel on its own takes one generator per entry. The generators of `n` entries then hold `n * n` numbers: 75 MB for `(3, 32, 32)`, 180 GB for `(3, 224, 224)`. Use few generators that move many entries where the property allows it.
 - A shape of two axes, `elem_shape=(r, c)`, gives `Zonotope` and `Interval` a [matrix set](architecture.md). Its operations are those of matrix sets, and `project` and `split` count its entries column by column.
+- `LinearSys` and `LinearSysDT` take a set of tensors as the set of its vectors: their results are sets of vectors.
 - `vertices`, `support_vector` and other operations that do not know the shape return vectors.
 - The shape is in memory only; `print_code` and `to_json` write the set of vectors.
