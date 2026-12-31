@@ -7,11 +7,12 @@
 // every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
 // set, a line per trajectory). A specification is red if unsafe, green if safe or an invariant; a
 // polytope is a region whose edge lies on its rows only, lighter where unbounded, any other set has
-// its own plot; edge_overlay adds a dashed copy of every edge above all layers, zorder moves the
-// layers of a call in the stack. Raises Error::wrong_value if dims has too few or too many
-// dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if
-// options.set is neither "ti" nor "tp", if options.step is below 1, or if the reachable set has no
-// sets or no step times where the plot needs them.
+// its own plot; band_width fills an unbounded region only along its edge; edge_overlay adds a
+// dashed copy of every edge above all layers, zorder moves the layers of a call in the stack.
+// Raises Error::wrong_value if dims has too few or too many dimensions or names one the data lack,
+// if the figure has the other dimension (2 or 3), if options.set is neither "ti" nor "tp", if
+// options.step is below 1, or if the reachable set has no sets or no step times where the plot
+// needs them.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
@@ -562,15 +563,29 @@ void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
     for (const PlotRow &h : plot_rows) {
         rows.push_back({h.normal, h.b});
     }
-    const Color face = aux_bounded(plot_rows) ? style.face : style.face_light;
+    const bool bounded = aux_bounded(plot_rows);
+    const Color face = bounded ? style.face : style.face_light;
     Figure::Layer &region = fig.add_region(
         std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),
         options.face_color.value_or(options.color.value_or(face)), options.label, style.name);
     region.line_width = options.line_width.value_or(region.line_width);
+    // only what goes on for ever may be reduced to a band
+    if (!bounded) {
+        region.band_width = priv_band_width(options);
+    }
 }
 
 } // namespace
 
+
+double priv_band_width(const PlotOptions &options) {
+    if (!(options.band_width > 0)) {
+        CORA_FAIL(Error::wrong_value, "band_width is a fraction of the axes above 0, or infinity, "
+                                      "got " +
+                                          std::to_string(options.band_width));
+    }
+    return options.band_width;
+}
 
 SetColors priv_set_colors(Figure &fig, const PlotOptions &options) {
     Color edge = cora_color("CORA:simulations"), face = cora_color("CORA:initialSet");

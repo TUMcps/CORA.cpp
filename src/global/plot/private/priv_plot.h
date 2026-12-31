@@ -34,6 +34,9 @@ struct SetColors {
     double alpha;
 };
 
+/// The width of the band of an unbounded region; raises Error::wrong_value unless it is above 0.
+double priv_band_width(const PlotOptions &options);
+
 /// The colors of the options, else those of the scheme.
 SetColors priv_set_colors(Figure &fig, const PlotOptions &options);
 

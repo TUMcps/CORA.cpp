@@ -472,7 +472,10 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
 Figure::RegionShape aux_region_shape(const Figure::Layer &l, const Axes &a) {
     const double beyond = 5;
     const double wx = a.lim.x1 - a.lim.x0, wy = a.lim.y1 - a.lim.y0;
-    return Figure::region_shape(l, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
+    // the band is a fraction of the axes, not of the wider box
+    Figure::Layer region = l;
+    region.band_width /= 1 + 2 * beyond;
+    return Figure::region_shape(region, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
                                 a.lim.y0 - beyond * wy, a.lim.y1 + beyond * wy);
 }
 

@@ -36,6 +36,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -72,9 +73,9 @@ Color color_of(const py::handle &value) {
 PlotOptions options_of(const py::kwargs &kwargs) {
     PlotOptions o;
     const std::vector<std::string> known = {
-        "label",       "color", "face_color", "edge_color",   "face_alpha",
-        "line_width",  "unify", "filled",     "edge_overlay", "set",
-        "time_points", "step",  "num_colors", "cidx",         "zorder"};
+        "label",      "color",  "face_color",   "edge_color", "face_alpha",  "line_width",
+        "unify",      "filled", "edge_overlay", "set",        "time_points", "step",
+        "num_colors", "cidx",   "zorder",       "band_width"};
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         // the options of a layer, by keyword
@@ -112,6 +113,8 @@ PlotOptions options_of(const py::kwargs &kwargs) {
             o.cidx = py::cast<int>(item.second);
         } else if (key == "zorder") {
             o.zorder = py::cast<int>(item.second);
+        } else if (key == "band_width") {
+            o.band_width = py::cast<double>(item.second);
         } else {
             CORA_FAIL(Error::redundant_name_value_pair,
                       "unknown option '" + key + "'" + did_you_mean(key, known));
@@ -248,6 +251,7 @@ py::dict layer_dict(const Figure::Layer &l) {
         row_values(k, 2) = l.rows[i].b;
     }
     d["rows"] = rows;
+    d["band_width"] = l.band_width;
     d["style"] = l.style;
     d["label"] = l.label;
     d["zorder"] = l.zorder;
@@ -258,13 +262,14 @@ py::dict layer_dict(const Figure::Layer &l) {
 /// closed edge repeats its first point.
 py::tuple
 region_shape_arrays(const py::array_t<double, py::array::c_style | py::array::forcecast> &rows,
-                    double x0, double x1, double y0, double y1) {
+                    double x0, double x1, double y0, double y1, double band_width) {
     // the region of the rows
     Figure::Layer region{Figure::Kind::region, {}, {}, Color(), Color()};
     auto view = rows.unchecked<2>();
     for (py::ssize_t i = 0; i < view.shape(0); ++i) {
         region.rows.push_back({{view(i, 0), view(i, 1)}, view(i, 2)});
     }
+    region.band_width = band_width;
     // the face and the edge in the box
     const Figure::RegionShape shape = Figure::region_shape(region, x0, x1, y0, y1);
     py::list faces, edges;
@@ -641,7 +646,9 @@ void bind_plot(py::module_ &m) {
         .def("tikz", &aux_figure_tikz, docs::Figure_tikz)
         .def("save_tikz", &aux_figure_save_tikz, py::arg("path"), docs::Figure_save_tikz)
         .def_static("region_shape", &region_shape_arrays, py::arg("rows"), py::arg("x0"),
-                    py::arg("x1"), py::arg("y0"), py::arg("y1"), docs::Figure_region_shape);
+                    py::arg("x1"), py::arg("y0"), py::arg("y1"),
+                    py::arg("band_width") = std::numeric_limits<double>::infinity(),
+                    docs::Figure_region_shape);
 
 
     // FigureGrid ----------------------------------------------------------------------------------

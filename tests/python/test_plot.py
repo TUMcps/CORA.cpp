@@ -194,6 +194,20 @@ class Plot(unittest.TestCase):
         self.assertEqual(len(regions(self.ax)), 1)
         self.assertEqual((self.ax.get_xlim(), self.ax.get_ylim()), limits)
 
+    def test_a_band_shows_the_side_of_a_region_only(self):
+        """The face within a twentieth of the axes from the edge, also after the limits change."""
+        self.ax.set_xlim(-2.0, 2.0)
+        self.ax.set_ylim(-1.0, 1.0)
+        region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0.05)
+        for width in (4.0, 10.0):
+            self.ax.set_xlim(2.0 - width, 2.0)
+            path = region.face.get_path()
+            near, far = 1.0 - 0.04 * width, 1.0 - 0.06 * width
+            self.assertTrue(path.contains_point((near, 0.0)))
+            self.assertFalse(path.contains_point((far, 0.0)))
+        with self.assertRaises(cora.errors.WrongValue):
+            cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0)
+
     def test_a_region_has_its_edge_on_the_row_only_and_follows_the_limits(self):
         cora.plotting.plot(self.X0, ax=self.ax)
         region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax)

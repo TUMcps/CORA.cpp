@@ -194,6 +194,35 @@ void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, d
     }
 }
 
+// The points of the set farther than the band from every row that has an edge on it: what the band
+// leaves open, clockwise as a hole; empty if nothing is left. The width is a fraction of the box
+// along the normal of the row; an edge just outside the box has its band in it, too.
+Outline aux_inside_the_band(const Outline &box, const Outline &face,
+                            const std::vector<Figure::Row> &rows, double band) {
+    const double wx = box[2][0] - box[0][0], wy = box[2][1] - box[0][1];
+    const double extent = std::max(wx, wy), dx = band * wx, dy = band * wy;
+    const Outline set = aux_cut_by_rows({{box[0][0] - dx, box[0][1] - dy},
+                                         {box[1][0] + dx, box[1][1] - dy},
+                                         {box[2][0] + dx, box[2][1] + dy},
+                                         {box[3][0] - dx, box[3][1] + dy}},
+                                        rows);
+    Outline inner = face;
+    for (const Figure::Row &r : rows) {
+        bool has_edge = false;
+        for (std::size_t i = 0; i < set.size() && !has_edge; ++i) {
+            const Point &p = set[i], &q = set[(i + 1) % set.size()];
+            has_edge = std::hypot(p[0] - q[0], p[1] - q[1]) > numerics::kUnionExtent * extent &&
+                       aux_on_a_row(p, q, {r}, extent);
+        }
+        if (has_edge) {
+            const double reach = band * std::hypot(r.a[0] * wx, r.a[1] * wy);
+            inner = Figure::clip_region(inner, r.a, r.b - reach, -1);
+        }
+    }
+    std::reverse(inner.begin(), inner.end());
+    return inner;
+}
+
 // Whether the segment p -> q runs through the inside of the box {x0, y0, x1, y1}.
 bool aux_cuts_box(const Point &p, const Point &q, const std::array<double, 4> &box) {
     // 49 points inside the segment, none strictly inside the box
@@ -512,6 +541,13 @@ Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double 
     // 4. the face: the set, if it has an area
     if (set.size() >= 3) {
         shape.faces.push_back(set);
+        // with a band, what lies farther inside is a hole
+        const Outline hole = std::isinf(region.band_width)
+                                 ? Outline{}
+                                 : aux_inside_the_band(box, set, region.rows, region.band_width);
+        if (hole.size() >= 3) {
+            shape.faces.push_back(hole);
+        }
     }
     // 5. the edge lies on the rows
     aux_edge_pieces(set, region.rows, std::max(x1 - x0, y1 - y0), shape);

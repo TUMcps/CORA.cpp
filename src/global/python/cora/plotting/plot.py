@@ -6,8 +6,9 @@ and draws the layers it comes back with; the figure keeps them, so `cora.plottin
 write them as TikZ. `dims` picks the one to three dimensions to show; the options of the core are
 `label`, `color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`,
 `line_width`, `unify`, `filled`, `edge_overlay` (a dashed copy of the edge of each set, as a layer
-above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx` and
-`zorder` (the place in the stack, for TikZ and SVG too); any other keyword (`alpha`, ...) goes to
+above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx`,
+`zorder` (the place in the stack, for TikZ and SVG too) and `band_width` (an unbounded region is filled
+only this far from its edge, as a fraction of the axes such as 0.05; default: all of it); any other keyword (`alpha`, ...) goes to
 matplotlib. Colors are CORA identifiers
 ("CORA:red"), RGB triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is
 imported when something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`,
@@ -48,7 +49,8 @@ Inputs:
           tick_labels - whether the ticks of the inset carry numbers (default False)
           xticks, yticks - the positions of the inset's ticks (default: chosen from its limits)
           style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
-            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx, zorder) and
+            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx, zorder,
+            band_width) and
             further keywords for matplotlib
 
 Outputs:
@@ -275,7 +277,7 @@ def _method(function):
 
 
 _CORE_OPTIONS = ("face_alpha", "line_width", "unify", "filled", "edge_overlay", "set",
-                 "time_points", "step", "num_colors", "cidx", "zorder")
+                 "time_points", "step", "num_colors", "cidx", "zorder", "band_width")
 
 _ALIASES = {"facecolor": "face_color", "edgecolor": "edge_color"}
 
@@ -389,7 +391,7 @@ def _region_class():
         def attach(self, ax, layer):
             """Puts the artists on the axes, and keeps them to the limits from now on."""
             self.face, self.edge = self
-            self.ax, self.rows = ax, layer["rows"]
+            self.ax, self.rows, self.band_width = ax, layer["rows"], layer["band_width"]
             ax.add_artist(self.face)
             ax.add_collection(self.edge, autolim=False)
             ax.add_container(self)
@@ -401,7 +403,7 @@ def _region_class():
             """The face and the edge cut to the limits of the axes now."""
             x0, x1 = sorted(self.ax.get_xlim())
             y0, y1 = sorted(self.ax.get_ylim())
-            faces, edges = Figure.region_shape(self.rows, x0, x1, y0, y1)
+            faces, edges = Figure.region_shape(self.rows, x0, x1, y0, y1, self.band_width)
             self.face.set_path(_compound_path(faces))
             self.edge.set_segments(edges)
 

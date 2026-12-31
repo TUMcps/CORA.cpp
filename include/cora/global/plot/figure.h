@@ -39,6 +39,7 @@
 
 #include <array>
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -116,6 +117,9 @@ class Figure {
         double radius = 2;
         /// A region: the rows a'x <= b of the set that it shades.
         std::vector<Row> rows = {};
+        /// A region: how far inwards from its edge it is filled, in fractions of the axes; infinity
+        /// fills it.
+        double band_width = std::numeric_limits<double>::infinity();
         /// The name of the style of a region in TikZ, to which a number is appended ("unsafe").
         std::string style = "region";
         /// The label in the legend.
@@ -225,7 +229,8 @@ class Figure {
     /// What a region draws in a box: the face (layer region), and the edge (layer region_edge),
     /// which lies on the rows only.
     struct RegionShape {
-        /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box.
+        /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box. With a
+        /// band_width the points within it of the edge, else the whole set.
         std::vector<Outline> faces;
         /// The pieces of the edge that are open: parts of the rows' lines within the box.
         std::vector<Outline> lines;

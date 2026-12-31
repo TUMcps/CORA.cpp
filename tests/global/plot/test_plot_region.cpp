@@ -38,6 +38,7 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -216,6 +217,62 @@ void random_regions_have_their_set_as_face() {
     check(in_set, "random rows: the face and the edge lie in the set and the box");
     check(on_rows, "random rows: the edge lies on the rows");
     check(area_matches, "random rows: a set that meets the box has a face");
+}
+
+// A band along the edge: the face is the set without its inner part, a hole that turns the other
+// way.
+void a_band_shows_the_side_only() {
+    auto shape = [](std::vector<Figure::Row> rows, double width) {
+        Figure::Layer l = region(std::move(rows));
+        l.band_width = width;
+        return Figure::region_shape(l, -2, 2, -2, 2);
+    };
+    // a halfspace x <= 1: a tenth of the axes, 0.4 wide and 4 high, whatever the length of the row
+    for (const double scale : {1.0, 50.0}) {
+        const Figure::RegionShape s = shape({{{scale, 0}, scale}}, 0.1);
+        check(s.faces.size() == 2 && close(area(s.faces), 1.6), "halfspace: the band");
+        check(s.lines.size() == 1 && on_line(s.lines[0], {1, 0}, 1), "halfspace: the edge stays");
+    }
+    // two rows: the band goes around the corner; the set of the inner rows is left out
+    const double wide = area(shape({{{1, 0}, 1}, {{0, 1}, 1}}, 0.1).faces);
+    check(close(wide, 9 - 2.6 * 2.6), "corner: the set without the smaller one");
+    // a row that touches nothing adds no band
+    check(close(area(shape({{{1, 0}, 1}, {{1, 0}, 1.05}}, 0.1).faces), 1.6), "a redundant row");
+    // an edge just outside the axes: the part of its band that lies in them
+    check(close(area(shape({{{1, 0}, 2.1}}, 0.1).faces), 0.3 * 4), "an edge beside the axes");
+    // a band wider than the set, and none: the whole set
+    check(close(area(shape({{{1, 0}, 1}}, 5).faces), 12), "a wide band fills the set");
+    check(shape({{{1, 0}, 1}}, std::numeric_limits<double>::infinity()).faces.size() == 1,
+          "infinity: no hole");
+}
+
+// The option reaches the regions of unbounded polytopes and of halfspaces; bounded sets stay full.
+void the_band_width_is_an_option() {
+    const Polytope wall = test::halfspace(test::column({1, 0}), 0.5);
+    const Polytope box = test::polytope({{test::column({1, 0}), 1},
+                                         {test::column({-1, 0}), 1},
+                                         {test::column({0, 1}), 1},
+                                         {test::column({0, -1}), 1}});
+    auto width = [](const Polytope &P, const PlotOptions &options) {
+        Figure fig;
+        plot(fig, Specification::unsafe_set(P), {0, 1}, options);
+        return fig.layers().at(0).band_width;
+    };
+    check(std::isinf(width(wall, {})), "the default fills");
+    check(width(wall, {.band_width = 0.05}) == 0.05, "an unbounded set has the band");
+    check(std::isinf(width(box, {.band_width = 0.05})), "a bounded set is filled");
+    Figure fig;
+    plot_halfspaces(fig, box, {0, 1}, {.band_width = 0.05});
+    check(fig.layers().size() == 4 && fig.layers()[0].band_width == 0.05, "halfspaces");
+    // the exports: two paths for the face, the outer one and the hole
+    Figure one;
+    plot(one, Specification::unsafe_set(wall), {0, 1}, {.band_width = 0.05});
+    check(one.tikz().find("nan nan") != std::string::npos, "TikZ: the face has a hole");
+    // a width of 0, below or NaN is refused
+    for (const double wrong : {0.0, -1.0, std::nan("")}) {
+        check(test::raises([&] { (void)width(wall, {.band_width = wrong}); }, Error::wrong_value),
+              "a band has a width");
+    }
 }
 
 // The colors of the four rows of the table, and what the user's options change.
@@ -739,9 +796,11 @@ int main() {
     the_set_may_miss_or_fill_the_box();
     an_edge_through_a_corner_has_no_repeated_point();
     random_regions_have_their_set_as_face();
+    a_band_shows_the_side_only();
     // the rest on every backend
     test::for_each_backend([](const std::string &) {
         the_style_table_holds();
+        the_band_width_is_an_option();
         rows_of_other_dimensions_do_not_bound();
         other_sets_are_drawn_as_themselves();
         a_custom_specification_is_refused();
