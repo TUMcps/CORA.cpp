@@ -29,7 +29,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
-#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/own_guard.h"
@@ -48,7 +47,6 @@
 
 #include <optional>
 #include <string>
-#include <variant>
 #include <vector>
 
 using namespace cora::sets;

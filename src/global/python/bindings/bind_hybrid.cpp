@@ -47,6 +47,7 @@
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/methods.h"
 #include "cora/global/options.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
