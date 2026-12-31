@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 90 instances, 2198 of 2312 rows (95.1%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 90 instances, 2246 of 2360 rows (95.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,8 +22,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 8176 | 7989 | 7971 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 393 |
-| NLN | 12 | 8306 | 8109 | 8091 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 483 |
+| AFF | 51 | 8210 | 8023 | 7971 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 426 |
+| NLN | 12 | 8416 | 8219 | 8201 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 486 |
 | AINNCS | 27 | 4151 | 4105 | 4105 | 5 | 15 | 26 | 0 | 0 | 0 | 255 | 449 |
 | VNN-COMP | 79 | 5364 | 5043 | 4778 | 3 | 0 | 318 | 0 | 0 | 0 | 509 | 117 |
 
@@ -31,10 +31,10 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | bindings | errors | messages | options | output | plumbing | registries | settings | tensor-backends | test-records | threads | untagged |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 0 | 113 | 221 | 260 | 592 | 124 | 86 | 65 | 1254 | 0 | 91 | 70 |
-| NLN | 0 | 151 | 221 | 251 | 578 | 161 | 86 | 65 | 1375 | 0 | 31 | 114 |
-| AINNCS | 0 | 87 | 224 | 93 | 577 | 82 | 91 | 70 | 1268 | 0 | 72 | 1 |
-| VNN-COMP | 4096 | 55 | 242 | 287 | 449 | 0 | 180 | 28 | 741 | 27 | 17 | 131 |
+| AFF | 0 | 113 | 221 | 262 | 592 | 124 | 86 | 66 | 1254 | 0 | 91 | 0 |
+| NLN | 0 | 151 | 221 | 251 | 578 | 161 | 86 | 66 | 1375 | 0 | 31 | 0 |
+| AINNCS | 0 | 87 | 224 | 93 | 577 | 82 | 91 | 71 | 1268 | 0 | 72 | 0 |
+| VNN-COMP | 4096 | 55 | 242 | 287 | 449 | 6 | 180 | 28 | 741 | 27 | 17 | 125 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
@@ -47,7 +47,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 - **errors**: errors, warnings and the checks of inputs and data that raise them
 - **display**: numbers, shapes and matrices as text, for the display of sets
 - **output**: JSON, the progress line, the terminal and the verbose output, and the tables of the choices by name: no CORA counterpart, no algorithm
-- **settings**: the switches of the input checks, per process and per thread
+- **settings**: the switches of the checks and of the solver of linear programs, per process and per thread
 - **test-records**: the records that tests set before a run and read after it (none by default): they copy numbers of the run, and no number of a result comes from them
 - **plumbing**: class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers
 
@@ -58,43 +58,43 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | ACC-safe-distance | 93 | 90 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 47/48 |
 | Airplane-continuous | 89 | 87 | 2 | 0 | 0 | 0 | 0 | 34 | 11 | 43/44 |
 | Attitude_Control-avoid | 90 | 87 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 44/45 |
-| BRKDC01 | 44 | 41 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 14/15 |
-| BRKNC01 | 60 | 56 | 4 | 0 | 0 | 0 | 0 | 28 | 12 | 18/20 |
-| BRKNC01-sampled | 45 | 42 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 15/16 |
+| BRKDC01 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 16/17 |
+| BRKNC01 | 61 | 57 | 4 | 0 | 0 | 0 | 0 | 28 | 13 | 18/20 |
+| BRKNC01-sampled | 48 | 45 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 17/18 |
 | BRKNP01 | 80 | 77 | 3 | 0 | 0 | 0 | 0 | 29 | 12 | 37/39 |
 | BRKNP01-sampled | 60 | 57 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 29/30 |
-| CBC01 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| CBC02 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| CBC03 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| CBF01 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| CBF02 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| CBF03 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
+| CBC01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| CBC02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| CBC03 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| CBF01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| CBF02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| CBF03 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
 | CVDP23 | 115 | 110 | 5 | 0 | 0 | 0 | 0 | 28 | 14 | 70/73 |
 | CartPole-reach | 96 | 93 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 50/51 |
 | CartPole-reach-report | 101 | 98 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
-| DTN01 | 46 | 43 | 3 | 0 | 0 | 0 | 0 | 24 | 10 | 10/12 |
-| DTN02 | 46 | 43 | 3 | 0 | 0 | 0 | 0 | 24 | 10 | 10/12 |
-| DTN03 | 46 | 43 | 3 | 0 | 0 | 0 | 0 | 24 | 10 | 10/12 |
-| DTN04 | 46 | 43 | 3 | 0 | 0 | 0 | 0 | 24 | 10 | 10/12 |
-| DTN05 | 46 | 43 | 3 | 0 | 0 | 0 | 0 | 24 | 10 | 10/12 |
-| DTN06 | 46 | 43 | 3 | 0 | 0 | 0 | 0 | 24 | 10 | 10/12 |
+| DTN01 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 11 | 10/12 |
+| DTN02 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 11 | 10/12 |
+| DTN03 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 11 | 10/12 |
+| DTN04 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 11 | 10/12 |
+| DTN05 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 11 | 10/12 |
+| DTN06 | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 24 | 11 | 10/12 |
 | Docking-constraint | 87 | 85 | 2 | 0 | 0 | 0 | 0 | 31 | 8 | 47/48 |
 | Docking-constraint-polygon | 97 | 94 | 3 | 0 | 0 | 0 | 0 | 35 | 11 | 50/51 |
 | Double_Pendulum-less-robust | 89 | 86 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 43/44 |
 | Double_Pendulum-less-robust-script | 83 | 80 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 37/38 |
 | Double_Pendulum-more-robust | 89 | 87 | 2 | 0 | 0 | 0 | 0 | 34 | 11 | 43/44 |
-| GRBX01 | 64 | 60 | 4 | 0 | 0 | 0 | 0 | 28 | 12 | 22/24 |
-| GRBX02 | 58 | 54 | 4 | 0 | 0 | 0 | 0 | 27 | 11 | 18/20 |
-| HEAT01 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| HEAT02 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| HEAT03 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 4 | 11/12 |
+| GRBX01 | 65 | 61 | 4 | 0 | 0 | 0 | 0 | 28 | 13 | 22/24 |
+| GRBX02 | 59 | 55 | 4 | 0 | 0 | 0 | 0 | 27 | 12 | 18/20 |
+| HEAT01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| HEAT02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| HEAT03 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 5 | 13/14 |
 | HEAT04 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 4 | 11/12 |
-| ISSC01_ISS02 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| ISSC01_ISU02 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 7/8 |
-| ISSF01_ISS01 | 35 | 33 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 6/7 |
-| ISSF01_ISU01 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 7/8 |
-| LALO20_W001 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
-| LALO20_W005 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
+| ISSC01_ISS02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| ISSC01_ISU02 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
+| ISSF01_ISS01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| ISSF01_ISU01 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
+| LALO20_W001 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
+| LALO20_W005 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
 | LALO20_W01 | 61 | 59 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 30/31 |
 | LOVO25 | 117 | 114 | 3 | 0 | 0 | 0 | 0 | 32 | 15 | 68/70 |
 | LOVO25-script | 138 | 132 | 6 | 0 | 0 | 0 | 0 | 34 | 16 | 84/88 |
@@ -102,39 +102,39 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | NAV-standard | 99 | 96 | 3 | 0 | 0 | 0 | 0 | 36 | 12 | 50/51 |
 | PLAA01_BND42 | 59 | 56 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 28/29 |
 | PLAA01_BND50 | 59 | 56 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 28/29 |
-| PLAD01_BND30 | 42 | 39 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 12/13 |
-| PLAD01_BND42 | 42 | 39 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 12/13 |
+| PLAD01_BND30 | 45 | 42 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 14/15 |
+| PLAD01_BND42 | 45 | 42 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 14/15 |
 | PLAN01 | 50 | 47 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 20/21 |
 | QUAD-reach | 103 | 100 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 57/58 |
-| RAND01 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 7/8 |
-| RAND02 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 8/9 |
-| RND01 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 7/8 |
-| RND02 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 8/9 |
-| RND03 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 7/8 |
-| RND04 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 9/10 |
-| RND05 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 7 | 8/9 |
+| RAND01 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
+| RAND02 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 10/11 |
+| RND01 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
+| RND02 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 10/11 |
+| RND03 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
+| RND04 | 41 | 39 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 11/12 |
+| RND05 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 10/11 |
 | RND06 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 8/9 |
-| ROBE25_1 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
-| ROBE25_2 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
-| ROBE25_3 | 51 | 49 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 20/21 |
+| ROBE25_1 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
+| ROBE25_2 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
+| ROBE25_3 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
 | SPRE22 | 70 | 65 | 5 | 0 | 0 | 0 | 0 | 29 | 12 | 27/29 |
-| SRA01 | 63 | 58 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 21/23 |
-| SRA02 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 23/25 |
-| SRA03 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 23/25 |
-| SRA04 | 64 | 59 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 22/24 |
-| SRA05 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 23/25 |
-| SRA06 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 23/25 |
-| SRA07 | 80 | 75 | 5 | 0 | 0 | 0 | 0 | 29 | 13 | 36/38 |
-| SRA08 | 80 | 75 | 5 | 0 | 0 | 0 | 0 | 29 | 13 | 36/38 |
-| SRNA01 | 52 | 48 | 4 | 0 | 0 | 0 | 0 | 25 | 11 | 14/16 |
-| SRU01 | 67 | 62 | 5 | 0 | 0 | 0 | 0 | 28 | 12 | 25/27 |
-| SRU02 | 80 | 75 | 5 | 0 | 0 | 0 | 0 | 29 | 13 | 36/38 |
+| SRA01 | 64 | 59 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 21/23 |
+| SRA02 | 66 | 61 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 23/25 |
+| SRA03 | 66 | 61 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 23/25 |
+| SRA04 | 65 | 60 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 22/24 |
+| SRA05 | 66 | 61 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 23/25 |
+| SRA06 | 66 | 61 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 23/25 |
+| SRA07 | 81 | 76 | 5 | 0 | 0 | 0 | 0 | 29 | 14 | 36/38 |
+| SRA08 | 81 | 76 | 5 | 0 | 0 | 0 | 0 | 29 | 14 | 36/38 |
+| SRNA01 | 53 | 49 | 4 | 0 | 0 | 0 | 0 | 25 | 12 | 14/16 |
+| SRU01 | 68 | 63 | 5 | 0 | 0 | 0 | 0 | 28 | 13 | 25/27 |
+| SRU02 | 81 | 76 | 5 | 0 | 0 | 0 | 0 | 29 | 14 | 36/38 |
 | Single_Pendulum-reach | 93 | 90 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 47/48 |
 | TORA-reach-sigmoid | 94 | 91 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 48/49 |
 | TORA-reach-tanh | 93 | 90 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 47/48 |
 | TORA-remain | 94 | 91 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 48/49 |
 | TRAF22 | 61 | 58 | 3 | 0 | 0 | 0 | 0 | 27 | 5 | 28/29 |
-| TSPS25 | 61 | 58 | 3 | 0 | 0 | 0 | 0 | 24 | 7 | 28/30 |
+| TSPS25 | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 24 | 8 | 28/30 |
 | Unicycle-reach | 83 | 80 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 37/38 |
 | Unicycle-reach-disturbance | 83 | 80 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 37/38 |
 | VCAS-middle-19.5 | 56 | 54 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 25/26 |
@@ -179,7 +179,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `include/cora/sets/mask.h`: 47 instances
 - `include/cora/sets/set.h`: 80 instances
 - `src/dynamics/dynamics/algorithms/common_options.cpp`: 82 instances
-- `src/dynamics/dynamics/private/priv_linear_terms.cpp`: 50 instances
 - `src/dynamics/hybrid_automaton/location/b.cpp`: 22 instances
 - `src/dynamics/hybrid_automaton/location/basic.cpp`: 7 instances
 - `src/dynamics/hybrid_automaton/location/private/priv_float_con_zonotope.cpp`: 22 instances
@@ -197,7 +196,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/hybrid_automaton/private/priv_sound_reach.cpp`: 25 instances
 - `src/dynamics/linear_sys/algorithms/standard.cpp`: 4 instances
 - `src/dynamics/linear_sys/basic.cpp`: 45 instances
-- `src/dynamics/linear_sys/private/priv_canonical_problem.cpp`: 24 instances
 - `src/dynamics/linear_sys/private/priv_float_scalars.h`: 82 instances
 - `src/dynamics/linear_sys/private/priv_krylov_lyapunov.cpp`: 25 instances
 - `src/dynamics/linear_sys/private/priv_krylov_rounding.h`: 82 instances
@@ -223,7 +221,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/dynamics/nonlin_das_sys/newton_algebraic.cpp`: 1 instance
 - `src/dynamics/nonlin_das_sys/private/priv.h`: 1 instance
 - `src/dynamics/nonlin_das_sys/private/priv_dae_stacked.cpp`: 1 instance
-- `src/dynamics/nonlin_das_sys/private/priv_newton_proved.cpp`: 1 instance
 - `src/dynamics/nonlin_das_sys/validate_state.cpp`: 1 instance
 - `src/dynamics/nonlin_das_sys/variables.cpp`: 1 instance
 - `src/dynamics/nonlinear_sys/dynamics_columns.cpp`: 20 instances
@@ -363,7 +360,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/sets/interval/basic.cpp`: 41 instances
 - `src/sets/interval/operators.cpp`: 1 instance
 - `src/sets/interval/private/priv_present.cpp`: 40 instances
-- `src/sets/level_set/private/priv_inverse.cpp`: 2 instances
 - `src/sets/poly_zonotope/compact_gens.cpp`: 2 instances
 - `src/sets/poly_zonotope/conversions.cpp`: 20 instances
 - `src/sets/poly_zonotope/fresh_ids.cpp`: 20 instances
@@ -513,7 +509,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKDC01: 14/15</summary>
+<details><summary>BRKDC01: 16/17</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
 
@@ -525,7 +521,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKNC01-sampled: 15/16</summary>
+<details><summary>BRKNC01-sampled: 17/18</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
 
@@ -543,37 +539,37 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CBC01: 6/7</summary>
+<details><summary>CBC01: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBC02: 6/7</summary>
+<details><summary>CBC02: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBC03: 6/7</summary>
+<details><summary>CBC03: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBF01: 6/7</summary>
+<details><summary>CBF01: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBF02: 6/7</summary>
+<details><summary>CBF02: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBF03: 6/7</summary>
+<details><summary>CBF03: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
@@ -675,19 +671,19 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>HEAT01: 6/7</summary>
+<details><summary>HEAT01: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>HEAT02: 6/7</summary>
+<details><summary>HEAT02: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>HEAT03: 11/12</summary>
+<details><summary>HEAT03: 13/14</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
@@ -699,25 +695,25 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>ISSC01_ISS02: 6/7</summary>
+<details><summary>ISSC01_ISS02: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>ISSC01_ISU02: 7/8</summary>
+<details><summary>ISSC01_ISU02: 9/10</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>ISSF01_ISS01: 6/7</summary>
+<details><summary>ISSF01_ISS01: 8/9</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>ISSF01_ISU01: 7/8</summary>
+<details><summary>ISSF01_ISU01: 9/10</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
@@ -777,13 +773,13 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>PLAD01_BND30: 12/13</summary>
+<details><summary>PLAD01_BND30: 14/15</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
 
 </details>
 
-<details><summary>PLAD01_BND42: 12/13</summary>
+<details><summary>PLAD01_BND42: 14/15</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `others/matZonotope/plot` (property)
 
@@ -801,43 +797,43 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>RAND01: 7/8</summary>
+<details><summary>RAND01: 9/10</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RAND02: 8/9</summary>
+<details><summary>RAND02: 10/11</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND01: 7/8</summary>
+<details><summary>RND01: 9/10</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND02: 8/9</summary>
+<details><summary>RND02: 10/11</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND03: 7/8</summary>
+<details><summary>RND03: 9/10</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND04: 9/10</summary>
+<details><summary>RND04: 11/12</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND05: 8/9</summary>
+<details><summary>RND05: 10/11</summary>
 
 `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 

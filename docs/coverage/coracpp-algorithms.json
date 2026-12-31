@@ -658,6 +658,7 @@
     "include/cora/nn/neural_network/options/nn_options.h",
     "include/cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h",
     "include/cora/dynamics/dynamics/algorithms/flow.h",
+    "include/cora/dynamics/dynamics/algorithms/name_of.h",
     "include/cora/global/options.h",
     "src/global/options_check.cpp",
     "src/nn/neural_network/private/priv_verify_options.cpp",
@@ -716,9 +717,10 @@
   },
   {
    "kind": "settings",
-   "reason": "the switches of the input checks, per process and per thread",
+   "reason": "the switches of the checks and of the solver of linear programs, per process and per thread",
    "paths": [
     "src/global/linprog_check.cpp",
+    "src/global/linprog_solver.cpp",
     "include/cora/global/settings.h",
     "src/global/settings.cpp"
    ]
@@ -742,6 +744,7 @@
     "include/cora/sets/empty_mask.h",
     "include/cora/sets/mask.h",
     "include/cora/sets/set.h",
+    "include/cora/specification/truth_value.h",
     "src/sets/cont_set/empty_mask.cpp",
     "src/sets/interval/private/priv_empty.cpp",
     "src/sets/interval/private/priv_present.cpp",

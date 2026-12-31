@@ -39,7 +39,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: canonicalForm.m maps the inputs to the state space instead, with rounding
+// CORA: contDynamics/@linearSys/reach.m
+// CORA: contDynamics/@linearSys/verify.m
+// CORA: contDynamics/@linearSys/simulate.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

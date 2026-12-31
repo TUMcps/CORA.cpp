@@ -27,7 +27,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the check of the points that Newton's method returns
+// CORA: contDynamics/@nonlinDASys/steadyState.m
+// CORA: contDynamics/@nonlinDASys/consistentInitialState.m
 // CORALean: ContDynamics/NonlinDASys/Operations/NewtonTestTrees.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

@@ -10288,6 +10288,9 @@ PROOF_FILE(
     "src/dynamics/dynamics/private/priv_falsify_mix_int.h",
     "hybridDynamics/hybridAutomaton/falsify")
 PROOF_FILE(
+    "src/dynamics/dynamics/private/priv_linear_terms.cpp",
+    "contDynamics/linearSys/linearSys contDynamics/linearSysDT/linearSysDT")
+PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
 PROOF_FILE(
@@ -10753,6 +10756,9 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_canonical_input.cpp",
     "contDynamics/linearSys/canonicalForm")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_canonical_problem.cpp",
+    "contDynamics/linearSys/reach contDynamics/linearSys/simulate contDynamics/linearSys/verify")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_closed_form_step.cpp",
     "contDynamics/linearSys/oneStep contDynamics/linearSys/taylorMatrices")
 PROOF_FILE(
@@ -11151,6 +11157,9 @@ PROOF_FILE(
     "contDynamics/nonlinDASys/linReach contDynamics/nonlinDASys/priv_linError_mixed_noInt "
     "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp coracpp/nonlinDASys/reach")
 PROOF_FILE("src/dynamics/nonlin_das_sys/private/priv_dae_stacked.cpp", "coracpp/nonlinDASys/reach")
+PROOF_FILE(
+    "src/dynamics/nonlin_das_sys/private/priv_newton_proved.cpp",
+    "contDynamics/nonlinDASys/consistentInitialState contDynamics/nonlinDASys/steadyState")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/reach.cpp",
     "contDynamics/contDynamics/reach contDynamics/nonlinDASys/initReach contDynamics/"
@@ -12520,6 +12529,9 @@ PROOF_FILE("src/sets/level_set/private/priv_bounds.h", "coracpp/levelSet/functio
 PROOF_FILE(
     "src/sets/level_set/private/priv_fit.cpp",
     "contSet/levelSet/enclosePoints contSet/polyZonotope/levelSet")
+PROOF_FILE(
+    "src/sets/level_set/private/priv_inverse.cpp",
+    "specification/syntaxTree/backpropagation")
 PROOF_FILE(
     "src/sets/level_set/private/priv_tighten_float.cpp",
     "coracpp/levelSet/functions specification/syntaxTree/atan specification/syntaxTree/"

@@ -7,7 +7,7 @@
 // Last update:   28-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of the C++ class, shared by its files
+// CORA: specification/syntaxTree.m:backpropagation
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

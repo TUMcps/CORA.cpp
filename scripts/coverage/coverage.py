@@ -293,6 +293,11 @@ certificate test nor a property test runs (a build of the preset `coverage`; its
 
 # the plumbing rows of the benchmark report
 HEADER += """
+**How the lines are measured.** The ARCH-COMP instances (`benchmarks.py`), the certificate tests
+(`certified_lines.py`) and the VNN-COMP instances (`vnncomp.py`, a build with torch) run at `-O0`: optimized code
+has no counter for some of its lines. Three instances do not finish in ten hours there: `CartPole-reach-report`,
+`HEAT04` and `RND06` keep the lines of an `-O3` build, without the line numbers that have no counter at `-O0`.
+
 **Plumbing rows.** The benchmark report (`benchmarks.py`) counts the bit-exact rows of an instance
 against the rows that can be: a row with no operation to compare is left out of the denominator and
 of the numerator, as the rows that CORALean marks out of scope are. The rule is `is_plumbing` in the
