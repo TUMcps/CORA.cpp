@@ -40,8 +40,8 @@
 #include "sets/interval/private/priv_broadcastable.h"
 #include "sets/interval/private/priv_times.h"
 
-#include <optional>
 #include <algorithm>
+#include <optional>
 #include <string>
 
 namespace cora::sets {
