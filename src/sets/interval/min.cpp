@@ -56,14 +56,16 @@ Interval Interval::min(const ContSet &Y) const {
 }
 
 Interval Interval::min(const Tensor &y) const {
-    const Tensor Y = broadcast_operand(y); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_extremum(*this, Y);
+        priv_check_extremum(*this, broadcast_operand(y));
     }
 
-    // 1. the minima
+    // 1. a point with the axes of the elements
+    const Tensor Y = broadcast_operand(y);
+
+    // 2. the minima
     return with(inf_.minimum(Y), sup_.minimum(Y));
 }
 

@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-November-2026
-// Last update:   25-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -53,6 +53,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
+#include "nn/neural_network/private/priv_check_elements.h"
 
 #include <algorithm>
 #include <cmath>
@@ -441,12 +442,7 @@ void aux_check_inputs(const NeuralNetwork &self, const ConZonotope &X,
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
-    if (const Shape s = X.tensor_shape(), in = self.input_shape();
-        s.size() > 1 && in.size() > 1 && !(s == in)) {
-        CORA_FAIL(Error::dimension_mismatch, "the elements of the set have the shape " +
-                                                 shape_text(s) + ", the network takes " +
-                                                 shape_text(in));
-    }
+    priv_check_elements(X, self.input_shape());
     if (!(X.c().ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("a constrained zonotope takes a single set"));
     }

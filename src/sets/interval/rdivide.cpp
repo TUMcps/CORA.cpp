@@ -138,28 +138,30 @@ std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Ten
 // Interval by numbers -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &d) const {
-    const Tensor denominator = broadcast_operand(d); // divisors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(inf_, denominator);
+        aux_check_inputs(inf_, broadcast_operand(d));
     }
 
-    // 1. empty
+    // 1. divisors with the axes of the elements
+    const Tensor denominator = broadcast_operand(d);
+
+    // 2. empty
     if (is_empty()) {
         return *this;
     }
-    // 2. the quotients
+    // 3. the quotients
     const Tensor q1 = inf_.divide(denominator), q2 = sup_.divide(denominator);
-    // 3. a zero denominator
+    // 4. a zero denominator
     const Tensor zero = aux_compare(denominator, Tensor::Binary::equal, 0);
-    // 4. lower bound
+    // 5. lower bound
     const Tensor lo = Tensor::where(zero, aux_fill(q1, -kInf), q1.minimum(q2));
-    // 5. upper bound
+    // 6. upper bound
     const Tensor hi = Tensor::where(zero, aux_fill(q1, kInf), q1.maximum(q2));
-    // 6. nan
+    // 7. nan
     priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
-    // 7. the quotient
+    // 8. the quotient
     const auto [low, high] = priv_real_ends(lo, hi);
     return with(low, high);
 }
@@ -168,26 +170,26 @@ Interval Interval::rdivide(const Tensor &d) const {
 // Numbers by interval -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &q, const Interval &denominator) {
-    const Tensor numerator =
-        denominator.broadcast_operand(q); // numerators with the axes of the elements
     // check inputs
     InputChecks checks;
-
     if (checks.on()) {
-        aux_check_numerator(numerator, denominator);
+        aux_check_numerator(denominator.broadcast_operand(q), denominator);
     }
 
-    // 1. the ends of the denominator
+    // 1. numerators with the axes of the elements
+    const Tensor numerator = denominator.broadcast_operand(q);
+
+    // 2. the ends of the denominator
     const Tensor &a = denominator.inf(), &b = denominator.sup();
-    // 2. empty
+    // 3. empty
     if (denominator.is_empty()) {
         return denominator;
     }
-    // 3. the quotient bounds
+    // 4. the quotient bounds
     const auto [lo, hi] = aux_quotient_bounds(numerator, a, b);
-    // 4. nan
+    // 5. nan
     priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
-    // 5. the quotient
+    // 6. the quotient
     const auto [low, high] = priv_real_ends(lo, hi);
     return denominator.with(low, high);
 }

@@ -54,21 +54,23 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::support_function(const Tensor &dir, const std::string &type) const {
-    const Tensor d = broadcast_operand(dir); // directions with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_directions(d, dim(), type, 0);
+        priv_check_directions(broadcast_operand(dir), dim(), type, 0);
     }
 
-    // 1. the class checks the rest
+    // 1. directions with the axes of the elements
+    const Tensor d = broadcast_operand(dir);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the least value: the negative of the largest one along the opposite direction
+    // 3. the least value: the negative of the largest one along the opposite direction
     if (type == "lower") {
         return 0.0 - support_function_impl(-d);
     }
-    // 3. the class operation
+    // 4. the class operation
     return support_function_impl(d);
 }
 

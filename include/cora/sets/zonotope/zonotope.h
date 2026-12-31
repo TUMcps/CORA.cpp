@@ -139,10 +139,9 @@ class Zonotope : public ContSet {
     /// the generators G (batch..., h, r, c).
     static Zonotope matrix(Tensor C, Tensor G);
 
-    /// The zonotope of tensors of the shape (elem...), such as images (3, H, W): the center C
-    /// (batch..., elem...) and the generators G (batch..., h, elem...). It is the zonotope of the
-    /// vectors of their entries and remembers the shape (ContSet::tensor_shape); of the rank 2 it
-    /// is a matrix zonotope.
+    /// The zonotope of tensors of the shape (elem...), such as images (3, H, W): C (batch...,
+    /// elem...), G (batch..., h, elem...). It is the zonotope of the vectors and remembers the
+    /// shape (ContSet::tensor_shape); of the rank 2 it is a matrix zonotope.
     static Zonotope tensor(const Tensor &C, const Tensor &G, const Shape &shape);
 
 

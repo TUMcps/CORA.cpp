@@ -30,9 +30,9 @@
 //
 // See also: con_zonotope, Polytope::con_zonotope, ZonoBundle::con_zonotope, Interval::zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -57,6 +57,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope::ConZonotope(const Zonotope &Z) : ConZonotope(Z.center(), Z.generators()) {
+    // 1. with the shape of the elements
     share_tensor_shape(Z);
 }
 

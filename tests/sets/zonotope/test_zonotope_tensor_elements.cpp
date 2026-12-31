@@ -1,5 +1,4 @@
-// test_zonotope_tensor_elements - zonotopes of tensors: products, sums, reduce, interval, maps of
-// all entries
+// test_zonotope_tensor_elements - zonotopes of tensors: products, sums, reduce
 
 // Authors:       Claude Sonnet 5.6
 // Written:       31-December-2026

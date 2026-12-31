@@ -26,9 +26,9 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -86,6 +86,9 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &v) {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::plus(const ConZonotope &S) const {
+    // check inputs
+    InputChecks checks;
+
     // 1. tensors of two shapes: the elements broadcast, each generator as a whole
     if (const std::optional<Shape> full = broadcast_shape(S)) {
         const auto wide = [&full](const ConZonotope &cz) {
@@ -104,14 +107,16 @@ ConZonotope ConZonotope::plus(const Zonotope &Z) const { return plus(ConZonotope
 ConZonotope ConZonotope::plus(const Interval &I) const { return plus(ConZonotope(I)); }
 
 ConZonotope ConZonotope::plus(const Tensor &p) const {
-    const Tensor v = broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, v);
+        aux_check_inputs(*this, broadcast_operand(p));
     }
 
-    // 1. the sum
+    // 1. a point with the axes of the elements
+    const Tensor v = broadcast_operand(p);
+
+    // 2. the sum
     return with_shape_of(ConZonotope(c_ + v, G_, F_), *this);
 }
 

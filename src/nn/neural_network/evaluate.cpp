@@ -50,7 +50,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   24-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
@@ -80,6 +80,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "nn/neural_network/private/priv_check_elements.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_outward.h"
 
@@ -531,12 +532,7 @@ void aux_check_inputs(const NeuralNetwork &self, const Zonotope &X, const NnOpti
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
-    if (const Shape s = X.tensor_shape(), in = self.input_shape();
-        s.size() > 1 && in.size() > 1 && !(s == in)) {
-        CORA_FAIL(Error::dimension_mismatch, "the elements of the set have the shape " +
-                                                 shape_text(s) + ", the network takes " +
-                                                 shape_text(in));
-    }
+    priv_check_elements(X, self.input_shape());
     if (!(options.poly_method == PolyMethod::singh ||
           options.poly_method == PolyMethod::regression)) {
         CORA_FAIL(Error::not_supported,

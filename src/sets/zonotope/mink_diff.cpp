@@ -460,14 +460,16 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &point, const std::string &method) const {
-    const Tensor p = broadcast_operand(point); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p, method);
+        aux_check_inputs(*this, broadcast_operand(point), method);
     }
 
-    // 1. a point is subtracted by shifting
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. a point is subtracted by shifting
     return *this - p;
 }
 

@@ -287,6 +287,7 @@ ConZonotope ConZonotope::reduce_constraints(std::optional<int64_t> nr_con) const
     if (linprog_checked()) {
         cz = aux_checked(*this, std::move(cz), nr_con);
     }
+    // 3. with the shape of the elements
     return with_shape_of(std::move(cz), *this);
 }
 

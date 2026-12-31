@@ -130,14 +130,16 @@ Interval Interval::mink_diff(const Interval &S) const {
 }
 
 Interval Interval::mink_diff(const Tensor &point) const {
-    const Tensor p = broadcast_operand(point); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, elem_rank_, p);
+        aux_check_inputs(*this, elem_rank_, broadcast_operand(point));
     }
 
-    // 1. minus the point
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. minus the point
     return minus(p);
 }
 

@@ -686,6 +686,13 @@ class Interval : public ContSet {
     /// The interval of new bounds of the shape of this one's: its element rank and empty members.
     Interval with(Tensor inf, Tensor sup) const;
 
+    /// The interval with the bounds broadcast to elements of the shape `full` (broadcast_elements).
+    Interval broadcast_to_elements(const Shape &full) const;
+
+    /// The interval of the bounds of an operation on this one and I2, with the empty members and
+    /// the shape of the elements of both.
+    Interval of_both(const Interval &I2, Tensor inf, Tensor sup) const;
+
     /// The bounds as matrices: an interval (..., n) is the column (..., n, 1).
     Tensor inf_matrix() const { return elem_rank_ == 1 ? inf_.expand_dims(-1) : inf_; }
     Tensor sup_matrix() const { return elem_rank_ == 1 ? sup_.expand_dims(-1) : sup_; }

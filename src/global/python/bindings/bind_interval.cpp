@@ -370,14 +370,8 @@ void bind_interval(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def(
-        "with_elem_shape",
-        [](const Interval &S, const std::vector<int64_t> &shape) {
-            return with_tensor_shape(S, shape);
-        },
-        py::arg("shape"), docs::with_tensor_shape);
-
-    cls.def("capsule", &Interval::capsule, docs::Interval_capsule)
+    cls.def("with_elem_shape", &elem_shaped<Interval>, py::arg("shape"), docs::with_tensor_shape)
+        .def("capsule", &Interval::capsule, docs::Interval_capsule)
         .def("con_poly_zono", &Interval::con_poly_zono, docs::Interval_con_poly_zono)
         .def("ellipsoid", &Interval::ellipsoid, py::arg("method") = "outer",
              docs::Interval_ellipsoid)

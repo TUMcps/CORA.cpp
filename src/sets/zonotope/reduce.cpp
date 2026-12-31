@@ -167,13 +167,14 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
 
     // 1. a matrix zonotope as its stacked matrices ("girard" does that itself, batches too)
     const std::string name = aux_bare_name(method);
+    // 2. by the stacked matrices, back column by column
     if (elem_rank_ == 2 && name != "girard" && c_.ndim() == 2) {
         const Zonotope Z = stacked().reduce(method, order, filter_length1, filter_length2, option);
         const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();
         return matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
                       Z.generators().reshape({h, cols, rows}).matrix_transpose());
     }
-    // 2. the method of that name, of the library or an own one
+    // 3. the method of that name, of the library or an own one
     return with_shape_of(
         methods::zonotope_reduce().call(
             name, *this, int(std::fmin(std::fmax(order, 0), 1e9)),

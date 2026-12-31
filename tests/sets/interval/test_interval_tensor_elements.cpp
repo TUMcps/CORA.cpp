@@ -1,5 +1,4 @@
-// test_interval_tensor_elements - intervals of tensors: products, sums, points, against the vector
-// set
+// test_interval_tensor_elements - intervals of tensors: products, sums, points
 
 // Authors:       Claude Sonnet 5.6
 // Written:       31-December-2026

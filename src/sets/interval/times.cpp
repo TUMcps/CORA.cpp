@@ -83,16 +83,18 @@ Interval Interval::times(const Interval &I2) const {
 }
 
 Interval Interval::times(const Tensor &p) const {
-    const Tensor factor = broadcast_operand(p); // factors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(inf_, factor);
+        aux_check_inputs(inf_, broadcast_operand(p));
     }
 
-    // 1. the products
+    // 1. factors with the axes of the elements
+    const Tensor factor = broadcast_operand(p);
+
+    // 2. the products
     const auto [lo, hi] = priv_times(inf_, sup_, factor, factor);
-    // 2. the interval
+    // 3. the interval
     return with(lo, hi);
 }
 

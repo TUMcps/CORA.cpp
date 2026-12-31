@@ -76,12 +76,14 @@ class TensorElements(unittest.TestCase):
                 self.same(S + X, V + flat(X))
                 self.same(S + flat(X), V + flat(X))
                 self.same(S + S, V + V)
-                self.same(S + Interval(X, X + R, elem_shape=SHAPE), V + Interval(flat(X), flat(X + R)))
+                box = Interval(X, X + R, elem_shape=SHAPE)
+                self.same(S + box, V + Interval(flat(X), flat(X + R)))
                 self.same(S.interval(), V.interval())
                 self.same(S.reduce(1), V.reduce(1))
         S, V = pairs()[0]
         self.same(ConZonotope(S), ConZonotope(V))
-        self.same(Zonotope(Interval(X - R, X + R, elem_shape=SHAPE)), Zonotope(Interval(flat(X - R), flat(X + R))))
+        box = Interval(X - R, X + R, elem_shape=SHAPE)
+        self.same(Zonotope(box), Zonotope(Interval(flat(X - R), flat(X + R))))
 
     def test_the_reductions(self):
         """More generators than dimensions, by several methods."""
@@ -113,7 +115,8 @@ class TensorElements(unittest.TestCase):
                 points = np.asarray(S.rand_point(20))
                 box = (each @ S).interval()
                 y = each @ points
-                self.assertTrue(np.all(y >= np.asarray(box.inf) - 1e-9) and np.all(y <= np.asarray(box.sup) + 1e-9))
+                low, high = np.asarray(box.inf), np.asarray(box.sup)
+                self.assertTrue(np.all(y >= low - 1e-9) and np.all(y <= high + 1e-9))
                 with self.assertRaisesRegex(cora.errors.DimensionMismatch, "columns for elements"):
                     RNG.normal(size=(4, N)) @ S
 
@@ -193,6 +196,8 @@ class Docs(unittest.TestCase):
         exec(compile("".join(blocks), str(page), "exec"), {})
 
 
+# Networks --------------------------------------------------------------------------------------------
+
 def network():
     """A convolution with stride and padding, ReLU, a second one, ReLU, and a matrix."""
     rng = np.random.default_rng(5)
@@ -217,6 +222,7 @@ class Networks(unittest.TestCase):
                 np.testing.assert_allclose(np.asarray(box.sup).ravel(), exact.sup + zero, atol=1e-6)
 
     def test_the_outputs_lie_in_the_set(self):
+        # sampled points of a smaller set, in their own shape and flat
         nn = network()
         self.assertEqual(tuple(nn.input_shape), SHAPE)
         for S, _ in pairs()[:3]:

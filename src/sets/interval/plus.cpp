@@ -15,9 +15,9 @@
 //
 // See also: linear_map, Zonotope::plus
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -46,7 +46,8 @@ namespace {
 
 /// Raises if the inputs of Interval::plus are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim())) {
+    // two shapes of tensors are for broadcast_shape to check
+    if (I2.dim() != self.dim() && !(self.tensor_elements() && I2.tensor_elements())) {
         CORA_FAIL(Error::dimension_mismatch, "the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
@@ -59,30 +60,27 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::plus(const Interval &I2) const {
-    // tensors of two shapes: the bounds broadcast (the interval around the sum)
-    if (const std::optional<Shape> full = broadcast_shape(I2)) {
-        const auto wide = [&full](const Interval &I) {
-            return with_tensor_shape(Interval(I.broadcast_elements(I.inf_, *full),
-                                              I.broadcast_elements(I.sup_, *full), 1, I.empty_),
-                                     *full);
-        };
-        return wide(*this).plus(wide(I2));
-    }
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, I2);
     }
 
-    // 1. the sum
+    // 1. tensors of two shapes: the bounds broadcast (the interval around the sum)
+    if (const std::optional<Shape> full = broadcast_shape(I2)) {
+        return broadcast_to_elements(*full).plus(I2.broadcast_to_elements(*full));
+    }
+
+    // 2. the sum
     const auto [lo, hi] = priv_real_ends(inf_ + I2.inf(), sup_ + I2.sup());
-    Interval S(lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_));
-    S.share_tensor_shape(I2);
-    return with_shape_of(std::move(S), *this);
+    // 3. with the empty members and the shape of both
+    return of_both(I2, lo, hi);
 }
 
 Set Interval::translate_impl(const Tensor &v) const {
+    // 1. a point with the axes of the elements
     const Tensor p = broadcast_operand(v);
+    // 2. shifted
     return with(inf_ + p, sup_ + p);
 }
 

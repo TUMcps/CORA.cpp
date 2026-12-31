@@ -10,6 +10,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
@@ -72,6 +73,16 @@ void broadcast_operands(const std::string &b) {
           b + ": what does not broadcast is left for the operation to refuse");
 }
 
+/// With the checks off the result is the same.
+void checks_switch() {
+    const Zonotope V(Tensor::zeros({4}), Tensor::zeros({1, 4}));
+    ChecksScope off(false);
+    const Zonotope S = with_tensor_shape(V, Shape{1, 2, 2});
+    check(S.tensor_shape() == Shape({1, 2, 2}) &&
+              S.broadcast_operand(Tensor::zeros({1, 1, 1})).numel() == 1,
+          "tensor_shape: checks off");
+}
+
 /// The sum of two shapes broadcasts, a generator stays one; two shapes that do not are refused.
 void broadcast_shapes(const std::string &b) {
     const Zonotope S =
@@ -103,6 +114,7 @@ int main() {
         broadcast_operands(b);
         broadcast_shapes(b);
     });
+    checks_switch();
     return test::finish("cont_set tensor_shape");
 }
 

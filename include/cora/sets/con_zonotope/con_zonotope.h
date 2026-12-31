@@ -199,10 +199,9 @@ class ConZonotope : public ContSet {
     /// equalities only, of the batch shape of c.
     ConZonotope(Tensor c, Tensor G, Polytope F);
 
-    /// The constrained zonotope of tensors of the shape (elem...), such as images (3, H, W): the
-    /// center c (batch..., elem...), the generators G (batch..., m, elem...) and the constraints
-    /// A x = b on the factors. It is the set of the vectors of their entries and remembers the
-    /// shape (ContSet::tensor_shape).
+    /// The constrained zonotope of tensors of the shape (elem...), such as images (3, H, W): c
+    /// (batch..., elem...), G (batch..., m, elem...), constraints A x = b on the factors. It is the
+    /// set of the vectors of their entries and remembers the shape (ContSet::tensor_shape).
     static ConZonotope tensor(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
                               const Shape &shape);
 

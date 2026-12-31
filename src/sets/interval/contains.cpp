@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   26-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -111,38 +111,42 @@ void aux_check_inputs(const Interval &self, const std::string &method, const Tol
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::contains(const Tensor &points, Tol tol_arg) const {
-    const Tensor p = flattened(points); // points with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, tol_arg, inf_, p);
+        aux_check_inputs(*this, tol_arg, inf_, flattened(points));
     }
 
-    // 1. the tolerance, of finite data only; a point is held exactly unless the caller says else
+    // 1. points with the axes of the elements
+    const Tensor p = flattened(points);
+
+    // 2. the tolerance, of finite data only; a point is held exactly unless the caller says else
     const Tol given = tol_arg || current_tolerance() ? tol_arg : Tol(0.0);
     const double tol = priv_finite_tol(given, inf_.dtype(), *this, p);
 
-    // 2. the bounds and the points broadcast to one shape (a batch of intervals, or of points)
+    // 3. the bounds and the points broadcast to one shape (a batch of intervals, or of points)
     const Tensor zero = p.zeros_like() + inf_.zeros_like();
-    // 3. the points
+    // 4. the points
     const Tensor x = p + zero;
-    // 4. coordinate by coordinate: inf - tol <= x <= sup + tol
+    // 5. coordinate by coordinate: inf - tol <= x <= sup + tol
     const bool matrix = elem_rank() == 2;
     const Tensor inside =
         aux_above(inf_ + zero, x, tol, matrix).minimum(aux_under(sup_ + zero, x, tol, matrix));
-    // 5. the mask
+    // 6. the mask
     return Mask(priv_all_entries(inside, *this).minimum(priv_present(*this)));
 }
 
 Mask Interval::contains(const Tensor &points, const std::string &method, Tol tol) const {
-    const Tensor p = flattened(points); // points with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, method, tol, inf_, p);
+        aux_check_inputs(*this, method, tol, inf_, flattened(points));
     }
 
-    // 1. via the tolerance
+    // 1. points with the axes of the elements
+    const Tensor p = flattened(points);
+
+    // 2. via the tolerance
     return contains(p, tol);
 }
 

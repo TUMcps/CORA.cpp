@@ -78,14 +78,16 @@ ZonotopeNorm aux_solve(const Zonotope &Z, const Tensor &p) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::zonotope_norm(const Tensor &point) const {
-    const Tensor p = broadcast_operand(point); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p);
+        aux_check_inputs(*this, broadcast_operand(point));
     }
 
-    // 1. norm: the optimum of the program
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. norm: the optimum of the program
     return Tensor::like(G_, {aux_solve(*this, p).value}, {});
 }
 

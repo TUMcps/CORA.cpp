@@ -54,29 +54,31 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 SupportVector ContSet::support_vector(const Tensor &dir, const std::string &type) const {
-    const Tensor d = broadcast_operand(dir); // directions with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_directions(d, dim(), type, 0);
+        priv_check_directions(broadcast_operand(dir), dim(), type, 0);
     }
 
-    // 1. the class checks the rest
+    // 1. directions with the axes of the elements
+    const Tensor d = broadcast_operand(dir);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the point of the class; the least value has the point of the opposite direction
+    // 3. the point of the class; the least value has the point of the opposite direction
     const bool lower = type == "lower";
     SupportVector best = support_vector_impl(lower ? -d : d);
-    // 3. an empty member, of the value -Inf or NaN, has no point
+    // 4. an empty member, of the value -Inf or NaN, has no point
     const Tensor some = best.value.greater(
         best.value.full_like(best.value.shape(), -std::numeric_limits<double>::infinity()));
     const Tensor nan = best.x.full_like(best.x.shape(), std::numeric_limits<double>::quiet_NaN());
     best.x = Tensor::where(some.expand_dims(-1), best.x, nan);
-    // 4. the least value is the negative of the largest one along the opposite direction
+    // 5. the least value is the negative of the largest one along the opposite direction
     if (lower) {
         best.value = 0.0 - best.value;
     }
-    // 5. the value, the point and the factors
+    // 6. the value, the point and the factors
     return best;
 }
 

@@ -29,9 +29,9 @@
 //    [3] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   30-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -149,6 +149,11 @@ void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
     }
 }
 
+/// The bound of the method wgreedy or wopt.
+Tensor aux_from_lengths(const Tensor &G, const std::string &method) {
+    return method == "wgreedy" ? aux_wgreedy(G) : aux_wopt(G);
+}
+
 } // namespace
 
 
@@ -161,27 +166,24 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
         aux_check_inputs(chosen, dim());
     }
 
+    // 1. a matrix zonotope by the entries of its matrices
     if (elem_rank_ == 2) {
-        return stacked().hausdorff_distance_to_box(chosen); // by the entries of the matrices
+        return stacked().hausdorff_distance_to_box(chosen);
     }
 
-    // 1. method: given, or the exact one in low dimension
+    // 2. method: given, or the exact one in low dimension
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
-    // 2. exact: on the generators as columns, (..., 1, 1) as (...)
+    // 3. exact: on the generators as columns, (..., 1, 1) as (...)
     if (method == "exact") {
         return aux_exact(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
     }
-    // 3. naive: the box's ball radius
+    // 4. naive: the box's ball radius
     if (method == "naive") {
         return interval().half_width().vector_norm(Tensor::Norm::two, -1);
     }
-    // 4. wgreedy: on the generators as columns
-    if (method == "wgreedy") {
-        return aux_wgreedy(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
-    }
-    // 5. wopt: on the generators as columns
-    if (method == "wopt") {
-        return aux_wopt(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    // 5. wgreedy and wopt: on the generators as columns
+    if (method == "wgreedy" || method == "wopt") {
+        return aux_from_lengths(G_.matrix_transpose(), method).squeeze(-1).squeeze(-1);
     }
     // 6. no other method is known (reached with the checks off)
     CORA_FAIL(Error::wrong_value,

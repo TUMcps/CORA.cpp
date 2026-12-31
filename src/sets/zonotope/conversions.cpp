@@ -39,9 +39,9 @@
 //
 // See also: zonotope, Interval::zonotope, Capsule::zonotope
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   20-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the converting constructors only forward to the other set class
@@ -71,6 +71,7 @@ Zonotope::Zonotope(const Capsule &C) : Zonotope(C.zonotope()) {}
 
 Zonotope::Zonotope(const ConZonotope &cz, const std::string &method)
     : Zonotope(cz.zonotope(method)) {
+    // 1. with the shape of the elements
     share_tensor_shape(cz);
 }
 

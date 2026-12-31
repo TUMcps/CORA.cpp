@@ -307,6 +307,12 @@ auto aux_cont_set_minus(const ContSet &S, const py::object &p) {
     return object_of(S.minus(point_of(p, "the vector")));
 }
 
+/// ContSet `elem_shape` for Python: (n) for vectors.
+auto aux_cont_set_elem_shape(const ContSet &S) {
+    const Shape shape = S.tensor_elements() ? S.tensor_shape() : Shape{S.dim()};
+    return std::vector<int64_t>(shape.begin(), shape.end());
+}
+
 /// ContSet `times` for Python.
 auto aux_cont_set_times(const ContSet &S, const py::object &factor) {
     if (is_number(factor)) {
@@ -461,12 +467,7 @@ void bind_cont_set(py::module_ &m) {
         .def("support_vector", &aux_cont_set_support_vector, py::arg("d"),
              py::arg("type") = "upper", docs::ContSet_support_vector)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
-        .def_property_readonly(
-            "elem_shape",
-            [](const ContSet &S) -> std::vector<int64_t> {
-                return !S.tensor_elements() ? Shape{S.dim()} : S.tensor_shape();
-            },
-            docs::ContSet_tensor_shape)
+        .def_property_readonly("elem_shape", &aux_cont_set_elem_shape, docs::ContSet_tensor_shape)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = py::none(), py::arg("rng") = py::none(),
              docs::ContSet_rand_point_int64t_string_Rng)

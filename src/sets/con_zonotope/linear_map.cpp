@@ -144,6 +144,7 @@ Set ConZonotope::linear_map_impl(const Tensor &M) const {
 
 // -cz is (-1) * cz: no matrix is needed
 Set ConZonotope::uminus_impl() const {
+    // 1. the negated set
     return with_shape_of(ConZonotope(c_ * -1.0, G_ * -1.0, F_), *this);
 }
 

@@ -56,14 +56,16 @@ Interval Interval::max(const ContSet &Y) const {
 }
 
 Interval Interval::max(const Tensor &y) const {
-    const Tensor Y = broadcast_operand(y); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_extremum(*this, Y);
+        priv_check_extremum(*this, broadcast_operand(y));
     }
 
-    // 1. the maxima
+    // 1. a point with the axes of the elements
+    const Tensor Y = broadcast_operand(y);
+
+    // 2. the maxima
     return with(inf_.maximum(Y), sup_.maximum(Y));
 }
 

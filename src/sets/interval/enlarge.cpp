@@ -101,16 +101,18 @@ void aux_check_inputs(double factor) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enlarge(const Tensor &f) const {
-    const Tensor factor = broadcast_operand(f); // factors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, factor);
+        aux_check_inputs(*this, broadcast_operand(f));
     }
 
-    // 1. the enlarged bounds
+    // 1. factors with the axes of the elements
+    const Tensor factor = broadcast_operand(f);
+
+    // 2. the enlarged bounds
     auto [lo, hi] = aux_enlarge(*this, factor);
-    // 2. the interval
+    // 3. the interval
     return with(std::move(lo), std::move(hi));
 }
 

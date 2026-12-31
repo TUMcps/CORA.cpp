@@ -1,10 +1,24 @@
 // priv_shaped_product - products of a matrix with a set whose elements are tensors
 //
+// Syntax:
+//           [y, shape] = priv_shaped_product(S, M, x, generators, right);
+//
+// Inputs:
+//           S - a set with elements of the shape (elem...), of rank 2 or more
+//           M - a matrix (..., k, h) for M X, (..., w, k) for X M
+//           x - its center or bounds (batch..., n), or its generators (batch..., m, n)
+//           generators - whether x has the axis of the generators
+//           right - whether the product is X M
+//
+// Outputs:
+//           y - the products as vectors of their entries (batch..., n2)
+//           shape - the shape of the new elements (elem...)
+//
 // See also: private/priv_shaped_product.h
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       31-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA's sets hold column vectors.
@@ -52,10 +66,11 @@ Tensor priv_broadcast_matrix(const ContSet &S, const Tensor &M, bool generators)
 std::pair<Tensor, Shape> priv_flat_like(const ContSet &S, const Tensor &y) {
     // 1. the last axes, as many as an element of S has
     Shape shape;
+    // 2. from the back of y
     for (int64_t i = y.ndim() - S.tensor_shape().size(); i < y.ndim(); ++i) {
         shape.push_back(y.shape()[i]);
     }
-    // 2. the vectors of their entries
+    // 3. the vectors of their entries
     return {priv_flat(y, shape), shape};
 }
 

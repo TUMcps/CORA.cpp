@@ -66,7 +66,8 @@ std::string aux_message(const Tensor &v) {
 
 /// Raises if the inputs of Interval::minus are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim())) {
+    // two shapes of tensors are for broadcast_shape to check
+    if (I2.dim() != self.dim() && !(self.tensor_elements() && I2.tensor_elements())) {
         CORA_FAIL(Error::dimension_mismatch, "the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
@@ -93,49 +94,48 @@ void aux_check_inputs(const Tensor &v, const Interval &I) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::minus(const Interval &I2) const {
-    // tensors of two shapes: the bounds broadcast (the interval around the difference)
-    if (const std::optional<Shape> full = broadcast_shape(I2)) {
-        const auto wide = [&full](const Interval &I) {
-            return with_tensor_shape(Interval(I.broadcast_elements(I.inf_, *full),
-                                              I.broadcast_elements(I.sup_, *full), 1, I.empty_),
-                                     *full);
-        };
-        return wide(*this).minus(wide(I2));
-    }
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, I2);
     }
 
-    // 1. the difference
+    // 1. tensors of two shapes: the bounds broadcast (the interval around the difference)
+    if (const std::optional<Shape> full = broadcast_shape(I2)) {
+        return broadcast_to_elements(*full).minus(I2.broadcast_to_elements(*full));
+    }
+
+    // 2. the difference
     const auto [lo, hi] = priv_real_ends(inf_ - I2.sup(), sup_ - I2.inf());
-    Interval S(lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_));
-    S.share_tensor_shape(I2);
-    return with_shape_of(std::move(S), *this);
+    // 3. with the empty members and the shape of both
+    return of_both(I2, lo, hi);
 }
 
 Interval Interval::minus(const Tensor &p) const {
-    const Tensor v = broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, v);
+        aux_check_inputs(*this, broadcast_operand(p));
     }
 
-    // 1. shifted
+    // 1. a point with the axes of the elements
+    const Tensor v = broadcast_operand(p);
+
+    // 2. shifted
     return with(inf_ - v, sup_ - v);
 }
 
 Interval Interval::minus(const Tensor &p, const Interval &I) {
-    const Tensor v = I.broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(v, I);
+        aux_check_inputs(I.broadcast_operand(p), I);
     }
 
-    // 1. reversed
+    // 1. a point with the axes of the elements
+    const Tensor v = I.broadcast_operand(p);
+
+    // 2. reversed
     return I.with(v - I.sup(), v - I.inf());
 }
 

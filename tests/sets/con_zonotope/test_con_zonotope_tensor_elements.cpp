@@ -1,5 +1,4 @@
-// test_con_zonotope_tensor_elements - constrained zonotopes of tensors: products, sums, reduce,
-// interval
+// test_con_zonotope_tensor_elements - constrained zonotopes of tensors: products, sums, reduce
 
 // Authors:       Claude Sonnet 5.6
 // Written:       31-December-2026
@@ -76,6 +75,7 @@ void operations(const std::string &b) {
     const Tensor left = random_of(rng, {5, 3}), right = random_of(rng, {4, 2});
     same(S.linear_map(left), V.linear_map(whole(left, shape, false)), {2, 5, 4}, b + ": M X");
     same(S.matmul_right(right), V.linear_map(whole(right, shape, true)), {2, 3, 2}, b + ": X M");
+    // a shaped point, sums, reduce, factors and conversions
     const Tensor x = random_of(rng, shape), v = x.reshape({24});
     same(S.plus(x), V.plus(v), shape, b + ": a point");
     same(S.plus(S), V.plus(V), shape, b + ": a sum");

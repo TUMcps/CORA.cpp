@@ -48,6 +48,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Tensors -----------------------------------------------------------------------------------------
 
 /// M X, or X M, for every element X of a zonotope of tensors.
 Zonotope aux_shaped(const Zonotope &Z, const Tensor &M, bool right) {

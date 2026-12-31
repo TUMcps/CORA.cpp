@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -348,14 +348,8 @@ void bind_con_zonotope(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def(
-        "with_elem_shape",
-        [](const ConZonotope &S, const std::vector<int64_t> &shape) {
-            return with_tensor_shape(S, shape);
-        },
-        py::arg("shape"), docs::with_tensor_shape);
-
-    cls.def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
+    cls.def("with_elem_shape", &elem_shaped<ConZonotope>, py::arg("shape"), docs::with_tensor_shape)
+        .def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
         .def("poly_zonotope", &ConZonotope::poly_zonotope, docs::ConZonotope_poly_zonotope)
         .def("polytope", &ConZonotope::polytope, docs::ConZonotope_polytope)
         .def("spectra_shadow", &ConZonotope::spectra_shadow, docs::ConZonotope_spectra_shadow)

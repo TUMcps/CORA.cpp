@@ -61,17 +61,19 @@ void aux_check_inputs(const ContSet &self, const Tensor &factor) {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::enlarge(const Tensor &f) const {
-    const Tensor factor = broadcast_operand(f); // factors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, factor);
+        aux_check_inputs(*this, broadcast_operand(f));
     }
 
-    // 1. the class checks the rest
+    // 1. factors with the axes of the elements
+    const Tensor factor = broadcast_operand(f);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the class operation
+    // 3. the class operation
     return enlarge_impl(factor);
 }
 

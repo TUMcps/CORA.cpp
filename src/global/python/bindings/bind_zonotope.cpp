@@ -465,14 +465,8 @@ void bind_zonotope(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def(
-        "with_elem_shape",
-        [](const Zonotope &S, const std::vector<int64_t> &shape) {
-            return with_tensor_shape(S, shape);
-        },
-        py::arg("shape"), docs::with_tensor_shape);
-
-    cls.def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
+    cls.def("with_elem_shape", &elem_shaped<Zonotope>, py::arg("shape"), docs::with_tensor_shape)
+        .def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
         .def("con_poly_zono", &Zonotope::con_poly_zono, docs::Zonotope_con_poly_zono)
         .def("spectra_shadow", &Zonotope::spectra_shadow, docs::Zonotope_spectra_shadow)
         .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::Zonotope_ellipsoid)

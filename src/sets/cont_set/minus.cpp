@@ -71,17 +71,19 @@ void aux_check_inputs(const Tensor &p, const ContSet &S) {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::minus(const Tensor &point) const {
-    const Tensor p = broadcast_operand(point); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p);
+        aux_check_inputs(*this, broadcast_operand(point));
     }
 
-    // 1. the class checks the rest
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the class operation
+    // 3. the class operation
     return translate_impl(-p);
 }
 

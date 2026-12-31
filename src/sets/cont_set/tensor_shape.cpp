@@ -19,7 +19,10 @@
 //           y - the same with the shape of the elements (..., elem...)
 //
 // Outputs:
-//           S, shape, y, x - as the inputs; flattened leaves a tensor of another shape as it is
+//           S - the set with the shape
+//           shape - the shape of the elements
+//           y - x with the axes of the elements
+//           x - y as vectors; flattened leaves a tensor of another shape as it is
 //
 // See also: Zonotope::tensor, Interval::tensor, ConZonotope::tensor, Zonotope::matrix
 
@@ -47,12 +50,14 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Shapes ------------------------------------------------------------------------------------------
 
 /// The shape of x with its last `drop` axes replaced by `tail`.
 Shape aux_with_tail(const Tensor &x, int64_t drop, const Shape &tail) {
@@ -76,6 +81,59 @@ bool aux_ends_with(const Tensor &x, const Shape &shape) {
     }
     return before >= 0;
 }
+
+/// The shape that p broadcasts to for elements of the shape: the axes before the elements stay,
+/// each other one is of its size or 1; none if p does not broadcast.
+std::optional<Shape> aux_operand_shape(const Tensor &p, const Shape &shape) {
+    const int64_t rank = shape.size(), before = p.ndim() - rank;
+    Shape full;
+    for (int64_t i = 0; i < before; ++i) {
+        full.push_back(p.shape()[i]);
+    }
+    for (int64_t i = 0; i < rank; ++i) {
+        const int64_t size = before + i < 0 ? 1 : p.shape()[before + i];
+        if (size != 1 && size != shape[i]) {
+            return std::nullopt;
+        }
+        full.push_back(shape[i]);
+    }
+    return full;
+}
+
+/// The shape of elements of the shapes A and B, axis by axis from the last one: equal sizes, or one
+/// of them 1; none if there is none.
+std::optional<Shape> aux_common_shape(const Shape &A, const Shape &B) {
+    const int64_t a = A.size(), b = B.size(), rank = std::max(a, b);
+    Shape full;
+    for (int64_t i = 0; i < rank; ++i) {
+        const int64_t p = i < rank - a ? 1 : A[i - (rank - a)];
+        const int64_t q = i < rank - b ? 1 : B[i - (rank - b)];
+        if (p != q && p != 1 && q != 1) {
+            return std::nullopt;
+        }
+        full.push_back(std::max(p, q));
+    }
+    return full;
+}
+
+/// The shapes that reshape x (..., n) to elements of the shape with the rank of `full`, and
+/// broadcast these to `full`.
+std::pair<Shape, Shape> aux_element_shapes(const Tensor &x, const Shape &shape, const Shape &full) {
+    Shape ones, wide;
+    for (int64_t i = 0; i + 1 < x.ndim(); ++i) {
+        ones.push_back(x.shape()[i]);
+        wide.push_back(x.shape()[i]);
+    }
+    const int64_t more = full.size() - shape.size();
+    for (int64_t i = 0; i < full.size(); ++i) {
+        ones.push_back(i < more ? 1 : shape[i - more]);
+        wide.push_back(full[i]);
+    }
+    return {ones, wide};
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the shape has not the entries of a set of dimension n.
 void aux_check_inputs(int64_t n, const Shape &shape) {
@@ -116,21 +174,10 @@ Tensor ContSet::broadcast_operand(const Tensor &p) const {
     if (!shape_ || p.numel() == 1 || p.size(-1) == shape_->numel()) {
         return p;
     }
-    // 2. the axes before the elements stay, each other one is of its size or 1
-    const int64_t rank = shape_->size(), before = p.ndim() - rank;
-    Shape full;
-    for (int64_t i = 0; i < before; ++i) {
-        full.push_back(p.shape()[i]);
-    }
-    for (int64_t i = 0; i < rank; ++i) {
-        const int64_t size = before + i < 0 ? 1 : p.shape()[before + i];
-        if (size != 1 && size != (*shape_)[i]) {
-            return p; // the operation refuses it
-        }
-        full.push_back((*shape_)[i]);
-    }
-    // 3. every entry
-    return flattened(p.broadcast_to(full));
+    // 2. the shape with every entry
+    const std::optional<Shape> full = aux_operand_shape(p, *shape_);
+    // 3. broadcast; what does not broadcast the operation refuses
+    return full ? flattened(p.broadcast_to(*full)) : p;
 }
 
 Tensor priv_flat(const Tensor &y, const Shape &shape) {
@@ -172,35 +219,21 @@ std::optional<Shape> ContSet::broadcast_shapes_of(const ContSet &S) const {
     if (shape_ == S.shape_ || *shape_ == *S.shape_) {
         return std::nullopt;
     }
-    // 2. axis by axis from the last one: equal sizes, or one of them 1
-    const int64_t a = shape_->size(), b = S.shape_->size(), rank = std::max(a, b);
-    Shape full;
-    for (int64_t i = 0; i < rank; ++i) {
-        const int64_t p = i < rank - a ? 1 : (*shape_)[i - (rank - a)];
-        const int64_t q = i < rank - b ? 1 : (*S.shape_)[i - (rank - b)];
-        if (p != q && p != 1 && q != 1) {
-            CORA_FAIL(Error::dimension_mismatch, "the elements of the shapes " +
-                                                     shape_text(*shape_) + " and " +
-                                                     shape_text(*S.shape_) + " do not broadcast");
-        }
-        full.push_back(std::max(p, q));
+    // 2. the shape of both
+    const std::optional<Shape> full = aux_common_shape(*shape_, *S.shape_);
+    // 3. there must be one
+    if (!full) {
+        CORA_FAIL(Error::dimension_mismatch, "the elements of the shapes " + shape_text(*shape_) +
+                                                 " and " + shape_text(*S.shape_) +
+                                                 " do not broadcast");
     }
-    // 3. the shape of both
+    // 4. the shape of both
     return full;
 }
 
 Tensor ContSet::broadcast_elements(const Tensor &x, const Shape &full) const {
     // 1. the elements with axes of size 1 in front
-    Shape ones, wide;
-    for (int64_t i = 0; i + 1 < x.ndim(); ++i) {
-        ones.push_back(x.shape()[i]);
-        wide.push_back(x.shape()[i]);
-    }
-    const int64_t more = full.size() - shape_->size();
-    for (int64_t i = 0; i < full.size(); ++i) {
-        ones.push_back(i < more ? 1 : (*shape_)[i - more]);
-        wide.push_back(full[i]);
-    }
+    const auto [ones, wide] = aux_element_shapes(x, *shape_, full);
     // 2. broadcast, as vectors
     return x.reshape(ones).broadcast_to(wide).reshape(aux_with_tail(x, 1, Shape{full.numel()}));
 }
