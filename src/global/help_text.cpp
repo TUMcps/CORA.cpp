@@ -22,6 +22,8 @@
 #include "global/help_text.h"
 
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/hybrid_automaton/methods.h"
+#include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
 #include "cora/global/message.h"
@@ -30,6 +32,14 @@
 #include "cora/global/table.h"
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/version.h"
+#include "cora/sets/con_poly_zono/methods.h"
+#include "cora/sets/con_zonotope/methods.h"
+#include "cora/sets/ellipsoid/methods.h"
+#include "cora/sets/poly_zonotope/methods.h"
+#include "cora/sets/polytope/methods.h"
+#include "cora/sets/taylm/methods.h"
+#include "cora/sets/zono_bundle/methods.h"
+#include "cora/sets/zonotope/methods.h"
 #include "global/call_name.h"
 #include "global/doc_index.h"
 
@@ -447,6 +457,40 @@ std::optional<Resolved> aux_other_name(const std::string &raw, const std::string
     return found ? found : aux_call_or_method(name, n);
 }
 
+/// Makes the tables of methods.
+void aux_load_method_tables() {
+    // 1. tables
+    (void)sets::methods::zonotope_reduce();
+    (void)sets::methods::con_zonotope_intersect_strip();
+    (void)sets::methods::zonotope_intersect_strip();
+    (void)sets::methods::ellipsoid_plus();
+    (void)sets::methods::ellipsoid_zonotope();
+    (void)sets::methods::ellipsoid_enclose_points();
+    (void)sets::methods::polytope_ellipsoid();
+    (void)sets::methods::zonotope_polytope();
+    (void)sets::methods::zonotope_enclose_points();
+    (void)sets::methods::zonotope_ellipsoid();
+    (void)sets::methods::zonotope_intersect();
+    (void)sets::methods::zonotope_unite();
+    (void)sets::methods::zonotope_mink_diff();
+    (void)sets::methods::con_zonotope_mink_diff();
+    (void)sets::methods::con_zonotope_zonotope();
+    (void)sets::methods::polytope_contains();
+    (void)sets::methods::con_zonotope_contains();
+    // 2. tables
+    (void)sets::methods::zono_bundle_contains();
+    (void)sets::methods::zonotope_contains();
+    (void)sets::methods::zonotope_reduce_under_approx();
+    // 3. tables
+    (void)sets::methods::polytope_reduce();
+    (void)sets::methods::taylm_interval();
+    (void)sets::methods::poly_zonotope_support_function();
+    // 4. tables
+    (void)sets::methods::con_poly_zono_interval();
+    (void)sets::methods::con_poly_zono_support_function();
+    (void)sets::methods::con_poly_zono_contraction();
+}
+
 } // namespace
 
 
@@ -593,9 +637,13 @@ std::vector<std::pair<const RegistryBase *, Owner>> registries_of(const std::str
 }
 
 void load_registries() {
-    // 1. the algorithms and the backends, the registries the library makes
+    // 1. the algorithms and the backends
     (void)dynamics::algorithm_registry();
     (void)backends();
+    // 2. the tables of methods
+    aux_load_method_tables();
+    (void)dynamics::methods::neur_net_contr_sys_verify_split();
+    (void)dynamics::methods::hybrid_automaton_reach_guard_intersect();
 }
 
 

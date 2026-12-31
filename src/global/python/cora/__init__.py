@@ -109,6 +109,7 @@ from ._cora import (
     num_threads,
     output_format,
     print_code,
+    reduction,
     reset_verbose,
     set_checks_enabled,
     set_default_backend,
@@ -129,6 +130,7 @@ from ._help import help, help_json, proofs  # noqa: A004, F401  not exported by 
 from ._home import adopt
 from ._progress import progress
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
+from ._register import register
 from ._settings import settings
 from ._terminal import set_output, set_verbose, verbose
 from ._torch_backend import _register as _register_torch
@@ -194,6 +196,8 @@ __all__ = [
     "output_format",
     "plotting",
     "progress",
+    "reduction",
+    "register",
     "register_backend",
     "reset_verbose",
     "sets",
@@ -230,6 +234,6 @@ adopt(
 CORAError.__module__ = CORAWarning.__module__ = __name__
 ArrayApiBackend.__module__ = register_backend.__module__ = __name__
 progress.__module__ = set_output.__module__ = set_verbose.__module__ = verbose.__module__ = __name__
-settings.__module__ = __name__
+settings.__module__ = register.__module__ = __name__
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

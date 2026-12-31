@@ -10428,6 +10428,9 @@ PROOF_FILE(
     "src/dynamics/hybrid_automaton/location/private/priv_sound_region.h",
     "coracpp/hybridAutomaton/reach_sound")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/methods/hybrid_automaton_reach_guard_intersect.cpp",
+    "hybridDynamics/location/guardIntersect")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/nonlinear_reset/evaluate.cpp",
     "hybridDynamics/nonlinearReset/evaluate")
 PROOF_FILE(

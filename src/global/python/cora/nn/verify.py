@@ -75,6 +75,12 @@ class VerifyResult:
     stats: dict = field(default_factory=dict)
     fallbacks: list = field(default_factory=list)
 
+    @property
+    def trusted(self):
+        """The own bounding (cora.nn.register_bounding) whose "unsat" this is: nothing checks it.
+        Empty if the library decided."""
+        return self.stats.get("trusted", "") if self.status == "unsat" else ""
+
     def __bool__(self):
         raise ValueError('a result has no truth value: ask r.status == "unsat" (verified), "sat" '
                          '(a counterexample) or "unknown"')
@@ -300,6 +306,8 @@ def _verify_parts(instance, parts, timeout, options):
             for key, value in out["stats"].items():
                 stats[key] = _joined(key, stats.get(key), value)
             note = out["note"] or note
+            if out.get("trusted"):
+                stats["trusted"] = out["trusted"]
             _join_fallbacks(fallbacks, out["fallbacks"])
             if out["status"] == "sat":
                 x, y = out["x"], out["y"]

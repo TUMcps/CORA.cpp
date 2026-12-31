@@ -11,9 +11,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/methods.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/taylm/methods.h"
 #include "cora/sets/taylm/taylm.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <string>
@@ -60,6 +63,11 @@ auto aux_support_function(const std::vector<Taylm> &T, const py::object &dir,
     return Taylm::support_function(T, point_of(dir, "dir"), type);
 }
 
+Interval aux_interval_by(const Taylm &T, const py::function &method, double eps) {
+    const auto given = given_method(sets::methods::taylm_interval(), method);
+    return T.interval(kGiven, eps);
+}
+
 } // namespace
 
 
@@ -93,6 +101,8 @@ void bind_taylm(py::module_ &m) {
         .def_static("con_poly_zono", &Taylm::con_poly_zono, py::arg("T"), docs::Taylm_con_poly_zono)
         .def("interval", &Taylm::interval, py::arg("method") = "int",
              py::arg("eps") = Taylm::kDefaultEps, docs::Taylm_interval)
+        .def("interval", &aux_interval_by, py::arg("method"), py::arg("eps") = Taylm::kDefaultEps,
+             docs::Taylm_interval)
         .def_static("poly_zonotope", &Taylm::poly_zonotope, py::arg("T"),
                     docs::Taylm_poly_zonotope);
 

@@ -15,7 +15,7 @@ CORA++ computes reachable sets, verifies specifications and neural networks, and
 
 A page of a function has `summary`, `syntax` (the calls, in the language asked for: `language="cpp"` or `"python"`), `inputs` and `outputs` (with `values` and `fields`), `guarantee`, `differentiable`, `choices`, `examples` (files that use it), `cora` (the CORA files it ports), `see_also` and `help`, the call that shows the same page. A name is written with dots in both languages (`LinearSys.reach`); an unknown name raises an error that names the closest one.
 
-The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `adding_an_algorithm`, `adding_a_set`, `naming`, `cora-differences`, `backend`, `linear_programs`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
+The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `own_methods`, `adding_an_algorithm`, `adding_a_set`, `naming`, `cora-differences`, `backend`, `linear_programs`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
 
 ## Rules
 
@@ -58,6 +58,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Polygon`: The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 - `Polytope`: The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
 - `ProbZonotope`: A probabilistic zonotope: the Gaussian laws N(mu, Sigma) of a covariance Sigma, one for every mean mu of a zonotope.
+- `ReductionArguments`: The further arguments of Zonotope::reduce, for the methods that take them.
 - `SpectraShadow`: A spectrahedral shadow: the image of the solutions beta of a linear matrix inequality.
 - `SupportVector`: The point where a linear function d'x is largest (or least) over a set (support_vector).
 - `Taylm`: A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.

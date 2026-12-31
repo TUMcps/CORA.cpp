@@ -3,7 +3,8 @@
 // The table proof_table.def (scripts/coverage/coverage.py writes it) is read into maps at the first
 // call. The rows of an operation are those of its source file of the same name, the rows of its
 // name in its other source files, and those of its built-in algorithms. Its variants are those
-// algorithms and the values of its arguments `method` and `type`, each with a status of its own (a
+// algorithms and the values of its arguments `method` and `type` (of the docstring or of a
+// registry), each with a status of its own (a
 // value is proven only as the default, by its own rows, by an operation named after it or by a
 // decision), and the limits of the proven operations behind it. A
 // row without a certificate test has the status "none", a row that certificates-decisions.json
@@ -39,6 +40,7 @@
 
 #include "global/proof_of.h"
 #include "cora/global/json.h"
+#include "cora/global/registry.h"
 #include "global/doc_index.h"
 #include "global/help_text.h"
 
@@ -436,11 +438,19 @@ struct Value {
     bool standard;
 };
 
-/// The values of the arguments `method` and `type` of an operation: the variants that one name
-/// stands for.
+/// The values of the arguments `method` and `type` of an operation, the variants that one name
+/// stands for: those its docstring lists, and those of the library in a registry.
 std::vector<Value> aux_values(const std::string &function) {
     static const std::set<std::string> variant_arguments = {"method", "type"};
     std::vector<Value> out;
+    for (const auto &[registry, owner] : registries_of(function)) {
+        for (const Choice &c : registry->list(owner)) {
+            if (c.built_in && variant_arguments.count(registry->argument()) != 0) {
+                out.push_back({registry->argument(), c.name, c.is_default});
+            }
+        }
+    }
+    // the docstring
     for (const DocRecord *r : records_of(function)) {
         const Json parts = r->json[0] != '\0' ? Json::parse(r->json) : Json::object();
         const Json *inputs = parts.find("inputs");
@@ -452,6 +462,12 @@ std::vector<Value> aux_values(const std::string &function) {
             }
             for (const Json &v : values->items) {
                 const Json *standard = v.find("default");
+                // a value of the registry is there already
+                if (std::any_of(out.begin(), out.end(), [&](const Value &have) {
+                        return have.argument == argument && have.name == v["value"].text;
+                    })) {
+                    continue;
+                }
                 out.push_back(
                     {argument, v["value"].text, standard != nullptr && standard->boolean});
             }

@@ -42,6 +42,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/ellipsoid/methods.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <cmath>
@@ -92,7 +93,7 @@ void aux_check_inputs(const Tensor &points_rows, const std::string &method) {
     if (!(points_rows.defined() && points_rows.ndim() == 2 && points_rows.numel() > 0)) {
         CORA_FAIL(Error::wrong_value, std::string("points must be a nonempty matrix (p, n)"));
     }
-    if (!(method == "cov" || method == "min-vol")) {
+    if (!methods::ellipsoid_enclose_points().has(method)) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'cov' or 'min-vol', got '" + method + "'");
     }
@@ -103,12 +104,9 @@ void aux_check_inputs(const Tensor &points_rows, const std::string &method) {
 
 // ===========================================  MAIN  =========================================== //
 
-Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string &method) {
+Ellipsoid priv_enclose_points_by(const Tensor &points_rows, const std::string &method) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(points_rows, method);
-    }
 
     // 1. the points as columns (n, p)
     const Tensor points = points_rows.matrix_transpose();
@@ -130,6 +128,18 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
     }
     // 8. otherwise the cloud has fewer directions of spread
     return priv_ellipsoid_enclose_flat(c, centered, T, rank, method == "min-vol");
+}
+
+
+Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string &method) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(points_rows, method);
+    }
+
+    // 1. by the method of that name, of the library or an own one
+    return methods::ellipsoid_enclose_points().call(method, points_rows);
 }
 
 } // namespace cora::sets

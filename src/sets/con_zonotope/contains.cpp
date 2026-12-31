@@ -21,11 +21,9 @@
 //           p - points (..., N, n), or one point (n)
 //           S - zonotope of dimension n
 //           I - interval of dimension n
-//           method - how containment is decided (optional):
-//             "exact" (default)   a linear program per point
-//             "exact:venum"       the same as "exact"
-//             "exact:polymax", "approx", "approx:st", "sampling", "sampling:primal",
-//             "sampling:dual"     Error::not_supported
+//           method - how containment is decided; optional, default "exact"; any string that
+//             cora::choices("ConZonotope.contains", "method") lists: the exact test and own ones
+//             (cora::help("register")). Other known names are Error::not_supported
 //           tol - how far a point may lie outside, max norm (outside_reach): a program over the
 //             factors, their constraints exact; optional, default: the repository tolerance
 //
@@ -60,6 +58,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -72,6 +71,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace cora::sets {
@@ -83,15 +83,15 @@ namespace {
 
 /// Raises if the method is refused: an unknown one, or one that is not ported.
 void aux_check_method(const std::string &method) {
-    const bool exact = method == "exact" || method == "exact:venum";
-    const bool known = exact || method == "exact:polymax" || method == "approx" ||
+    const bool own = methods::con_zonotope_contains().has(method);
+    const bool known = own || method == "exact:polymax" || method == "approx" ||
                        method == "approx:st" || method == "sampling" ||
                        method == "sampling:primal" || method == "sampling:dual";
     if (!known) {
         CORA_FAIL(Error::no_specific_alg,
                   std::string("no algorithm '") + method + "' for this set");
     }
-    if (!exact) {
+    if (!own) {
         CORA_FAIL(Error::not_supported,
                   std::string("the method '") + method + "' is not ported; use 'exact'");
     }
@@ -230,6 +230,27 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor 
 
 // ===========================================  MAIN  =========================================== //
 
+Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. points (..., n), one flag each; the test runs on columns (n, N)
+    if (const Tensor *const *given = std::get_if<const Tensor *>(&S)) {
+        const Tensor &p = **given;
+        Shape batch = p.shape();
+        batch.pop_back();
+        const int64_t n = cz.dim();
+        const Tensor flags =
+            aux_flags_points(cz, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
+        return Mask(flags.reshape(batch));
+    }
+    // 2. a zonotope; an interval is the zonotope of its axes
+    const Zonotope *const *other = std::get_if<const Zonotope *>(&S);
+    const Zonotope Z = other != nullptr ? **other : std::get<const Interval *>(S)->zonotope();
+    // 3. a convex set holds a zonotope exactly if it holds its corners
+    return {aux_contains_points(cz, Z.compact().corners().matrix_transpose(), tol), cz.c()};
+}
+
 Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
@@ -241,17 +262,8 @@ Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_a
     const double tol =
         tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, p), tol_arg, {c_, generators()});
 
-    // 2. the shape of the flags: that of the points
-    Shape batch = p.shape();
-    // 3. without the entries of a point
-    batch.pop_back();
-    // 4. the test runs on columns (n, N)
-    const int64_t n = dim();
-    // 5. the flags of the points
-    const Tensor flags =
-        aux_flags_points(*this, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
-    // 6. the mask
-    return Mask(flags.reshape(batch));
+    // 2. by the method of that name, of the library or an own one
+    return methods::con_zonotope_contains().call(method, *this, &p, tol);
 }
 
 bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
@@ -265,8 +277,8 @@ bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol
     const double tol =
         tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, S), tol_arg, {c_, generators()});
 
-    // 2. a convex set holds a zonotope exactly if it holds its corners
-    return aux_contains_points(*this, S.compact().corners().matrix_transpose(), tol);
+    // 2. by the method of that name, of the library or an own one
+    return methods::con_zonotope_contains().call(method, *this, &S, tol);
 }
 
 bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
@@ -279,10 +291,8 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
     // 1. the tolerance, of finite data only
     const double tol =
         tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, I), tol_arg, {c_, generators()});
-    // 2. an interval is the zonotope of its axes
-    const Zonotope Z = I.zonotope();
-    // 3. it holds the corners of the interval
-    return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
+    // 2. by the method of that name, of the library or an own one
+    return methods::con_zonotope_contains().call(method, *this, &I, tol);
 }
 
 Mask ConZonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

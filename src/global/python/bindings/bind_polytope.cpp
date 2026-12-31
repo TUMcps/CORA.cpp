@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -20,10 +21,12 @@
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/methods.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -146,6 +149,12 @@ py::object aux_contains(const Polytope &P, const py::object &S, const std::strin
     return values(P.contains(point_of(S, "the points"), method, tol));
 }
 
+py::object aux_contains_by(const Polytope &Z, const py::object &S, const py::function &method,
+                           Tol tol) {
+    const auto given = given_method(sets::methods::polytope_contains(), method);
+    return aux_contains(Z, S, kGiven, tol);
+}
+
 /// Polytope `convex_hull` for Python.
 auto aux_convex_hull(const Polytope &P, const py::object &S) {
     if (py::isinstance<ContSet>(S)) {
@@ -245,6 +254,12 @@ auto aux_reduce(const Polytope &P, int order, const std::string &method,
     return P.reduce(order, method, rng ? &rng->get() : nullptr);
 }
 
+Polytope aux_reduce_by(const Polytope &P, int order, const py::function &method) {
+    // the generator of a call without one
+    cora::Rng rng(0);
+    return call_python_method(sets::methods::polytope_reduce(), method, P.compact(), order, &rng);
+}
+
 /// Polytope `set_difference` for Python.
 auto aux_set_difference(const Polytope &P, const Polytope &S) {
     py::list parts;
@@ -264,6 +279,11 @@ auto aux_unite(const Polytope &P, const py::object &S) {
         return P.unite(py::cast<Interval>(S));
     }
     return P.unite(point_of(S, "the point"));
+}
+
+Ellipsoid aux_ellipsoid_by(const Polytope &P, const py::function &method) {
+    const auto given = given_method(sets::methods::polytope_ellipsoid(), method);
+    return P.ellipsoid(kGiven);
 }
 
 } // namespace
@@ -312,6 +332,7 @@ void bind_polytope(py::module_ &m) {
         .def("con_poly_zono", &Polytope::con_poly_zono, docs::Polytope_con_poly_zono)
         .def("poly_zonotope", &Polytope::poly_zonotope, docs::Polytope_poly_zonotope)
         .def("level_set", &Polytope::level_set, docs::Polytope_level_set)
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::Polytope_ellipsoid)
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
              docs::Polytope_ellipsoid)
         .def("spectra_shadow", &Polytope::spectra_shadow, docs::Polytope_spectra_shadow)
@@ -342,6 +363,8 @@ void bind_polytope(py::module_ &m) {
         .def("complement", &Polytope::complement, docs::Polytope_complement)
         .def("constraints", &aux_constraints, docs::Polytope_constraints)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
+             py::arg("tol") = py::none(), docs::Polytope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
              py::arg("tol") = py::none(), docs::Polytope_contains_Tensor_string_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Polytope_convex_hull_Polytope)
         .def("distance", &aux_distance, py::arg("S"), docs::Polytope_distance_Polytope)
@@ -374,6 +397,7 @@ void bind_polytope(py::module_ &m) {
         .def_static("origin", &Polytope::origin, py::arg("n"), docs::Polytope_origin)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "rand",
              py::arg("rng") = py::none(), docs::Polytope_reduce)
+        .def("reduce", &aux_reduce_by, py::arg("order"), py::arg("method"), docs::Polytope_reduce)
         .def("reduce_over_domain", &Polytope::reduce_over_domain, py::arg("dom"),
              py::arg("type") = "outer", docs::Polytope_reduce_over_domain)
         .def("representsa", &Polytope::representsa, py::arg("type"), py::arg("tol") = py::none(),

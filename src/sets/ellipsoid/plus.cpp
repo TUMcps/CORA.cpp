@@ -57,6 +57,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/ellipsoid/methods.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
 #include "sets/cont_set/private/priv_check_data.h"
@@ -86,7 +87,7 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
 
 /// Raises if the method of plus is unknown, or the ellipsoids differ in dimension.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
-    if (!(method == "outer" || method == "outer:halder" || method == "inner")) {
+    if (!methods::ellipsoid_plus().has(method)) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'outer', 'outer:halder' or 'inner', got '" + method + "'");
     }
@@ -171,6 +172,35 @@ Ellipsoid aux_sum(const Ellipsoid &E, const Ellipsoid &S) {
 
 // ===========================================  MAIN  =========================================== //
 
+Ellipsoid priv_plus_by(const Ellipsoid &self, const std::vector<Ellipsoid> &list,
+                       const std::string &method, const Tensor &L) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the sum with an empty set is empty
+    if (priv_is_empty(self) || std::any_of(list.begin(), list.end(), priv_is_empty)) {
+        return Ellipsoid::empty(self.dim());
+    }
+    // 2. the ellipsoid shifted by the points of the list
+    Ellipsoid E = self;
+    std::vector<Ellipsoid> rest;
+    // 3. and the others
+    for (const Ellipsoid &S : list) {
+        if (priv_is_point(E) || priv_is_point(S)) {
+            E = aux_shift(E, S);
+        } else {
+            rest.push_back(S);
+        }
+    }
+    // 4. one after the other: all sums of intervals, and the method of Halder
+    if (rest.empty() || self.dim() == 1 || (method == "outer:halder" && !aux_has(L))) {
+        return std::accumulate(rest.begin(), rest.end(), E, aux_sum);
+    }
+    // 5. with directions: the ellipsoids that touch the sum there; else the least of the family
+    rest.insert(rest.begin(), E);
+    return aux_has(L) ? aux_by_directions(rest, method, L) : aux_least(rest, method);
+}
+
 
 // The sum -----------------------------------------------------------------------------------------
 
@@ -211,28 +241,8 @@ Ellipsoid Ellipsoid::plus(const std::vector<Ellipsoid> &list, const std::string 
         }
     }
 
-    // 1. the sum with an empty set is empty
-    if (priv_is_empty(*this) || std::any_of(list.begin(), list.end(), priv_is_empty)) {
-        return Ellipsoid::empty(dim());
-    }
-    // 2. the ellipsoid shifted by the points of the list
-    Ellipsoid E = *this;
-    std::vector<Ellipsoid> rest;
-    // 3. and the others
-    for (const Ellipsoid &S : list) {
-        if (priv_is_point(E) || priv_is_point(S)) {
-            E = aux_shift(E, S);
-        } else {
-            rest.push_back(S);
-        }
-    }
-    // 4. one after the other: all sums of intervals, and the method of Halder
-    if (rest.empty() || dim() == 1 || (method == "outer:halder" && !aux_has(L))) {
-        return std::accumulate(rest.begin(), rest.end(), E, aux_sum);
-    }
-    // 5. with directions: the ellipsoids that touch the sum there; else the least of the family
-    rest.insert(rest.begin(), E);
-    return aux_has(L) ? aux_by_directions(rest, method, L) : aux_least(rest, method);
+    // 1. by the method of that name, of the library or an own one
+    return methods::ellipsoid_plus().call(method, *this, list, L);
 }
 
 Set Ellipsoid::translate_impl(const Tensor &v) const { return plus(v); }

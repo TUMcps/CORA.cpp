@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
@@ -19,6 +20,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/ellipsoid/methods.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -28,6 +30,7 @@
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -273,6 +276,23 @@ auto aux_unite(const Ellipsoid &E, const py::object &S, const std::string &metho
     return E.unite(point_of(S, "the point"), method);
 }
 
+Zonotope aux_zonotope_by(const Ellipsoid &E, const py::function &method,
+                         std::optional<int64_t> number_of_generators) {
+    const auto given = given_method(sets::methods::ellipsoid_zonotope(), method);
+    return E.zonotope(kGiven, number_of_generators);
+}
+
+Ellipsoid aux_enclose_points_by(const py::object &points, const py::function &method) {
+    const auto given = given_method(sets::methods::ellipsoid_enclose_points(), method);
+    return Ellipsoid::enclose_points(point_of(points, "the points"), kGiven);
+}
+
+py::object aux_plus_by(const Ellipsoid &E, const py::object &S, const py::function &method,
+                       const py::object &L) {
+    const auto given = given_method(sets::methods::ellipsoid_plus(), method);
+    return py::cast(aux_plus(E, S, kGiven, L));
+}
+
 } // namespace
 
 
@@ -320,6 +340,8 @@ void bind_ellipsoid(py::module_ &m) {
         .def("poly_zonotope", &Ellipsoid::poly_zonotope, docs::Ellipsoid_poly_zonotope)
         .def("polygon", &Ellipsoid::polygon, py::arg("N") = 1000, docs::Ellipsoid_polygon)
         .def("spectra_shadow", &Ellipsoid::spectra_shadow, docs::Ellipsoid_spectra_shadow)
+        .def("zonotope", &aux_zonotope_by, py::arg("method"),
+             py::arg("number_of_generators") = py::none(), docs::Ellipsoid_zonotope)
         .def("zonotope", &Ellipsoid::zonotope, py::arg("method") = "outer:box",
              py::arg("number_of_generators") = py::none(), docs::Ellipsoid_zonotope);
 
@@ -341,6 +363,8 @@ void bind_ellipsoid(py::module_ &m) {
         .def("enclose", &aux_enclose, py::arg("S2"), docs::Ellipsoid_enclose_Ellipsoid)
         .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Eplus"),
              docs::Ellipsoid_enclose_Tensor_Ellipsoid)
+        .def_static("enclose_points", &aux_enclose_points_by, py::arg("points"), py::arg("method"),
+                    docs::Ellipsoid_enclose_points)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     py::arg("method") = "cov", docs::Ellipsoid_enclose_points)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
@@ -398,6 +422,8 @@ void bind_ellipsoid(py::module_ &m) {
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              py::arg("L") = py::none(), docs::Ellipsoid_mink_diff_Tensor)
         .def_static("origin", &Ellipsoid::origin, py::arg("n"), docs::Ellipsoid_origin)
+        .def("plus", &aux_plus_by, py::arg("S"), py::arg("method"), py::arg("L") = py::none(),
+             docs::Ellipsoid_plus_Ellipsoid_string_Tensor)
         .def("plus", &aux_plus, py::arg("S"), py::arg("method") = "outer:halder",
              py::arg("L") = py::none(), docs::Ellipsoid_plus_Ellipsoid_string_Tensor)
         .def(

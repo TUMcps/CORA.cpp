@@ -142,16 +142,7 @@ auto aux_binary_pairs() {
 /// The Python function `register_binary`.
 auto aux_register_binary(const std::string &op, const py::type &left, const py::type &right,
                          const py::function &f) {
-    // the function is kept alive, and freed with the GIL held
-    auto fn = std::shared_ptr<py::object>(new py::object(f), [](py::object *o) {
-        if (!python_alive()) {
-            o->release(); // the interpreter is gone (static destruction): leak it
-            delete o;
-            return;
-        }
-        py::gil_scoped_acquire gil;
-        delete o;
-    });
+    const std::shared_ptr<py::object> fn = kept_function(f);
     const BinaryOp o = binary_op(op);
     const std::string l = py::str(left.attr("__name__")), r = py::str(right.attr("__name__"));
     const auto ref = [](const ContSet &S) {

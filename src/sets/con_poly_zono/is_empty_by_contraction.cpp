@@ -46,8 +46,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/interval/interval.h"
-#include "sets/con_poly_zono/private/priv.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -71,8 +71,8 @@ bool aux_same(const Interval &I, const Interval &J) {
 bool aux_nothing_left(const ConPolyZono &S, Interval part, const std::string &method,
                       int iterations) {
     for (int i = 0; i < iterations; ++i) {
-        const std::optional<Interval> cut =
-            priv_contract_poly(S.A(), S.b(), S.constraint_exponents(), part.dim(), method, part);
+        const std::optional<Interval> cut = methods::con_poly_zono_contraction().call(
+            method, S.A(), S.b(), S.constraint_exponents(), part);
         if (!cut) {
             return true;
         }

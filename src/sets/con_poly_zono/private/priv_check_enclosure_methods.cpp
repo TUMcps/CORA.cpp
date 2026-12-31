@@ -19,11 +19,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "sets/con_poly_zono/private/priv.h"
 
-#include <algorithm>
 #include <string>
-#include <vector>
 
 namespace cora::sets {
 
@@ -36,11 +35,8 @@ void priv_check_enclosure_methods(const std::string &method, const std::string &
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'all', 'extend' or 'linearize', got '" + method + "'");
     }
-    // 2. the known contractions of the factors
-    const std::vector<std::string> known = {"forwardBackward", "linearize", "polynomial",
-                                            "interval",        "all",       "none"};
-    // 3. the contraction is one of them
-    if (!(std::find(known.begin(), known.end(), contraction) != known.end())) {
+    // 2. no contraction, or one of the contractions of the factors
+    if (!(contraction == "none" || methods::con_poly_zono_contraction().has(contraction))) {
         CORA_FAIL(Error::wrong_value, "unknown contraction '" + contraction + "'");
     }
 }

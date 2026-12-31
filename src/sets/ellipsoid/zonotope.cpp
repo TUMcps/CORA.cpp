@@ -52,6 +52,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/ellipsoid/methods.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
 #include "sets/ellipsoid/private/priv_meet_held.h"
@@ -71,8 +72,7 @@ namespace {
 /// Raises if the inputs of Ellipsoid::zonotope are wrong.
 void aux_check_inputs(const Ellipsoid &self, const std::string &method,
                       const std::optional<int64_t> &number_of_generators, const Tensor &Q) {
-    if (!(method == "outer:box" || method == "outer:norm" || method == "outer:norm_bnd" ||
-          method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd")) {
+    if (!(methods::ellipsoid_zonotope().has(method) || method == "outer:norm_bnd")) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     if (!(!number_of_generators || *number_of_generators >= 1)) {
@@ -133,6 +133,30 @@ std::optional<NormScale> aux_scale(const std::string &method) {
 
 // ===========================================  MAIN  =========================================== //
 
+Zonotope priv_zonotope_by(const Ellipsoid &E, const std::string &method,
+                          std::optional<int64_t> number_of_generators) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. a root of the shape matrix, one generator per column
+    const Tensor R = aux_root(E);
+    const int64_t rank = R.shape().back();
+    // 2. how a norm method scales
+    const std::optional<NormScale> scale = aux_scale(method);
+    const int64_t m = number_of_generators.value_or(E.dim());
+    // 3. more or fewer generators than a box
+    if (rank > 0 && scale && m != rank) {
+        return Zonotope(E.q(), priv_norm_zonotope(R, m, *scale));
+    }
+    // 4. the box inside
+    if (method.rfind("inner", 0) == 0 && rank > 0) {
+        return Zonotope(E.q(), R.matrix_transpose() * (1.0 / std::sqrt(static_cast<double>(rank))));
+    }
+    // 5. the box around it
+    return aux_proved_box(E, R.matrix_transpose());
+}
+
+
 Zonotope Ellipsoid::zonotope(const std::string &method,
                              std::optional<int64_t> number_of_generators) const {
     // check inputs
@@ -142,22 +166,10 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
         priv_check_range({q_, Q_.abs().sqrt()});
     }
 
-    // 1. a root of the shape matrix, one generator per column
-    const Tensor R = aux_root(*this);
-    const int64_t rank = R.shape().back();
-    // 2. how a norm method scales
-    const std::optional<NormScale> scale = aux_scale(method);
-    const int64_t m = number_of_generators.value_or(dim());
-    // 3. more or fewer generators than a box
-    if (rank > 0 && scale && m != rank) {
-        return Zonotope(q_, priv_norm_zonotope(R, m, *scale));
-    }
-    // 4. the box inside
-    if (method.rfind("inner", 0) == 0 && rank > 0) {
-        return Zonotope(q_, R.matrix_transpose() * (1.0 / std::sqrt(static_cast<double>(rank))));
-    }
-    // 5. the box around it
-    return aux_proved_box(*this, R.matrix_transpose());
+    // 1. by the method of that name, of the library or an own one; a refused name raises there
+    const methods::Zonotopes &table = methods::ellipsoid_zonotope();
+    return table.has(method) ? table.call(method, *this, number_of_generators)
+                             : priv_zonotope_by(*this, method, number_of_generators);
 }
 
 } // namespace cora::sets

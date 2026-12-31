@@ -58,8 +58,8 @@ Owner aux_owner() { return Owner{typeid(void), "", "backend"}; }
 /// What the registry of the backends says about itself on the page help("register").
 RegistryDoc aux_doc() {
     return {"a backend of the tensors: their storage and arithmetic",
+            "  @cora.register(cora.backend, \"mine\")\n"
             "  class MyBackend(cora.ArrayApiBackend): ...\n"
-            "  cora.register_backend(\"mine\", MyBackend)\n"
             "  cora.backend(\"mine\")",
             "  struct MyBackend : Tensor::Backend { ... };\n"
             "  cora::register_backend<MyBackend>(\"mine\");\n"

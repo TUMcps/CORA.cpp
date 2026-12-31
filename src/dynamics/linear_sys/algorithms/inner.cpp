@@ -39,6 +39,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
@@ -95,6 +96,11 @@ ReachSet<> aux_time_points(const ReachProblem<> &problem, const Inner &alg, cons
 
 // ===========================================  MAIN  =========================================== //
 
+void Inner::validate_across() const {
+    // 1. the name is one of the table, the library's or an own one
+    sets::methods::zonotope_reduce_under_approx().require(reduction_technique);
+}
+
 void Inner::check(const LinearSys &, const ReachProblem<> &problem) const {
     // 1. the horizon holds a step
     if (!(problem.t_final >= time_step)) {
@@ -123,8 +129,12 @@ ReachSet<> Inner::run(const LinearSys &sys, const ReachProblem<> &problem) const
             ? std::optional<Zonotope>(problem.input_set->linear_map(M.T.matmul(*sys.B())))
             : std::nullopt;
     // 4. the sets at the step times
-    const ReachSet<> R = aux_time_points(problem, alg, M, TBU);
-    // 5. the outputs: the input and the noise at a time are free of those before
+    ReachSet<> R = aux_time_points(problem, alg, M, TBU);
+    // 5. an own reduction that they rest on
+    if (!sets::methods::zonotope_reduce_under_approx().has_built_in(reduction_technique)) {
+        R.trusted = reduction_technique;
+    }
+    // 6. the outputs: the input and the noise at a time are free of those before
     return sys.output_set(R, problem);
 }
 

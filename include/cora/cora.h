@@ -47,6 +47,8 @@
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/methods.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 // matrix sets (an interval matrix is an Interval)
 // tensors, backends, errors, settings, plotting and the CORALean oracle
@@ -56,6 +58,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
+#include "cora/global/methods.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/con_zonotope_programs.h"
 #include "cora/global/oracle/empty_set.h"

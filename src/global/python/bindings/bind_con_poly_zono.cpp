@@ -12,19 +12,23 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/methods.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_level_set/poly_level_set.h"
+#include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstddef>
@@ -215,6 +219,50 @@ Interval aux_interval(const ConPolyZono &S, const std::optional<std::string> &me
     return method ? S.interval(*method) : S.interval();
 }
 
+ConPolyZono aux_rescale_by(const ConPolyZono &S, const py::function &method) {
+    const auto given = given_method(sets::methods::con_poly_zono_contraction(), method);
+    return S.rescale(kGiven);
+}
+
+Zonotope aux_zonotope_by(const ConPolyZono &S, const py::function &method) {
+    const auto given = given_method(sets::methods::con_poly_zono_contraction(), method);
+    return S.zonotope(kGiven);
+}
+
+ConZonotope aux_con_zonotope_by(const ConPolyZono &S, const std::string &type,
+                                const py::function &method) {
+    const auto given = given_method(sets::methods::con_poly_zono_contraction(), method);
+    return S.con_zonotope(type, kGiven);
+}
+
+Polytope aux_polytope_by(const ConPolyZono &S, const std::string &type,
+                         const py::function &method) {
+    const auto given = given_method(sets::methods::con_poly_zono_contraction(), method);
+    return S.polytope(type, kGiven);
+}
+
+bool aux_is_empty_by(const ConPolyZono &S, const py::function &method, int iterations, int splits) {
+    const auto given = given_method(sets::methods::con_poly_zono_contraction(), method);
+    return S.is_empty_by_contraction(kGiven, iterations, splits);
+}
+
+Interval aux_interval_by(const ConPolyZono &S, const py::function &method) {
+    const auto given = given_method(sets::methods::con_poly_zono_interval(), method);
+    return S.interval(kGiven);
+}
+
+Ellipsoid aux_ellipsoid_by(const ConPolyZono &S, const py::function &method) {
+    const auto given = given_method(sets::methods::poly_zonotope_support_function(), method);
+    return S.ellipsoid(kGiven);
+}
+
+py::object aux_support_function_by(const ConPolyZono &S, const py::object &d,
+                                   const std::string &type, const py::function &method,
+                                   int splits) {
+    const auto given = given_method(sets::methods::con_poly_zono_support_function(), method);
+    return values(S.support_function(point_of(d, "the direction"), type, kGiven, splits));
+}
+
 } // namespace
 
 
@@ -308,7 +356,14 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("polytope", &ConPolyZono::polytope, py::arg("method") = "all",
              py::arg("contraction") = "linearize", docs::ConPolyZono_polytope)
         .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
-             docs::ConPolyZono_zonotope);
+             docs::ConPolyZono_zonotope)
+        .def("zonotope", &aux_zonotope_by, py::arg("method"), docs::ConPolyZono_zonotope)
+        .def("con_zonotope", &aux_con_zonotope_by, py::arg("method"), py::arg("contraction"),
+             docs::ConPolyZono_con_zonotope)
+        .def("polytope", &aux_polytope_by, py::arg("method"), py::arg("contraction"),
+             docs::ConPolyZono_polytope)
+        .def("interval", &aux_interval_by, py::arg("method"), docs::ConPolyZono_interval)
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), docs::ConPolyZono_ellipsoid);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -354,6 +409,7 @@ void bind_con_poly_zono(py::module_ &m) {
              docs::ConPolyZono_reduce_constraints)
         .def("rescale", &ConPolyZono::rescale, py::arg("method") = "forwardBackward",
              docs::ConPolyZono_rescale)
+        .def("rescale", &aux_rescale_by, py::arg("method"), docs::ConPolyZono_rescale)
         .def("split", &ConPolyZono::split, py::arg("dim"), py::arg("I") = py::none(),
              docs::ConPolyZono_split)
         .def("split_dep_factor", &ConPolyZono::split_dep_factor, py::arg("id"),
@@ -363,11 +419,16 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("is_empty_by_contraction", &ConPolyZono::is_empty_by_contraction,
              py::arg("method") = "linearize", py::arg("iterations") = 1, py::arg("splits") = 0,
              docs::ConPolyZono_is_empty_by_contraction)
+        .def("is_empty_by_contraction", &aux_is_empty_by, py::arg("method"),
+             py::arg("iterations") = 1, py::arg("splits") = 0,
+             docs::ConPolyZono_is_empty_by_contraction)
         .def("split_longest_gen", &ConPolyZono::split_longest_gen,
              docs::ConPolyZono_split_longest_gen)
         .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::ConPolyZono_support_function)
+        .def("support_function", &aux_support_function_by, py::arg("d"), py::arg("type"),
+             py::arg("method"), py::arg("splits") = 8, docs::ConPolyZono_support_function)
         .def("support_function_range", &aux_support_function_range, py::arg("d"),
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::ConPolyZono_support_function_range)

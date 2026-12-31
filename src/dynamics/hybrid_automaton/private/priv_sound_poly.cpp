@@ -63,6 +63,7 @@
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -388,8 +389,8 @@ std::string priv_sound_poly_refusal(const std::vector<Location> &locations,
 
 bool priv_takes_sound_poly(const std::vector<Location> &locations,
                            const HybridReachProblem &problem, const alg::HybridStandard &a) {
-    // 1. only a problem that asks for these steps
-    if (!aux_needed(locations, problem, a)) {
+    // 1. only a problem that asks for these steps, with Girard's reduction
+    if (sets::current_reduction_scope() != nullptr || !aux_needed(locations, problem, a)) {
         return false;
     }
     // 2. whose data they read and whose theorems cover it, else with a warning

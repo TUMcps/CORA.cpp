@@ -243,7 +243,7 @@ void aux_instants(const std::string &kind, const Set &X0) {
 template <class Set>
 void aux_cases(const std::string &kind, const Set &X0) {
     const auto compare = [&](const std::string &what, const std::vector<Bound> &bounds,
-                             VerifySplit split = {}) {
+                             const VerifySplit &split = {}) {
         return aux_compare(what + " " + kind, X0, bounds, split);
     };
     // one bound that holds, one that the first steps refuse, an unsafe set far away
@@ -268,9 +268,8 @@ void aux_cases(const std::string &kind, const Set &X0) {
         }
         ++split_seen;
         compare(at + " whole", bounds);
-        for (const VerifySplit::Rule rule :
-             {VerifySplit::Rule::sensitivity, VerifySplit::Rule::widest}) {
-            const std::string r = rule == VerifySplit::Rule::widest ? " widest" : " sens";
+        for (const std::string rule : {"sensitivity", "widest"}) {
+            const std::string r = rule == "widest" ? " widest" : " sens";
             if (compare(at + r + " depth 4", bounds, {.depth = 4, .rule = rule}) ==
                     Verdict::verified &&
                 !threaded) {

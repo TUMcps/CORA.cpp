@@ -60,6 +60,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -157,9 +158,8 @@ void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &phi, 
                       const std::string &method) {
     priv_check_strip(self.dim(), C, phi, y);
     // the methods, and which of them are supported
-    const bool known = method == "normGen" || method == "svd" || method == "radius" ||
-                       method == "alamo-FRad" || method == "alamo-volume" ||
-                       method == "wang-FRad" || method == "bravo";
+    const bool known = methods::zonotope_intersect_strip().has(method) || method == "svd" ||
+                       method == "radius" || method == "wang-FRad";
     if (!(known)) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
@@ -206,6 +206,28 @@ void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &phi, 
 
 // ===========================================  MAIN  =========================================== //
 
+Zonotope priv_strip_by(const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y,
+                       const std::string &method) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. "bravo" builds the zonotope itself; the others differ in the gain only
+    if (method == "bravo") {
+        if (C.shape()[0] > 1) {
+            warn(Warning::ignored_input, "'bravo' only uses the first strip");
+        }
+        return aux_bravo(Z, C, phi.expand_dims(-1), y.expand_dims(-1));
+    }
+    // 2. the gains run on columns (k, 1)
+    const Tensor phi_c = phi.expand_dims(-1);
+    // 3. zonotope: intersected with the strip by the gain of the method
+    const Tensor lambda = method == "normGen"        ? priv_gain_norm_gen(Z, C, phi_c)
+                          : method == "alamo-volume" ? priv_gain_alamo_volume(Z, C, phi_c)
+                                                     : aux_gain_alamo_frad(Z, C, phi_c);
+    return aux_from_lambda(Z, phi_c, C, y.expand_dims(-1), lambda);
+}
+
+
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                    const std::string &method) const {
     // check inputs
@@ -214,20 +236,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
         aux_check_inputs(*this, C, phi, y, method);
     }
 
-    // 1. "bravo" builds the zonotope itself; the others differ in the gain only
-    if (method == "bravo") {
-        if (C.shape()[0] > 1) {
-            warn(Warning::ignored_input, "'bravo' only uses the first strip");
-        }
-        return aux_bravo(*this, C, phi.expand_dims(-1), y.expand_dims(-1));
-    }
-    // 2. the gains run on columns (k, 1)
-    const Tensor phi_c = phi.expand_dims(-1);
-    // 3. zonotope: intersected with the strip by the gain of the method
-    const Tensor lambda = method == "normGen"        ? priv_gain_norm_gen(*this, C, phi_c)
-                          : method == "alamo-volume" ? priv_gain_alamo_volume(*this, C, phi_c)
-                                                     : aux_gain_alamo_frad(*this, C, phi_c);
-    return aux_from_lambda(*this, phi_c, C, y.expand_dims(-1), lambda);
+    // 1. by the method of that name, of the library or an own one
+    return methods::zonotope_intersect_strip().call(method, *this, C, phi, y);
 }
 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,

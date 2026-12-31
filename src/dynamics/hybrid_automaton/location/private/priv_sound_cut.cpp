@@ -43,6 +43,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/own_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/global/error.h"
@@ -345,7 +346,11 @@ std::string priv_sound_method_refusal(const alg::HybridStandard &a) {
     if (priv_maps_start(a.guard_intersect)) {
         return "guard_intersect maps the start set (hyperplane_map or pancake)";
     }
-    // 2. the option that cuts the sets
+    // 2. a method of the user
+    if (std::holds_alternative<alg::OwnGuard>(a.guard_intersect)) {
+        return "guard_intersect is an own method";
+    }
+    // 3. the option that cuts the sets
     return a.intersect_invariant ? "intersect_invariant is on" : "";
 }
 

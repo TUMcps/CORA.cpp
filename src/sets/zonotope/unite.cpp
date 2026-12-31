@@ -57,6 +57,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
@@ -134,8 +135,7 @@ Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
 void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const Interval *box,
                       const std::string &method, std::optional<int> order) {
     // the method and its options first, then the operands
-    if (!(method == "linprog" || method == "tedrake" || method == "iterative" ||
-          method == "althoff" || method == "parallelotope")) {
+    if (!(methods::zonotope_unite().has(method) || method == "tedrake" || method == "althoff")) {
         CORA_FAIL(Error::wrong_value, "the method must be linprog, tedrake, iterative, althoff or "
                                       "parallelotope, got '" +
                                           method + "'");
@@ -188,15 +188,17 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
     if (all.size() == 1) {
         return Z;
     }
-    const Zonotope R = method == "iterative"       ? aux_iterative(all, order)
-                       : method == "parallelotope" ? aux_parallelotope(all)
-                                                   : aux_linprog(all, order);
-    // checked: it is proved to hold every set
+    // the method of that name, of the library or an own one
+    return methods::zonotope_unite().call(method, all, order);
+}
+
+/// The sets that the union is proved to hold; none while the programs are not checked.
+std::vector<HeldSet> aux_held(const std::vector<Zonotope> &all) {
     std::vector<HeldSet> held;
     for (const Zonotope &S : linprog_checked() ? all : std::vector<Zonotope>{}) {
         held.push_back({priv_host_con_zonotope(ConZonotope(S))});
     }
-    return priv_proved_to_hold(R, held);
+    return held;
 }
 
 /// The entry points below forward here, so the checks run once; the point and the interval are
@@ -220,6 +222,20 @@ Zonotope aux_point(const Zonotope &Z, const Tensor &p, const std::string &method
 
 
 // ===========================================  MAIN  =========================================== //
+
+Zonotope priv_unite_by(const std::vector<Zonotope> &all, const std::string &method,
+                       std::optional<int> order) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the enclosure by the method
+    const Zonotope R = method == "iterative"       ? aux_iterative(all, order)
+                       : method == "parallelotope" ? aux_parallelotope(all)
+                                                   : aux_linprog(all, order);
+    // 2. checked: it is proved to hold every set
+    return priv_proved_to_hold(R, aux_held(all));
+}
+
 
 // The union with sets -----------------------------------------------------------------------------
 

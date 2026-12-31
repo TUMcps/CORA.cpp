@@ -1,7 +1,8 @@
 // guard_intersect - the variant of the guard intersections of HybridStandard
 //
 // The methods that intersect a guard with the reachable sets of a location: ZonoGirard (the
-// default), NondetGuard and ConZonotopeGuard.
+// default), NondetGuard, ConZonotopeGuard, PolytopeGuard, HyperplaneMap, Pancake, and OwnGuard for
+// a method of one's own.
 //
 // See also: hybrid_standard.h
 //
@@ -21,6 +22,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hyperplane_map.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/own_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/pancake.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
@@ -29,8 +31,8 @@
 
 namespace cora::dynamics::alg {
 /// The guard intersection methods.
-using GuardIntersect =
-    std::variant<ZonoGirard, NondetGuard, ConZonotopeGuard, PolytopeGuard, HyperplaneMap, Pancake>;
+using GuardIntersect = std::variant<ZonoGirard, NondetGuard, ConZonotopeGuard, PolytopeGuard,
+                                    HyperplaneMap, Pancake, OwnGuard>;
 
 } // namespace cora::dynamics::alg
 

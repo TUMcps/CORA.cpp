@@ -56,6 +56,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
+#include "cora/sets/polytope/methods.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/format.h"
 #include "global/tensor/derived.h"
@@ -64,6 +65,7 @@
 
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace cora::sets {
@@ -75,8 +77,7 @@ namespace {
 
 /// Raises if the method is refused.
 void aux_check_method(const std::string &method) {
-    if (method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
-        method == "approx") {
+    if (methods::polytope_contains().has(method)) {
         return;
     }
     CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
@@ -216,10 +217,50 @@ std::optional<bool> aux_by_rows(const Polytope &P, const ContSet &S, const std::
     return priv_contains_rows(priv_host_h(P.constraints()), inner, tol);
 }
 
+/// Whether P contains the set S by the method.
+bool aux_contains_set(const Polytope &P, const ContSet &S, const std::string &method, double tol) {
+    // a single polytope
+    aux_require_single(aux_like(P));
+    // the clear cases
+    if (const std::optional<bool> trivial = aux_trivial(P, S, method)) {
+        return *trivial;
+    }
+    // at tolerance 0 the rows are proven by the directed bounds of the set
+    if (tol == 0 && P.is_h_rep() && method != "exact:venum" && priv_takes_row_bounds(S)) {
+        return priv_rows_hold(priv_host_h(P.constraints()), S);
+    }
+    // up to rounding, halfspaces by the certified programs of their rows
+    if (const std::optional<bool> held = aux_by_rows(P, S, method, tol)) {
+        return *held;
+    }
+    // else by the form of the polytope, without a proof
+    return priv_contains_by_form(P, S, method == "exact:venum", method == "exact:polymax", tol);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+Mask priv_contains_by(const Polytope &P, const methods::PolytopeOperand &operand,
+                      const std::string &method, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. points: R^n holds every point, else their flags as rows
+    if (const Tensor *const *given = std::get_if<const Tensor *>(&operand)) {
+        const Tensor &p = **given;
+        const Shape batch = aux_batch(p);
+        if (priv_is_fullspace(P)) {
+            return Mask(p.full_like(batch, 1.0));
+        }
+        return Mask(aux_flags(P, p, tol).reshape(batch));
+    }
+    // 2. a set
+    const ContSet &S = *std::get<const ContSet *>(operand);
+    return {aux_contains_set(P, S, method, tol), aux_like(P)};
+}
+
 
 // Points ------------------------------------------------------------------------------------------
 
@@ -235,14 +276,8 @@ Mask Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     // 2. the tolerance, of finite data only; a point is held exactly unless the caller says else
     const Tol given = tol_arg || current_tolerance() ? tol_arg : Tol(0.0);
     const double tol = priv_finite_tol(given, aux_like(*this).dtype(), *this, p);
-    // 3. the shape of the flags: that of the points without their last axis
-    const Shape batch = aux_batch(p);
-    // 4. R^n holds every point
-    if (priv_is_fullspace(*this)) {
-        return Mask(p.full_like(batch, 1.0));
-    }
-    // 5. the flags of the points as rows, for a single polytope
-    return Mask(aux_flags(*this, p, tol).reshape(batch));
+    // 3. by the method of that name, of the library or an own one
+    return methods::polytope_contains().call(method, *this, &p, tol);
 }
 
 Mask Polytope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
@@ -265,22 +300,8 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
     // 2. the tolerance, of finite data only; a set is held exactly unless the caller says else
     const double tol =
         priv_finite_tol(tol_arg ? tol_arg : Tol(0.0), aux_like(*this).dtype(), *this, S);
-    // 3. a single polytope
-    aux_require_single(aux_like(*this));
-    // 4. the clear cases
-    if (const std::optional<bool> trivial = aux_trivial(*this, S, method)) {
-        return *trivial;
-    }
-    // 5. at tolerance 0 the rows are proven by the directed bounds of the set
-    if (tol == 0 && is_h_rep() && method != "exact:venum" && priv_takes_row_bounds(S)) {
-        return priv_rows_hold(priv_host_h(constraints()), S);
-    }
-    // 6. up to rounding, halfspaces by the certified programs of their rows
-    if (const std::optional<bool> held = aux_by_rows(*this, S, method, tol)) {
-        return *held;
-    }
-    // 7. else by the form of the polytope, without a proof
-    return priv_contains_by_form(*this, S, method == "exact:venum", method == "exact:polymax", tol);
+    // 3. by the method of that name, of the library or an own one
+    return methods::polytope_contains().call(method, *this, &S, tol);
 }
 
 } // namespace cora::sets

@@ -46,6 +46,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/con_zonotope/private/priv.h"
@@ -181,7 +182,7 @@ void aux_check_inputs(const Tensor &points, const Tensor &U) {
 void aux_check_inputs(const Tensor &points, const std::string &method) {
     aux_check_inputs(points);
     // the two methods
-    if (!(method == "maiga" || method == "stursberg")) {
+    if (!methods::zonotope_enclose_points().has(method)) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'maiga' or 'stursberg', got '" + method + "'");
     }
@@ -191,6 +192,21 @@ void aux_check_inputs(const Tensor &points, const std::string &method) {
 
 
 // ===========================================  MAIN  =========================================== //
+
+Zonotope priv_enclose_points_by(const Tensor &points, bool principal) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the algorithms run on columns (n, N)
+    const Tensor columns = points.matrix_transpose();
+    // 2. stursberg: the box in the frame of the principal axes of the cloud
+    if (principal) {
+        return aux_checked(aux_in_frame(columns, aux_principal_axes(columns)), points);
+    }
+    // 3. maiga: the compression of the cloud of least trace
+    return aux_checked(aux_least_trace(columns), points);
+}
+
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
     // check inputs
@@ -210,14 +226,8 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
         aux_check_inputs(points, method);
     }
 
-    // 1. the algorithms run on columns (n, N)
-    const Tensor columns = points.matrix_transpose();
-    // 2. stursberg: the box in the frame of the principal axes of the cloud
-    if (method == "stursberg") {
-        return aux_checked(aux_in_frame(columns, aux_principal_axes(columns)), points);
-    }
-    // 3. maiga: the compression of the cloud of least trace
-    return aux_checked(aux_least_trace(columns), points);
+    // 1. by the method of that name, of the library or an own one
+    return methods::zonotope_enclose_points().call(method, points);
 }
 
 } // namespace cora::sets

@@ -39,6 +39,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
@@ -109,11 +110,11 @@ Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) con
     // 2. what keeps the proven steps from reading the problem
     const char *obstacle =
         priv_standard_sound_obstacle(sys, *problem.initial_set, problem.input_set);
-    // 3. nothing: the proven steps
-    if (obstacle == nullptr) {
+    // 3. nothing, and Girard's reduction, which is part of them: the proven steps
+    if (obstacle == nullptr && current_reduction_scope() == nullptr) {
         return Steps<>(SoundSteps(sys, problem, alg));
     }
-    // 4. else the recurrence, which warns
+    // 4. else the recurrence, which warns of an obstacle
     return priv_standard_recurrence(sys, problem, alg, obstacle);
 }
 

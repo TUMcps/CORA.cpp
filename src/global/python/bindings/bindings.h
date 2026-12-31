@@ -78,6 +78,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <memory>
 #include <object.h>
 #include <optional>
 #include <set>
@@ -870,6 +871,8 @@ void bind_train(py::module_ &m);
 void bind_rl(py::module_ &m);
 #endif
 void bind_verify(py::module_ &m);
+void bind_verify_strategies(py::module_ &m);
+void bind_methods(py::module_ &m);
 void bind_plot(py::module_ &m);
 void bind_specification(py::module_ &m);
 void bind_stl_interval(py::module_ &m);
@@ -888,6 +891,20 @@ void bind_help(py::module_ &m);
 void bind_mcp(py::module_ &m);
 void bind_algorithms(py::module_ &m);
 void bind_display(py::module_ &m);
+
+/// A function of Python that the library keeps: freed with the GIL held, or left alone once the
+/// interpreter is gone.
+inline std::shared_ptr<py::object> kept_function(const py::object &f) {
+    return {new py::object(f), [](py::object *o) {
+                if (!cora::python::python_alive()) {
+                    o->release();
+                    delete o;
+                    return;
+                }
+                py::gil_scoped_acquire gil;
+                delete o;
+            }};
+}
 
 /// Refuses bool(result): a result object is no verdict, and an object without a truth value counts
 /// as true, also one that says "violated". `ask` names the members to read instead.

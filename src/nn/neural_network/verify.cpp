@@ -68,6 +68,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::nn {
@@ -317,6 +318,14 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
     }
 }
 
+/// The result with the bounding in `trusted` if an "unsat" stands on an own bounding alone.
+NnVerifyResult aux_with_trust(NnVerifyResult result, const std::string &bounding) {
+    if (result.status == "unsat" && priv_is_own_bounding(bounding)) {
+        result.trusted = bounding;
+    }
+    return result;
+}
+
 } // namespace
 
 
@@ -351,8 +360,8 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
         result.fallbacks.push_back(
             {"outward rounding", "rounding to nearest with a margin", problem.not_outward});
     }
-    // 7. the result
-    return result;
+    // 7. the result, with the own bounding that alone stands for an "unsat"
+    return aux_with_trust(std::move(result), options.bounding_method);
 }
 
 } // namespace cora::nn

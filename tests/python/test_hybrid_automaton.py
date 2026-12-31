@@ -64,6 +64,37 @@ class HybridAutomaton(unittest.TestCase):
             self.assertLessEqual(lo, math.sqrt(2 / G))
             self.assertGreaterEqual(hi, math.sqrt(2 * 1.2 / G))
 
+    def test_an_own_guard_intersection(self):
+        # the box of all sets, and what the method is given
+        HA, seen = ball(), []
+
+        def whole(sets, guard, crossing):
+            seen.append((len(sets), guard.dim, crossing.location.name, crossing.input.dim))
+            box = sets[0].interval()
+            for S in sets[1:]:
+                box = box.unite(S.interval())
+            return box.zonotope()
+        options = {"t_final": 0.6, "time_step": 0.01, "flow": STANDARD}
+        # 1. by its name and as the function itself, not proven, with the name in the result
+        cora.register(cora.dynamics.HybridAutomaton.reach, "whole_box", argument="guard_intersect",
+                      replace=True)(whole)
+        named = HA.reach(DROP, guard_intersect="whole_box", **options)
+        given = HA.reach(DROP, guard_intersect=whole, **options)
+        self.assertEqual((named.proven, named.trusted), (False, "whole_box"))
+        self.assertEqual((given.proven, given.trusted), (False, "whole"))
+        self.assertTrue(seen)
+        # 2. the box holds what the cut of the library holds
+        usual = HA.reach(DROP, guard_intersect="nondet_guard", **options)
+        self.assertEqual(usual.trusted, "")
+        inner, outer = (R.branches[1].time_point[0].interval() for R in (usual, named))
+        self.assertTrue(np.all(outer.inf <= inner.inf + 1e-9) and np.all(inner.sup <= outer.sup + 1e-9))
+        # 3. no set: no jump; a wrong result and an unknown name are refused
+        self.assertEqual(len(HA.reach(DROP, guard_intersect=lambda sets, guard: None, **options).branches), 1)
+        line = cora.sets.Interval([0.0], [1.0])
+        for wrong in (lambda sets, guard: 3, lambda sets, guard: line, "wohle_box"):
+            with self.assertRaises(cora.errors.WrongValue):
+                HA.reach(DROP, guard_intersect=wrong, **options)
+
     def test_the_options_of_the_maps_and_the_cut_by_the_invariant(self):
         HA = ball()
         options = {"t_final": 0.6, "time_step": 0.01, "flow": STANDARD}

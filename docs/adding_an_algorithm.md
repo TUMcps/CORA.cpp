@@ -60,9 +60,10 @@ Register a function with the operation it is for. Its parameters after `(sys, pr
 options:
 
 ```python
-from cora.dynamics import LinearSys, Option, ReachSet, TimeStep, register_algorithm
+import cora
+from cora.dynamics import LinearSys, Option, ReachSet, TimeStep
 
-@register_algorithm(LinearSys.reach, "my_euler")
+@cora.register(LinearSys.reach, "my_euler")
 def my_euler(sys, problem, time_step: TimeStep = 0.1, damping: float = Option(0.5, min=0, max=1),
              steps_per_set: int = 1):
     """Euler steps of the zonotope (no error term)."""
@@ -73,7 +74,7 @@ R = sys.reach(problem, my_euler(time_step=0.05))          # the typed form
 R = sys.reach(problem, "my_euler", {"time_step": 0.05})   # by name
 ```
 
-`register_algorithm` returns the algorithm. Calling it with options (`my_euler(time_step=0.05)`)
+`cora.register` returns the algorithm. Calling it with options (`my_euler(time_step=0.05)`)
 checks them and gives the object that the operation takes. The options are checked before your
 function runs, in both forms:
 

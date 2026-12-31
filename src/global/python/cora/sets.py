@@ -3,7 +3,8 @@
 Every set class and the operations on sets live here: `Zonotope`, `Interval`, `Polytope`, ... and
 `plus`, `contains`, `intersect`, `unite`, `cart_prod`, `convex_hull`, `is_intersecting`, `isequal`,
 `generate_random`. A set class is immutable. A Python subclass of `ContSet` and a pair registered
-with `register_binary` work like the built-in ones.
+with `register_binary` work like the built-in ones; `cora.register` names an own method, such as an
+order reduction.
 
     from cora import Tensor
     from cora.sets import Zonotope, contains
@@ -63,6 +64,7 @@ __all__ = [
     "binary_pairs", "cart_prod", "contains", "convex_hull", "generate_random", "intersect",
     "is_intersecting", "isequal", "plus", "register_binary", "unite",
 ]
+
 
 adopt(__name__)
 

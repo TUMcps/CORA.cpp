@@ -512,9 +512,9 @@ class Zonotope : public ContSet {
     /// Girard's method: the longest generators stay, the others become a box. Not a batch.
     Zonotope reduce(int order = 1) const;
 
-    /// The reduction by the method of that name (girard, pca, methA, scott, ..., see reduce_<name>
-    /// and reduce.cpp; "approxdep_" is ignored) to `order` generators per dimension; for "adaptive"
-    /// the order is the share diag_percent. Not a batch.
+    /// The reduction by the method of that name (see choices("Zonotope.reduce", "method")) to
+    /// `order` generators per dimension; for "adaptive" the order is the share diag_percent. Not a
+    /// batch.
     Zonotope reduce(const std::string &method, double order = 1,
                     std::optional<int> filter_length1 = std::nullopt,
                     std::optional<int> filter_length2 = std::nullopt, int option = 1) const;

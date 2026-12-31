@@ -49,6 +49,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
@@ -130,7 +131,7 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, const std::strin
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
     }
-    if (!(method == "conZonotope" || method == "averaging")) {
+    if (!methods::zonotope_intersect().has(method)) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'conZonotope' or 'averaging', got '" + method + "'");
     }
@@ -139,7 +140,7 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, const std::strin
 /// Raises if the inputs of Zonotope::intersect are wrong.
 void aux_check_inputs(const Zonotope &self, const Interval &I, const std::string &method) {
     priv_check_box(self, I, "intersect");
-    if (!(method == "conZonotope" || method == "averaging")) {
+    if (!methods::zonotope_intersect().has(method)) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'conZonotope' or 'averaging', got '" + method + "'");
     }
@@ -150,6 +151,15 @@ void aux_check_inputs(const Zonotope &self, const Interval &I, const std::string
 
 // ===========================================  MAIN  =========================================== //
 
+Zonotope priv_intersect_by(const Zonotope &Z1, const Zonotope &Z2, const std::string &method) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. intersection by the method
+    return aux_checked(aux_intersect(Z1, Z2, method), Z1, Z2);
+}
+
+
 Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) const {
     // check inputs
     InputChecks checks;
@@ -158,7 +168,7 @@ Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) cons
     }
 
     // 1. intersection by the method
-    return aux_checked(aux_intersect(*this, Z2, method), *this, Z2);
+    return methods::zonotope_intersect().call(method, *this, Z2);
 }
 
 Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const {
@@ -170,7 +180,7 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
 
     // 1. the interval as a zonotope is intersected with this one by the method
     const Zonotope Z2 = I.zonotope();
-    return aux_checked(aux_intersect(*this, Z2, method), *this, Z2);
+    return methods::zonotope_intersect().call(method, *this, Z2);
 }
 
 } // namespace cora::sets

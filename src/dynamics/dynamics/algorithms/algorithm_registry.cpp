@@ -64,7 +64,7 @@ thread_local bool registering_built_ins = false;
 /// What the registry of the algorithms says about itself on the page help("register").
 RegistryDoc aux_doc() {
     return {"an algorithm of reach, simulate, verify, identify or conform",
-            "  @cora.dynamics.register_algorithm(LinearSys.reach, \"my_euler\")\n"
+            "  @cora.register(LinearSys.reach, \"my_euler\")\n"
             "  def my_euler(sys, problem, time_step: TimeStep = 0.01): ...\n"
             "  R = sys.reach(problem, my_euler(time_step=0.1))",
             "  struct MyEuler { double time_step = 0.01; ...fields(), run(sys, problem) };\n"

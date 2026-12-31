@@ -21,7 +21,10 @@
 #include "cora/global/semidefprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/ellipsoid/methods.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include <optional>
 
 #include <functional>
 #include <string>
@@ -228,6 +231,17 @@ Ellipsoid priv_max_volume(const Tensor &A, const Tensor &b, const HullFrame &fra
 /// The ellipsoid of least volume of the family sum_i Q_i / lambda_i, sum_i lambda_i = 1, that
 /// contains the Minkowski sum of the nonempty ellipsoids.
 Ellipsoid priv_plus_ellipsoid_oa(const std::vector<Ellipsoid> &list);
+
+/// Ellipsoid::enclose_points by the method of the library.
+Ellipsoid priv_enclose_points_by(const Tensor &points_rows, const std::string &method);
+
+/// Ellipsoid::zonotope by the method of the library.
+Zonotope priv_zonotope_by(const Ellipsoid &E, const std::string &method,
+                          std::optional<int64_t> number_of_generators);
+
+/// The sum of an ellipsoid and a list of them by the method of the library (plus.cpp).
+Ellipsoid priv_plus_by(const Ellipsoid &self, const std::vector<Ellipsoid> &list,
+                       const std::string &method, const Tensor &L);
 
 } // namespace cora::sets
 
