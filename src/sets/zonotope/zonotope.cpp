@@ -53,6 +53,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_flat.h"
 
 #include <cstdint>
 #include <string>
@@ -111,6 +112,15 @@ void aux_check_inputs(const Tensor &c_, const Tensor &G_, int64_t elem_rank_) {
 Zonotope::Zonotope(Tensor c, Tensor G) : Zonotope(std::move(c), std::move(G), 1) {}
 
 Zonotope Zonotope::matrix(Tensor C, Tensor G) { return {std::move(C), std::move(G), 2}; }
+
+Zonotope Zonotope::tensor(const Tensor &C, const Tensor &G, const Shape &shape) {
+    // 1. matrices have an algebra of their own
+    if (shape.size() == 2) {
+        return matrix(C, G);
+    }
+    // 2. the vectors of the entries, which remember the shape
+    return with_tensor_shape(Zonotope(priv_flat(C, shape), priv_flat(G, shape)), shape);
+}
 
 Zonotope::Zonotope(Tensor c, Tensor G, int64_t elem_rank)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), elem_rank_(elem_rank) {

@@ -46,6 +46,7 @@
 #include "global/format.h"
 #include "sets/con_zonotope/private/priv.h"
 
+#include <optional>
 #include <string>
 
 namespace cora::sets {
@@ -62,7 +63,9 @@ ConZonotope aux_sum(const ConZonotope &cz, const ConZonotope &S) {
         priv_check_pair(cz, S, true);
     }
 
-    return priv_minkowski_sum(cz, S);
+    ConZonotope sum = with_shape_of(priv_minkowski_sum(cz, S), S);
+    sum.share_tensor_shape(cz);
+    return sum;
 }
 
 
@@ -82,13 +85,26 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &v) {
 
 // ===========================================  MAIN  =========================================== //
 
-ConZonotope ConZonotope::plus(const ConZonotope &S) const { return aux_sum(*this, S); }
+ConZonotope ConZonotope::plus(const ConZonotope &S) const {
+    // 1. tensors of two shapes: the elements broadcast, each generator as a whole
+    if (const std::optional<Shape> full = broadcast_shape(S)) {
+        const auto wide = [&full](const ConZonotope &cz) {
+            return with_tensor_shape(ConZonotope(cz.broadcast_elements(cz.c_, *full),
+                                                 cz.broadcast_elements(cz.G_, *full), cz.F_),
+                                     *full);
+        };
+        return aux_sum(wide(*this), wide(S));
+    }
+    // 2. the sum
+    return aux_sum(*this, S);
+}
 
-ConZonotope ConZonotope::plus(const Zonotope &Z) const { return aux_sum(*this, ConZonotope(Z)); }
+ConZonotope ConZonotope::plus(const Zonotope &Z) const { return plus(ConZonotope(Z)); }
 
-ConZonotope ConZonotope::plus(const Interval &I) const { return aux_sum(*this, ConZonotope(I)); }
+ConZonotope ConZonotope::plus(const Interval &I) const { return plus(ConZonotope(I)); }
 
-ConZonotope ConZonotope::plus(const Tensor &v) const {
+ConZonotope ConZonotope::plus(const Tensor &p) const {
+    const Tensor v = broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -96,7 +112,7 @@ ConZonotope ConZonotope::plus(const Tensor &v) const {
     }
 
     // 1. the sum
-    return {c_ + v, G_, F_};
+    return with_shape_of(ConZonotope(c_ + v, G_, F_), *this);
 }
 
 Set ConZonotope::translate_impl(const Tensor &v) const { return plus(v); }

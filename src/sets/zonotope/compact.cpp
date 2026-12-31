@@ -168,10 +168,10 @@ Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol
     }
     // 4. zeros: drop the zero generators
     if (method == "zeros") {
-        return aux_compact_zeros(*this, tol);
+        return with_shape_of(aux_compact_zeros(*this, tol), *this);
     }
     // 5. all: merge parallel generators, on columns
-    return {c_, aux_delete_aligned(G_, tol).matrix_transpose()};
+    return with_shape_of(Zonotope(c_, aux_delete_aligned(G_, tol).matrix_transpose()), *this);
 }
 
 std::optional<std::vector<std::string>> Zonotope::compact_methods_impl() const {

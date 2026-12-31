@@ -47,7 +47,7 @@ Record ConZonotope::record_impl() const {
     const bool batch = c_.ndim() > 1;
     // 2. result: center, generators and the constraints (if any); MATLAB's generators as columns
     return Record{.type = "ConZonotope",
-                  .summary = "dimension " + std::to_string(dim()) + ", " +
+                  .summary = "dimension " + std::to_string(dim()) + shape_note() + ", " +
                              counted(nr_generators(), "generator") + ", " +
                              counted(q, "constraint") + batch_text(c_.shape(), 1),
                   .fields = {{"c", c_},

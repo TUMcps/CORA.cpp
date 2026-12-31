@@ -378,6 +378,16 @@ bool aux_is_poly_layer(Activation activation, const std::vector<int> &orders,
            *std::max_element(orders.begin(), orders.end()) > 1;
 }
 
+/// The linear map of a layer on the columns of M (in, h): its matrix, or a convolution and a gather
+/// on the columns as a batch of inputs, never as a matrix.
+Tensor aux_map(const Layer &layer, const Tensor &M) {
+    if (!layer.plan) {
+        return layer.W.matmul(M);
+    }
+    return M.shape()[1] == 0 ? M.zeros_like({layer.outputs(), 0})
+                             : layer.rows(M.matrix_transpose()).matrix_transpose();
+}
+
 /// The layers of the network on the rows: an exact map, then the line and the error of the
 /// activation. keep_zero keeps the (zero) generator of a neuron without error. errors, if given,
 /// receives per layer the radius of each neuron's error (empty for the identity).
@@ -385,22 +395,17 @@ Rows aux_layers(const std::vector<Layer> &layers, const std::vector<Activation> 
                 Rows r, bool errors_in_gi, bool keep_zero, const NnOptions &options,
                 std::vector<std::vector<double>> *errors = nullptr) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
-        // a set goes through a chain of matrices only (a convolution, a graph: points or verify)
-        if (layers[k].plan) {
-            CORA_FAIL(Error::not_supported,
-                      "layer " + std::to_string(k) +
-                          " is a convolution or a gather; sets take matrices (Layer::dense)");
-        }
+        // a set goes through a chain only (a graph: points or verify)
         if (layers[k].source != int64_t(k) - 1 || !layers[k].residuals.empty()) {
             CORA_FAIL(Error::not_supported,
                       "layer " + std::to_string(k) +
                           " reads another layer than the one before; sets take a chain");
         }
-        r.c = layers[k].W.matmul(r.c) + layers[k].b.expand_dims(-1);
-        r.G = layers[k].W.matmul(r.G);
-        r.GI = layers[k].W.matmul(r.GI);
+        r.c = aux_map(layers[k], r.c) + layers[k].b.expand_dims(-1);
+        r.G = aux_map(layers[k], r.G);
+        r.GI = aux_map(layers[k], r.GI);
         // a layer of order k goes neuron by neuron on tracked rows
-        const std::vector<int> orders = aux_orders(options, k, layers[k].W.shape()[0]);
+        const std::vector<int> orders = aux_orders(options, k, layers[k].outputs());
         if (r.track && aux_is_poly_layer(activations[k], orders, options)) {
             std::vector<double> d;
             priv_layer_poly(r, activations[k], orders, errors_in_gi, options, &d);
@@ -525,6 +530,12 @@ void aux_check_inputs(const NeuralNetwork &self, const Zonotope &X, const NnOpti
         CORA_FAIL(Error::dimension_mismatch, "the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
+    }
+    if (const Shape s = X.tensor_shape(), in = self.input_shape();
+        s.size() > 1 && in.size() > 1 && !(s == in)) {
+        CORA_FAIL(Error::dimension_mismatch, "the elements of the set have the shape " +
+                                                 shape_text(s) + ", the network takes " +
+                                                 shape_text(in));
     }
     if (!(options.poly_method == PolyMethod::singh ||
           options.poly_method == PolyMethod::regression)) {
@@ -795,7 +806,8 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
         priv_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
     // 3. the output set
-    return Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose());
+    return with_tensor_shape(Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose()),
+                             pairs_.layers.back().shape(true));
 }
 
 Zonotope NeuralNetwork::evaluate_with_input(const Zonotope &X, const NnOptions &options) const {

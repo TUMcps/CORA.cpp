@@ -37,6 +37,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_shaped_product.h"
 
 #include <cstdint>
 #include <string>
@@ -47,10 +48,22 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// M X, or X M, for every element X of a zonotope of tensors.
+Zonotope aux_shaped(const Zonotope &Z, const Tensor &M, bool right) {
+    const auto [c, shape] = priv_shaped_product(Z, M, Z.center(), false, right);
+    const Tensor G = priv_shaped_product(Z, M, Z.generators(), true, right).first;
+    return with_tensor_shape(Zonotope(c, G), shape);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, const Tensor &M) {
+    if (!self.tensor_shape().empty()) {
+        return priv_check_shaped_product(self, M, false);
+    }
     const int64_t inner = elem_rank == 1 ? self.dim() : c.size(-2);
     if (!(M.shape().size() >= 2 && M.shape().back() == inner)) {
         CORA_FAIL(Error::dimension_mismatch,
@@ -64,7 +77,10 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, 
 }
 
 /// Raises if the inputs of Zonotope::matmul_right are wrong.
-void aux_check_inputs(const Tensor &M, const Tensor &c, int64_t elem_rank) {
+void aux_check_inputs(const Tensor &M, const Zonotope &self, const Tensor &c, int64_t elem_rank) {
+    if (!self.tensor_shape().empty()) {
+        return priv_check_shaped_product(self, M, true);
+    }
     if (!(M.shape().size() >= 2 && M.size(-2) == c.size(-1) && elem_rank <= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the matrix needs " + std::to_string(c.size(-1)) +
@@ -101,9 +117,13 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     if (elem_rank_ == 2) {
         return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
     }
-    // 2. center and generators mapped
+    // 2. tensors: M X for every element X, as NumPy's matmul
+    if (!tensor_shape().empty()) {
+        return aux_shaped(*this, M, false);
+    }
+    // 3. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
-    // 3. zonotope
+    // 4. zonotope
     return {std::move(c), std::move(G)};
 }
 
@@ -111,16 +131,20 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(M, c_, elem_rank_);
+        aux_check_inputs(M, *this, c_, elem_rank_);
     }
 
     // 1. matrix zonotope: X M for every matrix X
     if (elem_rank_ == 2) {
         return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
     }
-    // 2. x M = M' x for every point x
+    // 2. tensors: X M for every element X
+    if (!tensor_shape().empty()) {
+        return aux_shaped(*this, M, true);
+    }
+    // 3. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
-    // 3. zonotope
+    // 4. zonotope
     return {std::move(c), std::move(G)};
 }
 

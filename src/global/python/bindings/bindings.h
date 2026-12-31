@@ -92,6 +92,9 @@ namespace py = pybind11;
 
 namespace cora::python {
 
+/// The shape of the elements of a set, (3, 32, 32); None for vectors.
+using ElemShape = std::optional<std::vector<int64_t>>;
+
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
 /// A C++ scope as a Python context manager: entered by `with`, left at its end.

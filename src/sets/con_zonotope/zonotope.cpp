@@ -189,12 +189,12 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
 
     // 1. no constraint: the zonotope as it is
     if (A().shape()[A().ndim() - 2] == 0) {
-        return Zonotope(c_, G_);
+        return with_shape_of(Zonotope(c_, G_), *this);
     }
     // 2. a set without points has no zonotope
     aux_require_points(*this);
     // 3. by the method of that name, of the library or an own one
-    return methods::con_zonotope_zonotope().call(method, *this);
+    return with_shape_of(methods::con_zonotope_zonotope().call(method, *this), *this);
 }
 
 } // namespace cora::sets

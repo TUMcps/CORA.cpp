@@ -85,7 +85,9 @@ Zonotope operator+(const Interval &I, const Zonotope &Z) { return Z.plus(I); }
 // Reviewed:      ---
 
 /// The zonotope Z scaled by the number s.
-Zonotope operator*(double s, const Zonotope &Z) { return {Z.c_ * s, Z.G_ * s, Z.elem_rank_}; }
+Zonotope operator*(double s, const Zonotope &Z) {
+    return with_shape_of(Zonotope(Z.c_ * s, Z.G_ * s, Z.elem_rank_), Z);
+}
 
 
 // ========================================  operator-  ======================================= //
@@ -95,7 +97,9 @@ Zonotope operator*(double s, const Zonotope &Z) { return {Z.c_ * s, Z.G_ * s, Z.
 // Reviewed:      ---
 
 /// -Z: centre and generators negated, like ContSet::uminus.
-Zonotope operator-(const Zonotope &Z) { return {Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_}; }
+Zonotope operator-(const Zonotope &Z) {
+    return with_shape_of(Zonotope(Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_), Z);
+}
 
 } // namespace cora::sets
 

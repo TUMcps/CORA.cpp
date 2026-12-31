@@ -110,7 +110,8 @@ void aux_check_inputs(const Interval &self, const std::string &method, const Tol
 
 // ===========================================  MAIN  =========================================== //
 
-Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
+Mask Interval::contains(const Tensor &points, Tol tol_arg) const {
+    const Tensor p = flattened(points); // points with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -133,7 +134,8 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
     return Mask(priv_all_entries(inside, *this).minimum(priv_present(*this)));
 }
 
-Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) const {
+Mask Interval::contains(const Tensor &points, const std::string &method, Tol tol) const {
+    const Tensor p = flattened(points); // points with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

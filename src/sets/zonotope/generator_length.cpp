@@ -34,7 +34,11 @@ Tensor Zonotope::generator_length() const {
     // check inputs
     InputChecks checks;
 
-    // 1. a row (..., 1, m): one length per generator
+    // 1. a matrix zonotope by the entries of its matrices
+    if (elem_rank_ == 2) {
+        return stacked().generator_length();
+    }
+    // 2. a row (..., 1, m): one length per generator
     return G_.vector_norm(Tensor::Norm::two, -1).expand_dims(-2);
 }
 

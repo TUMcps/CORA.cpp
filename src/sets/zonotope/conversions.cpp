@@ -65,12 +65,14 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-Zonotope::Zonotope(const Interval &I) : Zonotope(I.zonotope()) {}
+Zonotope::Zonotope(const Interval &I) : Zonotope(I.zonotope()) { share_tensor_shape(I); }
 
 Zonotope::Zonotope(const Capsule &C) : Zonotope(C.zonotope()) {}
 
 Zonotope::Zonotope(const ConZonotope &cz, const std::string &method)
-    : Zonotope(cz.zonotope(method)) {}
+    : Zonotope(cz.zonotope(method)) {
+    share_tensor_shape(cz);
+}
 
 Zonotope::Zonotope(const Ellipsoid &E, const std::string &method) : Zonotope(E.zonotope(method)) {}
 

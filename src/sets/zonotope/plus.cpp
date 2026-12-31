@@ -41,6 +41,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace cora::sets {
@@ -65,6 +66,12 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
         }
     }
     return true;
+}
+
+
+/// The zonotope of the center c and the generators G as vectors, for elements of the shape.
+Zonotope aux_broadcast(const Tensor &c, const Tensor &G, const Shape &shape) {
+    return with_tensor_shape(Zonotope(c, G), shape);
 }
 
 
@@ -104,6 +111,12 @@ void aux_check_inputs(const Zonotope &self, const Tensor &v) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::plus(const Zonotope &Z2) const {
+    // tensors of two shapes: the elements broadcast, each generator as a whole
+    if (const std::optional<Shape> full = broadcast_shape(Z2)) {
+        return aux_broadcast(broadcast_elements(c_, *full), broadcast_elements(G_, *full), *full)
+            .plus(aux_broadcast(Z2.broadcast_elements(Z2.c_, *full),
+                                Z2.broadcast_elements(Z2.G_, *full), *full));
+    }
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -126,10 +139,16 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
         return G.shape() == s ? G : G.broadcast_to(s);
     };
     // 4. zonotope: the generators of both
-    return {c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_};
+    Zonotope S(c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_);
+    S.share_tensor_shape(Z2);
+    return with_shape_of(std::move(S), *this);
 }
 
 Zonotope Zonotope::plus(const Interval &I) const {
+    // tensors of two shapes: the interval as a zonotope, whose generators broadcast
+    if (broadcast_shape(I)) {
+        return plus(I.zonotope());
+    }
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -137,12 +156,15 @@ Zonotope Zonotope::plus(const Interval &I) const {
     }
 
     // 1. the interval as a zonotope: its center, and its radius as one generator per axis
-    return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
+    Zonotope S(c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2));
+    S.share_tensor_shape(I);
+    return with_shape_of(std::move(S), *this);
 }
 
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
-Zonotope Zonotope::plus(const Tensor &v) const {
+Zonotope Zonotope::plus(const Tensor &p) const {
+    const Tensor v = broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -150,7 +172,7 @@ Zonotope Zonotope::plus(const Tensor &v) const {
     }
 
     // 1. zonotope: shifted center
-    return {c_ + v, G_, elem_rank_};
+    return with_shape_of(Zonotope(c_ + v, G_, elem_rank_), *this);
 }
 
 } // namespace cora::sets

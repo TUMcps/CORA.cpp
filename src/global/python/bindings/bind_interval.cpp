@@ -50,7 +50,11 @@ std::vector<Interval> intervals_of(const py::list &items) {
 }
 
 /// A Interval from Python arguments.
-auto aux_from_bounds(const Array &inf, const Array &sup) {
+auto aux_from_bounds(const Array &inf, const Array &sup, const ElemShape &elem_shape) {
+    if (elem_shape) {
+        return Interval::tensor(given(tensor_of(inf, "inf"), "inf"),
+                                given(tensor_of(sup, "sup"), "sup"), *elem_shape);
+    }
     // an interval from its bounds
     return Interval(given(point_of(inf, "inf"), "inf"), given(point_of(sup, "sup"), "sup"));
 }
@@ -326,7 +330,9 @@ Interval aux_getitem(const Interval &I, const py::object &key) {
     return I.take(aux_positions(key, I.inf().size(first)), first);
 }
 /// Interval `elem_shape` for Python.
-std::vector<int64_t> aux_elem_shape(const Interval &I) { return I.elem_shape(); }
+std::vector<int64_t> aux_elem_shape(const Interval &I) {
+    return I.tensor_shape().empty() ? I.elem_shape() : I.tensor_shape();
+}
 
 /// Interval `reshape` for Python.
 Interval aux_reshape(const Interval &I, const std::vector<int64_t> &shape) {
@@ -344,16 +350,17 @@ void bind_interval(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init(&aux_from_bounds), py::arg("inf"), py::arg("sup"), docs::Interval_Interval)
+    cls.def(py::init(&aux_from_bounds), py::arg("inf"), py::arg("sup"),
+            py::arg("elem_shape") = py::none(), docs::Interval_Interval)
         .def_static("matrix", &aux_matrix, py::arg("inf"), py::arg("sup"), docs::Interval_matrix);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
     cls.def_property_readonly(
-           "inf", [](const Interval &I) { return values(I.inf()); }, docs::Interval_inf)
+           "inf", [](const Interval &I) { return values(I.shaped(I.inf())); }, docs::Interval_inf)
         .def_property_readonly(
-            "sup", [](const Interval &I) { return values(I.sup()); }, docs::Interval_sup)
+            "sup", [](const Interval &I) { return values(I.shaped(I.sup())); }, docs::Interval_sup)
         .def_property_readonly(
             "empty_mask",
             [](const Interval &I) { return empty_mask_array(I.empty_mask(), I.batch_shape()); },
@@ -362,6 +369,13 @@ void bind_interval(py::module_ &m) {
 
 
     // Conversions ---------------------------------------------------------------------------------
+
+    cls.def(
+        "with_elem_shape",
+        [](const Interval &S, const std::vector<int64_t> &shape) {
+            return with_tensor_shape(S, shape);
+        },
+        py::arg("shape"), docs::with_tensor_shape);
 
     cls.def("capsule", &Interval::capsule, docs::Interval_capsule)
         .def("con_poly_zono", &Interval::con_poly_zono, docs::Interval_con_poly_zono)

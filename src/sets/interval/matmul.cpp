@@ -39,6 +39,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_shaped_product.h"
 #include "sets/interval/private/priv_matmul.h"
 #include "sets/interval/private/priv_times.h"
 
@@ -53,6 +54,9 @@ namespace {
 
 /// Raises if the inputs of Interval::matmul are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &M) {
+    if (!self.tensor_shape().empty()) {
+        return priv_check_shaped_product(self, M, true);
+    }
     if (!(M.ndim() >= 2 && M.size(-2) == self.dim(2))) {
         CORA_FAIL(Error::dimension_mismatch, "the matrix needs " + std::to_string(self.dim(2)) +
                                                  " rows, got the shape " + shape_text(M.shape()));
@@ -95,9 +99,16 @@ Interval Interval::matmul(const Tensor &M) const {
         aux_check_inputs(*this, M);
     }
 
-    // 1. the product with the matrix
+    // 1. tensors: X M for every element X, as NumPy's matmul
+    if (!tensor_shape().empty()) {
+        const auto [l, u] = Tensor::interval_matmul(shaped(inf_), shaped(sup_), M);
+        const auto [low, high] = priv_real_ends(l, u);
+        const auto [flat, shape] = priv_flat_like(*this, low);
+        return with_tensor_shape(Interval(flat, priv_flat_like(*this, high).first), shape);
+    }
+    // 2. the product with the matrix
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
-    // 2. the interval
+    // 3. the interval
     const auto [low, high] = priv_real_ends(lo, hi);
     return from_matrix_bounds(low, high);
 }

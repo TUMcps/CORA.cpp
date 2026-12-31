@@ -196,7 +196,7 @@ ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
     }
 
     // 1. the intersection
-    return aux_intersection(*this, S);
+    return with_shape_of(aux_intersection(*this, S), *this);
 }
 
 // a zonotope and an interval enter as constrained zonotopes without constraints
@@ -210,7 +210,7 @@ ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
     // 1. a zonotope is a set without constraints
     const ConZonotope S(Z);
     // 2. the intersection
-    return aux_intersection(*this, S);
+    return with_shape_of(aux_intersection(*this, S), *this);
 }
 
 ConZonotope ConZonotope::intersect(const Interval &I) const {
@@ -223,7 +223,7 @@ ConZonotope ConZonotope::intersect(const Interval &I) const {
     // 1. an interval is a set without constraints
     const ConZonotope S(I);
     // 2. the intersection
-    return aux_intersection(*this, S);
+    return with_shape_of(aux_intersection(*this, S), *this);
 }
 
 // a polytope: one set of its dimension
@@ -235,7 +235,7 @@ ConZonotope ConZonotope::intersect(const Polytope &P) const {
     }
 
     // 1. the intersection
-    return aux_intersection(*this, P);
+    return with_shape_of(aux_intersection(*this, P), *this);
 }
 
 } // namespace cora::sets

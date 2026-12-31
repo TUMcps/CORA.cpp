@@ -239,11 +239,11 @@ auto aux_cont_set_rand_point(const ContSet &S,
                              const std::optional<std::string> &type,
                              std::optional<std::reference_wrapper<cora::Rng>> rng) {
     if (const auto *all = std::get_if<std::string>(&num_samples)) {
-        return values(S.rand_point(*all, type.value_or("extreme")));
+        return values(S.shaped(S.rand_point(*all, type.value_or("extreme"))));
     }
     cora::Rng fresh(kSeed);
-    return values(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
-                               rng ? rng->get() : fresh));
+    return values(S.shaped(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
+                                        rng ? rng->get() : fresh)));
 }
 
 /// ContSet `rand_point_gaussian` for Python.
@@ -460,6 +460,12 @@ void bind_cont_set(py::module_ &m) {
         .def("support_vector", &aux_cont_set_support_vector, py::arg("d"),
              py::arg("type") = "upper", docs::ContSet_support_vector)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
+        .def_property_readonly(
+            "elem_shape",
+            [](const ContSet &S) -> std::vector<int64_t> {
+                return S.tensor_shape().empty() ? Shape{S.dim()} : S.tensor_shape();
+            },
+            docs::ContSet_tensor_shape)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = py::none(), py::arg("rng") = py::none(),
              docs::ContSet_rand_point_int64t_string_Rng)

@@ -312,7 +312,8 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     return methods::zonotope_contains().call(method, *this, &I, tol);
 }
 
-Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask Zonotope::contains(const Tensor &points, const std::string &method, Tol tol_arg) const {
+    const Tensor p = flattened(points); // points with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

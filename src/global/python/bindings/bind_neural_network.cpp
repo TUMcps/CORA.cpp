@@ -625,6 +625,20 @@ void aux_bind_layers(py::module_ &m) {
              py::arg("concat_dim") = 0, docs::Composite_Composite);
 }
 
+/// Images (N, channels, height, width), or one, as rows for a network that starts with a
+/// convolution of this shape; other points as they are.
+Tensor aux_flat_inputs(const NeuralNetwork &nn, const Tensor &x) {
+    const std::vector<int64_t> shape = nn.input_shape(), given = x.shape();
+    const std::size_t rank = shape.size();
+    if (rank < 2 || given.size() < rank ||
+        !std::equal(shape.rbegin(), shape.rend(), given.rbegin())) {
+        return x;
+    }
+    std::vector<int64_t> rows(given.begin(), given.end() - std::ptrdiff_t(rank));
+    rows.push_back(nn.input_dim());
+    return x.reshape(rows);
+}
+
 using RuleTable =
     std::remove_reference_t<decltype(dynamics::methods::neur_net_contr_sys_verify_split())>;
 
@@ -659,6 +673,8 @@ void bind_neural_network(py::module_ &m) {
         .def("graph", &aux_graph, docs::NeuralNetwork_graph)
         .def_property_readonly("input_dim", &NeuralNetwork::input_dim,
                                docs::NeuralNetwork_input_dim)
+        .def_property_readonly("input_shape", &NeuralNetwork::input_shape,
+                               docs::NeuralNetwork_input_shape)
         // the counts of neurons and parameters
         .def("num_neurons", &NeuralNetwork::num_neurons, docs::NeuralNetwork_num_neurons)
         .def("num_params", &NeuralNetwork::num_params, docs::NeuralNetwork_num_params)
@@ -681,7 +697,7 @@ void bind_neural_network(py::module_ &m) {
                         nn.evaluate_con_zonotope(py::cast<ConZonotope>(x), nn_options_of(kwargs)));
                 }
                 // the points one per row (N, in), or one point (in)
-                const Tensor points = point_of(x, "the points");
+                const Tensor points = aux_flat_inputs(nn, point_of(x, "the points"));
                 if (points.ndim() == 1) {
                     return values(nn.evaluate(points.expand_dims(0)).squeeze(0));
                 }

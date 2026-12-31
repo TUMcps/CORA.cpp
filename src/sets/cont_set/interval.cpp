@@ -47,8 +47,8 @@ Interval ContSet::interval() const {
     // 1. the class checks the rest
     checks.hand_over();
 
-    // 2. the class operation
-    return interval_impl();
+    // 2. the class operation, with the shape of the elements
+    return with_shape_of(interval_impl(), *this);
 }
 
 } // namespace cora::sets

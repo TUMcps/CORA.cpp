@@ -251,7 +251,8 @@ Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &
     return {aux_contains_points(cz, Z.compact().corners().matrix_transpose(), tol), cz.c()};
 }
 
-Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask ConZonotope::contains(const Tensor &points, const std::string &method, Tol tol_arg) const {
+    const Tensor p = flattened(points); // points with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

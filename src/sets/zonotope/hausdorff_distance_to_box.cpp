@@ -161,6 +161,10 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
         aux_check_inputs(chosen, dim());
     }
 
+    if (elem_rank_ == 2) {
+        return stacked().hausdorff_distance_to_box(chosen); // by the entries of the matrices
+    }
+
     // 1. method: given, or the exact one in low dimension
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
     // 2. exact: on the generators as columns, (..., 1, 1) as (...)

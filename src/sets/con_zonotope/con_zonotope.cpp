@@ -59,6 +59,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv_check_data.h"
+#include "sets/cont_set/private/priv_flat.h"
 
 #include <string>
 #include <utility>
@@ -97,6 +98,17 @@ ConZonotope::ConZonotope(Tensor c, Tensor G, Polytope F)
     if (checks.on()) {
         aux_check_polytope(c_, G_, F_);
     }
+}
+
+ConZonotope ConZonotope::tensor(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
+                                const Shape &shape) {
+    // 1. the set of the vectors of the entries, which remembers the shape
+    return with_tensor_shape(ConZonotope(priv_flat(c, shape), priv_flat(G, shape), A, b), shape);
+}
+
+ConZonotope ConZonotope::tensor(const Tensor &c, const Tensor &G, const Shape &shape) {
+    // 1. the set of the vectors of the entries, which remembers the shape
+    return with_tensor_shape(ConZonotope(priv_flat(c, shape), priv_flat(G, shape)), shape);
 }
 
 ConZonotope::ConZonotope(const Tensor &c, const Tensor &G)

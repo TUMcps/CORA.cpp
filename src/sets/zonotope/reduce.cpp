@@ -143,9 +143,9 @@ Zonotope Zonotope::reduce(int order) const {
     // 3. the longest generators stay and the rest becomes a box, or the reduction of a scope
     if (elem_rank_ == 1) {
         if (const ReductionScope *scope = current_reduction_scope()) {
-            return scope->run(*this, order);
+            return with_shape_of(scope->run(*this, order), *this);
         }
-        return {c_, priv_girard_generators(G_, order * n - n)};
+        return with_shape_of(Zonotope(c_, priv_girard_generators(G_, order * n - n)), *this);
     }
     // 4. a matrix zonotope as its stacked matrices
     const Zonotope Z = stacked().reduce(order);
@@ -166,9 +166,11 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
     }
 
     // 1. the method of that name, of the library or an own one
-    return methods::zonotope_reduce().call(
-        aux_bare_name(method), *this, int(std::fmin(std::fmax(order, 0), 1e9)),
-        methods::ReductionArguments{order, filter_length1, filter_length2, option});
+    return with_shape_of(
+        methods::zonotope_reduce().call(
+            aux_bare_name(method), *this, int(std::fmin(std::fmax(order, 0), 1e9)),
+            methods::ReductionArguments{order, filter_length1, filter_length2, option}),
+        *this);
 }
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }

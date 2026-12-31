@@ -63,6 +63,7 @@
 #include <array>
 #include <concepts>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <ostream>
 #include <source_location>
@@ -170,6 +171,27 @@ class ContSet {
     /// Which members of the batch are the empty set (#163): Interval, Ellipsoid and Polytope keep
     /// this mask; the other classes have none yet and encode the empty set in their data.
     const EmptyMask &empty_mask() const noexcept { return empty_; }
+
+    /// The shape of the tensors that the elements stand for, such as (3, H, W) for images; () for a
+    /// set of vectors. Every operation computes on the vectors of the entries in C order.
+    Shape tensor_shape() const;
+
+    /// Points or generators x (..., n) with the axes of the elements, (..., elem...).
+    Tensor shaped(const Tensor &x) const;
+
+    /// The inverse of shaped: x (..., elem...) as (..., n); a tensor of another shape as it is.
+    Tensor flattened(const Tensor &x) const;
+
+    /// An operand p of the entries as (..., n): p of the shape of the elements, or one that
+    /// broadcasts to it as in NumPy, such as (3, 1, 1) with one number per channel; a vector (...,
+    /// n) and one number as they are.
+    Tensor broadcast_operand(const Tensor &p) const;
+
+    /// Gives the elements the shape of n entries; () or (n) for vectors.
+    void set_tensor_shape(const Shape &shape);
+
+    /// Gives the elements the shape of those of the set `like`, if it has one of n entries.
+    void share_tensor_shape(const ContSet &like);
 
     /// The center (..., n); NaN for an empty member.
     Tensor center() const;
@@ -409,12 +431,39 @@ class ContSet {
     /// The enclosure of two sets; noops for a class that cannot take the class of S2.
     virtual Set enclose_impl(const ContSet &S2) const;
 
+    /// The shape of the elements for display: " (3 x 32 x 32)"; "" for vectors.
+    std::string shape_note() const;
+
+    /// The shape that the elements of both sets broadcast to, as in NumPy; none if no set has to be
+    /// broadcast: equal shapes, or a set of vectors. Error::dimension_mismatch if there is none.
+    std::optional<Shape> broadcast_shape(const ContSet &S) const;
+
+    /// Points or generators x (..., n) of the set broadcast to elements of the shape `full`, as
+    /// vectors of the entries.
+    Tensor broadcast_elements(const Tensor &x, const Shape &full) const;
+
     /// The empty members (see empty_mask), set by the class's constructor.
     EmptyMask empty_;
 
   private:
     ClassId id_;
+    /// The shape of the elements; null for vectors.
+    std::shared_ptr<const Shape> shape_;
 };
+
+/// The set S with elements of the shape, such as (3, H, W); () for vectors.
+template <std::derived_from<ContSet> S>
+S with_tensor_shape(S set, const Shape &shape) {
+    set.set_tensor_shape(shape);
+    return set;
+}
+
+/// The set S with the element shape of the set `like`.
+template <std::derived_from<ContSet> S>
+S with_shape_of(S set, const ContSet &like) {
+    set.share_tensor_shape(like);
+    return set;
+}
 
 /// Prints the block of the set (its JSON object with OutputFormat::json).
 inline std::ostream &operator<<(std::ostream &out, const ContSet &S) {

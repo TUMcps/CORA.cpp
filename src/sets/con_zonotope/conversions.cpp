@@ -56,9 +56,11 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-ConZonotope::ConZonotope(const Zonotope &Z) : ConZonotope(Z.center(), Z.generators()) {}
+ConZonotope::ConZonotope(const Zonotope &Z) : ConZonotope(Z.center(), Z.generators()) {
+    share_tensor_shape(Z);
+}
 
-ConZonotope::ConZonotope(const Interval &I) : ConZonotope(I.zonotope()) {}
+ConZonotope::ConZonotope(const Interval &I) : ConZonotope(I.zonotope()) { share_tensor_shape(I); }
 
 ConZonotope::ConZonotope(const Polytope &P, const std::string &method,
                          const std::optional<Interval> &box)

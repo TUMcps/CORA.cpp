@@ -34,6 +34,7 @@
 #include "sets/interval/private/priv_times.h"
 
 #include <algorithm>
+#include <optional>
 #include <string>
 
 namespace cora::sets {
@@ -58,6 +59,15 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::plus(const Interval &I2) const {
+    // tensors of two shapes: the bounds broadcast (the interval around the sum)
+    if (const std::optional<Shape> full = broadcast_shape(I2)) {
+        const auto wide = [&full](const Interval &I) {
+            return with_tensor_shape(Interval(I.broadcast_elements(I.inf_, *full),
+                                              I.broadcast_elements(I.sup_, *full), 1, I.empty_),
+                                     *full);
+        };
+        return wide(*this).plus(wide(I2));
+    }
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -66,10 +76,15 @@ Interval Interval::plus(const Interval &I2) const {
 
     // 1. the sum
     const auto [lo, hi] = priv_real_ends(inf_ + I2.inf(), sup_ + I2.sup());
-    return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
+    Interval S(lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_));
+    S.share_tensor_shape(I2);
+    return with_shape_of(std::move(S), *this);
 }
 
-Set Interval::translate_impl(const Tensor &v) const { return with(inf_ + v, sup_ + v); }
+Set Interval::translate_impl(const Tensor &v) const {
+    const Tensor p = broadcast_operand(v);
+    return with(inf_ + p, sup_ + p);
+}
 
 
 } // namespace cora::sets

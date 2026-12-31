@@ -47,7 +47,8 @@ namespace {
 
 /// Raises if the inputs of ContSet::times are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &factor) {
-    if (!(is_vector(factor, self.dim()) || factor.numel() == 1)) {
+    if (const Tensor v = self.broadcast_operand(factor);
+        !(is_vector(v, self.dim()) || v.numel() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the factor must be a number or a vector of the set's dimension " +
                       std::to_string(self.dim()) + ", got the shape " + shape_text(factor.shape()));
@@ -70,7 +71,7 @@ Set ContSet::times(const Tensor &factor) const {
     checks.hand_over();
 
     // 2. the class operation
-    return times_impl(factor);
+    return times_impl(broadcast_operand(factor));
 }
 
 Set ContSet::times(double factor) const {

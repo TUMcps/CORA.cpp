@@ -60,7 +60,7 @@ Record Interval::record_impl() const {
     }
     // 3. the elements: the dimension, or the shape of the matrices
     const std::string elements = matrix ? dims_text({shape.end() - 2, shape.end()}) + " matrix"
-                                        : "dimension " + std::to_string(dim());
+                                        : "dimension " + std::to_string(dim()) + shape_note();
     // 4. result: the bounds
     return Record{.type = "Interval",
                   .summary = elements + batch_text(shape, elem_rank_),

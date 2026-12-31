@@ -109,10 +109,11 @@ Zonotope Interval::zonotope() const {
     const std::vector<int64_t> axes = aux_axes_with_radius(r);
     // 4. one interval: the generators of its axes directly
     if (r.ndim() == 1 && !r.requires_grad()) {
-        return aux_axis_generators(c, r, axes);
+        return with_shape_of(aux_axis_generators(c, r, axes), *this);
     }
     // 5. the rows of the diagonal at the axes with a radius (the diagonal is symmetric)
-    return Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes));
+    return with_shape_of(Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes)),
+                         *this);
 }
 
 } // namespace cora::sets

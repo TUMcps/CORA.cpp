@@ -103,6 +103,11 @@ class Interval : public ContSet {
     /// The interval matrix of the bounds inf <= sup, (batch..., r, c).
     static Interval matrix(Tensor inf, Tensor sup);
 
+    /// The interval of tensors of the shape (elem...), such as images (3, H, W), with the bounds
+    /// (batch..., elem...). It is the interval of the vectors of their entries and remembers the
+    /// shape (ContSet::tensor_shape); of the rank 2 it is an interval matrix.
+    static Interval tensor(const Tensor &inf, const Tensor &sup, const Shape &shape);
+
 
     // Basic ---------------------------------------------------------------------------------------
 

@@ -50,7 +50,7 @@ Record Zonotope::record_impl() const {
     const std::vector<int64_t> shape = c_.shape();
     // 2. the elements: the dimension, or the shape of the matrices
     const std::string elements = matrix ? dims_text({shape.end() - 2, shape.end()}) + " matrices"
-                                        : "dimension " + std::to_string(dim());
+                                        : "dimension " + std::to_string(dim()) + shape_note();
     // 3. result: the center and the generators, the generators as columns in MATLAB
     return Record{.type = "Zonotope",
                   .summary = elements + ", " + counted(nr_generators(), "generator") +

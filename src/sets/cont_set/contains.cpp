@@ -103,7 +103,7 @@ Mask ContSet::contains(const Tensor &p, const std::string &method, Tol tol) cons
     checks.hand_over();
 
     // 2. the class operation
-    return contains_points_impl(p, method, tol);
+    return contains_points_impl(flattened(p), method, tol);
 }
 
 Mask ContSet::contains_points_impl(const Tensor &, const std::string &, Tol) const {
