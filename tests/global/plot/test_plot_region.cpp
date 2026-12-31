@@ -28,7 +28,10 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
@@ -38,8 +41,10 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -218,6 +223,236 @@ void random_regions_have_their_set_as_face() {
     check(area_matches, "random rows: a set that meets the box has a face");
 }
 
+// A band along the edge: the face is the set and a hole, its inner part, turning the other way.
+void a_band_shows_the_side_only() {
+    auto shape = [](std::vector<Figure::Row> rows, double width) {
+        Figure::Layer l = region(std::move(rows));
+        l.band_width = width;
+        return Figure::region_shape(l, -2, 2, -2, 2);
+    };
+    // a halfspace x <= 1: a tenth of the axes, 0.4 wide and 4 high, whatever the length of the row
+    for (const double scale : {1.0, 50.0}) {
+        const Figure::RegionShape s = shape({{{scale, 0}, scale}}, 0.1);
+        check(s.faces.size() == 2 && close(area(s.faces), 1.6), "halfspace: the band");
+        check(s.lines.size() == 1 && on_line(s.lines[0], {1, 0}, 1), "halfspace: the edge stays");
+    }
+    // two rows: the band goes around the corner; the set of the inner rows is left out
+    const double wide = area(shape({{{1, 0}, 1}, {{0, 1}, 1}}, 0.1).faces);
+    check(close(wide, 9 - 2.6 * 2.6), "corner: the set without the smaller one");
+    // a row that touches nothing adds no band
+    check(close(area(shape({{{1, 0}, 1}, {{1, 0}, 1.05}}, 0.1).faces), 1.6), "a redundant row");
+    // an edge just outside the axes: the part of its band that lies in them
+    check(close(area(shape({{{1, 0}, 2.1}}, 0.1).faces), 0.3 * 4), "an edge beside the axes");
+    // a band wider than the set, and none: the whole set
+    check(close(area(shape({{{1, 0}, 1}}, 5).faces), 12), "a wide band fills the set");
+    check(shape({{{1, 0}, 1}}, std::numeric_limits<double>::infinity()).faces.size() == 1,
+          "infinity: no hole");
+}
+
+// The option reaches the regions of specifications and of halfspaces.
+void the_band_width_is_an_option() {
+    const Polytope wall = test::halfspace(test::column({1, 0}), 0.5);
+    const Polytope box = test::polytope({{test::column({1, 0}), 1},
+                                         {test::column({-1, 0}), 1},
+                                         {test::column({0, 1}), 1},
+                                         {test::column({0, -1}), 1}});
+    auto width = [](const Polytope &P, const PlotOptions &options) {
+        Figure fig;
+        plot(fig, Specification::unsafe_set(P), {0, 1}, options);
+        return fig.layers().at(0).band_width;
+    };
+    check(std::isinf(width(wall, {})), "the default fills");
+    check(width(wall, {.band_width = 0.05}) == 0.05, "an unbounded set has the band");
+    check(width(box, {.band_width = 0.05}) == 0.05, "a bounded set has the band, too");
+    Figure fig;
+    plot_halfspaces(fig, box, {0, 1}, {.band_width = 0.05});
+    check(fig.layers().size() == 4 && fig.layers()[0].band_width == 0.05, "halfspaces");
+    // the exports: two paths for the face, the outer one and the hole
+    Figure one;
+    plot(one, Specification::unsafe_set(wall), {0, 1}, {.band_width = 0.05});
+    check(one.tikz().find("nan nan") != std::string::npos, "TikZ: the face has a hole");
+    // a width of 0, below or NaN is refused
+    for (const double wrong : {0.0, -1.0, std::nan("")}) {
+        check(test::raises([&] { (void)width(wall, {.band_width = wrong}); }, Error::wrong_value),
+              "a band has a width");
+    }
+}
+
+// plot() of an unbounded set is a region with the look of a bounded set.
+void unbounded_sets_are_regions() {
+    const Polytope wall = test::halfspace(test::column({1, 0}), 1);
+    Figure fig;
+    plot(fig, wall, {0, 1}, {.label = "P", .edge_overlay = true, .band_width = 0.1});
+    check(fig.layers().size() == 2 && fig.layers()[0].kind == Figure::Kind::region &&
+              fig.layers()[1].kind == Figure::Kind::region_edge,
+          "a region and the copy of its edge");
+    const Figure::Layer &l = fig.layers()[0];
+    check(l.zorder == 3 && l.label == "P" && l.line_width == 1 && l.face_alpha == 0.2 &&
+              l.band_width == 0.1,
+          "the look of a set");
+    // the limits show the edge, and the face is transparent in SVG
+    const Figure::Limits lim = fig.limits();
+    check(lim.x0 < 1 && lim.x1 > 1, "a figure of an unbounded set alone shows its edge");
+    check(has(fig.svg(), "fill-opacity=\"0.2\""), "SVG: the opacity of the face");
+    Figure open;
+    plot(open, wall, {0, 1}, {.filled = false});
+    check(open.layers()[0].face_alpha == 0 && has(open.tikz(), "fill=none"), "filled=false");
+    // unbounded intervals and the whole space
+    const double inf = std::numeric_limits<double>::infinity();
+    Figure box;
+    plot(box, Interval(test::vec({0, 0}), test::vec({inf, 1})), {0, 1});
+    check(box.layers().at(0).rows.size() == 3, "an interval: a row per finite bound");
+    check(!has(box.svg(), "inf") && !has(box.tikz(), "inf"), "nothing at infinity is written");
+    Figure all;
+    plot(all, Fullspace(2), {0, 1}, {.band_width = 0.1});
+    const Figure::RegionShape s = Figure::region_shape(all.layers().at(0), -2, 2, -2, 2);
+    check(close(area(s.faces), 0) && s.lines.empty(), "the whole space has no edge and no band");
+}
+
+// The projection decides: hidden unbounded directions do not count, hidden terms of rows do.
+void the_projection_of_an_unbounded_set_is_drawn() {
+    const Polytope prism = test::polytope({{test::column({1, 0, 0}), 1},
+                                           {test::column({-1, 0, 0}), 1},
+                                           {test::column({0, 1, 0}), 1},
+                                           {test::column({0, -1, 0}), 1}});
+    Figure fig;
+    plot(fig, prism, {0, 1});
+    check(fig.layers().at(0).kind == Figure::Kind::polygons, "bounded in the plane: polygons");
+    // x + z <= 1 projects onto the whole plane, not onto x <= 1
+    Figure all;
+    plot(all, test::halfspace(test::column({1, 0, 1}), 1), {0, 1});
+    check(all.layers().at(0).rows.empty(), "a hidden term frees the row");
+}
+
+// A specification is the projection of its polytope, not its rows without the other columns.
+void a_specification_is_projected() {
+    auto drawn = [](const std::vector<std::pair<Tensor, double>> &rows) {
+        Figure fig;
+        plot(fig, Specification::unsafe_set(test::polytope(rows)), {0, 1});
+        const Figure::Layer &l = fig.layers().at(0);
+        const Figure::RegionShape s = Figure::region_shape(l, -2, 2, -2, 2);
+        return std::tuple{area(s.faces), s.lines.size() + s.loops.size(), l.face.hex()};
+    };
+    const std::string strong = cora_color("CORA:unsafe").hex(),
+                      light = cora_color("CORA:unsafeLight").hex();
+    auto x = [](double a, double b, double c) { return test::column({a, b, c}); };
+    // x + z <= 1: every point of the plane has a z
+    auto [all, edges, color] = drawn({{x(1, 0, 1), 1}});
+    check(close(all, 16) && edges == 0 && color == light, "a hidden coupling: the whole plane");
+    // x <= 1 and x + z <= 2 with z >= 0: the coupled row adds nothing
+    auto [half, one, c2] = drawn({{x(1, 0, 0), 1}, {x(1, 0, 1), 2}, {x(0, 0, -1), 0}});
+    check(close(half, 12) && one == 1, "a redundant hidden row");
+    // |x + z| <= 1 and |y| <= 1: x is free, though its rows without z bound it
+    auto [strip, two, c3] =
+        drawn({{x(1, 0, 1), 1}, {x(-1, 0, -1), 1}, {x(0, 1, 0), 1}, {x(0, -1, 0), 1}});
+    check(close(strip, 8) && two == 2 && c3 == light, "unbounded by the projection");
+    // a box in x and y, z unbounded below: bounded in the plane
+    auto [box, loop, c4] = drawn(
+        {{x(1, 0, 0), 1}, {x(-1, 0, 0), 1}, {x(0, 1, 0), 1}, {x(0, -1, 0), 1}, {x(0, 0, 1), 1}});
+    check(close(box, 4) && loop == 1 && c4 == strong, "bounded by the projection");
+    // z <= 0 and z >= 1: empty, whatever x
+    auto [none, nothing, c5] = drawn({{x(0, 0, 1), 0}, {x(0, 0, -1), -1}, {x(1, 0, 0), 1}});
+    check(none == 0 && nothing == 0, "an empty specification draws nothing");
+}
+
+// Lines, rays, one dimension and empty sets draw nothing false.
+void sets_without_area_keep_their_shape() {
+    // x = 3 y + 0.1: a line, and its half with x >= 0
+    for (const bool ray : {false, true}) {
+        const Tensor Ae({{1.0, -3.0}}), be = test::vec({0.1});
+        const Polytope line =
+            ray ? Polytope(Tensor({{-1.0, 0.0}}), test::vec({0}), Ae, be)
+                : Polytope(Tensor::zeros(Shape{0, 2}), Tensor::zeros(Shape{0}), Ae, be);
+        Figure fig;
+        plot(fig, line, {0, 1}, {.band_width = 0.1});
+        const Figure::RegionShape s = Figure::region_shape(fig.layers().at(0), -2, 2, -2, 2);
+        check(std::abs(area(s.faces)) < 1e-6, "a line has no area");
+        check(!s.loops.empty() || !s.lines.empty(), "a line is drawn");
+    }
+    // one dimension, and an empty set
+    Figure bar;
+    plot(bar, test::halfspace(test::column({1, 0}), 1), {0});
+    const Figure::RegionShape b = Figure::region_shape(bar.layers().at(0), -2, 2, -2, 2);
+    check(std::abs(area(b.faces)) < 1e-6 && (!b.loops.empty() || !b.lines.empty()),
+          "one dimension: a ray on the axis");
+    Figure none;
+    plot(none, test::polytope({{test::column({1, 0}), 0}, {test::column({-1, 0}), -1}}), {0, 1});
+    check(none.layers().at(0).polygons.empty(), "an empty set draws nothing");
+}
+
+// What cannot be drawn is refused by name, and a width that is none for every set.
+void unbounded_refusals() {
+    Figure fig;
+    const double inf = std::numeric_limits<double>::infinity();
+    const Interval slab(test::vec({0, 0, 0}), test::vec({inf, 1, 1}));
+    check(test::raises([&] { plot(fig, slab, {0, 1, 2}); }, Error::not_supported),
+          "three dimensions");
+    check(test::raises([&] { plot(fig, SpectraShadow::inf(2), {0, 1}); }, Error::not_supported),
+          "a spectrahedral shadow");
+    check(
+        test::raises([&] { plot(fig, Zonotope(test::vec({0, 0}), Tensor({{inf, 0.0}})), {0, 1}); },
+                     Error::not_supported),
+        "a zonotope with infinite entries");
+    // the other zonotope classes, and a width of no band
+    const PolyZonotope pz(test::vec({inf, 0}), Tensor({{1.0, 0.0}}), Tensor::zeros(Shape{0, 2}),
+                          Exponents{{1}}, {1});
+    check(test::raises([&] { plot(fig, pz, {0, 1}); }, Error::not_supported),
+          "a polynomial zonotope with infinite entries");
+    const Zonotope Z(test::vec({0, 0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    for (const PlotDims &dims : {PlotDims{0, 1}, PlotDims{0}}) {
+        check(test::raises([&] { plot(fig, Z, dims, {.band_width = -1.0}); }, Error::wrong_value),
+              "a band has a width, for every set");
+    }
+    check(fig.layers().empty(), "nothing is added by a refused plot");
+}
+
+// Convex polygons: the set without the smaller one; a thin set is filled.
+void convex_polygons_have_a_band() {
+    const Zonotope Z(test::vec({0, 0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    Figure fig;
+    plot(fig, Z, {0, 1}, {.band_width = 0.1});
+    const Figure::Layer &l = fig.layers().at(0);
+    check(l.banded() && close(area(Figure::region_shape(l, -2, 2, -2, 2).faces), 4 - 1.2 * 1.2),
+          "a square: its outline, 0.4 wide");
+    check(close(area(Figure::region_shape(l, -20, 20, -2, 2).faces), 4), "a thin set is filled");
+    check(has(fig.svg(), "stroke=\"none\"") && has(fig.tikz(), "nan nan"), "SVG and TikZ");
+}
+
+// In the inset of a zoom the band is the same data range as in the axes, or the same fraction.
+void a_zoom_magnifies_the_band() {
+    Figure::Layer l = region({{{2, 1}, 1}});
+    l.band_width = 0.1;
+    const std::vector<Outline> main = Figure::region_shape(l, -2, 2, -2, 2).faces;
+    l.band_box = std::array<double, 2>{4, 4};
+    const std::array<double, 4> in = {0, 1, -0.5, 0.5};
+    const std::vector<Outline> inset = Figure::region_shape(l, in[0], in[1], in[2], in[3]).faces;
+    double cut = 0;
+    for (Outline p : main) {
+        const double sign = area(p) < 0 ? -1 : 1;
+        p = Figure::clip_region(p, {1, 0}, in[0], 1);
+        p = Figure::clip_region(p, {1, 0}, in[1], -1);
+        p = Figure::clip_region(p, {0, 1}, in[2], 1);
+        p = Figure::clip_region(p, {0, 1}, in[3], -1);
+        cut += sign * std::abs(area(p));
+    }
+    check(cut > 0 && close(area(inset), cut), "the band of the axes, cut to the inset");
+    // the exports: a halfspace x <= 1, a band 0.4 wide in the axes and 0.07 in the inset itself
+    Figure fig;
+    plot(fig, test::halfspace(test::column({1, 0}), 1), {0, 1}, {.band_width = 0.1});
+    fig.xlim = std::array<double, 2>{-2, 2};
+    fig.ylim = std::array<double, 2>{-2, 2};
+    auto inset_text = [&](bool scale) {
+        fig.zoom({.x = {0.5, 1.2}, .y = {-0.5, 0.5}, .scale_bands = scale});
+        const std::string t = fig.tikz();
+        return std::pair{t.substr(t.find("at={(zoomAt")), fig.svg()};
+    };
+    const auto [tikz_data, svg_data] = inset_text(true);
+    const auto [tikz_part, svg_part] = inset_text(false);
+    check(has(tikz_data, "0.6 ") && !has(tikz_data, "0.93 "), "TikZ: the data range");
+    check(has(tikz_part, "0.93 ") && !has(tikz_part, "0.6 "), "TikZ: the fraction");
+    check(svg_data != svg_part, "SVG follows the choice");
+}
+
 // The colors of the four rows of the table, and what the user's options change.
 void the_style_table_holds() {
     use_cora_colors("CORA:default");
@@ -280,7 +515,7 @@ void rows_of_other_dimensions_do_not_bound() {
     plot(fig, Specification::unsafe_set(P), {0, 1});
     check(fig.layers().at(0).face.hex() == cora_color("CORA:unsafeLight").hex(),
           "rows of another dimension: unbounded");
-    check(fig.layers().at(0).rows.size() == 2, "and kept");
+    check(fig.layers().at(0).rows.empty(), "and gone with their dimension");
 }
 
 // Another set is drawn by its own plot, in the style of its row, opaque.
@@ -739,9 +974,18 @@ int main() {
     the_set_may_miss_or_fill_the_box();
     an_edge_through_a_corner_has_no_repeated_point();
     random_regions_have_their_set_as_face();
+    a_band_shows_the_side_only();
     // the rest on every backend
     test::for_each_backend([](const std::string &) {
         the_style_table_holds();
+        the_band_width_is_an_option();
+        unbounded_sets_are_regions();
+        the_projection_of_an_unbounded_set_is_drawn();
+        sets_without_area_keep_their_shape();
+        a_specification_is_projected();
+        unbounded_refusals();
+        convex_polygons_have_a_band();
+        a_zoom_magnifies_the_band();
         rows_of_other_dimensions_do_not_bound();
         other_sets_are_drawn_as_themselves();
         a_custom_specification_is_refused();

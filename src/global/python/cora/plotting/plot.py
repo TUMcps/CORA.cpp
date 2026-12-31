@@ -6,12 +6,14 @@ and draws the layers it comes back with; the figure keeps them, so `cora.plottin
 write them as TikZ. `dims` picks the one to three dimensions to show; the options of the core are
 `label`, `color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`,
 `line_width`, `unify`, `filled`, `edge_overlay` (a dashed copy of the edge of each set, as a layer
-above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx` and
-`zorder` (the place in the stack, for TikZ and SVG too); any other keyword (`alpha`, ...) goes to
-matplotlib. Colors are CORA identifiers
-("CORA:red"), RGB triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is
-imported when something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`,
-`R.plot_over_time(dim)`.
+above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx`,
+`zorder` (the place in the stack, for TikZ and SVG too) and `band_width` (a filled set in two
+dimensions, bounded or not, is filled only this far inwards from its edge, as a fraction of the
+axes, as in `plot(spec, band_width=0.05)`; default: all of it; with `unify=False` each set of a
+reachable set has its own band; one and three dimensions, points and lines have no band); any other
+keyword (`alpha`, ...) goes to matplotlib. Colors are CORA identifiers ("CORA:red"), RGB triples or
+matplotlib colors. Sets must hold one set, not a batch. matplotlib is imported when something is
+drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
 
 Syntax:
           plot(obj)
@@ -47,9 +49,10 @@ Inputs:
           box - the inset as (x0, y0, x1, y1) in fractions of the axes, replacing at and size
           tick_labels - whether the ticks of the inset carry numbers (default False)
           xticks, yticks - the positions of the inset's ticks (default: chosen from its limits)
+          scale_bands - whether a band in the inset covers the data range of the axes (default True)
           style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
-            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx, zorder) and
-            further keywords for matplotlib
+            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx, zorder,
+            band_width) and further keywords for matplotlib
 
 Outputs:
           inset - the matplotlib axes of the zoomed inset (zoom); the layers drawn so far and later
@@ -104,6 +107,7 @@ def _show(ax, figure, style):
     artists = [_draw(ax, layer, style) for layer in new]
     ax._cora_styles = getattr(ax, "_cora_styles", []) + [style] * len(new)
     ax._cora_drawn = len(layers)
+    _frame_unbounded(ax, figure, layers)
     _fill_inset(ax, figure)
     for name in ("x", "y", "z"):
         text, setter = getattr(figure, name + "label"), getattr(ax, f"set_{name}label", None)
@@ -115,19 +119,33 @@ def _show(ax, figure, style):
     return artists[0] if len(artists) == 1 else artists
 
 
+def _frame_unbounded(ax, figure, layers):
+    """The limits of axes that hold nothing but unbounded sets: those of the core, and the axes go
+    on scaling themselves to the data drawn later."""
+    if (not any(layer["anchored"] for layer in layers) or not ax.get_autoscalex_on()
+            or not ax.get_autoscaley_on() or ax.dataLim.width >= 0
+            or any(layer["polygons"] or layer["faces"] for layer in layers)):
+        return
+    x0, x1, y0, y1 = figure.limits()[:4]
+    ax.set_xlim(x0, x1, auto=True)
+    ax.set_ylim(y0, y1, auto=True)
+
+
 def zoom(x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None, xticks=None,
-         yticks=None):
+         yticks=None, scale_bands=True):
     """Adds a zoomed inset of the region `x` times `y` to the axes: the layers drawn within those
     limits, the region marked by a rectangle and joined to the inset by two lines (matplotlib's
     `inset_axes` and `indicate_inset_zoom`); it stands at `at` ("best", "upper left", "upper right",
     "lower left", "lower right") with `size` as fractions of the axes, or at `box` (x0, y0, x1, y1);
-    `xticks` and `yticks` place its ticks. The axes keep the inset for the TikZ and SVG export.
+    `xticks` and `yticks` place its ticks. With `scale_bands` a band (band_width) covers the same
+    data range in the inset as in the axes, else the same fraction of the inset. The axes keep the
+    inset for the TikZ and SVG export.
     Returns the inset axes."""
     ax = _axes(ax, False)
     figure = core_figure(ax)
     figure.zoom(tuple(x), tuple(y), at, tuple(size), None if box is None else tuple(box),
                 tick_labels, None if xticks is None else [float(t) for t in xticks],
-                None if yticks is None else [float(t) for t in yticks])
+                None if yticks is None else [float(t) for t in yticks], scale_bands)
     _make_inset(ax, figure)
     return ax._cora_inset
 
@@ -166,7 +184,8 @@ def _fill_inset(ax, figure):
     layers = figure.layers()
     for layer, style in zip(layers[ax._cora_inset_drawn:], ax._cora_styles[ax._cora_inset_drawn:],
                             strict=True):
-        _draw(inset, {**layer, "label": ""}, style)
+        band_of = ax if figure.zoom_scale_bands else None
+        _draw(inset, {**layer, "label": "", "band_of": band_of}, style)
     ax._cora_inset_drawn = len(layers)
 
 
@@ -275,7 +294,7 @@ def _method(function):
 
 
 _CORE_OPTIONS = ("face_alpha", "line_width", "unify", "filled", "edge_overlay", "set",
-                 "time_points", "step", "num_colors", "cidx", "zorder")
+                 "time_points", "step", "num_colors", "cidx", "zorder", "band_width")
 
 _ALIASES = {"facecolor": "face_color", "edgecolor": "edge_color"}
 
@@ -389,19 +408,21 @@ def _region_class():
         def attach(self, ax, layer):
             """Puts the artists on the axes, and keeps them to the limits from now on."""
             self.face, self.edge = self
-            self.ax, self.rows = ax, layer["rows"]
+            self.ax, self.layer = ax, layer
             ax.add_artist(self.face)
             ax.add_collection(self.edge, autolim=False)
             ax.add_container(self)
-            self.callbacks = [ax.callbacks.connect(name, self.update)
-                              for name in ("xlim_changed", "ylim_changed")]
+            # polygons are data that the limits show
+            if layer["polygons"]:
+                import numpy as np
+                ax.update_datalim(np.vstack(layer["polygons"]))
+                ax.autoscale_view()
+            self.callbacks = _on_limits(ax, layer, self.update)
             self.update()
 
         def update(self, _ax=None):
             """The face and the edge cut to the limits of the axes now."""
-            x0, x1 = sorted(self.ax.get_xlim())
-            y0, y1 = sorted(self.ax.get_ylim())
-            faces, edges = Figure.region_shape(self.rows, x0, x1, y0, y1)
+            faces, edges = _shape(self.ax, self.layer)
             self.face.set_path(_compound_path(faces))
             self.edge.set_segments(edges)
 
@@ -435,8 +456,8 @@ def _region_class():
 
         def remove(self):
             """Takes the face and the edge off the axes."""
-            for cid in self.callbacks:
-                self.ax.callbacks.disconnect(cid)
+            for axes, cid in self.callbacks:
+                axes.callbacks.disconnect(cid)
             super().remove()
 
     class HandlerRegion(HandlerBase):
@@ -454,6 +475,26 @@ def _region_class():
     return RegionContainer
 
 
+def _on_limits(ax, layer, update):
+    """Calls `update` when the limits change that the shape of a region depends on: those of its
+    axes, and for a band in an inset those of the main axes. Returns (axes, id) of each call."""
+    axes = [ax] + ([layer["band_of"]] if layer.get("band_of") is not None else [])
+    return [(a, a.callbacks.connect(name, update)) for a in axes
+            for name in ("xlim_changed", "ylim_changed")]
+
+
+def _shape(ax, layer):
+    """The faces and edges of a region, or of banded polygons, in the limits of the axes now."""
+    x0, x1 = sorted(ax.get_xlim())
+    y0, y1 = sorted(ax.get_ylim())
+    main = layer.get("band_of")
+    band_box = None
+    if main is not None:
+        band_box = tuple(abs(b - a) for a, b in (main.get_xlim(), main.get_ylim()))
+    return Figure.region_shape(layer["rows"], x0, x1, y0, y1, layer["band_width"],
+                               layer["polygons"], layer["cut"], band_box, layer["unify"])
+
+
 def _draw_region(ax, layer, style):
     """The region of a polytope: one container with the face and the edge."""
     import numpy as np
@@ -461,7 +502,8 @@ def _draw_region(ax, layer, style):
     from matplotlib.patches import PathPatch
     from matplotlib.path import Path
     z = layer["zorder"]
-    face = PathPatch(Path(np.empty((0, 2))), facecolor=layer["face"], edgecolor="none", zorder=z)
+    color = (*layer["face"], layer["face_alpha"]) if layer["face_alpha"] > 0 else "none"
+    face = PathPatch(Path(np.empty((0, 2))), facecolor=color, edgecolor="none", zorder=z)
     edge = LineCollection([], colors=[layer["edge"]], linewidths=layer["line_width"], zorder=z,
                           joinstyle="miter")
     region = _region_class()((face, edge), label=layer["label"] or None)
@@ -476,16 +518,13 @@ def _draw_region_edge(ax, layer):
     from matplotlib.collections import LineCollection
     edge = LineCollection([], colors=[layer["edge"]], linewidths=layer["line_width"],
                           zorder=layer["zorder"], joinstyle="miter", linestyles="--")
-    rows = layer["rows"]
+    layer = {**layer, "band_width": float("inf"), "band_of": None}
 
     def update(_ax=None):
-        x0, x1 = sorted(ax.get_xlim())
-        y0, y1 = sorted(ax.get_ylim())
-        edge.set_segments(Figure.region_shape(rows, x0, x1, y0, y1)[1])
+        edge.set_segments(_shape(ax, layer)[1])
 
     ax.add_collection(edge, autolim=False)
-    for name in ("xlim_changed", "ylim_changed"):
-        ax.callbacks.connect(name, update)
+    _on_limits(ax, layer, update)
     update()
     return edge
 
@@ -508,6 +547,9 @@ def _draw(ax, layer, style):
     kind = layer["kind"]
     # sets, regions and their edges have a drawing of their own
     if kind == "polygons":
+        # filled polygons with a band are drawn like a region
+        if layer["face"] is not None and layer["band_width"] < float("inf"):
+            return _draw_region(ax, layer, style)
         return _draw_polygons(ax, layer, style)
     if kind == "region":
         return _draw_region(ax, layer, style)

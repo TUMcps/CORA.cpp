@@ -194,6 +194,90 @@ class Plot(unittest.TestCase):
         self.assertEqual(len(regions(self.ax)), 1)
         self.assertEqual((self.ax.get_xlim(), self.ax.get_ylim()), limits)
 
+    def test_a_band_shows_the_side_of_a_region_only(self):
+        """The face within a twentieth of the axes from the edge, also after the limits change."""
+        self.ax.set_xlim(-2.0, 2.0)
+        self.ax.set_ylim(-1.0, 1.0)
+        cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0.05)
+        for width in (4.0, 10.0):
+            self.ax.set_xlim(2.0 - width, 2.0)
+            # the pixels, as the hole of the face is a matter of how it is filled
+            canvas = self.ax.figure.canvas
+            canvas.draw()
+            pixels = np.asarray(canvas.buffer_rgba())
+            for x, filled in ((1.0 - 0.04 * width, True), (1.0 - 0.06 * width, False)):
+                column, row = self.ax.transData.transform((x, 0.0))
+                color = tuple(pixels[int(len(pixels) - row), int(column), :3])
+                self.assertEqual(color != (255, 255, 255), filled, (width, x))
+        with self.assertRaises(cora.errors.WrongValue):
+            cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0)
+
+    # the pixels show what is filled, holes included
+    def filled_at(self, ax, x, y):
+        """Whether the pixel of the point of the axes is not white."""
+        canvas = ax.figure.canvas
+        canvas.draw()
+        pixels = np.asarray(canvas.buffer_rgba())
+        column, row = ax.transData.transform((x, y))
+        return tuple(pixels[int(len(pixels) - row), int(column), :3]) != (255, 255, 255)
+
+    # unbounded sets, bands of bounded sets, and the inset
+    def test_an_unbounded_set_is_drawn_and_sets_the_limits_of_its_own_axes(self):
+        cora.plotting.plot(cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([5.0])), ax=self.ax)
+        self.assertTrue(self.ax.get_xlim()[0] < 5 < self.ax.get_xlim()[1])
+        self.assertTrue(self.filled_at(self.ax, 4.0, 0.0))
+        # the set ends at 5
+        self.assertFalse(self.filled_at(self.ax, 6.0, 0.0))
+        # data drawn later scale the axes, as without the unbounded set
+        cora.plotting.plot(cora.sets.Zonotope([0.0, 0.0], np.eye(2)), ax=self.ax)
+        self.assertLess(self.ax.get_xlim()[1], 2)
+
+    def test_a_bounded_set_has_a_band_that_follows_the_limits(self):
+        cora.plotting.plot(cora.sets.Zonotope([0.0, 0.0], np.eye(2)), ax=self.ax, band_width=0.1)
+        # a band of 0.4 in axes of width 4, of 1.2 in axes of width 12
+        self.ax.set_xlim(-2.0, 2.0)
+        self.ax.set_ylim(-2.0, 2.0)
+        self.assertTrue(self.filled_at(self.ax, 0.8, 0.3))
+        self.assertFalse(self.filled_at(self.ax, 0.3, 0.3))
+        self.ax.set_xlim(-6.0, 6.0)
+        self.ax.set_ylim(-6.0, 6.0)
+        self.assertTrue(self.filled_at(self.ax, 0.3, 0.3))
+
+    def test_a_reachable_set_has_a_band_of_each_set_without_unify(self):
+        sets = [cora.sets.Zonotope([c, 0.0], np.eye(2)) for c in (0.0, 1.0)]
+        union = [cora.sets.Zonotope([c, c], np.eye(2)) for c in (0.0, 1.0)]
+        with self.assertRaises(cora.errors.WrongValue):
+            cora.plotting.plot(cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([1.0])),
+                               ax=self.ax, band_width=-1)
+        # each set is drawn with its own band
+        for Z in sets + union:
+            cora.plotting.plot(Z, ax=self.ax, band_width=0.05)
+        self.assertEqual(len(self.ax.containers), 4)
+
+    def test_a_ring_has_a_band_along_both_borders(self):
+        x, y = cora.tensor.Expr.var(0), cora.tensor.Expr.var(1)
+        r = x ** 2 + y ** 2
+        cora.plotting.plot(cora.sets.LevelSet((r - 1.0) * (r - 4.0), 2, "<="), ax=self.ax,
+                           band_width=0.05)
+        self.ax.set_xlim(-3.0, 3.0)
+        self.ax.set_ylim(-3.0, 3.0)
+        for radius, filled in ((1.15, True), (1.5, False), (1.85, True), (2.2, False)):
+            self.assertEqual(self.filled_at(self.ax, radius, 0.05), filled, radius)
+
+    def test_the_inset_shows_the_band_of_the_axes_or_its_own(self):
+        cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0.1)
+        self.ax.set_xlim(-2.0, 2.0)
+        self.ax.set_ylim(-2.0, 2.0)
+        # x = 0.65 is in the band of the axes (from 0.6), not in that of the inset (from 0.93)
+        for scale, filled in ((True, True), (False, False)):
+            inset = cora.plotting.zoom((0.5, 1.2), (-0.5, 0.5), ax=self.ax, scale_bands=scale,
+                                       at="upper left")
+            self.assertEqual(self.filled_at(inset, 0.65, 0.0), filled)
+        inset = cora.plotting.zoom((0.0, 1.2), (-0.5, 0.5), ax=self.ax, at="upper left")
+        self.assertFalse(self.filled_at(inset, 0.3, 0.0))
+        self.ax.set_xlim(-6.0, 2.0)
+        self.assertTrue(self.filled_at(inset, 0.3, 0.0))
+
     def test_a_region_has_its_edge_on_the_row_only_and_follows_the_limits(self):
         cora.plotting.plot(self.X0, ax=self.ax)
         region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax)

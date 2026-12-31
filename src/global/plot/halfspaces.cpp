@@ -60,9 +60,10 @@ void aux_add_rows(Figure &fig, const std::vector<double> &A, const std::vector<d
         }
         // a row with other entries projects to the whole plane
         if (!outside) {
-            fig.add_region({{{A[i * n + x], A[i * n + y]}, b[i]}}, colors.edge, colors.face,
-                           options.label)
-                .face_alpha = options.face_alpha.value_or(0.2 / double(b.size()));
+            Figure::Layer &region = fig.add_region({{{A[i * n + x], A[i * n + y]}, b[i]}},
+                                                   colors.edge, colors.face, options.label);
+            region.face_alpha = options.face_alpha.value_or(0.2 / double(b.size()));
+            region.band_width = priv_band_width(options);
         }
     }
 }

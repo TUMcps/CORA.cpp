@@ -219,8 +219,12 @@ void aux_region(std::ostringstream &out, const Frame &f, const Figure::Layer &l)
     }
     out << "<g fill=\"" << l.face.hex() << "\" stroke=\"" << l.edge.hex() << "\" stroke-width=\""
         << l.line_width << "\" stroke-linejoin=\"miter\">\n";
-    if (!face.empty()) {
-        out << "<path d=\"" << face << "\" stroke=\"none\"/>\n";
+    if (!face.empty() && l.face_alpha > 0) {
+        out << "<path d=\"" << face << "\" stroke=\"none\"";
+        if (l.face_alpha < 1) {
+            out << " fill-opacity=\"" << l.face_alpha << "\"";
+        }
+        out << "/>\n";
     }
     if (!edge.empty()) {
         out << "<path d=\"" << edge << "\" fill=\"none\"/>\n";
@@ -257,6 +261,10 @@ void aux_layer(std::ostringstream &out, const Frame &f, const Figure::Layer &l) 
         aux_region_edge(out, f, l);
         break;
     case Figure::Kind::polygons: {
+        if (l.banded()) {
+            aux_region(out, f, l);
+            break;
+        }
         std::string d; // all polygons in one path: its fill is their union
         for (const Outline &p : l.polygons) {
             if (p.size() >= 2) {
@@ -426,7 +434,11 @@ void aux_zoom(std::ostringstream &out, const Figure &fig, const Frame &f, const 
         << aux_num(zf.top) << "\" width=\"" << aux_num(zf.pw) << "\" height=\"" << aux_num(zf.ph)
         << "\"/></clipPath>\n<g clip-path=\"url(#zoom" << id << ")\">\n";
     for (const Figure::Layer *layer : aux_stacked(fig.layers())) {
-        aux_layer(out, zf, *layer);
+        Figure::Layer shown = *layer;
+        if (z.scale_bands) {
+            shown.band_box = {f.lim.x1 - f.lim.x0, f.lim.y1 - f.lim.y0};
+        }
+        aux_layer(out, zf, shown);
     }
     out << "</g>\n";
     aux_inset_frame(out, zf, z);
@@ -456,9 +468,10 @@ double aux_text_width(const std::string &s) {
 void aux_legend_entry(std::ostringstream &out, const Figure::Layer &l, double x, double row) {
     const Color swatch = l.filled || l.kind == Figure::Kind::region ? l.face : l.edge;
     out << "<rect x=\"" << x + 8 << "\" y=\"" << row - 12 << "\" width=\"14\" height=\"10\""
-        << " fill=\"" << swatch.hex() << "\" fill-opacity=\"" << (l.filled ? l.face_alpha : 1.0)
-        << "\" stroke=\"" << l.edge.hex() << "\"/>\n<text x=\"" << x + 28 << "\" y=\"" << row - 3
-        << "\">" << aux_text(l.label) << "</text>\n";
+        << " fill=\"" << swatch.hex() << "\" fill-opacity=\""
+        << (l.filled || l.kind == Figure::Kind::region ? l.face_alpha : 1.0) << "\" stroke=\""
+        << l.edge.hex() << "\"/>\n<text x=\"" << x + 28 << "\" y=\"" << row - 3 << "\">"
+        << aux_text(l.label) << "</text>\n";
 }
 
 // The joint legend of a grid: where it stands below the cells, and what it needs.

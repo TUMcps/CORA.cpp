@@ -46,6 +46,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <optional>
 #include <set>
 #include <source_location>
 #include <sstream>
@@ -131,7 +132,11 @@ struct Writer {
     // The name of a new style of the region layer, which the styles block defines.
     std::string style(const Figure::Layer &l) {
         const std::string name = l.style + std::to_string(++style_counts[l.style]);
-        styles << "  " << name << "/.style={draw=" << color(l.edge) << ", fill=" << color(l.face)
+        const std::string fill = l.face_alpha > 0 ? color(l.face) : "none";
+        const std::string opacity = l.face_alpha > 0 && l.face_alpha < 1
+                                        ? ", fill opacity=" + aux_fixed(l.face_alpha, 4)
+                                        : "";
+        styles << "  " << name << "/.style={draw=" << color(l.edge) << ", fill=" << fill << opacity
                << ", line width=" << aux_fixed(0.4 * l.line_width, 3) << "pt},\n";
         return name;
     }
@@ -194,6 +199,8 @@ int aux_decimals(double lo, double hi) {
 struct Axes {
     Figure::Limits lim;
     int dx, dy, dz;
+    // the widths that a band is a fraction of, if not those of these axes (an inset)
+    std::optional<std::array<double, 2>> band_box = std::nullopt;
 };
 
 Axes aux_axes(const Figure::Limits &lim) {
@@ -472,7 +479,10 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
 Figure::RegionShape aux_region_shape(const Figure::Layer &l, const Axes &a) {
     const double beyond = 5;
     const double wx = a.lim.x1 - a.lim.x0, wy = a.lim.y1 - a.lim.y0;
-    return Figure::region_shape(l, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
+    // the band is a fraction of the axes, not of the wider box
+    Figure::Layer region = l;
+    region.band_box = a.band_box.value_or(std::array<double, 2>{wx, wy});
+    return Figure::region_shape(region, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
                                 a.lim.y0 - beyond * wy, a.lim.y1 + beyond * wy);
 }
 
@@ -549,6 +559,10 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
             break;
         // The other kinds know their own way to be drawn.
         case Figure::Kind::polygons:
+            if (l.banded()) {
+                aux_region_layer(out, w, l, a);
+                break;
+            }
             aux_polygon_layer(out, w, l, a, aux_style(w, l));
             break;
         case Figure::Kind::surface:
@@ -705,7 +719,10 @@ std::string aux_zoom_marks(const Figure &fig, const Axes &a, const std::string &
 std::string aux_zoom_inset(Writer &w, const Figure &fig, const Axes &main, const std::string &tag) {
     const Figure::Zoom &z = *fig.zoomed();
     const Figure::ZoomLayout lay = fig.zoom_layout(main.lim);
-    const Axes a = aux_axes({z.x[0], z.x[1], z.y[0], z.y[1], 0, 0});
+    Axes a = aux_axes({z.x[0], z.x[1], z.y[0], z.y[1], 0, 0});
+    if (z.scale_bands) {
+        a.band_box = {main.lim.x1 - main.lim.x0, main.lim.y1 - main.lim.y0};
+    }
     const TikzOptions &o = w.options;
     // the keys of every axes, and the ticks if they are given
     std::string extra = o.axis_on_top ? ", axis on top" : "";
