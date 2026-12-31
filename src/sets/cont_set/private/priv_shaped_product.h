@@ -7,6 +7,7 @@
 //
 // Syntax:
 //           [y, shape] = priv_shaped_product(S, M, x, generators, right);
+//           Sv = priv_vector_product(S, v, right, product);
 //
 // Inputs:
 //           S - a set with elements of the shape (elem...), of rank 2 or more
@@ -38,6 +39,43 @@
 #include <utility>
 
 namespace cora::sets {
+
+/// Whether the elements of S are tensors or matrices: its products are NumPy's matmul.
+template <class S>
+bool priv_has_elements(const S &set) {
+    if constexpr (requires { set.elem_rank(); }) {
+        if (set.elem_rank() == 2) {
+            return true;
+        }
+    }
+    return set.tensor_elements();
+}
+
+/// v as a matrix if it is one axis and S has elements: (k, 1) for S v, (1, k) for v S.
+template <class S>
+Tensor priv_as_matrix(const S &set, const Tensor &v, bool right) {
+    return v.ndim() == 1 && priv_has_elements(set) ? v.expand_dims(right ? -1 : 0) : v;
+}
+
+/// S v or v S for a one-axis v, as NumPy's matmul: the product by v as a matrix, without the axis
+/// of the elements that v ran over. product(M) is the product of S by the matrix M.
+template <class S, class Product>
+S priv_vector_product(const S &set, const Tensor &v, bool right, const Product &product) {
+    Shape elem = set.tensor_shape();
+    if constexpr (requires { set.elem_shape(); }) {
+        if (!set.tensor_elements()) {
+            elem = set.elem_shape();
+        }
+    }
+    const int64_t gone = elem.size() - (right ? 1 : 2);
+    Shape left;
+    for (int64_t i = 0; i < elem.size(); ++i) {
+        if (i != gone) {
+            left.push_back(elem[i]);
+        }
+    }
+    return sets::with_tensor_shape(product(priv_as_matrix(set, v, right)), left);
+}
 
 /// Raises Error::dimension_mismatch if M does not fit the elements of S.
 void priv_check_shaped_product(const ContSet &S, const Tensor &M, bool right);

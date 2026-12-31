@@ -16,9 +16,9 @@
 //
 // See also: lift, project
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -82,6 +82,9 @@ std::string aux_problem(int64_t N, const std::vector<int64_t> &dims, int64_t n) 
 /// Raises if the inputs of Zonotope::project_high_dim are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t N, const std::vector<int64_t> &dims,
                       int64_t elem_rank) {
+    if (self.elem_rank() == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
     const std::string problem = aux_problem(N, dims, self.dim());
     if (!(problem.empty() && elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value, problem);

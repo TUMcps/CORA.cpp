@@ -153,7 +153,7 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
     }
 
     // 1. sets of tensors enter as sets of vectors
-    if (Vdyn.tensor_elements() || (Vstat && Vstat->tensor_elements())) {
+    if (priv_has_shape(Vdyn) || (Vstat && priv_has_shape(*Vstat))) {
         return error_solution_adaptive(priv_vector(Vdyn),
                                        Vstat ? std::optional(priv_vector(*Vstat)) : Vstat,
                                        time_step, zeta_tabs, taylor_terms);

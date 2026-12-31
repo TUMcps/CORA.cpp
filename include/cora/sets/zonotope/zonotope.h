@@ -759,6 +759,7 @@ class Zonotope : public ContSet {
     Set enlarge_impl(const Tensor &factor) const override;
     Set uminus_impl() const override;
     Set vectors_impl() const override;
+    bool matrix_storage_impl(const Shape &shape) override;
     Set reduce_impl(int order) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;

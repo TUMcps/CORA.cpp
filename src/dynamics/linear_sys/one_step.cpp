@@ -103,7 +103,7 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
     }
 
     // 1. sets of tensors enter as sets of vectors
-    if (X.tensor_elements() || U.tensor_elements()) {
+    if (priv_has_shape(X) || priv_has_shape(U)) {
         return one_step(priv_vector(X), priv_vector(U), u, time_step, taylor_terms);
     }
 

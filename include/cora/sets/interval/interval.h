@@ -655,6 +655,10 @@ class Interval : public ContSet {
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
     Set vectors_impl() const override;
+    int64_t entries_impl() const override {
+        return elem_rank_ == 2 ? inf_.size(-2) * inf_.size(-1) : dim_impl();
+    }
+    bool matrix_storage_impl(const Shape &shape) override;
     Set reduce_impl(int order) const override;
     // maps, translations and scalings
     Set linear_map_impl(const Tensor &M) const override;

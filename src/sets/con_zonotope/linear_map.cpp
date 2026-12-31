@@ -96,14 +96,20 @@ ConZonotope ConZonotope::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, M, false);
+        aux_check_inputs(*this, priv_as_matrix(*this, M, false), false);
     }
 
-    // 1. tensors: M X for every element X, as NumPy's matmul
+    // 1. NumPy's matmul with a one-axis v: the axis it runs over is gone
+    if (M.ndim() == 1 && priv_has_elements(*this)) {
+        return priv_vector_product(*this, M, false,
+                                   [this](const Tensor &N) { return linear_map(N); });
+    }
+
+    // 2. tensors: M X for every element X, as NumPy's matmul
     if (tensor_elements()) {
         return aux_shaped(*this, M, false);
     }
-    // 2. the image
+    // 3. the image
     return priv_affine_image(*this, M, std::nullopt);
 }
 
@@ -111,14 +117,20 @@ ConZonotope ConZonotope::matmul_right(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, M, true);
+        aux_check_inputs(*this, priv_as_matrix(*this, M, true), true);
     }
 
-    // 1. tensors: X M for every element X
+    // 1. NumPy's matmul with a one-axis v: the axis it runs over is gone
+    if (M.ndim() == 1 && priv_has_elements(*this)) {
+        return priv_vector_product(*this, M, true,
+                                   [this](const Tensor &N) { return matmul_right(N); });
+    }
+
+    // 2. tensors: X M for every element X
     if (tensor_elements()) {
         return aux_shaped(*this, M, true);
     }
-    // 2. x M = M' x for every point x
+    // 3. x M = M' x for every point x
     return priv_affine_image(*this, M.matrix_transpose(), std::nullopt);
 }
 

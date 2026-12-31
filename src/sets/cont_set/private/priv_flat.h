@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.6
 // Written:       31-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA's sets hold column vectors.
@@ -25,7 +25,21 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
+
 namespace cora::sets {
+
+/// x, whose last `rank` axes are those of its elements, with these as the axes `elem`.
+inline Tensor priv_with_elements(const Tensor &x, int64_t rank, const Shape &elem) {
+    Shape out;
+    for (int64_t i = 0; i + rank < x.ndim(); ++i) {
+        out.push_back(x.shape()[i]);
+    }
+    for (const int64_t size : elem) {
+        out.push_back(size);
+    }
+    return x.reshape(out);
+}
 
 /// y (..., elem...) as (..., n); raises Error::wrong_input_in_constructor if y does not end in the
 /// axes of the shape.

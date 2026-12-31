@@ -121,6 +121,28 @@ void maps_of_all_entries(const std::string &b) {
           b + ": p - S");
 }
 
+/// Products with a one-axis v drop its axis; two axes are those of a matrix zonotope.
+void one_axis_and_matrices(const std::string &b) {
+    cora::Rng rng(4);
+    const Shape shape{2, 3, 4};
+    const Zonotope S = Zonotope::tensor(random_of(rng, shape), random_of(rng, {5, 2, 3, 4}), shape);
+    const Zonotope V = with_tensor_shape(S, Shape{});
+    const Tensor v = random_of(rng, {4}), u = random_of(rng, {3});
+
+    // X v and v X: as by v as a matrix, and matrix zonotopes of the two axes that are left
+    const Zonotope Sv = S.matmul_right(v), left = S.linear_map(u);
+    check(Sv.elem_rank() == 2 && Sv.elem_shape() == Shape{2, 3}, b + ": X v");
+    check(left.elem_rank() == 2 && left.elem_shape() == Shape{2, 4}, b + ": v X");
+    const Zonotope right = V.linear_map(whole(v.reshape({4, 1}), shape, true));
+    check(close(Sv.center().reshape({6}), right.center()), b + ": the numbers of X v");
+
+    // the same kind from both ways, and back to vectors
+    const Zonotope M = with_tensor_shape(V, Shape{4, 6});
+    check(M.elem_rank() == 2 && M.elem_shape() == Shape{4, 6}, b + ": two axes");
+    const Zonotope back = with_tensor_shape(M, Shape{24});
+    check(back.elem_rank() == 1 && close(back.generators(), V.generators()), b + ": vectors again");
+}
+
 } // namespace
 
 
@@ -131,6 +153,7 @@ int main() {
         products(b);
         sums_and_reductions(b);
         maps_of_all_entries(b);
+        one_axis_and_matrices(b);
     });
     return test::finish("zonotope tensor elements");
 }

@@ -50,6 +50,20 @@ void aux_method(const py::object &cls, const char *name, F f) {
     cls.attr(name) = py::cpp_function(f, py::is_method(cls));
 }
 
+/// Whether A holds tensors or matrices: a one-axis operand then loses its axis, as in NumPy.
+template <class T>
+bool aux_has_elements(const T &A) {
+    if constexpr (requires { A.elem_rank(); }) {
+        if (A.elem_rank() == 2) {
+            return true;
+        }
+    }
+    if constexpr (requires { A.tensor_elements(); }) {
+        return A.tensor_elements();
+    }
+    return false;
+}
+
 /// The error of * with a matrix or a set: * scales by a number, @ maps.
 [[noreturn]] void aux_star_refused(const char *name) {
     CORA_FAIL(Error::noops, std::string("* multiplies a ") + name +
@@ -66,7 +80,7 @@ void bind_products(const py::object &cls, const char *name, Map map, Scale scale
     };
     set("__rmatmul__", [map](const T &A, const py::object &o) -> py::object {
         if (const std::optional<Tensor> M = as_tensor(o)) {
-            return map(A, M->ndim() == 1 ? M->expand_dims(-2) : *M);
+            return map(A, M->ndim() == 1 && !aux_has_elements(A) ? M->expand_dims(-2) : *M);
         }
         return not_implemented();
     });
@@ -75,7 +89,7 @@ void bind_products(const py::object &cls, const char *name, Map map, Scale scale
             // tensors: X M on their last axis
             if constexpr (requires { A.matmul_right(*M); }) {
                 if (A.tensor_elements()) {
-                    return py::cast(A.matmul_right(M->ndim() == 1 ? M->expand_dims(-1) : *M));
+                    return py::cast(A.matmul_right(*M));
                 }
             }
             return map(A, M->ndim() == 1 ? M->expand_dims(-2) : M->matrix_transpose());
@@ -242,7 +256,7 @@ py::object aux_interval_map(const Interval &A, const py::object &o) {
     }
     // a 1-D array is the column vector of the product
     if (const std::optional<Tensor> M = as_tensor(o)) {
-        return py::cast(A.matmul(M->ndim() == 1 ? M->expand_dims(-1) : *M));
+        return py::cast(A.matmul(M->ndim() == 1 && !aux_has_elements(A) ? M->expand_dims(-1) : *M));
     }
     return not_implemented();
 }
@@ -341,7 +355,8 @@ py::object aux_zonotope_matmul(const Zonotope &A, const py::object &o) {
     }
     // a 1-D array is the column vector of the product
     if (const std::optional<Tensor> M = as_tensor(o)) {
-        return py::cast(A.matmul_right(M->ndim() == 1 ? M->expand_dims(-1) : *M));
+        return py::cast(
+            A.matmul_right(M->ndim() == 1 && !aux_has_elements(A) ? M->expand_dims(-1) : *M));
     }
     return not_implemented();
 }

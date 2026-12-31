@@ -207,6 +207,16 @@ void aux_check_split_plane(const Zonotope &self, const Tensor &c, const Tensor &
     }
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises for a matrix zonotope.
+void aux_check_vectors(const Zonotope &self) {
+    if (self.elem_rank() == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
+}
+
 } // namespace
 
 
@@ -218,6 +228,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_inputs(*this, N);
         priv_check_range({c_, G_});
     }
@@ -229,6 +240,9 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N) const {
 std::vector<std::pair<Zonotope, Zonotope>> Zonotope::split() const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_vectors(*this);
+    }
 
     // 1. the box, which has a generator for every coordinate
     const Zonotope box = aux_box(*this);
@@ -248,6 +262,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N, int max_order) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_inputs(max_order);
     }
 
@@ -264,6 +279,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_inputs(*this, c_, dir);
     }
 
@@ -277,6 +293,7 @@ std::pair<ZonoBundle, ZonoBundle> Zonotope::split_bundle(const Tensor &d) const 
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_inputs(*this, c_, broadcast_operand(d));
     }
 
@@ -298,6 +315,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &orig_dir, const Tens
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_split_directions(*this, orig_dir, aux_dir);
     }
 
@@ -311,6 +329,7 @@ std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_split_plane(*this, c_, a);
     }
 

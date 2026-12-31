@@ -190,7 +190,9 @@ class ContSet {
     /// n) and one number as they are.
     Tensor broadcast_operand(const Tensor &p) const;
 
-    /// Gives the elements the shape of n entries; () or (n) for vectors.
+    /// Gives the elements the shape of n entries; () or (n) for vectors. Of two axes (r, c) a
+    /// Zonotope and an Interval hold matrices (Zonotope::matrix), and another shape returns a
+    /// matrix set to vectors; () keeps what the set holds.
     void set_tensor_shape(const Shape &shape);
 
     /// Gives the elements the shape of those of the set `like`, if it has one of n entries.
@@ -464,6 +466,13 @@ class ContSet {
     /// The set as one of vectors, without the shape of the elements; noops for a class that does
     /// not override it.
     virtual Set vectors_impl() const;
+
+    /// The entries of an element: dim(), and r c of an interval of matrices.
+    virtual int64_t entries_impl() const { return dim_impl(); }
+
+    /// Stores the elements as the shape asks for, in C order, in a class with matrix sets; whether
+    /// it holds matrices of this shape now. The others do nothing.
+    virtual bool matrix_storage_impl(const Shape &) { return false; }
 
     /// The empty members (see empty_mask), set by the class's constructor.
     EmptyMask empty_;

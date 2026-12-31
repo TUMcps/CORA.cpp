@@ -16,6 +16,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -27,8 +28,9 @@ namespace cora::nn {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_elements(const sets::ContSet &X, const std::vector<int64_t> &shape) {
-    // 1. the shape of the set
-    const Shape set = X.tensor_shape();
+    // 1. the shape of the set, of a matrix zonotope that of its matrices
+    const auto *Z = dynamic_cast<const sets::Zonotope *>(&X);
+    const Shape set = Z && Z->elem_rank() == 2 ? Z->elem_shape() : X.tensor_shape();
     // 2. refused if they differ
     if (set.size() > 1 && shape.size() > 1 && !(set == shape)) {
         CORA_FAIL(Error::dimension_mismatch, "the elements of the set have the shape " +

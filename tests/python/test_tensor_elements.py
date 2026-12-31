@@ -223,6 +223,61 @@ class TensorElements(unittest.TestCase):
             with self.assertRaisesRegex(cora.errors.NotSupported, "not for a matrix"):
                 call()
 
+    def test_a_one_axis_operand_loses_its_axis(self):
+        """X v and v X as NumPy's matmul, for one set and a batch, with one axis left too."""
+        for shape in ((3, 4, 5), (4, 5)):
+            for batch in ((), (2,)):
+                c, g = RNG.normal(size=(*batch, *shape)), RNG.normal(size=(*batch, 6, *shape))
+                sets = (Zonotope(c, g, elem_shape=shape), ConZonotope(c, g, elem_shape=shape),
+                        Interval(c - 1, c + 1, elem_shape=shape))
+                v, u = RNG.normal(size=shape[-1]), RNG.normal(size=shape[-2])
+                for S in sets:
+                    for image, f in ((S @ v, lambda x: x @ v), (u @ S, lambda x: u @ x)):
+                        left = f(c).shape[len(batch):]
+                        self.assertEqual(tuple(image.elem_shape), left)
+                        if isinstance(S, Interval):
+                            self.assertEqual(image.inf.shape, f(c).shape)
+                            self.assertTrue(np.all(image.inf <= f(c)) and np.all(f(c) <= image.sup))
+                        else:
+                            center = image.c if isinstance(S, ConZonotope) else image.center
+                            np.testing.assert_allclose(center, f(c), atol=1e-12)
+                            np.testing.assert_allclose(image.generators, f(g), atol=1e-12)
+        # sets of vectors keep the axis of size 1
+        self.assertEqual((Zonotope(np.ones(4), np.eye(4)) @ np.ones(4)).center.shape, (1,))
+
+    def test_two_axes_are_those_of_a_matrix_set(self):
+        """with_elem_shape((r, c)) gives the set of the constructor, and vectors come back."""
+        c, g = RNG.normal(size=(2, 3)), RNG.normal(size=(4, 2, 3))
+        made = (Zonotope(c, g, elem_shape=(2, 3)), Interval(c - 1, c + 1, elem_shape=(2, 3)))
+        given = (Zonotope(c.ravel(), g.reshape(4, 6)).with_elem_shape((2, 3)),
+                 Interval(c.ravel() - 1, c.ravel() + 1).with_elem_shape((2, 3)))
+        for M, N in zip(made, given, strict=True):
+            for name in ("center", "generators") if isinstance(M, Zonotope) else ("inf", "sup"):
+                np.testing.assert_array_equal(getattr(M, name), getattr(N, name))
+            self.assertEqual((M.dim, M.norm(1)), (N.dim, N.norm(1)))
+            for shape in ((6,), ()):
+                self.assertEqual(N.with_elem_shape(shape).elem_shape, [6])
+            self.assertEqual(N.with_elem_shape((1, 2, 3)).elem_shape, [1, 2, 3])
+            # a constrained zonotope has no matrix set: the entries, and their shape
+            self.assertEqual(ConZonotope(N).elem_shape, [2, 3])
+        # a linear system and a network take the entries
+        A, x = -np.eye(4), np.arange(4.0)
+        S, V = Zonotope(x, np.eye(4)).with_elem_shape((2, 2)), Zonotope(x, np.eye(4))
+        R, W = (cora.dynamics.LinearSys(A).reach(X0, t_final=0.2, time_step=0.1) for X0 in (S, V))
+        self.assertEqual(R.time_point[-1].interval(), W.time_point[-1].interval())
+        for row in ((2, 2), (1, 4)):
+            nn = NeuralNetwork([Linear(np.ones((2, 4)), np.zeros(2))])
+            out = nn.evaluate(V.with_elem_shape(row))
+            self.assertEqual(out.interval(), nn.evaluate(V).interval())
+
+    def test_matrix_zonotopes_refuse_what_splits_or_projects_a_vector(self):
+        M = Zonotope.matrix(X[0][:2, :2], G[:, 0, :2, :2])
+        for call in (M.split, lambda: M.support_vector(np.ones(4)),
+                     lambda: M.project_on_hyperplane(np.ones(4), 1.0),
+                     lambda: M.project_high_dim(5, [0, 1, 2, 3]), lambda: M.quad_map([np.eye(4)])):
+            with self.assertRaisesRegex(cora.errors.NotSupported, "not for a matrix"):
+                call()
+
 
 class Docs(unittest.TestCase):
     def test_the_examples_of_the_page(self):

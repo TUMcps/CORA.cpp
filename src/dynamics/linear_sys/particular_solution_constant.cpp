@@ -84,7 +84,7 @@ ConstantSolution LinearSys::particular_solution_constant(const Zonotope &U, doub
     }
 
     // 1. sets of tensors enter as sets of vectors
-    if (U.tensor_elements()) {
+    if (priv_has_shape(U)) {
         return particular_solution_constant(priv_vector(U), time_step, taylor_terms);
     }
 

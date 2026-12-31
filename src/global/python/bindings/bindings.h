@@ -98,6 +98,12 @@ using ElemShape = std::optional<std::vector<int64_t>>;
 /// The set with elements of the shape, for `with_elem_shape`.
 template <class S>
 S elem_shaped(const S &set, const std::vector<int64_t> &shape) {
+    // () means vectors: all entries along one axis
+    if constexpr (requires { set.elem_shape(); }) {
+        if (shape.empty() && set.elem_rank() == 2) {
+            return cora::sets::with_tensor_shape(set, {set.elem_shape().numel()});
+        }
+    }
     return cora::sets::with_tensor_shape(set, shape);
 }
 

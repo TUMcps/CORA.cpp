@@ -205,17 +205,21 @@ void ContSet::set_tensor_shape(const Shape &shape) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(dim(), shape);
+        aux_check_inputs(entries_impl(), shape);
     }
 
-    // 1. vectors have none
-    shape_ = shape.size() > 1 ? std::make_shared<const Shape>(shape) : nullptr;
+    // 1. a class with matrix sets holds two axes as matrices
+    const bool matrices = matrix_storage_impl(shape);
+    // 2. vectors and matrices have none
+    shape_ = !matrices && shape.size() > 1 ? std::make_shared<const Shape>(shape) : nullptr;
 }
 
 void ContSet::share_shape_of(const ContSet &like) {
-    // 1. of the other set, if it has as many entries
-    if (like.shape_->numel() == dim()) {
-        shape_ = like.shape_;
+    // 1. the shape of the other set
+    const std::shared_ptr<const Shape> shape = like.shape_;
+    // 2. taken over, if it has as many entries
+    if (shape->numel() == entries_impl()) {
+        shape_ = matrix_storage_impl(*shape) ? nullptr : shape;
     }
 }
 
