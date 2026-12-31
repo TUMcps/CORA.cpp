@@ -17,6 +17,7 @@
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
@@ -45,6 +46,17 @@ cora::sets::Interval aux_box(const Reply &r) {
     return {r.get<Tensor>("lo").gather().squeeze(-1), r.get<Tensor>("hi").gather().squeeze(-1)};
 }
 
+/// The intersection of a reply: empty, the box or the set.
+LevelSetIntersection aux_intersection(const Reply &r) {
+    if (r.get<bool>("empty")) {
+        return std::nullopt;
+    }
+    if (r.get<bool>("box")) {
+        return aux_box(r);
+    }
+    return r.get<PolyZonotope>("Z");
+}
+
 } // namespace
 
 
@@ -58,13 +70,21 @@ LevelSetIntersection level_set_intersect_sound(const cora::tensor::Expr &f,
                                                     {"S", PolyZonotope(S)},
                                                     {"tol", tol}});
     // 2. empty, the box or the set
-    if (r.get<bool>("empty")) {
-        return std::nullopt;
-    }
-    if (r.get<bool>("box")) {
-        return aux_box(r);
-    }
-    return r.get<PolyZonotope>("Z");
+    return aux_intersection(r);
+}
+
+LevelSetIntersection level_set_guard_intersect(const cora::tensor::Expr &f,
+                                               const std::vector<cora::sets::Zonotope> &R,
+                                               double tol) {
+    // 1. the tree, the sets and the tolerance
+    const int64_t n = R.front().dim();
+    const Reply r =
+        ask("location.guardIntersect_levelSet", {{"n", n},
+                                                 {"f", Wire(aux_tree(f, n), "")},
+                                                 {"R", std::vector<Zonotope>(R.begin(), R.end())},
+                                                 {"tol", tol}});
+    // 2. empty, the box or the set
+    return aux_intersection(r);
 }
 
 std::optional<cora::sets::Interval>

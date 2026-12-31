@@ -36,7 +36,7 @@
 #define PROOF_ALGORITHM(...)
 #endif
 
-PROOF_COMMIT("8a00c56c33eae8389f8e9ba16ac54cfed154ea12")
+PROOF_COMMIT("59382e0dacb8ba947d8d5c6b86061f347056403c")
 
 // the oracle operations: name, status, reason, theorems, what a proven one is restricted to
 PROOF_OP(
@@ -2054,6 +2054,12 @@ PROOF_OP(
     "",
     "CORALean.Location.guardIntersectPolytopeFloat_outer;CORALean.Location."
     "guardIntersectPolytopeHFloat_outer",
+    "")
+PROOF_OP(
+    "location.guardIntersect_levelSet",
+    proven,
+    "",
+    "CORALean.Location.guardIntersectLevelSetFloat_outer",
     "")
 PROOF_OP(
     "location.guardIntersect_nondetGuard",
@@ -4182,8 +4188,7 @@ PROOF_OP(
     "",
     "CORALean.STL.Tree.sat_of_sat_sampledTimeFloat",
     "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_"
-    "sampledTimeFloat`), where the step counting is exact and a release whose window starts "
-    "above 0 has false as first operand")
+    "sampledTimeFloat`), where the step counting is exact")
 PROOF_OP(
     "stl.stl",
     proven,
@@ -8427,6 +8432,12 @@ PROOF_ROW(
     "1e-3, every state of a run up to the time of the check that is on the guard; two state "
     "variables are run")
 PROOF_ROW(
+    "hybridDynamics/location/guardIntersect_levelSet",
+    "",
+    "location.guardIntersect_levelSet",
+    "crossings of zonotopes (not of polynomial zonotopes, as of alg::Polynomialization) and "
+    "guard functions with a float tree on finite boxes; one equality")
+PROOF_ROW(
     "hybridDynamics/location/guardIntersect_nondetGuard",
     "",
     "location.guardIntersect_nondetGuard",
@@ -8469,15 +8480,17 @@ PROOF_ROW(
     "the answer 'equal'; linear flows, affine resets, regions given by halfspaces")
 PROOF_ROW(
     "hybridDynamics/location/potInt",
-    "the time-triggered branch, on by default, keeps one time point by a tolerance and is not "
-    "proven",
+    "",
     "location.potInt",
-    "")
+    "a set that is left out does not meet the guard (polytope guards, zonotopes); the "
+    "time-triggered branch, which keeps one time point, is proven for linear flows only: for "
+    "nonlinear and parametric flows its bounds in double have no CORALean theorem")
 PROOF_ROW("hybridDynamics/location/potOut", "", "location.potOut", "box sets under a box invariant")
 PROOF_ROW(
     "hybridDynamics/location/reach",
-    "compared only with CORALean's float steps as the flow and time_point_swap false; the "
-    "benchmarks run the default options",
+    "the loop itself is compared only with CORALean's float steps as the flow and time_point_"
+    "swap false, while benchmarks run it with other flows (BRKNP01: uncertain parameters); the "
+    "proven reach of the lean backend counts for hybridAutomaton/reach",
     "hybridAutomaton.reach",
     "")
 PROOF_ROW(
@@ -9637,9 +9650,8 @@ PROOF_ROW(
     "",
     "stl.sampledTime",
     "a trace that satisfies the result satisfies the formula, not the converse; windows on "
-    "multiples of a step for which dividing is exact (0.5, 0.25, not 0.1); not a release with "
-    "a window from above 0 unless its left operand is false (as in globally); not the "
-    "predicate tables")
+    "multiples of a step for which dividing is exact (0.5, 0.25, not 0.1); not the predicate "
+    "tables")
 PROOF_ROW("specification/stl/stl", "", "stl.stl", "")
 PROOF_ROW("specification/stl/stl2rtl", "", "stl.stl2rtl", "")
 PROOF_ROW("specification/stl/times", "", "stl.times", "")

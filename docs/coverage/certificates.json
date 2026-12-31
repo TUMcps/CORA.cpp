@@ -1,5 +1,5 @@
 {
- "coralean_commit": "8a00c56c33eae8389f8e9ba16ac54cfed154ea12",
+ "coralean_commit": "59382e0dacb8ba947d8d5c6b86061f347056403c",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641 Extended certificates, counted as such and marked: `reals` (the theorem is about the definition at the reals), `checked` (the oracle checks CORA.cpp's answer up to a tolerance, and a theorem says what an accepted answer means), `one-sided` (one answer of a verdict is proven), `constructor` (the object is CORALean's own construction, and what is evaluated on it is proven), `query` (stored data read off or rearranged, compared with CORALean's answer; nothing to prove).",
  "operations": {
   "atomicProposition.build": {
@@ -12387,6 +12387,26 @@
     "hybridDynamics/location/guardIntersect_conZonotope"
    ]
   },
+  "location.guardIntersect_levelSet": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "Location.guardIntersectLevelSetFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Location.guardIntersectLevelSetFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the handler runs `Location.guardIntersectLevelSetFloat`; a state of one of the sets on the level set lies in the result",
+   "tests": [
+    "tests/global/oracle/test_lean_location_guard_level_set.cpp"
+   ],
+   "rows": [
+    "hybridDynamics/location/guardIntersect_levelSet"
+   ]
+  },
   "location.guardIntersect_nondetGuard": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
    "lean": [
@@ -12487,6 +12507,23 @@
     "hybridDynamics/transition/isequal",
     "hybridDynamics/transition/ne"
    ]
+  },
+  "location.pinCrossing": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
+   "lean": [
+    "Location.pinCrossingFloat"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Location.pinCrossingFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_location_pot_int.cpp"
+   ],
+   "rows": []
   },
   "location.potInt": {
    "handler": "src/CORALean/Examples/Oracle/Ops/HybridOps.lean: handleLocationOp",
@@ -23085,7 +23122,7 @@
     }
    ],
    "status": "one-sided",
-   "note": "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_sampledTimeFloat`), where the step counting is exact and a release whose window starts above 0 has false as first operand",
+   "note": "a trace that satisfies the formula in sampled time satisfies the formula (`sat_of_sat_sampledTimeFloat`), where the step counting is exact",
    "tests": [
     "tests/global/oracle/test_lean_spec_sampled.cpp"
    ],
@@ -35987,6 +36024,21 @@
     }
    }
   },
+  "tests/global/oracle/test_lean_location_guard_level_set.cpp": {
+   "ops": [
+    "location.guardIntersect_levelSet"
+   ],
+   "certified": true,
+   "rows": {
+    "hybridDynamics/location/guardIntersect_levelSet": {
+     "ops": [
+      "location.guardIntersect_levelSet"
+     ],
+     "certified": true,
+     "kind": "rounded"
+    }
+   }
+  },
   "tests/global/oracle/test_lean_location_guard_test.cpp": {
    "ops": [
     "polytope.isIntersecting"
@@ -36019,6 +36071,7 @@
   },
   "tests/global/oracle/test_lean_location_pot_int.cpp": {
    "ops": [
+    "location.pinCrossing",
     "location.potInt",
     "location.potOut"
    ],
@@ -36028,7 +36081,8 @@
      "ops": [
       "location.potInt"
      ],
-     "certified": false
+     "certified": true,
+     "kind": "one-sided"
     },
     "hybridDynamics/location/potOut": {
      "ops": [

@@ -8,13 +8,18 @@
 // potOut of boxes under a box invariant is the oracle's `location.potOut`, bit for bit the bounds:
 // the sets in the ranges cut, the last one dropped if it misses the invariant, in a range
 // or not (`Location.potOut`, `Location.potOut_outer`). Boxes only.
+//
+// The time point that the reach takes for a hyperplane crossed by a linear flow (priv_pin_crossing,
+// CORA's time-triggered branch of potInt) is the oracle's `location.pinCrossing`, bit for bit: the
+// widened set and the times of the crossing, and both find none where the flow has no sign across
+// the guard or the sets are too far from it.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
-// ORACLE: hybridDynamics/@location/potInt.m
+// ORACLE: hybridDynamics/@location/potInt.m [one-sided]
 // ORACLE: hybridDynamics/@location/potOut.m [one-sided]
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -28,6 +33,8 @@
 #include "cora/global/oracle/location.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zono_bundle.h"
+#include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
@@ -162,6 +169,91 @@ void aux_pot_out(test::oracle::Random &rnd) {
     }
 }
 
+/// A set near the point p: one zonotope with small generators, or a bundle of two.
+Set aux_near(test::oracle::Random &rnd, const Tensor &p, double radius, bool bundle) {
+    const auto one = [&] { return Zonotope(p, rnd.matrix(3, p.shape()[0]) * radius); };
+    return bundle ? priv_bundle({one(), one()}) : Set(one());
+}
+
+/// The generators of Z without the zero ones, one after the other: the oracle's box keeps them.
+std::vector<double> aux_nonzero(const Zonotope &Z) {
+    const std::vector<double> G = Z.generators().data();
+    const auto n = std::size_t(Z.dim());
+    std::vector<double> out;
+    for (std::size_t g = 0; g < G.size(); g += n) {
+        const auto first = G.begin() + std::ptrdiff_t(g);
+        if (std::any_of(first, first + std::ptrdiff_t(n), [](double v) { return v != 0.0; })) {
+            out.insert(out.end(), first, first + std::ptrdiff_t(n));
+        }
+    }
+    return out;
+}
+
+/// One crossing of n states, pinned or not on both sides alike; whether it is pinned. With
+/// `clock`, x1' = 1 reaches the guard x1 = dt exactly, so the set there is not widened.
+bool aux_pin_case(test::oracle::Random &rnd, int64_t n, bool near, bool bundle,
+                  bool clock = false) {
+    // 1. a flow that moves along the normal: x' = A x + v with v about 3 normal
+    const Tensor e1 = Tensor::eye(n).slice(-2, 0, 1).squeeze(-2);
+    const Tensor normal = clock ? e1 : rnd.point(n) + 0.25;
+    const Tensor A = rnd.matrix(n, n) * (clock ? 0.0 : 0.0625);
+    const Zonotope U(clock ? e1 : normal * 3.0,
+                     clock ? Tensor::zeros({0, n}) : rnd.matrix(2, n) * 0.0625);
+    // 2. two steps of 0.25 around the hyperplane, which lies at the end of the first one
+    const double dt = 0.25;
+    const double speed = clock ? 1.0 : 3.0;
+    const Tensor x0 = rnd.point(n) * (clock ? 0.0 : 0.125), x1 = x0 + normal * (speed * dt);
+    const Tensor x2 = x1 + normal * (speed * dt);
+    const double radius = clock ? 0.0 : 1e-6;
+    ReachSet<Set> R;
+    R.time_point = {aux_near(rnd, x0, radius, bundle), aux_near(rnd, x1, radius, bundle),
+                    aux_near(rnd, x2, radius, bundle)};
+    R.time_point_times = {{0, 0}, {dt, dt}, {2 * dt, 2 * dt}};
+    R.time_interval = {aux_near(rnd, (x0 + x1) * 0.5, 0.125, bundle),
+                       aux_near(rnd, (x1 + x2) * 0.5, 0.125, bundle)};
+    R.time_interval_times = {{0, dt}, {dt, 2 * dt}};
+    const double off = clock ? 0.0 : 1e-5;
+    const double gamma =
+        normal.expand_dims(0).matmul(x1.expand_dims(-1)).sum(0).item() + (near ? off : 0.25);
+    const Polytope plane(Tensor::from_data({}, {0, n}), Tensor::from_data({}, {0}),
+                         normal.expand_dims(0), Tensor::from_data({gamma}, {1}));
+    const Location loc("l", Polytope::inf(n), {Transition(plane, LinearReset(rnd.matrix(n, n)), 1)},
+                       LinearSys(A));
+    const GuardHits hits{{0, 0}, {0, 1}, false};
+    // 3. CORA.cpp's pin
+    const auto mine = priv_pin_crossing(loc, R, hits, U, false);
+    // 4. the oracle's, on the members of the same windows
+    std::vector<Zonotope> sets, stops;
+    std::vector<int64_t> counts;
+    for (std::size_t j = 0; j < 2; ++j) {
+        const std::vector<Zonotope> over = priv_zonotopes(R.time_interval[j]);
+        const std::vector<Zonotope> at = priv_zonotopes(R.time_point[j + 1]);
+        counts.push_back(int64_t(over.size()));
+        sets.insert(sets.end(), over.begin(), over.end());
+        stops.insert(stops.end(), at.begin(), at.end());
+    }
+    const auto theirs =
+        lean::Location::pin_crossing(A, U, normal, gamma, dt, priv_zonotopes(R.time_point[0]),
+                                     counts, sets, stops, {0, dt}, {dt, 2 * dt});
+    test::check(mine.has_value() == theirs.has_value(), "pinCrossing: pinned on both or neither");
+    if (!mine || !theirs) {
+        return false;
+    }
+    // 5. the set member by member, and the times
+    const std::vector<Zonotope> parts = priv_zonotopes(mine->R.time_point.front());
+    const std::vector<lean::Zonotope> &others = theirs->first.zonotopes();
+    test::check(parts.size() == others.size(), "pinCrossing: as many members");
+    for (std::size_t k = 0; k < std::min(parts.size(), others.size()); ++k) {
+        const Zonotope Z = others[k].gather().first;
+        test::check(parts[k].center().data() == Z.center().data(), "pinCrossing: the center");
+        test::check(aux_nonzero(parts[k]) == aux_nonzero(Z), "pinCrossing: the generators");
+    }
+    test::check(mine->R.time_point_times[0][0] == theirs->second.first &&
+                    mine->R.time_point_times[0][1] == theirs->second.second,
+                "pinCrossing: the times of the crossing");
+    return true;
+}
+
 } // namespace
 
 
@@ -192,6 +284,7 @@ int main() {
             ReachSet<Set> R;
             R.time_interval = reach;
             R.time_point = reach;
+            // CORA.cpp's scan of every guard against every set
             const GuardHits hits = priv_pot_int(loc, R, {2});
             // the pairs, flattened
             std::vector<int64_t> mine, theirs;
@@ -203,12 +296,26 @@ int main() {
                  lean::Location::pot_int(guards, targets, 2, sets)) {
                 theirs.insert(theirs.end(), pair.begin(), pair.end());
             }
+            // the same pairs in the same order
             test::oracle::check(mine, theirs);
             hit += mine.size() / 2;
             scanned += 2 * sets.size();
         }
         test::check(hit > 0 && hit < scanned,
                     "location.potInt: some sets meet a guard and some do not");
+    });
+    test::oracle::run("location.pinCrossing", [](test::oracle::Random &rnd) {
+        int pinned = 0;
+        for (const int64_t n : {2, 3}) {
+            for (const bool bundle : {false, true}) {
+                pinned += aux_pin_case(rnd, n, true, bundle) ? 1 : 0;
+                test::check(!aux_pin_case(rnd, n, false, bundle),
+                            "pinCrossing: none for sets far from the guard");
+            }
+        }
+        test::check(pinned > 0, "pinCrossing: a crossing at a step is pinned");
+        test::check(aux_pin_case(rnd, 2, true, false, true),
+                    "pinCrossing: a clock at its step is pinned");
     });
     test::oracle::run("location.potOut", aux_pot_out);
     return test::finish("lean location potInt");
