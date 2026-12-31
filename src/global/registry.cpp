@@ -326,6 +326,12 @@ std::vector<const RegistryBase *> registries() {
     return out;
 }
 
+std::pair<const void *, const void *> &given_slot() {
+    // 1. one per thread
+    static thread_local std::pair<const void *, const void *> given{};
+    return given;
+}
+
 void declare_base(std::type_index derived, std::type_index base) {
     // 1. the list is locked while it changes
     Globals &globals = aux_globals();

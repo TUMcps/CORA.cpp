@@ -57,8 +57,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/taylm/methods.h"
 #include "cora/sets/taylm/taylm.h"
-#include "sets/taylm/private/priv_opt.h"
 
 #include <array>
 #include <cmath>
@@ -69,35 +69,11 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The bounds of T by the method.
-std::array<double, 2> aux_bounds(const Taylm &T, const std::string &method, double eps) {
-    // the monomial bounds, and those of a model without variables or terms for every method
-    if (method == "int" || T.num_vars() == 0 || T.get_coef().empty()) {
-        return T.bounds();
-    }
-    if (method == "bnb") {
-        return priv_opt_bnb(T, eps);
-    }
-    if (method == "bnbAdv") {
-        return priv_opt_bnb_adv(T, eps);
-    }
-    if (method == "linQuad") {
-        return priv_opt_lin_quad(T, eps);
-    }
-    if (method == "bernstein") {
-        return priv_opt_bernstein(T);
-    }
-    CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Taylm::interval are wrong.
 void aux_check_inputs(const Taylm &T, const std::string &method, double eps) {
-    if (!(method == "int" || method == "bnb" || method == "bnbAdv" || method == "linQuad" ||
-          method == "bernstein")) {
+    if (!methods::taylm_interval().has(method)) {
         CORA_FAIL(Error::wrong_value, "method must be 'int', 'bnb', 'bnbAdv', 'linQuad' or "
                                       "'bernstein', got '" +
                                           method + "'");
@@ -137,8 +113,8 @@ CORA_FROM_NUMBERS Interval Taylm::interval(const std::string &method, double eps
         aux_check_inputs(*this, method, eps);
     }
 
-    // 1. the bounds by the method
-    const std::array<double, 2> b = aux_bounds(*this, method, eps);
+    // 1. the bounds by the method of that name, of the library or an own one
+    const std::array<double, 2> b = methods::taylm_interval().call(method, *this, eps);
     // 2. the interval of the bounds
     return {Tensor::from_data({b[0]}, {1}), Tensor::from_data({b[1]}, {1})};
 }

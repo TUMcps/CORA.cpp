@@ -49,6 +49,48 @@ class TestOwnReductions(unittest.TestCase):
         bundle = cora.sets.ZonoBundle([Z, Z])
         self.assertEqual(len(bundle.reduce(1, "py_shared").zonotopes), 2)
 
+class TestOwnContractionsAndBounds(unittest.TestCase):
+    def setUp(self):
+        # (a1 + a2, a1 a2) with a1 + a2 = 0
+        self.S = cora.sets.ConPolyZono([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0]], [[1, 0], [0, 1]],
+                                       [[1.0, 1.0]], [0.0], [[1, 0], [0, 1]])
+
+    def test_contraction(self):
+        seen = []
+
+        def keep(A, b, EC, D):
+            seen.append(np.asarray(A).shape)
+            return D
+
+        self.assertFalse(self.S.is_empty_by_contraction(keep))
+        self.assertTrue(self.S.is_empty_by_contraction(lambda A, b, EC, D: None))
+        self.assertTrue(seen)
+        # registered once, a contraction is one of every operation that contracts
+        cora.register(cora.sets.ConPolyZono.rescale, "py_keep")(keep)
+        for operation in ["rescale", "zonotope"]:
+            getattr(self.S, operation)("py_keep")
+            self.assertIn("py_keep", cora.choices(f"ConPolyZono.{operation}", "method"))
+        self.S.con_zonotope("all", "py_keep")
+        self.S.polytope("all", keep)
+        with self.assertRaisesRegex(ValueError, "inside the domain"):
+            wide = cora.sets.Interval([-2.0, -2.0], [2.0, 2.0])
+            self.S.rescale(lambda A, b, EC, D: wide)
+
+    def test_range(self):
+        box = cora.sets.Interval([-9.0, -9.0], [9.0, 9.0])
+        self.assertEqual(self.S.interval(lambda S: box).sup[0], 9.0)
+        # along a direction, and the upper bound that three operations share
+        d = np.array([1.0, 0.0])
+        own = lambda S, d: cora.sets.Interval([-7.0], [7.0])
+        self.assertEqual(float(np.asarray(self.S.support_function(d, "upper", own)).item()), 7.0)
+        cora.register(cora.sets.PolyZonotope.support_function, "py_five")(lambda S, d: 5.0)
+        P = cora.sets.PolyZonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0]], None, [[1, 0], [0, 1]])
+        self.assertEqual(float(np.asarray(P.support_function(d, "upper", "py_five")).item()), 5.0)
+        P.ellipsoid("py_five")
+        self.S.ellipsoid("py_five")
+        with self.assertRaisesRegex(ValueError, "below the value"):
+            P.support_function(d, "upper", lambda S, d: -5.0)
+
 
 if __name__ == "__main__":
     unittest.main()

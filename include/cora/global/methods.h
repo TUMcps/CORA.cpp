@@ -13,7 +13,8 @@
 //           result = table.call(name, Z, order);
 //           table.require(name);
 //           table.add(name, f, doc, replace);
-//           table.share(owner);
+//           table.share(owner, argument, first);
+//           Methods<R(Args...)>::Given given(table, name, f);
 //           require_result(ok, name, what);
 //
 // Inputs:
@@ -24,6 +25,8 @@
 //           name - the name of a method
 //           f - an own method, with the arguments of the table or the first of them
 //           replace - whether an own method of the name is replaced; optional, default: false
+//           argument - the argument by which the other owner chooses; optional
+//           first - the default of the other owner; optional
 //           ok - whether the result of the own method `name` passed one check
 //           what - what it returned, if not: "a zonotope of dimension 3 for one of dimension 2"
 //
@@ -46,6 +49,7 @@
 #include "cora/global/error.h"
 #include "cora/global/registry.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <functional>
 #include <string>
@@ -86,6 +90,10 @@ inline void require_result(bool ok, const std::string &name, const std::string &
 
 
 // The table ---------------------------------------------------------------------------------------
+
+/// The name that stands for a method given in place of a name.
+inline constexpr const char *kGiven = "<given>";
+
 
 template <class Signature>
 class Methods;
@@ -131,6 +139,7 @@ class Methods<R(Args...)> {
         : owners_{std::move(owner)}, check_(std::move(check)),
           // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see registry.h
           registry_(*new Registry<Function>("method", "method", std::move(doc))) {
+        places_.emplace_back(&registry_, owners_.front());
         for (const BuiltIn &b : builtins) {
             registry_.add_built_in(owners_.front(), b.name, b.run,
                                    {b.description, {}, "", "C++", "", ""});
@@ -138,18 +147,57 @@ class Methods<R(Args...)> {
     }
 
     /// Makes the table also the one of `owner`, another operation that chooses among the same
-    /// methods; an own method is then one of each. Call it before an own method is added.
-    Methods &share(Owner owner) {
-        for (const Choice &c : registry_.list(owners_.front())) {
-            registry_.add_built_in(owner, c.name, registry_.find(owners_.front(), c.name),
+    /// methods by `argument`, with `first` as its default; an own method is then one of each.
+    /// Call it before an own method is added.
+    Methods &share(Owner owner, const std::string &argument = "method",
+                   const std::string &first = "") {
+        Registry<Function> *registry = &registry_;
+        for (const auto &[other, place] : places_) {
+            if (other->argument() == argument) {
+                registry = other;
+            }
+        }
+        if (registry->argument() != argument) {
+            // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see registry.h
+            registry = new Registry<Function>(argument, "method", registry_.doc());
+        }
+        std::vector<Choice> choices = registry_.list(owners_.front());
+        std::stable_partition(choices.begin(), choices.end(),
+                              [&](const Choice &c) { return c.name == first; });
+        for (const Choice &c : choices) {
+            registry->add_built_in(owner, c.name, registry_.find(owners_.front(), c.name),
                                    {c.description, {}, "", "C++", "", ""});
         }
+        places_.emplace_back(registry, owner);
         owners_.push_back(std::move(owner));
         return *this;
     }
 
-    /// The operations that choose among these methods, the one the table was made for first.
-    const std::vector<Owner> &owners() const { return owners_; }
+    /// The operations with the arguments that choose among these methods, "Class.operation:arg".
+    std::vector<std::string> keys() const {
+        std::vector<std::string> out;
+        for (const auto &[registry, owner] : places_) {
+            out.push_back(owner.name() + ":" + registry->argument());
+        }
+        return out;
+    }
+
+    /// While it lives, the name kGiven stands for `f` in this table, on this thread: how a method
+    /// given in place of a name reaches the operation.
+    class Given {
+      public:
+        Given(const Methods &table, const std::string &name, const Function &f)
+            : before_(given_slot()), run_(table.checked(name, f)) {
+            given_slot() = {&table, &run_};
+        }
+        ~Given() { given_slot() = before_; }
+        Given(const Given &) = delete;
+        Given &operator=(const Given &) = delete;
+
+      private:
+        std::pair<const void *, const void *> before_;
+        Function run_;
+    };
 
     /// The operation.
     const Owner &owner() const { return owners_.front(); }
@@ -167,21 +215,28 @@ class Methods<R(Args...)> {
             CORA_FAIL(Error::wrong_value, "the method '" + name + "' is an empty function");
         }
         const Function own = checked(name, f);
-        for (const Owner &owner : owners_) {
-            registry_.add(owner, name, own, doc, replace);
+        for (const auto &[registry, owner] : places_) {
+            registry->add(owner, name, own, doc, replace);
         }
     }
 
     /// Raises Error::wrong_value with all names if there is no method of the name.
-    void require(const std::string &name) const { (void)registry_.find(owner(), name); }
+    void require(const std::string &name) const {
+        if (given(name) == nullptr) {
+            (void)registry_.find(owner(), name);
+        }
+    }
 
     /// Whether there is a method of the name.
     bool has(const std::string &name) const {
-        return registry_.try_find(owner(), name).has_value();
+        return given(name) != nullptr || registry_.try_find(owner(), name).has_value();
     }
 
     /// Calls the method of the name; an unknown one raises Error::wrong_value with all names.
     R call(const std::string &name, Args... args) const {
+        if (const Function *f = given(name)) {
+            return (*f)(std::forward<Args>(args)...);
+        }
         return registry_.find(owner(), name)(std::forward<Args>(args)...);
     }
 
@@ -192,6 +247,13 @@ class Methods<R(Args...)> {
     }
 
   private:
+    /// The given function if `name` stands for it in this table, else null.
+    const Function *given(const std::string &name) const {
+        return name == kGiven && given_slot().first == this
+                   ? static_cast<const Function *>(given_slot().second)
+                   : nullptr;
+    }
+
     /// The method with the check of its result.
     Function checked(const std::string &name, const Function &f) const {
         if (!check_) {
@@ -210,6 +272,8 @@ class Methods<R(Args...)> {
     Check check_;
     /// The names and the functions.
     Registry<Function> &registry_;
+    /// Where an own method is added: the registry of the argument, and the operation.
+    std::vector<std::pair<Registry<Function> *, Owner>> places_;
 };
 
 } // namespace cora

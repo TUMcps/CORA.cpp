@@ -43,6 +43,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/interval/interval.h"
 #include "sets/con_poly_zono/private/priv.h"
 #include "sets/cont_set/private/priv_direction_bounds.h"
@@ -62,7 +63,7 @@ namespace {
 std::function<double(const Tensor &)> aux_bound(const ConPolyZono &S, const std::string &method,
                                                 int splits) {
     return [&S, method, splits](const Tensor &d) {
-        const Interval range = priv_direction_range(S, d, method, splits);
+        const Interval range = methods::con_poly_zono_support_function().call(method, S, d, splits);
         return range.is_empty() ? -std::numeric_limits<double>::infinity() : range.sup().item();
     };
 }
@@ -74,7 +75,7 @@ std::function<double(const Tensor &)> aux_bound(const ConPolyZono &S, const std:
 void aux_check_inputs(const ConPolyZono &S, const Tensor &d, const std::string &type,
                       const std::string &method, int splits) {
     priv_check_directions(d, S.dim(), type, splits);
-    priv_check_range_method(method);
+    priv_check_range_method(method, methods::con_poly_zono_support_function().has(method));
 }
 
 } // namespace

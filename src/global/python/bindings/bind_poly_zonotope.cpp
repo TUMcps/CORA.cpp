@@ -21,12 +21,14 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstddef>
@@ -236,6 +238,18 @@ Interval aux_support_function_range(const PolyZonotope &S, const py::object &d,
     return method ? S.support_function_range(dir, *method, splits) : S.support_function_range(dir);
 }
 
+Ellipsoid aux_ellipsoid_by(const PolyZonotope &S, const py::function &method) {
+    const auto given = given_method(sets::methods::poly_zonotope_support_function(), method);
+    return S.ellipsoid(kGiven);
+}
+
+py::object aux_support_function_by(const PolyZonotope &S, const py::object &d,
+                                   const std::string &type, const py::function &method,
+                                   int splits) {
+    const auto given = given_method(sets::methods::poly_zonotope_support_function(), method);
+    return values(S.support_function(point_of(d, "the direction"), type, kGiven, splits));
+}
+
 } // namespace
 
 
@@ -305,6 +319,8 @@ void bind_poly_zonotope(py::module_ &m) {
     cls.def("con_poly_zono", &PolyZonotope::con_poly_zono, docs::PolyZonotope_con_poly_zono)
         .def("ellipsoid", &PolyZonotope::ellipsoid, py::arg("method") = "bernstein",
              docs::PolyZonotope_ellipsoid)
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"),
+             "The ellipsoid with a bound f(S, d)")
         .def("level_set", &PolyZonotope::level_set, py::arg("order") = 2,
              docs::PolyZonotope_level_set)
         .def("polytope", &aux_polytope, py::arg("directions") = py::none(),
@@ -424,6 +440,8 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::PolyZonotope_support_function)
+        .def("support_function", &aux_support_function_by, py::arg("d"), py::arg("type"),
+             py::arg("method"), py::arg("splits") = 8, "The bound by a function f(S, d, splits)")
         .def("support_function_range", &aux_support_function_range, py::arg("d"),
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::PolyZonotope_support_function_range);

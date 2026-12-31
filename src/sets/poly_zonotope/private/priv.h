@@ -168,8 +168,8 @@ void priv_check_handle_ids(const PolyZonotope &S, const std::vector<int64_t> &va
 double priv_support_bound(const PolyZonotope &S, const Tensor &d, const std::string &bound_method,
                           int splits = 8);
 
-/// Raises Error::wrong_value unless method is one of known.
-void priv_check_bound_method(const std::string &method, const std::vector<std::string> &known);
+/// Raises Error::wrong_value unless the method is in the table of the upper bounds.
+void priv_check_bound_method(const std::string &method);
 
 /// The orthonormal principal axes B (n, n) of the generator rows Gall: the eigenvectors of
 /// Gall' Gall.

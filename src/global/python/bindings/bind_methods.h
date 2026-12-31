@@ -18,6 +18,7 @@
 #include "cora/sets/mask.h"
 #include "global/python/bindings/bindings.h"
 
+#include <array>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -76,6 +77,32 @@ struct FromPython {
             return std::nullopt;
         }
         return py::detail::cast_op<R>(std::move(value));
+    }
+};
+
+template <>
+struct FromPython<double> {
+    static std::string name() { return "number"; }
+
+    static std::optional<double> get(const py::object &result) {
+        if (!is_number(result) && !py::hasattr(result, "__float__")) {
+            return std::nullopt;
+        }
+        return py::float_(result);
+    }
+};
+
+/// Two numbers, a lower and an upper one.
+template <>
+struct FromPython<std::array<double, 2>> {
+    static std::string name() { return "pair of numbers"; }
+
+    static std::optional<std::array<double, 2>> get(const py::object &result) {
+        py::detail::make_caster<std::array<double, 2>> value;
+        if (result.is_none() || !value.load(result, true)) {
+            return std::nullopt;
+        }
+        return py::detail::cast_op<std::array<double, 2>>(std::move(value));
     }
 };
 
@@ -155,6 +182,15 @@ R call_python_method(const Methods<R(Args...)> &table, const py::function &f,
     return table.call_own(name, python_method(table, name, f, python_count(f)), args...);
 }
 
+/// The Python function as the method of the name kGiven while the result lives: how an operation
+/// gets a function in place of a name.
+template <class R, class... Args>
+typename Methods<R(Args...)>::Given given_method(const Methods<R(Args...)> &table,
+                                                 const py::function &f) {
+    const std::string name = python_name(f);
+    return {table, name, python_method(table, name, f, python_count(f))};
+}
+
 /// Lets Python store methods in the table: cora.register(Zonotope.reduce, "name").
 template <class Signature>
 void bind_table(Methods<Signature> &table) {
@@ -162,8 +198,8 @@ void bind_table(Methods<Signature> &table) {
                                        std::size_t count, const MethodDoc &doc, bool replace) {
         table.add(name, python_method(table, name, f, count), doc, replace);
     };
-    for (const Owner &owner : table.owners()) {
-        method_stores()[owner.name() + ":" + table.argument()] = store;
+    for (const std::string &key : table.keys()) {
+        method_stores()[key] = store;
     }
 }
 

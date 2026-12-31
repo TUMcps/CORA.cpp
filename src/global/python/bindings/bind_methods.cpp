@@ -14,7 +14,10 @@
 #include "global/python/bindings/bind_methods.h"
 
 #include "cora/global/error.h"
+#include "cora/sets/con_poly_zono/methods.h"
+#include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/polytope/methods.h"
+#include "cora/sets/taylm/methods.h"
 #include "cora/sets/zonotope/methods.h"
 #include "global/python/bindings/bindings.h"
 
@@ -88,6 +91,11 @@ void bind_methods(py::module_ &m) {
         .def_readonly("filter_length2", &ReduceOptions::filter_length2, "The second filter")
         .def_readonly("option", &ReduceOptions::option, "The method of clustering");
     bind_table(sets::methods::zonotope_reduce());
+    bind_table(sets::methods::taylm_interval());
+    bind_table(sets::methods::poly_zonotope_support_function());
+    bind_table(sets::methods::con_poly_zono_interval());
+    bind_table(sets::methods::con_poly_zono_support_function());
+    bind_table(sets::methods::con_poly_zono_contraction());
     bind_table(sets::methods::polytope_reduce());
     bind_table(sets::methods::zonotope_reduce_under_approx());
     m.def("_register_method", &aux_register_method, py::arg("table"), py::arg("name"),

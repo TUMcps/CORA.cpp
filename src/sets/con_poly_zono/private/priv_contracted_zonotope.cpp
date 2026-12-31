@@ -20,6 +20,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -44,7 +45,8 @@ std::optional<Zonotope> priv_contracted_zonotope(const ConPolyZono &S, const std
                  Tensor::like(S.c(), std::vector<double>(std::size_t(p), 1.0), {p}));
     // 2. cut by the constraints
     if (S.A().shape()[0] > 0 && method != "none") {
-        domain = priv_contract_poly(S.A(), S.b(), S.constraint_exponents(), p, method);
+        domain = methods::con_poly_zono_contraction().call(method, S.A(), S.b(),
+                                                           S.constraint_exponents(), *domain);
     }
     // 3. nothing left: the set is empty
     if (!domain) {

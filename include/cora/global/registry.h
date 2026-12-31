@@ -200,6 +200,10 @@ class RegistryBase {
 /// Every registry, in the order they were made.
 std::vector<const RegistryBase *> registries();
 
+/// The table and the function that is given in place of a name, of the calling thread: in the
+/// library, so that a module with hidden symbols sees the same one.
+std::pair<const void *, const void *> &given_slot();
+
 /// Says that the class `derived` derives from `base`: the methods of an owner of `base` are found
 /// for the same operation of `derived`.
 void declare_base(std::type_index derived, std::type_index base);
