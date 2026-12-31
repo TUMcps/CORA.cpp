@@ -266,7 +266,7 @@ py::tuple
 region_shape_arrays(const py::array_t<double, py::array::c_style | py::array::forcecast> &rows,
                     double x0, double x1, double y0, double y1, double band_width,
                     const std::vector<Outline> &polygons, std::optional<std::array<double, 4>> cut,
-                    std::optional<std::array<double, 2>> band_box) {
+                    std::optional<std::array<double, 2>> band_box, bool unify) {
     // the region of the rows, or the polygons
     Figure::Layer region{polygons.empty() ? Figure::Kind::region : Figure::Kind::polygons,
                          polygons,
@@ -275,6 +275,7 @@ region_shape_arrays(const py::array_t<double, py::array::c_style | py::array::fo
                          Color()};
     region.cut = cut;
     region.band_box = band_box;
+    region.unify = unify;
     auto view = rows.unchecked<2>();
     for (py::ssize_t i = 0; i < view.shape(0); ++i) {
         region.rows.push_back({{view(i, 0), view(i, 1)}, view(i, 2)});
@@ -664,7 +665,8 @@ void bind_plot(py::module_ &m) {
                     py::arg("x1"), py::arg("y0"), py::arg("y1"),
                     py::arg("band_width") = std::numeric_limits<double>::infinity(),
                     py::arg("polygons") = std::vector<Outline>{}, py::arg("cut") = py::none(),
-                    py::arg("band_box") = py::none(), docs::Figure_region_shape);
+                    py::arg("band_box") = py::none(), py::arg("unify") = true,
+                    docs::Figure_region_shape);
 
 
     // FigureGrid ----------------------------------------------------------------------------------

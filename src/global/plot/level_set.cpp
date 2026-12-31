@@ -295,7 +295,6 @@ void aux_add_area(Figure &fig, std::vector<Outline> polygons, const Cell &box,
         CORA_FAIL(Error::wrong_value, std::string("band_width needs unify=true for a level set: "
                                                   "its cells are not sets of their own"));
     }
-    priv_check_band(polygons, options);
     aux_set_limits(fig, box);
     const std::optional<Color> fill =
         options.filled ? std::optional<Color>(colors.face) : std::nullopt;

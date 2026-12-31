@@ -117,7 +117,7 @@ class Figure {
         double radius = 2;
         /// A region: the rows a'x <= b of the set that it shades.
         std::vector<Row> rows = {};
-        /// A region, or filled convex polygons: how far inwards from the edge the fill goes, in
+        /// A region, or filled polygons: how far inwards from the edge the fill goes, in
         /// fractions of the axes; infinity fills all.
         double band_width = std::numeric_limits<double>::infinity();
         /// The widths {x, y} that band_width is a fraction of, if not those of the box drawn in.

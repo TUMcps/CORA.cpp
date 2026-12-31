@@ -186,7 +186,6 @@ void aux_draw(Figure &fig, const std::vector<Zonotope> &pieces, const PlotDims &
         }
     }
     // one layer of the shapes, in the colors of the options
-    priv_check_band(polygons, options);
     const SetColors colors = priv_set_colors(fig, options);
     const std::optional<Color> fill =
         options.filled ? std::optional<Color>(colors.face) : std::nullopt;

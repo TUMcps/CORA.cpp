@@ -9,12 +9,11 @@ write them as TikZ. `dims` picks the one to three dimensions to show; the option
 above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx`,
 `zorder` (the place in the stack, for TikZ and SVG too) and `band_width` (a filled set in two
 dimensions, bounded or not, is filled only this far inwards from its edge, as a fraction of the
-axes, as in `plot(spec, band_width=0.05)`; default: all of it; a set that is not convex is refused,
-also the union of a reachable set, whose sets `unify=False` draws each with its own band; one and
-three dimensions, points and lines have no band); any other keyword (`alpha`, ...) goes to
-matplotlib. Colors are CORA identifiers ("CORA:red"), RGB triples or matplotlib colors. Sets must
-hold one set, not a batch. matplotlib is imported when something is drawn. Methods too:
-`Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
+axes, as in `plot(spec, band_width=0.05)`; default: all of it; with `unify=False` each set of a
+reachable set has its own band; one and three dimensions, points and lines have no band); any other
+keyword (`alpha`, ...) goes to matplotlib. Colors are CORA identifiers ("CORA:red"), RGB triples or
+matplotlib colors. Sets must hold one set, not a batch. matplotlib is imported when something is
+drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
 
 Syntax:
           plot(obj)
@@ -493,7 +492,7 @@ def _shape(ax, layer):
     if main is not None:
         band_box = tuple(abs(b - a) for a, b in (main.get_xlim(), main.get_ylim()))
     return Figure.region_shape(layer["rows"], x0, x1, y0, y1, layer["band_width"],
-                               layer["polygons"], layer["cut"], band_box)
+                               layer["polygons"], layer["cut"], band_box, layer["unify"])
 
 
 def _draw_region(ax, layer, style):

@@ -30,6 +30,7 @@
 
 #include "cora/global/geometry.h"
 #include "cora/global/tensor/tolerance.h"
+#include "global/private/priv_polygon_union.h"
 
 #include <algorithm>
 #include <array>
@@ -452,6 +453,20 @@ std::vector<Outline> aux_thin_loops(const std::vector<Outline> &loops, double ep
 // ===========================================  MAIN  =========================================== //
 
 // Union -------------------------------------------------------------------------------------------
+
+std::optional<std::vector<Outline>> union_closed_loops(const std::vector<Outline> &given) {
+    // 1. the distance below which points are one
+    const std::array<double, 4> box = aux_bounds(given);
+    const double eps =
+        numerics::kUnionExtent * std::max({box[1] - box[0], box[3] - box[2], numerics::kTiny});
+    // 2. the convex parts
+    const std::optional<std::vector<Convex>> polys = aux_convex_polygons(given, eps);
+    // 3. the boundary of their union, chained into loops
+    const std::optional<std::vector<Outline>> loops =
+        polys ? aux_boundary_loops(*polys, eps) : std::nullopt;
+    // 4. without the corners that rounding added; none if the loops do not close
+    return loops ? std::optional(aux_thin_loops(*loops, eps)) : std::nullopt;
+}
 
 std::vector<Outline> union_polygons(const std::vector<Outline> &given, double resolution) {
     // 1. the extent of the picture

@@ -28,6 +28,7 @@
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
+#include "global/plot/private/priv_plot.h"
 
 #include <algorithm>
 #include <array>
@@ -234,61 +235,6 @@ Outline aux_inside_the_band(const Outline &box, const Outline &face,
     }
     std::reverse(inner.begin(), inner.end());
     return inner;
-}
-
-// Whether both ends of an edge lie on one side of the box {x0, x1, y0, y1}.
-bool aux_on_the_cut(const Point &p, const Point &q, const std::array<double, 4> &cut) {
-    for (std::size_t side = 0; side < 4; ++side) {
-        const std::size_t axis = side / 2;
-        const double reach = numerics::kUnionExtent * (cut[2 * axis + 1] - cut[2 * axis]);
-        if (std::abs(p[axis] - cut[side]) <= reach && std::abs(q[axis] - cut[side]) <= reach) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// The part of a convex polygon farther than the band from its edges, clockwise; may be empty.
-Outline aux_polygon_hole(const Outline &polygon, const Figure::Layer &layer,
-                         const std::array<double, 2> &widths) {
-    // the hull has no edge that rounding turned the wrong way
-    const Outline hull = planar_hull(std::vector<Point>(polygon.begin(), polygon.end()));
-    Outline inner = hull;
-    for (std::size_t i = 0; i < hull.size(); ++i) {
-        const Point &p = hull[i], &q = hull[(i + 1) % hull.size()];
-        const Point a = {q[1] - p[1], p[0] - q[0]}; // outward, the hull running counter-clockwise
-        if ((a[0] == 0 && a[1] == 0) || (layer.cut && aux_on_the_cut(p, q, *layer.cut))) {
-            continue;
-        }
-        const double reach = layer.band_width * std::hypot(a[0] * widths[0], a[1] * widths[1]);
-        inner = Figure::clip_region(inner, a, dot(a, p) - reach, -1);
-    }
-    std::reverse(inner.begin(), inner.end());
-    return inner;
-}
-
-// Filled polygons with a band: each without its inner part, and their outlines.
-Figure::RegionShape aux_banded_polygons(const Figure::Layer &layer,
-                                        const std::array<double, 2> &widths) {
-    Figure::RegionShape shape;
-    for (const Outline &polygon : layer.polygons) {
-        if (polygon.size() < 3) {
-            shape.lines.push_back(polygon);
-            continue;
-        }
-        shape.loops.push_back(polygon);
-        // faces run counter-clockwise, holes clockwise, so that overlapping bands stay filled
-        Outline face = polygon;
-        if (area(face) < 0) {
-            std::reverse(face.begin(), face.end());
-        }
-        const Outline hole = aux_polygon_hole(face, layer, widths);
-        shape.faces.push_back(std::move(face));
-        if (hole.size() >= 3 && area(hole) < 0) {
-            shape.faces.push_back(hole);
-        }
-    }
-    return shape;
 }
 
 // The face of the set of the rows in the box, if it has an area, with the band.
@@ -626,7 +572,7 @@ Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double 
         region.band_box.value_or(std::array<double, 2>{x1 - x0, y1 - y0});
     // 2. polygons keep their outlines, and have faces of their own
     if (region.kind == Kind::polygons) {
-        return aux_banded_polygons(region, widths);
+        return priv_banded_polygons(region, widths);
     }
     // 3. the set of the rows in the box
     const Outline set = aux_cut_by_rows(box, region.rows);

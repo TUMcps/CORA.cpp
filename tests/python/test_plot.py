@@ -254,6 +254,16 @@ class Plot(unittest.TestCase):
             cora.plotting.plot(Z, ax=self.ax, band_width=0.05)
         self.assertEqual(len(self.ax.containers), 4)
 
+    def test_a_ring_has_a_band_along_both_borders(self):
+        x, y = cora.tensor.Expr.var(0), cora.tensor.Expr.var(1)
+        r = x ** 2 + y ** 2
+        cora.plotting.plot(cora.sets.LevelSet((r - 1.0) * (r - 4.0), 2, "<="), ax=self.ax,
+                           band_width=0.05)
+        self.ax.set_xlim(-3.0, 3.0)
+        self.ax.set_ylim(-3.0, 3.0)
+        for radius, filled in ((1.15, True), (1.5, False), (1.85, True), (2.2, False)):
+            self.assertEqual(self.filled_at(self.ax, radius, 0.05), filled, radius)
+
     def test_the_inset_shows_the_band_of_the_axes_or_its_own(self):
         cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0.1)
         self.ax.set_xlim(-2.0, 2.0)

@@ -7,7 +7,7 @@
 // every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
 // set, a line per trajectory). A specification is red if unsafe, green if safe or an invariant; a
 // polytope is a region whose edge lies on its rows only, lighter where unbounded, any other set has
-// its own plot; band_width fills convex sets along their edge only, edge_overlay adds dashed
+// its own plot; band_width fills sets along their edge only, edge_overlay adds dashed
 // edges on top, zorder moves a call's layers. Raises Error::wrong_value if dims has too few or too
 // many or unknown dimensions, the figure has the other dimension (2 or 3), options.set is neither
 // "ti" nor "tp", options.step is below 1, or a reachable set lacks the sets or step times needed.
@@ -281,30 +281,6 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims,
 }
 
 
-// Bands -------------------------------------------------------------------------------------------
-
-// Whether a band can hold the polygon: every vertex lies near the boundary of its hull.
-bool aux_convex(const Outline &p) {
-    if (p.size() < 4) {
-        return true;
-    }
-    const Outline hull = planar_hull(std::vector<Point>(p.begin(), p.end()));
-    double extent = 0;
-    for (const Point &v : hull) {
-        extent = std::max(extent, norm(sub(v, hull[0])));
-    }
-    return std::all_of(p.begin(), p.end(), [&](const Point &v) {
-        for (std::size_t i = 0; i < hull.size(); ++i) {
-            if (segment_distance(v, hull[i], hull[(i + 1) % hull.size()]) <=
-                numerics::kThinTolerance * extent) {
-                return true;
-            }
-        }
-        return false;
-    });
-}
-
-
 // Unbounded sets ----------------------------------------------------------------------------------
 
 // The rows of one region of an unbounded set in the plane.
@@ -493,20 +469,6 @@ void aux_add_unbounded(Figure &fig, std::vector<Rows> regions, const SetColors &
 
 // Sets --------------------------------------------------------------------------------------------
 
-// The polygons of a bounded set in one or two dimensions, checked for the band.
-std::vector<Outline> aux_set_polygons(const ContSet &S, const PlotDims &dims,
-                                      const PlotOptions &options) {
-    if (dims.size() == 3) {
-        return {};
-    }
-    std::vector<Outline> polygons = priv_polygons(S, dims);
-    // one dimension has no band
-    if (dims.size() == 2) {
-        priv_check_band(polygons, options);
-    }
-    return polygons;
-}
-
 // The layer of a bounded set: the faces of its hull in space, else its polygons.
 void aux_add_set(Figure &fig, const ContSet &S, std::vector<Outline> polygons, const PlotDims &dims,
                  const SetColors &colors, const PlotOptions &options) {
@@ -631,15 +593,6 @@ std::vector<Outline> aux_outlines(const std::vector<S> &sets, const PlotDims &di
         const std::vector<Outline> p = priv_polygons(sets[k], dims);
         polygons.insert(polygons.end(), p.begin(), p.end());
     }
-    return polygons;
-}
-
-// The polygons of the sets of a plane, checked for the band.
-template <class S>
-std::vector<Outline> aux_checked_outlines(const std::vector<S> &sets, const PlotDims &dims,
-                                          const PlotOptions &options) {
-    std::vector<Outline> polygons = aux_outlines(sets, dims, options.step);
-    priv_check_band(polygons, options);
     return polygons;
 }
 
@@ -847,41 +800,6 @@ double priv_band_width(const PlotOptions &options) {
     return options.band_width;
 }
 
-void priv_check_band(const std::vector<Outline> &polygons, const PlotOptions &options) {
-    if (!options.filled || std::isinf(priv_band_width(options))) {
-        return;
-    }
-    const bool united = options.unify && polygons.size() > 1;
-    std::vector<Outline> areas;
-    for (const Outline &p : polygons) {
-        if (p.size() >= 3) {
-            areas.push_back(p);
-        }
-    }
-    // the union is what add_polygons draws
-    if (united) {
-        areas = union_polygons(areas);
-    }
-
-    // a clockwise loop of a union is a hole, unless it is a sliver of rounding
-    double whole = 0;
-    for (const Outline &p : areas) {
-        whole += std::abs(area(p));
-    }
-    // refused at the first hole or dent
-    for (const Outline &p : areas) {
-        const bool hole = united && area(p) < -numerics::kThinTolerance * whole;
-        if (hole || !aux_convex(p)) {
-            CORA_FAIL(Error::wrong_value,
-                      std::string("band_width needs a convex set, but the polygon drawn is not "
-                                  "convex") +
-                          (united ? "; with unify=false each set is drawn by itself, with its own "
-                                    "band"
-                                  : ""));
-        }
-    }
-}
-
 SetColors priv_set_colors(Figure &fig, const PlotOptions &options) {
     // a width that is none is refused before a color is taken
     (void)priv_band_width(options);
@@ -979,7 +897,7 @@ void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions
     // 3. an unbounded set is drawn by its rows, else by its polygons in the plane
     std::optional<std::vector<Rows>> regions = aux_unbounded(S, dims);
     std::vector<Outline> polygons =
-        regions ? std::vector<Outline>{} : aux_set_polygons(S, dims, options);
+        regions || dims.size() == 3 ? std::vector<Outline>{} : priv_polygons(S, dims);
     // 4. outline, fill and opacity
     const SetColors colors = priv_set_colors(fig, options);
     // 5. the regions of the unbounded set
@@ -1002,7 +920,7 @@ void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims, const PlotOpt
         return aux_add_reach_faces(fig, sets, dims, aux_reach_color(fig, options), options);
     }
     // 4. 2-D: the polygons of the sets
-    std::vector<Outline> polygons = aux_checked_outlines(sets, dims, options);
+    std::vector<Outline> polygons = aux_outlines(sets, dims, options.step);
     // 5. fill and outline have one color
     const Color color = aux_reach_color(fig, options);
     // 6. the plane is drawn to scale
@@ -1026,7 +944,6 @@ void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim, const PlotOp
     const std::vector<double> times = aux_step_times(R, sets.size() + (intervals ? 1 : 0));
     // 5. the shape of each set over time
     std::vector<Outline> shapes = aux_time_shapes(sets, dim, times, intervals, options.step);
-    priv_check_band(intervals ? shapes : std::vector<Outline>{}, options);
     // 6. fill and outline have one color
     const Color color = aux_reach_color(fig, options);
     // 7. rectangles are united into one region; lines are not filled

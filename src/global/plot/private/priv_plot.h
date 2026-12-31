@@ -21,9 +21,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/sets/level_set/level_set.h"
 
+#include <array>
 #include <vector>
 
 namespace cora::plotting {
@@ -37,9 +39,9 @@ struct SetColors {
 /// The width of the band of an unbounded region; raises Error::wrong_value unless it is above 0.
 double priv_band_width(const PlotOptions &options);
 
-/// Raises Error::wrong_value if a finite band_width meets a filled polygon that is not convex (with
-/// unify, a polygon of their union).
-void priv_check_band(const std::vector<Outline> &polygons, const PlotOptions &options);
+/// The faces and outlines of filled polygons with a band (band.cpp).
+Figure::RegionShape priv_banded_polygons(const Figure::Layer &layer,
+                                         const std::array<double, 2> &widths);
 
 /// The colors of the options, else those of the scheme.
 SetColors priv_set_colors(Figure &fig, const PlotOptions &options);
