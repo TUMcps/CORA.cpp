@@ -231,8 +231,15 @@ std::string aux_register_page(Language language, std::size_t width) {
                  "(docs/adding_a_set.md)\n"
                  "  a solver of linear programs: with cora.linprog_solver(solve): "
                  "(docs/linear_programs.md)\n"
+                 "  the reduction inside reach: with cora.reduction(method): "
+                 "(docs/own_methods.md)\n"
+                 "  a strategy of the network verifier: cora.register(NeuralNetwork.verify, "
+                 "name, option)\n"
+                 "  (docs/nn_verification.md)\n"
                : "  a set class: derive from cora::sets::ContSet, register_binary for pairs\n"
-                 "  a solver of linear programs: LinProgSolverScope (docs/linear_programs.md)\n");
+                 "  a solver of linear programs: LinProgSolverScope (docs/linear_programs.md)\n"
+                 "  the reduction inside reach: ReductionScope (docs/own_methods.md)\n"
+                 "  a strategy of the network verifier: cora::nn::register_attack and the like\n");
 }
 
 /// A namespace: each public class with its description and those of its constructors.

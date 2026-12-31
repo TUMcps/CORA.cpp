@@ -127,7 +127,7 @@ class Pages(unittest.TestCase):
     def test_namespaces_topics_and_the_overview(self):
         self.assertEqual(printed("cora.sets"), printed("sets"))
         self.assertIn("Zonotope - ", printed("sets"))
-        self.assertIn("@cora.dynamics.register_algorithm", printed("register"))
+        self.assertIn("@cora.register(LinearSys.reach", printed("register"))
         overview = printed()
         self.assertTrue(overview.startswith("CORA++ " + cora.version() + ":"))
         for part in ("Sets (cora.sets)", "Dynamics (cora.dynamics)", "Can be registered", "Next:"):
