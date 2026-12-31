@@ -35,7 +35,7 @@
 
 // CORA authors: Benedikt Seidl
 // CORA: specification/@stl/evaluateSignal.m
-// CORALean: Specification/KleeneSignal/Operations/Until.lean
+// CORALean: Specification/OnlineReachSetAnalyzer/Operations/EvaluateExact.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

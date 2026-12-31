@@ -229,6 +229,9 @@ Json aux_overview() {
 
 /// The topic "register": each registry, how to register an entry in the language.
 Json aux_topic(const std::string &name, Language language) {
+    if (const std::string text = detail::topic_text(name); !text.empty()) {
+        return Json::object().set("kind", "topic").set("name", name).set("text", text);
+    }
     detail::load_registries();
     Json listed = Json::array();
     for (const RegistryBase *registry : registries()) {

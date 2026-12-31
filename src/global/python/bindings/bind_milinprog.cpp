@@ -30,29 +30,19 @@ using namespace cora::python;
 
 namespace {
 
-/// The numbers of an array row by row, none for None.
-std::vector<double> aux_numbers(const py::object &o, const char *what) {
-    return o.is_none() ? std::vector<double>() : point_of(o, what).data();
-}
-
-/// The rows of a matrix with n columns as an array (m, n).
-py::array_t<double> aux_matrix(const std::vector<double> &A, int n) {
-    return py::array_t<double>({py::ssize_t(A.size()) / n, py::ssize_t(n)}, A.data());
-}
-
 /// A program from arrays: the matrices (m, n), the vectors of their rows and n entries.
 MiLinProg aux_program(const py::object &f, const std::vector<int> &intcon, const py::object &Aineq,
                       const py::object &bineq, const py::object &Aeq, const py::object &beq,
                       const py::object &lb, const py::object &ub) {
     MiLinProg p;
-    p.lp.f = aux_numbers(f, "f");
+    p.lp.f = numbers_of(f, "f");
     p.lp.n = int(p.lp.f.size());
-    p.lp.Aineq = aux_numbers(Aineq, "Aineq");
-    p.lp.bineq = aux_numbers(bineq, "bineq");
-    p.lp.Aeq = aux_numbers(Aeq, "Aeq");
-    p.lp.beq = aux_numbers(beq, "beq");
-    p.lp.lb = aux_numbers(lb, "lb");
-    p.lp.ub = aux_numbers(ub, "ub");
+    p.lp.Aineq = numbers_of(Aineq, "Aineq");
+    p.lp.bineq = numbers_of(bineq, "bineq");
+    p.lp.Aeq = numbers_of(Aeq, "Aeq");
+    p.lp.beq = numbers_of(beq, "beq");
+    p.lp.lb = numbers_of(lb, "lb");
+    p.lp.ub = numbers_of(ub, "ub");
     p.intcon = intcon;
     return p;
 }
@@ -97,12 +87,12 @@ void bind_milinprog(py::module_ &m) {
         .def_property_readonly(
             "f", [](const MiLinProg &p) { return p.lp.f; }, docs::LinProg_f)
         .def_property_readonly(
-            "Aineq", [](const MiLinProg &p) { return aux_matrix(p.lp.Aineq, p.lp.n); },
+            "Aineq", [](const MiLinProg &p) { return matrix_array(p.lp.Aineq, p.lp.n); },
             docs::LinProg_Aineq)
         .def_property_readonly(
             "bineq", [](const MiLinProg &p) { return p.lp.bineq; }, docs::LinProg_bineq)
         .def_property_readonly(
-            "Aeq", [](const MiLinProg &p) { return aux_matrix(p.lp.Aeq, p.lp.n); },
+            "Aeq", [](const MiLinProg &p) { return matrix_array(p.lp.Aeq, p.lp.n); },
             docs::LinProg_Aeq)
         .def_property_readonly(
             "beq", [](const MiLinProg &p) { return p.lp.beq; }, docs::LinProg_beq)

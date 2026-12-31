@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -14,6 +14,7 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/specification/kleene.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
@@ -21,6 +22,7 @@
 #include "testing.h"
 
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::specification;
@@ -53,6 +55,21 @@ void run(const std::string &b) {
         form = form && stl_test::is_sampled(s);
     }
     check(form, b + ": the form of sampled time");
+    // G[0, 1] over a release from 0: the second operand holds over the first step on every branch
+    const Stl below = x[0] < 0.0, above = x[0] > 0.0;
+    const Stl gr = below.release(above, one).globally(one).sampled_time(1);
+    check(gr.kind() == StlKind::and_ && gr.lhs().isequal(above.globally(one)),
+          b + ": G over R, " + gr.to_string());
+    // a release from one step on, on x(t) = t: nothing looks at the time 1 (rules 3, 13, 15)
+    const Stl late = (x[0] >= 1.0).release(x[0] > 10.0, StlInterval(1, 2));
+    const Stl later = (x[0] >= 2.0).release(x[0] > 10.0, StlInterval(1, 2));
+    const Tensor line = Tensor::from_data({0.0, 1.0, 2.0, 3.0, 4.0}, {5, 1});
+    const std::vector<double> at{0.0, 1.0, 2.0, 3.0, 4.0};
+    for (const Stl &phi : {late, later.finally(one), late.globally(one)}) {
+        check(!phi.model_check_trace(line, at), b + ": the trace violates " + phi.to_string());
+        check(!phi.sampled_time(1).model_check_trace(line, at),
+              b + ": and its sampled time, " + phi.sampled_time(1).to_string());
+    }
     // tables of the predicates decide parts on the way
     const Stl h = p.globally(StlInterval(0, 2)).assign_identifiers().first;
     const Stl d = h.sampled_time(1, StlNnf::compute, {{Kleene::true_, Kleene::true_}});

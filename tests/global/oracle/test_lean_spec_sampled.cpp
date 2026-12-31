@@ -11,7 +11,7 @@
 // Reviewed:      ---
 
 // ORACLE: specification/@stl/consistentTimeStep.m [reals]
-// ORACLE: specification/@stl/sampledTime.m
+// ORACLE: specification/@stl/sampledTime.m [one-sided]
 // ORACLE: specification/@stl/stl2rtl.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

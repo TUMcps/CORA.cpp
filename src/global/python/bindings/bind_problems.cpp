@@ -134,6 +134,8 @@ void aux_bind_verify_result(py::module_ &m) {
         .def_readonly("falsification", &VerifyResult::falsification,
                       docs::VerifyResult_falsification)
         .def_readonly("decided_by", &VerifyResult::decided_by, docs::VerifyResult_decided_by);
+    def_no_truth_value(cls, "ask r.verified; if it is False, r.falsification tells a violation "
+                            "from an open answer");
     def_display(cls);
 }
 

@@ -27,7 +27,6 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
-#include <cstdint>
 #include <optional>
 #include <variant>
 
@@ -86,8 +85,7 @@ auto aux_simulate_random(const LinProbSys &sys, const py::args &args, const py::
     const auto problem = problem_alone<ReachProblem<ProbZonotope>>(
         args, kwargs, {"num_samples", "time_step", "rng"});
     cora::Rng rng = aux_rng(kwargs);
-    return sys.simulate_random(problem, py::cast<int64_t>(required(kwargs, "num_samples")),
-                               aux_noise(kwargs), rng);
+    return sys.simulate_random(problem, samples_of(kwargs), aux_noise(kwargs), rng);
 }
 
 /// LinProbSys `reach` for Python.

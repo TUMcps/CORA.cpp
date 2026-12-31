@@ -224,7 +224,15 @@ std::string aux_register_page(Language language, std::size_t width) {
                "\")\n  replace one: register it again with " +
                (py ? "replace=True" : "replace = true") + "; a built-in one is never replaced\n";
     }
-    return out;
+    // the extensions that need no name
+    return out + "\nwithout a name:\n" +
+           (py ? "  a set class: derive from cora.sets.ContSet, cora.sets.register_binary for "
+                 "pairs "
+                 "(docs/adding_a_set.md)\n"
+                 "  a solver of linear programs: with cora.linprog_solver(solve): "
+                 "(docs/linear_programs.md)\n"
+               : "  a set class: derive from cora::sets::ContSet, register_binary for pairs\n"
+                 "  a solver of linear programs: LinProgSolverScope (docs/linear_programs.md)\n");
 }
 
 /// A namespace: each public class with its description and those of its constructors.
@@ -315,6 +323,11 @@ std::string aux_spelling_line(const detail::Resolved &what) {
     if (what.spelled.empty() || (what.kind != "class" && what.kind != "function")) {
         return "";
     }
+    // a CORA name as it was asked for, else the class in MATLAB's case
+    if (what.spelled.find("::") == std::string::npos &&
+        detail::library_spelling(what.spelled) != what.spelled) {
+        return "(MATLAB: " + what.spelled + "; CORA++: " + what.name + ")\n";
+    }
     std::string matlab = what.name;
     std::replace(matlab.begin(), matlab.end(), '.', '/');
     matlab[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(matlab[0])));
@@ -324,7 +337,8 @@ std::string aux_spelling_line(const detail::Resolved &what) {
 /// The page of a resolved name: a topic, namespace, class, bare method name or function.
 std::string aux_page_of(const detail::Resolved &what, Language language, std::size_t width) {
     if (what.kind == "topic") {
-        return aux_register_page(language, width);
+        const std::string text = detail::topic_text(what.name);
+        return text.empty() ? aux_register_page(language, width) : text;
     }
     if (what.kind == "module") {
         return aux_module_page(what, language, width);

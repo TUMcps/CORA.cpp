@@ -22,11 +22,12 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   16-November-2026
+// Last update:   30-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@location/guardIntersect_levelSet.m
+// CORALean: HybridDynamics/Operations/LocationGuardLevelSetFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

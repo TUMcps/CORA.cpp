@@ -167,8 +167,8 @@ def read_calls(source):
             if j is None:
                 continue
             cpp_type = qualified_type(tokens[start + 1:j - 1]) if t[1] == "class_" else None
-        # the class of a binder is declared as the variable `cls`: py::class_<T> cls(m, "Name", doc)
-        if t[1] == "class_" and tokens[j][1] == "cls" and tokens[j + 1][1] == "(":
+        # the class of a binder is declared as a variable: py::class_<T> cls(m, "Name", doc)
+        if t[1] == "class_" and tokens[j][0] == "id" and tokens[j + 1][1] == "(":
             var = tokens[j][1]
             j += 1
         if tokens[j][1] != "(":

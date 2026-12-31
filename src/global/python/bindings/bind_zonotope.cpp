@@ -43,7 +43,8 @@ namespace {
 
 /// A Zonotope from Python arguments.
 auto aux_from_center_generators(const Array &c, const Array &G) {
-    return Zonotope(point_of(c, "the center"), tensor_of(G, "the generators"));
+    return Zonotope(given(point_of(c, "the center"), "the center"),
+                    given(tensor_of(G, "the generators"), "the generators"));
 }
 
 /// Zonotope `matrix` for Python.

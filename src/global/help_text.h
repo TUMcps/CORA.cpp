@@ -83,7 +83,14 @@ struct Resolved {
 /// "zonotope/reduce"); an unknown one raises with the closest name. `who` names the caller.
 Resolved resolve(const std::string &raw, const std::string &who);
 
-/// The topics of help: "register".
+/// The name in CORA++ of a name written as in MATLAB's CORA ("params.R0", "simulateRandom"); any
+/// other name as it is.
+std::string library_spelling(const std::string &cora);
+
+/// The text of a topic that is only text, "onnx"; "" for "register".
+std::string topic_text(const std::string &topic);
+
+/// The topics of help: "register", "onnx".
 std::vector<std::string> topics();
 
 

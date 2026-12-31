@@ -24,7 +24,6 @@
 #include "cora/specification/kleene.h"
 #include "cora/specification/point_segment_signal.h"
 #include "cora/specification/stl_interval.h"
-#include "global/exact_rational.h"
 #include "oracle_testing.h"
 #include "signal_oracle_testing.h"
 #include "specification/point_segment_signal/signal_testing.h"
@@ -43,6 +42,9 @@ using signal_oracle::ask;
 using signal_oracle::operand;
 using signal_oracle::wire;
 namespace oracle = test::oracle;
+using signal_oracle::exact_at;
+using signal_oracle::exact_time;
+using signal_oracle::Time;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -63,38 +65,6 @@ StlInterval aux_scaled(const StlInterval &I, double f) {
     return {I.lower() * f, I.upper() * f, I.left_closed(), I.right_closed()};
 }
 
-/// An exact time m * 2^e of the oracle: the double below it, and whether it is no double.
-struct Time {
-    double below;
-    bool inexact;
-};
-
-/// The time of the oracle's text "m*2^e" with m >= 0, a JSON string.
-Time aux_time(const Json &text) {
-    const std::string t = text.dump();
-    ExactInt m;
-    std::size_t i = 1;
-    for (; t[i] != '*'; ++i) {
-        m = m * ExactInt(10) + ExactInt(t[i] - '0');
-    }
-    const int e = std::stoi(t.substr(t.find('^') + 1));
-    // keep 53 bits; a one among the dropped ones makes the time inexact
-    const std::int64_t dropped = std::max<std::int64_t>(m.bit_length() - 53, 0);
-    const double kept = m.shr(dropped).nearest_bits();
-    return {std::ldexp(kept, e + int(dropped)), !m.is_zero() && m.trailing_zeros() < dropped};
-}
-
-/// The code of the oracle's signal at the double d: the last of its times up to d decides.
-int64_t aux_at(const std::vector<Time> &times, const Json &values, double d) {
-    std::size_t k = 0;
-    while (k + 1 < times.size() &&
-           (times[k + 1].below < d || (times[k + 1].below == d && !times[k + 1].inexact))) {
-        ++k;
-    }
-    const bool point = times[k].below == d && !times[k].inexact;
-    return values[2 * k + (point ? 0 : 1)].integer();
-}
-
 /// The until of one pair of signals against the oracle's exact one.
 template <class V>
 void aux_check(const char *op, const PointSegmentSignal<V> &lhs, const StlInterval &I,
@@ -108,7 +78,7 @@ void aux_check(const char *op, const PointSegmentSignal<V> &lhs, const StlInterv
     std::vector<double> probes = mine.time_points();
     bool exact = true;
     for (std::size_t k = 0; k < theirs["timePoints"].size(); ++k) {
-        times.push_back(aux_time(theirs["timePoints"][k]));
+        times.push_back(exact_time(theirs["timePoints"][k]));
         probes.push_back(times.back().below);
         exact = exact && !times.back().inexact;
     }
@@ -123,7 +93,7 @@ void aux_check(const char *op, const PointSegmentSignal<V> &lhs, const StlInterv
         const double t = probes[k], next = k + 1 < n ? probes[k + 1] : 2 * t + 1;
         for (const double d : {t, std::nextafter(t, 0.0), std::nextafter(t, 2 * t + 1),
                                t / 2 + next / 2, 2 * t + 1}) {
-            test::check(static_cast<int64_t>(mine.at(d)) == aux_at(times, theirs["values"], d),
+            test::check(static_cast<int64_t>(mine.at(d)) == exact_at(times, theirs["values"], d),
                         std::string(op) + ": the exact value at a double");
         }
     }

@@ -81,6 +81,8 @@ except ImportError:  # numpy and Eigen only
 from . import _terminal, banner, errors
 from ._choices import choices  # noqa: F401  cora.choices, as cora.help not in __all__
 from ._cora import (
+    LinProg,
+    LinProgResult,
     MiLinProg,
     MiLinProgResult,
     ParameterTable,
@@ -99,8 +101,10 @@ from ._cora import (
     format_duration,
     has_torch,
     lean,
+    linprog,
     linprog_check,
     linprog_checked,
+    linprog_solver,
     milinprog,
     num_threads,
     output_format,
@@ -111,6 +115,7 @@ from ._cora import (
     set_default_linprog_check,
     set_default_tolerance,
     set_display_options,
+    set_linprog_solver,
     set_num_threads,
     set_table_design,
     strict_gradients,
@@ -124,6 +129,7 @@ from ._help import help, help_json, proofs  # noqa: A004, F401  not exported by 
 from ._home import adopt
 from ._progress import progress
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
+from ._settings import settings
 from ._terminal import set_output, set_verbose, verbose
 from ._torch_backend import _register as _register_torch
 from .errors import CORAError, CORAWarning
@@ -177,8 +183,10 @@ __all__ = [
     "format_duration",
     "has_torch",
     "lean",
+    "linprog",
     "linprog_check",
     "linprog_checked",
+    "linprog_solver",
     "mcp",
     "nn",
     "num_threads",
@@ -189,11 +197,13 @@ __all__ = [
     "register_backend",
     "reset_verbose",
     "sets",
+    "settings",
     "set_checks_enabled",
     "set_default_backend",
     "set_default_linprog_check",
     "set_default_tolerance",
     "set_display_options",
+    "set_linprog_solver",
     "set_num_threads",
     "set_output",
     "set_table_design",
@@ -206,6 +216,8 @@ __all__ = [
     "tolerance",
     "verbose",
     "version",
+    "LinProg",
+    "LinProgResult",
     "MiLinProg",
     "MiLinProgResult",
     "milinprog",
@@ -218,5 +230,6 @@ adopt(
 CORAError.__module__ = CORAWarning.__module__ = __name__
 ArrayApiBackend.__module__ = register_backend.__module__ = __name__
 progress.__module__ = set_output.__module__ = set_verbose.__module__ = verbose.__module__ = __name__
+settings.__module__ = __name__
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

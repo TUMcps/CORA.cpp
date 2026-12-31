@@ -28,6 +28,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
@@ -63,7 +64,7 @@ void aux_append(std::vector<SpecRow> &rows, const Tensor &A, const Tensor &b, do
 }
 
 /// The polytope of a safe or unsafe specification; refused for any other specification or set.
-const Polytope &aux_polytope(const Specification &spec) {
+Polytope aux_polytope(const Specification &spec) {
     // a refusal is a failure here, not a check: verify has checked the rest of its input
     if (spec.type() == SpecType::custom || spec.type() == SpecType::logic ||
         spec.type() == SpecType::invariant) {
@@ -71,9 +72,13 @@ const Polytope &aux_polytope(const Specification &spec) {
                   "decides safe and unsafe sets, not custom specifications or invariants");
     }
     const Set &S = spec.set();
+    if (S.is<Interval>()) {
+        return Polytope(S.as<Interval>()); // its bounds as halfspaces
+    }
     if (!S.is<Polytope>()) {
         CORA_FAIL(Error::not_supported,
-                  "the set of a specification must be a Polytope, got a " + S.class_name());
+                  "the set of a specification must be a Polytope or an Interval, got a " +
+                      S.class_name());
     }
     return S.as<Polytope>();
 }
@@ -85,7 +90,7 @@ const Polytope &aux_polytope(const Specification &spec) {
 
 std::vector<SpecRow> priv_spec_rows(const Specification &spec) {
     // 1. the polytope of the specification
-    const Polytope &P = aux_polytope(spec);
+    const Polytope P = aux_polytope(spec);
     // 2. the held constraints, or those computed from the vertices
     const Polytope::Constraints C = P.constraints();
     // 3. the rows of A y <= b
