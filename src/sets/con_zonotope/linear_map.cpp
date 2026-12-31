@@ -65,7 +65,7 @@ ConZonotope aux_shaped(const ConZonotope &cz, const Tensor &M, bool right) {
 
 /// Raises if the inputs of ConZonotope::linear_map are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, bool right) {
-    if (!self.tensor_shape().empty()) {
+    if (self.tensor_elements()) {
         return priv_check_shaped_product(self, M, right);
     }
     if (right) {
@@ -99,7 +99,7 @@ ConZonotope ConZonotope::linear_map(const Tensor &M) const {
     }
 
     // 1. tensors: M X for every element X, as NumPy's matmul
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         return aux_shaped(*this, M, false);
     }
     // 2. the image
@@ -114,7 +114,7 @@ ConZonotope ConZonotope::matmul_right(const Tensor &M) const {
     }
 
     // 1. tensors: X M for every element X
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         return aux_shaped(*this, M, true);
     }
     // 2. x M = M' x for every point x
@@ -152,7 +152,7 @@ Set ConZonotope::vectors_impl() const { return with_tensor_shape(*this, {}); }
 // diag(v) * cz scales the entries of tensors: no matrix, which would map the elements
 Set ConZonotope::times_impl(const Tensor &factor) const {
     // 1. vectors by the map of the diagonal matrix
-    if (tensor_shape().empty()) {
+    if (!tensor_elements()) {
         return ContSet::times_impl(factor);
     }
     // 2. one number for every entry, or one number each

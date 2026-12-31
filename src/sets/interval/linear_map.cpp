@@ -50,7 +50,7 @@ namespace {
 
 /// Raises if the inputs of Interval::linear_map are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &M) {
-    if (!self.tensor_shape().empty()) {
+    if (self.tensor_elements()) {
         return priv_check_shaped_product(self, M, false);
     }
     if (!(M.shape().size() >= 2 && M.shape().back() == self.dim())) {
@@ -73,7 +73,7 @@ Interval Interval::linear_map(const Tensor &M) const {
     }
 
     // 1. tensors: M X for every element X, as NumPy's matmul
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         const auto [l, u] = Tensor::matmul_interval(M, shaped(inf_), shaped(sup_));
         const auto [low, high] = priv_real_ends(l, u);
         const auto [flat, shape] = priv_flat_like(*this, low);

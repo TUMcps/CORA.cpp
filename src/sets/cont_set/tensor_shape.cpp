@@ -155,9 +155,9 @@ void ContSet::set_tensor_shape(const Shape &shape) {
     shape_ = shape.size() > 1 ? std::make_shared<const Shape>(shape) : nullptr;
 }
 
-void ContSet::share_tensor_shape(const ContSet &like) {
+void ContSet::share_shape_of(const ContSet &like) {
     // 1. of the other set, if it has as many entries
-    if (like.shape_ && like.shape_->numel() == dim()) {
+    if (like.shape_->numel() == dim()) {
         shape_ = like.shape_;
     }
 }
@@ -167,9 +167,9 @@ std::string ContSet::shape_note() const {
     return shape_ ? " (" + dims_text(*shape_) + ")" : "";
 }
 
-std::optional<Shape> ContSet::broadcast_shape(const ContSet &S) const {
-    // 1. nothing to do for equal shapes, and for a set of vectors
-    if (!shape_ || !S.shape_ || shape_ == S.shape_ || *shape_ == *S.shape_) {
+std::optional<Shape> ContSet::broadcast_shapes_of(const ContSet &S) const {
+    // 1. nothing to do for equal shapes
+    if (shape_ == S.shape_ || *shape_ == *S.shape_) {
         return std::nullopt;
     }
     // 2. axis by axis from the last one: equal sizes, or one of them 1

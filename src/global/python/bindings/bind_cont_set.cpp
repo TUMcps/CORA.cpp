@@ -464,7 +464,7 @@ void bind_cont_set(py::module_ &m) {
         .def_property_readonly(
             "elem_shape",
             [](const ContSet &S) -> std::vector<int64_t> {
-                return S.tensor_shape().empty() ? Shape{S.dim()} : S.tensor_shape();
+                return !S.tensor_elements() ? Shape{S.dim()} : S.tensor_shape();
             },
             docs::ContSet_tensor_shape)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,

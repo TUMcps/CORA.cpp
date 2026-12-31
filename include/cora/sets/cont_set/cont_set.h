@@ -176,6 +176,9 @@ class ContSet {
     /// set of vectors. Every operation computes on the vectors of the entries in C order.
     Shape tensor_shape() const;
 
+    /// Whether tensor_shape() is one: a check that costs nothing, for the operations on vectors.
+    bool tensor_elements() const noexcept { return shape_ != nullptr; }
+
     /// Points or generators x (..., n) with the axes of the elements, (..., elem...).
     Tensor shaped(const Tensor &x) const;
 
@@ -191,7 +194,11 @@ class ContSet {
     void set_tensor_shape(const Shape &shape);
 
     /// Gives the elements the shape of those of the set `like`, if it has one of n entries.
-    void share_tensor_shape(const ContSet &like);
+    void share_tensor_shape(const ContSet &like) {
+        if (like.shape_) {
+            share_shape_of(like);
+        }
+    }
 
     /// The center (..., n); NaN for an empty member.
     Tensor center() const;
@@ -436,7 +443,15 @@ class ContSet {
 
     /// The shape that the elements of both sets broadcast to, as in NumPy; none if no set has to be
     /// broadcast: equal shapes, or a set of vectors. Error::dimension_mismatch if there is none.
-    std::optional<Shape> broadcast_shape(const ContSet &S) const;
+    std::optional<Shape> broadcast_shape(const ContSet &S) const {
+        return shape_ && S.shape_ ? broadcast_shapes_of(S) : std::nullopt;
+    }
+
+    /// broadcast_shape of two sets of tensors.
+    std::optional<Shape> broadcast_shapes_of(const ContSet &S) const;
+
+    /// share_tensor_shape of a set of tensors.
+    void share_shape_of(const ContSet &like);
 
     /// Points or generators x (..., n) of the set broadcast to elements of the shape `full`, as
     /// vectors of the entries.

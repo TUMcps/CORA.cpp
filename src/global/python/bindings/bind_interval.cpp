@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -331,7 +331,7 @@ Interval aux_getitem(const Interval &I, const py::object &key) {
 }
 /// Interval `elem_shape` for Python.
 std::vector<int64_t> aux_elem_shape(const Interval &I) {
-    return I.tensor_shape().empty() ? I.elem_shape() : I.tensor_shape();
+    return !I.tensor_elements() ? I.elem_shape() : I.tensor_shape();
 }
 
 /// Interval `reshape` for Python.

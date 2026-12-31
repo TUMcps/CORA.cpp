@@ -1112,7 +1112,7 @@ void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2) {
         return;
     }
     // the Minkowski sum of tensors of two shapes broadcasts; the class refuses what does not
-    if (op == BinaryOp::plus && !S1.tensor_shape().empty() && !S2.tensor_shape().empty()) {
+    if (op == BinaryOp::plus && S1.tensor_elements() && S2.tensor_elements()) {
         return;
     }
     // 2. the dimensions differ

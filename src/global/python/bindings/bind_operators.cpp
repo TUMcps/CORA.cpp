@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -74,7 +74,7 @@ void bind_products(const py::object &cls, const char *name, Map map, Scale scale
         if (const std::optional<Tensor> M = as_tensor(o)) {
             // tensors: X M on their last axis
             if constexpr (requires { A.matmul_right(*M); }) {
-                if (!A.tensor_shape().empty()) {
+                if (A.tensor_elements()) {
                     return py::cast(A.matmul_right(M->ndim() == 1 ? M->expand_dims(-1) : *M));
                 }
             }

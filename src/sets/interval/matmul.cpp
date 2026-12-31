@@ -24,9 +24,9 @@
 //
 // References: none (CORA cites only a thesis, for the product with a zonotope)
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -54,7 +54,7 @@ namespace {
 
 /// Raises if the inputs of Interval::matmul are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &M) {
-    if (!self.tensor_shape().empty()) {
+    if (self.tensor_elements()) {
         return priv_check_shaped_product(self, M, true);
     }
     if (!(M.ndim() >= 2 && M.size(-2) == self.dim(2))) {
@@ -100,7 +100,7 @@ Interval Interval::matmul(const Tensor &M) const {
     }
 
     // 1. tensors: X M for every element X, as NumPy's matmul
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         const auto [l, u] = Tensor::interval_matmul(shaped(inf_), shaped(sup_), M);
         const auto [low, high] = priv_real_ends(l, u);
         const auto [flat, shape] = priv_flat_like(*this, low);

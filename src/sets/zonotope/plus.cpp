@@ -20,9 +20,9 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -69,12 +69,6 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
 }
 
 
-/// The zonotope of the center c and the generators G as vectors, for elements of the shape.
-Zonotope aux_broadcast(const Tensor &c, const Tensor &G, const Shape &shape) {
-    return with_tensor_shape(Zonotope(c, G), shape);
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::plus are wrong.
@@ -111,11 +105,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &v) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::plus(const Zonotope &Z2) const {
-    // tensors of two shapes: the elements broadcast, each generator as a whole
-    if (const std::optional<Shape> full = broadcast_shape(Z2)) {
-        return aux_broadcast(broadcast_elements(c_, *full), broadcast_elements(G_, *full), *full)
-            .plus(aux_broadcast(Z2.broadcast_elements(Z2.c_, *full),
-                                Z2.broadcast_elements(Z2.G_, *full), *full));
+    // tensors: see sum_of_tensors; the sum of vectors below is built in place
+    if (tensor_elements() || Z2.tensor_elements()) {
+        return sum_of_tensors(Z2);
     }
     // check inputs
     InputChecks checks;
@@ -139,9 +131,26 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
         return G.shape() == s ? G : G.broadcast_to(s);
     };
     // 4. zonotope: the generators of both
-    Zonotope S(c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_);
-    S.share_tensor_shape(Z2);
-    return with_shape_of(std::move(S), *this);
+    return {c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_};
+}
+
+Zonotope Zonotope::sum_of_tensors(const Zonotope &Z2) const {
+    // 1. elements of two shapes broadcast, each generator as a whole
+    const std::optional<Shape> full = broadcast_shape(Z2);
+    const auto vectors = [&full](const Zonotope &Z) {
+        return full ? Zonotope(Z.broadcast_elements(Z.c_, *full), Z.broadcast_elements(Z.G_, *full))
+                    : with_tensor_shape(Z, {});
+    };
+    // 2. the sum of the vectors
+    Zonotope S = vectors(*this).plus(vectors(Z2));
+    // 3. with the shape of both, or that of the one that holds tensors
+    if (full) {
+        S.set_tensor_shape(*full);
+    } else {
+        S.share_tensor_shape(Z2);
+        S.share_tensor_shape(*this);
+    }
+    return S;
 }
 
 Zonotope Zonotope::plus(const Interval &I) const {
@@ -164,7 +173,9 @@ Zonotope Zonotope::plus(const Interval &I) const {
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
 Zonotope Zonotope::plus(const Tensor &p) const {
-    const Tensor v = broadcast_operand(p); // a point with the axes of the elements
+    // a point with the axes of the elements; a vector is taken as it is
+    const Tensor wide = tensor_elements() ? broadcast_operand(p) : Tensor();
+    const Tensor &v = tensor_elements() ? wide : p;
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -172,7 +183,9 @@ Zonotope Zonotope::plus(const Tensor &p) const {
     }
 
     // 1. zonotope: shifted center
-    return with_shape_of(Zonotope(c_ + v, G_, elem_rank_), *this);
+    Zonotope S(c_ + v, G_, elem_rank_);
+    S.share_tensor_shape(*this);
+    return S;
 }
 
 } // namespace cora::sets

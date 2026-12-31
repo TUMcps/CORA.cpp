@@ -90,7 +90,7 @@ Set ContSet::enlarge_impl(const Tensor &factor) const {
     // 1. the center
     const Tensor c = center_impl();
     // 2. tensors: the factors on the entries, which keeps the shape
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         return minus(c)->times_impl(c.ones_like().multiply(factor))->translate_impl(c);
     }
     // 3. S = S - c; S = S .* factor; S = S + c

@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -62,7 +62,7 @@ auto aux_matrix(const Array &C, const Array &G) {
 
 /// Zonotope `elem_shape` for Python.
 auto aux_elem_shape(const Zonotope &Z) {
-    const Shape shape = Z.tensor_shape().empty() ? Z.elem_shape() : Z.tensor_shape();
+    const Shape shape = !Z.tensor_elements() ? Z.elem_shape() : Z.tensor_shape();
     return std::vector<int64_t>(shape.begin(), shape.end());
 }
 

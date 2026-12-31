@@ -39,9 +39,9 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   20-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 /// The product A * B of two matrix zonotopes.
@@ -86,7 +86,9 @@ Zonotope operator+(const Interval &I, const Zonotope &Z) { return Z.plus(I); }
 
 /// The zonotope Z scaled by the number s.
 Zonotope operator*(double s, const Zonotope &Z) {
-    return with_shape_of(Zonotope(Z.c_ * s, Z.G_ * s, Z.elem_rank_), Z);
+    Zonotope S(Z.c_ * s, Z.G_ * s, Z.elem_rank_);
+    S.share_tensor_shape(Z);
+    return S;
 }
 
 
@@ -98,7 +100,9 @@ Zonotope operator*(double s, const Zonotope &Z) {
 
 /// -Z: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z) {
-    return with_shape_of(Zonotope(Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_), Z);
+    Zonotope S(Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_);
+    S.share_tensor_shape(Z);
+    return S;
 }
 
 } // namespace cora::sets

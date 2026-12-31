@@ -61,7 +61,7 @@ Zonotope aux_shaped(const Zonotope &Z, const Tensor &M, bool right) {
 
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, const Tensor &M) {
-    if (!self.tensor_shape().empty()) {
+    if (self.tensor_elements()) {
         return priv_check_shaped_product(self, M, false);
     }
     const int64_t inner = elem_rank == 1 ? self.dim() : c.size(-2);
@@ -78,7 +78,7 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, 
 
 /// Raises if the inputs of Zonotope::matmul_right are wrong.
 void aux_check_inputs(const Tensor &M, const Zonotope &self, const Tensor &c, int64_t elem_rank) {
-    if (!self.tensor_shape().empty()) {
+    if (self.tensor_elements()) {
         return priv_check_shaped_product(self, M, true);
     }
     if (!(M.shape().size() >= 2 && M.size(-2) == c.size(-1) && elem_rank <= 2)) {
@@ -118,7 +118,7 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
         return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
     }
     // 2. tensors: M X for every element X, as NumPy's matmul
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         return aux_shaped(*this, M, false);
     }
     // 3. center and generators mapped
@@ -139,7 +139,7 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
         return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
     }
     // 2. tensors: X M for every element X
-    if (!tensor_shape().empty()) {
+    if (tensor_elements()) {
         return aux_shaped(*this, M, true);
     }
     // 3. x M = M' x for every point x
@@ -166,7 +166,7 @@ Set Zonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 // diag(v) * Z and -Z scale the entries of tensors: no matrix, which would map the elements
 Set Zonotope::times_impl(const Tensor &factor) const {
     // 1. vectors by the map of the diagonal matrix
-    if (tensor_shape().empty()) {
+    if (!tensor_elements()) {
         return ContSet::times_impl(factor);
     }
     // 2. one number for every entry, or one number each
@@ -178,7 +178,7 @@ Set Zonotope::times_impl(const Tensor &factor) const {
 
 Set Zonotope::uminus_impl() const {
     // 1. vectors by the map of -I
-    if (tensor_shape().empty()) {
+    if (!tensor_elements()) {
         return ContSet::uminus_impl();
     }
     // 2. center and generators negated
