@@ -16,7 +16,7 @@
 //
 // See also: priv_guard_intersect, algorithms/own_guard.h
 //
-// References: see priv_guard_intersect
+// References: none (priv_guard_intersect cites the papers of the methods)
 
 // Authors:       Claude Opus 5.6
 // Written:       31-December-2026
@@ -61,6 +61,7 @@ namespace {
 
 using Cuts =
     Methods<std::optional<Set>(const std::vector<Set> &, const Polytope &, const GuardCrossing &)>;
+
 
 // The methods of the library ----------------------------------------------------------------------
 
@@ -173,14 +174,15 @@ Cuts &hybrid_automaton_reach_guard_intersect() {
 
 
 void alg::OwnGuard::validate_across() const {
-    // 1. a method of the library has options of its own
+    // 1. the table of the methods
     const auto &table = methods::hybrid_automaton_reach_guard_intersect();
+    // 2. a method of the library has options of its own
     if (table.has_built_in(method)) {
         CORA_FAIL(Error::wrong_value, "'" + method +
                                           "' is a guard intersection of the library; give its "
                                           "struct, such as alg::ZonoGirard");
     }
-    // 2. an unknown name is refused with those there are
+    // 3. an unknown name is refused with those there are
     table.require(method);
 }
 

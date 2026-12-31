@@ -130,6 +130,7 @@ NOT_AN_ALG = {
     "NondetGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
     "PolytopeGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
     "HyperplaneMap": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "OwnGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
     "Pancake": "a guard intersection of HybridStandard (its option guard_intersect)",
     "ZonoGirard": "a guard intersection of HybridStandard (its option guard_intersect)",
 }

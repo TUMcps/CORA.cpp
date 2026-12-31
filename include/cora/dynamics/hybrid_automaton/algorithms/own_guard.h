@@ -4,8 +4,7 @@
 //
 // Syntax:
 //           methods::hybrid_automaton_reach_guard_intersect().add("my_cut", f);
-//           alg::HybridStandard alg{.time_step = {0.01}, .guard_intersect =
-//           alg::OwnGuard{"my_cut"}};
+//           alg::OwnGuard guard{"my_cut"};
 //
 // Options:
 //           method - the name of the own method, required

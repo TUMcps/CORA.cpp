@@ -65,6 +65,7 @@ class HybridAutomaton(unittest.TestCase):
             self.assertGreaterEqual(hi, math.sqrt(2 * 1.2 / G))
 
     def test_an_own_guard_intersection(self):
+        # the box of all sets, and what the method is given
         HA, seen = ball(), []
 
         def whole(sets, guard, crossing):
@@ -89,7 +90,8 @@ class HybridAutomaton(unittest.TestCase):
         self.assertTrue(np.all(outer.inf <= inner.inf + 1e-9) and np.all(inner.sup <= outer.sup + 1e-9))
         # 3. no set: no jump; a wrong result and an unknown name are refused
         self.assertEqual(len(HA.reach(DROP, guard_intersect=lambda sets, guard: None, **options).branches), 1)
-        for wrong in (lambda sets, guard: 3, lambda sets, guard: cora.sets.Interval([0.0], [1.0]), "wohle_box"):
+        line = cora.sets.Interval([0.0], [1.0])
+        for wrong in (lambda sets, guard: 3, lambda sets, guard: line, "wohle_box"):
             with self.assertRaises(cora.errors.WrongValue):
                 HA.reach(DROP, guard_intersect=wrong, **options)
 

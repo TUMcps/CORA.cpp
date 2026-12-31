@@ -86,7 +86,7 @@ def registered(cora):
     for key in list(out):
         function, argument = key.split(":")
         if argument in METHOD_OPTIONS:
-            algorithms = cora.help_json(function)["choices"]["alg"]
+            algorithms = cora.help_json(function).get("choices", {}).get("alg", [])
             out |= {f"alg.{a['name']}.{argument}" for a in algorithms if a["source"] == "built-in"}
     return out
 

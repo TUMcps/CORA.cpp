@@ -61,7 +61,7 @@ inline py::object to_python(const std::vector<sets::Set> &list) {
     for (const sets::Set &S : list) {
         out.append(object_of(S));
     }
-    return std::move(out);
+    return out;
 }
 
 template <class T>

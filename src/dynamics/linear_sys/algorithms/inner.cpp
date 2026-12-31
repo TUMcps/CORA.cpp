@@ -130,10 +130,11 @@ ReachSet<> Inner::run(const LinearSys &sys, const ReachProblem<> &problem) const
             : std::nullopt;
     // 4. the sets at the step times
     ReachSet<> R = aux_time_points(problem, alg, M, TBU);
+    // 5. an own reduction that they rest on
     if (!sets::methods::zonotope_reduce_under_approx().has_built_in(reduction_technique)) {
         R.trusted = reduction_technique;
     }
-    // 5. the outputs: the input and the noise at a time are free of those before
+    // 6. the outputs: the input and the noise at a time are free of those before
     return sys.output_set(R, problem);
 }
 

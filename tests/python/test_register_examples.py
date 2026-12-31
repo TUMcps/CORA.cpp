@@ -84,7 +84,7 @@ CHECKS = {
     "ConPolyZono.is_empty_by_contraction:method": lambda m: not CPZ.is_empty_by_contraction(m),
     "ConPolyZono.con_zonotope:contraction": lambda m: holds(CPZ.zonotope(m), CPZ.rand_point(30)),
     "NeurNetContrSys.verify:split": None,
-    "HybridAutomaton.reach:guard_intersect": None,  # run by test_hybrid_automaton
+    "HybridAutomaton.reach:guard_intersect": lambda m: jumps(m),
 }
 
 
@@ -97,6 +97,18 @@ def inner_difference(S, method):
     """The difference and SMALL, summed at their corners, lie in S."""
     corners = np.asarray(S.mink_diff(SMALL, method).rand_point(30, "extreme"))
     return holds(S, corners + np.asarray(SMALL.rand_point(30, "extreme")))
+
+
+def jumps(method):
+    """A point that falls to x_1 = 0 jumps there, and the set after the jump holds it."""
+    floor = sets.Polytope(np.zeros((0, 2)), np.zeros(0), np.array([[1.0, 0.0]]), np.zeros(1))
+    above = sets.Polytope(np.array([[-1.0, 0.0]]), np.zeros(1))
+    flow = dynamics.LinearSys(np.zeros((2, 2)), np.zeros((2, 1)), c=np.array([-1.0, 0.0]))
+    back = dynamics.Transition(floor, dynamics.LinearReset(np.eye(2), c=np.array([1.0, 0.0])), 0)
+    HA = dynamics.HybridAutomaton("falling", [dynamics.Location("fall", above, [back], flow)])
+    start = sets.Zonotope(np.array([0.5, 0.0]), 0.05 * np.eye(2))
+    R = HA.reach(start, t_final=0.8, time_step=0.1, guard_intersect=method)
+    return R.trusted == method and holds(R.branches[1].time_point[0], np.array([[1.0, 0.0]]))
 
 
 def strip(S, method):
