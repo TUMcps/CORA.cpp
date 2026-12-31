@@ -152,6 +152,8 @@ class TensorElements(unittest.TestCase):
         for S, V in pairs():
             points = np.asarray(S.rand_point(6))
             self.assertEqual(points.shape, (6, *SHAPE))
+            if isinstance(S, Interval):  # normal draws need a full-dimensional set
+                self.assertEqual(np.asarray(S.rand_point_gaussian(3, 0.9)).shape, (3, *SHAPE))
             inside = np.asarray(S.contains(points, tol=1e-6))
             self.assertTrue(np.all(inside))
             np.testing.assert_array_equal(inside, V.contains(flat(points), tol=1e-6))

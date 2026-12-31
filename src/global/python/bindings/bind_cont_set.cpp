@@ -255,8 +255,8 @@ auto aux_cont_set_rand_point(const ContSet &S,
 /// ContSet `rand_point_gaussian` for Python.
 auto aux_cont_set_rand_point_gaussian(const ContSet &S, int64_t num_samples, double probability,
                                       std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return values(rng ? S.rand_point_gaussian(num_samples, probability, rng->get())
-                      : S.rand_point_gaussian(num_samples, probability));
+    return aux_in_shape(S, rng ? S.rand_point_gaussian(num_samples, probability, rng->get())
+                                : S.rand_point_gaussian(num_samples, probability));
 }
 
 /// ContSet `representsa_as` for Python: None if the set is not of the kind.
