@@ -30,7 +30,7 @@ G = RNG.normal(size=(7, *SHAPE))
 A = RNG.normal(size=(2, 7))
 B = A @ RNG.uniform(-0.5, 0.5, 7)
 R = RNG.uniform(0.1, 1.0, SHAPE)
-METHODS = ("girard", "pca", "methA", "combastel")
+METHODS = ("girard", "pca", "combastel")  # methA tries all choices of 60 of 200 generators
 
 
 def flat(x):

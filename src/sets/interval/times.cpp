@@ -82,7 +82,8 @@ Interval Interval::times(const Interval &I2) const {
     return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
-Interval Interval::times(const Tensor &factor) const {
+Interval Interval::times(const Tensor &p) const {
+    const Tensor factor = broadcast_operand(p); // factors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

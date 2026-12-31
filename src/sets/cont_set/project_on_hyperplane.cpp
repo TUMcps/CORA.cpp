@@ -93,7 +93,7 @@ Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
     checks.hand_over();
 
     // 7. the class operation
-    return linear_map_impl(A)->translate_impl(unit.multiply(offset).squeeze(-1));
+    return map_of_entries(A)->translate_impl(unit.multiply(offset).squeeze(-1));
 }
 
 } // namespace cora::sets

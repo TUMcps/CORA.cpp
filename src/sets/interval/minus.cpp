@@ -40,6 +40,7 @@
 #include "sets/interval/private/priv_broadcastable.h"
 #include "sets/interval/private/priv_times.h"
 
+#include <optional>
 #include <algorithm>
 #include <string>
 
@@ -92,6 +93,15 @@ void aux_check_inputs(const Tensor &v, const Interval &I) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::minus(const Interval &I2) const {
+    // tensors of two shapes: the bounds broadcast (the interval around the difference)
+    if (const std::optional<Shape> full = broadcast_shape(I2)) {
+        const auto wide = [&full](const Interval &I) {
+            return with_tensor_shape(Interval(I.broadcast_elements(I.inf_, *full),
+                                              I.broadcast_elements(I.sup_, *full), 1, I.empty_),
+                                     *full);
+        };
+        return wide(*this).minus(wide(I2));
+    }
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -100,10 +110,13 @@ Interval Interval::minus(const Interval &I2) const {
 
     // 1. the difference
     const auto [lo, hi] = priv_real_ends(inf_ - I2.sup(), sup_ - I2.inf());
-    return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
+    Interval S(lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_));
+    S.share_tensor_shape(I2);
+    return with_shape_of(std::move(S), *this);
 }
 
-Interval Interval::minus(const Tensor &v) const {
+Interval Interval::minus(const Tensor &p) const {
+    const Tensor v = broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -114,7 +127,8 @@ Interval Interval::minus(const Tensor &v) const {
     return with(inf_ - v, sup_ - v);
 }
 
-Interval Interval::minus(const Tensor &v, const Interval &I) {
+Interval Interval::minus(const Tensor &p, const Interval &I) {
+    const Tensor v = I.broadcast_operand(p); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

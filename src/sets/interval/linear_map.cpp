@@ -88,6 +88,8 @@ Interval Interval::linear_map(const Tensor &M) const {
 
 Set Interval::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
+Set Interval::vectors_impl() const { return with_tensor_shape(*this, {}); }
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

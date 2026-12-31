@@ -87,7 +87,7 @@ Set ContSet::times(double factor) const {
 
 Set ContSet::times_impl(const Tensor &factor) const {
     // 1. the class operation
-    return linear_map_impl(factor.ones_like({dim_impl()}).multiply(factor).expand_dims(-1).diag());
+    return map_of_entries(factor.ones_like({dim_impl()}).multiply(factor).expand_dims(-1).diag());
 }
 
 } // namespace cora::sets

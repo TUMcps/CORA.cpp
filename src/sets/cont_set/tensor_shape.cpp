@@ -37,8 +37,10 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/set.h"
 #include "global/format.h"
 #include "sets/cont_set/private/priv_flat.h"
+#include "sets/cont_set/private/priv_noops.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -202,6 +204,13 @@ Tensor ContSet::broadcast_elements(const Tensor &x, const Shape &full) const {
     // 2. broadcast, as vectors
     return x.reshape(ones).broadcast_to(wide).reshape(aux_with_tail(x, 1, Shape{full.numel()}));
 }
+
+Set ContSet::map_of_entries(const Tensor &M) const {
+    // 1. tensors as their vectors
+    return shape_ ? vectors_impl()->linear_map_impl(M) : linear_map_impl(M);
+}
+
+Set ContSet::vectors_impl() const { priv_noops("with_elem_shape", *this); }
 
 } // namespace cora::sets
 

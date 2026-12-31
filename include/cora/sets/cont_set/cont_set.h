@@ -442,6 +442,14 @@ class ContSet {
     /// vectors of the entries.
     Tensor broadcast_elements(const Tensor &x, const Shape &full) const;
 
+    /// The map M (k, n) of all entries: that of linear_map_impl, on the set of vectors if the
+    /// elements are tensors, whose linear_map would multiply the elements.
+    Set map_of_entries(const Tensor &M) const;
+
+    /// The set as one of vectors, without the shape of the elements; noops for a class that does
+    /// not override it.
+    virtual Set vectors_impl() const;
+
     /// The empty members (see empty_mask), set by the class's constructor.
     EmptyMask empty_;
 

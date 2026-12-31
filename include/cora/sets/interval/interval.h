@@ -654,6 +654,7 @@ class Interval : public ContSet {
     // The generic ContSet operations, which an interval answers by its own (defined beside them).
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
+    Set vectors_impl() const override;
     Set reduce_impl(int order) const override;
     // maps, translations and scalings
     Set linear_map_impl(const Tensor &M) const override;

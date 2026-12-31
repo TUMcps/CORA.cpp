@@ -23,7 +23,10 @@ namespace cora::sets {
 // Reviewed:      ---
 
 // The shift and the scaling keep the shape and the empty members.
-Interval operator+(const Interval &I, const Tensor &v) { return I.with(I.inf_ + v, I.sup_ + v); }
+Interval operator+(const Interval &I, const Tensor &v) {
+    const Tensor p = I.broadcast_operand(v); // a point with the axes of the elements
+    return I.with(I.inf_ + p, I.sup_ + p);
+}
 
 
 // ========================================  operator+  ======================================= //

@@ -95,7 +95,7 @@ Set ContSet::minus(const Tensor &p, const ContSet &S) {
     checks.hand_over();
 
     // 2. the set plus the vector
-    return S.linear_map_impl(-p.eye_like(S.dim()))->translate_impl(p);
+    return S.map_of_entries(-p.eye_like(S.dim()))->translate_impl(p);
 }
 
 Set ContSet::translate_impl(const Tensor &) const { priv_noops("minus", *this); }

@@ -147,13 +147,19 @@ Set ConZonotope::uminus_impl() const {
     return with_shape_of(ConZonotope(c_ * -1.0, G_ * -1.0, F_), *this);
 }
 
-// diag(v) * cz scales the entries: no matrix is needed
+Set ConZonotope::vectors_impl() const { return with_tensor_shape(*this, {}); }
+
+// diag(v) * cz scales the entries of tensors: no matrix, which would map the elements
 Set ConZonotope::times_impl(const Tensor &factor) const {
-    // 1. one number for every entry, or one number each
-    const Tensor v = broadcast_operand(factor);
-    // 2. the set
-    return with_shape_of(ConZonotope(c_ * v, G_ * (v.ndim() > 1 ? v.expand_dims(-2) : v), F_),
-                         *this);
+    // 1. vectors by the map of the diagonal matrix
+    if (tensor_shape().empty()) {
+        return ContSet::times_impl(factor);
+    }
+    // 2. one number for every entry, or one number each
+    const Tensor c = c_.multiply(factor);
+    const Tensor G = G_.multiply(factor.ndim() > 1 ? factor.expand_dims(-2) : factor);
+    // 3. the set
+    return with_shape_of(ConZonotope(c, G, F_), *this);
 }
 
 } // namespace cora::sets

@@ -451,7 +451,8 @@ void bind_cont_set(py::module_ &m) {
     cls.def(py::init<>())
         .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
-            "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
+            "center", [](const ContSet &S) { return values(S.shaped(S.center())); },
+            docs::ContSet_center)
         .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
         .def("support_function", &aux_cont_set_support_function, py::arg("d"),
              py::arg("type") = "upper", docs::ContSet_support_function)

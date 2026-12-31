@@ -1111,6 +1111,10 @@ void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     if (op == BinaryOp::cart_prod || S1.dim() == S2.dim()) {
         return;
     }
+    // the Minkowski sum of tensors of two shapes broadcasts; the class refuses what does not
+    if (op == BinaryOp::plus && !S1.tensor_shape().empty() && !S2.tensor_shape().empty()) {
+        return;
+    }
     // 2. the dimensions differ
     CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + S1.class_name() +
                                              " of " + std::to_string(S1.dim()) + " and " +

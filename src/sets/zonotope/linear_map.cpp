@@ -163,6 +163,30 @@ Zonotope Zonotope::linear_map(const Interval &I) const {
 
 Set Zonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
+// diag(v) * Z and -Z scale the entries of tensors: no matrix, which would map the elements
+Set Zonotope::times_impl(const Tensor &factor) const {
+    // 1. vectors by the map of the diagonal matrix
+    if (tensor_shape().empty()) {
+        return ContSet::times_impl(factor);
+    }
+    // 2. one number for every entry, or one number each
+    const Tensor c = c_.multiply(factor);
+    const Tensor G = G_.multiply(factor.ndim() > 1 ? factor.expand_dims(-2) : factor);
+    // 3. the set
+    return with_shape_of(Zonotope(c, G, elem_rank_), *this);
+}
+
+Set Zonotope::uminus_impl() const {
+    // 1. vectors by the map of -I
+    if (tensor_shape().empty()) {
+        return ContSet::uminus_impl();
+    }
+    // 2. center and generators negated
+    return -*this;
+}
+
+Set Zonotope::vectors_impl() const { return with_tensor_shape(*this, {}); }
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

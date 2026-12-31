@@ -602,6 +602,7 @@ class ConZonotope : public ContSet {
     Set uminus_impl() const override;
     Set times_impl(const Tensor &factor) const override;
     Set linear_map_impl(const Tensor &M) const override;
+    Set vectors_impl() const override;
     Set reduce_impl(int order) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
