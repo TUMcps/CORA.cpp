@@ -78,6 +78,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "global/plot/private/priv_plot.h"
@@ -244,34 +245,46 @@ std::vector<Point> aux_points(const Tensor &points, const PlotDims &dims,
     return out;
 }
 
-// A halfspace {x | a'x <= b} of a polytope, the normal a on the dimensions dims.
-struct PlotRow {
-    Point normal;
-    double b;
-};
+// Rows of polytopes -------------------------------------------------------------------------------
 
-// The rows of the polytope A x <= b, Ae x = be (an equality as two rows), on the dimensions dims.
-std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims,
-                              const std::source_location &where = std::source_location::current()) {
-    const Polytope::Constraints C = P.constraints();
-    const int64_t n = P.dim();
-    if (dims[0] >= n || dims[1] >= n || dims[0] < 0 || dims[1] < 0) {
-        CORA_FAIL_AT(Error::wrong_value,
-                     "the dimensions " + std::to_string(dims[0]) + " and " +
-                         std::to_string(dims[1]) + " do not exist in the halfspace",
-                     where);
+// The rows of one region in the plane.
+using Rows = std::vector<Figure::Row>;
+
+// The two rows that keep a set of one dimension on its axis.
+void aux_add_axis(Rows &rows) {
+    rows.push_back({{0, 1}, 0});
+    rows.push_back({{0, -1}, 0});
+}
+
+// The rows of a set without area (a line, a ray) are moved apart, so that clipping keeps it.
+void aux_widen_flat(Rows &rows) {
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        for (std::size_t j = i + 1; j < rows.size(); ++j) {
+            Figure::Row &r = rows[i], &s = rows[j];
+            if ((r.a[0] != 0 || r.a[1] != 0) && r.a[0] == -s.a[0] && r.a[1] == -s.a[1] &&
+                r.b == -s.b) {
+                const double slack = numerics::kPlotEqual * 1e-3 * (1 + std::abs(r.b));
+                r.b += slack;
+                s.b += slack;
+            }
+        }
     }
-    std::vector<PlotRow> rows;
-    // a matrix with its offsets, times sign, as rows on the two dimensions
+}
+
+// The rows A x <= b, Ae x = be (an equality as two rows) on the columns of dims, one or two.
+Rows aux_columns(const Polytope::Constraints &C, int64_t dim, const PlotDims &dims) {
+    const auto n = static_cast<std::size_t>(dim);
+    Rows rows;
     const auto add = [&](const Tensor &A, const Tensor &b, double sign) {
         if (A.numel() == 0) {
             return;
         }
         const std::vector<double> a = A.data(), offsets = b.data();
         for (std::size_t i = 0; i < offsets.size(); ++i) {
-            rows.push_back({{sign * a[i * static_cast<std::size_t>(n) + std::size_t(dims[0])],
-                             sign * a[i * static_cast<std::size_t>(n) + std::size_t(dims[1])]},
-                            sign * offsets[i]});
+            const auto first = i * n + static_cast<std::size_t>(dims[0]);
+            const double second =
+                dims.size() > 1 ? sign * a[i * n + static_cast<std::size_t>(dims[1])] : 0.0;
+            rows.push_back({{sign * a[first], second}, sign * offsets[i]});
         }
     };
     add(C.A, C.b, 1.0);
@@ -280,11 +293,50 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims,
     return rows;
 }
 
+// Whether a row has an entry in a dimension that is not drawn.
+bool aux_hidden_entries(const Polytope::Constraints &C, int64_t dim, const PlotDims &dims) {
+    for (const Tensor *A : {&C.A, &C.Ae}) {
+        const std::vector<double> a = A->numel() == 0 ? std::vector<double>{} : A->data();
+        for (std::size_t k = 0; k < a.size(); ++k) {
+            const auto column = static_cast<int64_t>(k) % dim;
+            if (a[k] != 0 && std::find(dims.begin(), dims.end(), column) == dims.end()) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// The rows of the projection of P onto dims: its own rows, unless they reach into other dimensions.
+Rows aux_rows(const Polytope &P, const PlotDims &dims,
+              const std::source_location &where = std::source_location::current()) {
+    const int64_t n = P.dim();
+    for (const int64_t d : dims) {
+        if (d < 0 || d >= n) {
+            CORA_FAIL_AT(Error::wrong_value,
+                         "the dimension " + std::to_string(d) + " does not exist in the halfspace",
+                         where);
+        }
+    }
+    const Polytope::Constraints C = P.constraints();
+    Rows rows;
+    if (!aux_hidden_entries(C, n, dims)) {
+        rows = aux_columns(C, n, dims);
+    } else {
+        // the hidden dimensions are eliminated; a line or a ray that is left stays visible
+        const Polytope Q = P.project(dims);
+        const PlotDims all = dims.size() > 1 ? PlotDims{0, 1} : PlotDims{0};
+        rows = aux_columns(Q.constraints(), Q.dim(), all);
+        aux_widen_flat(rows);
+    }
+    if (dims.size() == 1) {
+        aux_add_axis(rows);
+    }
+    return rows;
+}
+
 
 // Unbounded sets ----------------------------------------------------------------------------------
-
-// The rows of one region of an unbounded set in the plane.
-using Rows = std::vector<Figure::Row>;
 
 // Whether x satisfies all rows, up to rounding.
 bool aux_holds(const Rows &rows, const Point &x) {
@@ -321,51 +373,6 @@ Outline aux_anchors(const Rows &rows) {
     return out;
 }
 
-// The rows of a set without area (a line, a ray) are moved apart, so that clipping keeps it.
-void aux_widen_flat(Rows &rows) {
-    for (std::size_t i = 0; i < rows.size(); ++i) {
-        for (std::size_t j = i + 1; j < rows.size(); ++j) {
-            Figure::Row &r = rows[i], &s = rows[j];
-            if ((r.a[0] != 0 || r.a[1] != 0) && r.a[0] == -s.a[0] && r.a[1] == -s.a[1] &&
-                r.b == -s.b) {
-                const double slack = numerics::kPlotEqual * 1e-3 * (1 + std::abs(r.b));
-                r.b += slack;
-                s.b += slack;
-            }
-        }
-    }
-}
-
-// The two rows that keep a set of one dimension on its axis.
-void aux_add_axis(Rows &rows) {
-    rows.push_back({{0, 1}, 0});
-    rows.push_back({{0, -1}, 0});
-}
-
-// The rows of a polytope of one or two dimensions, an equality as two rows.
-Rows aux_polytope_rows(const Polytope &Q) {
-    const Polytope::Constraints C = Q.constraints();
-    const auto n = static_cast<std::size_t>(Q.dim());
-    Rows rows;
-    const auto add = [&](const Tensor &A, const Tensor &b, double sign) {
-        if (A.numel() == 0) {
-            return;
-        }
-        const std::vector<double> a = A.data(), offsets = b.data();
-        for (std::size_t i = 0; i < offsets.size(); ++i) {
-            rows.push_back(
-                {{sign * a[i * n], n > 1 ? sign * a[i * n + 1] : 0.0}, sign * offsets[i]});
-        }
-    };
-    add(C.A, C.b, 1.0);
-    add(C.Ae, C.be, 1.0);
-    add(C.Ae, C.be, -1.0);
-    if (n == 1) {
-        aux_add_axis(rows);
-    }
-    return rows;
-}
-
 // The regions of an interval whose projection is unbounded, one a member that is not empty.
 std::optional<std::vector<Rows>> aux_interval_regions(const Interval &box) {
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
@@ -400,10 +407,10 @@ std::optional<std::vector<Rows>> aux_interval_regions(const Interval &box) {
     return regions;
 }
 
-// Refuses a zonotope with entries that are not finite: it has no vertices to draw.
-void aux_check_finite(const Zonotope &Z) {
-    for (const Tensor &part : {Z.center(), Z.generators()}) {
-        const std::vector<double> x = part.data();
+// Refuses a zonotope of any kind with entries that are not finite: it has no vertices to draw.
+void aux_check_finite(const std::vector<Tensor> &parts) {
+    for (const Tensor &part : parts) {
+        const std::vector<double> x = part.numel() == 0 ? std::vector<double>{} : part.data();
         if (!std::all_of(x.begin(), x.end(), [](double v) { return std::isfinite(v); })) {
             CORA_FAIL(Error::not_supported,
                       std::string("plot of a zonotope with entries that are not finite; write an "
@@ -412,15 +419,31 @@ void aux_check_finite(const Zonotope &Z) {
     }
 }
 
+// The centers and generators of the zonotope classes; nothing for other sets.
+std::vector<Tensor> aux_zonotope_parts(const ContSet &S) {
+    if (const auto *Z = dynamic_cast<const Zonotope *>(&S)) {
+        return {Z->center(), Z->generators()};
+    }
+    if (const auto *Z = dynamic_cast<const PolyZonotope *>(&S)) {
+        return {Z->center(), Z->generators(), Z->independent_generators()};
+    }
+    std::vector<Tensor> parts;
+    if (const auto *B = dynamic_cast<const ZonoBundle *>(&S)) {
+        for (const Zonotope &Z : B->zonotopes()) {
+            parts.insert(parts.end(), {Z.center(), Z.generators()});
+        }
+    }
+    return parts;
+}
+
 // The regions of a set that is unbounded in dims; nothing for a bounded one, drawn by its vertices.
 std::optional<std::vector<Rows>> aux_unbounded(const ContSet &S, const PlotDims &dims) {
     std::optional<std::vector<Rows>> regions;
     // by the projection: a set unbounded in other dimensions only is bounded here
     if (const auto *P = dynamic_cast<const Polytope *>(&S)) {
         if (!P->is_v_rep() && P->constraints().b.ndim() == 1 && !P->is_bounded()) {
-            const Polytope Q = P->project(dims);
-            if (!Q.is_bounded()) {
-                regions = {aux_polytope_rows(Q)};
+            if (!P->project(dims).is_bounded()) {
+                regions = {aux_rows(*P, dims)};
             }
         }
     } else if (dynamic_cast<const Interval *>(&S) != nullptr) {
@@ -437,8 +460,8 @@ std::optional<std::vector<Rows>> aux_unbounded(const ContSet &S, const PlotDims 
                       std::string("plot of an unbounded spectrahedral shadow: it has no halfspaces "
                                   "to draw up to the limits; intersect it with a box first"));
         }
-    } else if (const auto *Z = dynamic_cast<const Zonotope *>(&S)) {
-        aux_check_finite(*Z);
+    } else {
+        aux_check_finite(aux_zonotope_parts(S));
     }
     if (regions && dims.size() == 3) {
         CORA_FAIL(Error::not_supported,
@@ -743,11 +766,11 @@ SpecStyle aux_spec_style(const Specification &spec) {
 }
 
 // Whether the rows bound the plane: no gap of a half turn between their normals' directions.
-bool aux_bounded(const std::vector<PlotRow> &rows) {
+bool aux_bounded(const std::vector<Figure::Row> &rows) {
     std::vector<double> angles;
-    for (const PlotRow &h : rows) {
-        if (h.normal[0] != 0 || h.normal[1] != 0) {
-            angles.push_back(std::atan2(h.normal[1], h.normal[0]));
+    for (const Figure::Row &h : rows) {
+        if (h.a[0] != 0 || h.a[1] != 0) {
+            angles.push_back(std::atan2(h.a[1], h.a[0]));
         }
     }
     std::sort(angles.begin(), angles.end());
@@ -773,13 +796,8 @@ PlotOptions aux_spec_set_options(const SpecStyle &style, const PlotOptions &opti
 void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
                          const SpecStyle &style, const PlotOptions &options,
                          const std::source_location &where = std::source_location::current()) {
-    std::vector<Figure::Row> rows;
-    std::vector<PlotRow> plot_rows = aux_rows(P, dims, where);
-    rows.reserve(plot_rows.size());
-    for (const PlotRow &h : plot_rows) {
-        rows.push_back({h.normal, h.b});
-    }
-    const bool bounded = aux_bounded(plot_rows);
+    Rows rows = aux_rows(P, dims, where);
+    const bool bounded = aux_bounded(rows);
     const Color face = bounded ? style.face : style.face_light;
     Figure::Layer &region = fig.add_region(
         std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),

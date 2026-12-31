@@ -246,9 +246,35 @@ Outline aux_clip_box(Outline loop, const std::array<double, 4> &box) {
     return Figure::clip_region(loop, {0, 1}, box[3], -1);
 }
 
+// The loops in other units: each coordinate times its factor.
+Loops aux_scaled(const Loops &loops, const Point &factor) {
+    Loops out = loops;
+    for (Outline &l : out) {
+        for (Point &v : l) {
+            v = {v[0] * factor[0], v[1] * factor[1]};
+        }
+    }
+    return out;
+}
+
+// Loops that cross themselves or each other, as the border of the points that they wind around.
+Loops aux_uncrossed(const Loops &set, const std::array<double, 2> &widths) {
+    Loops units = aux_scaled(set, {1 / widths[0], 1 / widths[1]});
+    for (Outline &l : units) {
+        l = thin_polygon(l, {numerics::kPlotResolution, numerics::kPlotResolution});
+    }
+    const std::optional<Loops> wound = nonzero_loops(units);
+    if (!wound) {
+        CORA_FAIL(Error::wrong_value, std::string("band_width needs outlines that do not cross: "
+                                                  "their union could not be computed"));
+    }
+    return *wound == units ? set : aux_scaled(*wound, {widths[0], widths[1]});
+}
+
 // The faces of one set: its loops and, with opposite winding, its inner part.
-void aux_add_set_faces(const Loops &set, const Figure::Layer &layer,
+void aux_add_set_faces(const Loops &given, const Figure::Layer &layer,
                        const std::array<double, 2> &widths, std::vector<Outline> &faces) {
+    const Loops set = aux_uncrossed(given, widths);
     faces.insert(faces.end(), set.begin(), set.end());
     // a single convex loop is cut row by row, exactly
     if (set.size() == 1) {
@@ -262,23 +288,12 @@ void aux_add_set_faces(const Loops &set, const Figure::Layer &layer,
         }
     }
     // else in units of the widths, where the band has one width all around
-    const auto scaled = [&](const Outline &l) {
-        Outline out;
-        for (const Point &v : l) {
-            out.push_back({v[0] / widths[0], v[1] / widths[1]});
-        }
-        return out;
-    };
     Figure::Layer unit = layer;
     if (unit.cut) {
         const std::array<double, 4> &c = *layer.cut;
         unit.cut = {c[0] / widths[0], c[1] / widths[0], c[2] / widths[1], c[3] / widths[1]};
     }
-    Loops units;
-    for (const Outline &l : set) {
-        units.push_back(scaled(l));
-    }
-    for (Outline &l : aux_inner_part(units, unit)) {
+    for (Outline &l : aux_inner_part(aux_scaled(set, {1 / widths[0], 1 / widths[1]}), unit)) {
         if (unit.cut) {
             l = aux_clip_box(std::move(l), *unit.cut);
         }

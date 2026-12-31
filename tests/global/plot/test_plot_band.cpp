@@ -179,6 +179,35 @@ void the_union_of_sets_has_one_band() {
     check(wrong == 0, "the band of a union: " + std::to_string(wrong) + " points differ");
 }
 
+// Outlines that cross themselves or each other are the points that they wind around.
+void crossing_outlines_are_united_first() {
+    Rng rng(37);
+    // a figure eight is its two triangles
+    const Outline eight = {{-1.2, -1}, {1.2, 1}, {1.2, -1}, {-1.2, 1}},
+                  left = {{0, 0}, {-1.2, 1}, {-1.2, -1}}, right = {{0, 0}, {1.2, -1}, {1.2, 1}};
+    // a pentagram is the star of its ten corners
+    const double pi = std::acos(-1.0), inner = 1.7 * std::cos(0.4 * pi) / std::cos(0.2 * pi);
+    Outline pentagram, star10;
+    for (int i = 0; i < 10; ++i) {
+        const double r = i % 2 == 0 ? 1.7 : inner, a = pi / 2 + i * pi / 5;
+        star10.push_back({r * std::cos(a), r * std::sin(a)});
+    }
+    for (int i = 0; i < 5; ++i) {
+        pentagram.push_back(star10[static_cast<std::size_t>((4 * i) % 10)]);
+    }
+    // two squares that overlap, given as the loops of one layer
+    const Outline low = {{-1.4, -1.4}, {0.4, -1.4}, {0.4, 0.4}, {-1.4, 0.4}},
+                  high = {{-0.4, -0.4}, {1.4, -0.4}, {1.4, 1.4}, {-0.4, 1.4}};
+    int wrong = 0;
+    for (const double band : {0.02, 0.06, 0.15}) {
+        wrong += mismatches(rng, {{left, right}}, band_face({eight}, band, false), band);
+        wrong += mismatches(rng, {{star10}}, band_face({pentagram}, band, false), band);
+        wrong += mismatches(rng, {union_polygons({low, high})}, band_face({low, high}, band, true),
+                            band);
+    }
+    check(wrong == 0, "crossing outlines: " + std::to_string(wrong) + " points differ");
+}
+
 // Convex loops of one set go the general way, a single one is cut row by row: the same face.
 void convex_sets_agree() {
     const Outline left = {{-1.5, -1}, {-0.5, -1}, {-0.5, 1}, {-1.5, 1}},
@@ -219,6 +248,7 @@ void a_cut_off_level_set_has_no_band_along_the_cut() {
 int main() {
     the_band_follows_its_definition();
     the_union_of_sets_has_one_band();
+    crossing_outlines_are_united_first();
     convex_sets_agree();
     a_cut_off_level_set_has_no_band_along_the_cut();
     return test::finish("plot band");

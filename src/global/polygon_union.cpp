@@ -447,12 +447,164 @@ std::vector<Outline> aux_thin_loops(const std::vector<Outline> &loops, double ep
     return out;
 }
 
+
+// Nonzero winding ---------------------------------------------------------------------------------
+
+// The edges of the loops that are longer than eps.
+std::vector<Piece> aux_edges(const std::vector<Outline> &loops, double eps) {
+    std::vector<Piece> edges;
+    for (const Outline &l : loops) {
+        for (std::size_t i = 0; i < l.size(); ++i) {
+            const Point &a = l[i], &b = l[(i + 1) % l.size()];
+            if (norm(sub(b, a)) > eps) {
+                edges.push_back({a, b});
+            }
+        }
+    }
+    return edges;
+}
+
+// Cuts e where f crosses it, and where an end of f lies on it.
+void aux_cut(const Piece &e, const Piece &f, double eps, std::vector<double> &at) {
+    const Point d = sub(e.b, e.a), g = sub(f.b, f.a);
+    for (const Point &p : {f.a, f.b}) {
+        if (segment_distance(p, e.a, e.b) <= eps) {
+            at.push_back(dot(sub(p, e.a), d) / dot(d, d));
+        }
+    }
+    const double side0 = cross(d, sub(f.a, e.a)), side1 = cross(d, sub(f.b, e.a));
+    const double mine0 = cross(g, sub(e.a, f.a)), mine1 = cross(g, sub(e.b, f.a));
+    if (side0 * side1 < 0 && mine0 * mine1 < 0) {
+        at.push_back(mine0 / (mine0 - mine1));
+    }
+}
+
+// The edges cut wherever another one meets them, by a sweep over their left ends.
+std::vector<Piece> aux_split(std::vector<Piece> edges, double eps) {
+    const auto left = [](const Piece &e) { return std::min(e.a[0], e.b[0]); };
+    std::sort(edges.begin(), edges.end(),
+              [&](const Piece &e, const Piece &f) { return left(e) < left(f); });
+    std::vector<std::vector<double>> at(edges.size(), {0.0, 1.0});
+    for (std::size_t i = 0; i < edges.size(); ++i) {
+        const double right = std::max(edges[i].a[0], edges[i].b[0]) + eps;
+        for (std::size_t j = i + 1; j < edges.size() && left(edges[j]) <= right; ++j) {
+            aux_cut(edges[i], edges[j], eps, at[i]);
+            aux_cut(edges[j], edges[i], eps, at[j]);
+        }
+    }
+    // the parts longer than the chaining tolerance
+    std::vector<Piece> parts;
+    for (std::size_t i = 0; i < edges.size(); ++i) {
+        std::sort(at[i].begin(), at[i].end());
+        const Point a = edges[i].a, d = sub(edges[i].b, a);
+        double from = 0;
+        for (const double t : at[i]) {
+            if (t <= 1 && (t - from) * norm(d) > 4 * eps) {
+                parts.push_back(
+                    {{a[0] + from * d[0], a[1] + from * d[1]}, {a[0] + t * d[0], a[1] + t * d[1]}});
+                from = t;
+            }
+        }
+    }
+    return parts;
+}
+
+// The edges by horizontal strips, so that a winding number looks at few of them.
+struct Strips {
+    double y0 = 0, height = 1;
+    std::vector<std::vector<Piece>> strips;
+
+    Strips(const std::vector<Piece> &edges, const std::array<double, 4> &box)
+        : y0(box[2]), strips(1 + edges.size() / 8) {
+        height = std::max(box[3] - box[2], numerics::kTiny) / static_cast<double>(strips.size());
+        for (const Piece &e : edges) {
+            const std::size_t last = at(std::max(e.a[1], e.b[1]));
+            for (std::size_t k = at(std::min(e.a[1], e.b[1])); k <= last; ++k) {
+                strips[k].push_back(e);
+            }
+        }
+    }
+
+    std::size_t at(double y) const {
+        const double top = static_cast<double>(strips.size() - 1);
+        return static_cast<std::size_t>(std::clamp((y - y0) / height, 0.0, top));
+    }
+
+    int winding(const Point &p) const {
+        int w = 0;
+        for (const Piece &e : strips[at(p[1])]) {
+            const double side = cross(sub(e.b, e.a), sub(p, e.a));
+            w += e.a[1] <= p[1] && e.b[1] > p[1] && side > 0 ? 1 : 0;
+            w -= e.b[1] <= p[1] && e.a[1] > p[1] && side < 0 ? 1 : 0;
+        }
+        return w;
+    }
+};
+
+// Each piece once: parts of edges that run along each other are alike.
+void aux_drop_twins(std::vector<Piece> &pieces, double eps) {
+    std::sort(pieces.begin(), pieces.end(),
+              [](const Piece &p, const Piece &q) { return p.a < q.a; });
+    std::vector<Piece> out;
+    for (const Piece &p : pieces) {
+        bool twin = false;
+        for (auto q = out.rbegin(); q != out.rend() && p.a[0] - q->a[0] <= 4 * eps && !twin; ++q) {
+            twin = norm(sub(p.a, q->a)) <= 4 * eps && norm(sub(p.b, q->b)) <= 4 * eps;
+        }
+        if (!twin) {
+            out.push_back(p);
+        }
+    }
+    pieces = std::move(out);
+}
+
+// The parts with wound points on one side only, those to their left; clean if winding is 0 or 1.
+std::vector<Piece> aux_wound_border(const std::vector<Outline> &loops, double eps, bool &clean) {
+    const std::vector<Piece> edges = aux_edges(loops, eps);
+    const Strips around(edges, aux_bounds(loops));
+    std::vector<Piece> border;
+    clean = true;
+    // the winding number a little to both sides of the middle of every part
+    for (const Piece &p : aux_split(edges, eps)) {
+        const Point d = sub(p.b, p.a);
+        const double s = 8 * eps / norm(d);
+        const Point m = {(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2};
+        const int left = around.winding({m[0] - s * d[1], m[1] + s * d[0]});
+        const int right = around.winding({m[0] + s * d[1], m[1] - s * d[0]});
+        clean = clean && (left == 0 || left == 1) && (right == 0 || right == 1);
+        if ((left != 0) != (right != 0)) {
+            border.push_back(left != 0 ? p : Piece{p.b, p.a});
+        }
+    }
+    return border;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 // Union -------------------------------------------------------------------------------------------
+
+std::optional<std::vector<Outline>> nonzero_loops(const std::vector<Outline> &loops) {
+    // 1. the distance below which points are one
+    const std::array<double, 4> box = aux_bounds(loops);
+    const double eps =
+        numerics::kUnionExtent * std::max({box[1] - box[0], box[3] - box[2], numerics::kTiny});
+    // 2. the border of the points the loops wind around
+    bool clean = true;
+    std::vector<Piece> border = aux_wound_border(loops, eps, clean);
+    // 3. loops that are that border stay as they are
+    if (clean) {
+        return loops;
+    }
+    // 4. else the border, each part once, chained
+    aux_drop_twins(border, eps);
+    std::vector<Outline> chained;
+    const bool closed = aux_chain(border, eps, chained);
+    // 5. none if it does not close
+    return closed ? std::optional(aux_thin_loops(chained, eps)) : std::nullopt;
+}
 
 std::optional<std::vector<Outline>> union_closed_loops(const std::vector<Outline> &given) {
     // 1. the distance below which points are one

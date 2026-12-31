@@ -30,6 +30,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -43,6 +44,7 @@
 #include <limits>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -322,6 +324,37 @@ void the_projection_of_an_unbounded_set_is_drawn() {
     check(all.layers().at(0).rows.empty(), "a hidden term frees the row");
 }
 
+// A specification is the projection of its polytope, not its rows without the other columns.
+void a_specification_is_projected() {
+    auto drawn = [](std::vector<std::pair<Tensor, double>> rows) {
+        Figure fig;
+        plot(fig, Specification::unsafe_set(test::polytope(rows)), {0, 1});
+        const Figure::Layer &l = fig.layers().at(0);
+        const Figure::RegionShape s = Figure::region_shape(l, -2, 2, -2, 2);
+        return std::tuple{area(s.faces), s.lines.size() + s.loops.size(), l.face.hex()};
+    };
+    const std::string strong = cora_color("CORA:unsafe").hex(),
+                      light = cora_color("CORA:unsafeLight").hex();
+    auto x = [](double a, double b, double c) { return test::column({a, b, c}); };
+    // x + z <= 1: every point of the plane has a z
+    auto [all, edges, color] = drawn({{x(1, 0, 1), 1}});
+    check(close(all, 16) && edges == 0 && color == light, "a hidden coupling: the whole plane");
+    // x <= 1 and x + z <= 2 with z >= 0: the coupled row adds nothing
+    auto [half, one, c2] = drawn({{x(1, 0, 0), 1}, {x(1, 0, 1), 2}, {x(0, 0, -1), 0}});
+    check(close(half, 12) && one == 1, "a redundant hidden row");
+    // |x + z| <= 1 and |y| <= 1: x is free, though its rows without z bound it
+    auto [strip, two, c3] =
+        drawn({{x(1, 0, 1), 1}, {x(-1, 0, -1), 1}, {x(0, 1, 0), 1}, {x(0, -1, 0), 1}});
+    check(close(strip, 8) && two == 2 && c3 == light, "unbounded by the projection");
+    // a box in x and y, z unbounded below: bounded in the plane
+    auto [box, loop, c4] = drawn(
+        {{x(1, 0, 0), 1}, {x(-1, 0, 0), 1}, {x(0, 1, 0), 1}, {x(0, -1, 0), 1}, {x(0, 0, 1), 1}});
+    check(close(box, 4) && loop == 1 && c4 == strong, "bounded by the projection");
+    // z <= 0 and z >= 1: empty, whatever x
+    auto [none, nothing, c5] = drawn({{x(0, 0, 1), 0}, {x(0, 0, -1), -1}, {x(1, 0, 0), 1}});
+    check(none == 0 && nothing == 0, "an empty specification draws nothing");
+}
+
 // Lines, rays, one dimension and empty sets draw nothing false.
 void sets_without_area_keep_their_shape() {
     // x = 3 y + 0.1: a line, and its half with x >= 0
@@ -359,6 +392,10 @@ void unbounded_refusals() {
         test::raises([&] { plot(fig, Zonotope(test::vec({0, 0}), Tensor({{inf, 0.0}})), {0, 1}); },
                      Error::not_supported),
         "a zonotope with infinite entries");
+    const PolyZonotope pz(test::vec({inf, 0}), Tensor({{1.0, 0.0}}), Tensor::zeros(Shape{0, 2}),
+                          Exponents{{1}}, {1});
+    check(test::raises([&] { plot(fig, pz, {0, 1}); }, Error::not_supported),
+          "a polynomial zonotope with infinite entries");
     const Zonotope Z(test::vec({0, 0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     for (const PlotDims &dims : {PlotDims{0, 1}, PlotDims{0}}) {
         check(test::raises([&] { plot(fig, Z, dims, {.band_width = -1.0}); }, Error::wrong_value),
@@ -943,6 +980,7 @@ int main() {
         unbounded_sets_are_regions();
         the_projection_of_an_unbounded_set_is_drawn();
         sets_without_area_keep_their_shape();
+        a_specification_is_projected();
         unbounded_refusals();
         convex_polygons_have_a_band();
         a_zoom_magnifies_the_band();
