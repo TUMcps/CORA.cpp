@@ -140,10 +140,9 @@ struct PlotOptions {
     /// color and width, without a legend entry. The layer itself is drawn as without the option.
     bool edge_overlay = false;
 
-    /// Unbounded regions (the polytope of a specification, and halfspaces): how far inwards from
-    /// the edge they are filled, in fractions of the axes along the normal of the edge, such as
-    /// 0.05 for a band that only shows the side; > 0, default infinity, which fills them. Bounded
-    /// sets are always filled.
+    /// Unbounded regions (specification polytopes, halfspaces): filled only this far inwards from
+    /// the edge, in fractions of the axes along its normal, such as 0.05; > 0, default infinity,
+    /// which fills them. Bounded sets are always filled.
     double band_width = std::numeric_limits<double>::infinity();
 
     /// Where the layers lie in the stack: the higher on top. Default: by what is drawn (regions 0,

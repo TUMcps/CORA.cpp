@@ -7,11 +7,11 @@ write them as TikZ. `dims` picks the one to three dimensions to show; the option
 `label`, `color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`,
 `line_width`, `unify`, `filled`, `edge_overlay` (a dashed copy of the edge of each set, as a layer
 above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx`,
-`zorder` (the place in the stack, for TikZ and SVG too) and `band_width` (an unbounded region is filled
-only this far from its edge, as a fraction of the axes such as 0.05; default: all of it); any other keyword (`alpha`, ...) goes to
-matplotlib. Colors are CORA identifiers
-("CORA:red"), RGB triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is
-imported when something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`,
+`zorder` (the place in the stack, for TikZ and SVG too) and `band_width` (an unbounded region is
+filled only this far from its edge, as a fraction of the axes, as in `plot(spec, band_width=0.05)`;
+default: all of it); any other keyword (`alpha`, ...) goes to matplotlib. Colors are CORA
+identifiers ("CORA:red"), RGB triples or matplotlib colors. Sets must hold one set, not a batch.
+matplotlib is imported when something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`,
 `R.plot_over_time(dim)`.
 
 Syntax:
@@ -50,8 +50,7 @@ Inputs:
           xticks, yticks - the positions of the inset's ticks (default: chosen from its limits)
           style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
             unify, filled, edge_overlay, set, time_points, step, num_colors, cidx, zorder,
-            band_width) and
-            further keywords for matplotlib
+            band_width) and further keywords for matplotlib
 
 Outputs:
           inset - the matplotlib axes of the zoomed inset (zoom); the layers drawn so far and later

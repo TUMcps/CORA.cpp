@@ -194,19 +194,19 @@ void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, d
     }
 }
 
-// The points of the set farther than the band from every row that has an edge on it: what the band
-// leaves open, clockwise as a hole; empty if nothing is left. The width is a fraction of the box
-// along the normal of the row; an edge just outside the box has its band in it, too.
+// The part of the face farther than the band from all edges, clockwise as a hole; may be empty.
 Outline aux_inside_the_band(const Outline &box, const Outline &face,
                             const std::vector<Figure::Row> &rows, double band) {
     const double wx = box[2][0] - box[0][0], wy = box[2][1] - box[0][1];
     const double extent = std::max(wx, wy), dx = band * wx, dy = band * wy;
+    // an edge just outside the box has its band in it, too: look for edges in a wider box
     const Outline set = aux_cut_by_rows({{box[0][0] - dx, box[0][1] - dy},
                                          {box[1][0] + dx, box[1][1] - dy},
                                          {box[2][0] + dx, box[2][1] + dy},
                                          {box[3][0] - dx, box[3][1] + dy}},
                                         rows);
     Outline inner = face;
+    // only a row with an edge has a band; its width is a fraction of the box along the row's normal
     for (const Figure::Row &r : rows) {
         bool has_edge = false;
         for (std::size_t i = 0; i < set.size() && !has_edge; ++i) {

@@ -7,12 +7,10 @@
 // every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
 // set, a line per trajectory). A specification is red if unsafe, green if safe or an invariant; a
 // polytope is a region whose edge lies on its rows only, lighter where unbounded, any other set has
-// its own plot; band_width fills an unbounded region only along its edge; edge_overlay adds a
-// dashed copy of every edge above all layers, zorder moves the layers of a call in the stack.
-// Raises Error::wrong_value if dims has too few or too many dimensions or names one the data lack,
-// if the figure has the other dimension (2 or 3), if options.set is neither "ti" nor "tp", if
-// options.step is below 1, or if the reachable set has no sets or no step times where the plot
-// needs them.
+// its own plot; band_width fills unbounded regions along their edge only, edge_overlay adds dashed
+// edges on top, zorder moves a call's layers. Raises Error::wrong_value if dims has too few or too
+// many or unknown dimensions, the figure has the other dimension (2 or 3), options.set is neither
+// "ti" nor "tp", options.step is below 1, or a reachable set lacks the sets or step times needed.
 //
 // Syntax:
 //           plot(fig, S, dims, options);

@@ -219,8 +219,7 @@ void random_regions_have_their_set_as_face() {
     check(area_matches, "random rows: a set that meets the box has a face");
 }
 
-// A band along the edge: the face is the set without its inner part, a hole that turns the other
-// way.
+// A band along the edge: the face is the set and a hole, its inner part, turning the other way.
 void a_band_shows_the_side_only() {
     auto shape = [](std::vector<Figure::Row> rows, double width) {
         Figure::Layer l = region(std::move(rows));

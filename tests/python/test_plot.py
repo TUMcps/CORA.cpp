@@ -198,13 +198,17 @@ class Plot(unittest.TestCase):
         """The face within a twentieth of the axes from the edge, also after the limits change."""
         self.ax.set_xlim(-2.0, 2.0)
         self.ax.set_ylim(-1.0, 1.0)
-        region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0.05)
+        cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0.05)
         for width in (4.0, 10.0):
             self.ax.set_xlim(2.0 - width, 2.0)
-            path = region.face.get_path()
-            near, far = 1.0 - 0.04 * width, 1.0 - 0.06 * width
-            self.assertTrue(path.contains_point((near, 0.0)))
-            self.assertFalse(path.contains_point((far, 0.0)))
+            # the pixels, as the hole of the face is a matter of how it is filled
+            canvas = self.ax.figure.canvas
+            canvas.draw()
+            pixels = np.asarray(canvas.buffer_rgba())
+            for x, filled in ((1.0 - 0.04 * width, True), (1.0 - 0.06 * width, False)):
+                column, row = self.ax.transData.transform((x, 0.0))
+                color = tuple(pixels[int(len(pixels) - row), int(column), :3])
+                self.assertEqual(color != (255, 255, 255), filled, (width, x))
         with self.assertRaises(cora.errors.WrongValue):
             cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, band_width=0)
 
