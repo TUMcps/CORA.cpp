@@ -152,12 +152,13 @@ class TensorElements(unittest.TestCase):
         for S, V in pairs():
             points = np.asarray(S.rand_point(6))
             self.assertEqual(points.shape, (6, *SHAPE))
-            if isinstance(S, Interval):  # normal draws need a full-dimensional set
-                self.assertEqual(np.asarray(S.rand_point_gaussian(3, 0.9)).shape, (3, *SHAPE))
             inside = np.asarray(S.contains(points, tol=1e-6))
             self.assertTrue(np.all(inside))
             np.testing.assert_array_equal(inside, V.contains(flat(points), tol=1e-6))
             self.assertFalse(np.any(S.contains(points + 100.0, tol=1e-6)))
+        # normal draws, too; inside a box of few entries only are they likely
+        small = Interval(np.zeros((1, 2, 2)), np.ones((1, 2, 2)), elem_shape=(1, 2, 2))
+        self.assertEqual(np.asarray(small.rand_point_gaussian(3, 0.9)).shape, (3, 1, 2, 2))
 
     def test_an_operation_that_does_not_know_the_shape_is_right(self):
         """It computes on the vectors, never on rows of the tensors."""
