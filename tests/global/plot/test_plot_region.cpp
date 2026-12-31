@@ -326,7 +326,7 @@ void the_projection_of_an_unbounded_set_is_drawn() {
 
 // A specification is the projection of its polytope, not its rows without the other columns.
 void a_specification_is_projected() {
-    auto drawn = [](std::vector<std::pair<Tensor, double>> rows) {
+    auto drawn = [](const std::vector<std::pair<Tensor, double>> &rows) {
         Figure fig;
         plot(fig, Specification::unsafe_set(test::polytope(rows)), {0, 1});
         const Figure::Layer &l = fig.layers().at(0);

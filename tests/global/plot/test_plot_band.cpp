@@ -30,7 +30,6 @@
 #include "cora/global/plot/plot.h"
 #include "cora/global/rng.h"
 #include "cora/sets/level_set/level_set.h"
-#include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -38,6 +37,7 @@
 #include <cmath>
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
