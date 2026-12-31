@@ -137,13 +137,13 @@ def longest(build, device, name, found, cap, once):
 def measure(build, device, name, base, onnx, vnnlib, limit):
     """`{"instance", "device", "backend", "timeout", "result", "lines"}`, or with `"skipped"` in place of
     the last two if it failed."""
-    for counter in build.rglob("*.gcda"):
-        counter.unlink()
     backend = "torch" if device.startswith("cuda") else "eigen"
     instance = {"instance": [onnx, vnnlib], "device": device, "backend": backend, "timeout": limit}
-    env = dict(os.environ, PYTHONPATH=str(build), CORACPP_NUM_THREADS="8", OMP_NUM_THREADS="8")
     # the paths of the instance relative to its version directory, as run_dev_set.py prefixes them
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as counters:
+        # counters of its own, so that a run on another GPU may go on at the same time
+        env = dict(os.environ, PYTHONPATH=str(build), CORACPP_NUM_THREADS="8", OMP_NUM_THREADS="8",
+                   GCOV_PREFIX=counters)
         result = Path(tmp) / "result.txt"
         command = [str(REPO / ".venv" / "bin" / "python"), str(REPO / "examples/vnncomp/run_instance.py"),
                    name, network_field(base, onnx), str(base / vnnlib.removeprefix("./")), str(result),
@@ -159,7 +159,7 @@ def measure(build, device, name, base, onnx, vnnlib, limit):
         if process.returncode != 0 or not result.exists():
             return {**instance, "skipped": (err.strip().splitlines() or ["failed"])[-1][:200]}
         verdict = result.read_text(encoding="utf-8").split("\n")[0].strip()
-    return {**instance, "result": verdict, "lines": bm.gcov_lines(build, REPO)}
+        return {**instance, "result": verdict, "lines": bm.gcov_lines(counters, REPO)}
 
 
 def network_field(base, field):

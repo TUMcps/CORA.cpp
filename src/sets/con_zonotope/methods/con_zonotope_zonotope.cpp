@@ -15,7 +15,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

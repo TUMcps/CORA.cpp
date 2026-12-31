@@ -16,7 +16,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/reduce.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

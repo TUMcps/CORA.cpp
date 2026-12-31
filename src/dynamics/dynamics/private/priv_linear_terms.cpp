@@ -32,7 +32,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the checks that linearSys.m and linearSysDT.m each write out
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/linearSys.m
+// CORA: contDynamics/@linearSysDT/linearSysDT.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
