@@ -68,6 +68,7 @@
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -277,7 +278,8 @@ class BundleSteps {
         // the proven steps of each zonotope where they can read it, else the recurrence
         std::optional<InputSolution> in;
         for (const Zonotope &Z : start_) {
-            if (priv_standard_sound_obstacle(*canonical_, Z, U_state) == nullptr) {
+            if (sets::current_reduction_scope() == nullptr &&
+                priv_standard_sound_obstacle(*canonical_, Z, U_state) == nullptr) {
                 sound_.emplace_back(*canonical_, Z, U_state, dt_, horizon, standard->zonotope_order,
                                     standard->curvature);
                 continue;

@@ -47,6 +47,7 @@
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/hybrid_automaton/location/private/priv.h"
@@ -212,6 +213,12 @@ bool aux_windows_meet(const std::vector<HybridSpecification> &specs, double t0, 
     });
 }
 
+/// The result with the own reduction that its sets rest on.
+HybridReachSet aux_with_trust(HybridReachSet out) {
+    out.trusted = sets::end_of_run().trusted;
+    return out;
+}
+
 } // namespace
 
 
@@ -242,8 +249,8 @@ HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &
     q.out.verified = q.out.verified && (specs.empty() || aux_all_completed(q.out));
     q.out.verified = q.out.verified &&
                      aux_windows_meet(specs, problem.t_start, problem.t_final, sound != nullptr);
-    // 5. the branches
-    return q.out;
+    // 5. the branches, with an own reduction that they rest on
+    return aux_with_trust(std::move(q.out));
 }
 
 } // namespace cora::dynamics

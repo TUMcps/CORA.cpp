@@ -793,7 +793,8 @@ void bind_hybrid(py::module_ &m) {
     py::class_<HybridReachSet>(m, "HybridReachSet", docs::HybridReachSet)
         .def_readonly("branches", &HybridReachSet::branches, docs::HybridReachSet_branches)
         .def_readonly("verified", &HybridReachSet::verified, docs::HybridReachSet_verified)
-        .def_readonly("proven", &HybridReachSet::proven, docs::HybridReachSet_proven);
+        .def_readonly("proven", &HybridReachSet::proven, docs::HybridReachSet_proven)
+        .def_readonly("trusted", &HybridReachSet::trusted, docs::HybridReachSet_trusted);
 
 
     // HybridAutomaton -----------------------------------------------------------------------------

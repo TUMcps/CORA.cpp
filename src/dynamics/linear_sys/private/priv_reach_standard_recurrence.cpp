@@ -16,7 +16,7 @@
 //           problem - initial_set, input_set (none: no input) and t_final
 //           poly_problem - the same with initial_set a polynomial zonotope
 //           options - the options of the algorithm, on the horizon of the problem
-//           obstacle - what keeps the proven steps from the problem, for the warning
+//           obstacle - what keeps the proven steps from the problem, for the warning; null for none
 //
 // Outputs:
 //           steps - the steps of the recurrence
@@ -82,8 +82,10 @@ void aux_warn_unproven(const char *obstacle) {
 
 Steps<> priv_standard_recurrence(const LinearSys &sys, const ReachProblem<> &problem,
                                  const Standard &options, const char *obstacle) {
-    // 1. the warning
-    aux_warn_unproven(obstacle);
+    // 1. the warning, if it is not another reduction that asks for the recurrence
+    if (obstacle != nullptr) {
+        aux_warn_unproven(obstacle);
+    }
     // 2. the matrices of the step and the inputs, once
     return Steps<>(StandardStepper<Zonotope>(sys, problem, options));
 }

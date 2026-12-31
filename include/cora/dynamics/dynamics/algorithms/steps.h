@@ -32,6 +32,7 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/progress.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstddef>
@@ -294,9 +295,11 @@ auto collect(T steps) {
         }
         reach_set.time_point.push_back(std::move(step->time_point));
     }
-    // 4. whether the sets are proven, and how the algorithm ended, if it says
+    // 4. another reduction that served the run, whether the sets are proven, how the run ended
+    const sets::ReductionTrust trust = sets::end_of_run();
+    reach_set.trusted = trust.trusted;
     if constexpr (requires { steps.proven(); }) {
-        reach_set.proven = steps.proven();
+        reach_set.proven = steps.proven() && trust.keeps_proof;
     }
     if constexpr (requires { steps.ending(); }) {
         reach_set.exploded = steps.ending() == Ending::exploded;

@@ -15,10 +15,13 @@
 
 #include "cora/global/error.h"
 #include "cora/sets/zonotope/methods.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstddef>
+#include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -54,6 +57,46 @@ std::vector<std::string> aux_method_tables() {
     return keys;
 }
 
+/// A reduction in a with block: the name of a method, or an own function.
+struct ReductionBlock {
+    std::string name;
+    std::function<sets::Zonotope(const sets::Zonotope &, int)> own;
+    std::optional<sets::ReductionScope> scope;
+
+    /// Starts the scope.
+    void enter() {
+        if (own) {
+            scope.emplace(name, own);
+        } else {
+            scope.emplace(name);
+        }
+    }
+};
+
+/// The Python function `_current_reduction`: the name of the reduction in force.
+std::string aux_current_reduction() {
+    const sets::ReductionScope *scope = sets::current_reduction_scope();
+    return scope != nullptr ? scope->name() : "girard";
+}
+
+/// The Python function `reduction`: a block with the reduction by a name or a function f(Z, order).
+ReductionBlock *aux_reduction(const py::object &method) {
+    if (py::isinstance<py::str>(method)) {
+        return new ReductionBlock{py::cast<std::string>(method), {}, std::nullopt};
+    }
+    if (!PyCallable_Check(method.ptr())) {
+        CORA_FAIL(Error::wrong_value, "a reduction is the name of a method or a function "
+                                      "f(Z, order)");
+    }
+    const auto f = py::cast<py::function>(method);
+    const auto run =
+        python_method(sets::methods::zonotope_reduce(), python_name(f), f, python_count(f));
+    const auto own = [run](const sets::Zonotope &Z, int order) {
+        return run(Z, order, sets::methods::ReduceOptions{double(order), {}, {}, 1});
+    };
+    return new ReductionBlock{python_name(f), own, std::nullopt};
+}
+
 } // namespace
 
 
@@ -87,6 +130,15 @@ void bind_methods(py::module_ &m) {
         .def_readonly("filter_length2", &ReduceOptions::filter_length2, "The second filter")
         .def_readonly("option", &ReduceOptions::option, "The method of clustering");
     bind_table(sets::methods::zonotope_reduce());
+    py::class_<ReductionBlock>(m, "_ReductionBlock", "A reduction in a with block")
+        .def("__enter__", &ReductionBlock::enter)
+        .def("__exit__", [](ReductionBlock &b, const py::args &) { b.scope.reset(); });
+    m.def("reduction", &aux_reduction, py::arg("method"),
+          "with cora.reduction(method): every reduction of a zonotope to an order in the block, "
+          "so those inside reach, is by the method: a name that cora.choices(Zonotope.reduce) "
+          "lists, or a function f(Z, order). No run in it counts as proven; for an own method "
+          "result.trusted names it");
+    m.def("_current_reduction", &aux_current_reduction, "The name of the reduction in force");
     m.def("_register_method", &aux_register_method, py::arg("table"), py::arg("name"),
           py::arg("function"), py::arg("count"), py::arg("description"), py::arg("source"),
           py::arg("guarantee"), py::arg("replace"), "Stores a method of Python in its table");

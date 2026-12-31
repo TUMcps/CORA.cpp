@@ -42,6 +42,7 @@
 #include "cora/global/error.h"
 #include "cora/global/registry.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <functional>
 #include <string>
@@ -52,6 +53,7 @@
 
 namespace cora {
 namespace detail {
+// The arguments a method takes -------------------------------------------------------------------
 
 /// Calls f with the first N of the arguments, N the most that f takes.
 template <class R, std::size_t N, class F, class Tuple>
@@ -68,6 +70,8 @@ R call_with_first(const F &f, const Tuple &args) {
 
 } // namespace detail
 
+
+// The table --------------------------------------------------------------------------------------
 
 template <class Signature>
 class Methods;
@@ -138,6 +142,13 @@ class Methods<R(Args...)> {
 
     /// Raises Error::wrong_value with all names if there is no method of the name.
     void require(const std::string &name) const { (void)registry_.find(owner_, name); }
+
+    /// Whether the method of the name is the library's; false for an unknown one.
+    bool built_in(const std::string &name) const {
+        const std::vector<Choice> all = registry_.list(owner_);
+        return std::any_of(all.begin(), all.end(),
+                           [&](const Choice &c) { return c.name == name && c.built_in; });
+    }
 
     /// Calls the method of the name; an unknown one raises Error::wrong_value with all names.
     R call(const std::string &name, Args... args) const {

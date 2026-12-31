@@ -65,6 +65,7 @@
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/methods.h"
+#include "cora/sets/zonotope/reduction_scope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -139,8 +140,11 @@ Zonotope Zonotope::reduce(int order) const {
     if (m <= order * n) {
         return *this;
     }
-    // 3. the longest generators stay and the rest becomes a box
+    // 3. the longest generators stay and the rest becomes a box, or the reduction of a scope
     if (elem_rank_ == 1) {
+        if (const ReductionScope *scope = current_reduction_scope()) {
+            return scope->run(*this, order);
+        }
         return {c_, priv_girard_generators(G_, order * n - n)};
     }
     // 4. a matrix zonotope as its stacked matrices
