@@ -1,8 +1,8 @@
 // test_zonotope_hausdorff_distance_to_box - zonotope hausdorff_distance_to_box: distance to the box
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -88,6 +88,18 @@ void bounded_by_the_generator_lengths(const std::string &b) {
           b + ": a box has distance 0");
 }
 
+/// A matrix zonotope: the distance over the entries of its matrices.
+void matrices_by_their_entries(const std::string &b) {
+    const Zonotope M = Zonotope::matrix(
+        Tensor({{1.0, 2.0, 0.0}, {0.0, 1.0, 1.0}}),
+        Tensor::from_data({1.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0, 1.0, 0.0, 1.0}, {2, 2, 3}));
+    for (const char *method : {"naive", "wopt"}) {
+        check(close(M.hausdorff_distance_to_box(method),
+                    M.stacked().hausdorff_distance_to_box(method), 1e-14),
+              b + ": a matrix zonotope as its stacked entries, " + method);
+    }
+}
+
 /// Unknown methods and "ell" are refused; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
@@ -111,6 +123,7 @@ int main() {
         each_method_on_one_generator(b);
         a_batch_gives_a_number_per_member(b);
         bounded_by_the_generator_lengths(b);
+        matrices_by_their_entries(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope hausdorff_distance_to_box");

@@ -49,9 +49,9 @@
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   17-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -165,10 +165,18 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
         aux_check_method(aux_bare_name(method), order);
     }
 
-    // 1. the method of that name, of the library or an own one
+    // 1. a matrix zonotope as its stacked matrices ("girard" does that itself, batches too)
+    const std::string name = aux_bare_name(method);
+    if (elem_rank_ == 2 && name != "girard" && c_.ndim() == 2) {
+        const Zonotope Z = stacked().reduce(method, order, filter_length1, filter_length2, option);
+        const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();
+        return matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
+                      Z.generators().reshape({h, cols, rows}).matrix_transpose());
+    }
+    // 2. the method of that name, of the library or an own one
     return with_shape_of(
         methods::zonotope_reduce().call(
-            aux_bare_name(method), *this, int(std::fmin(std::fmax(order, 0), 1e9)),
+            name, *this, int(std::fmin(std::fmax(order, 0), 1e9)),
             methods::ReductionArguments{order, filter_length1, filter_length2, option}),
         *this);
 }

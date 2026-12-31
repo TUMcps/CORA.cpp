@@ -20,9 +20,9 @@
 //
 // See also: linear_map, minus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -71,7 +71,8 @@ void aux_require_normal(const Tensor &length) {
 
 // ===========================================  MAIN  =========================================== //
 
-Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
+Set ContSet::project_on_hyperplane(const Tensor &normal, const Tensor &d) const {
+    const Tensor c = broadcast_operand(normal); // a normal with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

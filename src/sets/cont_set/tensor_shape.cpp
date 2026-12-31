@@ -23,9 +23,9 @@
 //
 // See also: Zonotope::tensor, Interval::tensor, ConZonotope::tensor, Zonotope::matrix
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       31-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA's sets hold column vectors.

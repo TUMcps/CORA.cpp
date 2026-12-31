@@ -1,8 +1,8 @@
 // test_zonotope_generator_length - zonotope generator_length: the 2-norm of every generator
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -67,6 +67,17 @@ void lengths_bound_the_set(const std::string &b) {
     }
 }
 
+/// A matrix zonotope: the lengths over the entries of its matrices.
+void lengths_of_matrices(const std::string &b) {
+    const Zonotope M = Zonotope::matrix(
+        Tensor({{1.0, 2.0, 0.0}, {0.0, 1.0, 1.0}}),
+        Tensor::from_data({1.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 3.0, 0.0, 1.0, 0.0, 1.0}, {2, 2, 3}));
+    check(close(M.generator_length(), M.stacked().generator_length(), 1e-14),
+          b + ": a matrix zonotope as its stacked entries");
+    check(close(M.generator_length(), std::vector<double>{std::sqrt(6.0), std::sqrt(11.0)}, 1e-14),
+          b + ": the norms of the two matrices");
+}
+
 /// With the checks off the result is the same.
 void checks_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{3.0, 4.0}}));
@@ -84,6 +95,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         lengths_known(b);
         lengths_bound_the_set(b);
+        lengths_of_matrices(b);
     });
     checks_switch();
     return test::finish("zonotope generator_length");

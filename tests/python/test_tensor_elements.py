@@ -5,15 +5,17 @@ the shape. A network with convolutions takes such sets, and points, in their own
 
 Run: python3 -m unittest discover -s tests/python"""
 
-# Authors:       Claude Opus 5.6
+# Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 # Written:       31-December-2026
-# Last update:   ---
+# Last update:   31-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: MATLAB CORA's sets hold column vectors.
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import pathlib
+import re
 import unittest
 
 import cora
@@ -180,6 +182,15 @@ class TensorElements(unittest.TestCase):
         M, V = Zonotope.matrix(X[0], G[:, 0]), Zonotope(X[0].ravel(), G[:, 0].reshape(7, -1))
         np.testing.assert_allclose(M.generator_length(), V.generator_length())
         np.testing.assert_allclose(M.hausdorff_distance_to_box("naive"), V.hausdorff_distance_to_box("naive"))
+
+
+class Docs(unittest.TestCase):
+    def test_the_examples_of_the_page(self):
+        """The Python blocks of docs/tensor_elements.md run, one after the other."""
+        page = pathlib.Path(__file__).parents[2] / "docs" / "tensor_elements.md"
+        blocks = re.findall(r"^```python\n(.*?)^```", page.read_text(), re.M | re.S)
+        self.assertGreater(len(blocks), 3)
+        exec(compile("".join(blocks), str(page), "exec"), {})
 
 
 def network():

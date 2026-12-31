@@ -12,9 +12,9 @@
 //
 // See also: interval, abs
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -56,7 +56,7 @@ Zonotope Zonotope::box() const {
     }
 
     // 1. one axis generator per dimension: the radius, summed over the generators
-    return {c_, G_.abs_sum_rows().diag()};
+    return with_shape_of(Zonotope(c_, G_.abs_sum_rows().diag()), *this);
 }
 
 } // namespace cora::sets

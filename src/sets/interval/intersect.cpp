@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -105,8 +105,10 @@ Interval Interval::intersect(const Interval &I2) const {
     }
     // 4. the intersection
     const auto &[lb, ub] = *bounds;
-    return {priv_keep_nan(lb, ub, lb, ub, lb.minimum(ub)),
-            priv_keep_nan(lb, ub, lb, ub, lb.maximum(ub)), elem_rank_, empty_.either(I2.empty_)};
+    Interval meet(priv_keep_nan(lb, ub, lb, ub, lb.minimum(ub)),
+                  priv_keep_nan(lb, ub, lb, ub, lb.maximum(ub)), elem_rank_,
+                  empty_.either(I2.empty_));
+    return with_shape_of(std::move(meet), *this);
 }
 
 } // namespace cora::sets

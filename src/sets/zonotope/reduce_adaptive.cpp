@@ -39,9 +39,9 @@
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -255,7 +255,8 @@ AdaptiveReduction Zonotope::reduce_adaptive_report(double diag_percent) const {
     // 6. then the longest prefix of the ranked rest
     const double error = aux_box_prefix(gens, split, d_h_max);
     // 7. the kept generators, then the box of the reduced ones, and which these are
-    return {aux_reduced(c_, gens, split.boxed), error, aux_indices(split.boxed)};
+    return {with_shape_of(aux_reduced(c_, gens, split.boxed), *this), error,
+            aux_indices(split.boxed)};
 }
 
 Zonotope Zonotope::reduce_adaptive(double diag_percent) const {

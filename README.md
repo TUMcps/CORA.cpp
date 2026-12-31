@@ -141,7 +141,7 @@ Examples can be found in `./examples`. In Python, `cora.help()` gives an overvie
 
 `cora.settings()` lists every global setting.
 
-Advanced users can also plug in their own [methods](docs/own_methods.md), [algorithms](docs/adding_an_algorithm.md), [set classes](docs/adding_a_set.md), [backends](docs/backend.md) and [solvers of linear programs](docs/linear_programs.md).
+Advanced users can also plug in their own [methods](docs/own_methods.md), [algorithms](docs/adding_an_algorithm.md), [set classes](docs/adding_a_set.md), [backends](docs/backend.md) and [solvers of linear programs](docs/linear_programs.md). Sets can hold [tensors](docs/tensor_elements.md) such as images.
 
 ## Connection to CORALean
 

@@ -17,9 +17,9 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // The shift and the scaling keep the shape and the empty members.

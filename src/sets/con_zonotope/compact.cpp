@@ -28,9 +28,9 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -83,7 +83,7 @@ ConZonotope ConZonotope::compact(const std::optional<std::string> &method_arg, T
         return *this;
     }
     // 3. 'all' is 'zeros' in CORA
-    return priv_compact(*this);
+    return with_shape_of(priv_compact(*this), *this);
 }
 
 } // namespace cora::sets

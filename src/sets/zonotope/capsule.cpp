@@ -18,9 +18,9 @@
 //
 // See also: interval, Interval::capsule, Capsule::Capsule
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       07-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -74,7 +74,8 @@ Capsule Zonotope::capsule() const {
         B = Tensor::concat({B, G.eye_like(n)}, 1).qr().first;
     }
     // 5. the interval enclosure of the rotated zonotope as a capsule
-    const Capsule rotated = linear_map(B.matrix_transpose()).interval().capsule();
+    const Capsule rotated =
+        with_tensor_shape(*this, {}).linear_map(B.matrix_transpose()).interval().capsule();
     // 6. center: rotated back
     const Tensor c = B.matmul(rotated.c().expand_dims(-1)).squeeze(-1);
     // 7. generator: rotated back

@@ -15,7 +15,7 @@ CORA++ computes reachable sets, verifies specifications and neural networks, and
 
 A page of a function has `summary`, `syntax` (the calls, in the language asked for: `language="cpp"` or `"python"`), `inputs` and `outputs` (with `values` and `fields`), `guarantee`, `differentiable`, `choices`, `examples` (files that use it), `cora` (the CORA files it ports), `see_also` and `help`, the call that shows the same page. A name is written with dots in both languages (`LinearSys.reach`); an unknown name raises an error that names the closest one.
 
-The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `own_methods`, `adding_an_algorithm`, `adding_a_set`, `naming`, `cora-differences`, `backend`, `linear_programs`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
+The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `own_methods`, `tensor_elements`, `adding_an_algorithm`, `adding_a_set`, `naming`, `cora-differences`, `backend`, `linear_programs`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
 
 ## Rules
 

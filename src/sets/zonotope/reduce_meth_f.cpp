@@ -21,9 +21,9 @@
 //    [1] A.-K. Kopetzki, B. Schurmann, M. Althoff. "Methods for order reduction of zonotopes", CDC
 //        2017.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -103,7 +103,7 @@ Zonotope aux_parallelotope(const Zonotope &Z, const Tensor &G) {
     if (P.detach().matrix_rank() < Z.dim()) {
         return Z.box();
     }
-    return Z.linear_map(P.pinv()).box().linear_map(P);
+    return with_shape_of(with_tensor_shape(Z, {}).linear_map(P.pinv()).box().linear_map(P), Z);
 }
 
 

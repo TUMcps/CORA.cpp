@@ -19,9 +19,9 @@
 //
 // See also: mink_diff, Interval::minus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -70,7 +70,8 @@ void aux_check_inputs(const Tensor &p, const ContSet &S) {
 
 // ===========================================  MAIN  =========================================== //
 
-Set ContSet::minus(const Tensor &p) const {
+Set ContSet::minus(const Tensor &point) const {
+    const Tensor p = broadcast_operand(point); // a point with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

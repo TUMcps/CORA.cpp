@@ -20,9 +20,9 @@
 //
 // See also: center, half_width
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -100,7 +100,8 @@ void aux_check_inputs(double factor) {
 
 // ===========================================  MAIN  =========================================== //
 
-Interval Interval::enlarge(const Tensor &factor) const {
+Interval Interval::enlarge(const Tensor &f) const {
+    const Tensor factor = broadcast_operand(f); // factors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

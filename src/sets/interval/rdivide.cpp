@@ -25,9 +25,9 @@
 //
 // See also: divide, times
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk
@@ -137,7 +137,8 @@ std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Ten
 
 // Interval by numbers -----------------------------------------------------------------------------
 
-Interval Interval::rdivide(const Tensor &denominator) const {
+Interval Interval::rdivide(const Tensor &d) const {
+    const Tensor denominator = broadcast_operand(d); // divisors with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -166,7 +167,9 @@ Interval Interval::rdivide(const Tensor &denominator) const {
 
 // Numbers by interval -----------------------------------------------------------------------------
 
-Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator) {
+Interval Interval::rdivide(const Tensor &q, const Interval &denominator) {
+    const Tensor numerator =
+        denominator.broadcast_operand(q); // numerators with the axes of the elements
     // check inputs
     InputChecks checks;
 

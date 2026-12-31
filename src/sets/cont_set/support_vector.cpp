@@ -29,9 +29,9 @@
 //
 // See also: support_function, boundary_point
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -53,7 +53,8 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-SupportVector ContSet::support_vector(const Tensor &d, const std::string &type) const {
+SupportVector ContSet::support_vector(const Tensor &dir, const std::string &type) const {
+    const Tensor d = broadcast_operand(dir); // directions with the axes of the elements
     // check inputs
     InputChecks checks;
     if (checks.on()) {

@@ -25,9 +25,9 @@
 //    [1] A.-K. Kopetzki, B. Schurmann, M. Althoff. "Methods for order reduction of zonotopes", CDC
 //        2017.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -118,7 +118,8 @@ std::vector<Zonotope> Zonotope::reduce_meth_e(int intersections) const {
         // 3.a the generators of the subset
         const Tensor P = Gnz.matrix_transpose().take(chosen.slice(0, i, i + 1).reshape({n}), -1);
         // 3.b the box of Z in their directions
-        out.push_back(linear_map(P.inv()).box().linear_map(P));
+        const Zonotope box = with_tensor_shape(*this, {}).linear_map(P.inv()).box();
+        out.push_back(with_shape_of(box.linear_map(P), *this));
     }
     // 4. all of them
     return out;

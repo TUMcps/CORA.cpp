@@ -1,8 +1,8 @@
 // test_zonotope_reduce - zonotope reduce: fewer generators, and a superset of the original
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   17-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -82,6 +82,17 @@ void a_batch_reduces_member_by_member(const std::string &b) {
     check(test::close(G.slice(0, 1, 2).squeeze(0), Z2.reduce(2).generators(), 0), b + ": member 2");
 }
 
+/// A matrix zonotope by a method's name: that method on the stacked matrices.
+void a_matrix_zonotope_by_name(const std::string &b) {
+    cora::Rng rng(31);
+    const Zonotope Z = Zonotope::generate_random(rng, 6, std::nullopt, 20);
+    const Zonotope M =
+        Zonotope::matrix(Z.center().reshape({2, 3}), Z.generators().reshape({20, 2, 3}));
+    const Zonotope R = M.reduce("pca", 1), S = M.stacked().reduce("pca", 1);
+    check(R.elem_rank() == 2 && test::close(R.stacked().generators(), S.generators(), 1e-12),
+          b + ": reduce by name on a matrix zonotope");
+}
+
 /// An order below one is refused; with the checks off the reduction is the same.
 void checks_and_their_switch() {
     const Zonotope Z = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
@@ -140,6 +151,7 @@ int main() {
         wrong_arguments_are_described(b);
         a_batch_reduces_member_by_member(b);
         a_method_by_name(b);
+        a_matrix_zonotope_by_name(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope reduce");
