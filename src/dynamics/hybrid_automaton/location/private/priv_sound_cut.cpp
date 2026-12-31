@@ -43,6 +43,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/own_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/polytope_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/global/error.h"
