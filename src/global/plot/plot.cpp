@@ -7,7 +7,7 @@
 // every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
 // set, a line per trajectory). A specification is red if unsafe, green if safe or an invariant; a
 // polytope is a region whose edge lies on its rows only, lighter where unbounded, any other set has
-// its own plot; band_width fills unbounded regions along their edge only, edge_overlay adds dashed
+// its own plot; band_width fills convex sets along their edge only, edge_overlay adds dashed
 // edges on top, zorder moves a call's layers. Raises Error::wrong_value if dims has too few or too
 // many or unknown dimensions, the figure has the other dimension (2 or 3), options.set is neither
 // "ti" nor "tp", options.step is below 1, or a reachable set lacks the sets or step times needed.
@@ -72,10 +72,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/taylm/taylm.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "global/plot/private/priv_plot.h"
 
@@ -278,6 +281,252 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims,
 }
 
 
+// Bands -------------------------------------------------------------------------------------------
+
+// Whether a band can hold the polygon: every vertex lies near the boundary of its hull.
+bool aux_convex(const Outline &p) {
+    if (p.size() < 4) {
+        return true;
+    }
+    const Outline hull = planar_hull(std::vector<Point>(p.begin(), p.end()));
+    double extent = 0;
+    for (const Point &v : hull) {
+        extent = std::max(extent, norm(sub(v, hull[0])));
+    }
+    return std::all_of(p.begin(), p.end(), [&](const Point &v) {
+        for (std::size_t i = 0; i < hull.size(); ++i) {
+            if (segment_distance(v, hull[i], hull[(i + 1) % hull.size()]) <=
+                numerics::kThinTolerance * extent) {
+                return true;
+            }
+        }
+        return false;
+    });
+}
+
+
+// Unbounded sets ----------------------------------------------------------------------------------
+
+// The rows of one region of an unbounded set in the plane.
+using Rows = std::vector<Figure::Row>;
+
+// Whether x satisfies all rows, up to rounding.
+bool aux_holds(const Rows &rows, const Point &x) {
+    return std::all_of(rows.begin(), rows.end(), [&](const Figure::Row &r) {
+        const double scale = std::abs(r.b) + std::abs(r.a[0] * x[0]) + std::abs(r.a[1] * x[1]);
+        return r.a[0] * x[0] + r.a[1] * x[1] - r.b <= numerics::kUnionExtent * (1 + scale);
+    });
+}
+
+// Points of the set for the limits: its corners, and the points of it closest to the origin.
+Outline aux_anchors(const Rows &rows) {
+    Outline out;
+    const auto add = [&](const Point &x) {
+        if (std::isfinite(x[0]) && std::isfinite(x[1]) && aux_holds(rows, x)) {
+            out.push_back(x);
+        }
+    };
+    add({0, 0});
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const Point &a = rows[i].a;
+        const double n = dot(a, a);
+        if (n > 0) {
+            add({a[0] * rows[i].b / n, a[1] * rows[i].b / n});
+        }
+        for (std::size_t j = i + 1; j < rows.size(); ++j) {
+            const Point &c = rows[j].a;
+            const double det = cross(a, c);
+            if (std::abs(det) > numerics::kParallelRows * norm(a) * norm(c)) {
+                add({(rows[i].b * c[1] - rows[j].b * a[1]) / det,
+                     (a[0] * rows[j].b - c[0] * rows[i].b) / det});
+            }
+        }
+    }
+    return out;
+}
+
+// The rows of a set without area (a line, a ray) are moved apart, so that clipping keeps it.
+void aux_widen_flat(Rows &rows) {
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        for (std::size_t j = i + 1; j < rows.size(); ++j) {
+            Figure::Row &r = rows[i], &s = rows[j];
+            if ((r.a[0] != 0 || r.a[1] != 0) && r.a[0] == -s.a[0] && r.a[1] == -s.a[1] &&
+                r.b == -s.b) {
+                const double slack = numerics::kPlotEqual * 1e-3 * (1 + std::abs(r.b));
+                r.b += slack;
+                s.b += slack;
+            }
+        }
+    }
+}
+
+// The two rows that keep a set of one dimension on its axis.
+void aux_add_axis(Rows &rows) {
+    rows.push_back({{0, 1}, 0});
+    rows.push_back({{0, -1}, 0});
+}
+
+// The rows of a polytope of one or two dimensions, an equality as two rows.
+Rows aux_polytope_rows(const Polytope &Q) {
+    const Polytope::Constraints C = Q.constraints();
+    const auto n = static_cast<std::size_t>(Q.dim());
+    Rows rows;
+    const auto add = [&](const Tensor &A, const Tensor &b, double sign) {
+        if (A.numel() == 0) {
+            return;
+        }
+        const std::vector<double> a = A.data(), offsets = b.data();
+        for (std::size_t i = 0; i < offsets.size(); ++i) {
+            rows.push_back(
+                {{sign * a[i * n], n > 1 ? sign * a[i * n + 1] : 0.0}, sign * offsets[i]});
+        }
+    };
+    add(C.A, C.b, 1.0);
+    add(C.Ae, C.be, 1.0);
+    add(C.Ae, C.be, -1.0);
+    if (n == 1) {
+        aux_add_axis(rows);
+    }
+    return rows;
+}
+
+// The regions of an interval whose projection is unbounded, one a member that is not empty.
+std::optional<std::vector<Rows>> aux_interval_regions(const Interval &box) {
+    const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+    const auto finite = [](double x) { return std::isfinite(x); };
+    if (std::all_of(lo.begin(), lo.end(), finite) && std::all_of(hi.begin(), hi.end(), finite)) {
+        return std::nullopt;
+    }
+    // a row per finite bound
+    const auto d = static_cast<std::size_t>(box.dim());
+    std::vector<Rows> regions;
+    for (std::size_t start = 0; start + d <= lo.size(); start += d) {
+        Rows rows;
+        bool empty = false;
+        for (std::size_t i = 0; i < d; ++i) {
+            const double l = lo[start + i], u = hi[start + i];
+            empty = empty || !(l <= u) || l == INFINITY || u == -INFINITY;
+            const Point a = {i == 0 ? 1.0 : 0.0, i == 1 ? 1.0 : 0.0};
+            if (std::isfinite(u)) {
+                rows.push_back({a, u});
+            }
+            if (std::isfinite(l)) {
+                rows.push_back({{-a[0], -a[1]}, -l});
+            }
+        }
+        if (d == 1) {
+            aux_add_axis(rows);
+        }
+        if (!empty) {
+            regions.push_back(std::move(rows));
+        }
+    }
+    return regions;
+}
+
+// Refuses a zonotope with entries that are not finite: it has no vertices to draw.
+void aux_check_finite(const Zonotope &Z) {
+    for (const Tensor &part : {Z.center(), Z.generators()}) {
+        const std::vector<double> x = part.data();
+        if (!std::all_of(x.begin(), x.end(), [](double v) { return std::isfinite(v); })) {
+            CORA_FAIL(Error::not_supported,
+                      std::string("plot of a zonotope with entries that are not finite; write an "
+                                  "unbounded set as an Interval or a Polytope"));
+        }
+    }
+}
+
+// The regions of a set that is unbounded in dims; nothing for a bounded one, drawn by its vertices.
+std::optional<std::vector<Rows>> aux_unbounded(const ContSet &S, const PlotDims &dims) {
+    std::optional<std::vector<Rows>> regions;
+    // by the projection: a set unbounded in other dimensions only is bounded here
+    if (const auto *P = dynamic_cast<const Polytope *>(&S)) {
+        if (!P->is_v_rep() && P->constraints().b.ndim() == 1 && !P->is_bounded()) {
+            const Polytope Q = P->project(dims);
+            if (!Q.is_bounded()) {
+                regions = {aux_polytope_rows(Q)};
+            }
+        }
+    } else if (dynamic_cast<const Interval *>(&S) != nullptr) {
+        regions = aux_interval_regions(S.project(dims)->interval());
+    } else if (dynamic_cast<const Fullspace *>(&S) != nullptr) {
+        (void)S.project(dims); // checks the dimensions
+        regions = {Rows{}};
+        if (dims.size() == 1) {
+            aux_add_axis(regions->front());
+        }
+    } else if (dynamic_cast<const SpectraShadow *>(&S) != nullptr) {
+        if (!S.project(dims)->is_bounded()) {
+            CORA_FAIL(Error::not_supported,
+                      std::string("plot of an unbounded spectrahedral shadow: it has no halfspaces "
+                                  "to draw up to the limits; intersect it with a box first"));
+        }
+    } else if (const auto *Z = dynamic_cast<const Zonotope *>(&S)) {
+        aux_check_finite(*Z);
+    }
+    if (regions && dims.size() == 3) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("plot of an unbounded set in three dimensions: a surface needs faces "
+                              "that end; intersect the set with a box first"));
+    }
+    return regions;
+}
+
+// The regions with the look that the set would have if it were bounded.
+void aux_add_unbounded(Figure &fig, std::vector<Rows> regions, const SetColors &colors, bool plane,
+                       const PlotOptions &options) {
+    for (std::size_t k = 0; k < regions.size(); ++k) {
+        aux_widen_flat(regions[k]);
+        const Outline anchors = aux_anchors(regions[k]);
+        Figure::Layer &layer = fig.add_region(std::move(regions[k]), colors.edge, colors.face,
+                                              k == 0 ? options.label : "");
+        layer.line_width = options.line_width.value_or(1.0);
+        layer.face_alpha = options.filled ? colors.alpha : 0.0;
+        layer.zorder = 3;
+        layer.anchors = anchors;
+        if (plane) {
+            layer.band_width = options.band_width;
+        }
+    }
+}
+
+
+// Sets --------------------------------------------------------------------------------------------
+
+// The polygons of a bounded set in one or two dimensions, checked for the band.
+std::vector<Outline> aux_set_polygons(const ContSet &S, const PlotDims &dims,
+                                      const PlotOptions &options) {
+    if (dims.size() == 3) {
+        return {};
+    }
+    std::vector<Outline> polygons = priv_polygons(S, dims);
+    // one dimension has no band
+    if (dims.size() == 2) {
+        priv_check_band(polygons, options);
+    }
+    return polygons;
+}
+
+// The layer of a bounded set: the faces of its hull in space, else its polygons.
+void aux_add_set(Figure &fig, const ContSet &S, std::vector<Outline> polygons, const PlotDims &dims,
+                 const SetColors &colors, const PlotOptions &options) {
+    const std::optional<Color> fill =
+        options.filled ? std::optional<Color>(colors.face) : std::nullopt;
+    const double width = options.line_width.value_or(1.0);
+    if (dims.size() == 3) {
+        fig.add_surface(priv_faces(S, dims), colors.edge, fill, width, options.label).face_alpha =
+            colors.alpha;
+        return;
+    }
+    Figure::Layer &layer = fig.add_polygons(std::move(polygons), colors.edge, fill, width,
+                                            options.label, options.unify);
+    layer.face_alpha = colors.alpha;
+    if (dims.size() == 2) {
+        layer.band_width = options.band_width;
+    }
+}
+
+
 // Reachable sets ----------------------------------------------------------------------------------
 
 // Which sets of R are drawn: "ti" or "tp", every step-th; without time-interval sets, points.
@@ -309,6 +558,10 @@ std::vector<Point> aux_ranges(const std::vector<S> &sets, int64_t dim) {
         const Interval box = set.project({dim})->interval();
         const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
         for (std::size_t b = 0; b < lo.size(); ++b) {
+            if (std::isinf(lo[b]) || std::isinf(hi[b])) {
+                CORA_FAIL(Error::not_supported,
+                          std::string("plot over time of a set that is unbounded"));
+            }
             ranges.push_back({lo[b], hi[b]});
         }
     }
@@ -351,6 +604,7 @@ void aux_add_reach_layer(Figure &fig, std::vector<Outline> polygons, const Color
                          options.line_width.value_or(1.0), options.label, options.unify);
     layer.zorder = 1;
     layer.face_alpha = options.face_alpha.value_or(1.0);
+    layer.band_width = options.band_width;
 }
 
 // The faces of every step-th set of a reachable set, drawn as one surface.
@@ -377,6 +631,15 @@ std::vector<Outline> aux_outlines(const std::vector<S> &sets, const PlotDims &di
         const std::vector<Outline> p = priv_polygons(sets[k], dims);
         polygons.insert(polygons.end(), p.begin(), p.end());
     }
+    return polygons;
+}
+
+// The polygons of the sets of a plane, checked for the band.
+template <class S>
+std::vector<Outline> aux_checked_outlines(const std::vector<S> &sets, const PlotDims &dims,
+                                          const PlotOptions &options) {
+    std::vector<Outline> polygons = aux_outlines(sets, dims, options.step);
+    priv_check_band(polygons, options);
     return polygons;
 }
 
@@ -484,7 +747,9 @@ struct NewLayers {
     const PlotOptions &options;
     std::size_t first;
     int exceptions = std::uncaught_exceptions();
-    NewLayers(Figure &f, const PlotOptions &o) : fig(f), options(o), first(f.layers().size()) {}
+    NewLayers(Figure &f, const PlotOptions &o) : fig(f), options(o), first(f.layers().size()) {
+        (void)priv_band_width(o); // refused before anything is drawn
+    }
     NewLayers(const NewLayers &) = delete;
     NewLayers &operator=(const NewLayers &) = delete;
     ~NewLayers() {
@@ -567,10 +832,7 @@ void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
         std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),
         options.face_color.value_or(options.color.value_or(face)), options.label, style.name);
     region.line_width = options.line_width.value_or(region.line_width);
-    // only what goes on for ever may be reduced to a band
-    if (!bounded) {
-        region.band_width = priv_band_width(options);
-    }
+    region.band_width = options.band_width;
 }
 
 } // namespace
@@ -585,7 +847,44 @@ double priv_band_width(const PlotOptions &options) {
     return options.band_width;
 }
 
+void priv_check_band(const std::vector<Outline> &polygons, const PlotOptions &options) {
+    if (!options.filled || std::isinf(priv_band_width(options))) {
+        return;
+    }
+    const bool united = options.unify && polygons.size() > 1;
+    std::vector<Outline> areas;
+    for (const Outline &p : polygons) {
+        if (p.size() >= 3) {
+            areas.push_back(p);
+        }
+    }
+    // the union is what add_polygons draws
+    if (united) {
+        areas = union_polygons(areas);
+    }
+
+    // a clockwise loop of a union is a hole, unless it is a sliver of rounding
+    double whole = 0;
+    for (const Outline &p : areas) {
+        whole += std::abs(area(p));
+    }
+    // refused at the first hole or dent
+    for (const Outline &p : areas) {
+        const bool hole = united && area(p) < -numerics::kThinTolerance * whole;
+        if (hole || !aux_convex(p)) {
+            CORA_FAIL(Error::wrong_value,
+                      std::string("band_width needs a convex set, but the polygon drawn is not "
+                                  "convex") +
+                          (united ? "; with unify=false each set is drawn by itself, with its own "
+                                    "band"
+                                  : ""));
+        }
+    }
+}
+
 SetColors priv_set_colors(Figure &fig, const PlotOptions &options) {
+    // a width that is none is refused before a color is taken
+    (void)priv_band_width(options);
     Color edge = cora_color("CORA:simulations"), face = cora_color("CORA:initialSet");
     double alpha = options.face_alpha.value_or(1.0);
     if (options.color || options.face_color || aux_scheme() == Scheme::standard) {
@@ -603,7 +902,16 @@ SetColors priv_set_colors(Figure &fig, const PlotOptions &options) {
 /// their order, a bar for one dimension, as in CORA.
 std::vector<Outline> priv_polygons(const ContSet &S, const PlotDims &dims) {
     if (dims.size() == 2) {
-        return aux_vertex_outlines(S.project(dims)->vertices());
+        std::vector<Outline> out = aux_vertex_outlines(S.project(dims)->vertices());
+        for (const Outline &p : out) {
+            for (const Point &v : p) {
+                if (std::isinf(v[0]) || std::isinf(v[1])) {
+                    CORA_FAIL(Error::not_supported,
+                              std::string("plot of a set with vertices at infinity"));
+                }
+            }
+        }
+        return out;
     }
     const Interval box = S.project(dims)->interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
@@ -664,23 +972,22 @@ void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
     const NewLayers added(fig, options);
-    // 2. outline, fill and opacity
-    const SetColors colors = priv_set_colors(fig, options);
-    // 3. the fill, if asked for
-    const std::optional<Color> fill =
-        options.filled ? std::optional<Color>(colors.face) : std::nullopt;
-    // 4. a level set has no vertices and is drawn by contours, else faces or polygons
+    // 2. a level set has no vertices and is drawn by contours
     if (const auto *L = dynamic_cast<const LevelSet *>(&S)) {
-        priv_add_level_set(fig, *L, dims, colors, options);
-    } else if (dims.size() == 3) {
-        fig.add_surface(priv_faces(S, dims), colors.edge, fill, options.line_width.value_or(1.0),
-                        options.label)
-            .face_alpha = colors.alpha;
-    } else {
-        fig.add_polygons(priv_polygons(S, dims), colors.edge, fill,
-                         options.line_width.value_or(1.0), options.label, options.unify)
-            .face_alpha = colors.alpha;
+        return priv_add_level_set(fig, *L, dims, priv_set_colors(fig, options), options);
     }
+    // 3. an unbounded set is drawn by its rows, else by its polygons in the plane
+    std::optional<std::vector<Rows>> regions = aux_unbounded(S, dims);
+    std::vector<Outline> polygons =
+        regions ? std::vector<Outline>{} : aux_set_polygons(S, dims, options);
+    // 4. outline, fill and opacity
+    const SetColors colors = priv_set_colors(fig, options);
+    // 5. the regions of the unbounded set
+    if (regions) {
+        return aux_add_unbounded(fig, std::move(*regions), colors, dims.size() == 2, options);
+    }
+    // 6. faces or polygons
+    aux_add_set(fig, S, std::move(polygons), dims, colors, options);
 }
 
 template <class S>
@@ -690,14 +997,14 @@ void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims, const PlotOpt
     const NewLayers added(fig, options);
     // 2. the sets that are drawn
     const std::vector<S> &sets = aux_sets(R, options);
-    // 3. fill and outline have one color
-    const Color color = aux_reach_color(fig, options);
-    // 4. 3-D: the faces of the sets
+    // 3. 3-D: the faces of the sets, fill and outline in one color
     if (dims.size() == 3) {
-        return aux_add_reach_faces(fig, sets, dims, color, options);
+        return aux_add_reach_faces(fig, sets, dims, aux_reach_color(fig, options), options);
     }
-    // 5. 2-D: the polygons of the sets
-    std::vector<Outline> polygons = aux_outlines(sets, dims, options.step);
+    // 4. 2-D: the polygons of the sets
+    std::vector<Outline> polygons = aux_checked_outlines(sets, dims, options);
+    // 5. fill and outline have one color
+    const Color color = aux_reach_color(fig, options);
     // 6. the plane is drawn to scale
     fig.equal_axes = true;
     // 7. the region under the sets
@@ -717,10 +1024,11 @@ void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim, const PlotOp
     const bool intervals = options.set == "ti" && !R.time_interval.empty();
     // 4. the times of the steps: a set over a step ends where the next begins
     const std::vector<double> times = aux_step_times(R, sets.size() + (intervals ? 1 : 0));
-    // 5. fill and outline have one color
-    const Color color = aux_reach_color(fig, options);
-    // 6. the shape of each set over time
+    // 5. the shape of each set over time
     std::vector<Outline> shapes = aux_time_shapes(sets, dim, times, intervals, options.step);
+    priv_check_band(intervals ? shapes : std::vector<Outline>{}, options);
+    // 6. fill and outline have one color
+    const Color color = aux_reach_color(fig, options);
     // 7. rectangles are united into one region; lines are not filled
     aux_add_reach_layer(fig, std::move(shapes), color, options.filled && intervals, options);
 }

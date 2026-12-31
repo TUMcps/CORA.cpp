@@ -37,6 +37,10 @@ struct SetColors {
 /// The width of the band of an unbounded region; raises Error::wrong_value unless it is above 0.
 double priv_band_width(const PlotOptions &options);
 
+/// Raises Error::wrong_value if a finite band_width meets a filled polygon that is not convex (with
+/// unify, a polygon of their union).
+void priv_check_band(const std::vector<Outline> &polygons, const PlotOptions &options);
+
 /// The colors of the options, else those of the scheme.
 SetColors priv_set_colors(Figure &fig, const PlotOptions &options);
 

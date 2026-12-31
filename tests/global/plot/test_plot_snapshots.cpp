@@ -265,6 +265,14 @@ void snapshots_of_the_regions() {
                    "edge overlay tikz");
     check_snapshot(region_group().tikz(), test::snapshot_path(here, "region_group.tikz"),
                    "region group tikz");
+    // an unbounded polytope without a specification, with a band
+    Figure unbounded;
+    plot(unbounded, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.color = "CORA:blue"});
+    plot(unbounded, test::polytope({{test::column({1, 1}), 1.0}, {test::column({1, -1}), 1.0}}),
+         {0, 1}, {.label = "P", .color = "CORA:red", .band_width = 0.05});
+    unbounded.legend();
+    check_snapshot(unbounded.tikz(), test::snapshot_path(here, "unbounded.tikz"), "unbounded tikz");
     // the form with files: the single figure reads tables, the group inputs a file per cell
     snapshots_of_the_files(
         [](const std::string &path) {

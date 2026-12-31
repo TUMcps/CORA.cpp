@@ -252,19 +252,29 @@ py::dict layer_dict(const Figure::Layer &l) {
     }
     d["rows"] = rows;
     d["band_width"] = l.band_width;
+    d["cut"] = l.cut ? py::cast(*l.cut) : py::object(py::none());
+    d["anchored"] = !l.anchors.empty();
     d["style"] = l.style;
     d["label"] = l.label;
     d["zorder"] = l.zorder;
     return d;
 }
 
-/// The face and the edge of the region of the rows (a0, a1, b) in a box, as two lists of arrays; a
-/// closed edge repeats its first point.
+/// The face and the edge of the region of the rows (a0, a1, b), or of banded polygons, in a box,
+/// as two lists of arrays; a closed edge repeats its first point.
 py::tuple
 region_shape_arrays(const py::array_t<double, py::array::c_style | py::array::forcecast> &rows,
-                    double x0, double x1, double y0, double y1, double band_width) {
-    // the region of the rows
-    Figure::Layer region{Figure::Kind::region, {}, {}, Color(), Color()};
+                    double x0, double x1, double y0, double y1, double band_width,
+                    const std::vector<Outline> &polygons, std::optional<std::array<double, 4>> cut,
+                    std::optional<std::array<double, 2>> band_box) {
+    // the region of the rows, or the polygons
+    Figure::Layer region{polygons.empty() ? Figure::Kind::region : Figure::Kind::polygons,
+                         polygons,
+                         {},
+                         Color(),
+                         Color()};
+    region.cut = cut;
+    region.band_box = band_box;
     auto view = rows.unchecked<2>();
     for (py::ssize_t i = 0; i < view.shape(0); ++i) {
         region.rows.push_back({{view(i, 0), view(i, 1)}, view(i, 2)});
@@ -470,7 +480,7 @@ auto aux_figure_zoom(Figure &fig, std::array<double, 2> x, std::array<double, 2>
                      const std::string &at, std::array<double, 2> size,
                      std::optional<std::array<double, 4>> box, bool tick_labels,
                      std::optional<std::vector<double>> xticks,
-                     std::optional<std::vector<double>> yticks) {
+                     std::optional<std::vector<double>> yticks, bool scale_bands) {
     // the inset of the region x times y
     fig.zoom({.x = x,
               .y = y,
@@ -478,6 +488,7 @@ auto aux_figure_zoom(Figure &fig, std::array<double, 2> x, std::array<double, 2>
               .size = size,
               .box = box,
               .tick_labels = tick_labels,
+              .scale_bands = scale_bands,
               .xticks = std::move(xticks),
               .yticks = std::move(yticks)});
 }
@@ -626,7 +637,7 @@ void bind_plot(py::module_ &m) {
         .def("zoom", &aux_figure_zoom, py::arg("x"), py::arg("y"), py::arg("at") = "best",
              py::arg("size") = std::array<double, 2>{0.35, 0.3}, py::arg("box") = py::none(),
              py::arg("tick_labels") = false, py::arg("xticks") = py::none(),
-             py::arg("yticks") = py::none(), docs::Figure_zoom)
+             py::arg("yticks") = py::none(), py::arg("scale_bands") = true, docs::Figure_zoom)
         .def("zoom_layout", &aux_figure_zoom_layout, py::arg("x0"), py::arg("x1"), py::arg("y0"),
              py::arg("y1"), docs::Figure_zoom_layout)
         .def_property_readonly(
@@ -636,6 +647,10 @@ void bind_plot(py::module_ &m) {
             "zoom_tick_labels",
             [](const Figure &fig) { return fig.zoomed() && fig.zoomed()->tick_labels; },
             "Whether the ticks of the inset carry numbers")
+        .def_property_readonly(
+            "zoom_scale_bands",
+            [](const Figure &fig) { return fig.zoomed() && fig.zoomed()->scale_bands; },
+            "Whether a band in the inset covers the same data range as in the axes")
         .def_property_readonly(
             "zoom_ticks", &aux_figure_zoom_ticks,
             "The ticks of the inset (xticks, yticks), each None if chosen from its limits")
@@ -648,7 +663,8 @@ void bind_plot(py::module_ &m) {
         .def_static("region_shape", &region_shape_arrays, py::arg("rows"), py::arg("x0"),
                     py::arg("x1"), py::arg("y0"), py::arg("y1"),
                     py::arg("band_width") = std::numeric_limits<double>::infinity(),
-                    docs::Figure_region_shape);
+                    py::arg("polygons") = std::vector<Outline>{}, py::arg("cut") = py::none(),
+                    py::arg("band_box") = py::none(), docs::Figure_region_shape);
 
 
     // FigureGrid ----------------------------------------------------------------------------------
