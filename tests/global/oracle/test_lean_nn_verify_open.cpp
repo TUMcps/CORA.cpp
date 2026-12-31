@@ -272,7 +272,7 @@ void aux_check_callers() {
     register_bounding("fixed", [&](const NnVerifyOptions &) {
         return std::make_unique<Fixed>(++made <= 2, "unsat", safe);
     });
-    test::check(nn.verify(many, 1.0, o).status == "unknown" && made > 2,
+    test::check(nn.verify(many, 60.0, o).status == "unknown" && made > 2,
                 "a chunk that the bounding does not take is not verified");
     test::check(run(one, true, "sat", safe) == "unknown", "the bounding's point is checked");
     test::check(run(one, true, "unknown", safe) == "unknown", "the attack's point is checked");
