@@ -245,6 +245,7 @@ std::vector<Point> aux_points(const Tensor &points, const PlotDims &dims,
     return out;
 }
 
+
 // Rows of polytopes -------------------------------------------------------------------------------
 
 // The rows of one region in the plane.

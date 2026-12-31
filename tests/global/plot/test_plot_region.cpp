@@ -369,6 +369,7 @@ void sets_without_area_keep_their_shape() {
         check(std::abs(area(s.faces)) < 1e-6, "a line has no area");
         check(!s.loops.empty() || !s.lines.empty(), "a line is drawn");
     }
+    // one dimension, and an empty set
     Figure bar;
     plot(bar, test::halfspace(test::column({1, 0}), 1), {0});
     const Figure::RegionShape b = Figure::region_shape(bar.layers().at(0), -2, 2, -2, 2);
@@ -392,6 +393,7 @@ void unbounded_refusals() {
         test::raises([&] { plot(fig, Zonotope(test::vec({0, 0}), Tensor({{inf, 0.0}})), {0, 1}); },
                      Error::not_supported),
         "a zonotope with infinite entries");
+    // the other zonotope classes, and a width of no band
     const PolyZonotope pz(test::vec({inf, 0}), Tensor({{1.0, 0.0}}), Tensor::zeros(Shape{0, 2}),
                           Exponents{{1}}, {1});
     check(test::raises([&] { plot(fig, pz, {0, 1}); }, Error::not_supported),
@@ -513,7 +515,7 @@ void rows_of_other_dimensions_do_not_bound() {
     plot(fig, Specification::unsafe_set(P), {0, 1});
     check(fig.layers().at(0).face.hex() == cora_color("CORA:unsafeLight").hex(),
           "rows of another dimension: unbounded");
-    check(fig.layers().at(0).rows.size() == 2, "and kept");
+    check(fig.layers().at(0).rows.empty(), "and gone with their dimension");
 }
 
 // Another set is drawn by its own plot, in the style of its row, opaque.
