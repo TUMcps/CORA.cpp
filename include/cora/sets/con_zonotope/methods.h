@@ -24,6 +24,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/methods.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
@@ -39,6 +40,18 @@ using ConZonotopeOperand = std::variant<const Tensor *, const Zonotope *, const 
 /// the box are checked, not the answer itself.
 Methods<Mask(const ConZonotope &cz, const ConZonotopeOperand &S, double tol)> &
 con_zonotope_contains();
+
+/// The methods of ConZonotope::zonotope. Of an own one the dimension and NaN are checked.
+Methods<Zonotope(const ConZonotope &cz)> &con_zonotope_zonotope();
+
+/// The methods of ConZonotope::mink_diff. Of an own one the dimension and NaN are checked, not that
+/// it lies in the difference.
+Methods<ConZonotope(const ConZonotope &cz, const Zonotope &S)> &con_zonotope_mink_diff();
+
+/// The methods of ConZonotope::intersect_strip by name. Of an own one the dimension and NaN are
+/// checked, not that it holds the intersection.
+Methods<ConZonotope(const ConZonotope &cz, const Tensor &C, const Tensor &phi, const Tensor &y)> &
+con_zonotope_intersect_strip();
 
 } // namespace cora::sets::methods
 

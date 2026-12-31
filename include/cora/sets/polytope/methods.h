@@ -26,6 +26,7 @@
 #include "cora/global/methods.h"
 #include "cora/global/rng.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"
 #include <variant>
@@ -41,6 +42,10 @@ using PolytopeOperand = std::variant<const Tensor *, const ContSet *>;
 
 /// The methods of Polytope::contains. Of an own one only the number of flags is checked.
 Methods<Mask(const Polytope &P, const PolytopeOperand &S, double tol)> &polytope_contains();
+
+/// The methods of Polytope::ellipsoid. Of an own one the dimension and NaN are checked, not that it
+/// lies around or inside P.
+Methods<Ellipsoid(const Polytope &P)> &polytope_ellipsoid();
 
 } // namespace cora::sets::methods
 

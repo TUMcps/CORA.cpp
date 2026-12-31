@@ -115,6 +115,56 @@ class TestOwnContainment(unittest.TestCase):
             # a built-in test is what it was
             self.assertTrue(S.contains(np.zeros(2), "exact"))
 
+class TestOwnEnclosures(unittest.TestCase):
+    def test_each_operation(self):
+        Z = zonotope([0, 0], [[1, 0], [0, 1], [0.5, 0.5]])
+        S = zonotope([0, 0], [[0.1, 0]])
+        P, E = Z.interval().polytope(), cora.sets.Ellipsoid(np.eye(2))
+        cz = cora.sets.ConZonotope(np.zeros(2), np.eye(2), [[1.0, 1.0]], [0.0])
+        points = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
+        C, phi, y = np.array([[1.0, 0.0]]), np.array([1.0]), np.array([0.0])
+        box = Z.interval()
+        # operation: its key, a call with the name, what the own method returns
+        cases = {
+            "ConZonotope.zonotope": (lambda m: cz.zonotope(m), Z),
+            "ConZonotope.mink_diff": (lambda m: cz.mink_diff(S, m), cz),
+            "ConZonotope.intersect_strip": (lambda m: cz.intersect_strip(C, phi, y, m), cz),
+            "Zonotope.mink_diff": (lambda m: Z.mink_diff(S, m), S),
+            "Zonotope.unite": (lambda m: Z.unite(S, m), box.zonotope()),
+            "Zonotope.intersect": (lambda m: Z.intersect(S, m), S),
+            "Zonotope.ellipsoid": (lambda m: Z.ellipsoid(m), E),
+            "Zonotope.polytope": (lambda m: Z.polytope(m), P),
+            "Zonotope.enclose_points": (lambda m: Zonotope.enclose_points(points, m), box.zonotope()),
+            "Zonotope.intersect_strip": (lambda m: Z.intersect_strip(C, phi, y, m), S),
+            "Polytope.ellipsoid": (lambda m: P.ellipsoid(m), E),
+            "Ellipsoid.enclose_points": (lambda m: cora.sets.Ellipsoid.enclose_points(points, m), E),
+            "Ellipsoid.zonotope": (lambda m: E.zonotope(m), S),
+            "Ellipsoid.plus": (lambda m: E.plus(E, m), E),
+        }
+        for key, (call, own) in cases.items():
+            with self.subTest(key):
+                # a function in place of the name, and registered by a name
+                self.assertIs(type(call(lambda *given: own)), type(own))
+                cls, operation = key.split(".")
+                cora.register(getattr(getattr(cora.sets, cls), operation), "py_own")(
+                    lambda *given: own)
+                self.assertIs(type(call("py_own")), type(own))
+                self.assertIn("py_own", cora.choices(key, "method"))
+                # a result of another dimension is refused
+                wrong = {cora.sets.Zonotope: zonotope([0]),
+                         cora.sets.Ellipsoid: cora.sets.Ellipsoid(np.eye(1)),
+                         cora.sets.Polytope: cora.sets.Interval([0.0], [1.0]).polytope(),
+                         cora.sets.ConZonotope: cora.sets.ConZonotope(zonotope([0]))}[type(own)]
+                with self.assertRaisesRegex(ValueError, "dimension"):
+                    call(lambda *given: wrong)
+
+    def test_an_enclosure_holds_its_points(self):
+        points = np.array([[0.0, 0.0], [2.0, 2.0]])
+        with self.assertRaisesRegex(ValueError, "hold"):
+            Zonotope.enclose_points(points, lambda p: zonotope([0, 0]))
+        with self.assertRaisesRegex(ValueError, "hold"):
+            zonotope([0, 0], [[1, 0]]).unite(zonotope([5, 5]), lambda sets: zonotope([0, 0]))
+
 
 if __name__ == "__main__":
     unittest.main()

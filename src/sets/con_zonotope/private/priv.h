@@ -220,6 +220,16 @@ void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &
 /// ConZonotope::contains by the exact test, after its checks (contains.cpp).
 Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol);
 
+/// ConZonotope::zonotope of a set with constraints and points, by the null space or the reduction.
+Zonotope priv_zonotope_by(const ConZonotope &cz, bool null_space);
+
+/// ConZonotope::mink_diff of a zonotope by the method of the library.
+ConZonotope priv_difference_by(const ConZonotope &cz, const Zonotope &S, const std::string &method);
+
+/// ConZonotope::intersect_strip by the method of the library.
+ConZonotope priv_strip_by(const ConZonotope &cz, const Tensor &C, const Tensor &phi,
+                          const Tensor &y, const std::string &method);
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

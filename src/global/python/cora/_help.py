@@ -153,7 +153,8 @@ def _member_name(thing):
         for cls in list(vars(module).values()):
             if inspect.isclass(cls):
                 for member, value in vars(cls).items():
-                    if value is thing:
+                    # a static method stands in its class wrapped
+                    if value is thing or getattr(value, "__func__", None) is thing:
                         return cls.__name__ + "." + member
     return None
 

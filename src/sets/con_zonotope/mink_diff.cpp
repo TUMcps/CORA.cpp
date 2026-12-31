@@ -47,6 +47,7 @@
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -160,7 +161,7 @@ ConZonotope aux_inner_vinod(const ConZonotope &cz, const Zonotope &S) {
 /// The difference of cz and the zonotope S by the method.
 ConZonotope aux_difference(const ConZonotope &cz, const Zonotope &S, const std::string &method) {
     // the generic entry has checked the dimension; the rest is this class's own
-    if (method != "exact" && method != "inner:vertices" && method != "inner:Vinod") {
+    if (!methods::con_zonotope_mink_diff().has(method)) {
         CORA_FAIL(Error::wrong_value, "the method must be exact, "
                                       "inner:vertices or inner:Vinod, got '" +
                                           method + "'");
@@ -187,6 +188,16 @@ ConZonotope aux_difference(const ConZonotope &cz, const Zonotope &S, const std::
 
 // ===========================================  MAIN  =========================================== //
 
+ConZonotope priv_difference_by(const ConZonotope &cz, const Zonotope &S,
+                               const std::string &method) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the method of the library
+    return aux_difference(cz, S, method);
+}
+
+
 ConZonotope ConZonotope::mink_diff(const Tensor &p) const { return plus(p * -1.0); }
 
 Set ConZonotope::mink_diff_impl(const ContSet &S2,
@@ -195,11 +206,13 @@ Set ConZonotope::mink_diff_impl(const ContSet &S2,
     const std::string method = method_arg.value_or("exact");
     // 2. a zonotope
     if (S2.class_id() == ClassId::zonotope) {
-        return aux_difference(*this, static_cast<const Zonotope &>(S2), method);
+        return methods::con_zonotope_mink_diff().call(method, *this,
+                                                      static_cast<const Zonotope &>(S2));
     }
     // 3. an interval
     if (S2.class_id() == ClassId::interval) {
-        return aux_difference(*this, static_cast<const Interval &>(S2).zonotope(), method);
+        return methods::con_zonotope_mink_diff().call(method, *this,
+                                                      static_cast<const Interval &>(S2).zonotope());
     }
     // 4. not implemented
     CORA_FAIL(Error::noops, "mink_diff is not implemented for ConZonotope and " + S2.class_name());

@@ -135,10 +135,11 @@ class Methods<R(Args...)> {
     }
 
     /// The table of the operation `owner` with the methods of the library, the default first.
-    Methods(Owner owner, RegistryDoc doc, const std::vector<BuiltIn> &builtins, Check check = {})
+    Methods(Owner owner, RegistryDoc doc, const std::vector<BuiltIn> &builtins, Check check = {},
+            const std::string &argument = "method")
         : owners_{std::move(owner)}, check_(std::move(check)),
           // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see registry.h
-          registry_(*new Registry<Function>("method", "method", std::move(doc))) {
+          registry_(*new Registry<Function>(argument, "method", std::move(doc))) {
         places_.emplace_back(&registry_, owners_.front());
         for (const BuiltIn &b : builtins) {
             builtins_.emplace_back(b.name, b.run);
@@ -233,6 +234,9 @@ class Methods<R(Args...)> {
         return built_in(name) != nullptr || given(name) != nullptr ||
                registry_.try_find(owner(), name).has_value();
     }
+
+    /// Whether the method of the name is one of the library.
+    bool has_built_in(const std::string &name) const { return built_in(name) != nullptr; }
 
     /// Calls the method of the name; an unknown one raises Error::wrong_value with all names.
     R call(const std::string &name, Args... args) const {

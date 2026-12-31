@@ -17,7 +17,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -395,6 +397,30 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces_flat(const Tensor &c, const T
 /// Zonotope::contains by the route of a method of the library, after its checks (contains.cpp).
 Mask priv_contains_by(const Zonotope &Z, const methods::ContainsOperand &S, ContainsRoute route,
                       double tol);
+
+/// Zonotope::mink_diff by the method of the library, proved where it is inner.
+Zonotope priv_difference_by(const Zonotope &minuend, const Zonotope &subtrahend,
+                            const std::string &method);
+
+/// Zonotope::unite of the zonotopes `all` by the method of the library, proved to hold them.
+Zonotope priv_unite_by(const std::vector<Zonotope> &all, const std::string &method,
+                       std::optional<int> order);
+
+/// Zonotope::intersect by the method of the library.
+Zonotope priv_intersect_by(const Zonotope &Z1, const Zonotope &Z2, const std::string &method);
+
+/// Zonotope::ellipsoid by the method of the library.
+Ellipsoid priv_ellipsoid_by(const Zonotope &Z, const std::string &method);
+
+/// Zonotope::enclose_points by maiga, or by stursberg in the principal axes.
+Zonotope priv_enclose_points_by(const Tensor &points, bool principal);
+
+/// Zonotope::polytope by the method of the library.
+Polytope priv_polytope_by(const Zonotope &Z, const std::string &method);
+
+/// Zonotope::intersect_strip with the gain of the method of the library.
+Zonotope priv_strip_by(const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y,
+                       const std::string &method);
 
 } // namespace cora::sets
 

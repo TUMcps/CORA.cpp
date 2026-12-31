@@ -43,6 +43,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
@@ -138,7 +139,7 @@ Zonotope aux_checked(const ConZonotope &cz, const Zonotope &Z) {
 
 /// Raises if the inputs of ConZonotope::zonotope are wrong.
 void aux_check_inputs(const std::string &method, const Tensor &c) {
-    if (!(method == "nullSpace" || method == "reduce")) {
+    if (!methods::con_zonotope_zonotope().has(method)) {
         CORA_FAIL(Error::wrong_value,
                   "the method must be 'nullSpace' or 'reduce', got '" + method + "'");
     }
@@ -160,6 +161,25 @@ void aux_require_points(const ConZonotope &self) {
 
 // ===========================================  MAIN  =========================================== //
 
+// The methods of a set with constraints -----------------------------------------------------------
+
+Zonotope priv_zonotope_by(const ConZonotope &cz, bool null_space) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the null space of the constraints
+    if (null_space) {
+        return aux_checked(cz, aux_null_space(cz));
+    }
+    // 2. else the reduced set
+    const ConZonotope reduced = cz.reduce(int(cz.generators().size(-2) / cz.dim()) + 1);
+    // 3. its zonotope
+    return aux_checked(cz, Zonotope(reduced.c(), reduced.generators()));
+}
+
+
+// The operation -----------------------------------------------------------------------------------
+
 Zonotope ConZonotope::zonotope(const std::string &method) const {
     // check inputs
     InputChecks checks;
@@ -173,14 +193,8 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
     }
     // 2. a set without points has no zonotope
     aux_require_points(*this);
-    // 3. the null space of the constraints
-    if (method == "nullSpace") {
-        return aux_checked(*this, aux_null_space(*this));
-    }
-    // 4. else the reduced set
-    const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
-    // 5. its zonotope
-    return aux_checked(*this, Zonotope(reduced.c(), reduced.generators()));
+    // 3. by the method of that name, of the library or an own one
+    return methods::con_zonotope_zonotope().call(method, *this);
 }
 
 } // namespace cora::sets

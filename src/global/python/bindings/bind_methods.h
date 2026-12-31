@@ -41,7 +41,7 @@ std::map<std::string, StoreMethod> &method_stores();
 
 // An argument as Python sees it: an array, None, the object pointed to, or the bound class.
 
-inline py::object to_python(const Tensor &t) { return values(t); }
+inline py::object to_python(const Tensor &t) { return t.defined() ? values(t) : py::none(); }
 
 template <class T>
 py::object to_python(const T &x) {
@@ -89,6 +89,20 @@ struct FromPython<double> {
             return std::nullopt;
         }
         return py::float_(result);
+    }
+};
+
+/// A whole number.
+template <>
+struct FromPython<int64_t> {
+    static std::string name() { return "int"; }
+
+    static std::optional<int64_t> get(const py::object &result) {
+        py::detail::make_caster<int64_t> value;
+        if (result.is_none() || !value.load(result, true)) {
+            return std::nullopt;
+        }
+        return py::detail::cast_op<int64_t>(value);
     }
 };
 

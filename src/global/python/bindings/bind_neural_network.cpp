@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
@@ -57,6 +58,7 @@
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <algorithm>
@@ -622,6 +624,21 @@ void aux_bind_layers(py::module_ &m) {
              py::arg("concat_dim") = 0, docs::Composite_Composite);
 }
 
+using RuleTable =
+    std::remove_reference_t<decltype(dynamics::methods::neur_net_contr_sys_verify_split())>;
+
+/// The rule of a split from a name, or from a function that `given` keeps.
+std::string aux_split_rule(const py::object &rule, std::optional<RuleTable::Given> &given) {
+    if (py::isinstance<py::str>(rule)) {
+        return py::cast<std::string>(rule);
+    }
+    const RuleTable &table = dynamics::methods::neur_net_contr_sys_verify_split();
+    const py::function f = py::cast<py::function>(rule);
+    const std::string name = python_name(f);
+    given.emplace(table, name, python_method(table, name, f, python_count(f)));
+    return kGiven;
+}
+
 } // namespace
 
 
@@ -1059,7 +1076,7 @@ void bind_neural_network(py::module_ &m) {
                         : std::nullopt;
                 const ClosedLoopOptions options =
                     closed_loop_options(kwargs, {"input_set", "spec", "spec_time", "specs",
-                                                 "split_depth", "split_threads"});
+                                                 "split_depth", "split_threads", "split_rule"});
                 const TimedSpecifications specs = timed_specifications(kwargs);
                 // the specification is required, the verdict of either kind of start set
                 if (specs.empty()) {
@@ -1072,6 +1089,10 @@ void bind_neural_network(py::module_ &m) {
                 }
                 if (kwargs.contains("split_threads")) {
                     split.max_threads = py::cast<int>(kwargs["split_threads"]);
+                }
+                std::optional<RuleTable::Given> given;
+                if (kwargs.contains("split_rule")) {
+                    split.rule = aux_split_rule(kwargs["split_rule"], given);
                 }
                 // the sets of the closed loop are reached from the start set
                 const ClosedLoopVerdict v =

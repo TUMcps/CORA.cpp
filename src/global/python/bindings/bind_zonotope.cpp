@@ -369,6 +369,44 @@ Zonotope aux_reduce_under_by(const Zonotope &Z, const py::function &method, doub
     return call_python_method(methods::zonotope_reduce_under_approx(), method, Z, order);
 }
 
+py::object aux_mink_diff_by(const Zonotope &Z, const py::object &S2, const py::function &method) {
+    const auto given = given_method(sets::methods::zonotope_mink_diff(), method);
+    return py::cast(aux_mink_diff(Z, S2, std::string(kGiven)));
+}
+
+py::object aux_unite_by(const Zonotope &Z, const py::object &S, const py::function &method,
+                        const std::optional<int> &order) {
+    const auto given = given_method(sets::methods::zonotope_unite(), method);
+    return py::cast(aux_unite(Z, S, kGiven, order));
+}
+
+py::object aux_intersect_by(const Zonotope &Z, const py::object &S, const py::function &method) {
+    const auto given = given_method(sets::methods::zonotope_intersect(), method);
+    return py::cast(aux_intersect(Z, S, kGiven));
+}
+
+Ellipsoid aux_ellipsoid_by(const Zonotope &Z, const py::function &method) {
+    const auto given = given_method(sets::methods::zonotope_ellipsoid(), method);
+    return Z.ellipsoid(kGiven);
+}
+
+Polytope aux_polytope_by(const Zonotope &Z, const py::function &method) {
+    const auto given = given_method(sets::methods::zonotope_polytope(), method);
+    return Z.polytope(kGiven);
+}
+
+Zonotope aux_enclose_points_by(const py::object &points, const py::function &method) {
+    const auto given = given_method(sets::methods::zonotope_enclose_points(), method);
+    return Zonotope::enclose_points(point_of(points, "the points"), std::string(kGiven));
+}
+
+py::object aux_strip_by(const Zonotope &Z, const py::object &C, const py::object &phi,
+                        const py::object &y, const py::function &method) {
+    const auto given = given_method(sets::methods::zonotope_intersect_strip(), method);
+    return py::cast(
+        Z.intersect_strip(tensor_of(C, "C"), point_of(phi, "phi"), point_of(y, "y"), kGiven));
+}
+
 } // namespace
 
 
@@ -421,9 +459,11 @@ void bind_zonotope(py::module_ &m) {
     cls.def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
         .def("con_poly_zono", &Zonotope::con_poly_zono, docs::Zonotope_con_poly_zono)
         .def("spectra_shadow", &Zonotope::spectra_shadow, docs::Zonotope_spectra_shadow)
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), "By a function f(Z)")
         .def("ellipsoid", &Zonotope::ellipsoid, py::arg("method") = "outer:norm_bnd",
              docs::Zonotope_ellipsoid)
         .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)
+        .def("polytope", &aux_polytope_by, py::arg("method"), "By a function f(Z)")
         .def("polytope", &Zonotope::polytope, py::arg("method") = "exact", docs::Zonotope_polytope);
 
 
@@ -462,6 +502,8 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_enclose_Tensor_Zonotope)
         .def_static("enclose_many", &aux_enclose_many, py::arg("zonotopes"), py::arg("direction"),
                     docs::Zonotope_enclose_many)
+        .def_static("enclose_points", &aux_enclose_points_by, py::arg("points"), py::arg("method"),
+                    "By a function f(points)")
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     py::arg("method") = "maiga", docs::Zonotope_enclose_points_Tensor_string)
         .def("exact_plus", &aux_exact_plus, py::arg("Z2"), py::arg("k") = py::none(),
@@ -480,8 +522,12 @@ void bind_zonotope(py::module_ &m) {
             docs::Zonotope_generator_length)
         .def("hausdorff_distance_to_box", &aux_hausdorff_distance_to_box,
              py::arg("method") = py::none(), docs::Zonotope_hausdorff_distance_to_box)
+        .def("intersect", &aux_intersect_by, py::arg("S"), py::arg("method"),
+             "By a function f(Z1, Z2)")
         .def("intersect", &aux_intersect, py::arg("S"), py::arg("method") = "conZonotope",
              docs::Zonotope_intersect_Zonotope_string)
+        .def("intersect_strip", &aux_strip_by, py::arg("C"), py::arg("phi"), py::arg("y"),
+             py::arg("method"), "By a function f(Z, C, phi, y)")
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
              py::arg("method") = "normGen",
              docs::Zonotope_intersect_strip_Tensor_Tensor_Tensor_string)
@@ -501,6 +547,8 @@ void bind_zonotope(py::module_ &m) {
         .def("mat_polytope", &Zonotope::mat_polytope, docs::Zonotope_mat_polytope)
         .def("reshape", &Zonotope::reshape, py::arg("rows"), py::arg("cols"),
              docs::Zonotope_reshape)
+        .def("mink_diff", &aux_mink_diff_by, py::arg("S2"), py::arg("method"),
+             "By a function f(Z, S)")
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              docs::Zonotope_mink_diff_Zonotope_string)
         .def("minnorm", &aux_minnorm, docs::Zonotope_minnorm)
@@ -601,6 +649,8 @@ void bind_zonotope(py::module_ &m) {
         .def("transpose", &Zonotope::transpose, docs::Zonotope_transpose)
         .def("underapproximate", &aux_underapproximate, py::arg("S") = py::none(),
              docs::Zonotope_underapproximate_Tensor)
+        .def("unite", &aux_unite_by, py::arg("S"), py::arg("method"), py::arg("order") = py::none(),
+             "By a function f(sets, order)")
         .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "linprog",
              py::arg("order") = py::none(), docs::Zonotope_unite_vectorZonotope_string_optionalint)
         .def("vertex_matrices", &aux_vertex_matrices, docs::Zonotope_vertex_matrices)

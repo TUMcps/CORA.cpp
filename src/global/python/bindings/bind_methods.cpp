@@ -13,9 +13,11 @@
 
 #include "global/python/bindings/bind_methods.h"
 
+#include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/global/error.h"
 #include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/con_zonotope/methods.h"
+#include "cora/sets/ellipsoid/methods.h"
 #include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/polytope/methods.h"
 #include "cora/sets/taylm/methods.h"
@@ -93,6 +95,21 @@ void bind_methods(py::module_ &m) {
         .def_readonly("filter_length2", &ReduceOptions::filter_length2, "The second filter")
         .def_readonly("option", &ReduceOptions::option, "The method of clustering");
     bind_table(sets::methods::zonotope_reduce());
+    bind_table(dynamics::methods::neur_net_contr_sys_verify_split());
+    bind_table(sets::methods::con_zonotope_intersect_strip());
+    bind_table(sets::methods::zonotope_intersect_strip());
+    bind_table(sets::methods::ellipsoid_plus());
+    bind_table(sets::methods::ellipsoid_zonotope());
+    bind_table(sets::methods::ellipsoid_enclose_points());
+    bind_table(sets::methods::polytope_ellipsoid());
+    bind_table(sets::methods::zonotope_polytope());
+    bind_table(sets::methods::zonotope_enclose_points());
+    bind_table(sets::methods::zonotope_ellipsoid());
+    bind_table(sets::methods::zonotope_intersect());
+    bind_table(sets::methods::zonotope_unite());
+    bind_table(sets::methods::zonotope_mink_diff());
+    bind_table(sets::methods::con_zonotope_mink_diff());
+    bind_table(sets::methods::con_zonotope_zonotope());
     bind_table(sets::methods::polytope_contains());
     bind_table(sets::methods::con_zonotope_contains());
     bind_table(sets::methods::zono_bundle_contains());

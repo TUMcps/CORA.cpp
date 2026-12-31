@@ -52,7 +52,7 @@ bool same_set(const ConZonotope &cz, const Polytope &P, Rng &rng) {
 }
 
 /// Both methods, and a given interval, on a triangle given by halfspaces and one by vertices.
-void methods(const std::string &b) {
+void the_methods(const std::string &b) {
     Rng rng(3);
     const Polytope tri(Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}), vec({0.0, 0.0, 2.0}));
     for (const char *method : {"exact:supportFunc", "exact:vertices"}) {
@@ -133,7 +133,7 @@ void properties(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         properties(b);
-        methods(b);
+        the_methods(b);
         special(b);
     });
     refusals();

@@ -280,6 +280,11 @@ auto aux_unite(const Polytope &P, const py::object &S) {
     return P.unite(point_of(S, "the point"));
 }
 
+Ellipsoid aux_ellipsoid_by(const Polytope &P, const py::function &method) {
+    const auto given = given_method(sets::methods::polytope_ellipsoid(), method);
+    return P.ellipsoid(kGiven);
+}
+
 } // namespace
 
 
@@ -326,6 +331,7 @@ void bind_polytope(py::module_ &m) {
         .def("con_poly_zono", &Polytope::con_poly_zono, docs::Polytope_con_poly_zono)
         .def("poly_zonotope", &Polytope::poly_zonotope, docs::Polytope_poly_zonotope)
         .def("level_set", &Polytope::level_set, docs::Polytope_level_set)
+        .def("ellipsoid", &aux_ellipsoid_by, py::arg("method"), "By a function f(P)")
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
              docs::Polytope_ellipsoid)
         .def("spectra_shadow", &Polytope::spectra_shadow, docs::Polytope_spectra_shadow)

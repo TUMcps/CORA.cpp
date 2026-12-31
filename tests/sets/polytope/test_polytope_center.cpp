@@ -36,7 +36,7 @@ using test::vec;
 namespace {
 
 /// Both methods on the unit square and on a triangle.
-void methods(const std::string &b) {
+void the_methods(const std::string &b) {
     const Polytope sq(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
     check(close(sq.center("avg"), {0.5, 0.5}), b + ": avg: the square");
     check(close(sq.center("chebyshev"), {0.5, 0.5}), b + ": chebyshev: the square");
@@ -121,7 +121,7 @@ void properties(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         properties(b);
-        methods(b);
+        the_methods(b);
         special(b);
     });
     refusals();

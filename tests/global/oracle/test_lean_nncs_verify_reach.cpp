@@ -268,9 +268,8 @@ void aux_cases(const std::string &kind, const Set &X0) {
         }
         ++split_seen;
         compare(at + " whole", bounds);
-        for (const VerifySplit::Rule rule :
-             {VerifySplit::Rule::sensitivity, VerifySplit::Rule::widest}) {
-            const std::string r = rule == VerifySplit::Rule::widest ? " widest" : " sens";
+        for (const std::string rule : {"sensitivity", "widest"}) {
+            const std::string r = rule == "widest" ? " widest" : " sens";
             if (compare(at + r + " depth 4", bounds, {.depth = 4, .rule = rule}) ==
                     Verdict::verified &&
                 !threaded) {

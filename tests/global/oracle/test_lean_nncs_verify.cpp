@@ -123,10 +123,9 @@ Verdict aux_compare(const std::string &what, const Set &X0, const TimedSpecifica
     for (const Interval &piece : trace.pieces) {
         sens.push_back(aux_sensitivity(sys, piece));
     }
-    const std::string rule =
-        split.rule == VerifySplit::Rule::sensitivity ? "sensitivity" : "widest";
-    const lean::ClosedLoopVerifyRun theirs = lean::verify_closed_loop(
-        box.inf(), box.sup(), rule, split.depth, aux_violates(traj, specs), trace.verdicts, sens);
+    const lean::ClosedLoopVerifyRun theirs =
+        lean::verify_closed_loop(box.inf(), box.sup(), split.rule, split.depth,
+                                 aux_violates(traj, specs), trace.verdicts, sens);
     // the verdict and the counts
     const Verdict verdict = theirs.falsified  ? Verdict::falsified
                             : theirs.verified ? Verdict::verified
@@ -219,9 +218,8 @@ int main() {
                 continue;
             }
             ++split_seen;
-            for (const VerifySplit::Rule rule :
-                 {VerifySplit::Rule::sensitivity, VerifySplit::Rule::widest}) {
-                const std::string r = rule == VerifySplit::Rule::widest ? " widest" : " sens";
+            for (const std::string rule : {"sensitivity", "widest"}) {
+                const std::string r = rule == "widest" ? " widest" : " sens";
                 aux_compare(at + r + " depth 8", P0, specs, 5, {.depth = 8, .rule = rule});
                 aux_compare(at + r + " depth 2", P0, specs, 5, {.depth = 2, .rule = rule});
                 aux_compare(at + r + " zonotope", fixture::X0(), specs, 5,

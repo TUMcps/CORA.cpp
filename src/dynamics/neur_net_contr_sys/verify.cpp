@@ -58,6 +58,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -116,24 +117,12 @@ PolyZonotope aux_set(const PolyZonotope &, const Interval &box) {
 
 // The splitting ----------------------------------------------------------------------------------
 
-/// The dimension in which a piece is cut: by sensitivity, or the one whose radius is largest
-/// relative to the initial set's.
+/// The dimension in which a piece is cut, by the rule of the split.
 template <class S>
 int64_t aux_cut(const NeurNetContrSys &sys, const S &X0, const Interval &box,
                 const VerifySplit &split) {
-    if (split.rule == VerifySplit::Rule::sensitivity) {
-        return sys.split_dimension(box);
-    }
-    const std::vector<double> rad = box.half_width().data(), rad0 = aux_box(X0).half_width().data();
-    int64_t best = 0;
-    double best_ratio = -1;
-    for (std::size_t i = 0; i < rad.size(); ++i) {
-        const double ratio = rad0[i] > 0 ? rad[i] / rad0[i] : 0.0;
-        if (ratio > best_ratio) {
-            best_ratio = ratio, best = int64_t(i);
-        }
-    }
-    return best;
+    // the rule of that name, of the library or an own one
+    return methods::neur_net_contr_sys_verify_split().call(split.rule, sys, box, aux_box(X0));
 }
 
 /// A queue of pieces, taken by a pool of threads; a piece can add its two halves.
@@ -226,7 +215,9 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
     tree.queue = {{hi, 1}, {lo, 1}};
     // a backend without threads (Backend::allows_threads) is worked in the calling thread
     const bool several = aux_box(X0).inf().allows_threads() && backend().allows_threads();
-    const int threads = several ? std::max(1, split.max_threads) : 1;
+    // an own rule runs in the calling thread
+    const bool own = !methods::neur_net_contr_sys_verify_split().has_built_in(split.rule);
+    const int threads = several && !own ? std::max(1, split.max_threads) : 1;
     if (threads == 1) {
         work();
     } else {
@@ -372,7 +363,8 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
-void aux_check_inputs(int64_t num_samples) {
+void aux_check_inputs(int64_t num_samples, const std::string &rule) {
+    methods::neur_net_contr_sys_verify_split().require(rule);
     if (!(num_samples >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("needs at least one simulated run"));
     }
@@ -424,7 +416,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(num_samples);
+        aux_check_inputs(num_samples, split.rule);
     }
 
     // 1. the verdict of the random runs and the splitting

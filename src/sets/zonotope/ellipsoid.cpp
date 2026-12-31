@@ -53,6 +53,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/ellipsoid/private/priv.h"
@@ -70,8 +71,7 @@ namespace {
 
 /// Raises if the inputs of Zonotope::ellipsoid are wrong.
 void aux_check_inputs(const Zonotope &Z, const std::string &method) {
-    if (!(method == "outer:exact" || method == "outer:norm" || method == "outer:norm_bnd" ||
-          method == "inner:exact" || method == "inner:norm")) {
+    if (!methods::zonotope_ellipsoid().has(method)) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     if (!(Z.center().ndim() == 1)) {
@@ -171,18 +171,14 @@ Ellipsoid aux_full(const Zonotope &Z, const Tensor &G, const std::string &method
 
 // ===========================================  MAIN  =========================================== //
 
-Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
+Ellipsoid priv_ellipsoid_by(const Zonotope &Z, const std::string &method) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(*this, method);
-        priv_check_range({c_, G_});
-    }
 
     // 1. the generators of length above 0 are the rows of G (m, n)
-    const int64_t n = dim();
-    const Tensor &c = center();
-    const Tensor G = compact("zeros", 0.0).generators();
+    const int64_t n = Z.dim();
+    const Tensor &c = Z.center();
+    const Tensor G = Z.compact("zeros", 0.0).generators();
     // 2. none: a point
     if (G.size(-2) == 0) {
         return Ellipsoid(c, c.zeros_like({n, n}));
@@ -191,11 +187,24 @@ Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
     const int64_t r = G.matrix_rank();
     // 4. all of the space
     if (r == n) {
-        return aux_full(*this, G, method);
+        return aux_full(Z, G, method);
     }
     // 5. else in an orthonormal basis of their span
     const Tensor T = G.matrix_transpose().svd()[0].slice(1, 0, r);
     return Ellipsoid(c, priv_congruence(T, aux_shape(G.matmul(T), method)));
+}
+
+
+Ellipsoid Zonotope::ellipsoid(const std::string &method) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, method);
+        priv_check_range({c_, G_});
+    }
+
+    // 1. by the method of that name, of the library or an own one
+    return methods::zonotope_ellipsoid().call(method, *this);
 }
 
 } // namespace cora::sets

@@ -17,6 +17,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/neur_net_contr_sys/methods.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
@@ -369,10 +370,8 @@ void splitting_by_either_rule(const std::string &b, const std::string &set_name,
                               const Interval &box) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     // the rules of the split, each with a bound that the whole set cannot show
-    for (const VerifySplit::Rule rule :
-         {VerifySplit::Rule::sensitivity, VerifySplit::Rule::widest}) {
-        const std::string w =
-            b + ": " + set_name + ", rule " + std::to_string(static_cast<int>(rule));
+    for (const std::string rule : {"sensitivity", "widest"}) {
+        const std::string w = b + ": " + set_name + ", rule " + rule;
         bool found = false;
         for (double c = 2.36; c > 2.2 && !found; c -= 0.005) {
             const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({c}, {1}));
@@ -402,6 +401,33 @@ void splitting_by_either_rule(const std::string &b, const std::string &set_name,
                   w + ": a depth too small for the leaves leaves the verdict unknown");
         }
         check(found, w + ": a specification that only splitting verifies");
+    }
+}
+
+/// An own rule of the split cuts the box, which stays covered; a dimension that the box does not
+/// have and an unknown name are refused.
+void an_own_rule_of_the_split() {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    int cuts = 0;
+    methods::neur_net_contr_sys_verify_split().add(
+        "test_alternate", [&cuts](const NeurNetContrSys & /*s*/, const Interval &box,
+                                  const Interval & /*initial*/) { return cuts++ % box.dim(); });
+    methods::neur_net_contr_sys_verify_split().add(
+        "test_outside", [](const NeurNetContrSys & /*s*/, const Interval &box,
+                           const Interval & /*initial*/) { return box.dim(); });
+    const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({2.3}, {1}));
+    const TimedSpecification spec{Specification::safe_set(P)};
+    cora::Rng rng(5);
+    const auto verify = [&](const std::string &rule) {
+        return sys.verify(X0(), U(), 0.5, options(), spec, 10, rng, {.depth = 3, .rule = rule});
+    };
+    const ClosedLoopVerdict v = verify("test_alternate");
+    check(v.verdict == Verdict::falsified || cuts > 0, "an own rule of the split is asked");
+    check(test::raises([&] { (void)verify("test_none"); }, Error::wrong_value),
+          "an unknown rule is refused");
+    if (cuts > 0) {
+        check(test::raises([&] { (void)verify("test_outside"); }, Error::wrong_value),
+              "a dimension outside the box is refused");
     }
 }
 
@@ -491,6 +517,7 @@ int main() {
         splitting_by_either_rule(b, "polynomial zonotope", PolyZonotope(X0()), X0().interval());
     });
     refusals();
+    an_own_rule_of_the_split();
     const NeurNetContrSys sys(plant(), network(), 0.05);
     cora::Rng rng(1);
     // no simulated run is refused

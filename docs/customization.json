@@ -113,26 +113,10 @@
   "ConZonotope.reduce:method": "the reduction of its lifted zonotope by the method of Zonotope.reduce, which takes an own one",
   "ZonoBundle.reduce:method": "every member by the method of Zonotope.reduce, which takes an own one",
   "Interval.affine:opt_method": "only 'int' is implemented, the Taylor models do not keep a method",
-  "LevelSet.tighten_domain:type": "one contractor is implemented; the other names of CORA are refused"
+  "LevelSet.tighten_domain:type": "one contractor is implemented; the other names of CORA are refused",
+  "ConZonotope.unite:method": "one method is implemented, linprog; 'tedrake' fails in CORA",
+  "Polytope.mink_diff:method": "two exact forms of the same set",
+  "Polytope.zonotope:method": "one method is implemented; the other names of CORA are refused"
  },
- "open": {
-  "ConZonotope.intersect_strip:method": "state estimation",
-  "ConZonotope.mink_diff:method": "enclosure",
-  "ConZonotope.unite:method": "enclosure",
-  "ConZonotope.zonotope:method": "enclosure",
-  "Ellipsoid.enclose_points:method": "enclosure",
-  "Ellipsoid.plus:method": "enclosure",
-  "Ellipsoid.zonotope:method": "enclosure",
-  "NeurNetContrSys.verify:split": "splitting",
-  "Polytope.ellipsoid:method": "enclosure",
-  "Polytope.mink_diff:method": "enclosure",
-  "Polytope.zonotope:method": "enclosure",
-  "Zonotope.ellipsoid:method": "enclosure",
-  "Zonotope.enclose_points:method": "enclosure",
-  "Zonotope.intersect:method": "enclosure",
-  "Zonotope.intersect_strip:method": "state estimation",
-  "Zonotope.mink_diff:method": "enclosure",
-  "Zonotope.polytope:method": "enclosure",
-  "Zonotope.unite:method": "enclosure"
- }
+ "open": {}
 }
