@@ -40,6 +40,7 @@
 #include "global/format.h"
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cora::sets {

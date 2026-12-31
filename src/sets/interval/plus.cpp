@@ -33,7 +33,6 @@
 #include "cora/sets/set.h"
 #include "sets/interval/private/priv_times.h"
 
-#include <algorithm>
 #include <optional>
 #include <string>
 

@@ -25,6 +25,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 namespace cora::sets {

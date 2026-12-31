@@ -44,6 +44,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/con_zonotope/methods.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "global/blocks.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"

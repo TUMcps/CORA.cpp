@@ -22,6 +22,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <string>
 #include <vector>
 

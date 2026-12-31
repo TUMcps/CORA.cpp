@@ -51,8 +51,8 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "global/blocks.h"
-#include "global/format.h"
 #include "nn/neural_network/private/priv_check_elements.h"
 
 #include <algorithm>
