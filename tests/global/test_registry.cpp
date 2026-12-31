@@ -94,7 +94,8 @@ void the_rules_of_every_registry() {
     auto &r = aux_registry();
     const Owner owner = aux_owner();
     // the built-in method is the default, and cannot be replaced
-    r.add_built_in(owner, "first", [](int x) { return x + 1; }, {"adds one", {}, "", "C++", "", ""});
+    r.add_built_in(owner, "first", [](int x) { return x + 1; },
+                   {"adds one", {}, "", "C++", "", ""});
     check(r.find(owner, "first")(1) == 2, "a built-in method is found");
     check(raises([&] { r.add(owner, "first", [](int x) { return x; }, {}, true); },
                  Error::wrong_value),
