@@ -29,6 +29,7 @@
 #include <array>
 #include <cstdio>
 #include <fstream>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -128,12 +129,13 @@ Figure three_dimensional_figure() {
 }
 
 // A figure of a box and a specification, with the limits of the box.
-Figure region_figure(const Specification &spec, const std::string &label) {
+Figure region_figure(const Specification &spec, const std::string &label,
+                     double band_width = std::numeric_limits<double>::infinity()) {
     use_cora_colors("CORA:default");
     Figure fig;
     plot(fig, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
          {.color = "CORA:blue"});
-    plot(fig, spec, {0, 1}, {.label = label});
+    plot(fig, spec, {0, 1}, {.label = label, .band_width = band_width});
     fig.xlabel = "$x_1$";
     fig.ylabel = "$x_2$";
     fig.legend();
@@ -254,12 +256,23 @@ void snapshots_of_the_regions() {
                    test::snapshot_path(here, "wedge.tikz"), "wedge tikz");
     check_snapshot(region_figure(safe_wedge, "safe set").tikz(),
                    test::snapshot_path(here, "safe_set.tikz"), "safe set tikz");
+    // a band along the edge: the face has a hole
+    check_snapshot(region_figure(wedge, "unsafe set", 0.05).tikz(),
+                   test::snapshot_path(here, "band.tikz"), "band tikz");
     check_snapshot(dump_layers(edge_overlay_figure()),
                    test::snapshot_path(here, "edge_overlay.layers"), "edge overlay layers", 1e-9);
     check_snapshot(edge_overlay_figure().tikz(), test::snapshot_path(here, "edge_overlay.tikz"),
                    "edge overlay tikz");
     check_snapshot(region_group().tikz(), test::snapshot_path(here, "region_group.tikz"),
                    "region group tikz");
+    // an unbounded polytope without a specification, with a band
+    Figure unbounded;
+    plot(unbounded, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.color = "CORA:blue"});
+    plot(unbounded, test::polytope({{test::column({1, 1}), 1.0}, {test::column({1, -1}), 1.0}}),
+         {0, 1}, {.label = "P", .color = "CORA:red", .band_width = 0.05});
+    unbounded.legend();
+    check_snapshot(unbounded.tikz(), test::snapshot_path(here, "unbounded.tikz"), "unbounded tikz");
     // the form with files: the single figure reads tables, the group inputs a file per cell
     snapshots_of_the_files(
         [](const std::string &path) {

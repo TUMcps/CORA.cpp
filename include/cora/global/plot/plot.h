@@ -52,6 +52,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -138,6 +139,11 @@ struct PlotOptions {
     /// its own above all other layers, so that later plots cannot hide it: dashed, in the same
     /// color and width, without a legend entry. The layer itself is drawn as without the option.
     bool edge_overlay = false;
+
+    /// Filled sets of the plane: filled this far inwards from the border, in fractions of the
+    /// axes along its normal, such as 0.05; > 0, default infinity, which fills them. One and
+    /// three dimensions, points and lines have no band.
+    double band_width = std::numeric_limits<double>::infinity();
 
     /// Where the layers lie in the stack: the higher on top. Default: by what is drawn (regions 0,
     /// reachable sets 1, their time points 2, sets 3, lines and points 4, edge overlays 5).

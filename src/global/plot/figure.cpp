@@ -28,6 +28,7 @@
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
+#include "global/plot/private/priv_plot.h"
 
 #include <algorithm>
 #include <array>
@@ -79,7 +80,7 @@ std::vector<Outline> aux_unite(std::vector<Outline> polygons) {
     return polygons;
 }
 
-// The extent of the polygons and faces of the layers; -1..1 if nothing is drawn yet.
+// The extent of the polygons and faces, else around unbounded sets; -1..1 if nothing is drawn.
 Figure::Limits aux_data_limits(const std::vector<Figure::Layer> &layers) {
     Figure::Limits l{1e300, -1e300, 1e300, -1e300, 1e300, -1e300};
     auto extend = [&](double x, double y, double z) {
@@ -100,6 +101,18 @@ Figure::Limits aux_data_limits(const std::vector<Figure::Layer> &layers) {
             for (const Point3 &p : face) {
                 extend(p[0], p[1], p[2]);
             }
+        }
+    }
+    // nothing but unbounded sets: their anchors, with room around them
+    if (l.x0 > l.x1) {
+        for (const Figure::Layer &layer : layers) {
+            for (const Point &p : layer.anchors) {
+                extend(p[0], p[1], 0);
+            }
+        }
+        if (l.x0 <= l.x1) {
+            const double room = std::max(1.0, 0.25 * std::max(l.x1 - l.x0, l.y1 - l.y0));
+            return {l.x0 - room, l.x1 + room, l.y0 - room, l.y1 + room, -1, 1};
         }
     }
     if (l.x0 > l.x1) {
@@ -193,6 +206,56 @@ void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, d
         }
     }
 }
+
+// The part of the face farther than the band from all edges, clockwise as a hole; may be empty.
+Outline aux_inside_the_band(const Outline &box, const Outline &face,
+                            const std::vector<Figure::Row> &rows, double band,
+                            const std::array<double, 2> &widths) {
+    const double wx = widths[0], wy = widths[1];
+    const double extent = std::max(wx, wy), dx = band * wx, dy = band * wy;
+    // an edge just outside the box has its band in it, too: look for edges in a wider box
+    const Outline set = aux_cut_by_rows({{box[0][0] - dx, box[0][1] - dy},
+                                         {box[1][0] + dx, box[1][1] - dy},
+                                         {box[2][0] + dx, box[2][1] + dy},
+                                         {box[3][0] - dx, box[3][1] + dy}},
+                                        rows);
+    Outline inner = face;
+    // only a row with an edge has a band; its width is a fraction of the box along the row's normal
+    for (const Figure::Row &r : rows) {
+        bool has_edge = false;
+        for (std::size_t i = 0; i < set.size() && !has_edge; ++i) {
+            const Point &p = set[i], &q = set[(i + 1) % set.size()];
+            has_edge = std::hypot(p[0] - q[0], p[1] - q[1]) > numerics::kUnionExtent * extent &&
+                       aux_on_a_row(p, q, {r}, extent);
+        }
+        if (has_edge) {
+            const double reach = band * std::hypot(r.a[0] * wx, r.a[1] * wy);
+            inner = Figure::clip_region(inner, r.a, r.b - reach, -1);
+        }
+    }
+    std::reverse(inner.begin(), inner.end());
+    return inner;
+}
+
+// The face of the set of the rows in the box, if it has an area, with the band.
+void aux_add_face(const Outline &box, const Outline &set, const Figure::Layer &region,
+                  const std::array<double, 2> &widths, Figure::RegionShape &shape) {
+    if (set.size() < 3) {
+        return;
+    }
+    shape.faces.push_back(set);
+    // with a band, what lies farther inside is a hole
+    const Outline hole =
+        std::isinf(region.band_width)
+            ? Outline{}
+            : aux_inside_the_band(box, set, region.rows, region.band_width, widths);
+    if (hole.size() >= 3) {
+        shape.faces.push_back(hole);
+    }
+}
+
+
+// Zoom lines --------------------------------------------------------------------------------------
 
 // Whether the segment p -> q runs through the inside of the box {x0, y0, x1, y1}.
 bool aux_cuts_box(const Point &p, const Point &q, const std::array<double, 4> &box) {
@@ -503,19 +566,23 @@ Outline Figure::clip_region(const Outline &poly, Point a, double b, double sign)
 // The set of the rows in the box is the face (or its outside); the edge is where it lies on a row.
 Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double x1, double y0,
                                          double y1) {
-    // 1. the box
+    // 1. the box, and the widths that a band is a fraction of
     const Outline box = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
-    // 2. the set of the rows in the box
-    const Outline set = aux_cut_by_rows(box, region.rows);
-    // 3. the shape
-    RegionShape shape;
-    // 4. the face: the set, if it has an area
-    if (set.size() >= 3) {
-        shape.faces.push_back(set);
+    const std::array<double, 2> widths =
+        region.band_box.value_or(std::array<double, 2>{x1 - x0, y1 - y0});
+    // 2. polygons keep their outlines, and have faces of their own
+    if (region.kind == Kind::polygons) {
+        return priv_banded_polygons(region, widths);
     }
-    // 5. the edge lies on the rows
+    // 3. the set of the rows in the box
+    const Outline set = aux_cut_by_rows(box, region.rows);
+    // 4. the shape
+    RegionShape shape;
+    // 5. the face
+    aux_add_face(box, set, region, widths, shape);
+    // 6. the edge lies on the rows
     aux_edge_pieces(set, region.rows, std::max(x1 - x0, y1 - y0), shape);
-    // 6. result
+    // 7. result
     return shape;
 }
 

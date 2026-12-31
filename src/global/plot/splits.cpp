@@ -172,10 +172,6 @@ void aux_draw(Figure &fig, const std::vector<Zonotope> &pieces, const PlotDims &
         CORA_FAIL(Error::wrong_value, std::string("this figure has the other dimension"));
     }
     fig.dimension = dimension;
-    const SetColors colors = priv_set_colors(fig, options);
-    const std::optional<Color> fill =
-        options.filled ? std::optional<Color>(colors.face) : std::nullopt;
-    const double width = options.line_width.value_or(1.0);
     // the shapes of every piece
     std::vector<Outline> polygons;
     std::vector<std::vector<Point3>> faces;
@@ -189,13 +185,19 @@ void aux_draw(Figure &fig, const std::vector<Zonotope> &pieces, const PlotDims &
             polygons.insert(polygons.end(), more.begin(), more.end());
         }
     }
+    // one layer of the shapes, in the colors of the options
+    const SetColors colors = priv_set_colors(fig, options);
+    const std::optional<Color> fill =
+        options.filled ? std::optional<Color>(colors.face) : std::nullopt;
+    const double width = options.line_width.value_or(1.0);
     if (dimension == 3) {
         fig.add_surface(std::move(faces), colors.edge, fill, width, options.label).face_alpha =
             colors.alpha;
     } else {
-        fig.add_polygons(std::move(polygons), colors.edge, fill, width, options.label,
-                         options.unify)
-            .face_alpha = colors.alpha;
+        Figure::Layer &layer = fig.add_polygons(std::move(polygons), colors.edge, fill, width,
+                                                options.label, options.unify);
+        layer.face_alpha = colors.alpha;
+        layer.band_width = options.band_width;
     }
 }
 

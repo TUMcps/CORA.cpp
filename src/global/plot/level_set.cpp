@@ -34,6 +34,7 @@
 #include "cora/sets/level_set/level_set.h"
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
+#include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/tensor/tensor.h"
@@ -268,16 +269,43 @@ Field aux_field(const LevelSet &L, const PlotDims &dims) {
     return field;
 }
 
-/// The box of the figure, [-10, 10] on an axis without limits, which it gets.
-Cell aux_box(Figure &fig) {
+/// The box of the figure, [-10, 10] on an axis without limits.
+Cell aux_box(const Figure &fig) {
+    const std::array<double, 2> open = {-10.0, 10.0};
+    const std::array<double, 2> x = fig.xlim.value_or(open), y = fig.ylim.value_or(open);
+    return {{x[0], y[0]}, {x[1] - x[0], y[1] - y[0]}};
+}
+
+/// The box as limits of the figure, where it has none.
+void aux_set_limits(Figure &fig, const Cell &box) {
     if (!fig.xlim) {
-        fig.xlim = std::array<double, 2>{-10.0, 10.0};
+        fig.xlim = std::array<double, 2>{box.low[0], box.low[0] + box.size[0]};
     }
     if (!fig.ylim) {
-        fig.ylim = std::array<double, 2>{-10.0, 10.0};
+        fig.ylim = std::array<double, 2>{box.low[1], box.low[1] + box.size[1]};
     }
-    return {{(*fig.xlim)[0], (*fig.ylim)[0]},
-            {(*fig.xlim)[1] - (*fig.xlim)[0], (*fig.ylim)[1] - (*fig.ylim)[0]}};
+}
+
+
+// Layers ------------------------------------------------------------------------------------------
+
+/// The region of the inequalities as a layer, with the band of the options.
+void aux_add_area(Figure &fig, std::vector<Outline> polygons, const Cell &box,
+                  const SetColors &colors, const PlotOptions &options) {
+    if (options.filled && !std::isinf(options.band_width) && !options.unify) {
+        CORA_FAIL(Error::wrong_value, std::string("band_width needs unify=true for a level set: "
+                                                  "its cells are not sets of their own"));
+    }
+    aux_set_limits(fig, box);
+    const std::optional<Color> fill =
+        options.filled ? std::optional<Color>(colors.face) : std::nullopt;
+    Figure::Layer &layer =
+        fig.add_polygons(std::move(polygons), colors.edge, fill, options.line_width.value_or(1.0),
+                         options.label, options.unify);
+    layer.face_alpha = colors.alpha;
+    layer.band_width = options.band_width;
+    // the edges on the box are not edges of the set
+    layer.cut = {box.low[0], box.low[0] + box.size[0], box.low[1], box.low[1] + box.size[1]};
 }
 
 } // namespace
@@ -289,22 +317,19 @@ void priv_add_level_set(Figure &fig, const LevelSet &L, const PlotDims &dims,
                         const SetColors &colors, const PlotOptions &options) {
     // 1. what to draw and where
     const Field field = aux_field(L, dims);
-    const std::vector<Cell> cells = aux_cells(L, field, dims, aux_box(fig));
+    const Cell box = aux_box(fig);
+    const std::vector<Cell> cells = aux_cells(L, field, dims, box);
     // 2. the values at the corners
     const Values v = aux_values(L, field, dims, aux_all_corners(cells));
-    const double width = options.line_width.value_or(1.0);
     // 3. an equality: its line
     if (field.equality) {
-        fig.add_polygons(aux_lines(L, field, dims, cells, v), colors.edge, std::nullopt, width,
-                         options.label, false);
+        aux_set_limits(fig, box);
+        fig.add_polygons(aux_lines(L, field, dims, cells, v), colors.edge, std::nullopt,
+                         options.line_width.value_or(1.0), options.label, false);
         return;
     }
     // 4. else the region
-    const std::optional<Color> fill =
-        options.filled ? std::optional<Color>(colors.face) : std::nullopt;
-    fig.add_polygons(aux_polygons_of(cells, v), colors.edge, fill, width, options.label,
-                     options.unify)
-        .face_alpha = colors.alpha;
+    aux_add_area(fig, aux_polygons_of(cells, v), box, colors, options);
 }
 
 } // namespace cora::plotting

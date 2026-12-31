@@ -39,6 +39,7 @@
 
 #include <array>
 #include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -116,12 +117,27 @@ class Figure {
         double radius = 2;
         /// A region: the rows a'x <= b of the set that it shades.
         std::vector<Row> rows = {};
+        /// A region, or filled polygons: how far inwards from the edge the fill goes, in
+        /// fractions of the axes; infinity fills all.
+        double band_width = std::numeric_limits<double>::infinity();
+        /// The widths {x, y} that band_width is a fraction of, if not those of the box drawn in.
+        std::optional<std::array<double, 2>> band_box = std::nullopt;
+        /// Polygons cut off at this box {x0, x1, y0, y1}: edges on it have no band.
+        std::optional<std::array<double, 4>> cut = std::nullopt;
+        /// An unbounded set: points that the limits show if no other data give them.
+        Outline anchors = {};
         /// The name of the style of a region in TikZ, to which a number is appended ("unsafe").
         std::string style = "region";
         /// The label in the legend.
         std::string label = "";
         /// The order in which the layers are drawn.
         int zorder = 3;
+
+        /// Whether these are filled polygons with a band, which are drawn like a region.
+        bool banded() const {
+            return kind == Kind::polygons && filled &&
+                   band_width < std::numeric_limits<double>::infinity();
+        }
     };
 
     /// Text of the figure, as LaTeX where it is written as TikZ; empty axis labels are set by
@@ -150,6 +166,9 @@ class Figure {
         std::optional<std::array<double, 4>> box = std::nullopt;
         /// Whether the ticks of the inset carry numbers.
         bool tick_labels = false;
+        /// Whether a band covers the same data range as in the axes (a magnification), else the
+        /// same fraction of the inset as of the axes.
+        bool scale_bands = true;
         /// The positions of the inset's ticks, if they are not chosen from its limits.
         std::optional<std::vector<double>> xticks = std::nullopt, yticks = std::nullopt;
     };
@@ -225,7 +244,8 @@ class Figure {
     /// What a region draws in a box: the face (layer region), and the edge (layer region_edge),
     /// which lies on the rows only.
     struct RegionShape {
-        /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box.
+        /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box. With a
+        /// band_width the points within it of the edge, else the whole set.
         std::vector<Outline> faces;
         /// The pieces of the edge that are open: parts of the rows' lines within the box.
         std::vector<Outline> lines;
@@ -234,9 +254,9 @@ class Figure {
         std::vector<Outline> loops;
     };
 
-    /// The shape of a region (or of its edge layer) in the box x0..x1 times y0..y1. The edge is
-    /// the part of the boundary of the set that lies on a row; where the set only meets the box
-    /// there is none.
+    /// The shape of a region (or of its edge layer, or of banded polygons) in the box x0..x1
+    /// times y0..y1. The edge of a region is the part of the boundary of the set that lies on a
+    /// row; where the set only meets the box there is none. Polygons keep their outlines.
     static RegionShape region_shape(const Layer &region, double x0, double x1, double y0,
                                     double y1);
 
