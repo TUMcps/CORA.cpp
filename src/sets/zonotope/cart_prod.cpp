@@ -22,9 +22,9 @@
 //
 // See also: plus, ContSet cart_prod
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -77,6 +77,9 @@ Zonotope aux_blocks(const Zonotope &Z1, const Zonotope &Z2) {
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c) {
+    if (elem_rank == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
     if (!(elem_rank == 1 && Z2.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(Z2.center(), 1))) {
         CORA_FAIL(Error::dimension_mismatch, "the zonotopes must have the same batch shape, got " +
                                                  shape_text(c.shape()) + " and " +
@@ -86,6 +89,9 @@ void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c) {
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Interval &I, const Tensor &c) {
+    if (elem_rank == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
     // an interval of column bounds, as its zonotope
     if (!(elem_rank == 1 && I.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(I.inf(), 1))) {
         CORA_FAIL(Error::dimension_mismatch,
@@ -97,6 +103,9 @@ void aux_check_inputs(int64_t elem_rank, const Interval &I, const Tensor &c) {
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Tensor &p) {
+    if (elem_rank == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
     // a point (..., n2); the product adds its coordinates
     if (!(elem_rank == 1 && p.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
@@ -106,6 +115,9 @@ void aux_check_inputs(int64_t elem_rank, const Tensor &p) {
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
+    if (Z.elem_rank() == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
     if (!(Z.elem_rank() == 1 && p.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the point must be a vector (n), got the shape " + shape_text(p.shape()));

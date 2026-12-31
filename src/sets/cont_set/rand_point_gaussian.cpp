@@ -26,9 +26,9 @@
 //    [1] M. Siotani. "Tolerance regions for a multivariate normal population", Annals of the
 //        Institute of Statistical Mathematics 16(1), 1964, pp. 135-153.
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Maximilian Perschl
@@ -47,6 +47,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_chi2_quantile.h"
+#include "sets/cont_set/private/priv_matrix_set.h"
 
 #include <algorithm>
 #include <cmath>
@@ -139,7 +140,10 @@ Tensor aux_inside(const ContSet &S, const Tensor &c, const Tensor &Sigma, int64_
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ContSet::rand_point_gaussian are wrong.
-void aux_check_inputs(int64_t num_samples, double probability) {
+void aux_check_inputs(const ContSet &self, int64_t num_samples, double probability) {
+    if (priv_is_matrix_set(self)) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix set"));
+    }
     if (num_samples < 0) {
         CORA_FAIL(Error::wrong_value,
                   "the number of points must be nonnegative, got " + std::to_string(num_samples));
@@ -159,7 +163,7 @@ Tensor ContSet::rand_point_gaussian(int64_t num_samples, double probability, Rng
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(num_samples, probability);
+        aux_check_inputs(*this, num_samples, probability);
     }
 
     // 1. the enclosing ellipsoid
@@ -179,7 +183,7 @@ Tensor ContSet::rand_point_gaussian(int64_t num_samples, double probability) con
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(num_samples, probability);
+        aux_check_inputs(*this, num_samples, probability);
     }
 
     // 1. the points of a fresh generator Rng(kSeed): the same at each call

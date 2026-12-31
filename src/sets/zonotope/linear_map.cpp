@@ -60,6 +60,13 @@ Zonotope aux_shaped(const Zonotope &Z, const Tensor &M, bool right) {
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// Raises for a matrix zonotope.
+void aux_require_vectors(int64_t elem_rank) {
+    if (elem_rank == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
+}
+
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, const Tensor &M) {
     if (self.tensor_elements()) {
@@ -166,15 +173,26 @@ Set Zonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
 // diag(v) * Z and -Z scale the entries of tensors: no matrix, which would map the elements
 Set Zonotope::times_impl(const Tensor &factor) const {
-    // 1. vectors by the map of the diagonal matrix
+    // 1. a matrix zonotope is refused
+    aux_require_vectors(elem_rank_);
+
+    // 2. vectors by the map of the diagonal matrix
     if (!tensor_elements()) {
         return ContSet::times_impl(factor);
     }
-    // 2. one number for every entry, or one number each
+    // 3. one number for every entry, or one number each
     const Tensor c = c_.multiply(factor);
     const Tensor G = G_.multiply(factor.ndim() > 1 ? factor.expand_dims(-2) : factor);
-    // 3. the set
+    // 4. the set
     return with_shape_of(Zonotope(c, G, elem_rank_), *this);
+}
+
+Set Zonotope::enlarge_impl(const Tensor &factor) const {
+    // 1. a matrix zonotope is refused
+    aux_require_vectors(elem_rank_);
+
+    // 2. the generic enlargement about the center
+    return ContSet::enlarge_impl(factor);
 }
 
 Set Zonotope::uminus_impl() const {

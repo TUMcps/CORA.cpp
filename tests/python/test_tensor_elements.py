@@ -165,9 +165,36 @@ class TensorElements(unittest.TestCase):
             self.assertEqual(S.dim, N)
             self.same(S.project([3, 40]), V.project([3, 40]), keeps=False)
 
+    def test_one_number_in_a_shape_is_no_batch(self):
+        """Elements (1, 1, n) end with n: an operand of that shape is one element all the same."""
+        S = Zonotope(np.ones((1, 1, 4)), np.ones((2, 1, 1, 4)), elem_shape=(1, 1, 4))
+        for operand in (np.full((1, 1, 4), 2.0), np.full((1, 1, 1), 2.0), 2.0 * np.ones(4)):
+            self.assertEqual((S + operand).center.shape, (1, 1, 4))
+            self.assertEqual(S.times(operand).generators.shape, (2, 1, 1, 4))
+
+    def test_a_linear_system_takes_the_vectors(self):
+        """A linear system maps the whole state: a set of tensors enters as its vectors."""
+        A = -np.eye(4) + 0.2 * RNG.normal(size=(4, 4))
+        c, g = RNG.normal(size=4), 0.1 * RNG.normal(size=(3, 4))
+        shape = (2, 1, 2)
+        S = Zonotope(c.reshape(shape), g.reshape(3, *shape), elem_shape=shape)
+        V = Zonotope(c, g)
+        system = cora.dynamics.LinearSys(A, np.eye(4))
+        for alg in ("standard", "wrapping_free", "from_start", "inner"):
+            R, W = (system.reach(X0, input_set=X0, t_final=0.2, time_step=0.1, alg=alg) for X0 in (S, V))
+            self.assertEqual(R.time_point[-1].interval(), W.time_point[-1].interval(), alg)
+        # sampled time, and the first step on its own
+        sampled = cora.dynamics.LinearSysDT(A, 0.1, B=np.eye(4))
+        R, W = (sampled.reach(X0, input_set=X0, t_final=0.3) for X0 in (S, V))
+        self.assertEqual(R.time_point[-1].interval(), W.time_point[-1].interval())
+        first, other = (system.init_reach(X0, X0, time_step=0.1) for X0 in (S, V))
+        self.assertEqual(first.time_interval.interval(), other.time_interval.interval())
+
     def test_wrong_shapes_are_refused(self):
         with self.assertRaises(cora.errors.WrongInputInConstructor):
             Zonotope(X, G, elem_shape=(3, 5, 4))
+        with self.assertRaises(cora.errors.DimensionMismatch):
+            Zonotope(flat(X), flat(G)).with_elem_shape((-3, -4, 5))
         S = Zonotope(X, G, elem_shape=SHAPE)
         other = Zonotope(X.reshape(5, 4, 3), G.reshape(-1, 5, 4, 3), elem_shape=(5, 4, 3))
         with self.assertRaises(cora.errors.DimensionMismatch):
@@ -185,6 +212,13 @@ class TensorElements(unittest.TestCase):
         M, V = Zonotope.matrix(X[0], G[:, 0]), Zonotope(X[0].ravel(), G[:, 0].reshape(7, -1))
         np.testing.assert_allclose(M.generator_length(), V.generator_length())
         np.testing.assert_allclose(M.hausdorff_distance_to_box("naive"), V.hausdorff_distance_to_box("naive"))
+
+    def test_matrix_zonotopes_refuse_the_operations_of_vectors(self):
+        M = Zonotope.matrix(X[0], G[:, 0])
+        for call in (M.ball_radius, M.corners, lambda: M.times(2.0), lambda: M.enlarge(2.0),
+                     lambda: M.rand_point_gaussian(3, 0.9), lambda: M.cart_prod(M)):
+            with self.assertRaisesRegex(cora.errors.NotSupported, "not for a matrix"):
+                call()
 
 
 class Docs(unittest.TestCase):

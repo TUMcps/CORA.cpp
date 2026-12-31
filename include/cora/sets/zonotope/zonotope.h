@@ -756,6 +756,7 @@ class Zonotope : public ContSet {
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
     Set times_impl(const Tensor &factor) const override;
+    Set enlarge_impl(const Tensor &factor) const override;
     Set uminus_impl() const override;
     Set vectors_impl() const override;
     Set reduce_impl(int order) const override;

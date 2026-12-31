@@ -50,6 +50,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Points ------------------------------------------------------------------------------------------
 
 /// Whether v is a point (..., elem...) of Z: its last axes are the shape of Z's elements.
 bool aux_is_point(const Tensor &v, const Zonotope &Z) {
@@ -68,8 +69,6 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
     return true;
 }
 
-
-// Shapes ------------------------------------------------------------------------------------------
 
 // Checks ------------------------------------------------------------------------------------------
 
