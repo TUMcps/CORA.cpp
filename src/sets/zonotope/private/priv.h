@@ -18,6 +18,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -390,6 +391,10 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces_full(const Zonotope &Z);
 
 /// The halfspaces of a degenerate zonotope of center c (n, 1) and generators G (n, m), m >= 1.
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces_flat(const Tensor &c, const Tensor &G);
+
+/// Zonotope::contains by the route of a method of the library, after its checks (contains.cpp).
+Mask priv_contains_by(const Zonotope &Z, const methods::ContainsOperand &S, ContainsRoute route,
+                      double tol);
 
 } // namespace cora::sets
 

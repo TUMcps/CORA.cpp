@@ -31,9 +31,11 @@
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/version.h"
 #include "cora/sets/con_poly_zono/methods.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/poly_zonotope/methods.h"
 #include "cora/sets/polytope/methods.h"
 #include "cora/sets/taylm/methods.h"
+#include "cora/sets/zono_bundle/methods.h"
 #include "cora/sets/zonotope/methods.h"
 #include "global/call_name.h"
 #include "global/doc_index.h"
@@ -452,6 +454,26 @@ std::optional<Resolved> aux_other_name(const std::string &raw, const std::string
     return found ? found : aux_call_or_method(name, n);
 }
 
+/// Makes the tables of methods.
+void aux_load_method_tables() {
+    // 1. tables
+    (void)sets::methods::zonotope_reduce();
+    (void)sets::methods::polytope_contains();
+    (void)sets::methods::con_zonotope_contains();
+    // 2. tables
+    (void)sets::methods::zono_bundle_contains();
+    (void)sets::methods::zonotope_contains();
+    (void)sets::methods::zonotope_reduce_under_approx();
+    // 3. tables
+    (void)sets::methods::polytope_reduce();
+    (void)sets::methods::taylm_interval();
+    (void)sets::methods::poly_zonotope_support_function();
+    // 4. tables
+    (void)sets::methods::con_poly_zono_interval();
+    (void)sets::methods::con_poly_zono_support_function();
+    (void)sets::methods::con_poly_zono_contraction();
+}
+
 } // namespace
 
 
@@ -602,16 +624,7 @@ void load_registries() {
     (void)dynamics::algorithm_registry();
     (void)backends();
     // 2. the tables of methods
-    (void)sets::methods::zonotope_reduce();
-    (void)sets::methods::zonotope_reduce_under_approx();
-    (void)sets::methods::polytope_reduce();
-    // 3. those of the range bounds
-    (void)sets::methods::taylm_interval();
-    (void)sets::methods::poly_zonotope_support_function();
-    (void)sets::methods::con_poly_zono_interval();
-    // 4. those of a constrained polynomial zonotope along a direction and of its factors
-    (void)sets::methods::con_poly_zono_support_function();
-    (void)sets::methods::con_poly_zono_contraction();
+    aux_load_method_tables();
 }
 
 

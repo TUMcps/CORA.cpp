@@ -24,17 +24,10 @@
 //           S - a zonotope of dimension n
 //           I - an interval of dimension n
 //           p - points (..., n), one per row; for a matrix zonotope (r, c) or (N, r, c)
-//           method - how containment is decided (optional):
-//             "exact" (default)    exact
-//             "exact:venum"        exact, by the vertices of S
-//             "exact:polymax"      exact, by the support values of S along the facets of Z
-//             "approx"             sufficient, up to tol: false does not say that S is not in Z [1]
-//             "approx:st"          as "approx"
-//             "approx:stDual"      Error::not_supported
-//             "sampling"           Error::not_supported
-//             "sampling:primal"    Error::not_supported
-//             "sampling:dual"      Error::not_supported
-//             "opt"                Error::not_supported
+//           method - how containment is decided; optional, default "exact"; any string that
+//             cora::choices("Zonotope.contains", "method") lists, with what each is good for: the
+//             tests of the library and own ones (cora::help("register")). Other known names are
+//             Error::not_supported; "approx" says up to tol that S is in Z, or nothing [1]
 //           tol - how far a point or set may lie outside, max norm; optional, default 0: a true
 //             is then a proof on the exact routes
 //
@@ -71,6 +64,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
+#include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "global/tensor/derived.h"
@@ -91,31 +85,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Methods -----------------------------------------------------------------------------------------
-
-/// The route of a method for sets; raises for one that is not known or not supported.
-ContainsRoute aux_route(const std::string &method) {
-    const bool absent = method == "approx:stDual" || method == "opt" || method == "sampling" ||
-                        method == "sampling:primal" || method == "sampling:dual";
-    if (absent) {
-        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
-    }
-    if (method == "exact") {
-        return ContainsRoute::exact;
-    }
-    if (method == "exact:venum") {
-        return ContainsRoute::venum;
-    }
-    if (method == "exact:polymax") {
-        return ContainsRoute::polymax;
-    }
-    if (method != "approx" && method != "approx:st") {
-        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
-    }
-    return ContainsRoute::approx;
-}
-
-
 // Sets --------------------------------------------------------------------------------------------
 
 /// Whether the zonotope contains the zonotope S: at tol 0 by an exact test, where there is one.
@@ -163,15 +132,13 @@ Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string
 
 /// Points (..., n) in the vector zonotope Z, one flag each: at tol 0 by an exact test where there
 /// is one, else by certificates and the program.
-Mask aux_contains_points(const Zonotope &Z, const Tensor &p, const std::string &method,
-                         double tol) {
+Mask aux_contains_points(const Zonotope &Z, const Tensor &p, ContainsRoute route, double tol) {
     // the flags have the batch shape: the shape of the rows without their entries
     Shape batch = p.shape();
     batch.pop_back();
     const Tensor columns = p.reshape({p.numel() / Z.dim(), Z.dim()}).matrix_transpose();
     const std::optional<std::vector<double>> exact =
-        tol == 0 ? priv_contains_exactly(Z, aux_host_points(columns), aux_route(method))
-                 : std::nullopt;
+        tol == 0 ? priv_contains_exactly(Z, aux_host_points(columns), route) : std::nullopt;
     const std::vector<double> flags =
         exact ? *exact : priv_contains_points_rounded(Z, columns, tol);
     return Mask(Tensor::like(Z.center(), flags, batch));
@@ -179,13 +146,11 @@ Mask aux_contains_points(const Zonotope &Z, const Tensor &p, const std::string &
 
 /// Whether the zonotope contains the interval I: at tol 0 by an exact test of a zonotope around I,
 /// where there is one; else the interval as the zonotope of its axes.
-bool aux_contains_interval(const Zonotope &Z, const Interval &I, const std::string &method,
-                           double tol) {
+bool aux_contains_interval(const Zonotope &Z, const Interval &I, ContainsRoute route, double tol) {
     // a zonotope is bounded, an interval with an infinite end is not
     if (!priv_all_finite(I.inf()) || !priv_all_finite(I.sup())) {
         return false;
     }
-    const ContainsRoute route = aux_route(method);
     if (tol == 0) {
         const std::optional<std::vector<double>> exact =
             priv_contains_exactly(Z, {priv_host_zonotope(priv_zonotope_around(I))}, route);
@@ -199,13 +164,25 @@ bool aux_contains_interval(const Zonotope &Z, const Interval &I, const std::stri
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// Raises for a method that is not known or not supported.
+void aux_require(const std::string &method) {
+    const bool absent = method == "approx:stDual" || method == "opt" || method == "sampling" ||
+                        method == "sampling:primal" || method == "sampling:dual";
+    if (absent) {
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
+    }
+    if (!methods::zonotope_contains().has(method)) {
+        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
+    }
+}
+
 /// Raises for a batch, or for a method that is not known or not supported.
 void aux_check_method(bool batch, const std::string &method) {
     if (batch) {
         CORA_FAIL(Error::not_supported, "a linear program per set: it supports a single "
                                         "zonotope, not a batch");
     }
-    aux_route(method);
+    aux_require(method);
 }
 
 /// Raises if the inputs of Zonotope::contains are wrong.
@@ -280,6 +257,24 @@ void aux_check_inputs(const Zonotope &self, const Tensor &p, const std::string &
 
 // ===========================================  MAIN  =========================================== //
 
+Mask priv_contains_by(const Zonotope &Z, const methods::ContainsOperand &S, ContainsRoute route,
+                      double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. points, one flag each
+    if (const Tensor *const *p = std::get_if<const Tensor *>(&S)) {
+        return aux_contains_points(Z, **p, route, tol);
+    }
+    // 2. a zonotope, or an interval
+    const Zonotope *const *other = std::get_if<const Zonotope *>(&S);
+    const bool held = other != nullptr
+                          ? aux_contains_zonotope(Z, **other, route, tol)
+                          : aux_contains_interval(Z, *std::get<const Interval *>(S), route, tol);
+    // 3. one flag
+    return {held, Z.center()};
+}
+
 bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
@@ -294,8 +289,8 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
     priv_check_finite(S);
     // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
-    // 4. containment
-    return aux_contains_zonotope(*this, S, aux_route(method), tol);
+    // 4. containment, by the method of that name, of the library or an own one
+    return methods::zonotope_contains().call(method, *this, &S, tol);
 }
 
 bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
@@ -312,8 +307,8 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     priv_check_finite(I);
     // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
-    // 4. containment
-    return aux_contains_interval(*this, I, method, tol);
+    // 4. containment, by the method of that name
+    return methods::zonotope_contains().call(method, *this, &I, tol);
 }
 
 Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
@@ -333,8 +328,8 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     if (elem_rank_ == 2) {
         return aux_contains_matrices(*this, p, method, tol);
     }
-    // 5. points of a vector zonotope
-    return aux_contains_points(*this, p, method, tol);
+    // 5. points of a vector zonotope, by the method of that name
+    return methods::zonotope_contains().call(method, *this, &p, tol);
 }
 
 Mask Zonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

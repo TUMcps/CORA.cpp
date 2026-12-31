@@ -21,6 +21,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -215,6 +216,9 @@ void priv_free_rows(std::vector<double> &C, std::vector<double> &d, int64_t h);
 /// Error::not_supported (`single` is the rest of the message) if the center c is a batch.
 void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &c,
                          const char *single);
+
+/// ConZonotope::contains by the exact test, after its checks (contains.cpp).
+Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol);
 
 } // namespace cora::sets
 

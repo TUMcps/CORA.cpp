@@ -116,7 +116,6 @@
   "LevelSet.tighten_domain:type": "one contractor is implemented; the other names of CORA are refused"
  },
  "open": {
-  "ConZonotope.contains:method": "containment",
   "ConZonotope.intersect_strip:method": "state estimation",
   "ConZonotope.mink_diff:method": "enclosure",
   "ConZonotope.unite:method": "enclosure",
@@ -125,12 +124,9 @@
   "Ellipsoid.plus:method": "enclosure",
   "Ellipsoid.zonotope:method": "enclosure",
   "NeurNetContrSys.verify:split": "splitting",
-  "Polytope.contains:method": "containment",
   "Polytope.ellipsoid:method": "enclosure",
   "Polytope.mink_diff:method": "enclosure",
   "Polytope.zonotope:method": "enclosure",
-  "ZonoBundle.contains:method": "containment",
-  "Zonotope.contains:method": "containment",
   "Zonotope.ellipsoid:method": "enclosure",
   "Zonotope.enclose_points:method": "enclosure",
   "Zonotope.intersect:method": "enclosure",

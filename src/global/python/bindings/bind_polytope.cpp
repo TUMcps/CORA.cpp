@@ -148,6 +148,12 @@ py::object aux_contains(const Polytope &P, const py::object &S, const std::strin
     return values(P.contains(point_of(S, "the points"), method, tol));
 }
 
+py::object aux_contains_by(const Polytope &Z, const py::object &S, const py::function &method,
+                           Tol tol) {
+    const auto given = given_method(sets::methods::polytope_contains(), method);
+    return aux_contains(Z, S, kGiven, tol);
+}
+
 /// Polytope `convex_hull` for Python.
 auto aux_convex_hull(const Polytope &P, const py::object &S) {
     if (py::isinstance<ContSet>(S)) {
@@ -351,6 +357,8 @@ void bind_polytope(py::module_ &m) {
         .def("constraints", &aux_constraints, docs::Polytope_constraints)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::Polytope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
+             py::arg("tol") = py::none(), "By a function f(Z, S, tol)")
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Polytope_convex_hull_Polytope)
         .def("distance", &aux_distance, py::arg("S"), docs::Polytope_distance_Polytope)
         .def_static("empty", &Polytope::empty, py::arg("n"), docs::Polytope_empty)

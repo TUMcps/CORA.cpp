@@ -15,12 +15,14 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/con_zonotope/methods.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/spectra_shadow/spectra_shadow.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/python/bindings/bind_methods.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -119,6 +121,12 @@ py::object aux_contains(const ConZonotope &Z, const py::object &S, const std::st
         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
     }
     return values(Z.contains(point_of(S, "the points"), method, tol));
+}
+
+py::object aux_contains_by(const ConZonotope &Z, const py::object &S, const py::function &method,
+                           Tol tol) {
+    const auto given = given_method(sets::methods::con_zonotope_contains(), method);
+    return aux_contains(Z, S, kGiven, tol);
 }
 
 /// ConZonotope `convex_hull` for Python.
@@ -336,6 +344,8 @@ void bind_con_zonotope(py::module_ &m) {
              docs::ConZonotope_con_intersect)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::ConZonotope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
+             py::arg("tol") = py::none(), "By a function f(Z, S, tol)")
         .def("convex_hull", &aux_convex_hull, py::arg("S"), py::arg("method") = "exact:Raghuraman",
              docs::ConZonotope_convex_hull_ConZonotope_string)
         .def("cubic_map", &aux_cubic_map, py::arg("T"), py::arg("ind") = py::none(),

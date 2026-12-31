@@ -1,0 +1,83 @@
+// con_zonotope_contains - the methods of ConZonotope::contains by name
+//
+// A method is given the set, what is asked about (points (..., n), a zonotope or an interval) and
+// the tolerance; it returns one flag per point, or one for a set.
+//
+// Syntax:
+//           table = methods::con_zonotope_contains();
+//
+// Outputs:
+//           table - the methods of the operation, the default first
+//
+// See also: cora/global/methods.h
+
+// Authors:       Claude Sonnet 5.6
+// Written:       30-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORA chooses its methods by fixed strings.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/sets/con_zonotope/methods.h"
+
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_zonotope/private/priv.h"
+#include "sets/cont_set/private/priv_check_flags.h"
+
+#include <string>
+#include <typeinfo>
+#include <variant>
+
+namespace cora::sets::methods {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+using Contains = Methods<Mask(const ConZonotope &, const ConZonotopeOperand &, double)>;
+
+
+/// The exact test of the library: the factors of the points, or of the corners of a set.
+Mask aux_exact(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) {
+    return priv_contains_by(cz, S, tol);
+}
+
+/// Raises if the own method `name` returned no answer that fits the call.
+void aux_check(const std::string &name, const Mask &flags, const ConZonotope &cz,
+               const ConZonotopeOperand &S, const double &tol) {
+    // the box of the set without its constraints
+    priv_check_operand_flags(name, flags, S, Zonotope(cz.c(), cz.generators()).interval(), tol);
+}
+
+/// The table with the methods of the library, the default first.
+Contains &aux_table() {
+    // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see global/registry.h
+    return *new Contains(
+        {typeid(ConZonotope), "ConZonotope", "contains"},
+        {"a containment test: whether the set holds points or another set",
+         "  @cora.register(ConZonotope.contains, \"never\")\n"
+         "  def never(Z, S): return False",
+         "  cora::sets::methods::con_zonotope_contains().add(\"name\", f);"},
+        {{"exact", "linear programs; a set by its corners, up to 12 generators", aux_exact},
+         {"exact:venum", "the same as exact", aux_exact}},
+        aux_check);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Contains &con_zonotope_contains() {
+    // 1. made with the methods of the library on the first call
+    static Contains &table = aux_table();
+    // 2. result
+    return table;
+}
+
+} // namespace cora::sets::methods
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

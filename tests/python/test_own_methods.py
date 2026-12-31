@@ -91,6 +91,30 @@ class TestOwnContractionsAndBounds(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "below the value"):
             P.support_function(d, "upper", lambda S, d: -5.0)
 
+class TestOwnContainment(unittest.TestCase):
+    def test_own_test(self):
+        Z = zonotope([0, 0], [[1, 0], [0, 1]])
+        inner, far = zonotope([0, 0], [[0.5, 0]]), np.array([9.0, 9.0])
+        sets = [Z, cora.sets.ConZonotope(Z), cora.sets.ZonoBundle([Z, Z]), Z.interval().polytope()]
+        for S in sets:
+            name = type(S).__name__
+            # the answer of the own test is taken, for a point, several points and a set
+            self.assertIs(S.contains(np.zeros(2), lambda S, p: False), False)
+            np.testing.assert_array_equal(
+                S.contains(np.zeros((3, 2)), lambda S, p: np.ones(3, bool)), np.ones(3, bool))
+            self.assertIs(S.contains(inner, lambda S, p: True), True)
+            with self.assertRaisesRegex(ValueError, "flag"):
+                S.contains(np.zeros((3, 2)), lambda S, p: True)
+            if name != "Polytope":
+                # said to be inside, but outside the box of the set
+                with self.assertRaisesRegex(ValueError, "box"):
+                    S.contains(far, lambda S, p: True)
+            cora.register(type(S).contains, "py_never")(lambda S, p: False)
+            self.assertIs(S.contains(inner, "py_never"), False)
+            self.assertIn("py_never", cora.choices(f"{name}.contains", "method"))
+            # a built-in test is what it was
+            self.assertTrue(S.contains(np.zeros(2), "exact"))
+
 
 if __name__ == "__main__":
     unittest.main()

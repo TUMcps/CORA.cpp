@@ -141,6 +141,7 @@ class Methods<R(Args...)> {
           registry_(*new Registry<Function>("method", "method", std::move(doc))) {
         places_.emplace_back(&registry_, owners_.front());
         for (const BuiltIn &b : builtins) {
+            builtins_.emplace_back(b.name, b.run);
             registry_.add_built_in(owners_.front(), b.name, b.run,
                                    {b.description, {}, "", "C++", "", ""});
         }
@@ -222,18 +223,23 @@ class Methods<R(Args...)> {
 
     /// Raises Error::wrong_value with all names if there is no method of the name.
     void require(const std::string &name) const {
-        if (given(name) == nullptr) {
+        if (built_in(name) == nullptr && given(name) == nullptr) {
             (void)registry_.find(owner(), name);
         }
     }
 
     /// Whether there is a method of the name.
     bool has(const std::string &name) const {
-        return given(name) != nullptr || registry_.try_find(owner(), name).has_value();
+        return built_in(name) != nullptr || given(name) != nullptr ||
+               registry_.try_find(owner(), name).has_value();
     }
 
     /// Calls the method of the name; an unknown one raises Error::wrong_value with all names.
     R call(const std::string &name, Args... args) const {
+        // a method of the library is never replaced: found without the lock and without a copy
+        if (const Function *f = built_in(name)) {
+            return (*f)(std::forward<Args>(args)...);
+        }
         if (const Function *f = given(name)) {
             return (*f)(std::forward<Args>(args)...);
         }
@@ -247,6 +253,16 @@ class Methods<R(Args...)> {
     }
 
   private:
+    /// The method of the library of the name; null if it is none.
+    const Function *built_in(const std::string &name) const {
+        for (const auto &[known, run] : builtins_) {
+            if (known == name) {
+                return &run;
+            }
+        }
+        return nullptr;
+    }
+
     /// The given function if `name` stands for it in this table, else null.
     const Function *given(const std::string &name) const {
         return name == kGiven && given_slot().first == this
@@ -272,6 +288,8 @@ class Methods<R(Args...)> {
     Check check_;
     /// The names and the functions.
     Registry<Function> &registry_;
+    /// The methods of the library, fixed once the table is made.
+    std::vector<std::pair<std::string, Function>> builtins_;
     /// Where an own method is added: the registry of the argument, and the operation.
     std::vector<std::pair<Registry<Function> *, Owner>> places_;
 };

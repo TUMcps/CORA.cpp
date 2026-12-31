@@ -25,13 +25,22 @@
 
 #include "cora/global/methods.h"
 #include "cora/global/rng.h"
+#include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"
+#include <variant>
 
 namespace cora::sets::methods {
 
 /// The methods of Polytope::reduce: a polytope that contains P, of the size of `order`. Of an own
 /// one the dimension and NaN are checked, not that it contains P.
 Methods<Polytope(const Polytope &P, int order, Rng *rng)> &polytope_reduce();
+
+/// What Polytope::contains is asked about.
+using PolytopeOperand = std::variant<const Tensor *, const ContSet *>;
+
+/// The methods of Polytope::contains. Of an own one only the number of flags is checked.
+Methods<Mask(const Polytope &P, const PolytopeOperand &S, double tol)> &polytope_contains();
 
 } // namespace cora::sets::methods
 

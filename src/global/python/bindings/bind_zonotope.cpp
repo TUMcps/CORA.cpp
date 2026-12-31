@@ -101,6 +101,12 @@ py::object aux_contains(const Zonotope &Z, const py::object &S, const std::strin
     return values(Z.contains(point_of(S, "the points"), method, tol));
 }
 
+py::object aux_contains_by(const Zonotope &Z, const py::object &S, const py::function &method,
+                           Tol tol) {
+    const auto given = given_method(sets::methods::zonotope_contains(), method);
+    return aux_contains(Z, S, kGiven, tol);
+}
+
 /// Zonotope `convex_hull` for Python.
 auto aux_convex_hull(const Zonotope &Z, const py::object &S) {
     if (py::isinstance<Zonotope>(S)) {
@@ -437,6 +443,8 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_constraints_satisfied)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::Zonotope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
+             py::arg("tol") = py::none(), "By a function f(Z, S, tol)")
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Zonotope_convex_hull_Zonotope)
         .def(
             "corners", [](const Zonotope &Z) { return values(Z.corners()); },

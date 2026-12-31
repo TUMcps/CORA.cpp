@@ -27,7 +27,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/methods.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include <variant>
 
 #include <optional>
 #include <string>
@@ -57,6 +60,13 @@ bool reduce_takes_fraction(const std::string &name);
 /// generators. Of an own one the dimension, the number of generators and that it stays in the box
 /// of Z are checked.
 Methods<Zonotope(const Zonotope &Z, double order)> &zonotope_reduce_under_approx();
+
+/// What Zonotope::contains is asked about.
+using ContainsOperand = std::variant<const Tensor *, const Zonotope *, const Interval *>;
+
+/// The methods of Zonotope::contains. Of an own one the number of flags and, where it says yes, the
+/// box are checked, not the answer itself.
+Methods<Mask(const Zonotope &Z, const ContainsOperand &S, double tol)> &zonotope_contains();
 
 } // namespace cora::sets::methods
 

@@ -125,10 +125,12 @@ struct FromPython<sets::Mask> {
     static std::string name() { return "bool or an array of bools"; }
 
     static std::optional<sets::Mask> get(const py::object &result) {
-        const py::object flags = py::isinstance<py::bool_>(result)
-                                     ? py::float_(py::cast<bool>(result) ? 1.0 : 0.0)
-                                     : result;
-        const std::optional<Tensor> t = FromPython<Tensor>::get(flags);
+        std::optional<Tensor> t = as_tensor(result);
+        // a bool of Python or numpy is one flag without an axis
+        if (!t && (py::isinstance<py::bool_>(result) || py::hasattr(result, "dtype"))) {
+            const py::float_ flag(py::cast<bool>(result) ? 1.0 : 0.0);
+            t = point_of(flag, "the result").reshape(Shape{});
+        }
         return t ? std::optional(sets::Mask(*t)) : std::nullopt;
     }
 };
