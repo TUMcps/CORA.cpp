@@ -16,7 +16,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA chooses its methods by fixed strings.
+// CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polytope/contains_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

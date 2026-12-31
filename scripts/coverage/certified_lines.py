@@ -217,6 +217,11 @@ def dump(data):
 def command_measure(root, build, jobs):
     """Runs the lean passes under gcov and writes what they executed; nothing if one of them fails."""
     tests = certificate_tests(root)
+    # a build without libtorch has neither the tests ending in _torch nor the files that they are for
+    if "CORACPP_TORCH:STRING=OFF" in (build / "CMakeCache.txt").read_text(encoding="utf-8"):
+        left_out = [name for name in tests if name.endswith("_torch")]
+        tests = [name for name in tests if name not in left_out]
+        print("certified_lines: no libtorch in this build, left out:", *left_out)
     for counter in build.rglob("*.gcda"):
         counter.unlink()
     with tempfile.TemporaryDirectory() as folder:
