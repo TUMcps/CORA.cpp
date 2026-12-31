@@ -232,7 +232,7 @@ class TensorElements(unittest.TestCase):
                         Interval(c - 1, c + 1, elem_shape=shape))
                 v, u = RNG.normal(size=shape[-1]), RNG.normal(size=shape[-2])
                 for S in sets:
-                    for image, f in ((S @ v, lambda x: x @ v), (u @ S, lambda x: u @ x)):
+                    for image, f in ((S @ v, lambda x, v=v: x @ v), (u @ S, lambda x, u=u: u @ x)):
                         left = f(c).shape[len(batch):]
                         self.assertEqual(tuple(image.elem_shape), left)
                         if isinstance(S, Interval):
