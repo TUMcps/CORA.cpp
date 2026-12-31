@@ -13,7 +13,6 @@ import unittest
 
 import cora
 import numpy as np
-
 from cora.sets import Polytope, Zonotope
 
 
@@ -81,7 +80,10 @@ class TestOwnContractionsAndBounds(unittest.TestCase):
         self.assertEqual(self.S.interval(lambda S: box).sup[0], 9.0)
         # along a direction, and the upper bound that three operations share
         d = np.array([1.0, 0.0])
-        own = lambda S, d: cora.sets.Interval([-7.0], [7.0])
+
+        def own(S, d):
+            return cora.sets.Interval([-7.0], [7.0])
+
         self.assertEqual(float(np.asarray(self.S.support_function(d, "upper", own)).item()), 7.0)
         cora.register(cora.sets.PolyZonotope.support_function, "py_five")(lambda S, d: 5.0)
         P = cora.sets.PolyZonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0]], None, [[1, 0], [0, 1]])
@@ -144,10 +146,10 @@ class TestOwnEnclosures(unittest.TestCase):
         for key, (call, own) in cases.items():
             with self.subTest(key):
                 # a function in place of the name, and registered by a name
-                self.assertIs(type(call(lambda *given: own)), type(own))
+                self.assertIs(type(call(lambda *given, r=own: r)), type(own))
                 cls, operation = key.split(".")
                 cora.register(getattr(getattr(cora.sets, cls), operation), "py_own")(
-                    lambda *given: own)
+                    lambda *given, r=own: r)
                 self.assertIs(type(call("py_own")), type(own))
                 self.assertIn("py_own", cora.choices(key, "method"))
                 # a result of another dimension is refused
@@ -156,7 +158,7 @@ class TestOwnEnclosures(unittest.TestCase):
                          cora.sets.Polytope: cora.sets.Interval([0.0], [1.0]).polytope(),
                          cora.sets.ConZonotope: cora.sets.ConZonotope(zonotope([0]))}[type(own)]
                 with self.assertRaisesRegex(ValueError, "dimension"):
-                    call(lambda *given: wrong)
+                    call(lambda *given, r=wrong: r)
 
     def test_an_enclosure_holds_its_points(self):
         points = np.array([[0.0, 0.0], [2.0, 2.0]])
