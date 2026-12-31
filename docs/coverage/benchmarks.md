@@ -22,18 +22,18 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 8154 | 7967 | 7949 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 393 |
-| NLN | 12 | 8291 | 8094 | 8076 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 483 |
-| AINNCS | 27 | 4140 | 4094 | 4094 | 5 | 15 | 26 | 0 | 0 | 0 | 255 | 449 |
+| AFF | 51 | 8176 | 7989 | 7971 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 393 |
+| NLN | 12 | 8306 | 8109 | 8091 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 483 |
+| AINNCS | 27 | 4151 | 4105 | 4105 | 5 | 15 | 26 | 0 | 0 | 0 | 255 | 449 |
 | VNN-COMP | 79 | 5364 | 5043 | 4778 | 3 | 0 | 318 | 0 | 0 | 0 | 509 | 117 |
 
 ### Lines that are not counted, by kind
 
 | category | bindings | errors | messages | options | output | plumbing | registries | settings | tensor-backends | test-records | threads | untagged |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 0 | 113 | 215 | 260 | 592 | 124 | 86 | 63 | 1254 | 0 | 91 | 69 |
-| NLN | 0 | 151 | 215 | 251 | 578 | 161 | 86 | 63 | 1375 | 0 | 31 | 113 |
-| AINNCS | 0 | 87 | 218 | 93 | 577 | 82 | 91 | 68 | 1268 | 0 | 72 | 0 |
+| AFF | 0 | 113 | 221 | 260 | 592 | 124 | 86 | 65 | 1254 | 0 | 91 | 70 |
+| NLN | 0 | 151 | 221 | 251 | 578 | 161 | 86 | 65 | 1375 | 0 | 31 | 114 |
+| AINNCS | 0 | 87 | 224 | 93 | 577 | 82 | 91 | 70 | 1268 | 0 | 72 | 1 |
 | VNN-COMP | 4096 | 55 | 242 | 287 | 449 | 0 | 180 | 28 | 741 | 27 | 17 | 131 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
@@ -280,6 +280,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/json/parse.cpp`: 49 instances
 - `src/global/lazy_rank.h`: 7 instances
 - `src/global/linprog_check.cpp`: 90 instances
+- `src/global/linprog_solver.cpp`: 29 instances
 - `src/global/message.cpp`: 4 instances
 - `src/global/nearest_interval.cpp`: 31 instances
 - `src/global/nearest_interval.h`: 4 instances
