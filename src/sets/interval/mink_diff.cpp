@@ -26,9 +26,9 @@
 //
 // See also: minus, plus
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -129,14 +129,17 @@ Interval Interval::mink_diff(const Interval &S) const {
     return aux_box_or_empty(*this, inf_ - S.inf(), sup_ - S.sup());
 }
 
-Interval Interval::mink_diff(const Tensor &p) const {
+Interval Interval::mink_diff(const Tensor &point) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, elem_rank_, p);
+        aux_check_inputs(*this, elem_rank_, broadcast_operand(point));
     }
 
-    // 1. minus the point
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. minus the point
     return minus(p);
 }
 

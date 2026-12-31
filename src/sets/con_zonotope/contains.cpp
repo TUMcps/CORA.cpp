@@ -43,7 +43,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   28-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -251,18 +251,21 @@ Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &
     return {aux_contains_points(cz, Z.compact().corners().matrix_transpose(), tol), cz.c()};
 }
 
-Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask ConZonotope::contains(const Tensor &points, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, tol_arg, c_, p, method);
+        aux_check_inputs(*this, tol_arg, c_, flattened(points), method);
     }
 
-    // 1. the tolerance, of finite data only
+    // 1. points with the axes of the elements
+    const Tensor p = flattened(points);
+
+    // 2. the tolerance, of finite data only
     const double tol =
         tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, p), tol_arg, {c_, generators()});
 
-    // 2. by the method of that name, of the library or an own one
+    // 3. by the method of that name, of the library or an own one
     return methods::con_zonotope_contains().call(method, *this, &p, tol);
 }
 

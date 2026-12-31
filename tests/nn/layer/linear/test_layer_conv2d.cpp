@@ -5,11 +5,11 @@
 // every backend. A gather moves and zeroes entries. A network of convolutions evaluates at points
 // as the same network of dense layers, its batched zonotopes in verify are those of the dense one
 // up to rounding, and verify gives the same verdicts. A zonotope or a polynomial zonotope through
-// such a layer is refused (evaluate takes matrices), at every order.
+// such a layer is that through its matrix, at every order.
 
-// Authors:       Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       22-November-2026
-// Last update:   24-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -359,28 +359,33 @@ void networks(const std::string &b) {
     }
 }
 
-/// A set through a convolution or a gather is refused, in every form of evaluate.
-void sets_are_refused(const std::string &b) {
+/// A set through a convolution or a gather is that through its matrix, in every form of evaluate.
+void sets_are_those_of_the_matrix(const std::string &b) {
     const Tensor zero = Tensor::zeros({2}), eye = Tensor::eye(2);
     const sets::Zonotope Z(zero, eye);
     const sets::PolyZonotope P(zero, eye, Tensor::zeros({0, 2}), {{1, 0}, {0, 1}}, {1, 2});
-    const std::vector<std::pair<std::string, NeuralNetwork>> networks{
-        {": a gather", NeuralNetwork({Gather({1, 0}, 2, zero), ReLU()})},
-        {": a convolution",
-         NeuralNetwork({Conv2d(Tensor::ones({1, 1, 1, 1}), zero, {1, 1, 2}), ReLU()})}};
-    for (const auto &[name, nn] : networks) {
-        // order 1 and order 2
+    const std::vector<std::pair<std::string, Layer>> layers{
+        {": a gather", Gather({1, 0}, 2, zero)},
+        {": a convolution", Conv2d(Tensor::ones({1, 1, 1, 1}) * 2.0, zero, {1, 1, 2})}};
+    for (const auto &[name, layer] : layers) {
+        const NeuralNetwork nn({layer, ReLU()});
+        const NeuralNetwork dense({Linear(layer.dense(), layer.b), ReLU()});
+        // order 1, and order 2 by regression
         for (const int order : {1, 2}) {
             NnOptions options;
             options.orders = {{order}};
-            const auto refuses = [&](const auto &call, const std::string &what) {
-                check(test::raises(call, Error::not_supported, "is a convolution or a gather"),
-                      b + name + " refuses " + what);
-            };
-            refuses([&] { nn.evaluate(Z, options); }, "a zonotope");
-            refuses([&] { nn.evaluate(P, options); }, "a polynomial zonotope");
-            refuses([&] { nn.evaluate_with_input(Z, options); }, "the pairs of a zonotope");
-            refuses([&] { nn.approx_errors(P, options); }, "the errors");
+            options.poly_method = order == 1 ? PolyMethod::singh : PolyMethod::regression;
+            check(test::close(nn.evaluate(Z, options).generators(),
+                              dense.evaluate(Z, options).generators()),
+                  b + name + " maps a zonotope");
+            check(test::close(nn.evaluate(P, options).generators(),
+                              dense.evaluate(P, options).generators()),
+                  b + name + " maps a polynomial zonotope");
+            check(test::close(nn.evaluate_with_input(Z, options).center(),
+                              dense.evaluate_with_input(Z, options).center()),
+                  b + name + " maps the pairs of a zonotope");
+            check(nn.approx_errors(P, options) == dense.approx_errors(P, options),
+                  b + name + " has the errors");
         }
     }
 }
@@ -396,13 +401,13 @@ int main() {
         transposed_and_reshape(b);
         native(b);
         networks(b);
-        sets_are_refused(b);
+        sets_are_those_of_the_matrix(b);
     });
     // the same with the checks off
     {
         ChecksScope off(false);
         layers("checks off");
-        sets_are_refused("checks off");
+        sets_are_those_of_the_matrix("checks off");
     }
     return test::finish("neuralNetwork convolutions");
 }

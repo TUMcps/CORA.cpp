@@ -29,9 +29,9 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -46,6 +46,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "sets/con_zonotope/private/priv.h"
@@ -155,9 +156,10 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
     // 5. its radius reaches both ends, as in Interval::zonotope
     const Tensor radius = (ranges.sup() - middle).maximum(middle - ranges.inf());
     // 6. the factors x = middle + diag(radius) y in the generators and in the rows
-    return {(c_.expand_dims(-1) + s.G.matmul(middle.expand_dims(-1))).squeeze(-1),
-            s.G.multiply(radius.expand_dims(0)).matrix_transpose(),
-            s.F.rescale_cols(middle, radius)};
+    ConZonotope scaled((c_.expand_dims(-1) + s.G.matmul(middle.expand_dims(-1))).squeeze(-1),
+                       s.G.multiply(radius.expand_dims(0)).matrix_transpose(),
+                       s.F.rescale_cols(middle, radius));
+    return with_shape_of(std::move(scaled), *this);
 }
 
 } // namespace cora::sets

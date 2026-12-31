@@ -54,6 +54,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_flat.h"
 
 #include <cstdlib>
 #include <string>
@@ -108,6 +109,15 @@ Interval::Interval(Tensor inf, Tensor sup) : Interval(std::move(inf), std::move(
 Interval Interval::matrix(Tensor inf, Tensor sup) {
     // 1. the matrix
     return {std::move(inf), std::move(sup), 2, {}};
+}
+
+Interval Interval::tensor(const Tensor &inf, const Tensor &sup, const Shape &shape) {
+    // 1. matrices have an algebra of their own
+    if (shape.size() == 2) {
+        return matrix(inf, sup);
+    }
+    // 2. the vectors of the entries, which remember the shape
+    return with_tensor_shape(Interval(priv_flat(inf, shape), priv_flat(sup, shape)), shape);
 }
 
 Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)

@@ -20,9 +20,9 @@
 //        uncertain parameters and inputs", 46th IEEE CDC, 2007, pp. 726-732, Thm. 4 (the
 //        interval matrix times a zonotope).
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -33,10 +33,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_shaped_product.h"
 
 #include <cstdint>
 #include <string>
@@ -47,10 +49,30 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Tensors -----------------------------------------------------------------------------------------
+
+/// M X, or X M, for every element X of a zonotope of tensors.
+Zonotope aux_shaped(const Zonotope &Z, const Tensor &M, bool right) {
+    const auto [c, shape] = priv_shaped_product(Z, M, Z.center(), false, right);
+    const Tensor G = priv_shaped_product(Z, M, Z.generators(), true, right).first;
+    return with_tensor_shape(Zonotope(c, G), shape);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
+
+/// Raises for a matrix zonotope.
+void aux_require_vectors(int64_t elem_rank) {
+    if (elem_rank == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
+}
 
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, const Tensor &M) {
+    if (self.tensor_elements()) {
+        return priv_check_shaped_product(self, M, false);
+    }
     const int64_t inner = elem_rank == 1 ? self.dim() : c.size(-2);
     if (!(M.shape().size() >= 2 && M.shape().back() == inner)) {
         CORA_FAIL(Error::dimension_mismatch,
@@ -64,7 +86,10 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, 
 }
 
 /// Raises if the inputs of Zonotope::matmul_right are wrong.
-void aux_check_inputs(const Tensor &M, const Tensor &c, int64_t elem_rank) {
+void aux_check_inputs(const Tensor &M, const Zonotope &self, const Tensor &c, int64_t elem_rank) {
+    if (self.tensor_elements()) {
+        return priv_check_shaped_product(self, M, true);
+    }
     if (!(M.shape().size() >= 2 && M.size(-2) == c.size(-1) && elem_rank <= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "the matrix needs " + std::to_string(c.size(-1)) +
@@ -101,9 +126,13 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     if (elem_rank_ == 2) {
         return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
     }
-    // 2. center and generators mapped
+    // 2. tensors: M X for every element X, as NumPy's matmul
+    if (tensor_elements()) {
+        return aux_shaped(*this, M, false);
+    }
+    // 3. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
-    // 3. zonotope
+    // 4. zonotope
     return {std::move(c), std::move(G)};
 }
 
@@ -111,16 +140,20 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(M, c_, elem_rank_);
+        aux_check_inputs(M, *this, c_, elem_rank_);
     }
 
     // 1. matrix zonotope: X M for every matrix X
     if (elem_rank_ == 2) {
         return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
     }
-    // 2. x M = M' x for every point x
+    // 2. tensors: X M for every element X
+    if (tensor_elements()) {
+        return aux_shaped(*this, M, true);
+    }
+    // 3. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
-    // 3. zonotope
+    // 4. zonotope
     return {std::move(c), std::move(G)};
 }
 
@@ -138,6 +171,41 @@ Zonotope Zonotope::linear_map(const Interval &I) const {
 }
 
 Set Zonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
+
+// diag(v) * Z and -Z scale the entries of tensors: no matrix, which would map the elements
+Set Zonotope::times_impl(const Tensor &factor) const {
+    // 1. a matrix zonotope is refused
+    aux_require_vectors(elem_rank_);
+
+    // 2. vectors by the map of the diagonal matrix
+    if (!tensor_elements()) {
+        return ContSet::times_impl(factor);
+    }
+    // 3. one number for every entry, or one number each
+    const Tensor c = c_.multiply(factor);
+    const Tensor G = G_.multiply(factor.ndim() > 1 ? factor.expand_dims(-2) : factor);
+    // 4. the set
+    return with_shape_of(Zonotope(c, G, elem_rank_), *this);
+}
+
+Set Zonotope::enlarge_impl(const Tensor &factor) const {
+    // 1. a matrix zonotope is refused
+    aux_require_vectors(elem_rank_);
+
+    // 2. the generic enlargement about the center
+    return ContSet::enlarge_impl(factor);
+}
+
+Set Zonotope::uminus_impl() const {
+    // 1. vectors by the map of -I
+    if (!tensor_elements()) {
+        return ContSet::uminus_impl();
+    }
+    // 2. center and generators negated
+    return -*this;
+}
+
+Set Zonotope::vectors_impl() const { return with_tensor_shape(*this, {}); }
 
 } // namespace cora::sets
 

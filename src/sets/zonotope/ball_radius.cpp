@@ -14,9 +14,9 @@
 //
 // See also: generator_length, interval, norm
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      03-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff
@@ -24,11 +24,29 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <cstdint>
+#include <string>
+
 namespace cora::sets {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises for a matrix zonotope.
+void aux_check_vectors(int64_t elem_rank) {
+    if (elem_rank == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +54,9 @@ namespace cora::sets {
 Tensor Zonotope::ball_radius() const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_vectors(elem_rank_);
+    }
 
     // 1. the generators' total length bounds the radius
     const Tensor lengths = G_.vector_norm(Tensor::Norm::two, -1).sum(-1);

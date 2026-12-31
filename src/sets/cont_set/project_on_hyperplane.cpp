@@ -20,9 +20,9 @@
 //
 // See also: linear_map, minus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -71,29 +71,32 @@ void aux_require_normal(const Tensor &length) {
 
 // ===========================================  MAIN  =========================================== //
 
-Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
+Set ContSet::project_on_hyperplane(const Tensor &normal, const Tensor &d) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, c, d);
+        aux_check_inputs(*this, broadcast_operand(normal), d);
     }
 
-    // 1. the normal as a column, the offset as (..., 1, 1), for the products below
+    // 1. a normal with the axes of the elements
+    const Tensor c = broadcast_operand(normal);
+
+    // 2. the normal as a column, the offset as (..., 1, 1), for the products below
     const Tensor column = c.expand_dims(-1), at = d.reshape({1, 1});
-    // 2. length of the normal
+    // 3. length of the normal
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);
-    // 3. the normal must not be zero
+    // 4. the normal must not be zero
     aux_require_normal(length);
 
-    // 4. the constraint with a unit normal, as normalizeConstraints
+    // 5. the constraint with a unit normal, as normalizeConstraints
     const Tensor unit = column.divide(length), offset = at.divide(length);
-    // 5. the projection matrix
+    // 6. the projection matrix
     const Tensor A = unit.eye_like(dim()) - unit.matmul(unit.matrix_transpose());
-    // 6. the class checks the rest
+    // 7. the class checks the rest
     checks.hand_over();
 
-    // 7. the class operation
-    return linear_map_impl(A)->translate_impl(unit.multiply(offset).squeeze(-1));
+    // 8. the class operation
+    return map_of_entries(A)->translate_impl(unit.multiply(offset).squeeze(-1));
 }
 
 } // namespace cora::sets

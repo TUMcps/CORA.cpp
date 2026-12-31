@@ -23,9 +23,9 @@
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -77,14 +77,17 @@ ZonotopeNorm aux_solve(const Zonotope &Z, const Tensor &p) {
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor Zonotope::zonotope_norm(const Tensor &p) const {
+Tensor Zonotope::zonotope_norm(const Tensor &point) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p);
+        aux_check_inputs(*this, broadcast_operand(point));
     }
 
-    // 1. norm: the optimum of the program
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. norm: the optimum of the program
     return Tensor::like(G_, {aux_solve(*this, p).value}, {});
 }
 

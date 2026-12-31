@@ -38,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -55,6 +55,7 @@
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 #include "global/format.h"
 
 #include <cstdint>
@@ -100,16 +101,22 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
         aux_check_inputs(*this, X, U, u, time_step, taylor_terms);
         priv_require_no_disturbance(*this);
     }
-    // 1. the powers of A, shared by the solutions
+
+    // 1. sets of tensors enter as sets of vectors
+    if (X.tensor_elements() || U.tensor_elements()) {
+        return one_step(priv_vector(X), priv_vector(U), u, time_step, taylor_terms);
+    }
+
+    // 2. the powers of A, shared by the solutions
     TaylorLinSys taylor(A());
-    // 2. the input set around 0, its center and the offset c part of the constant input
+    // 3. the input set around 0, its center and the offset c part of the constant input
     const CenteredInput in = priv_center_input(U, c_ ? u + *c_ : u);
-    // 3. the constant input as a point set
+    // 4. the constant input as a point set
     const Zonotope point(*in.u, u.zeros_like({0, dim()}));
-    // 4. the step on the one block
+    // 5. the step on the one block
     BlockStep s = priv_one_step(*this, taylor, priv_one_block(dim()), X, *in.U, point, time_step,
                                 taylor_terms);
-    // 5. the parts of the step
+    // 6. the parts of the step
     return {s.time_point[0],
             s.time_interval[0],
             s.homogeneous_time_point[0],

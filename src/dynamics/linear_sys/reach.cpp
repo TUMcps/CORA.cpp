@@ -80,7 +80,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   23-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -102,6 +102,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 
 #include <functional>
 #include <utility>
@@ -145,7 +146,12 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the reachable sets, computed by the algorithm
+    // 1. sets of tensors enter as sets of vectors
+    if (const auto flat = priv_vectors(problem)) {
+        return reach(*flat, alg);
+    }
+
+    // 2. the reachable sets, computed by the algorithm
     return aux_run(*this, problem, alg);
 }
 
@@ -158,7 +164,12 @@ ReachSet<PolyZonotope> LinearSys::reach(const ReachProblem<PolyZonotope> &proble
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the reachable polynomial zonotopes, computed by the algorithm
+    // 1. sets of tensors enter as sets of vectors
+    if (const auto flat = priv_vectors(problem)) {
+        return reach(*flat, alg);
+    }
+
+    // 2. the reachable polynomial zonotopes, computed by the algorithm
     return aux_run(*this, problem, alg);
 }
 
@@ -170,17 +181,22 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::ReachOf<Li
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the canonical system and problem, as for the call above; the steps refer to them
+    // 1. sets of tensors enter as sets of vectors
+    if (const auto flat = priv_vectors(problem)) {
+        return reach(*flat, alg, on_time_interval);
+    }
+
+    // 2. the canonical system and problem, as for the call above; the steps refer to them
     const auto canonical = priv_canonical_problem(*this, problem);
-    // 2. the steps of the algorithm, and the step size that the result records
+    // 3. the steps of the algorithm, and the step size that the result records
     alg::Steps<> steps =
         canonical ? alg.start(canonical->sys, canonical->problem) : alg.start(*this, problem);
     ReachSet<> R;
     R.time_step = steps.time_step();
-    // 3. each set over a step handed on, none stored
+    // 4. each set over a step handed on, none stored
     alg::for_each_step(std::move(steps),
                        [&](const alg::Step<> &step) { on_time_interval(*step.time_interval); });
-    // 4. the step size only
+    // 5. the step size only
     return R;
 }
 

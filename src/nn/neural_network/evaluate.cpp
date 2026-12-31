@@ -50,7 +50,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   24-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
@@ -77,9 +77,11 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "nn/neural_network/private/priv_check_elements.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_outward.h"
 
@@ -378,6 +380,16 @@ bool aux_is_poly_layer(Activation activation, const std::vector<int> &orders,
            *std::max_element(orders.begin(), orders.end()) > 1;
 }
 
+/// The linear map of a layer on the columns of M (in, h): its matrix, or a convolution and a gather
+/// on the columns as a batch of inputs, never as a matrix.
+Tensor aux_map(const Layer &layer, const Tensor &M) {
+    if (!layer.plan) {
+        return layer.W.matmul(M);
+    }
+    return M.shape()[1] == 0 ? M.zeros_like({layer.outputs(), 0})
+                             : layer.rows(M.matrix_transpose()).matrix_transpose();
+}
+
 /// The layers of the network on the rows: an exact map, then the line and the error of the
 /// activation. keep_zero keeps the (zero) generator of a neuron without error. errors, if given,
 /// receives per layer the radius of each neuron's error (empty for the identity).
@@ -385,22 +397,17 @@ Rows aux_layers(const std::vector<Layer> &layers, const std::vector<Activation> 
                 Rows r, bool errors_in_gi, bool keep_zero, const NnOptions &options,
                 std::vector<std::vector<double>> *errors = nullptr) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
-        // a set goes through a chain of matrices only (a convolution, a graph: points or verify)
-        if (layers[k].plan) {
-            CORA_FAIL(Error::not_supported,
-                      "layer " + std::to_string(k) +
-                          " is a convolution or a gather; sets take matrices (Layer::dense)");
-        }
+        // a set goes through a chain only (a graph: points or verify)
         if (layers[k].source != int64_t(k) - 1 || !layers[k].residuals.empty()) {
             CORA_FAIL(Error::not_supported,
                       "layer " + std::to_string(k) +
                           " reads another layer than the one before; sets take a chain");
         }
-        r.c = layers[k].W.matmul(r.c) + layers[k].b.expand_dims(-1);
-        r.G = layers[k].W.matmul(r.G);
-        r.GI = layers[k].W.matmul(r.GI);
+        r.c = aux_map(layers[k], r.c) + layers[k].b.expand_dims(-1);
+        r.G = aux_map(layers[k], r.G);
+        r.GI = aux_map(layers[k], r.GI);
         // a layer of order k goes neuron by neuron on tracked rows
-        const std::vector<int> orders = aux_orders(options, k, layers[k].W.shape()[0]);
+        const std::vector<int> orders = aux_orders(options, k, layers[k].outputs());
         if (r.track && aux_is_poly_layer(activations[k], orders, options)) {
             std::vector<double> d;
             priv_layer_poly(r, activations[k], orders, errors_in_gi, options, &d);
@@ -526,6 +533,7 @@ void aux_check_inputs(const NeuralNetwork &self, const Zonotope &X, const NnOpti
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
+    priv_check_elements(X, self.input_shape());
     if (!(options.poly_method == PolyMethod::singh ||
           options.poly_method == PolyMethod::regression)) {
         CORA_FAIL(Error::not_supported,
@@ -795,6 +803,10 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
         priv_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
     // 3. the output set
+    if (const Shape out = pairs_.layers.back().shape(true); out.size() > 1) {
+        return with_tensor_shape(Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose()), out);
+    }
+    // 4. of vectors
     return Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose());
 }
 

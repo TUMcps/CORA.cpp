@@ -22,9 +22,9 @@
 //
 // See also: project, linear_map, Interval::project_high_dim
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -112,7 +112,7 @@ Set ContSet::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) 
         selection[proj[j] * n + j] = 1.0;
     }
     // 4. the class operation
-    return linear_map_impl(Tensor::like(center_impl(), selection, {N, n}));
+    return map_of_entries(Tensor::like(center_impl(), selection, {N, n}));
 }
 
 } // namespace cora::sets

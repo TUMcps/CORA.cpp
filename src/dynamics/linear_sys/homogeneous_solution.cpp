@@ -24,9 +24,9 @@
 //
 // See also: affine_solution, one_step, correction_matrix_state
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -40,6 +40,7 @@
 #include "dynamics/linear_sys/private/priv_block.h"
 #include "dynamics/linear_sys/private/priv_steps.h"
 #include "dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "dynamics/linear_sys/private/priv_vectors.h"
 
 using namespace cora::sets;
 
@@ -56,16 +57,21 @@ HomogeneousSolution LinearSys::homogeneous_solution(const Zonotope &X, double ti
         validate_step(X, time_step, taylor_terms);
     }
 
-    // 1. the powers of A
+    // 1. sets of tensors enter as sets of vectors
+    if (X.tensor_elements()) {
+        return homogeneous_solution(priv_vector(X), time_step, taylor_terms);
+    }
+
+    // 2. the powers of A
     TaylorLinSys taylor(A());
-    // 2. the whole state is one block
+    // 3. the whole state is one block
     const BlockSets Xb{X};
-    // 3. the solution of the homogeneous part
+    // 4. the solution of the homogeneous part
     BlockHomogeneous H =
         priv_homogeneous(*this, taylor, priv_one_block(dim()), Xb, time_step, taylor_terms);
-    // 4. the enclosure of the step with the curvature
+    // 5. the enclosure of the step with the curvature
     const BlockSets Hti = priv_homogeneous_interval(Xb, H.time_point, H.state_curvature);
-    // 5. the solution parts
+    // 6. the solution parts
     return {H.time_point[0], Hti[0], H.state_curvature[0]};
 }
 

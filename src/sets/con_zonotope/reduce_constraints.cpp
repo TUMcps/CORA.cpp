@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -41,6 +41,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "sets/con_zonotope/private/priv.h"
 #include "sets/con_zonotope/private/priv_held.h"
 
@@ -284,7 +285,11 @@ ConZonotope ConZonotope::reduce_constraints(std::optional<int64_t> nr_con) const
     // 1. the reduced set
     ConZonotope cz = aux_reduced(*this, nr_con);
     // 2. checked: it is proved to hold this one
-    return linprog_checked() ? aux_checked(*this, std::move(cz), nr_con) : cz;
+    if (linprog_checked()) {
+        cz = aux_checked(*this, std::move(cz), nr_con);
+    }
+    // 3. with the shape of the elements
+    return with_shape_of(std::move(cz), *this);
 }
 
 } // namespace cora::sets

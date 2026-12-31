@@ -20,9 +20,9 @@
 //
 // See also: minus, linear_map, Interval::enlarge
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -60,17 +60,20 @@ void aux_check_inputs(const ContSet &self, const Tensor &factor) {
 
 // ===========================================  MAIN  =========================================== //
 
-Set ContSet::enlarge(const Tensor &factor) const {
+Set ContSet::enlarge(const Tensor &f) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, factor);
+        aux_check_inputs(*this, broadcast_operand(f));
     }
 
-    // 1. the class checks the rest
+    // 1. factors with the axes of the elements
+    const Tensor factor = broadcast_operand(f);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the class operation
+    // 3. the class operation
     return enlarge_impl(factor);
 }
 
@@ -88,10 +91,14 @@ Set ContSet::enlarge(double factor) const {
 Set ContSet::enlarge_impl(const Tensor &factor) const {
     // 1. the center
     const Tensor c = center_impl();
-    // 2. S = S - c; S = S .* factor; S = S + c
+    // 2. tensors: the factors on the entries, which keeps the shape
+    if (tensor_elements()) {
+        return minus(c)->times_impl(c.ones_like().multiply(factor))->translate_impl(c);
+    }
+    // 3. S = S - c; S = S .* factor; S = S + c
     const Tensor scale = c.ones_like().multiply(factor).expand_dims(-1).diag();
 
-    // 3. the scaled set
+    // 4. the scaled set
     return minus(c)->linear_map_impl(scale)->translate_impl(c);
 }
 

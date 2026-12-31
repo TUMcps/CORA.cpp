@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -233,24 +233,30 @@ py::object aux_support_vector_factors(const SupportVector &best) {
     return best.factors ? py::object(values(*best.factors)) : py::none();
 }
 
+/// Points of the set in the shape of its elements; points of a set of vectors are handed over as
+/// they are, so the caller may write them.
+py::object aux_in_shape(const ContSet &S, Tensor x) {
+    return values(S.tensor_elements() ? S.shaped(x) : std::move(x));
+}
+
 /// ContSet `rand_point` for Python: a number of points, or "all" extreme ones.
 auto aux_cont_set_rand_point(const ContSet &S,
                              const std::variant<int64_t, std::string> &num_samples,
                              const std::optional<std::string> &type,
                              std::optional<std::reference_wrapper<cora::Rng>> rng) {
     if (const auto *all = std::get_if<std::string>(&num_samples)) {
-        return values(S.rand_point(*all, type.value_or("extreme")));
+        return aux_in_shape(S, S.rand_point(*all, type.value_or("extreme")));
     }
     cora::Rng fresh(kSeed);
-    return values(S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
-                               rng ? rng->get() : fresh));
+    return aux_in_shape(S, S.rand_point(std::get<int64_t>(num_samples), type.value_or("standard"),
+                                        rng ? rng->get() : fresh));
 }
 
 /// ContSet `rand_point_gaussian` for Python.
 auto aux_cont_set_rand_point_gaussian(const ContSet &S, int64_t num_samples, double probability,
                                       std::optional<std::reference_wrapper<cora::Rng>> rng) {
-    return values(rng ? S.rand_point_gaussian(num_samples, probability, rng->get())
-                      : S.rand_point_gaussian(num_samples, probability));
+    return aux_in_shape(S, rng ? S.rand_point_gaussian(num_samples, probability, rng->get())
+                               : S.rand_point_gaussian(num_samples, probability));
 }
 
 /// ContSet `representsa_as` for Python: None if the set is not of the kind.
@@ -305,6 +311,12 @@ auto aux_cont_set_enlarge(const ContSet &S, const py::object &factor) {
 /// ContSet `minus` for Python.
 auto aux_cont_set_minus(const ContSet &S, const py::object &p) {
     return object_of(S.minus(point_of(p, "the vector")));
+}
+
+/// ContSet `elem_shape` for Python: (n) for vectors.
+auto aux_cont_set_elem_shape(const ContSet &S) {
+    const Shape shape = S.tensor_elements() ? S.tensor_shape() : Shape{S.dim()};
+    return std::vector<int64_t>(shape.begin(), shape.end());
 }
 
 /// ContSet `times` for Python.
@@ -451,7 +463,8 @@ void bind_cont_set(py::module_ &m) {
     cls.def(py::init<>())
         .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
-            "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
+            "center", [](const ContSet &S) { return aux_in_shape(S, S.center()); },
+            docs::ContSet_center)
         .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
         .def("support_function", &aux_cont_set_support_function, py::arg("d"),
              py::arg("type") = "upper", docs::ContSet_support_function)
@@ -460,6 +473,7 @@ void bind_cont_set(py::module_ &m) {
         .def("support_vector", &aux_cont_set_support_vector, py::arg("d"),
              py::arg("type") = "upper", docs::ContSet_support_vector)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
+        .def_property_readonly("elem_shape", &aux_cont_set_elem_shape, docs::ContSet_tensor_shape)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = py::none(), py::arg("rng") = py::none(),
              docs::ContSet_rand_point_int64t_string_Rng)

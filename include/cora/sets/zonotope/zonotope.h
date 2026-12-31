@@ -46,9 +46,9 @@
 //
 // See also: cora/sets/cont_set/cont_set.h, cora/sets/interval/interval.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   22-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -138,6 +138,11 @@ class Zonotope : public ContSet {
     /// The matrix zonotope {C + sum_i b_i G_i | |b|_inf <= 1} of the center C (batch..., r, c) and
     /// the generators G (batch..., h, r, c).
     static Zonotope matrix(Tensor C, Tensor G);
+
+    /// The zonotope of tensors of the shape (elem...), such as images (3, H, W): C (batch...,
+    /// elem...), G (batch..., h, elem...). It is the zonotope of the vectors and remembers the
+    /// shape (ContSet::tensor_shape); of the rank 2 it is a matrix zonotope.
+    static Zonotope tensor(const Tensor &C, const Tensor &G, const Shape &shape);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -750,6 +755,10 @@ class Zonotope : public ContSet {
     Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
+    Set times_impl(const Tensor &factor) const override;
+    Set enlarge_impl(const Tensor &factor) const override;
+    Set uminus_impl() const override;
+    Set vectors_impl() const override;
     Set reduce_impl(int order) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
@@ -760,6 +769,13 @@ class Zonotope : public ContSet {
     // Private -------------------------------------------------------------------------------------
 
     // the zonotope of the given element rank, and the operators that keep it
+    /// plus of two sets of which one holds tensors (ContSet::tensor_shape).
+    Zonotope sum_of_tensors(const Zonotope &Z2) const;
+    Zonotope sum_of_tensors(const Interval &I) const;
+
+    /// plus of a point to a set of tensors.
+    Zonotope shifted_tensors(const Tensor &p) const;
+
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);

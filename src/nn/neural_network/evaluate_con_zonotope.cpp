@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       23-November-2026
-// Last update:   25-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -51,7 +51,9 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "global/blocks.h"
+#include "nn/neural_network/private/priv_check_elements.h"
 
 #include <algorithm>
 #include <cmath>
@@ -229,8 +231,24 @@ bool aux_star(const ConZonotope &X, Star &S) {
 
 // The layers --------------------------------------------------------------------------------------
 
+/// A convolution or a gather on the center and on the columns of G as a batch of inputs.
+Star aux_planned(const Layer &L, const Star &S) {
+    Star R = S;
+    R.n = std::size_t(L.outputs());
+    const int64_t n = int64_t(S.n), k = int64_t(S.k);
+    R.c = (L.rows(Tensor::like(L.b, S.c, {1, n})).squeeze(0) + L.b).data();
+    R.G = k == 0
+              ? std::vector<double>{}
+              : L.rows(Tensor::like(L.b, S.G, {n, k}).matrix_transpose()).matrix_transpose().data();
+    aux_check_finite({&R.c, &R.G});
+    return R;
+}
+
 /// A linear layer: c = W c + b, G = W G.
 Star aux_affine(const Layer &L, const Star &S) {
+    if (L.plan) {
+        return aux_planned(L, S);
+    }
     const std::vector<double> W = L.dense().data(), b = L.b.data();
     Star R = S;
     R.n = b.size();
@@ -424,6 +442,7 @@ void aux_check_inputs(const NeuralNetwork &self, const ConZonotope &X,
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
+    priv_check_elements(X, self.input_shape());
     if (!(X.c().ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("a constrained zonotope takes a single set"));
     }
@@ -472,7 +491,7 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
         }
     }
     // 4. the image of the star set
-    return aux_con_zonotope(S, X.c());
+    return with_tensor_shape(aux_con_zonotope(S, X.c()), pairs_.layers.back().shape(true));
 }
 
 } // namespace cora::nn

@@ -42,9 +42,9 @@
 //
 // See also: cora/sets/cont_set/cont_set.h, cora/sets/zonotope/zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -102,6 +102,11 @@ class Interval : public ContSet {
 
     /// The interval matrix of the bounds inf <= sup, (batch..., r, c).
     static Interval matrix(Tensor inf, Tensor sup);
+
+    /// The interval of tensors of the shape (elem...), such as images (3, H, W), with the bounds
+    /// (batch..., elem...). It is the interval of the vectors of their entries and remembers the
+    /// shape (ContSet::tensor_shape); of the rank 2 it is an interval matrix.
+    static Interval tensor(const Tensor &inf, const Tensor &sup, const Shape &shape);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -649,6 +654,7 @@ class Interval : public ContSet {
     // The generic ContSet operations, which an interval answers by its own (defined beside them).
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
+    Set vectors_impl() const override;
     Set reduce_impl(int order) const override;
     // maps, translations and scalings
     Set linear_map_impl(const Tensor &M) const override;
@@ -679,6 +685,13 @@ class Interval : public ContSet {
 
     /// The interval of new bounds of the shape of this one's: its element rank and empty members.
     Interval with(Tensor inf, Tensor sup) const;
+
+    /// The interval with the bounds broadcast to elements of the shape `full` (broadcast_elements).
+    Interval broadcast_to_elements(const Shape &full) const;
+
+    /// The interval of the bounds of an operation on this one and I2, with the empty members and
+    /// the shape of the elements of both.
+    Interval of_both(const Interval &I2, Tensor inf, Tensor sup) const;
 
     /// The bounds as matrices: an interval (..., n) is the column (..., n, 1).
     Tensor inf_matrix() const { return elem_rank_ == 1 ? inf_.expand_dims(-1) : inf_; }

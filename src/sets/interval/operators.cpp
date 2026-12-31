@@ -17,13 +17,16 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // The shift and the scaling keep the shape and the empty members.
-Interval operator+(const Interval &I, const Tensor &v) { return I.with(I.inf_ + v, I.sup_ + v); }
+Interval operator+(const Interval &I, const Tensor &v) {
+    const Tensor p = I.broadcast_operand(v); // a point with the axes of the elements
+    return I.with(I.inf_ + p, I.sup_ + p);
+}
 
 
 // ========================================  operator+  ======================================= //

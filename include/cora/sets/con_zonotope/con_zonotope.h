@@ -42,9 +42,9 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner
@@ -198,6 +198,15 @@ class ConZonotope : public ContSet {
     /// The set c + G x of the factors x in the unit box and in the polytope F = {x | A x = b}:
     /// equalities only, of the batch shape of c.
     ConZonotope(Tensor c, Tensor G, Polytope F);
+
+    /// The constrained zonotope of tensors of the shape (elem...), such as images (3, H, W): c
+    /// (batch..., elem...), G (batch..., m, elem...), constraints A x = b on the factors. It is the
+    /// set of the vectors of their entries and remembers the shape (ContSet::tensor_shape).
+    static ConZonotope tensor(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
+                              const Shape &shape);
+
+    /// The same without constraints.
+    static ConZonotope tensor(const Tensor &c, const Tensor &G, const Shape &shape);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -465,6 +474,10 @@ class ConZonotope : public ContSet {
     /// constraints stay.
     ConZonotope linear_map(const Tensor &M) const;
 
+    /// The products X M of the elements X with a matrix M (..., n, m): M' x for vectors, NumPy's
+    /// matmul on the last axis for tensors.
+    ConZonotope matmul_right(const Tensor &M) const;
+
     /// [M] * cz for an interval matrix ((k, n) bounds): an enclosure, the center of [M] times the
     /// set plus the radius times the largest |x| of the generators as a box; the constraints stay.
     ConZonotope linear_map(const Interval &M) const;
@@ -586,7 +599,9 @@ class ConZonotope : public ContSet {
     // The generic operations of ContSet, which a constrained zonotope answers by its own.
     Set translate_impl(const Tensor &v) const override;
     Set uminus_impl() const override;
+    Set times_impl(const Tensor &factor) const override;
     Set linear_map_impl(const Tensor &M) const override;
+    Set vectors_impl() const override;
     Set reduce_impl(int order) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;

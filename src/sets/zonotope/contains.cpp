@@ -49,7 +49,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   26-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -312,24 +312,27 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     return methods::zonotope_contains().call(method, *this, &I, tol);
 }
 
-Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask Zonotope::contains(const Tensor &points, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p, method, tol_arg);
+        aux_check_inputs(*this, flattened(points), method, tol_arg);
     }
 
-    // 1. operands of one backend, device and dtype, also from within an operation
+    // 1. points with the axes of the elements
+    const Tensor p = flattened(points);
+
+    // 2. operands of one backend, device and dtype, also from within an operation
     cora::detail::check_pair(c_, p);
-    // 2. a NaN or an infinite entry has no answer
+    // 3. a NaN or an infinite entry has no answer
     aux_check_finite(*this, p);
-    // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    // 4. tolerance: exact unless the caller, or a ToleranceScope, gives one
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
-    // 4. matrices in a matrix zonotope: one set, matrices of its shape
+    // 5. matrices in a matrix zonotope: one set, matrices of its shape
     if (elem_rank_ == 2) {
         return aux_contains_matrices(*this, p, method, tol);
     }
-    // 5. points of a vector zonotope, by the method of that name
+    // 6. points of a vector zonotope, by the method of that name
     return methods::zonotope_contains().call(method, *this, &p, tol);
 }
 

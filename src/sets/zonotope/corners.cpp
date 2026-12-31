@@ -15,9 +15,9 @@
 //
 // See also: vertices, Capsule::contains, ConZonotope::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: containment tests need only the corners, which MATLAB takes from vertices
@@ -43,6 +43,9 @@ namespace {
 
 /// Raises if the inputs of Zonotope::corners are wrong.
 void aux_check_inputs(const Zonotope &Z) {
+    if (Z.elem_rank() == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
     const int64_t m = Z.nr_generators();
     if (!(m <= 30)) {
         CORA_FAIL(Error::not_supported, std::to_string(m) + " generators give 2^" +

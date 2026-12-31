@@ -48,6 +48,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -115,13 +116,13 @@ ConZonotope ConZonotope::reduce(double order, const std::string &method) const {
     // 2. another method, whose name the zonotope checks
     if (method != "girard") {
         checks.hand_over();
-        return aux_reduced_by_name(cz, order, method);
+        return with_shape_of(aux_reduced_by_name(cz, order, method), *this);
     }
     // 3. dimension and number of constraints
     const int64_t n = cz.dim(), p = cz.A().shape()[cz.A().ndim() - 2], per_dim = int64_t(order);
     // 4. small enough: as it is
     if (cz.nr_generators() <= per_dim * n + p) {
-        return cz;
+        return with_shape_of(cz, *this);
     }
 
     // 5. the zonotope [G; A] with the center [c; -b] is reduced; its rows are read back
@@ -130,8 +131,9 @@ ConZonotope ConZonotope::reduce(double order, const std::string &method) const {
     const Tensor reduced =
         priv_girard_generators(lifted.matrix_transpose(), (per_dim - 1) * n).matrix_transpose();
     // 7. the reduced set
-    return {cz.c(), reduced.slice(-2, 0, n).matrix_transpose(),
-            Polytope::equalities(reduced.slice(-2, n, n + p), cz.b())};
+    return with_shape_of(ConZonotope(cz.c(), reduced.slice(-2, 0, n).matrix_transpose(),
+                                     Polytope::equalities(reduced.slice(-2, n, n + p), cz.b())),
+                         *this);
 }
 
 Set ConZonotope::reduce_impl(int order) const { return reduce(order); }

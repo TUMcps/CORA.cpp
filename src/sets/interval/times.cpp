@@ -19,9 +19,9 @@
 //
 // See also: prod, rdivide, linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -82,16 +82,19 @@ Interval Interval::times(const Interval &I2) const {
     return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
-Interval Interval::times(const Tensor &factor) const {
+Interval Interval::times(const Tensor &p) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(inf_, factor);
+        aux_check_inputs(inf_, broadcast_operand(p));
     }
 
-    // 1. the products
+    // 1. factors with the axes of the elements
+    const Tensor factor = broadcast_operand(p);
+
+    // 2. the products
     const auto [lo, hi] = priv_times(inf_, sup_, factor, factor);
-    // 2. the interval
+    // 3. the interval
     return with(lo, hi);
 }
 

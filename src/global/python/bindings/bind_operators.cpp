@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -72,6 +72,12 @@ void bind_products(const py::object &cls, const char *name, Map map, Scale scale
     });
     set("__matmul__", [map](const T &A, const py::object &o) -> py::object {
         if (const std::optional<Tensor> M = as_tensor(o)) {
+            // tensors: X M on their last axis
+            if constexpr (requires { A.matmul_right(*M); }) {
+                if (A.tensor_elements()) {
+                    return py::cast(A.matmul_right(M->ndim() == 1 ? M->expand_dims(-1) : *M));
+                }
+            }
             return map(A, M->ndim() == 1 ? M->expand_dims(-2) : M->matrix_transpose());
         }
         return not_implemented();
@@ -312,7 +318,7 @@ py::object aux_con_zonotope_sub(const ConZonotope &A, const py::object &o) {
 
 /// The scale of the products of ConZonotope.
 auto aux_con_zonotope_scale(const ConZonotope &A, double s) {
-    return py::cast(ConZonotope(A.c() * s, A.generators() * s, A.A(), A.b()));
+    return py::cast(with_shape_of(ConZonotope(A.c() * s, A.generators() * s, A.A(), A.b()), A));
 }
 
 /// The scale of the products of ZonoBundle.

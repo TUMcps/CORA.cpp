@@ -21,9 +21,9 @@ Outputs:
 See also: scripts/gen_examples_index.py, src/global/mcp/private/priv_tool_guide.cpp
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       15-December-2026
-# Last update:   ---
+# Last update:   31-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -46,6 +46,7 @@ DOCS = (("agents", "AGENTS.md", "user"),
         ("contributing", "docs/CONTRIBUTING.md", "contributor"),
         ("architecture", "docs/architecture.md", "contributor"),
         ("own_methods", "docs/own_methods.md", "user"),
+        ("tensor_elements", "docs/tensor_elements.md", "user"),
         ("adding_an_algorithm", "docs/adding_an_algorithm.md", "user"),
         ("adding_a_set", "docs/adding_a_set.md", "user"),
         ("naming", "docs/naming.md", "user"),

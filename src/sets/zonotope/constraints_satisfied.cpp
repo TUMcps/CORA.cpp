@@ -16,9 +16,9 @@
 //
 // See also: interval, linear_map
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -29,6 +29,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 
@@ -70,7 +71,8 @@ bool Zonotope::constraints_satisfied(const Tensor &C, const Tensor &d) const {
     }
 
     // 1. the upper bounds (..., k) of C x against d (..., k)
-    const Tensor below = linear_map(C).interval().sup().detach().less(d.detach());
+    const Tensor below =
+        with_tensor_shape(*this, {}).linear_map(C).interval().sup().detach().less(d.detach());
     // 2. satisfied if every bound is below
     return below.min().item() != 0;
 }

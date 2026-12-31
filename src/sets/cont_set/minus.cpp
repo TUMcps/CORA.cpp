@@ -19,9 +19,9 @@
 //
 // See also: mink_diff, Interval::minus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -70,17 +70,20 @@ void aux_check_inputs(const Tensor &p, const ContSet &S) {
 
 // ===========================================  MAIN  =========================================== //
 
-Set ContSet::minus(const Tensor &p) const {
+Set ContSet::minus(const Tensor &point) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p);
+        aux_check_inputs(*this, broadcast_operand(point));
     }
 
-    // 1. the class checks the rest
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the class operation
+    // 3. the class operation
     return translate_impl(-p);
 }
 
@@ -88,13 +91,17 @@ Set ContSet::minus(const Tensor &p, const ContSet &S) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(p, S);
+        aux_check_inputs(S.broadcast_operand(p), S);
     }
 
     // 1. -S + p: the matrix -I maps, the vector translates
     checks.hand_over();
 
-    // 2. the set plus the vector
+    // 2. tensors: the negated set keeps their shape
+    if (S.tensor_elements()) {
+        return S.uminus_impl()->translate_impl(S.broadcast_operand(p));
+    }
+    // 3. the set plus the vector
     return S.linear_map_impl(-p.eye_like(S.dim()))->translate_impl(p);
 }
 

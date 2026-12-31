@@ -38,6 +38,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
@@ -168,10 +169,10 @@ Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol
     }
     // 4. zeros: drop the zero generators
     if (method == "zeros") {
-        return aux_compact_zeros(*this, tol);
+        return with_shape_of(aux_compact_zeros(*this, tol), *this);
     }
     // 5. all: merge parallel generators, on columns
-    return {c_, aux_delete_aligned(G_, tol).matrix_transpose()};
+    return with_shape_of(Zonotope(c_, aux_delete_aligned(G_, tol).matrix_transpose()), *this);
 }
 
 std::optional<std::vector<std::string>> Zonotope::compact_methods_impl() const {

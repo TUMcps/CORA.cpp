@@ -18,9 +18,9 @@
 //
 // See also: reduce, reduce_combastel
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -31,6 +31,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
@@ -78,7 +79,8 @@ Zonotope Zonotope::reduce_idx(const std::vector<int64_t> &idx) const {
     // 2. the box around the listed generators
     const Tensor box = G_.take(idx, -2).abs_sum_rows().diag();
     // 3. the other generators stay in their order, then the box
-    return {c_, priv_stack_rows(G_.take(priv_complement(G_.shape()[0], idx), -2), box)};
+    const Tensor kept = G_.take(priv_complement(G_.shape()[0], idx), -2);
+    return with_shape_of(Zonotope(c_, priv_stack_rows(kept, box)), *this);
 }
 
 } // namespace cora::sets

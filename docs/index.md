@@ -9,6 +9,7 @@ Each line: the name, the file, the audience (user or contributor), then the firs
 - [contributing](CONTRIBUTING.md) (contributor): How CORA.cpp is written and tested.
 - [architecture](architecture.md) (contributor): The design decisions of CORA.cpp: each paragraph below states one decision, how it is built, and where it lives.
 - [own_methods](own_methods.md) (user): CORA++ chooses most of its algorithms by name.
+- [tensor_elements](tensor_elements.md) (user): A set of vectors can remember that its elements are tensors, such as images `(3, H, W)`.
 - [adding_an_algorithm](adding_an_algorithm.md) (user): An operation that takes an algorithm (`reach`, `simulate`, `verify`, `identify`, `conform`) runs a built-in one or one of your own.
 - [adding_a_set](adding_a_set.md) (user): A set class of your own, written in Python, works with the operations, the plots and the specifications of CORA++ like a built-in one.
 - [naming](naming.md) (user): CORA.cpp names things the way C++ and Python name them, and it keeps the meaning of CORA's names.

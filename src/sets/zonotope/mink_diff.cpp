@@ -42,9 +42,9 @@
 //    [2] V. Raghuraman, J. P. Koeln. "Set operations and order reductions for constrained
 //        zonotopes", Automatica 139, 2022, 110204.
 
-// Authors:       Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -459,14 +459,17 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     return aux_by_name(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 
-Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
+Zonotope Zonotope::mink_diff(const Tensor &point, const std::string &method) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p, method);
+        aux_check_inputs(*this, broadcast_operand(point), method);
     }
 
-    // 1. a point is subtracted by shifting
+    // 1. a point with the axes of the elements
+    const Tensor p = broadcast_operand(point);
+
+    // 2. a point is subtracted by shifting
     return *this - p;
 }
 

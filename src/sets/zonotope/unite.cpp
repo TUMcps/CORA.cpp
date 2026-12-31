@@ -40,9 +40,9 @@
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 //                08-December-2026 (Tobias Ladner)
 
@@ -56,6 +56,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -123,9 +124,9 @@ Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
     const Tensor covariance = V.matmul(V.matrix_transpose()) * (1.0 / double(V.shape().back() - 1));
     const Tensor U = covariance.eigh().second.flip(-1); // the principal axes, the largest first
     const Tensor Ut = U.matrix_transpose();
-    Interval hull = Zs.front().linear_map(Ut).interval();
+    Interval hull = with_tensor_shape(Zs.front(), {}).linear_map(Ut).interval();
     for (std::size_t i = 1; i < Zs.size(); ++i) {
-        hull = hull.unite(Zs[i].linear_map(Ut).interval());
+        hull = hull.unite(with_tensor_shape(Zs[i], {}).linear_map(Ut).interval());
     }
     return hull.zonotope().linear_map(U);
 }

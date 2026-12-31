@@ -133,6 +133,10 @@ class NeuralNetwork {
     /// The number of inputs.
     int64_t input_dim() const { return pairs_.layers.front().inputs(); }
 
+    /// The shape of the inputs: (channels, height, width) if the first layer is a convolution, else
+    /// (n). Points and sets are vectors of the entries in C order.
+    std::vector<int64_t> input_shape() const { return pairs_.layers.front().shape(false); }
+
     /// The number of outputs.
     int64_t output_dim() const { return pairs_.layers.back().outputs(); }
 

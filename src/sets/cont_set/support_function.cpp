@@ -29,9 +29,9 @@
 //
 // See also: interval, Zonotope::support_function_impl
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   27-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -53,21 +53,24 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor ContSet::support_function(const Tensor &d, const std::string &type) const {
+Tensor ContSet::support_function(const Tensor &dir, const std::string &type) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_directions(d, dim(), type, 0);
+        priv_check_directions(broadcast_operand(dir), dim(), type, 0);
     }
 
-    // 1. the class checks the rest
+    // 1. directions with the axes of the elements
+    const Tensor d = broadcast_operand(dir);
+
+    // 2. the class checks the rest
     checks.hand_over();
 
-    // 2. the least value: the negative of the largest one along the opposite direction
+    // 3. the least value: the negative of the largest one along the opposite direction
     if (type == "lower") {
         return 0.0 - support_function_impl(-d);
     }
-    // 3. the class operation
+    // 4. the class operation
     return support_function_impl(d);
 }
 

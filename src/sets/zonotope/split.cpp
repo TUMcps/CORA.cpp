@@ -37,9 +37,9 @@
 //
 // See also: split_first_gen, split_longest_gen, reduce
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -50,6 +50,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -272,18 +273,22 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
     return aux_cut(c_, rest, new_gen, 0.0);
 }
 
-std::pair<ZonoBundle, ZonoBundle> Zonotope::split_bundle(const Tensor &dir) const {
+std::pair<ZonoBundle, ZonoBundle> Zonotope::split_bundle(const Tensor &d) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, c_, dir);
+        aux_check_inputs(*this, c_, broadcast_operand(d));
     }
 
-    // 1. an orthonormal basis as rows, the unit vector of the direction first
+    // 1. a direction with the axes of the elements
+    const Tensor dir = broadcast_operand(d);
+
+    // 2. an orthonormal basis as rows, the unit vector of the direction first
     const Tensor basis = aux_basis(dir);
-    // 2. the halves of the box around the zonotope in this basis
-    const auto [lower, upper] = priv_split_generator(aux_box(linear_map(basis)), 0);
-    // 3. each turned back, with the zonotope as the other member
+    // 3. the halves of the box around the zonotope in this basis
+    const auto [lower, upper] =
+        priv_split_generator(aux_box(with_tensor_shape(*this, {}).linear_map(basis)), 0);
+    // 4. each turned back, with the zonotope as the other member
     const Tensor back = basis.matrix_transpose();
     return {ZonoBundle({*this, lower.linear_map(back)}),
             ZonoBundle({*this, upper.linear_map(back)})};

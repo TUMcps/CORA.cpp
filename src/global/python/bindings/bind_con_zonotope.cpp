@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -64,11 +64,18 @@ ConZonotope con_zonotope_of(const py::handle &o) {
 
 /// A ConZonotope from Python arguments.
 auto aux_from_constraints(const py::object &c, const py::object &G, const py::object &A,
-                          const py::object &b) {
+                          const py::object &b, const ElemShape &elem_shape) {
     // constraints are given together or not at all
     if (A.is_none() != b.is_none()) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "give the constraint matrix and the offset together");
+    }
+    if (elem_shape) {
+        const Tensor center = given(tensor_of(c, "the center"), "the center");
+        const Tensor G_rows = given(tensor_of(G, "G"), "G");
+        return A.is_none() ? ConZonotope::tensor(center, G_rows, *elem_shape)
+                           : ConZonotope::tensor(center, G_rows, tensor_of(A, "A"),
+                                                 point_of(b, "b"), *elem_shape);
     }
     if (A.is_none()) {
         return ConZonotope(given(point_of(c, "the center"), "the center"),
@@ -313,7 +320,8 @@ void bind_con_zonotope(py::module_ &m) {
     // Construction --------------------------------------------------------------------------------
 
     cls.def(py::init(&aux_from_constraints), py::arg("c"), py::arg("G"), py::arg("A") = py::none(),
-            py::arg("b") = py::none(), docs::ConZonotope_ConZonotope_Tensor_Tensor_Tensor_Tensor)
+            py::arg("b") = py::none(), py::arg("elem_shape") = py::none(),
+            docs::ConZonotope_ConZonotope_Tensor_Tensor_Tensor_Tensor)
         .def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConZonotope_ConZonotope_Zonotope)
         .def(py::init<const Polytope &, const std::string &, const std::optional<Interval> &>(),
              py::arg("P"), py::arg("method") = "exact:supportFunc", py::arg("box") = py::none(),
@@ -328,9 +336,9 @@ void bind_con_zonotope(py::module_ &m) {
     // Basic ---------------------------------------------------------------------------------------
 
     cls.def_property_readonly(
-           "c", [](const ConZonotope &Z) { return matrix(Z.c()); }, docs::ConZonotope_c)
+           "c", [](const ConZonotope &Z) { return matrix(Z.shaped(Z.c())); }, docs::ConZonotope_c)
         .def_property_readonly(
-            "generators", [](const ConZonotope &Z) { return matrix(Z.generators()); },
+            "generators", [](const ConZonotope &Z) { return matrix(Z.shaped(Z.generators())); },
             docs::ConZonotope_generators)
         .def_property_readonly(
             "A", [](const ConZonotope &Z) { return matrix(Z.A()); }, docs::ConZonotope_A)
@@ -340,7 +348,8 @@ void bind_con_zonotope(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
+    cls.def("with_elem_shape", &elem_shaped<ConZonotope>, py::arg("shape"), docs::with_tensor_shape)
+        .def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
         .def("poly_zonotope", &ConZonotope::poly_zonotope, docs::ConZonotope_poly_zonotope)
         .def("polytope", &ConZonotope::polytope, docs::ConZonotope_polytope)
         .def("spectra_shadow", &ConZonotope::spectra_shadow, docs::ConZonotope_spectra_shadow)

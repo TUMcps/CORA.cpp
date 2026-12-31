@@ -43,7 +43,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   22-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -1111,7 +1111,11 @@ void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     if (op == BinaryOp::cart_prod || S1.dim() == S2.dim()) {
         return;
     }
-    // 2. the dimensions differ
+    // 2. the Minkowski sum of tensors of two shapes broadcasts; the class refuses what does not
+    if (op == BinaryOp::plus && S1.tensor_elements() && S2.tensor_elements()) {
+        return;
+    }
+    // 3. the dimensions differ
     CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + S1.class_name() +
                                              " of " + std::to_string(S1.dim()) + " and " +
                                              S2.class_name() + " of " + std::to_string(S2.dim()));

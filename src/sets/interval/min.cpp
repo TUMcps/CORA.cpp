@@ -22,9 +22,9 @@
 //
 // See also: max, unite
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -55,14 +55,17 @@ Interval Interval::min(const ContSet &Y) const {
     return with(inf_.minimum(box.inf()), sup_.minimum(box.sup()));
 }
 
-Interval Interval::min(const Tensor &Y) const {
+Interval Interval::min(const Tensor &y) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_extremum(*this, Y);
+        priv_check_extremum(*this, broadcast_operand(y));
     }
 
-    // 1. the minima
+    // 1. a point with the axes of the elements
+    const Tensor Y = broadcast_operand(y);
+
+    // 2. the minima
     return with(inf_.minimum(Y), sup_.minimum(Y));
 }
 

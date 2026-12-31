@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   14-December-2026
+// Last update:   31-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -91,6 +91,15 @@
 namespace py = pybind11;
 
 namespace cora::python {
+
+/// The shape of the elements of a set, (3, 32, 32); None for vectors.
+using ElemShape = std::optional<std::vector<int64_t>>;
+
+/// The set with elements of the shape, for `with_elem_shape`.
+template <class S>
+S elem_shaped(const S &set, const std::vector<int64_t> &shape) {
+    return cora::sets::with_tensor_shape(set, shape);
+}
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 

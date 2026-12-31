@@ -22,19 +22,19 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 8275 | 8088 | 8036 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 426 |
-| NLN | 12 | 8440 | 8243 | 8225 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 486 |
-| AINNCS | 27 | 4182 | 4136 | 4136 | 5 | 15 | 26 | 0 | 0 | 0 | 266 | 449 |
+| AFF | 51 | 8267 | 8080 | 8028 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 426 |
+| NLN | 12 | 8433 | 8236 | 8218 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 486 |
+| AINNCS | 27 | 4174 | 4128 | 4128 | 5 | 15 | 26 | 0 | 0 | 0 | 266 | 449 |
 | VNN-COMP | 79 | 5729 | 5334 | 5019 | 30 | 0 | 365 | 0 | 0 | 0 | 519 | 127 |
 
 ### Lines that are not counted, by kind
 
 | category | bindings | errors | messages | options | output | plumbing | registries | settings | tensor-backends | test-records | threads | untagged |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 0 | 113 | 221 | 264 | 592 | 159 | 87 | 71 | 1254 | 0 | 91 | 0 |
-| NLN | 0 | 151 | 221 | 253 | 578 | 185 | 87 | 71 | 1376 | 0 | 31 | 0 |
+| AFF | 0 | 113 | 221 | 264 | 592 | 157 | 87 | 71 | 1254 | 0 | 91 | 0 |
+| NLN | 0 | 151 | 221 | 253 | 578 | 184 | 87 | 71 | 1376 | 0 | 31 | 0 |
 | AINNCS | 0 | 87 | 224 | 93 | 577 | 118 | 92 | 72 | 1268 | 0 | 72 | 0 |
-| VNN-COMP | 4280 | 55 | 277 | 385 | 504 | 46 | 431 | 28 | 743 | 27 | 17 | 217 |
+| VNN-COMP | 4274 | 55 | 277 | 385 | 504 | 46 | 431 | 28 | 743 | 27 | 17 | 217 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 

@@ -17,9 +17,9 @@
 //
 // See also: enclose, reduce
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -30,6 +30,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
@@ -133,7 +134,8 @@ std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &
     std::optional<Interval> hull;
     // 4. widen it by the box of each cell
     for (const Zonotope &Z : Zs) {
-        const Interval box = Z.reduce(1).linear_map(rotation_inverse).interval();
+        const Interval box =
+            with_tensor_shape(Z, {}).reduce(1).linear_map(rotation_inverse).interval();
         hull =
             hull ? Interval(hull->inf().minimum(box.inf()), hull->sup().maximum(box.sup())) : box;
     }
