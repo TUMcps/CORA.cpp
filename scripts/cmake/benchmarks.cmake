@@ -74,12 +74,17 @@ set(benchmark_slow_instances
     BRKNP01-sampled DTN04 DTN05 DTN06 SRA07 SRA08 SRU02 CVDP23 PLAA01_BND42 PLAA01_BND50 PLAN01
     HEAT04 RND03 RND05 RND06 CBC03 CBF03 CartPole-reach-report Double_Pendulum-less-robust TSPS25
     LALO20_W005 LALO20_W01 ROBE25_1 ROBE25_2 ROBE25_3 Docking-constraint-polygon)
+# seconds per instance; the preset `coverage` (-O0, counters) is far slower
+set(benchmark_timeout 3600)
+if(CMAKE_CXX_FLAGS_RELEASE MATCHES "-O0")
+  set(benchmark_timeout 86400)
+endif()
 foreach(source IN LISTS benchmark_sources)
   get_filename_component(name "${source}" NAME_WE)
   foreach(instance IN LISTS benchmark_instances_${name})
     cora_add_test(benchmark/${instance} benchmark COMMAND ${name} ${instance})
     # exit 77: the instance keeps every set and needs more memory than the machine has (benchmark_run.h)
-    set_tests_properties(benchmark/${instance} PROPERTIES TIMEOUT 3600 SKIP_RETURN_CODE 77)
+    set_tests_properties(benchmark/${instance} PROPERTIES TIMEOUT ${benchmark_timeout} SKIP_RETURN_CODE 77)
     if(NOT instance IN_LIST benchmark_slow_instances)
       cora_add_test(examples/benchmark_${instance} example COMMAND ${name} ${instance})
     endif()
