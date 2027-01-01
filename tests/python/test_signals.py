@@ -1,9 +1,9 @@
 """test_signals - the truth values and the logic signals in Python.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       15-December-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Florian Lercher, Benedikt Seidl
@@ -28,6 +28,8 @@
 # CORA: specification/signals/@pointSegmentSignal/until.m
 # CORA: specification/signals/kleeneSignal.m:and_
 # CORA: specification/signals/kleeneSignal.m:at
+# CORA: specification/signals/@pointSegmentSignal/private/priv_atIdx.m
+# CORA: specification/signals/@pointSegmentSignal/private/priv_relevantValueIdx.m
 # CORA: specification/signals/kleeneSignal.m:combine
 # CORA: specification/signals/kleeneSignal.m:eq
 # CORA: specification/signals/kleeneSignal.m:findIntervals

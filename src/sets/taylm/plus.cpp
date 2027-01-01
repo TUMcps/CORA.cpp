@@ -25,9 +25,9 @@
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -35,6 +35,8 @@
 // CORA: contSet/@taylm/minus.m
 // CORA: contSet/@taylm/uminus.m
 // CORA: contSet/@taylm/uplus.m
+// CORA: contSet/@taylm/private/priv_compress.m
+// CORA: contSet/@taylm/private/priv_mergeProperties.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -42,6 +44,7 @@
 #include "cora/global/settings.h"
 #include "cora/sets/taylm/taylm.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 
@@ -80,8 +83,9 @@ Taylm Taylm::plus(const Taylm &S) const {
 
     // 1. both models range over the same variables
     aux_same_vars(*this, S);
-    // 2. the sum starts as this model
+    // 2. the sum starts as this model, of the larger order of the two
     Taylm out = *this;
+    out.max_order_ = std::max(max_order_, S.max_order_);
     // 3. the coefficients add monomial by monomial, the remainders as intervals
     for (const auto &[m, c] : S.terms_) {
         out.terms_[m] += c;

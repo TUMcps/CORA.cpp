@@ -23,14 +23,16 @@
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@taylm/times.m
 // CORA: contSet/@taylm/mtimes.m
+// CORA: contSet/@taylm/private/priv_compress.m
+// CORA: contSet/@taylm/private/priv_mergeProperties.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -39,6 +41,7 @@
 #include "cora/sets/taylm/taylm.h"
 #include "global/scalar_interval.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -138,13 +141,14 @@ Taylm Taylm::times(const Taylm &S) const {
         aux_check_inputs(vars_, S);
     }
 
-    // 1. the product
-    Taylm out(vars_, max_order_);
+    // 1. the product, of the larger order of the two
+    const int order = std::max(max_order_, S.max_order_);
+    Taylm out(vars_, order);
     // 2. the cross terms of the remainders with the bounds of the other polynomial part
     Bounds rest = aux_cross_remainder(polynomial_bounds(), S.polynomial_bounds(),
                                       {rem_lo_, rem_hi_}, {S.rem_lo_, S.rem_hi_});
     // 3. the polynomial product, the terms above max_order moved to the remainder
-    aux_multiply_terms(out.terms_, terms_, S.terms_, max_order_, rest);
+    aux_multiply_terms(out.terms_, terms_, S.terms_, order, rest);
     // 4. lower end of the remainder
     out.rem_lo_ = rest.lo;
     // 5. upper end

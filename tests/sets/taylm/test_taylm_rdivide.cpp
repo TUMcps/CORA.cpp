@@ -4,16 +4,16 @@
 // enclose the quotients at random points of the variables. A quotient by a number scales, and the
 // model of 1/x on [1, 1.5] bounds [2/3, 1] tightly by the Bernstein bounds.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Dmitry Grebenyuk
 // CORA: contSet/@taylm/rdivide.m
-// CORA: contSet/@taylm/mrdivide.m
+// CORA: contSet/@taylm/private/priv_inverse.m
 // PROPERTY: contSet/@taylm/rdivide.m
-// PROPERTY: contSet/@taylm/mrdivide.m
+// PROPERTY: contSet/@taylm/private/priv_inverse.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

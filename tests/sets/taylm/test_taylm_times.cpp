@@ -1,14 +1,18 @@
 // test_taylm_times - Taylm times: products, truncation and the enclosure of sampled products
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@taylm/times.m
 // CORA: contSet/@taylm/mtimes.m
+// CORA: contSet/@taylm/private/priv_compress.m
+// CORA: contSet/@taylm/private/priv_mergeProperties.m
 // PROPERTY: contSet/@taylm/times.m
+// PROPERTY: contSet/@taylm/private/priv_compress.m
+// PROPERTY: contSet/@taylm/private/priv_mergeProperties.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -78,6 +82,15 @@ int main() {
     check(test::raises([] { Taylm::constant(1.0, 1).times(Taylm::constant(1.0, 2)); },
                        Error::dimension_mismatch),
           "times: variables");
+    // operands of different orders: the terms are kept up to the larger one
+    const Taylm low = Taylm::from_interval(
+        Interval(Tensor::from_data({0}, {1}), Tensor::from_data({1}, {1})), 1)[0];
+    const Taylm high = Taylm::from_interval(
+        Interval(Tensor::from_data({0}, {1}), Tensor::from_data({1}, {1})), 3)[0];
+    const Taylm square = low.times(high);
+    check(square.max_order() == 3 && square.get_coef().count({2}) == 1 &&
+              low.times(high).remainder() == high.times(low).remainder(),
+          "times: larger order");
     ChecksScope off(false);
     check(close(Taylm::constant(2.0, 1).times(Taylm::constant(3.0, 1)).bounds()[0], 6.0),
           "times: valid with checks off");

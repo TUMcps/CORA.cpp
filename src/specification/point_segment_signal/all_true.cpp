@@ -25,6 +25,7 @@
 
 // CORA authors: Florian Lercher
 // CORA: specification/signals/@pointSegmentSignal/allTrue.m
+// CORA: specification/signals/@pointSegmentSignal/private/priv_relevantValueIdx.m
 // CORALean: Specification/PointSegmentSignal/Operations/AllTrue.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

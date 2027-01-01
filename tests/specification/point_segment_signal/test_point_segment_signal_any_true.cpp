@@ -1,13 +1,15 @@
 // test_point_segment_signal_any_true - a value at some time of an interval
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
 // CORA: specification/signals/@pointSegmentSignal/anyTrue.m
 // PROPERTY: specification/signals/@pointSegmentSignal/anyTrue.m
+// CORA: specification/signals/@pointSegmentSignal/private/priv_relevantValueIdx.m
+// PROPERTY: specification/signals/@pointSegmentSignal/private/priv_relevantValueIdx.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
