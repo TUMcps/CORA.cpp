@@ -143,7 +143,7 @@ ReachSet<> aux_run(const LinearizationSplit &self, const NonlinearSys &sys,
     if (std::ssize(self.max_error) != sys.dim() ||
         !std::all_of(self.max_error.begin(), self.max_error.end(),
                      [](double e) { return e > 0; })) {
-        CORA_FAIL(Error::wrong_value, "self.max_error must hold a positive bound per state (" +
+        CORA_FAIL(Error::wrong_value, "max_error must hold a positive bound per state (" +
                                           std::to_string(sys.dim()) + ")");
     }
     const double dt = on_horizon(self, problem.t_final).time_step;

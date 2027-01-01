@@ -257,8 +257,6 @@ std::pair<Bounds, Bounds> aux_starts(const Parallelotope &X) {
 
 // The run -----------------------------------------------------------------------------------------
 
-// The run of a step -------------------------------------------------------------------------------
-
 /// The run of the algorithm.
 ReachSet<Set> aux_run(const InnerProjection &self, const NonlinearSys &sys,
                       const ReachProblem<Polytope> &problem) {
