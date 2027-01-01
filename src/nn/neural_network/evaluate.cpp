@@ -10,6 +10,9 @@
 // (RegressionError::bracket). The radius is a new independent generator per neuron. Points, errors
 // as new factors and layers of order above 1 are in files of private/: no proof covers them.
 //
+// A polynomial zonotope of tensors keeps its shape through activations alone, and gets that of a
+// last convolution; new factors of the errors have new identifiers, which no other set has (#436).
+//
 // Syntax:
 //           y = nn.evaluate(x);
 //           Y = nn.evaluate(X);
@@ -63,9 +66,6 @@
 // CORA: nn/layers/nonlinear/nnSquareLayer.m
 // CORA.cpp only: the sign activation (no CORA layer)
 // CORA.cpp only: exp and the reciprocal 1 / max(x, 1), a softmax's parts (no CORA layer)
-// A polynomial zonotope of tensors keeps its shape through activations alone, and gets that of a
-// last convolution; new factors of the errors have new identifiers, which no other set has (#436).
-
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 // CORALean: NN/Layers/Operations/SigmoidRegressionExactRelaxation.lean
