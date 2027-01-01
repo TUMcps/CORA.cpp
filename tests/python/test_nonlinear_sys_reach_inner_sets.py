@@ -58,9 +58,9 @@ class ReachInnerSets(unittest.TestCase):
             R = aux_brusselator().reach(initial_set=X0, t_final=0.4, alg=name, time_step=0.05)
             self.assertFalse(R.time_point[-1].representsa("emptySet"), name)
             self.assertEqual(len(R.outer_time_point), len(R.time_point))
-            V = R.time_point[-1].rand_point(40, cora.Rng(3))
+            V = R.time_point[-1].rand_point(40, rng=cora.Rng(3))
             back = aux_brusselator(-1.0).simulate(initial_state=V, t_final=0.4, time_step=1e-3)
-            end = np.asarray(back.points[-1])
+            end = np.asarray(back.points_at(back.num_steps - 1))
             self.assertTrue(np.all(np.asarray(X0.contains(end, "exact", 1e-7))), name)
             outer = R.outer_time_point[-1]
             self.assertTrue(np.all(np.asarray(outer.contains(V, "exact", 1e-9))), name)

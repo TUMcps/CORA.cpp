@@ -88,7 +88,7 @@ class Observe(unittest.TestCase):
         origin = cora.sets.Zonotope(np.zeros(1), np.zeros((1, 1)))
         y = np.array([[0.0], [2.0], [2.0]])
         R = sys.observe(origin, y, disturbance_set=S, noise_set=S, alg="rauch_tung_striebel")
-        points = [float(np.squeeze(Z.center())) for Z in R.time_point]
+        points = [float(np.squeeze(Z.center)) for Z in R.time_point]
         np.testing.assert_allclose(points, [0.0, 1.2, 1.6], atol=1e-9)
 
     # the ellipsoidal observers enclose the states of a run

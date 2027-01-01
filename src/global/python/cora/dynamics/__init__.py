@@ -9,7 +9,8 @@ The built-in algorithms are the classes of `alg`; one written in Python is regis
 `register_algorithm`, its options typed as in `options` (`Option`, `TimeStep`, ...). `mat_exp` is
 the matrix exponential of the linear systems. `spaceex2cora` reads the models of SpaceEx,
 `cora2spaceex` writes them. `load_power_system_case` and
-`power_system2cora` build the system of a power grid, `conf_synth_gray` is grey-box conformance,
+`power_system2cora` build the system of a power grid, `conf_synth_gray` and `conform_gray` are grey-box conformance,
+`conform_rrt` conforms a nonlinear system to reference states,
 `falsify` searches a violating run of a black box.
 
     from cora.dynamics import LinearSys, ReachProblem, alg
@@ -107,6 +108,9 @@ from .._cora import (
     commonocean2cora,
     commonroad2cora,
     conf_synth_gray,
+    conform_gray,
+    conform_rrt,
+    isconform_rrt,
     constant_profile,
     convert_interaction_matrix,
     cora2spaceex,
@@ -169,6 +173,9 @@ __all__ = [
     "power_system2cora",
     "load_power_system_case",
     "conf_synth_gray",
+    "conform_gray",
+    "conform_rrt",
+    "isconform_rrt",
     "falsify",
     "PowerSystemCase",
     "GeneratorParameters",
