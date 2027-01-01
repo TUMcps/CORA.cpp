@@ -13,14 +13,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 #include "taylm_testing.h"
 #include "testing.h"
 
 #include <array>
+#include <cstddef>
 #include <vector>
 
 using namespace cora;

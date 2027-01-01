@@ -19,7 +19,9 @@
 #include "poly_zonotope_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

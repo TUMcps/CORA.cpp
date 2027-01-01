@@ -91,6 +91,7 @@
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h"
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
+#include "cora/dynamics/linear_sys/algorithms/stl_kochdumper.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
