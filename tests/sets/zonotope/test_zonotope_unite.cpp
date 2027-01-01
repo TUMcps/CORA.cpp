@@ -1,8 +1,8 @@
 // test_zonotope_unite - zonotope unite: a zonotope that contains the union of zonotopes
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -47,7 +47,7 @@ Zonotope box(double lo, double hi, double lo2, double hi2) {
 /// and linprog and iterative give just that; two points give the segment between them.
 void unions_by_hand(const std::string &b) {
     const Zonotope A = box(0, 1, 0, 1), B = box(2, 3, 0, 1);
-    for (const char *method : {"linprog", "iterative", "parallelotope"}) {
+    for (const char *method : {"linprog", "tedrake", "iterative", "parallelotope"}) {
         const Zonotope U = A.unite(B, method);
         const Interval hull = U.interval();
         check(close(hull.inf(), std::vector<double>{0, 0}, 1e-9) &&
@@ -69,6 +69,17 @@ void unions_by_hand(const std::string &b) {
     check(close(A.unite(std::vector<Zonotope>{}).center(), A.center(), 0), b + ": no other set");
 }
 
+/// "tedrake" on two sets with a shared generator, whose pairwise enclosure has a zero column.
+void tedrake_with_a_shared_generator(const std::string &b) {
+    const Zonotope A = box(-1, 1, -1, 1), B(vec({2.0, 1.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}}));
+    const Zonotope U = A.unite(B, "tedrake");
+    check(U.contains(A, "exact", 1e-8) && U.contains(B, "exact", 1e-8),
+          b + ": tedrake holds both sets");
+    const Interval hull = U.interval(), base = A.unite(B, "iterative").interval();
+    check((hull.sup() - hull.inf()).sum().item() <= (base.sup() - base.inf()).sum().item() + 1e-8,
+          b + ": tedrake is no wider than the pairwise enclosure");
+}
+
 /// An interval and a point enter as zonotopes; three sets take the unpaired one into the next
 /// level.
 void other_operands_and_odd_counts(const std::string &b) {
@@ -78,7 +89,7 @@ void other_operands_and_odd_counts(const std::string &b) {
     check(close(A.unite(test::vec({5.0, 0.5})).interval().sup(), std::vector<double>{5, 1}, 1e-9),
           b + ": a point");
     const Zonotope C = box(-4, -3, 0, 1);
-    for (const char *method : {"linprog", "iterative", "parallelotope"}) {
+    for (const char *method : {"linprog", "tedrake", "iterative", "parallelotope"}) {
         const Zonotope U = A.unite(std::vector<Zonotope>{box(2, 3, 0, 1), C}, method);
         check(U.contains(A, "exact", 1e-9) && U.contains(C, "exact", 1e-9) &&
                   U.contains(box(2, 3, 0, 1), "exact", 1e-9),
@@ -99,7 +110,7 @@ void union_contains_the_sets(const std::string &b) {
         for (int k = 0; k < 3; ++k) {
             Zs.push_back(Zonotope::generate_random(rng, n, std::nullopt, m));
         }
-        for (const char *method : {"linprog", "iterative", "parallelotope"}) {
+        for (const char *method : {"linprog", "tedrake", "iterative", "parallelotope"}) {
             const Zonotope U = Zs[0].unite(std::vector<Zonotope>{Zs[1], Zs[2]}, method);
             for (const Zonotope &Z : Zs) {
                 check(U.contains(Z, "exact", 1e-8),
@@ -121,7 +132,7 @@ void to_an_order(const std::string &b) {
     for (int round = 0; round < 5; ++round) {
         const Zonotope A = Zonotope::generate_random(rng, 2, std::nullopt, 5),
                        B = Zonotope::generate_random(rng, 2, std::nullopt, 6);
-        for (const char *method : {"linprog", "iterative", "parallelotope"}) {
+        for (const char *method : {"linprog", "tedrake", "iterative", "parallelotope"}) {
             for (const int order : {1, 2}) {
                 const Zonotope U = A.unite(B, method, order);
                 check(U.contains(A, "exact", 1e-7) && U.contains(B, "exact", 1e-7),
@@ -136,7 +147,7 @@ void to_an_order(const std::string &b) {
 /// batch are refused; with the checks off the union is the same.
 void checks_and_their_switch() {
     const Zonotope A = box(0, 1, 0, 1), B = box(2, 3, 0, 1);
-    for (const char *method : {"tedrake", "althoff"}) {
+    for (const char *method : {"althoff"}) {
         check(test::raises([&] { A.unite(B, method); }, Error::not_supported),
               std::string("unite: ") + method);
     }
@@ -164,6 +175,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         unions_by_hand(b);
+        tedrake_with_a_shared_generator(b);
         other_operands_and_odd_counts(b);
         union_contains_the_sets(b);
         to_an_order(b);

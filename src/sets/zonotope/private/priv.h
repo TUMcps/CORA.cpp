@@ -45,6 +45,26 @@ int64_t priv_zonotope_relative_rank(const Tensor &G, double tol);
 bool priv_zonotope_full_dim_tolerance(const Tensor &G, double tol);
 
 
+// Under-approximation -----------------------------------------------------------------------------
+
+/// The methods of Zonotope::reduce_under_approx that solve a program or cluster
+/// (priv_under_approx): a zonotope inside Z with at most order * n generators.
+Zonotope priv_under_scale(const Zonotope &Z, double order);
+Zonotope priv_under_box_lp(const Zonotope &Z, double order);
+Zonotope priv_under_box_cone(const Zonotope &Z, double order);
+Zonotope priv_under_box_wetzlinger(const Zonotope &Z, double order);
+Zonotope priv_under_cluster(const Zonotope &Z, double order);
+Zonotope priv_under_sadraddini(const Zonotope &Z, double order);
+
+
+// Strip gains -------------------------------------------------------------------------------------
+
+/// The gain "svd" or "radius" of Zonotope::intersect_strip: of least size, by a semidefinite
+/// program (priv_gain_sdp).
+Tensor priv_gain_sdp(const Zonotope &Z, const Tensor &C, const Tensor &phi,
+                     const std::string &gain);
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises where is_intersecting refuses a call: a method other than "exact" and "approx", or a
@@ -80,6 +100,9 @@ QuadRow priv_quad_map_single_row(const Tensor &M, int64_t N);
 /// and the center moved, by a linear program, to cover every set along its facet normals.
 Zonotope priv_union_linprog(const Zonotope &iterative,
                             const std::function<Tensor(const Tensor &)> &support);
+
+/// The union by the containment conditions of Sadraddini and Tedrake (priv_union_tedrake.cpp).
+Zonotope priv_union_tedrake(const Zonotope &iterative, const std::vector<Zonotope> &sets);
 
 
 /// The zonotope of a point p (..., n, 1): center p and no generator.

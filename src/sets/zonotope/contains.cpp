@@ -19,6 +19,7 @@
 //           res = Z.contains(S, method);
 //           res = Z.contains(S, method, tol);
 //           res = Z.contains(I, method, tol);
+//           res = Z.contains(P, method, tol);
 //           res = Z.contains(S, method, rng);
 //           res = Z.contains(S, method, rng, max_eval);
 //           res = Z.contains(S, method, rng, max_eval, tol);
@@ -27,6 +28,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           S - a zonotope of dimension n
+//           P - a set of another class and dimension n ("exact", "exact:venum", "exact:polymax")
 //           I - an interval of dimension n
 //           E - an ellipsoid of dimension n
 //           rng - the random numbers of the searches; optional, default a fresh Rng(kSeed)
@@ -301,6 +303,23 @@ void aux_check_inputs(const Zonotope &self, const Tensor &p, const std::string &
     aux_check_point_method(c.ndim() != 1, method);
 }
 
+/// A zonotope, interval or ellipsoid by its own method; else the facets of the zonotope hold S or
+/// not, computed, so with a rounding tolerance.
+bool aux_contains_class(const Zonotope &Z, const ContSet &S, const std::string &method,
+                        Tol tol_arg) {
+    if (const auto *Z2 = dynamic_cast<const Zonotope *>(&S)) {
+        return Z.contains(*Z2, method, tol_arg);
+    }
+    if (const auto *I = dynamic_cast<const Interval *>(&S)) {
+        return Z.contains(*I, method, tol_arg);
+    }
+    if (const auto *E = dynamic_cast<const Ellipsoid *>(&S)) {
+        return Z.contains(*E, method, tol_arg);
+    }
+    const Polytope P(Z);
+    return P.contains(S, method, resolve_tol(tol_arg, P.A().dtype()));
+}
+
 } // namespace
 
 
@@ -362,6 +381,14 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
     // 4. containment, by the method of that name
     return methods::zonotope_contains().call(method, *this, &I, tol);
+}
+
+bool Zonotope::contains(const ContSet &S, const std::string &method, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. by the class of S
+    return aux_contains_class(*this, S, method, tol_arg);
 }
 
 bool Zonotope::contains(const Ellipsoid &E, const std::string &method, Tol tol_arg) const {

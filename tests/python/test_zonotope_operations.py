@@ -167,9 +167,9 @@ class Measures(unittest.TestCase):
         self.assertEqual(Z.hausdorff_distance_to_box(), Z.hausdorff_distance_to_box("exact"))
         with self.assertRaises(ValueError):
             Z.hausdorff_distance_to_box("fast")
-        with self.assertRaises(cora.errors.NotSupported):
-            # invalid norms
-            Z.hausdorff_distance_to_box("ell")
+        # "ell": a bound from parallelotopes, at least the exact distance
+        exact = Z.hausdorff_distance_to_box("exact")
+        self.assertGreaterEqual(Z.hausdorff_distance_to_box("ell"), exact - 1e-12)
 
     def test_dominant_directions(self):
         Z = zonotope([0, 0], [[1, 0], [0, 2], [0.1, 0.1]])
@@ -225,6 +225,7 @@ class Containment(unittest.TestCase):
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def zonotope(c, G):
     return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))

@@ -107,6 +107,9 @@ py::object aux_contains(const Zonotope &Z, const py::object &S, const std::strin
     if (py::isinstance<Interval>(S)) {
         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
     }
+    if (py::isinstance<ContSet>(S)) {
+        return py::bool_(Z.contains(py::cast<const ContSet &>(S), method, tol));
+    }
     return values(Z.contains(point_of(S, "the points"), method, tol));
 }
 
@@ -275,17 +278,22 @@ auto aux_split_bundle(const Zonotope &Z, const py::object &dir) {
 }
 
 /// Zonotope `mink_diff` for Python.
-auto aux_mink_diff(const Zonotope &Z, const py::object &S2,
-                   const std::optional<std::string> &method) {
+py::object aux_mink_diff(const Zonotope &Z, const py::object &S2,
+                         const std::optional<std::string> &method) {
     // no method: "inner" (CORA's default "approx" is not inner)
     const std::string mode = method.value_or("inner");
     if (py::isinstance<Zonotope>(S2)) {
-        return Z.mink_diff(py::cast<Zonotope>(S2), mode);
+        return py::cast(Z.mink_diff(py::cast<Zonotope>(S2), mode));
     }
     if (py::isinstance<Interval>(S2)) {
-        return Z.mink_diff(py::cast<Interval>(S2), mode);
+        return py::cast(Z.mink_diff(py::cast<Interval>(S2), mode));
     }
-    return Z.mink_diff(point_of(S2, "the point"), mode);
+    // a set of another class is enclosed by a zonotope, for an inner method
+    if (py::isinstance<ContSet>(S2)) {
+        const ContSet &other = py::cast<const ContSet &>(S2);
+        return object_of(Z.mink_diff(other, mode));
+    }
+    return py::cast(Z.mink_diff(point_of(S2, "the point"), mode));
 }
 
 /// Zonotope `minnorm` for Python.
@@ -389,7 +397,7 @@ Zonotope aux_reduce_under_by(const Zonotope &Z, const py::function &method, doub
 
 py::object aux_mink_diff_by(const Zonotope &Z, const py::object &S2, const py::function &method) {
     const auto given = given_method(sets::methods::zonotope_mink_diff(), method);
-    return py::cast(aux_mink_diff(Z, S2, std::string(kGiven)));
+    return aux_mink_diff(Z, S2, std::string(kGiven));
 }
 
 py::object aux_unite_by(const Zonotope &Z, const py::object &S, const py::function &method,

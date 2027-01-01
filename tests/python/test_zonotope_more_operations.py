@@ -4,9 +4,9 @@ is_intersecting, lift, norm, minnorm, intersect_strip, enclose_points, enclose_m
 of Zonotope in Python, on numpy and Eigen alone.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       03-November-2026
-# Last update:   17-December-2026
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Adrian Kulmburg,
@@ -224,11 +224,19 @@ class IntersectStrip(unittest.TestCase):
         np.testing.assert_allclose(R.center, [0.25, 0], atol=1e-12)
         np.testing.assert_allclose(R.generators, [[0, 0], [0, 1], [0.5, 0]], atol=1e-12)
 
+    def test_gains_of_least_size(self):
+        Z, C, phi, y = self.Z, self.C, self.phi, self.y
+
+        def nuclear(R):
+            return np.linalg.svd(R.generators, compute_uv=False).sum()
+
+        R = Z.intersect_strip(C, phi, y, "svd")
+        self.assertLessEqual(nuclear(R), nuclear(Z.intersect_strip(C, phi, y, "normGen")) + 1e-5)
+        best = Z.intersect_strip(C, phi, y, "radius").ball_radius()
+        self.assertLessEqual(best, Z.intersect_strip(C, phi, y).ball_radius() + 1e-5)
+
     def test_errors(self):
         Z, C, phi, y = self.Z, self.C, self.phi, self.y
-        for method in ("svd", "radius"):
-            with self.assertRaises(cora.errors.NotSupported):
-                Z.intersect_strip(C, phi, y, method)
         with self.assertRaises(cora.errors.WrongValue):
             Z.intersect_strip(C, phi, y, "other")
         # invalid shapes
@@ -295,12 +303,30 @@ class MinkDiff(unittest.TestCase):
         self.assertEqual(len(caught), 1)
         np.testing.assert_allclose(D.generators, 1.5 * np.eye(2), atol=1e-9)
 
+    def test_further_methods_flat_and_other_classes(self):
+        cube, small = zonotope(np.zeros(3), np.eye(3)), zonotope(np.zeros(3), 0.5 * np.eye(3))
+        half = cube.mink_diff(small, "inner:RaghuramanKoeln").interval()
+        np.testing.assert_allclose(half.sup, [0.5, 0.5, 0.5], atol=1e-9)
+        box = cora.sets.Interval(np.array([1.0, 0, 0]), np.array([1.5, 0.5, 0.5]))
+        D = cube.mink_diff(box, "outer:scaling")
+        np.testing.assert_allclose(D.center, [-1.25, -0.25, -0.25])
+        np.testing.assert_allclose(D.generators, 0.75 * np.eye(3))
+        # a flat minuend: in its plane, translated by the subtrahend
+        M = zonotope([1.0, 2, 7], [[2.0, 0, 2], [0, 2, 2]])
+        S = zonotope([0.0, 0, 1], [[0.5, 0, 0.5], [0, 0.5, 0.5]])
+        np.testing.assert_allclose(M.mink_diff(S, "exact").center, [1, 2, 6], atol=1e-9)
+        P = cora.sets.Polytope(np.vstack([np.eye(2), -np.eye(2)]), 0.5 * np.ones(4))
+        square = zonotope([0, 0], 2 * np.eye(2))
+        with warnings.catch_warnings(record=True):
+            warnings.simplefilter("always")
+            np.testing.assert_allclose(square.mink_diff(P).interval().sup, [1.5, 1.5], atol=1e-9)
+            with self.assertRaises(cora.errors.NotSupported):
+                square.mink_diff(P, "outer")
+
     def test_errors(self):
         cube, small = zonotope(np.zeros(3), np.eye(3)), zonotope(np.zeros(3), 0.5 * np.eye(3))
-        for method in ("inner:RaghuramanKoeln", "outer:scaling"):
-            # unsupported methods
-            with self.assertRaises(cora.errors.NotSupported):
-                cube.mink_diff(small, method)
+        with self.assertRaises(cora.errors.WrongValue):
+            cube.mink_diff(zonotope(np.zeros(3), [[0.5, 0.5, 0]]), "outer:scaling")
         with self.assertRaises(cora.errors.WrongValue):
             cube.mink_diff(small, "other")
         with self.assertRaises(cora.errors.EmptySet):
@@ -308,6 +334,7 @@ class MinkDiff(unittest.TestCase):
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def zonotope(c, G):
     return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))

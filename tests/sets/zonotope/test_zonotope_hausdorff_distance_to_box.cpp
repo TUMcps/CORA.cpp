@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -100,13 +100,30 @@ void matrices_by_their_entries(const std::string &b) {
     }
 }
 
-/// Unknown methods and "ell" are refused; with the checks off the result is the same.
+/// "ell" by hand and as a bound: of [1 0 1; 0 1 1] the first two generators are the unit box (ball
+/// radius 1, distance (1 - 1 / sqrt(2)) sqrt(2)), the third is left over with sqrt(2).
+void ell_bounds() {
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
+    check(std::abs(Z.hausdorff_distance_to_box("ell").item() -
+                   (std::sqrt(2.0) - 1 + std::sqrt(2.0))) < 1e-12,
+          "hausdorff_distance_to_box: ell by hand");
+    cora::Rng rng(7);
+    for (int k = 0; k < 10; ++k) {
+        const Zonotope R = Zonotope::generate_random(rng, 2, std::nullopt, 5);
+        check(R.hausdorff_distance_to_box("ell").item() >=
+                  R.hausdorff_distance_to_box("exact").item() - 1e-12,
+              "hausdorff_distance_to_box: ell is at least the distance");
+    }
+    check(test::raises([&] { (void)Zonotope::stack({Z, Z}).hausdorff_distance_to_box("ell"); },
+                       Error::not_supported),
+          "hausdorff_distance_to_box: ell of a batch");
+}
+
+/// Unknown methods are refused; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     check(test::raises([&] { Z.hausdorff_distance_to_box("fast"); }, Error::wrong_value),
           "hausdorff_distance_to_box: unknown method");
-    check(test::raises([&] { Z.hausdorff_distance_to_box("ell"); }, Error::not_supported),
-          "hausdorff_distance_to_box: ell");
     const double on = Z.hausdorff_distance_to_box("wopt").item();
     ChecksScope off(false);
     check(Z.hausdorff_distance_to_box("wopt").item() == on,
@@ -125,6 +142,7 @@ int main() {
         bounded_by_the_generator_lengths(b);
         matrices_by_their_entries(b);
     });
+    ell_bounds();
     checks_and_their_switch();
     return test::finish("zonotope hausdorff_distance_to_box");
 }

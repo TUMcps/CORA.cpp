@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -47,6 +47,13 @@ void aux_check(const std::string &name, const Zonotope &R, const Zonotope &Z, co
     priv_check_set(name, R, Z.dim());
 }
 
+/// The method of the library of that name, as an entry of the table.
+auto aux_by(const char *method) {
+    return [method](const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y) {
+        return priv_strip_by(Z, C, phi, y, method);
+    };
+}
+
 /// The table with the methods of the library, the default first.
 Table &aux_table() {
     // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see global/registry.h
@@ -56,22 +63,15 @@ Table &aux_table() {
          "  @cora.register(Zonotope.intersect_strip, \"own\")\n"
          "  def own(Z, C, phi, y): return Z",
          "  cora::sets::methods::zonotope_intersect_strip().add(\"name\", f);"},
-        {{"normGen", "the gain from the lengths of the generators; fast",
-          [](const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y) {
-              return priv_strip_by(Z, C, phi, y, "normGen");
-          }},
-         {"alamo-FRad", "the gain of least F-radius; one strip",
-          [](const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y) {
-              return priv_strip_by(Z, C, phi, y, "alamo-FRad");
-          }},
+        {{"normGen", "the gain from the lengths of the generators; fast", aux_by("normGen")},
+         {"alamo-FRad", "the gain of least F-radius; one strip", aux_by("alamo-FRad")},
          {"alamo-volume", "the gain of least volume bound, by linear programs; one strip, slow",
-          [](const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y) {
-              return priv_strip_by(Z, C, phi, y, "alamo-volume");
-          }},
+          aux_by("alamo-volume")},
          {"bravo", "the zonotope of least volume among one per generator; one strip",
-          [](const Zonotope &Z, const Tensor &C, const Tensor &phi, const Tensor &y) {
-              return priv_strip_by(Z, C, phi, y, "bravo");
-          }}},
+          aux_by("bravo")},
+         {"svd", "the gain of least sum of singular values, by a semidefinite program",
+          aux_by("svd")},
+         {"radius", "the gain of least ball radius, by semidefinite programs", aux_by("radius")}},
         aux_check);
 }
 

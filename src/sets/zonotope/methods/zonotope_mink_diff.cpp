@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -39,6 +39,12 @@ namespace {
 
 using Table = Methods<Zonotope(const Zonotope &, const Zonotope &)>;
 
+/// The method of the library of that name, as an entry of the table.
+auto aux_difference_entry(const char *method) {
+    return
+        [method](const Zonotope &Z, const Zonotope &S) { return priv_difference_by(Z, S, method); };
+}
+
 /// Raises if the own method `name` returned no result that fits the call.
 void aux_check(const std::string &name, const Zonotope &R, const Zonotope &Z, const Zonotope &) {
     priv_check_set(name, R, Z.dim());
@@ -54,19 +60,18 @@ Table &aux_table() {
          "  def own(Z, S): return Z.mink_diff(S, \"inner\")",
          "  cora::sets::methods::zonotope_mink_diff().add(\"name\", f);"},
         {{"inner", "a linear program: the result plus S lies in Z; proved",
-          [](const Zonotope &Z, const Zonotope &S) { return priv_difference_by(Z, S, "inner"); }},
+          aux_difference_entry("inner")},
          {"exact", "the same linear program; in 2 dimensions or for aligned generators exact",
-          [](const Zonotope &Z, const Zonotope &S) { return priv_difference_by(Z, S, "exact"); }},
-         {"outer", "a zonotope that contains the difference",
-          [](const Zonotope &Z, const Zonotope &S) { return priv_difference_by(Z, S, "outer"); }},
+          aux_difference_entry("exact")},
+         {"outer", "a zonotope that contains the difference", aux_difference_entry("outer")},
          {"outer:coarse", "a coarser outer enclosure; faster",
-          [](const Zonotope &Z, const Zonotope &S) {
-              return priv_difference_by(Z, S, "outer:coarse");
-          }},
+          aux_difference_entry("outer:coarse")},
          {"inner:conZonotope", "inside the exact difference as a constrained zonotope",
-          [](const Zonotope &Z, const Zonotope &S) {
-              return priv_difference_by(Z, S, "inner:conZonotope");
-          }}},
+          aux_difference_entry("inner:conZonotope")},
+         {"inner:RaghuramanKoeln", "one program for the scaled generators of both; inner",
+          aux_difference_entry("inner:RaghuramanKoeln")},
+         {"outer:scaling", "contains the difference with a box: the dimensions scaled",
+          aux_difference_entry("outer:scaling")}},
         aux_check);
 }
 
