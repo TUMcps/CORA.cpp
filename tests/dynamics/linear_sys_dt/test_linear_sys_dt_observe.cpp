@@ -40,6 +40,10 @@
 // PROPERTY: contDynamics/@linearSysDT/private/priv_observe_CZN_B.m
 // PROPERTY: contDynamics/@linearSysDT/private/priv_observe_ESO_A.m
 // PROPERTY: contDynamics/@linearSysDT/private/priv_observe_ESO_B.m
+// PROPERTY: contDynamics/@linearSysDT/private/priv_observe_ROPO.m
+// PROPERTY: contDynamics/@linearSysDT/private/priv_observe_RauchTungStriebel.m
+// CORA: contDynamics/@linearSysDT/private/priv_observe_ROPO.m
+// CORA: contDynamics/@linearSysDT/private/priv_observe_RauchTungStriebel.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -60,6 +64,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_c.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/rauch_tung_striebel.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/ropo.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -216,7 +222,8 @@ void estimates_enclose_the_state() {
         {"Nom-G", alg::NomG{.gain = L, .zonotope_order = 3}},
         {"Hinf-G", alg::HinfG{.gain = L}},
         {"CZN-A", alg::CznA{}},
-        {"CZN-B", alg::CznB{}}};
+        {"CZN-B", alg::CznB{}},
+        {"ROPO", alg::Ropo{}}};
     // four random runs of 12 steps
     Rng rng(7);
     for (int trial = 0; trial < 4; ++trial) {
@@ -269,6 +276,73 @@ void ellipsoids_enclose_the_state() {
         check(aux_encloses(sys.observe(problem, alg::EsoA{}), run), "ESO-A encloses every state");
         check(aux_encloses(sys.observe(problem, alg::EsoB{}), run), "ESO-B encloses every state");
     }
+}
+
+
+/// The smoother: the exact states without noise, the means of a scalar system by hand, and points.
+void smoother_estimates() {
+    // without noise and with a point as X0 the estimates are the states
+    const LinearSysDT sys = aux_system();
+    const Zonotope X0(Tensor::from_data({1.0, -0.5, 0.2}, {3}), Tensor::zeros({1, 3}));
+    const Zonotope W(Tensor::zeros({2}), Tensor::zeros({1, 2}));
+    const Zonotope V(Tensor::zeros({2}), Tensor::from_data({0.1, 0.0, 0.0, 0.1}, {2, 2}));
+    Rng rng(13);
+    const Run run = aux_run(sys, X0, W, Zonotope(Tensor::zeros({2}), Tensor::zeros({1, 2})), 8, rng);
+    const ReachSet<Set> R =
+        sys.observe({X0, W, V, run.y, run.u}, alg::RauchTungStriebel{});
+    check(R.time_point.size() == 8, "smoother: one point per measurement");
+    for (std::size_t k = 0; k < run.x.size(); ++k) {
+        check(test::close(R.time_point[k]->interval().inf(), run.x[k], 1e-9) &&
+                  test::close(R.time_point[k]->interval().sup(), run.x[k], 1e-9),
+              "smoother: the state without noise");
+    }
+    // x+ = x + w, y = x + v, x(0) = 0 known, generators 3 / 0.99 (variance 1), y = (0, 2, 2):
+    // the filter gives 1 at k = 1, then 1 + 3/5 (P = 1/2, M = 3/2, K = 3/5); the smoother takes
+    // x(1) = 1 + (1/2)/(3/2) (1.6 - 1) = 1.2
+    const Tensor one = Tensor::from_data({1.0}, {1, 1});
+    const LinearSysDT scalar(one, std::nullopt, std::nullopt, one, std::nullopt, std::nullopt,
+                             std::nullopt, std::nullopt, 1.0);
+    const Zonotope S(Tensor::zeros({1}), Tensor::from_data({1.0 / 0.33}, {1, 1}));
+    const Zonotope origin(Tensor::zeros({1}), Tensor::zeros({1, 1}));
+    const ReachSet<Set> T = scalar.observe(
+        {origin, S, S, Tensor::from_data({0.0, 2.0, 2.0}, {3, 1}), std::nullopt},
+        alg::RauchTungStriebel{});
+    check(test::close(T.time_point[1]->interval().sup(), Tensor({1.2}), 1e-9), "smoother: x(1)");
+    check(test::close(T.time_point[2]->interval().sup(), Tensor({1.6}), 1e-9), "smoother: x(2)");
+    // a center of W or V other than 0 is refused
+    const Zonotope moved(Tensor({1.0}), one);
+    check(test::raises(
+              [&] {
+                  scalar.observe({origin, moved, S, Tensor::from_data({0.0}, {1, 1}), std::nullopt},
+                                 alg::RauchTungStriebel{});
+              },
+              Error::wrong_value),
+          "smoother: a center of W");
+}
+
+/// ROPO: a strip cuts a square to the strip itself, and a V without noise is refused.
+void ropo_cuts_by_hand() {
+    // x+ = x, the first output measures x1 + x2: from [-1, 1]^2 the set of y = 1 +- 0.5
+    const Tensor I = Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2});
+    const LinearSysDT sys(I, std::nullopt, std::nullopt, Tensor::from_data({1.0, 1.0}, {1, 2}),
+                          std::nullopt, std::nullopt, std::nullopt, std::nullopt, 1.0);
+    const Zonotope X0(Tensor::zeros({2}), I);
+    const Zonotope V(Tensor::zeros({1}), Tensor::from_data({0.5}, {1, 1}));
+    const Tensor y = Tensor::from_data({1.0, 1.0}, {2, 1});
+    const Zonotope origin(Tensor::zeros({2}), Tensor::zeros({1, 2}));
+    const ReachSet<Set> R = sys.observe({X0, origin, V, y, std::nullopt}, alg::Ropo{});
+    const Set &S = R.time_point.back();
+    // every corner of the intersection of the square and the strip is in it
+    for (const Tensor &x : {Tensor({1.0, -0.5}), Tensor({1.0, 0.5}), Tensor({-0.5, 1.0}),
+                            Tensor({0.5, 1.0})}) {
+        check(S->contains(x, "exact", 1e-9).all(), "ropo: a corner of the intersection");
+    }
+    check(S->interval().sup().sum().item() < 2.0 + 2.5 - 0.4, "ropo: smaller than the square");
+    const Zonotope silent(Tensor::zeros({1}), Tensor::zeros({1, 1}));
+    check(test::raises(
+              [&] { sys.observe({X0, origin, silent, y, std::nullopt}, alg::Ropo{}); },
+              Error::wrong_value),
+          "ropo: no noise is refused");
 }
 
 
@@ -372,6 +446,8 @@ int main() {
     estimates_enclose_the_state();
     own_observer_encloses_the_state();
     ellipsoids_enclose_the_state();
+    smoother_estimates();
+    ropo_cuts_by_hand();
     cora_two_dim();
     refusals();
     return test::finish("linearSysDT observe");

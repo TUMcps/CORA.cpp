@@ -68,6 +68,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_c.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/rauch_tung_striebel.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/ropo.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
@@ -167,7 +169,11 @@ std::vector<sets::Set> aux_estimates(const ObserveData &d, const alg::LinearObse
     return std::visit(
         [&](const auto &a) -> std::vector<sets::Set> {
             using A = std::decay_t<decltype(a)>;
-            if constexpr (std::is_same_v<A, alg::FRadC>) {
+            if constexpr (std::is_same_v<A, alg::Ropo>) {
+                return priv_observe_ropo(d, a.reduction_technique);
+            } else if constexpr (std::is_same_v<A, alg::RauchTungStriebel>) {
+                return priv_observe_rauch_tung_striebel(d);
+            } else if constexpr (std::is_same_v<A, alg::FRadC>) {
                 return priv_observe_intersection_free(d, std::nullopt, a.zonotope_order);
             } else if constexpr (std::is_same_v<A, alg::PRadE> || std::is_same_v<A, alg::NomG>) {
                 return priv_observe_intersection_free(d, a.gain, a.zonotope_order);

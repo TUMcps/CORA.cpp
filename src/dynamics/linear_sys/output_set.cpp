@@ -29,6 +29,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/outputSet.m
+// CORA: contDynamics/@linearSys/private/priv_outputSet_canonicalForm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

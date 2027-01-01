@@ -72,6 +72,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_c.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/rauch_tung_striebel.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/ropo.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
 
@@ -81,7 +83,8 @@ namespace cora::dynamics::alg {
 
 /// The set-based observers of a linear discrete-time system; the first is the default.
 using LinearObserve = std::variant<FRadA, FRadB, FRadC, VolMinA, VolMinB, PRadA, PRadB, PRadC,
-                                   PRadD, PRadE, NomG, HinfG, CznA, CznB, EsoA, EsoB, EsoC, EsoD>;
+                                   PRadD, PRadE, NomG, HinfG, CznA, CznB, EsoA, EsoB, EsoC, EsoD,
+                                   Ropo, RauchTungStriebel>;
 
 } // namespace cora::dynamics::alg
 
