@@ -1,8 +1,8 @@
 // test_con_poly_zono_support_function_methods - the methods of the support function hold the set
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -52,6 +52,13 @@ void the_methods(const std::string &b) {
             check(I.contains(vec({x[0] + x[1]}), 1e-9).all(), b + ": a point: " + method);
         }
     }
+    // "quadProg": a bound by a program, holds the same points
+    const Interval Q = S.support_function_range(d, "quadProg");
+    for (int k = 0; k <= 64; ++k) {
+        const double a2 = -1.0 + 1.6 * k / 64;
+        const std::vector<double> x = point(S, {0.7 + 0.5 * a2, a2}, {k % 2 == 0 ? 1.0 : -1.0});
+        check(Q.contains(vec({x[0] + x[1]}), 1e-9).all(), b + ": a point: quadProg");
+    }
     // more halvings are no wider; none is the method "interval"
     const Interval none = S.support_function_range(d, "split", 0),
                    four = S.support_function_range(d, "split", 4);
@@ -73,9 +80,7 @@ void batches_empty_and_refusals() {
               none.support_function(vec({1.0}), "lower", "interval").item() == inf &&
               none.support_function_range(vec({1.0}), "conZonotope").is_empty(),
           "the empty set");
-    check(test::raises([&] { S.support_function(D, "upper", "quadProg"); }, Error::not_supported,
-                       "quadProg"),
-          "quadProg");
+    check(S.support_function(D, "upper", "quadProg").shape() == Shape{2}, "quadProg: a batch");
     check(test::raises([&] { S.support_function(D, "upper", "box"); }, Error::wrong_value), "box");
     check(test::raises([&] { S.support_function(D, "most", "split"); }, Error::wrong_value),
           "a type");

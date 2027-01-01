@@ -2,9 +2,9 @@
 //
 // Property: the result is the convex hull of the two sets
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev
@@ -45,11 +45,14 @@ void enclosing(const std::string &b) {
     check(S.enclose(S2).is<Polytope>(), b + ": the set interface encloses a set");
 }
 
-/// The form with a map and a sum is refused; checks off.
+/// Wrong sizes; checks off.
 void refusals() {
     const Polytope S(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}}));
-    check(test::raises([&] { S.enclose(Tensor::eye(2), S); }, Error::not_supported),
-          "enclose: M P and the sum are not ported");
+    // the triangle and itself shifted by (2, 0): their hull reaches x = 3
+    const Polytope shift(Tensor({{2.0, 0.0}}));
+    check(test::close(S.enclose(Tensor::eye(2), shift).interval().sup(), std::vector<double>{3, 1},
+                      1e-9),
+          "enclose: M P + Pplus");
     check(test::raises([&] { S.enclose(Polytope::inf(3)); }, Error::dimension_mismatch),
           "enclose: dimensions");
     ChecksScope off(false);

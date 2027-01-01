@@ -1,8 +1,7 @@
 // enclose - a polytope that contains a polytope and a second set
 //
 // The first form is the convex hull of the two polytopes, which is exact because the hull is
-// convex. The second form, for the second set M P + Pplus, needs the image and the Minkowski sum of
-// polytopes, which are not available: Error::not_supported.
+// convex. The second form takes the second set to be M P + Pplus.
 //
 // Syntax:
 //           Pres = P.enclose(P2);
@@ -11,17 +10,17 @@
 // Inputs:
 //           P - polytope of dimension n
 //           P2 - polytope of dimension n
-//           M - matrix of the map (n2, n)
-//           Pplus - polytope of dimension n2; the second set is M P + Pplus
+//           M - matrix of the map (n, n)
+//           Pplus - polytope of dimension n; the second set is M P + Pplus
 //
 // Outputs:
-//           Pres - the convex hull of P and P2
+//           Pres - the convex hull of P and the second set
 //
 // See also: convex_hull, Zonotope::enclose
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev
@@ -71,13 +70,12 @@ Polytope Polytope::enclose(const Polytope &P2) const {
     return convex_hull(P2);
 }
 
-Polytope Polytope::enclose(const Tensor &, const Polytope &) const {
+Polytope Polytope::enclose(const Tensor &M, const Polytope &Pplus) const {
     // check inputs
     InputChecks checks;
 
-    // 1. not supported
-    CORA_FAIL(Error::not_supported, "the form enclose(M, Pplus) needs the image M P and "
-                                    "the sum with Pplus of polytopes, which are not ported yet");
+    // 1. the hull with the second set M P + Pplus; linear_map and plus check the sizes
+    return enclose(linear_map(M).plus(Pplus));
 }
 
 Set Polytope::enclose_impl(const ContSet &S2) const {

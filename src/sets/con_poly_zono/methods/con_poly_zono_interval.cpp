@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -40,12 +40,12 @@ namespace cora::sets::methods {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The product of the ranges of the coordinates by halving; empty if one is.
-Interval aux_split_box(const ConPolyZono &S) {
+/// The product of the ranges of the coordinates by the method of a direction; empty if one is.
+Interval aux_coordinate_box(const ConPolyZono &S, const std::string &method) {
     const Tensor I = S.c().eye_like(S.dim());
-    Interval box = priv_direction_range(S, I.slice(0, 0, 1), "split", 8);
+    Interval box = priv_direction_range(S, I.slice(0, 0, 1), method, 8);
     for (int64_t i = 1; i < S.dim() && !box.is_empty(); ++i) {
-        const Interval side = priv_direction_range(S, I.slice(0, i, i + 1), "split", 8);
+        const Interval side = priv_direction_range(S, I.slice(0, i, i + 1), method, 8);
         box = side.is_empty() ? side : box.cart_prod(side);
     }
     return box.is_empty() ? Interval::empty(S.dim()) : box;
@@ -87,7 +87,10 @@ Box &aux_table() {
           [](const ConPolyZono &S) { return aux_contracted_box(S, false); }},
          {"interval", "the box of the zonotope on the contracted domain; fast and loose",
           [](const ConPolyZono &S) { return aux_contracted_box(S, true); }},
-         {"split", "each coordinate by halving 8 times; the tightest, slow", aux_split_box}},
+         {"split", "each coordinate by halving 8 times; the tightest, slow",
+          [](const ConPolyZono &S) { return aux_coordinate_box(S, "split"); }},
+         {"quadProg", "each coordinate by a convex quadratic program",
+          [](const ConPolyZono &S) { return aux_coordinate_box(S, "quadProg"); }}},
         aux_check_box);
 }
 

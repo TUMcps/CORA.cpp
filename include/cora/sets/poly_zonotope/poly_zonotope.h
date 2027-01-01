@@ -459,6 +459,9 @@ class PolyZonotope : public ContSet {
     /// generators stay, the others become a zonotope of order 1 that joins the independent part.
     PolyZonotope reduce(int order = 1) const;
 
+    /// The same with a method of Zonotope::reduce for the boxed generators.
+    PolyZonotope reduce(const std::string &method, double order = 1) const;
+
     /// A set that contains this one with fewer distinct monomials: generators merge into others
     /// that differ in one factor, with the error as independent generators; exponents below eta
     /// (default 1) stay.

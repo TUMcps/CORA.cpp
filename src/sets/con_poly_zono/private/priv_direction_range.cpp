@@ -94,31 +94,30 @@ Interval priv_direction_range(const ConPolyZono &S, const Tensor &d, const std::
                               int splits) {
     // 1. the image of the set on the line
     const ConPolyZono line = S.linear_map(d.reshape({1, S.dim()}));
-    // 2. the pieces of the image
+    // 2. the convex quadratic program
+    if (method == "quadProg") {
+        return priv_range_quadprog(line);
+    }
+    // 3. the pieces of the image
     if (method == "split") {
         return aux_hull(aux_pieces(line, splits));
     }
-    // 3. the zonotope on the domain that the constraints leave
+    // 4. the zonotope on the domain that the constraints leave
     const std::optional<Zonotope> Z = priv_contracted_zonotope(line, "linearize");
-    // 4. none: the set is empty
+    // 5. none: the set is empty
     if (!Z) {
         return Interval::empty(1);
     }
-    // 5. its interval, or the one of the constrained zonotope
+    // 6. its interval, or the one of the constrained zonotope
     return method == "interval" ? Z->interval() : line.con_zonotope().interval();
 }
 
 void priv_check_range_method(const std::string &method, bool known) {
-    // 1. the quadratic program is not ported
-    if (method == "quadProg") {
-        CORA_FAIL(
-            Error::not_supported,
-            "the method 'quadProg' is not supported; use 'conZonotope', 'interval' or 'split'");
-    }
-    // 2. the known methods
+    // 1. the known methods
     if (!known) {
-        CORA_FAIL(Error::wrong_value,
-                  "the method must be 'conZonotope', 'interval' or 'split', got '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "the method must be 'conZonotope', 'interval', 'split' or "
+                                      "'quadProg', got '" +
+                                          method + "'");
     }
 }
 

@@ -4,9 +4,9 @@
 // the square expanded by pointed corners; the stated property on random polygons: every point
 // within d of a sample of the polygon lies in the result.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -48,6 +48,19 @@ void hand_case(const std::string &b) {
     check(close(test::unit_square().expand_boundaries(0.0).volume(), 1.0), b + ": d = 0");
 }
 
+/// PROPERTY: a point of the shrunk L moved by less than d stays in the L.
+void shrinking_property(const std::string &b) {
+    const Polygon L = test::l_shape(), small = L.expand_boundaries(-0.2);
+    check(small.volume() > 0.5 && small.volume() < L.volume(), b + ": the L shrinks");
+    Rng rng(8);
+    const Tensor on = small.rand_point(40, rng);
+    for (int k = 0; k < 8; ++k) {
+        const double a = 0.8 * k;
+        const Tensor by = Tensor::from_data({0.199 * std::cos(a), 0.199 * std::sin(a)}, {1, 2});
+        check(L.contains(on + by).all(), b + ": a shrunk point moved by less than d");
+    }
+}
+
 /// The points within d of sampled points of a random polygon are in the result.
 void property(const std::string &b) {
     Rng rng(6);
@@ -70,9 +83,17 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         hand_case(b);
         property(b);
+        shrinking_property(b);
     });
-    check(test::raises([] { test::unit_square().expand_boundaries(-1.0); }, Error::not_supported),
-          "expand_boundaries: shrinking");
+    // shrinking: the square [0, 1]^2 by 0.25 is [0.25, 0.75]^2, by 1 it is empty
+    check(close(test::unit_square().expand_boundaries(-0.25).volume(), 0.25),
+          "expand_boundaries: shrinking a square");
+    check(test::unit_square().expand_boundaries(-1.0).volume() == 0.0,
+          "expand_boundaries: shrunk to nothing");
+    // a distance that is not finite
+    check(test::raises([] { (void)test::unit_square().expand_boundaries(std::nan("")); },
+                       Error::wrong_value),
+          "expand_boundaries: a distance that is not finite");
     {
         ChecksScope off(false);
         check(test::unit_square().expand_boundaries(1.0).volume() > 1.0,

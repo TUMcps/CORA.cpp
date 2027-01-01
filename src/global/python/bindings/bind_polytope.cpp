@@ -176,6 +176,10 @@ auto aux_enclose(const Polytope &P, const ContSet &S2) {
     return object_of(static_cast<const ContSet &>(P).enclose(S2));
 }
 
+/// Polytope `enclose` for Python, with the map M and the summand Pplus.
+Polytope aux_enclose_map(const Polytope &P, const py::object &M, const Polytope &Pplus) {
+    return P.enclose(tensor_of(M, "M"), Pplus);
+}
 /// Polytope `enclose_points` for Python.
 auto aux_enclose_points(const py::object &points) {
     // the hull of the points
@@ -370,6 +374,8 @@ void bind_polytope(py::module_ &m) {
         .def("distance", &aux_distance, py::arg("S"), docs::Polytope_distance_Polytope)
         .def_static("empty", &Polytope::empty, py::arg("n"), docs::Polytope_empty)
         .def("enclose", &aux_enclose, py::arg("P2"), docs::Polytope_enclose_Polytope)
+        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Pplus"),
+             docs::Polytope_enclose_Tensor_Polytope)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     docs::Polytope_enclose_points)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),

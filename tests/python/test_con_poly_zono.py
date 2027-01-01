@@ -1,9 +1,8 @@
-"""test_con_poly_zono - the ConPolyZono and PolyLevelSet classes in Python: the bindings.
-"""
+"""test_con_poly_zono - the ConPolyZono and PolyLevelSet classes in Python: the bindings."""
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       25-November-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper
@@ -105,10 +104,21 @@ class Bindings(unittest.TestCase):
     def test_operations(self):
         S = known()
         M = np.array([[2.0, 1.0], [-1.0, 0.5]])
-        for R in (S.linear_map(M), S.plus(S), S.plus(np.array([1.0, 2.0])), S.exact_plus(S),
-                  S.intersect(S), S.linear_combination(S), S.convex_hull(S), S.compact(),
-                  S.reduce(1), S.lift(2, [1, 0]), S.get_subset(1, box(0.25, 0.75))):
+        for R in (
+            S.linear_map(M),
+            S.plus(S),
+            S.plus(np.array([1.0, 2.0])),
+            S.exact_plus(S),
+            S.intersect(S),
+            S.linear_combination(S),
+            S.convex_hull(S),
+            S.compact(),
+            S.reduce(1),
+            S.lift(2, [1, 0]),
+            S.get_subset(1, box(0.25, 0.75)),
+        ):
             self.assertIsInstance(R, cora.sets.ConPolyZono)
+        # the operations that change the dimension or split
         self.assertEqual(S.cart_prod(S).dim, 4)
         self.assertEqual(S.project([1]).dim, 1)
         for halves in (S.split(0), S.split_dep_factor(1), S.split_longest_gen()):
@@ -118,12 +128,28 @@ class Bindings(unittest.TestCase):
         I = S.interval()
         self.assertTrue(np.all(I.inf <= S.c) and np.all(S.c <= I.sup))
         # the zonotope's bound in the direction e1 reaches the interval's upper end
-        self.assertGreaterEqual(float(np.asarray(S.support_function(np.array([1.0, 0.0])))),
-                                float(I.sup[0]) - 1e-9)
+        bound = float(np.asarray(S.support_function(np.array([1.0, 0.0]))))
+        self.assertGreaterEqual(bound, float(I.sup[0]) - 1e-9)
         self.assertGreater(np.asarray(S.vertices()).shape[0], 0)
+
+    # "quadProg" on x = 5 + b1 with b1 = b2: the range is [4, 6]
+    def test_support_function_quad_prog(self):
+        S = cora.sets.ConPolyZono(
+            np.array([5.0]),
+            np.array([[1.0], [0.0]]),
+            np.eye(2, dtype=int),
+            np.array([[1.0, -1.0]]),
+            np.array([0.0]),
+            np.eye(2, dtype=int),
+        )
+        up = float(np.asarray(S.support_function(np.array([1.0]), "upper", "quadProg")))
+        low = float(np.asarray(S.support_function(np.array([1.0]), "lower", "quadProg")))
+        self.assertTrue(6.0 - 1e-6 <= up <= 6.0 + 1e-3)
+        self.assertTrue(4.0 - 1e-3 <= low <= 4.0 + 1e-6)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def known():
     """(1, 0) + a1 (1, 0.5) + a1 a2^2 (0, 1) + b (0.25, 0) with a1 - 0.5 a2 = 0.7."""
