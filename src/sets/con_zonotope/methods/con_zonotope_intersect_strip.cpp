@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -56,6 +56,7 @@ Table &aux_table() {
                        "  @cora.register(ConZonotope.intersect_strip, \"own\")\n"
                        "  def own(cz, C, phi, y): return cz",
                        "  cora::sets::methods::con_zonotope_intersect_strip().add(\"name\", f);"},
+                      // the entries: the name, what cora.help says of it, and the method
                       {{"normGen", "the gain from the lengths of the generators; fast",
                         [](const ConZonotope &cz, const Tensor &C, const Tensor &phi,
                            const Tensor &y) { return priv_strip_by(cz, C, phi, y, "normGen"); }},
@@ -64,7 +65,14 @@ Table &aux_table() {
                            const Tensor &y) { return priv_strip_by(cz, C, phi, y, "alamo-FRad"); }},
                        {"bravo", "a zonotope without the constraints; one set, one strip",
                         [](const ConZonotope &cz, const Tensor &C, const Tensor &phi,
-                           const Tensor &y) { return priv_strip_by(cz, C, phi, y, "bravo"); }}},
+                           const Tensor &y) { return priv_strip_by(cz, C, phi, y, "bravo"); }},
+                       // the gains by semidefinite programs
+                       {"svd", "the gain of least sum of singular values, by a program",
+                        [](const ConZonotope &cz, const Tensor &C, const Tensor &phi,
+                           const Tensor &y) { return priv_strip_by(cz, C, phi, y, "svd"); }},
+                       {"radius", "the gain of least ball radius, by programs",
+                        [](const ConZonotope &cz, const Tensor &C, const Tensor &phi,
+                           const Tensor &y) { return priv_strip_by(cz, C, phi, y, "radius"); }}},
                       aux_check);
 }
 

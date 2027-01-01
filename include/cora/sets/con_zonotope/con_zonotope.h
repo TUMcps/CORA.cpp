@@ -165,10 +165,12 @@ class ConZonotope : public ContSet {
 
     /// The options of approximate_bounds.
     struct BoundsOptions {
-        std::string method = "fourier-motzkin"; ///< or "exact" (a linear program per bound)
+        std::string method = "fourier-motzkin"; ///< or "exact" (linear programs), or "dual-iter"
         int max_iter = 4;                       ///< passes of the Fourier-Motzkin tightening
         bool batch_union = true;                ///< the union constraints become batch members
         std::string order = "cora"; ///< order of the sums: "cora", or "coralean" (bit-exact)
+        int dual_max_iter = 0;      ///< steps of "dual-iter" on the multipliers
+        double dual_step_size = 1;  ///< the largest step size of "dual-iter"
     };
 
     /// The bounds of a batch of constrained zonotopes: the interval (l, u) (..., n) and the bounds
@@ -327,6 +329,16 @@ class ConZonotope : public ContSet {
     /// vertices, "approx" is a sufficient linear program (polynomial).
     bool contains(const ConZonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the set contains a set of another class: a polytope or a zonotope bundle by its
+    /// vertices, an ellipsoid or a capsule by "exact:polymax"; "approx" encloses any set.
+    bool contains(const ContSet &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// The same with the random numbers of "sampling": max_eval samples (default 200); only a
+    /// false is certain.
+    bool contains(const ConZonotope &S, const std::string &method, Rng &rng,
+                  std::optional<int64_t> max_eval = std::nullopt, Tol tol = std::nullopt) const;
 
     /// The convex hull with a constrained zonotope, a zonotope, an interval or a point (n):
     /// exact. method "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper".

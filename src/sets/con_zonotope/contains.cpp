@@ -1,14 +1,15 @@
-// contains - whether a constrained zonotope contains points, a zonotope or an interval
+// contains - whether a constrained zonotope contains points or a set
 //
-// "approx" tests a set by a sufficient linear program [1]: a false says nothing.
-// A point p lies in the set if (p; b) lies in the zonotope with center (c; 0) and generators (G;
-// A), a linear program per point. A zonotope or an interval lies in it if its corners (the sign
-// combinations of its generators) do, which limits the generators to at most 12. An empty set
-// contains no point. tol also decides whether a set that is a single point holds a point. Not a
-// batch. Only the verdict is returned, no certificate and no scaling. While the programs are
-// checked (linprog_checked), at a tolerance of rounding size, a point is held only if exact factors
-// prove it (priv_point_proved).
-// Data that is not finite is refused (Error::reach_set_explosion, priv_check_data).
+// "approx" (and "approx:st") proves a set by a sufficient linear program [1]: a false says nothing.
+// "exact:polymax" tests against the halfspaces of the set, "sampling" (= "sampling:primal") draws
+// boundary points of a constrained zonotope S, "sampling:dual" compares support functions along
+// normals [3]: a false is certain. An ellipsoid or a capsule takes "exact:polymax", a polytope or a
+// zonotope bundle its vertices; "approx" encloses other sets. A point p lies in the set if (p; b)
+// lies in the zonotope ((c; 0), (G; A)), a linear program per point; a zonotope or an interval if
+// its corners do (at most 12 generators). An empty set contains no point; tol also decides for a
+// single point. Not a batch; only the verdict. At a rounding tolerance with checked programs
+// (linprog_checked) exact factors prove a point (priv_point_proved). Data that is not finite is
+// refused (Error::reach_set_explosion).
 //
 // Syntax:
 //           mask = cz.contains(p);
@@ -16,7 +17,13 @@
 //           mask = cz.contains(p, method, tol);
 //           res = cz.contains(S, method, tol);
 //           res = cz.contains(I, method, tol);
+//           res = cz.contains(cz2);
+//           res = cz.contains(cz2, method);
 //           res = cz.contains(cz2, method, tol);
+//           res = cz.contains(other, method, tol);
+//           res = cz.contains(cz2, method, rng);
+//           res = cz.contains(cz2, method, rng, max_eval);
+//           res = cz.contains(cz2, method, rng, max_eval, tol);
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n
@@ -24,9 +31,12 @@
 //           S - zonotope of dimension n
 //           I - interval of dimension n
 //           cz2 - constrained zonotope of dimension n
+//           other - a set of another class of dimension n
+//           rng - the random numbers of "sampling"
+//           max_eval - the number of samples (optional, default 200)
 //           method - how containment is decided; optional, default "exact"; any string that
-//             cora::choices("ConZonotope.contains", "method") lists: the exact test and own ones
-//             (cora::help("register")). Other known names are Error::not_supported
+//             cora::choices("ConZonotope.contains", "method") lists, own ones included
+//             (cora::help("register"))
 //           tol - how far a point may lie outside, max norm (outside_reach): a program over the
 //             factors, their constraints exact; optional, default: the repository tolerance
 //
@@ -56,14 +66,18 @@
 
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/con_zonotope/methods.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
@@ -71,8 +85,11 @@
 #include "sets/cont_set/private/priv_check_data.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -82,21 +99,29 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The number of samples of "sampling" where none is given.
+constexpr int64_t kSamples = 200;
+
+
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the method is refused: an unknown one, or one that is not ported.
+/// Whether the method searches for a counterexample among random samples.
+bool aux_is_search(const std::string &method) { return method.rfind("sampling", 0) == 0; }
+
+/// Raises if the method is unknown.
 void aux_check_method(const std::string &method) {
-    const bool own = methods::con_zonotope_contains().has(method);
-    const bool known = own || method == "exact:polymax" || method == "approx" ||
-                       method == "approx:st" || method == "sampling" ||
-                       method == "sampling:primal" || method == "sampling:dual";
-    if (!known) {
+    if (!methods::con_zonotope_contains().has(method)) {
         CORA_FAIL(Error::no_specific_alg,
                   std::string("no algorithm '") + method + "' for this set");
     }
-    if (!own) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("the method '") + method + "' is not ported; use 'exact'");
+}
+
+/// Raises for a method that only a constrained zonotope inside takes, asked of another set.
+void aux_require_no_search(const std::string &method) {
+    if (aux_is_search(method)) {
+        CORA_FAIL(Error::no_specific_alg,
+                  "'" + method + "' takes a constrained zonotope inside only");
     }
 }
 
@@ -114,6 +139,10 @@ void aux_check_points(const ConZonotope &cz, const Tensor &p, const std::string 
                                "not a batch")));
     }
     aux_check_method(method);
+    aux_require_no_search(method);
+    if (method == "approx:st") {
+        CORA_FAIL(Error::no_specific_alg, "no algorithm 'approx:st' for points");
+    }
 }
 
 /// The same for a zonotope: also, one with more generators than the corners can be tested for.
@@ -129,7 +158,9 @@ void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::str
                                "not a batch")));
     }
     aux_check_method(method);
-    if (method != "approx" && Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
+    aux_require_no_search(method);
+    const bool by_corners = method == "exact" || method == "exact:venum";
+    if (by_corners && Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
         CORA_FAIL(Error::not_supported,
                   (std::string("a set of more than 12 generators has too many corners to "
                                "test one by one")));
@@ -227,6 +258,150 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
 }
 
 
+// Sampling ----------------------------------------------------------------------------------------
+
+/// The normal of the set in the direction q: s with the largest q's among those whose support about
+/// the point x0 is at most 1; nothing where the program has no solution.
+std::optional<std::vector<double>>
+aux_normal(const HostConZonotope &H, const std::vector<double> &x0, const std::vector<double> &q) {
+    const int64_t n = H.n, m = H.m, p = H.p, nv = n + p + m;
+    LinProg lp;
+    lp.n = int(nv);
+    lp.f.assign(std::size_t(nv), 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        lp.f[std::size_t(i)] = -q[std::size_t(i)];
+    }
+    // |G's - A'u| <= w
+    for (int64_t j = 0; j < m; ++j) {
+        for (const double sign : {1.0, -1.0}) {
+            std::vector<double> row(std::size_t(nv), 0.0);
+            for (int64_t i = 0; i < n; ++i) {
+                row[std::size_t(i)] = sign * H.G[std::size_t(i * m + j)];
+            }
+            for (int64_t k = 0; k < p; ++k) {
+                row[std::size_t(n + k)] = -sign * H.A()[std::size_t(k * m + j)];
+            }
+            row[std::size_t(n + p + j)] = -1.0;
+            lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
+            lp.bineq.push_back(0.0);
+        }
+    }
+    // s'(c - x0) + b'u + sum w <= 1
+    std::vector<double> row(std::size_t(nv), 1.0);
+    for (int64_t i = 0; i < n; ++i) {
+        row[std::size_t(i)] = H.c[std::size_t(i)] - x0[std::size_t(i)];
+    }
+    for (int64_t k = 0; k < p; ++k) {
+        row[std::size_t(n + k)] = H.b()[std::size_t(k)];
+    }
+    lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
+    lp.bineq.push_back(1.0);
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
+    if (r.status != LinProgResult::Status::optimal) {
+        return std::nullopt;
+    }
+    std::vector<double> s(r.x.begin(), r.x.begin() + std::ptrdiff_t(n));
+    double length = 0;
+    for (const double v : s) {
+        length += std::abs(v);
+    }
+    if (!(length > 0) || !std::isfinite(length)) {
+        return std::nullopt;
+    }
+    for (double &v : s) {
+        v /= length;
+    }
+    return s;
+}
+
+/// Whether no sample separates S from cz: boundary points of S ("sampling:primal"), or the
+/// supports along normals of cz ("sampling:dual").
+bool aux_sampled(const ConZonotope &cz, const ConZonotope &S, const std::string &method, Rng &rng,
+                 int64_t N, double tol) {
+    if (priv_is_empty(priv_host_con_zonotope(S))) {
+        return true;
+    }
+    const HostConZonotope H = priv_host_con_zonotope(cz);
+    if (priv_is_empty(H)) {
+        return false;
+    }
+    // how far outside counts: tol, but at least the accuracy of the samples
+    const Interval box = S.interval();
+    const double size = std::max(box.inf().abs().max().item(), box.sup().abs().max().item());
+    const double margin = std::max(numerics::kSearchMargin, default_tol(cz.c().dtype()));
+    const double reach = std::max(outside_reach(tol, size), margin * std::max(size, 1.0));
+    if (method != "sampling:dual") {
+        return cz.contains(S.rand_point(N, "extreme", rng), "exact", reach).all();
+    }
+    const std::vector<double> x0 = cz.center().data();
+    const Tensor directions = cz.rand_point(N, "extreme", rng) - cz.center();
+    const std::vector<double> q = directions.data();
+    for (int64_t k = 0; k < N; ++k) {
+        const auto first = q.begin() + std::ptrdiff_t(k * cz.dim());
+        const std::optional<std::vector<double>> s =
+            aux_normal(H, x0, {first, first + std::ptrdiff_t(cz.dim())});
+        if (!s) {
+            continue;
+        }
+        const Tensor d = Tensor::like(cz.c(), *s, {cz.dim()});
+        if (S.support_function(d).item() > cz.support_function(d).item() + reach) {
+            return false;
+        }
+    }
+    return true;
+}
+
+
+// Sets of the other classes -----------------------------------------------------------------------
+
+/// Whether cz holds the set S of a class without a method of its own here.
+bool aux_contains_other(const ConZonotope &cz, const ContSet &S, const std::string &method,
+                        double tol) {
+    const ClassId id = S.class_id();
+    const bool round = id == ClassId::ellipsoid || id == ClassId::capsule;
+    const bool flat = id == ClassId::polytope || id == ClassId::zono_bundle;
+    if (id == ClassId::empty_set) {
+        return true;
+    }
+    if (id == ClassId::fullspace) {
+        return false;
+    }
+    if (method == "approx" || method == "approx:st") {
+        // a polyhedron as a constrained zonotope, else a box around the set
+        if (flat) {
+            if (S.representsa("emptySet")) {
+                return true;
+            }
+            if (!S.is_bounded()) {
+                return false;
+            }
+            // the polytope as it is, else the box around S
+            const ConZonotope inside = id == ClassId::polytope
+                                           ? static_cast<const Polytope &>(S).con_zonotope()
+                                           : static_cast<const ZonoBundle &>(S).con_zonotope();
+            return cz.contains(inside, method, tol);
+        }
+        if (method != "approx") {
+            CORA_FAIL(Error::no_specific_alg,
+                      "no algorithm '" + method + "' for a " + S.class_name());
+        }
+        return cz.contains(S.interval(), round ? "approx" : "exact", tol);
+    }
+    const bool polymax = method == "exact:polymax" || (method == "exact" && round);
+    if (!(round || flat) || (round && !polymax)) {
+        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for a " + S.class_name() +
+                                              "; 'approx' proves containment only");
+    }
+    if (S.representsa("emptySet")) {
+        return true;
+    }
+    if (polymax) {
+        return cz.polytope().contains(S, "exact", tol);
+    }
+    return S.is_bounded() && cz.contains(S.vertices(), "exact", tol).all();
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::contains are wrong.
@@ -255,6 +430,22 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor 
     aux_check_zonotope(self, I.zonotope(), method);
 }
 
+/// Raises if a set of another class does not fit.
+void aux_check_set(const ConZonotope &cz, const ContSet &S, const std::string &method) {
+    if (S.dim() != cz.dim()) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  ("the sets differ in dimension, " + std::to_string(cz.dim()) + " and " +
+                   std::to_string(S.dim())));
+    }
+    if (cz.c().ndim() != 1) {
+        CORA_FAIL(Error::not_supported,
+                  (std::string("a linear program per set: it supports a single set, "
+                               "not a batch")));
+    }
+    aux_check_method(method);
+    aux_require_no_search(method);
+}
+
 /// Whether the set holds S: true if S is empty, else by the linear program, or by the vertices.
 bool aux_contains_con_zonotope(const ConZonotope &cz, const ConZonotope &S, bool approx,
                                double tol) {
@@ -268,6 +459,39 @@ bool aux_contains_con_zonotope(const ConZonotope &cz, const ConZonotope &S, bool
         return priv_containment_ah(cz, S, tol);
     }
     return aux_contains_points(cz, S.vertices().matrix_transpose(), tol);
+}
+
+/// Whether the halfspaces of the set hold the operand.
+Mask aux_polymax(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol) {
+    // 1. points (..., n) against the halfspaces of the set
+    const Polytope P = cz.polytope();
+    if (const Tensor *const *given = std::get_if<const Tensor *>(&S)) {
+        return P.contains(**given, "exact", tol);
+    }
+    // 2. a set by its support along the facet normals
+    const ContSet *other = nullptr;
+    if (const ConZonotope *const *cz2 = std::get_if<const ConZonotope *>(&S)) {
+        other = *cz2;
+    } else if (const Zonotope *const *Z = std::get_if<const Zonotope *>(&S)) {
+        other = *Z;
+    } else {
+        other = std::get<const Interval *>(S);
+    }
+    return {P.contains(*other, "exact", tol), cz.c()};
+}
+
+/// The verdict of the search for a point outside.
+Mask aux_by_samples(const ConZonotope &cz, const methods::ConZonotopeOperand &S,
+                    const std::string &method, double tol) {
+    // 1. a constrained zonotope inside only
+    const ConZonotope *const *other = std::get_if<const ConZonotope *>(&S);
+    if (other == nullptr) {
+        CORA_FAIL(Error::no_specific_alg,
+                  "'" + method + "' takes a constrained zonotope inside only");
+    }
+    // 2. the search with the numbers of a fresh Rng
+    Rng rng(kSeed);
+    return {aux_sampled(cz, **other, method, rng, kSamples, tol), cz.c()};
 }
 
 } // namespace
@@ -292,6 +516,24 @@ Mask priv_contains_approx(const ConZonotope &cz, const methods::ConZonotopeOpera
     const Zonotope Z = other != nullptr ? **other : std::get<const Interval *>(S)->zonotope();
     return {aux_contains_con_zonotope(cz, ConZonotope(Z.center(), Z.generators()), true, tol),
             cz.c()};
+}
+
+Mask priv_contains_polymax(const ConZonotope &cz, const methods::ConZonotopeOperand &S,
+                           double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. whether the halfspaces of the set hold the operand
+    return aux_polymax(cz, S, tol);
+}
+
+Mask priv_contains_sampled(const ConZonotope &cz, const methods::ConZonotopeOperand &S,
+                           const std::string &method, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the verdict of the search for a point outside
+    return aux_by_samples(cz, S, method, tol);
 }
 
 Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol) {
@@ -374,6 +616,55 @@ bool ConZonotope::contains(const ConZonotope &S, const std::string &method, Tol 
 
     // 2. by the method of that name, of the library or an own one
     return methods::con_zonotope_contains().call(method, *this, &S, tol);
+}
+
+bool ConZonotope::contains(const ContSet &S, const std::string &method, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        check_tol(tol_arg, c_.dtype());
+        aux_check_set(*this, S, method);
+    }
+
+    // 1. a set of a class with a method of its own
+    switch (S.class_id()) {
+    case ClassId::zonotope:
+        return contains(static_cast<const Zonotope &>(S), method, tol_arg);
+    case ClassId::interval:
+        return contains(static_cast<const Interval &>(S), method, tol_arg);
+    case ClassId::con_zonotope:
+        return contains(static_cast<const ConZonotope &>(S), method, tol_arg);
+    default:
+        break;
+    }
+    // 2. the tolerance, of finite data only
+    const double tol =
+        tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, S), tol_arg, {c_, generators()});
+    // 3. the other classes
+    return aux_contains_other(*this, S, method, tol);
+}
+
+bool ConZonotope::contains(const ConZonotope &S, const std::string &method, Rng &rng,
+                           std::optional<int64_t> max_eval, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        check_tol(tol_arg, c_.dtype());
+        aux_check_con_zonotope(*this, S, method);
+        if (max_eval && *max_eval <= 0) {
+            CORA_FAIL(Error::wrong_value, "max_eval must be positive");
+        }
+    }
+
+    // 1. a method that draws nothing
+    if (!aux_is_search(method)) {
+        return contains(S, method, tol_arg);
+    }
+    // 2. the tolerance, of finite data only
+    const double tol =
+        tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, S), tol_arg, {c_, generators()});
+    // 3. the search with these numbers
+    return aux_sampled(*this, S, method, rng, max_eval.value_or(kSamples), tol);
 }
 
 Mask ConZonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
