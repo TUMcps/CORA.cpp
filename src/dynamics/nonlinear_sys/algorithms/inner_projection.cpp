@@ -241,6 +241,8 @@ Set aux_inner_set(const Bounds &center, const Bounds &all, const Eigen::MatrixXd
                     priv_tensor_of(like, B->mid + B->rad).squeeze(-1));
 }
 
+// The start ---------------------------------------------------------------------------------------
+
 /// The start boxes of (x, vec J = I): of all states of X and of its center.
 std::pair<Bounds, Bounds> aux_starts(const Parallelotope &X) {
     const Eigen::Index n = X.c.size();

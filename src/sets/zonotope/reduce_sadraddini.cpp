@@ -5,7 +5,8 @@
 // programs then move the template [1, Proposition 6]: G = G_red T, linearized about the last G_red
 // and T, while delta, how far G_red is from G T_1 with ||T_1||_inf <= 1, is minimized and each
 // entry moves at most a tenth of the largest generator. A last program scales the generators so
-// that the set is held again, up to the accuracy of the program. A step that fails is not taken.
+// that the set is held again (priv_scaled_template: proved where programs are checked, else up to
+// the accuracy of the program). A step that fails is not taken.
 //
 // Syntax:
 //           Zred = Z.reduce_sadraddini();
@@ -44,7 +45,6 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -121,55 +121,22 @@ std::optional<std::vector<double>> aux_solve(const LinProg &lp) {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// The template V (n x r) with its generators scaled to hold G (n x m): the program in (s, T, |T|),
-/// min sum ||v_i|| s_i, G = V T, sum_j |T_ij| <= s_i.
+/// The template V (n x r) with its generators scaled to hold G (n x m), and the witness.
 std::optional<Template> aux_scaled(const std::vector<double> &G, const std::vector<double> &V,
                                    int64_t n, int64_t r, int64_t m) {
-    LinProg lp;
-    lp.n = int(r + 2 * r * m);
-    lp.f.assign(std::size_t(lp.n), 0.0);
-    for (int64_t i = 0; i < r; ++i) {
-        double square = 0;
-        for (int64_t k = 0; k < n; ++k) {
-            square += V[std::size_t(k * r + i)] * V[std::size_t(k * r + i)];
-        }
-        lp.f[std::size_t(i)] = std::sqrt(square);
-    }
-    for (int64_t k = 0; k < n; ++k) {
-        for (int64_t j = 0; j < m; ++j) {
-            std::vector<std::pair<int64_t, double>> row;
-            row.reserve(std::size_t(r));
-            for (int64_t i = 0; i < r; ++i) {
-                row.emplace_back(r + i * m + j, V[std::size_t(k * r + i)]);
-            }
-            aux_row(lp.Aeq, lp.beq, lp.n, row, G[std::size_t(k * m + j)]);
-        }
-    }
-    // s >= 0 and sum_j |T_ij| <= s_i
-    for (int64_t i = 0; i < r; ++i) {
-        aux_row(lp.Aineq, lp.bineq, lp.n, {{i, -1.0}}, 0.0);
-        std::vector<std::pair<int64_t, double>> sum{{i, -1.0}};
-        for (int64_t j = 0; j < m; ++j) {
-            const int64_t x = r + i * m + j, a = r + r * m + i * m + j;
-            aux_row(lp.Aineq, lp.bineq, lp.n, {{x, 1.0}, {a, -1.0}}, 0.0);
-            aux_row(lp.Aineq, lp.bineq, lp.n, {{x, -1.0}, {a, -1.0}}, 0.0);
-            sum.emplace_back(a, 1.0);
-        }
-        aux_row(lp.Aineq, lp.bineq, lp.n, sum, 0.0);
-    }
-    const std::optional<std::vector<double>> x = aux_solve(lp);
-    if (!x) {
+    const std::optional<ScaleResult> best = priv_scale_lp(G, V, n, false);
+    if (!best) {
         return std::nullopt;
     }
     Template out{V, std::vector<double>(std::size_t(r * m), 0.0)};
     for (int64_t i = 0; i < r; ++i) {
-        const double s = std::max((*x)[std::size_t(i)], 0.0);
+        const double s = std::max(best->scale[std::size_t(i)], 0.0);
         for (int64_t k = 0; k < n; ++k) {
             out.G[std::size_t(k * r + i)] *= s;
         }
         // a generator that holds nothing has no row in T
         for (int64_t j = 0; j < m && s > 0; ++j) {
-            out.T[std::size_t(i * m + j)] = (*x)[std::size_t(r + i * m + j)] / s;
+            out.T[std::size_t(i * m + j)] = best->T[std::size_t(i * m + j)] / s;
         }
     }
     return out;
@@ -227,24 +194,21 @@ std::optional<Template> aux_step(const std::vector<double> &G, const Template &a
                     {x->begin() + std::ptrdiff_t(T0), x->begin() + std::ptrdiff_t(T1)}};
 }
 
-/// The generators (n x r) around G (n x m) from the template of principal axes V.
+/// The template V of principal axes (n x r), moved by the programs; V itself without a solution.
 std::vector<double> aux_improved(const std::vector<double> &G, const std::vector<double> &V,
                                  int64_t n, int64_t r, int64_t m) {
-    const std::optional<Template> first = aux_scaled(G, V, n, r, m);
-    if (!first) {
-        CORA_FAIL(Error::solver_issue, "the template does not scale around the set");
+    std::optional<Template> at = aux_scaled(G, V, n, r, m);
+    if (!at) {
+        return V;
     }
-    Template at = *first;
     for (int step = 0; step < kSteps; ++step) {
-        const std::optional<Template> next = aux_step(G, at, n, r, m);
+        std::optional<Template> next = aux_step(G, *at, n, r, m);
         if (!next) {
             break;
         }
-        at = *next;
+        at = std::move(next);
     }
-    // the moved template scaled around the set again; the first one where that fails
-    const std::optional<Template> last = aux_scaled(G, at.G, n, r, m);
-    return last ? last->G : first->G;
+    return at->G;
 }
 
 /// The generators (rows) of the moved template around G, from the template V of the principal axes:
@@ -276,8 +240,13 @@ Zonotope Zonotope::reduce_sadraddini(int order) const {
     if (pca.nr_generators() >= priv_nonzero_generators(G_).size(0)) {
         return *this;
     }
-    // 3. the moved template, scaled around the set, as rows
-    return {c_, aux_moved(G_, pca.generators())};
+    // 3. the moved template, scaled around the set (proved where programs are checked)
+    if (const auto moved =
+            priv_scaled_template(*this, {c_, aux_moved(G_, pca.generators())}, false)) {
+        return moved->first;
+    }
+    // 4. the reduction by principal axes where that fails
+    return pca;
 }
 
 } // namespace cora::sets
