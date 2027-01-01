@@ -33,6 +33,7 @@
 #include "sets/cont_set/private/priv_check_flags.h"
 
 #include <string>
+#include <variant>
 
 namespace cora::sets::methods {
 

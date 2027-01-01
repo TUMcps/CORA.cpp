@@ -49,6 +49,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -137,6 +138,7 @@ std::optional<Template> aux_scaled(const std::vector<double> &G, const std::vect
     for (int64_t k = 0; k < n; ++k) {
         for (int64_t j = 0; j < m; ++j) {
             std::vector<std::pair<int64_t, double>> row;
+            row.reserve(std::size_t(r));
             for (int64_t i = 0; i < r; ++i) {
                 row.emplace_back(r + i * m + j, V[std::size_t(k * r + i)]);
             }

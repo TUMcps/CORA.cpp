@@ -44,6 +44,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

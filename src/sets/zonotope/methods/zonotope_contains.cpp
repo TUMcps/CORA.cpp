@@ -35,6 +35,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <string>
+#include <variant>
 
 namespace cora::sets::methods {
 

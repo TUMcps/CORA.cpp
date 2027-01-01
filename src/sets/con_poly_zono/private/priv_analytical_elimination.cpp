@@ -34,6 +34,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "sets/con_poly_zono/private/priv.h"
 
 #include <algorithm>
@@ -196,7 +197,7 @@ std::optional<Choices> aux_forced(const ConPolyZono &S) {
 /// The set with the factors of one choice fixed, and the constant terms merged.
 ConPolyZono aux_substituted(const ConPolyZono &S,
                             const std::vector<std::pair<std::size_t, double>> &values) {
-    const std::vector<int64_t> ids = S.ids();
+    const std::vector<int64_t> &ids = S.ids();
     ConPolyZono out = S;
     for (const auto &[k, value] : values) {
         const Tensor v = Tensor::like(S.c(), {value}, {1});
