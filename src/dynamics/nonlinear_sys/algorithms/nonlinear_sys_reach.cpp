@@ -24,6 +24,9 @@
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_parallelotope.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_projection.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
@@ -53,6 +56,12 @@ void register_nonlinear_sys_reach() {
                                                        "polynomialization_adaptive");
     // 5. inner_minkdiff, an inner approximation from a polytope
     register_algorithm<alg::InnerMinkdiff>(&NonlinearSys::reach, "inner_minkdiff");
+    // 6. inner_scaling, the parts of the outer approximation that are inside
+    register_algorithm<alg::InnerScaling>(&NonlinearSys::reach, "inner_scaling");
+    // 7. inner_projection, by a Taylor method and the mean value theorem
+    register_algorithm<alg::InnerProjection>(&NonlinearSys::reach, "inner_projection");
+    // 8. inner_parallelotope, by the reach of the sensitivity
+    register_algorithm<alg::InnerParallelotope>(&NonlinearSys::reach, "inner_parallelotope");
 }
 
 } // namespace cora::dynamics::detail

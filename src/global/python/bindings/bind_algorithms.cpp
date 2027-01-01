@@ -36,6 +36,9 @@
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_parallelotope.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_projection.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/options.h"
@@ -267,7 +270,8 @@ void bind_algorithms(py::module_ &m) {
     aux_bind_variants<alg::LinearReach, std::variant<alg::Inner, alg::Adaptive>,
                       alg::LinearBackward, alg::LinearSimulate, alg::LinearVerify,
                       alg::DiscreteReach, alg::LinParamReach, alg::NonlinearReach,
-                      std::variant<alg::InnerMinkdiff>, alg::NonlinearSimulate, alg::DaeReach,
+                      std::variant<alg::InnerMinkdiff, alg::InnerScaling, alg::InnerProjection,
+                                       alg::InnerParallelotope>, alg::NonlinearSimulate, alg::DaeReach,
                       alg::LinearSimulateRandom, alg::NonlinearSimulateRandom,
                       alg::LinearIsconform>(algorithms);
 

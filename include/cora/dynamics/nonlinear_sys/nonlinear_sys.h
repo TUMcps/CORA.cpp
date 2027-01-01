@@ -47,6 +47,9 @@
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_parallelotope.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_projection.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
@@ -336,9 +339,9 @@ class NonlinearSys : public ContDynamics {
     ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &,
                                        const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
-    /// An inner approximation of the reachable set from a polytope by the algorithm
-    /// alg::InnerMinkdiff (or one of one's own): time_point[k] (a polytope) holds states that the
-    /// system reaches at k dt. There are no sets over the steps (time_interval is empty).
+    /// An inner approximation of the reachable set from a polytope by alg::InnerMinkdiff,
+    /// InnerScaling, InnerProjection, InnerParallelotope (or one of one's own): time_point[k] holds
+    /// states that the system reaches at k time_step of the result; sets over steps where noted.
     ReachSet<sets::Set> reach(const ReachProblem<sets::Polytope> &problem,
                               const alg::InnerReachOf &alg) const;
 

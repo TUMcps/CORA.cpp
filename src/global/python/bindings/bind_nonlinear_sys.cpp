@@ -15,6 +15,9 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_parallelotope.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_projection.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/poly_nonlinear_reach.h"
 #include "cora/global/expr.h"
@@ -96,7 +99,8 @@ auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &k
         if (args.size() < 2 && !named.contains("alg")) {
             named["alg"] = "inner_minkdiff";
         }
-        return run_with_kwargs<ReachProblem<Polytope>, std::variant<alg::InnerMinkdiff>>(
+        return run_with_kwargs<ReachProblem<Polytope>, std::variant<alg::InnerMinkdiff, alg::InnerScaling, alg::InnerProjection,
+                                       alg::InnerParallelotope>>(
             self, "reach", args, named, {}, [&](const ReachProblem<Polytope> &p, const auto &a) {
                 return py::cast(sys.reach(p, a));
             });
