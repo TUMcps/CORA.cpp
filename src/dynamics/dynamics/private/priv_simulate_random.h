@@ -18,6 +18,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_falsify.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
 #include "cora/dynamics/dynamics/algorithms/random_rrt.h"
 #include "cora/dynamics/dynamics/algorithms/random_standard.h"
@@ -63,6 +65,15 @@ Trajectory priv_random_gaussian(const ReachProblem<sets::Set> &problem,
 Trajectory priv_random_rrt(const ReachProblem<sets::Set> &problem, const alg::RandomRrt &alg,
                            int64_t N, Rng &rng, const SimulatePiece &simulate,
                            const ReachWithStep &reach);
+
+/// The run of falsify for one specification of the search problem.
+using Falsifier = std::function<FalsifyRun(const FalsifyProblem &search,
+                                           const specification::Specification &spec)>;
+
+/// The runs of alg::RandomFalsify of a system with `outputs` outputs.
+Trajectory priv_random_falsify(const ReachProblem<sets::Set> &problem,
+                               const alg::RandomFalsify &alg, int64_t N, Rng &rng, int64_t outputs,
+                               const Falsifier &falsifier, const SimulatePiece &simulate);
 
 } // namespace cora::dynamics::priv
 
