@@ -156,6 +156,13 @@ void aux_test_known(const std::string &b) {
                    (x[0] > 0.01).globally(StlInterval(1, 1)),
                false, b + ": up and down");
 
+    // a state between two close thresholds, in either order
+    const Case P{{{0}}, {}, {0.200002}, {0}, {}, {}, 1};
+    const Stl g1 = (x[0] < 0.200004).globally(all), g2 = (x[0] < 0.200001).globally(all);
+    aux_expect(P, g1, true, b + ": below the larger threshold");
+    aux_expect(P, g1 & g2, false, b + ": between close thresholds");
+    aux_expect(P, g2 & g1, false, b + ": between close thresholds, the other order");
+
     // x' = -x from [1, 1.1]
     const Case D{{{-1}}, {}, {1.05}, {0.05}, {}, {}, 1};
     aux_expect(D, (x[0] > 0.3).globally(all), true, b + ": decay stays above 0.3");

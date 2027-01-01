@@ -1,8 +1,8 @@
 // test_stl_combine_atomic_propositions - the comparisons of a formula as atomic propositions
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Opus 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Benedikt Seidl
@@ -10,9 +10,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
@@ -63,6 +65,26 @@ void run(const std::string &b) {
               },
               Error::wrong_input_in_constructor),
           b + ": an empty name");
+    // close thresholds are two propositions, and close windows two texts
+    const Stl close = (x[0] < 0.200004) & (x[0] < 0.200001);
+    check(close.combine_atomic_propositions().second.size() == 2, b + ": close thresholds");
+    check((x[0] < 1.0).globally(StlInterval(0, 1.0000001)).to_string() !=
+              (x[0] < 1.0).globally(StlInterval(0, 1)).to_string(),
+          b + ": close windows");
+    // a state between the two thresholds violates the formula in either order
+    dynamics::ReachSet<> R;
+    R.time_step = 0.5;
+    const sets::Zonotope point(test::vec({0.200002, 0, 0}), Tensor::zeros({0, 3}));
+    R.time_point = {point, point, point};
+    R.time_interval = {point, point};
+    const Stl g1 = (x[0] < 0.200004).globally(StlInterval(0, 1)),
+              g2 = (x[0] < 0.200001).globally(StlInterval(0, 1));
+    for (const std::string method : {"signals", "rtl", "incremental"}) {
+        check(!(g1 & g2).model_check_reach_set(R, method) &&
+                  !(g2 & g1).model_check_reach_set(R, method),
+              b + ": between the thresholds, " + method);
+        check(g1.model_check_reach_set(R, method), b + ": below the larger one, " + method);
+    }
     ChecksScope off(false);
     check(p1.combine_atomic_propositions().second.size() == 2, b + ": checks off");
 }
