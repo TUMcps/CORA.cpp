@@ -29,6 +29,7 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization_split.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -62,6 +63,8 @@ void register_nonlinear_sys_reach() {
     register_algorithm<alg::InnerProjection>(&NonlinearSys::reach, "inner_projection");
     // 8. inner_parallelotope, by the reach of the sensitivity
     register_algorithm<alg::InnerParallelotope>(&NonlinearSys::reach, "inner_parallelotope");
+    // 9. linearization_split, the sets split where the error is too large
+    register_algorithm<alg::LinearizationSplit>(&NonlinearSys::reach, "linearization_split");
 }
 
 } // namespace cora::dynamics::detail

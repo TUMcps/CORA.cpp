@@ -17,8 +17,9 @@
 //             until the remainder is small; >= 1; default: 4
 //           zonotope_order - the sets are reduced to zonotope_order * n generators; >= 1; default:
 //             50
-//           tensor_order - 2 only: the remainder by the Hessian over the reachable set; 2 only;
-//             default: 2
+//           tensor_order - 2: the remainder of the states by the Hessian over the reachable set;
+//             3: by the third derivatives; default: 2
+//           error_order, intermediate_order - tensor_order 3, as in linearization
 //           max_error_x - the largest error per state (maxError_x); empty: Inf; default:
 //           max_error_y - the largest radius of w per algebraic variable (maxError_y); default:
 //
@@ -45,7 +46,6 @@
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/global/error.h"
 #include "cora/global/options.h"
 
 #include <string>
@@ -65,7 +65,9 @@ struct DaeLinearization {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 4;    ///< at least this order; raised until the remainder is small
     int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
-    int tensor_order = 2;    ///< 2 only: the remainder by the Hessian over the reachable set
+    int tensor_order = 2;    ///< 2: the remainder by the Hessian; 3: by the third derivatives
+    int error_order = 0;        ///< tensor_order 3: the order of the set the Hessian maps
+    int intermediate_order = 0; ///< tensor_order 3: the order of the error set
     std::vector<double> max_error_x{}; ///< the largest error per state (maxError_x); empty: Inf
     std::vector<double> max_error_y{}; ///< the largest radius of w per algebraic variable
 
@@ -83,20 +85,12 @@ struct DaeLinearization {
             field("time_step", &DaeLinearization::time_step, options::time_step),
             field("taylor_terms", &DaeLinearization::taylor_terms, options::taylor_terms),
             field("zonotope_order", &DaeLinearization::zonotope_order, options::zonotope_order),
-            field("tensor_order", &DaeLinearization::tensor_order),
+            field("tensor_order", &DaeLinearization::tensor_order, options::tensor_order),
+            field("error_order", &DaeLinearization::error_order, options::error_order),
+            field("intermediate_order", &DaeLinearization::intermediate_order,
+                  options::intermediate_order),
             field("max_error_x", &DaeLinearization::max_error_x),
             field("max_error_y", &DaeLinearization::max_error_y));
-    }
-
-    /// Refuses the rules across options only; the limits of each option are checked by
-    /// validate_options, which calls this: call that, not this, for the full check.
-    void validate_across() const {
-        if (!(tensor_order == 2)) {
-            CORA_FAIL(Error::not_supported,
-                      std::string(type) +
-                          ": only tensor_order 2 is ported (the Hessian over the "
-                          "reachable set); order 3 is CORA's priv_linError_thirdOrder");
-        }
     }
 
     /// The steps on `sys` from `problem`, with an optional decomposition into subsystems, each with

@@ -22,6 +22,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization_adaptive.h"
+#include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization_split.h"
 
 #include <variant>
 
@@ -32,7 +33,7 @@ struct DaeDecomposition;
 
 namespace cora::dynamics::alg {
 /// The algorithms of NonlinDASys::reach by name; the first is the default.
-using DaeReach = std::variant<DaeLinearization, DaeLinearizationAdaptive>;
+using DaeReach = std::variant<DaeLinearization, DaeLinearizationAdaptive, DaeLinearizationSplit>;
 
 /// An algorithm of NonlinDASys::reach: the system, the problem and the decomposition (or none).
 using DaeReachOf =
