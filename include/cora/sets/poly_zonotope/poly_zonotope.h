@@ -611,6 +611,9 @@ class PolyZonotope : public ContSet {
     /// sum(axis) of the elements.
     PolyZonotope sum_axis(int64_t axis) const;
 
+    /// plus of two sets of which one holds tensors.
+    PolyZonotope sum_of_tensors(const PolyZonotope &S) const;
+
     /// The set with the elements broadcast to the shape, as vectors.
     PolyZonotope broadcasted(const Shape &full) const;
 };

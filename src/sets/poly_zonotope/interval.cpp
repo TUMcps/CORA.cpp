@@ -17,9 +17,9 @@
 //
 // See also: zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
+// Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   01-January-2027
+// Last update:   ---
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -29,7 +29,6 @@
 
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
-#include "sets/poly_zonotope/private/priv.h"
 
 
 namespace cora::sets {
@@ -37,7 +36,7 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-Interval PolyZonotope::interval_impl() const { return priv_zonotope(*this).interval(); }
+Interval PolyZonotope::interval_impl() const { return zonotope().interval(); }
 
 } // namespace cora::sets
 

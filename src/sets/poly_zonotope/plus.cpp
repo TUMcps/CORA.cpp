@@ -42,6 +42,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -179,9 +180,9 @@ PolyZonotope PolyZonotope::plus(const PolyZonotope &S) const {
         aux_check_inputs(*this, S);
     }
 
-    // 1. tensors of two shapes broadcast, each generator as a whole
-    if (const std::optional<Shape> full = broadcast_shape(S)) {
-        return with_tensor_shape(broadcasted(*full).plus(S.broadcasted(*full)), *full);
+    // 1. tensors: the sum of the vectors
+    if (tensor_elements() || S.tensor_elements()) {
+        return sum_of_tensors(S);
     }
 
     // 2. the factors of S get new identifiers, as blkdiag of the exponents: S is independent
@@ -192,10 +193,25 @@ PolyZonotope PolyZonotope::plus(const PolyZonotope &S) const {
     // 4. the exponents of this set, then of S, each over all identifiers (0 for those of the other)
     Exponents E = aux_block_diagonal(E_, S.E_, id_.size(), id.size());
     // 5. the generators side by side, the exponents of the two sets stay distinct
-    PolyZonotope sum(c_ + S.c_, Tensor::concat({G_, S.G_}, -2), Tensor::concat({GI_, S.GI_}, -2),
-                     std::move(E), std::move(id), detail::Normalized{});
-    // 6. with the shape of the set that holds tensors
-    return with_shape_of(with_shape_of(std::move(sum), S), *this);
+    return {c_ + S.c_,
+            Tensor::concat({G_, S.G_}, -2),
+            Tensor::concat({GI_, S.GI_}, -2),
+            std::move(E),
+            std::move(id),
+            detail::Normalized{}};
+}
+
+PolyZonotope PolyZonotope::sum_of_tensors(const PolyZonotope &S) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. two shapes broadcast, each generator as a whole
+    const std::optional<Shape> full = broadcast_shape(S);
+    // 2. the sum of the vectors
+    const PolyZonotope sum = priv_vectors(full ? broadcasted(*full) : *this)
+                                 .plus(priv_vectors(full ? S.broadcasted(*full) : S));
+    // 3. with the shape of both, or that of the one that holds tensors
+    return full ? with_tensor_shape(sum, *full) : with_shape_of(with_shape_of(sum, S), *this);
 }
 
 PolyZonotope PolyZonotope::broadcasted(const Shape &full) const {
