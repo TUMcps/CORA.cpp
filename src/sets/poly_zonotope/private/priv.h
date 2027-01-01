@@ -10,9 +10,9 @@
 //
 // See also: poly_zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   10-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -27,9 +27,11 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -144,6 +146,25 @@ ExpandedColumns priv_get_subset_expand(const Tensor &G, const Exponents &E, std:
 /// The vertices (p, 2) of the zonotopes of the pieces of a planar set after four halvings along
 /// the longest generator: their union keeps the shape of the set (priv_plane_pieces.cpp).
 std::vector<Tensor> priv_plane_pieces(const PolyZonotope &S);
+
+
+// Shapes and products -----------------------------------------------------------------------------
+
+/// The set without the shape of its elements, for the operations of vectors.
+inline PolyZonotope priv_vectors(const PolyZonotope &S) { return with_tensor_shape(S, {}); }
+
+/// The enclosing zonotope of the vectors: zonotope() without the shape of the elements.
+Zonotope priv_zonotope(const PolyZonotope &S);
+
+/// The products of every row of A (p, na) with every row of B (q, nb): one row (n) per pair, the
+/// row of A the slower index.
+using PairProducts = std::function<Tensor(const Tensor &A, const Tensor &B)>;
+
+/// The product of dimension n with one generator per pair of columns of [c, G] of both sets, the
+/// exponents added over the union of the identifiers, and the independent pairs; nothing merged,
+/// center 0 (priv_pair_product.cpp).
+PolyZonotope priv_pair_product(const PolyZonotope &a, const PolyZonotope &b, int64_t n,
+                               const PairProducts &products);
 
 
 // Expressions and bounds --------------------------------------------------------------------------

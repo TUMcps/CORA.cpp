@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   29-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,6 +50,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/con_poly_zono/private/priv.h"
 #include "sets/poly_zonotope/private/priv_image.h"
+
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -153,7 +155,7 @@ bool aux_proven(const PolyMap &f, int64_t n, const PolyZonotope &S) {
     for (int round = 1; round <= rounds && !list.empty(); ++round) {
         std::vector<PolyZonotope> next;
         for (const PolyZonotope &P : list) {
-            const Interval I = P.interval();
+            const Interval I = priv_zonotope(P).interval();
             std::vector<double> lo = I.inf().data(), hi = I.sup().data();
             lo.resize(std::size_t(f.n), 0.0);
             hi.resize(std::size_t(f.n), 0.0);

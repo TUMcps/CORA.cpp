@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -149,7 +149,7 @@ double aux_lower(const Terms &t, const Tensor &like) {
 
 double priv_quadratic_bound(const PolyZonotope &S, const Tensor &d) {
     // 1. the set along the direction
-    const PolyZonotope line = S.linear_map(d.reshape({1, S.dim()}));
+    const PolyZonotope line = priv_vectors(S).linear_map(d.reshape({1, S.dim()}));
     // 2. a lower bound of the negated dependent part
     double lower = aux_lower(aux_terms(line), line.center());
     // 3. the independent generators

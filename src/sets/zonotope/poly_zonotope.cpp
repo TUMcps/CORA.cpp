@@ -16,9 +16,9 @@
 //
 // See also: PolyZonotope::PolyZonotope, interval
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       07-December-2026
-// Last update:   09-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -57,7 +57,8 @@ Exponents aux_identity(int64_t h) {
 
 /// Raises if the inputs of Zonotope::poly_zonotope are wrong.
 void aux_check_inputs(const Zonotope &Z) {
-    if (!(Z.center().ndim() == 1)) {
+    // a matrix zonotope is one set, its vectors are checked in turn
+    if (!(Z.elem_rank() == 2 || Z.tensor_elements() || Z.center().ndim() == 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("a zonotope converts one at a time, not as a batch"));
     }
@@ -75,11 +76,18 @@ PolyZonotope Zonotope::poly_zonotope() const {
         aux_check_inputs(*this);
     }
 
-    // 1. number of generators
+    // 1. tensors and matrices: the set of the vectors, with their shape
+    if (tensor_elements() || elem_rank_ == 2) {
+        const Shape shape = tensor_elements() ? tensor_shape() : elem_shape();
+        return with_tensor_shape(with_tensor_shape(*this, Shape{shape.numel()}).poly_zonotope(),
+                                 shape);
+    }
+
+    // 2. number of generators
     const int64_t h = nr_generators();
-    // 2. no independent generators
+    // 3. no independent generators
     const Tensor GI = center().zeros_like({0, dim()});
-    // 3. the generators are dependent, each on a factor of its own, with new identifiers
+    // 4. the generators are dependent, each on a factor of its own, with new identifiers
     return PolyZonotope(center(), generators(), GI, aux_identity(h), PolyZonotope::fresh_ids(h));
 }
 

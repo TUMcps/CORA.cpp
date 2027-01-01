@@ -17,9 +17,9 @@
 //
 // See also: ContSet::vertices, zonotope, split_longest_gen
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   10-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -47,7 +47,7 @@ Tensor PolyZonotope::vertices_impl() const {
         return priv_union_outline(priv_plane_pieces(*this), c_);
     }
     // 3. elsewhere the vertices of the zonotope
-    return zonotope().vertices();
+    return priv_zonotope(*this).vertices();
 }
 
 } // namespace cora::sets

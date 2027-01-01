@@ -28,9 +28,9 @@
 //
 // See also: zonotope, Specification::check
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   26-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -124,7 +124,7 @@ bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
     // 1. no tolerance unless given here or by a ToleranceScope
     const double tol = tol_arg || current_tolerance() ? resolve_tol(tol_arg, c_.dtype()) : 0.0;
     // 2. the enclosing zonotope
-    const Zonotope Z = zonotope();
+    const Zonotope Z = priv_zonotope(*this);
     // 3. the inequalities
     if (!aux_inequalities_hold(Z, P)) {
         return false;

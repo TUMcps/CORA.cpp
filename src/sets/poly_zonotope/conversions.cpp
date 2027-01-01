@@ -4,6 +4,9 @@
 // Z.poly_zonotope(), I.zonotope(), cz.poly_zonotope(), C.poly_zonotope(), E.poly_zonotope(),
 // P.poly_zonotope(), bundle.poly_zonotope() and Taylm::poly_zonotope(T).
 //
+// Zonotopes, intervals and constrained zonotopes of tensors keep the shape of the elements; matrix
+// sets become sets of tensors of two axes.
+//
 // Syntax:
 //           PolyZonotope pZ(Z);
 //           PolyZonotope pZ(I);
@@ -32,9 +35,9 @@
 //
 // See also: poly_zonotope, Zonotope::poly_zonotope, Interval::zonotope, Taylm::poly_zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   24-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the converting constructors only forward to the other set class
@@ -57,17 +60,35 @@
 
 namespace cora::sets {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The zonotope of the interval, an interval matrix with its shape.
+Zonotope aux_zonotope(const Interval &I) {
+    if (I.elem_rank() == 2) {
+        const Zonotope Z = with_tensor_shape(I, Shape{I.elem_shape().numel()}).zonotope();
+        return with_tensor_shape(Z, I.elem_shape());
+    }
+    return I.zonotope();
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // the zonotope and the interval forward to the members that compute the set
 PolyZonotope::PolyZonotope(const Zonotope &Z) : PolyZonotope(Z.poly_zonotope()) {}
 
-PolyZonotope::PolyZonotope(const Interval &I) : PolyZonotope(I.zonotope()) {}
+PolyZonotope::PolyZonotope(const Interval &I) : PolyZonotope(aux_zonotope(I)) {}
 
 PolyZonotope::PolyZonotope(const std::vector<Taylm> &T) : PolyZonotope(Taylm::poly_zonotope(T)) {}
 
-PolyZonotope::PolyZonotope(const ConZonotope &cz) : PolyZonotope(cz.poly_zonotope()) {}
+PolyZonotope::PolyZonotope(const ConZonotope &cz) : PolyZonotope(cz.poly_zonotope()) {
+    // 1. with the shape of the elements
+    share_tensor_shape(cz);
+}
 
 PolyZonotope::PolyZonotope(const Capsule &C) : PolyZonotope(C.poly_zonotope()) {}
 

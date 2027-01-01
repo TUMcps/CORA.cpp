@@ -4,6 +4,7 @@
 // moves to the center and the other half stays a generator. A generator whose exponents are all 0
 // is a constant and moves to the center whole. The other dependent generators and the independent
 // generators stay as they are.
+// The shape of the elements is kept; two axes give a matrix zonotope.
 //
 // Syntax:
 //           Z = pZ.zonotope();
@@ -19,9 +20,9 @@
 //
 // See also: interval, reduce
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -98,18 +99,29 @@ Zonotope PolyZonotope::zonotope() const {
     // check inputs
     InputChecks checks;
 
-    // 1. odd generators stay, even ones are halved, constant ones join the center
+    // 1. that of the vectors, with the shape of the elements
+    return with_shape_of(priv_zonotope(*this), *this);
+}
+
+Zonotope priv_zonotope(const PolyZonotope &S) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the parts of the set
+    const Tensor &c_ = S.center(), &G_ = S.generators(), &GI_ = S.independent_generators();
+    const Exponents &E_ = S.exponents();
+    // 2. odd generators stay, even ones are halved, constant ones join the center
     const Kinds kinds = aux_kinds(E_);
-    // 2. nothing to halve or shift: the generators as they are
-    if (kinds.even.empty() && kinds.keep.size() == std::size_t(num_dependent())) {
+    // 3. nothing to halve or shift: the generators as they are
+    if (kinds.even.empty() && kinds.keep.size() == std::size_t(S.num_dependent())) {
         return Zonotope(c_, Tensor::concat({G_, GI_}, -2));
     }
-    // 3. the center takes the shift
+    // 4. the center takes the shift
     const Tensor center = aux_shifted_center(c_, G_, E_, kinds.constant);
-    // 4. the halved even generators
+    // 5. the halved even generators
     const Tensor G_even =
-        kinds.even.empty() ? G_.zeros_like({0, dim()}) : priv_rows(G_, kinds.even) * 0.5;
-    // 5. the zonotope
+        kinds.even.empty() ? G_.zeros_like({0, S.dim()}) : priv_rows(G_, kinds.even) * 0.5;
+    // 6. the zonotope
     return Zonotope(center, Tensor::concat({priv_rows(G_, kinds.keep), G_even, GI_}, -2));
 }
 

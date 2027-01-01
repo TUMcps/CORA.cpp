@@ -22,9 +22,9 @@
 //
 // See also: reduce, restructure
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -102,7 +102,8 @@ double PolyZonotope::approx_volume_ratio(const std::string &method) const {
         return std::numeric_limits<double>::infinity();
     }
     // 3. the set in the coordinates of the method
-    const PolyZonotope S = method == "pca" ? aux_principal_axes(*this) : *this;
+    const PolyZonotope S =
+        method == "pca" ? aux_principal_axes(priv_vectors(*this)) : priv_vectors(*this);
     // 4. the half-widths of the independent part and of the dependent part
     const std::vector<double> rad_ind = S.independent_generators().abs().sum(0).data();
     const std::vector<double> rad_dep = S.no_indep().interval().half_width().data();

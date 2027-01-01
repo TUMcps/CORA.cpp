@@ -16,9 +16,9 @@
 //
 // See also: priv.h, PolyZonotope::vertices, Polygon
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       10-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -75,7 +75,7 @@ std::vector<Tensor> priv_plane_pieces(const PolyZonotope &S) {
     out.reserve(pieces.size());
     // 4. the vertices of the zonotope of each piece
     for (const PolyZonotope &P : pieces) {
-        out.push_back(P.zonotope().vertices());
+        out.push_back(priv_zonotope(P).vertices());
     }
     // 5. as the list
     return out;

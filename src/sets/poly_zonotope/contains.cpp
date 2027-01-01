@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       28-December-2026
-// Last update:   29-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,6 +50,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/poly_zonotope/private/priv_image.h"
 
+#include "sets/poly_zonotope/private/priv.h"
+
 #include <string>
 #include <utility>
 
@@ -61,7 +63,7 @@ namespace cora::sets {
 Mask PolyZonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
     // 1. a zonotope is decided by its own test
     if (method == "exact" && representsa("zonotope") && !representsa("point")) {
-        return zonotope().contains(p, "exact", tol);
+        return priv_zonotope(*this).contains(p, "exact", tol);
     }
     // 2. else the proofs
     return priv_contains_points(priv_poly_map(*this), dim(), p, method, tol);
@@ -86,7 +88,7 @@ std::pair<bool, bool> PolyZonotope::contains_certified(const ContSet &S, const s
             CORA_FAIL(Error::not_supported,
                       "no exact algorithm for these sets; use method 'approx'");
         }
-        const Zonotope Z = zonotope();
+        const Zonotope Z = priv_zonotope(*this);
         const bool res = S.class_id() == ClassId::zonotope
                              ? Z.contains(static_cast<const Zonotope &>(S), "exact", tol)
                              : Z.contains(static_cast<const Interval &>(S), "exact", tol);

@@ -23,9 +23,9 @@
 //
 // See also: outer_approx, zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -165,9 +165,10 @@ PolyZonotope PolyZonotope::reduce(int order) const {
     std::vector<int64_t> id = out.ids();
     // 5. drop the unused identifiers
     priv_drop_unused_ids(E, id);
-    // 6. the reduced set
-    return {out.center(), out.generators(), out.independent_generators(), std::move(E),
-            std::move(id)};
+    // 6. the reduced set, with the shape of the elements
+    return with_shape_of(PolyZonotope(out.center(), out.generators(), out.independent_generators(),
+                                      std::move(E), std::move(id)),
+                         *this);
 }
 
 Set PolyZonotope::reduce_impl(int order) const { return reduce(order); }

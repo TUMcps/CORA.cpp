@@ -24,9 +24,9 @@
 //
 // See also: resolve, get_subset
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -238,7 +238,7 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
     Terms terms = aux_terms(*this, id_, idu, f, inner, powers);
 
     // 6. equal exponents merge, the constants join the center
-    return aux_merge_and_fold(*this, terms, f.id);
+    return with_shape_of(aux_merge_and_fold(*this, terms, f.id), *this);
 }
 
 } // namespace cora::sets

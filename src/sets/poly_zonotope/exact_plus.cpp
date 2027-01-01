@@ -4,6 +4,7 @@
 // a set and its negative with the same identifiers sum to {0}. The exponents of both sets are
 // extended to the union of the identifiers and the generators join. The result is a subset of the
 // Minkowski sum.
+// Elements of two shapes broadcast as in plus.
 //
 // Syntax:
 //           S = pZ.exact_plus(S2);
@@ -19,9 +20,9 @@
 //
 // See also: plus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -35,6 +36,7 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "sets/poly_zonotope/private/priv.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -47,6 +49,9 @@ namespace {
 
 /// Raises if the inputs of PolyZonotope::exact_plus are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
+    if (self.tensor_elements() && S.tensor_elements()) {
+        return; // two shapes, which broadcast_shape checks
+    }
     if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
@@ -66,17 +71,24 @@ PolyZonotope PolyZonotope::exact_plus(const PolyZonotope &S) const {
         aux_check_inputs(*this, S);
     }
 
-    // 1. both exponent matrices over the union of the identifiers
+    // 1. tensors of two shapes broadcast, each generator as a whole
+    if (const std::optional<Shape> full = broadcast_shape(S)) {
+        return with_tensor_shape(broadcasted(*full).exact_plus(S.broadcasted(*full)), *full);
+    }
+
+    // 2. both exponent matrices over the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);
-    // 2. exponents of this set
+    // 3. exponents of this set
     Exponents E = priv_extend_exponents(E_, ids.position1, ids.id.size());
-    // 3. exponents of the other set
+    // 4. exponents of the other set
     const Exponents E2 = priv_extend_exponents(S.E_, ids.position2, ids.id.size());
-    // 4. both side by side
+    // 5. both side by side
     E.insert(E.end(), E2.begin(), E2.end());
-    // 5. the sum
-    return {c_ + S.c_, Tensor::concat({G_, S.G_}, -2), Tensor::concat({GI_, S.GI_}, -2),
-            std::move(E), ids.id};
+    // 6. the sum
+    PolyZonotope sum(c_ + S.c_, Tensor::concat({G_, S.G_}, -2), Tensor::concat({GI_, S.GI_}, -2),
+                     std::move(E), ids.id);
+    // 7. with the shape of the set that holds tensors
+    return with_shape_of(with_shape_of(std::move(sum), S), *this);
 }
 
 } // namespace cora::sets

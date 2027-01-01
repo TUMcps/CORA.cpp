@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -39,6 +39,8 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/taylm.h"
 #include "sets/level_set/private/priv_fit.h"
+
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -279,7 +281,7 @@ std::vector<tensor::Expr> aux_faces(const PolyZonotope &pz, int order) {
 
 /// The two constraints of every side of the box of pZ.
 void aux_add_box(std::vector<tensor::Expr> &eq, const PolyZonotope &pz) {
-    const Interval box = pz.interval();
+    const Interval box = priv_zonotope(pz).interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
     for (std::size_t d = 0; d < lo.size(); ++d) {
         const tensor::Expr x = tensor::Expr::var(int(d));

@@ -50,9 +50,9 @@
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
 //        reachability analysis", IEEE TAC, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   09-December-2026
+// Last update:   01-January-2027
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -70,6 +70,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_flat.h"
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
@@ -210,6 +211,16 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
       id_(std::move(id)) {
     // 1. the counter of new identifiers counts on above these
     priv_reserve_ids(id_);
+}
+
+PolyZonotope PolyZonotope::tensor(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
+                                  std::vector<int64_t> id, const Shape &shape) {
+    // 1. the entries of the elements as vectors
+    PolyZonotope S(priv_flat(c, shape), priv_flat(G, shape), priv_flat(GI, shape), std::move(E),
+                   std::move(id));
+    // 2. with the shape
+    S.set_tensor_shape(shape);
+    return S;
 }
 
 } // namespace cora::sets

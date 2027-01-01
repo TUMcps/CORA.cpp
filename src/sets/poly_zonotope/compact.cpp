@@ -116,7 +116,7 @@ PolyZonotope PolyZonotope::compact(const std::optional<std::string> &method, Tol
 
     // 1. "states" merges nothing
     if (method && *method == "states") {
-        return aux_states(*this);
+        return with_shape_of(aux_states(*this), *this);
     }
     // 2. constants into the center
     PolyZonotope folded = priv_fold_constants(*this);
@@ -127,8 +127,9 @@ PolyZonotope PolyZonotope::compact(const std::optional<std::string> &method, Tol
     // 5. drop the unused identifiers
     priv_drop_unused_ids(E, id);
     // 6. the compact set
-    return {folded.center(), folded.generators(), folded.independent_generators(), std::move(E),
-            std::move(id)};
+    return with_shape_of(PolyZonotope(folded.center(), folded.generators(),
+                                      folded.independent_generators(), std::move(E), std::move(id)),
+                         *this);
 }
 
 } // namespace cora::sets

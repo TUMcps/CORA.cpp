@@ -24,9 +24,9 @@
 //
 // See also: split_dep_factor, split_longest_gen, Zonotope::split
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -38,6 +38,8 @@
 #include "cora/global/settings.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -73,7 +75,7 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split(int64_t dim) const {
     }
 
     // 1. the halves of the box of the zonotope enclosure along the coordinate
-    const auto [Z1, Z2] = zonotope().split(dim);
+    const auto [Z1, Z2] = priv_zonotope(*this).split(dim);
     // 2. as polynomial zonotopes on new factors
     return {PolyZonotope(Z1), PolyZonotope(Z2)};
 }
