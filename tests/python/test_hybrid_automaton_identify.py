@@ -5,14 +5,15 @@ invariant without a guard stopped, the ball identified from exact runs (one loca
 reset), the start location a run is best simulated from, and the options of identify refused.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       30-November-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Matthias Althoff
 # CORA: hybridDynamics/@hybridAutomaton/simulate.m
 # CORA: hybridDynamics/@hybridAutomaton/identify.m
+# CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTreeLearning.m
 # CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -60,6 +61,14 @@ class Identify(unittest.TestCase):
         with self.assertRaises(cora.CORAError):
             cora.dynamics.HybridAutomaton.identify(cora.dynamics.Trajectory(x=x[:, None], time_step=0.01),
                                           max_locations=0)
+
+    def test_the_decision_tree(self):
+        x = np.stack([ball_run(h, v, 0.01, 201) for h, v in ((1.0, 0.0), (1.5, -1.0), (0.8, 1.0))])
+        data = cora.dynamics.Trajectory(x=x[:, None], time_step=0.01)
+        HA = cora.dynamics.HybridAutomaton.identify(data, surfaces="decision_tree", depth=4, min_gini=0.1)
+        self.assertGreaterEqual(len(HA.locations), 1)
+        with self.assertRaises(cora.errors.WrongValue):
+            cora.dynamics.HybridAutomaton.identify(data, surfaces="tree")
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

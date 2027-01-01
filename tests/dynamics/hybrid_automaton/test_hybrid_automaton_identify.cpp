@@ -8,13 +8,15 @@
 // a second and near it over six. best_initial_location picks the location a run starts in
 // where two invariants hold its first state. Wrong data are refused.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@hybridAutomaton/identify.m
+// CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTreeLearning.m
+// PROPERTY: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTreeLearning.m
 // CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_clustering.m
 // CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTree2automaton.m
 // CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
@@ -155,6 +157,63 @@ void finds_the_room_heating(const std::string &b) {
     check(e6 < 0.2, b + ": the runs stay near the data, " + std::to_string(e6));
 }
 
+/// The decision tree on the ball: the floor is a plane of the tree, its jump the reset.
+void tree_finds_the_ball(const std::string &b) {
+    std::vector<double> runs;
+    for (int i = 0; i < 6; ++i) {
+        const std::vector<double> r = test::hybrid::ball_run(
+            ref::x0[2 * std::size_t(i)], ref::x0[2 * std::size_t(i) + 1], 0.01, 201);
+        runs.insert(runs.end(), r.begin(), r.end());
+    }
+    const Tensor x = test::vec(runs).reshape(Shape{6, 201, 2});
+    const Trajectory data(std::nullopt, x.expand_dims(1), std::nullopt, {}, 0.01);
+    // the floor is a reset with velocity factor -0.75
+    const HybridAutomaton HA = HybridAutomaton::identify(data, {.surfaces = "decision_tree"});
+    const double e = aux_error(HA, x, std::nullopt, 0.01, 1.0);
+    int64_t resets = 0;
+    for (const Location &L : HA.locations()) {
+        for (const Transition &t : L.transitions()) {
+            const auto &R = std::get<LinearReset>(t.reset());
+            resets += std::abs(R.A().data()[3] + 0.75) < 0.05 ? 1 : 0;
+        }
+    }
+    check(resets >= 1, b + ": the reset of the floor, " + std::to_string(resets));
+    check(e < ref::error, b + ": tree, closer than MATLAB CORA, " + std::to_string(e) + ", " +
+                              std::to_string(HA.locations().size()) + " locations");
+    check(test::raises([&] { (void)HybridAutomaton::identify(data, {.surfaces = "tree"}); },
+                       Error::wrong_value),
+          b + ": unknown surfaces");
+    check(test::raises([&] { (void)HybridAutomaton::identify(data, {.depth = 0}); },
+                       Error::wrong_value),
+          b + ": depth");
+}
+
+/// The decision tree on two half planes with different flows and no jumps: the runs cross x1 = 0
+/// once, so one plane separates them.
+void tree_finds_a_switching_plane(const std::string &b) {
+    // x' = (1, -x2) left of x1 = 0, x' = (1, -4 x2 + 4) right of it
+    std::vector<double> runs;
+    const int K = 201;
+    for (int i = 0; i < 8; ++i) {
+        double p = -1.0 - 0.1 * i, q = -1.0 + 0.3 * i;
+        for (int k = 0; k < K; ++k) {
+            runs.insert(runs.end(), {p, q});
+            const double h = 0.01 / 20;
+            for (int s = 0; s < 20; ++s) {
+                q += h * (p < 0 ? -q : 4 - 4 * q);
+                p += h;
+            }
+        }
+    }
+    const Tensor x = test::vec(runs).reshape(Shape{8, K, 2});
+    const HybridAutomaton HA = HybridAutomaton::identify(
+        Trajectory(std::nullopt, x.expand_dims(1), std::nullopt, {}, 0.01),
+        {.surfaces = "decision_tree"});
+    const double e = aux_error(HA, x, std::nullopt, 0.01, 2.0);
+    check(HA.locations().size() >= 2, b + ": tree, " + std::to_string(HA.locations().size()));
+    check(e < 0.05, b + ": tree, the runs follow the data, " + std::to_string(e));
+}
+
 /// The best initial location.
 void the_best_initial_location(const std::string &b) {
     // in the hysteresis band both "on" and "off" hold the start; the run of "off" falls
@@ -200,6 +259,8 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         finds_the_ball(b);
         finds_the_room_heating(b);
+        tree_finds_the_ball(b);
+        tree_finds_a_switching_plane(b);
         the_best_initial_location(b);
         wrong_data_are_refused(b);
     });
