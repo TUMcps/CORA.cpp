@@ -31,6 +31,7 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,12 @@ LabelOccurrences priv_label_occurrences(const ParallelHybridAutomaton &PHA);
 std::vector<std::vector<const Transition *>>
 priv_gather_transitions(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations,
                         const std::string &label, const LabelOccurrences &occurrences);
+
+/// The joint jump of the instant transitions without label (guard: the whole space) of the
+/// components in the location tuple, the first of each, if two or more have one: they jump
+/// together, from the states before any of them; else none.
+std::optional<Transition> priv_instant_transition(const ParallelHybridAutomaton &PHA,
+                                                  const std::vector<int64_t> &locations);
 
 /// The outputs of the components in the location tuple on the joint state: C (p_k, N) of a linear
 /// flow with an output matrix, else the states of the component; 0 where the location has an

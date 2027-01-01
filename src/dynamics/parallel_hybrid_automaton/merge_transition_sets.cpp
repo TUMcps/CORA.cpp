@@ -23,13 +23,14 @@
 //
 // See also: ParallelHybridAutomaton::location_product, Transition::lift, Transition::synchronize
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Johann Schoepfer, Niklas Kochdumper, Maximilian Perschl
 // CORA: hybridDynamics/@parallelHybridAutomaton/mergeTransitionSets.m
+// CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_instantTransition.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -48,6 +49,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -185,6 +187,20 @@ void aux_unlabeled(const Context &ctx, std::vector<Transition> &out) {
     }
 }
 
+/// What the joint transitions of one location tuple share.
+Context aux_context(const ParallelHybridAutomaton &PHA, const std::vector<int64_t> &locations) {
+    // the slots of the inputs and the outputs of the components
+    const std::vector<int64_t> offsets = priv_slot_offsets(PHA.input_binds());
+    const std::vector<Tensor> outputs = priv_outputs(PHA, locations);
+    return {PHA,
+            locations,
+            PHA.dim(),
+            offsets.back(),
+            offsets,
+            outputs,
+            priv_output_exprs(PHA, locations, outputs)};
+}
+
 /// The transitions of the labels, every component that knows one taking part.
 void aux_labeled(const Context &ctx, std::vector<Transition> &out) {
     const LabelOccurrences occ = priv_label_occurrences(ctx.PHA);
@@ -211,23 +227,42 @@ ParallelHybridAutomaton::merge_transition_sets(const std::vector<int64_t> &locat
         priv_check_tuple(*this, locations);
     }
 
-    // 1. the slots of the inputs and the outputs of the components
-    const std::vector<int64_t> offsets = priv_slot_offsets(input_binds_);
-    const std::vector<Tensor> outputs = priv_outputs(*this, locations);
-    // 2. what the transitions share
-    const Context ctx{*this,
-                      locations,
-                      dim(),
-                      offsets.back(),
-                      offsets,
-                      outputs,
-                      priv_output_exprs(*this, locations, outputs)};
-    // 3. the transitions without label, each alone
+    // 1. what the transitions share
+    const Context ctx = aux_context(*this, locations);
+    // 2. the transitions without label, each alone
     std::vector<Transition> out;
     aux_unlabeled(ctx, out);
-    // 4. the labels, every component that knows one taking part
+    // 3. the labels, every component that knows one taking part
     aux_labeled(ctx, out);
     return out;
+}
+
+std::optional<Transition> priv_instant_transition(const ParallelHybridAutomaton &PHA,
+                                                  const std::vector<int64_t> &locations) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        priv_check_tuple(PHA, locations);
+    }
+
+    // 1. the first instant transition without label of every component
+    std::vector<std::pair<std::size_t, const Transition *>> parts;
+    // 2. found component by component
+    for (std::size_t i = 0; i < PHA.components().size(); ++i) {
+        const Location &loc = PHA.components()[i].locations()[std::size_t(locations[i])];
+        for (const Transition &t : loc.transitions()) {
+            if (t.label().empty() && t.is_instant()) {
+                parts.emplace_back(i, &t);
+                break;
+            }
+        }
+    }
+    // 3. one alone is a transition of the product already
+    if (parts.size() < 2) {
+        return std::nullopt;
+    }
+    // 4. their joint jump
+    return aux_joint(aux_context(PHA, locations), parts);
 }
 
 } // namespace cora::dynamics
