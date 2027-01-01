@@ -51,6 +51,17 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Tensors -----------------------------------------------------------------------------------------
+
+/// X M for every element X of an interval of tensors.
+Interval aux_shaped(const Interval &I, const Tensor &M) {
+    const auto [l, u] = Tensor::interval_matmul(I.shaped(I.inf()), I.shaped(I.sup()), M);
+    const auto [low, high] = priv_real_ends(l, u);
+    const auto [flat, shape] = priv_flat_like(I, low);
+    return with_tensor_shape(Interval(flat, priv_flat_like(I, high).first), shape);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::matmul are wrong.
@@ -97,19 +108,21 @@ Interval Interval::matmul(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, M);
+        aux_check_inputs(*this, priv_as_matrix(*this, M, true));
     }
 
-    // 1. tensors: X M for every element X, as NumPy's matmul
-    if (tensor_elements()) {
-        const auto [l, u] = Tensor::interval_matmul(shaped(inf_), shaped(sup_), M);
-        const auto [low, high] = priv_real_ends(l, u);
-        const auto [flat, shape] = priv_flat_like(*this, low);
-        return with_tensor_shape(Interval(flat, priv_flat_like(*this, high).first), shape);
+    // 1. NumPy's matmul with a one-axis v: the axis it runs over is gone
+    if (M.ndim() == 1 && priv_has_elements(*this)) {
+        return priv_vector_product(*this, M, true, [this](const Tensor &N) { return matmul(N); });
     }
-    // 2. the product with the matrix
+
+    // 2. tensors: the product of every element
+    if (tensor_elements()) {
+        return aux_shaped(*this, M);
+    }
+    // 3. the product with the matrix
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
-    // 3. the interval
+    // 4. the interval
     const auto [low, high] = priv_real_ends(lo, hi);
     return from_matrix_bounds(low, high);
 }

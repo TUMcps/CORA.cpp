@@ -57,7 +57,7 @@ Zonotope LinearSys::particular_solution_time_varying(const Zonotope &U, double t
     }
 
     // 1. sets of tensors enter as sets of vectors
-    if (U.tensor_elements()) {
+    if (priv_has_shape(U)) {
         return particular_solution_time_varying(priv_vector(U), time_step, taylor_terms);
     }
 

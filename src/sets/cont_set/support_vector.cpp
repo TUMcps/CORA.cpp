@@ -39,10 +39,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "sets/cont_set/private/priv_direction_bounds.h"
+#include "sets/cont_set/private/priv_matrix_set.h"
 #include "sets/cont_set/private/priv_noops.h"
 
 #include <limits>
@@ -51,12 +53,28 @@
 namespace cora::sets {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises for a matrix set.
+void aux_check_vectors(const ContSet &self) {
+    if (priv_is_matrix_set(self)) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix set"));
+    }
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 SupportVector ContSet::support_vector(const Tensor &dir, const std::string &type) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         priv_check_directions(broadcast_operand(dir), dim(), type, 0);
     }
 

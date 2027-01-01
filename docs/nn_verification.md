@@ -575,7 +575,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   matrix (im2col); its transpose multiplies by the kernel's transpose and folds the patches back
   onto the input pixels (col2im), so `W^T y` costs what `W x` does (`conv2d.cpp`). The generator rows of a batch of
   zonotopes `(B, q, n)` are just more rows, so the propagation, the reverse pass, CROWN's bound and
-  the attacks run unchanged on them; the set operations other than `verify` take dense layers.
+  the attacks run unchanged on them; `evaluate` takes them too, so the bounding `zonotope` bounds any chain.
 - **Slot budget.** When one set of the batch does not fit `memory_budget` (a wide convolutional
   net with an error slot per neuron), the conzonotope bounding halves the error slots per layer,
   then the input generators, until it fits; the errors without a slot go to the interval center

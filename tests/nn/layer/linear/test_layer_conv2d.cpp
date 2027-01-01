@@ -359,6 +359,37 @@ void networks(const std::string &b) {
     }
 }
 
+/// The bounding "zonotope" takes the convolutions: its verdict is the dense network's, and never
+/// "unsat" where "zonotope-alpha" finds a counterexample.
+void zonotope_bounding_takes_convolutions(const std::string &b) {
+    Rng rng(9);
+    for (int trial = 0; trial < 3; ++trial) {
+        const auto [conv, dense] = aux_networks(rng);
+        const Tensor x = aux_random(rng, {1, 16}, 1.0);
+        const double y0 = dense.evaluate(x).data()[0];
+        // unsafe sets y_1 <= t: around the output at the center, and far below
+        for (const double t : {y0 - 100.0, y0 - 0.05, y0 + 0.05}) {
+            NnProperty p;
+            p.lo = x - 0.01;
+            p.hi = x + 0.01;
+            p.poly_case = {0};
+            p.A = Tensor::from_data({1.0, 0.0}, {1, 1, 2});
+            p.b = Tensor::from_data({t}, {1, 1});
+            NnVerifyOptions o;
+            o.bounding_method = "zonotope";
+            const NnVerifyResult r = conv.verify(p, 5, o);
+            check(r.fallbacks.empty(), b + ": the bounding 'zonotope' takes convolutions");
+            check(r.status == dense.verify(p, 5, o).status,
+                  b + ": 'zonotope' gives the dense network's verdict");
+            o.bounding_method = "zonotope-alpha";
+            const std::string other = conv.verify(p, 5, o).status;
+            check(!(r.status == "unsat" && other == "sat") &&
+                      !(r.status == "sat" && other == "unsat"),
+                  b + ": 'zonotope' and 'zonotope-alpha' do not contradict each other");
+        }
+    }
+}
+
 /// A set through a convolution or a gather is that through its matrix, in every form of evaluate.
 void sets_are_those_of_the_matrix(const std::string &b) {
     const Tensor zero = Tensor::zeros({2}), eye = Tensor::eye(2);
@@ -401,6 +432,7 @@ int main() {
         transposed_and_reshape(b);
         native(b);
         networks(b);
+        zonotope_bounding_takes_convolutions(b);
         sets_are_those_of_the_matrix(b);
     });
     // the same with the checks off

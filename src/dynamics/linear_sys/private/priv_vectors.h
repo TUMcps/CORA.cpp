@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       31-December-2026
-// Last update:   ---
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA's sets hold column vectors.
@@ -35,10 +35,21 @@
 
 namespace cora::dynamics {
 
+/// Whether X holds tensors or matrices.
+template <class S>
+bool priv_has_shape(const S &X) {
+    if constexpr (requires { X.elem_rank(); }) {
+        if (X.elem_rank() == 2) {
+            return true;
+        }
+    }
+    return X.tensor_elements();
+}
+
 /// X as a set of vectors.
 template <class S>
 S priv_vector(const S &X) {
-    return sets::with_tensor_shape(X, {});
+    return priv_has_shape(X) ? sets::with_tensor_shape(X, Shape{X.dim()}) : X;
 }
 
 /// X as a set of vectors, if there is one.
@@ -50,7 +61,7 @@ std::optional<S> priv_vector(const std::optional<S> &X) {
 /// The problem with its sets as sets of vectors; none if they are already.
 template <class S>
 std::optional<ReachProblem<S>> priv_vectors(const ReachProblem<S> &problem) {
-    const auto shaped = [](const auto &set) { return set && set->tensor_elements(); };
+    const auto shaped = [](const auto &set) { return set && priv_has_shape(*set); };
     if (!(shaped(problem.initial_set) || shaped(problem.input_set) ||
           shaped(problem.disturbance_set) || shaped(problem.noise_set))) {
         return std::nullopt;

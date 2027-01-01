@@ -119,20 +119,26 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, elem_rank_, c_, M);
+        aux_check_inputs(*this, elem_rank_, c_, priv_as_matrix(*this, M, false));
     }
 
-    // 1. matrix zonotope: M X for every matrix X, the plain products, the batch dims of M broadcast
+    // 1. NumPy's matmul with a one-axis v: the axis it runs over is gone
+    if (M.ndim() == 1 && priv_has_elements(*this)) {
+        return priv_vector_product(*this, M, false,
+                                   [this](const Tensor &N) { return linear_map(N); });
+    }
+
+    // 2. matrix zonotope: M X for every matrix X, the plain products, the batch dims of M broadcast
     if (elem_rank_ == 2) {
         return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
     }
-    // 2. tensors: M X for every element X, as NumPy's matmul
+    // 3. tensors: M X for every element X, as NumPy's matmul
     if (tensor_elements()) {
         return aux_shaped(*this, M, false);
     }
-    // 3. center and generators mapped
+    // 4. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
-    // 4. zonotope
+    // 5. zonotope
     return {std::move(c), std::move(G)};
 }
 
@@ -140,20 +146,26 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(M, *this, c_, elem_rank_);
+        aux_check_inputs(priv_as_matrix(*this, M, true), *this, c_, elem_rank_);
     }
 
-    // 1. matrix zonotope: X M for every matrix X
+    // 1. NumPy's matmul with a one-axis v: the axis it runs over is gone
+    if (M.ndim() == 1 && priv_has_elements(*this)) {
+        return priv_vector_product(*this, M, true,
+                                   [this](const Tensor &N) { return matmul_right(N); });
+    }
+
+    // 2. matrix zonotope: X M for every matrix X
     if (elem_rank_ == 2) {
         return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
     }
-    // 2. tensors: X M for every element X
+    // 3. tensors: X M for every element X
     if (tensor_elements()) {
         return aux_shaped(*this, M, true);
     }
-    // 3. x M = M' x for every point x
+    // 4. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
-    // 4. zonotope
+    // 5. zonotope
     return {std::move(c), std::move(G)};
 }
 

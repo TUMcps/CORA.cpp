@@ -58,7 +58,7 @@ HomogeneousSolution LinearSys::homogeneous_solution(const Zonotope &X, double ti
     }
 
     // 1. sets of tensors enter as sets of vectors
-    if (X.tensor_elements()) {
+    if (priv_has_shape(X)) {
         return homogeneous_solution(priv_vector(X), time_step, taylor_terms);
     }
 

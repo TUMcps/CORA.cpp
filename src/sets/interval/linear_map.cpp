@@ -47,6 +47,17 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Tensors -----------------------------------------------------------------------------------------
+
+/// M X for every element X of an interval of tensors.
+Interval aux_shaped(const Interval &I, const Tensor &M) {
+    const auto [l, u] = Tensor::matmul_interval(M, I.shaped(I.inf()), I.shaped(I.sup()));
+    const auto [low, high] = priv_real_ends(l, u);
+    const auto [flat, shape] = priv_flat_like(I, low);
+    return with_tensor_shape(Interval(flat, priv_flat_like(I, high).first), shape);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::linear_map are wrong.
@@ -70,19 +81,22 @@ Interval Interval::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, M);
+        aux_check_inputs(*this, priv_as_matrix(*this, M, false));
     }
 
-    // 1. tensors: M X for every element X, as NumPy's matmul
-    if (tensor_elements()) {
-        const auto [l, u] = Tensor::matmul_interval(M, shaped(inf_), shaped(sup_));
-        const auto [low, high] = priv_real_ends(l, u);
-        const auto [flat, shape] = priv_flat_like(*this, low);
-        return with_tensor_shape(Interval(flat, priv_flat_like(*this, high).first), shape);
+    // 1. NumPy's matmul with a one-axis v: the axis it runs over is gone
+    if (M.ndim() == 1 && priv_has_elements(*this)) {
+        return priv_vector_product(*this, M, false,
+                                   [this](const Tensor &N) { return linear_map(N); });
     }
-    // 2. an interval is the column (n, 1) of the product
+
+    // 2. tensors: the product of every element
+    if (tensor_elements()) {
+        return aux_shaped(*this, M);
+    }
+    // 3. an interval is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());
-    // 3. the image
+    // 4. the image
     const auto [low, high] = priv_real_ends(lo, hi);
     return from_matrix_bounds(low, high);
 }

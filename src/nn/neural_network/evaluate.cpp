@@ -795,18 +795,23 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
         aux_check_inputs(*this, X, options);
     }
 
-    // 1. no dependent generators: those of a zonotope are independent
+    // 1. a matrix zonotope enters as the zonotope of its entries
+    if (X.elem_rank() == 2) {
+        return evaluate(with_tensor_shape(X, Shape{X.dim()}), options);
+    }
+
+    // 2. no dependent generators: those of a zonotope are independent
     const Tensor none = X.generators().matrix_transpose().slice(-1, 0, 0);
-    // 2. the layers on the set; a zero generator stays for an exact neuron
+    // 3. the layers on the set; a zero generator stays for an exact neuron
     const Rows r = aux_layers(
         pairs_.layers, pairs_.activations,
         priv_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
-    // 3. the output set
+    // 4. the output set
     if (const Shape out = pairs_.layers.back().shape(true); out.size() > 1) {
         return with_tensor_shape(Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose()), out);
     }
-    // 4. of vectors
+    // 5. of vectors
     return Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose());
 }
 

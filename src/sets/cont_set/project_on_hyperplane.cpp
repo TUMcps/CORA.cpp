@@ -36,6 +36,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "global/format.h"
+#include "sets/cont_set/private/priv_matrix_set.h"
 
 #include <string>
 
@@ -48,6 +49,9 @@ namespace {
 
 /// Raises if the inputs of ContSet::project_on_hyperplane are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &c, const Tensor &d) {
+    if (priv_is_matrix_set(self)) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix set"));
+    }
     if (!(is_vector(c, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "the normal must be a vector of the set's dimension " +
                                                  std::to_string(self.dim()) + ", got the shape " +

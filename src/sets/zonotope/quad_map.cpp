@@ -25,9 +25,9 @@
 //    [1] M. Althoff, B. H. Krogh. "Avoiding geometric intersection operations in reachability
 //        analysis of hybrid systems", HSCC 2012.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   31-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -96,6 +96,13 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// Raises for a matrix zonotope.
+void aux_check_vectors(const Zonotope &self) {
+    if (self.elem_rank() == 2) {
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
+    }
+}
+
 /// Raises if the inputs of Zonotope::quad_map are wrong.
 void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
@@ -126,6 +133,7 @@ Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_inputs(*this, Q);
     }
 
@@ -143,6 +151,7 @@ Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) co
     // check inputs
     InputChecks checks;
     if (checks.on()) {
+        aux_check_vectors(*this);
         aux_check_inputs(*this, Q, Z2);
     }
 
