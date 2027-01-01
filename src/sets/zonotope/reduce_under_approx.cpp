@@ -49,9 +49,9 @@
 //    [7] L. Luetzow, N. Kochdumper, M. Althoff. "Underapproximative methods for the order
 //        reduction of zonotopes", IEEE Control Systems Letters 9, 2025.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -66,6 +66,7 @@
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cmath>
 #include <string>
@@ -126,7 +127,7 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
         return Z;
     }
     // 3. the method of that name, of the library or an own one
-    return methods::zonotope_reduce_under_approx().call(method, Z, order);
+    return priv_require_ids(methods::zonotope_reduce_under_approx().call(method, Z, order), Z);
 }
 
 } // namespace cora::sets

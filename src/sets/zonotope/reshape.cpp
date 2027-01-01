@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -30,6 +30,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 #include "sets/zonotope/private/priv_stacking.h"
 
 #include <cstdint>
@@ -69,7 +70,8 @@ Zonotope Zonotope::reshape(int64_t rows, int64_t cols) const {
     // 1. the center and the generators as columns of entries, then as the new matrices
     const Tensor C = priv_stack_columns(c_).squeeze(-1);
     const Tensor G = priv_stack_columns(G_).squeeze(-1);
-    return matrix(priv_unstack_columns(C, rows), priv_unstack_columns(G, rows));
+    return priv_keep_ids(matrix(priv_unstack_columns(C, rows), priv_unstack_columns(G, rows)),
+                         *this);
 }
 
 } // namespace cora::sets

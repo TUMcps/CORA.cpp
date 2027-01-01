@@ -144,17 +144,21 @@ Zonotope Zonotope::reduce(int order) const {
     // 3. the longest generators stay and the rest becomes a box, or the reduction of a scope
     if (elem_rank_ == 1) {
         if (const ReductionScope *scope = current_reduction_scope()) {
-            return with_shape_of(scope->run(*this, order), *this);
+            return with_shape_of(priv_require_ids(scope->run(*this, order), *this), *this);
         }
-        return with_shape_of(Zonotope(c_, priv_girard_generators(G_, order * n - n)), *this);
+        // the order * n - n kept generators keep their identifiers, those of the box are new
+        return with_shape_of(
+            priv_copied_ids({c_, priv_girard_generators(G_, order * n - n)}, *this, order * n - n),
+            *this);
     }
     // 4. a matrix zonotope as its stacked matrices
     const Zonotope Z = stacked().reduce(order);
     // 5. sizes of the matrices
     const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();
     // 6. back to matrices, column by column
-    return matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
-                  Z.generators().reshape({h, cols, rows}).matrix_transpose());
+    return priv_keep_ids(matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
+                                Z.generators().reshape({h, cols, rows}).matrix_transpose()),
+                         Z);
 }
 
 Zonotope Zonotope::reduce(const std::string &method, double order,
@@ -173,14 +177,16 @@ Zonotope Zonotope::reduce(const std::string &method, double order,
         const Zonotope Z = stacked().reduce(method, order, filter_length1, filter_length2, option);
         const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();
         const Tensor C = Z.center().reshape({cols, rows}).matrix_transpose();
-        return matrix(C, Z.generators().reshape({h, cols, rows}).matrix_transpose());
+        return priv_keep_ids(matrix(C, Z.generators().reshape({h, cols, rows}).matrix_transpose()),
+                             Z);
     }
     // 3. the method of that name, of the library or an own one
-    return with_shape_of(
-        methods::zonotope_reduce().call(
-            name, *this, int(std::fmin(std::fmax(order, 0), 1e9)),
-            methods::ReductionArguments{order, filter_length1, filter_length2, option}),
-        *this);
+    return with_shape_of(priv_require_ids(methods::zonotope_reduce().call(
+                                              name, *this, int(std::fmin(std::fmax(order, 0), 1e9)),
+                                              methods::ReductionArguments{order, filter_length1,
+                                                                          filter_length2, option}),
+                                          *this),
+                         *this);
 }
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }

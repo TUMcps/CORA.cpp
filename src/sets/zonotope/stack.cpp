@@ -13,9 +13,9 @@
 //
 // See also: plus, Interval::stack
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: batching, MATLAB CORA has no batch of sets
@@ -27,6 +27,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -60,6 +61,32 @@ int64_t aux_most_generators(const std::vector<Zonotope> &Zs) {
         m = std::max(m, Z.nr_generators());
     }
     return m;
+}
+
+/// The identifiers of the stacked set: generator k keeps one that every member with a generator k
+/// has; the padding of the others is zero.
+Zonotope aux_stacked_ids(const Zonotope &S, const std::vector<Zonotope> &Zs) {
+    const auto tied = [](const Zonotope &Z) { return Z.has_ids(); };
+    if (!std::any_of(Zs.begin(), Zs.end(), tied)) {
+        return S;
+    }
+    IdList id(static_cast<std::size_t>(S.nr_generators()));
+    for (std::size_t k = 0; k < id.size(); ++k) {
+        bool common = true;
+        for (const Zonotope &Z : Zs) {
+            if (int64_t(k) >= Z.nr_generators()) {
+                continue;
+            }
+            common = common && Z.has_ids() && (!id[k] || *id[k] == Z.ids()[k]);
+            if (common) {
+                id[k] = Z.ids()[k];
+            }
+        }
+        if (!common) {
+            id[k].reset();
+        }
+    }
+    return priv_set_ids(S, id);
 }
 
 
@@ -110,12 +137,11 @@ Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
         cs.push_back(Z.center());
         Gs.push_back(aux_pad_generators(Z.generators(), m, axis));
     }
-    // 5. vectors: the new batch axis comes first
-    if (Zs[0].elem_rank() == 1) {
-        return {Tensor::stack(cs), Tensor::stack(Gs)};
-    }
-    // 6. matrices
-    return matrix(Tensor::stack(cs), Tensor::stack(Gs));
+    // 5. vectors or matrices: the new batch axis comes first
+    const Zonotope S = Zs[0].elem_rank() == 1 ? Zonotope(Tensor::stack(cs), Tensor::stack(Gs))
+                                              : matrix(Tensor::stack(cs), Tensor::stack(Gs));
+    // 6. the identifiers that the batch has in common
+    return aux_stacked_ids(S, Zs);
 }
 
 } // namespace cora::sets

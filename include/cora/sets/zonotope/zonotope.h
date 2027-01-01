@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           Zonotope Z(c, G);
+//           Zonotope Z(c, G, id);
 //           Zonotope A = Zonotope::matrix(M, G);
 //           Zonotope Z(I);
 //           Zonotope Z(C);
@@ -24,6 +25,8 @@
 // Inputs:
 //           c - center (batch..., n)
 //           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
+//           id - one identifier per generator, all different, common to a batch; optional,
+//             default: none. Equal identifiers are the same factor (exact_plus)
 //           M - center of a matrix zonotope (batch..., r, c)
 //           I - an interval of dimension n
 //           C - a capsule of dimension n
@@ -48,7 +51,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -70,6 +73,7 @@
 #include "cora/sets/set.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -88,6 +92,9 @@ class PolyZonotope;
 class SpectraShadow;
 struct AdaptiveReduction;
 
+/// The private helpers of the zonotope operations that set generator identifiers.
+class ZonotopeIds;
+
 /// The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
 class Zonotope : public ContSet {
   private:
@@ -96,6 +103,7 @@ class Zonotope : public ContSet {
     Tensor c_;              ///< the center (batch..., elem...)
     Tensor G_;              ///< the generators (batch..., h, elem...), one per row
     int64_t elem_rank_ = 1; ///< the element dims: 1 a vector zonotope, 2 a matrix zonotope
+    std::shared_ptr<const std::vector<int64_t>> id_; ///< the identifiers, one per generator
 
   public:
     /// The class id of Zonotope.
@@ -135,6 +143,10 @@ class Zonotope : public ContSet {
     /// generator per row.
     Zonotope(Tensor c, Tensor G);
 
+    /// The same with an identifier for every generator, all different: equal identifiers in two
+    /// sets are the same factor (exact_plus), as in PolyZonotope (PolyZonotope::fresh_ids).
+    Zonotope(Tensor c, Tensor G, std::vector<int64_t> id);
+
     /// The matrix zonotope {C + sum_i b_i G_i | |b|_inf <= 1} of the center C (batch..., r, c) and
     /// the generators G (batch..., h, r, c).
     static Zonotope matrix(Tensor C, Tensor G);
@@ -143,6 +155,10 @@ class Zonotope : public ContSet {
     /// elem...), G (batch..., h, elem...). It is the zonotope of the vectors and remembers the
     /// shape (ContSet::tensor_shape); of the rank 2 it is a matrix zonotope.
     static Zonotope tensor(const Tensor &C, const Tensor &G, const Shape &shape);
+
+    /// The same with an identifier for every generator.
+    static Zonotope tensor(const Tensor &C, const Tensor &G, const Shape &shape,
+                           std::vector<int64_t> id);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -165,6 +181,12 @@ class Zonotope : public ContSet {
 
     /// The number h of generators.
     int64_t nr_generators() const { return G_.size(static_cast<int>(-1 - elem_rank_)); }
+
+    /// Whether the generators have identifiers.
+    bool has_ids() const noexcept { return id_ != nullptr; }
+
+    /// The identifiers of the generators (h), common to a batch; empty without identifiers.
+    const std::vector<int64_t> &ids() const noexcept;
 
 
     // Conversions ---------------------------------------------------------------------------------
@@ -345,8 +367,8 @@ class Zonotope : public ContSet {
     /// The zonotope that encloses the points (..., N, n), given the directions U.
     static Zonotope enclose_points(const Tensor &points, const Tensor &U);
 
-    /// The Minkowski sum in which the first min(m, m2, k) generators are added pairwise (the
-    /// sums of points with the same coefficients on them), a subset of the plus; k defaults to all.
+    /// The Minkowski sum with shared factors, a subset of plus: of two sets with identifiers and no
+    /// k, equal identifiers add; else the first min(m, m2, k) generators add by position.
     Zonotope exact_plus(const Zonotope &Z2, std::optional<int64_t> k = std::nullopt) const;
 
     /// The generators behind the halfspaces of polytope(): entry i holds the indices (0-based) of
@@ -799,7 +821,9 @@ class Zonotope : public ContSet {
     /// plus of a point to a set of tensors.
     Zonotope shifted_tensors(const Tensor &p) const;
 
-    Zonotope(Tensor c, Tensor G, int64_t elem_rank);
+    // the rank comes first: Zonotope(c, G, {1}) is the one with identifiers
+    Zonotope(int64_t elem_rank, Tensor c, Tensor G);
+    friend class ZonotopeIds;
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);
 };

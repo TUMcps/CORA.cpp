@@ -36,9 +36,9 @@
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -58,6 +58,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -123,9 +124,11 @@ Zonotope Zonotope::reduce_pca(int order) const {
     // 6. the half-widths along the axes
     const std::optional<Tensor> widths = aux_half_widths(G, U);
     // 7. the kept generators and U diag(box) as rows diag(box) U'; poor axes leave the set as is
-    return widths ? Zonotope(
-                        c_, Tensor::concat({kept, widths->diag().matmul(U.matrix_transpose())}, -2))
-                  : *this;
+    return widths
+               ? priv_copied_ids(
+                     {c_, Tensor::concat({kept, widths->diag().matmul(U.matrix_transpose())}, -2)},
+                     *this, kept.size(0))
+               : *this;
 }
 
 } // namespace cora::sets

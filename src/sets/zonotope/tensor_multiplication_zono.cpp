@@ -14,9 +14,9 @@
 //
 // See also: tensor_multiplication
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -68,7 +68,7 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
         result = result.plus(priv_tensor_multiplication(*this, M, list));
     }
     // 3. zonotope
-    return result;
+    return priv_untied(result, has_ids());
 }
 
 } // namespace cora::sets

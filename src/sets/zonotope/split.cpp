@@ -39,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -75,7 +75,7 @@ namespace {
 /// The box around Z as a zonotope with a generator for every coordinate, even a flat one.
 Zonotope aux_box(const Zonotope &Z) {
     const Interval I = Z.interval();
-    return {I.center(), I.half_width().expand_dims(-1).diag()};
+    return priv_untied({I.center(), I.half_width().expand_dims(-1).diag()}, Z.has_ids());
 }
 
 /// An orthonormal basis (n, n) as rows, the first one dir / |dir|.
@@ -285,8 +285,9 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
 
     // 1. generators without the part along the direction, and the new generator along it
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(dir.expand_dims(-1)));
-    // 2. halves
-    return aux_cut(c_, rest, new_gen, 0.0);
+    // 2. halves, all their generators new factors
+    const auto [lower, upper] = aux_cut(c_, rest, new_gen, 0.0);
+    return {priv_untied(lower, has_ids()), priv_untied(upper, has_ids())};
 }
 
 std::pair<ZonoBundle, ZonoBundle> Zonotope::split_bundle(const Tensor &d) const {
@@ -348,8 +349,8 @@ std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
     }
     // 6. the two halves
     const auto [lower, upper] = aux_cut(c_, rest, new_gen, beta);
-    // 7. pieces
-    return {lower, upper};
+    // 7. pieces, all their generators new factors
+    return {priv_untied(lower, has_ids()), priv_untied(upper, has_ids())};
 }
 
 } // namespace cora::sets

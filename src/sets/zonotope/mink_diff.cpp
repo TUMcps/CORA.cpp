@@ -44,7 +44,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -445,7 +445,7 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method; checked: an inner one is proved
-    return aux_by_name(*this, subtrahend, method);
+    return priv_untied(aux_by_name(*this, subtrahend, method), has_ids() || subtrahend.has_ids());
 }
 
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
@@ -456,7 +456,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method, the interval as a zonotope
-    return aux_by_name(*this, aux_subtrahend_of_box(subtrahend), method);
+    return priv_untied(aux_by_name(*this, aux_subtrahend_of_box(subtrahend), method), has_ids());
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &point, const std::string &method) const {

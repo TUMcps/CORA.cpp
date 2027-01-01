@@ -41,7 +41,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -56,6 +56,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/lazy_rank.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -256,7 +257,8 @@ AdaptiveReduction Zonotope::reduce_adaptive_report(double diag_percent) const {
     // 6. then the longest prefix of the ranked rest
     const double error = aux_box_prefix(gens, split, d_h_max);
     // 7. the kept generators, then the box of the reduced ones, and which these are
-    return {with_shape_of(aux_reduced(c_, gens, split.boxed), *this), error,
+    const Zonotope S = aux_reduced(c_, gens, split.boxed);
+    return {with_shape_of(priv_copied_ids(S, *this, S.nr_generators() - gens.n), *this), error,
             aux_indices(split.boxed)};
 }
 

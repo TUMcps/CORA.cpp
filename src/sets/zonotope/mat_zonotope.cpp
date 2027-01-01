@@ -13,9 +13,9 @@
 //
 // See also: stacked, Zonotope::matrix
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Tobias Ladner
@@ -27,6 +27,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -62,7 +63,7 @@ Zonotope Zonotope::mat_zonotope() const {
     // 2. as (..., m, n, 1): one column matrix per generator
     shape.push_back(1);
     // 3. matrix zonotope
-    return matrix(c_.expand_dims(-1), G_.reshape(shape));
+    return priv_keep_ids(matrix(c_.expand_dims(-1), G_.reshape(shape)), *this);
 }
 
 } // namespace cora::sets

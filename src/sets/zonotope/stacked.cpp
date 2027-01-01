@@ -13,9 +13,9 @@
 //
 // See also: contains, representsa, Zonotope::matrix
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -26,6 +26,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 #include "sets/zonotope/private/priv_stacking.h"
 
 #include <cstdint>
@@ -60,8 +61,10 @@ Zonotope Zonotope::stacked() const {
     // 1. the number of generators
     const int64_t h = G_.size(-3);
     // 2. zonotope of the stacked columns, the stacked generators one per row
-    return {priv_stack_columns(c_).squeeze(-1), G_.matrix_transpose().reshape(priv_replace_tail(
-                                                    G_, 3, {h, G_.size(-2) * G_.size(-1)}))};
+    return priv_keep_ids(
+        {priv_stack_columns(c_).squeeze(-1),
+         G_.matrix_transpose().reshape(priv_replace_tail(G_, 3, {h, G_.size(-2) * G_.size(-1)}))},
+        *this);
 }
 
 } // namespace cora::sets

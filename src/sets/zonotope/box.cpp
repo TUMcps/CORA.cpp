@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -26,6 +26,7 @@
 #include "cora/global/settings.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -57,7 +58,7 @@ Zonotope Zonotope::box() const {
     }
 
     // 1. one axis generator per dimension: the radius, summed over the generators
-    return with_shape_of(Zonotope(c_, G_.abs_sum_rows().diag()), *this);
+    return with_shape_of(priv_untied({c_, G_.abs_sum_rows().diag()}, has_ids()), *this);
 }
 
 } // namespace cora::sets

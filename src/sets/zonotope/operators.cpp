@@ -79,28 +79,30 @@ Zonotope operator+(const Interval &I, const Zonotope &Z) { return Z.plus(I); }
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 /// The zonotope Z scaled by the number s.
 Zonotope operator*(double s, const Zonotope &Z) {
-    Zonotope S(Z.c_ * s, Z.G_ * s, Z.elem_rank_);
+    Zonotope S(Z.elem_rank_, Z.c_ * s, Z.G_ * s);
+    S.id_ = Z.id_;
     S.share_tensor_shape(Z);
     return S;
 }
 
 
 // ========================================  operator-  ======================================= //
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 /// -Z: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z) {
-    Zonotope S(Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_);
+    Zonotope S(Z.elem_rank_, Z.c_ * -1.0, Z.G_ * -1.0);
+    S.id_ = Z.id_;
     S.share_tensor_shape(Z);
     return S;
 }

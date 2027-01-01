@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -277,7 +277,7 @@ Zonotope Zonotope::reduce_sadraddini(int order) const {
         return *this;
     }
     // 3. the moved template, scaled around the set, as rows
-    return {c_, aux_moved(G_, pca.generators())};
+    return priv_untied({c_, aux_moved(G_, pca.generators())}, has_ids());
 }
 
 } // namespace cora::sets

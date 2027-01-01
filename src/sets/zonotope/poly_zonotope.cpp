@@ -1,8 +1,8 @@
 // poly_zonotope - the polynomial zonotope of a zonotope
 //
 // Every generator of the zonotope becomes a dependent generator of its own factor: the exponent
-// matrix is the identity and the factors have new identifiers (fresh_ids). The set has no
-// independent generators.
+// matrix is the identity and the factors have the identifiers of the generators, new ones
+// (fresh_ids) for a zonotope without. The set has no independent generators.
 //
 // Syntax:
 //           PolyZonotope pZ = Z.poly_zonotope();
@@ -12,13 +12,14 @@
 //
 // Outputs:
 //           pZ - the polynomial zonotope of Z: center c (n), dependent generators G (h, n),
-//             exponents I (h, h) and h new identifiers; no independent generators
+//             exponents I (h, h) and the h identifiers of Z, else new ones; no independent
+//             generators
 //
 // See also: PolyZonotope::PolyZonotope, interval
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       07-December-2026
-// Last update:   09-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -79,8 +80,9 @@ PolyZonotope Zonotope::poly_zonotope() const {
     const int64_t h = nr_generators();
     // 2. no independent generators
     const Tensor GI = center().zeros_like({0, dim()});
-    // 3. the generators are dependent, each on a factor of its own, with new identifiers
-    return PolyZonotope(center(), generators(), GI, aux_identity(h), PolyZonotope::fresh_ids(h));
+    // 3. the generators are dependent, each on the factor of its identifier, else a new one
+    return PolyZonotope(center(), generators(), GI, aux_identity(h),
+                        has_ids() ? ids() : PolyZonotope::fresh_ids(h));
 }
 
 } // namespace cora::sets

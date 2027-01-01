@@ -17,9 +17,9 @@
 //
 // See also: vertices, Interval::project
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -33,6 +33,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include "global/select.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <utility>
@@ -53,7 +54,7 @@ Set Zonotope::project_impl(const std::vector<int64_t> &dims) const {
     // 3. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(P, c_, G_);
     // 4. zonotope
-    return Zonotope(std::move(c), std::move(G));
+    return priv_keep_ids({std::move(c), std::move(G)}, *this);
 }
 
 } // namespace cora::sets

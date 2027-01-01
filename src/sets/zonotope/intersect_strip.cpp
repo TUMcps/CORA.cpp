@@ -46,9 +46,9 @@
 //    [5] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -237,7 +237,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     }
 
     // 1. by the method of that name, of the library or an own one
-    return methods::zonotope_intersect_strip().call(method, *this, C, phi, y);
+    return priv_untied(methods::zonotope_intersect_strip().call(method, *this, C, phi, y),
+                       has_ids());
 }
 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
@@ -249,7 +250,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     }
 
     // 1. zonotope: intersected with the strip by the given gain
-    return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
+    return priv_untied(aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda),
+                       has_ids());
 }
 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
@@ -263,7 +265,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     // 1. gain: from the observer's matrices
     const Tensor lambda = aux_gain_wang_frad(*this, C, aux);
     // 2. zonotope: intersected with the strip by that gain
-    return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
+    return priv_untied(aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda),
+                       has_ids());
 }
 
 } // namespace cora::sets

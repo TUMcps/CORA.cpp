@@ -32,9 +32,9 @@
 //    [1] A.-K. Kopetzki, B. Schurmann, M. Althoff. "Methods for order reduction of zonotopes", CDC
 //        2017.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -126,7 +126,7 @@ Zonotope Zonotope::reduce_meth_c(int order, std::optional<int> filter_length1,
     // 5. the picked generators in the box of those directions, scaled back by W
     const Tensor box = priv_box_in_directions(P, normalized).matmul(W);
     // 6. after the generators that stay
-    return {c_, priv_stack_rows(unreduced, box)};
+    return priv_kept_and_box(*this, unreduced, box);
 }
 
 } // namespace cora::sets

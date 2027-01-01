@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -142,9 +142,12 @@ Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
     // 2. number of generators
     const int64_t N = nr_generators();
     // 3. M = [c G]' Q [c G] for every output; the squares and mixed terms are its entries
-    return aux_outputs(full, N + N * (N + 1) / 2, Q, [&](const Tensor &Qi) {
-        return priv_quad_map_single_row(full_t.matmul(Qi).matmul(full), N);
-    });
+    return priv_untied(aux_outputs(full, N + N * (N + 1) / 2, Q,
+                                   [&](const Tensor &Qi) {
+                                       return priv_quad_map_single_row(
+                                           full_t.matmul(Qi).matmul(full), N);
+                                   }),
+                       has_ids());
 }
 
 Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) const {
@@ -161,9 +164,11 @@ Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) co
     // 2. number of generators of the output: the products
     const int64_t width = (nr_generators() + 1) * (Z2.nr_generators() + 1) - 1;
     // 3. M = [c G]' Q [c2 G2] for every output; its entries in column-major order are the products
-    return aux_outputs(full, width, Q, [&](const Tensor &Qi) {
-        return aux_mixed_row(full_t.matmul(Qi).matmul(full2));
-    });
+    return priv_untied(aux_outputs(full, width, Q,
+                                   [&](const Tensor &Qi) {
+                                       return aux_mixed_row(full_t.matmul(Qi).matmul(full2));
+                                   }),
+                       has_ids() || Z2.has_ids());
 }
 
 } // namespace cora::sets

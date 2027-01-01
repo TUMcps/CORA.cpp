@@ -15,9 +15,9 @@
 //
 // See also: Zonotope::split, Zonotope::split_first_gen
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -29,7 +29,9 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <utility>
 #include <vector>
 
@@ -53,6 +55,20 @@ Tensor aux_halve(const Tensor &G, int64_t j, const Tensor &half) {
     return Tensor::concat(parts, -2);
 }
 
+
+/// The two halves; the halved generator j is a new factor, its own in each of them.
+std::pair<Zonotope, Zonotope> aux_halves(const Zonotope &Z, const Tensor &shift,
+                                         const Tensor &halved, int64_t j) {
+    const Zonotope lower(Z.center() - shift, halved), upper(Z.center() + shift, halved);
+    if (!Z.has_ids()) {
+        return {lower, upper};
+    }
+    std::vector<int64_t> source(static_cast<std::size_t>(Z.nr_generators()));
+    std::iota(source.begin(), source.end(), int64_t(0));
+    source[std::size_t(j)] = -1;
+    return {priv_source_ids(lower, Z, source), priv_source_ids(upper, Z, source)};
+}
+
 } // namespace
 
 
@@ -68,7 +84,7 @@ std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j)
     // 4. the shift of the center, half of generator j
     const Tensor shift = half.squeeze(-2);
     // 5. the halves: the center moved down and up by the shift
-    return {{Z.center() - shift, halved}, {Z.center() + shift, halved}};
+    return aux_halves(Z, shift, halved, j);
 }
 
 } // namespace cora::sets

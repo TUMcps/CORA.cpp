@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -142,7 +142,8 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
         return G.shape() == s ? G : G.broadcast_to(s);
     };
     // 5. zonotope: the generators of both
-    return {c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_};
+    return priv_joined_ids(
+        {elem_rank_, c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis))}, *this, Z2);
 }
 
 Zonotope Zonotope::shifted_tensors(const Tensor &p) const {
@@ -150,7 +151,7 @@ Zonotope Zonotope::shifted_tensors(const Tensor &p) const {
     InputChecks checks;
 
     // 1. the set shifted by the point with the axes of the elements
-    return with_shape_of(Zonotope(c_ + broadcast_operand(p), G_, elem_rank_), *this);
+    return with_shape_of(priv_keep_ids({elem_rank_, c_ + broadcast_operand(p), G_}, *this), *this);
 }
 
 Zonotope Zonotope::sum_of_tensors(const Zonotope &Z2) const {
@@ -159,8 +160,10 @@ Zonotope Zonotope::sum_of_tensors(const Zonotope &Z2) const {
 
     // 1. elements of two shapes broadcast, each generator as a whole
     const std::optional<Shape> full = broadcast_shape(Z2);
-    const auto vectors = [&full](const Zonotope &Z) {
-        return full ? Zonotope(Z.broadcast_elements(Z.c_, *full), Z.broadcast_elements(Z.G_, *full))
+    const auto vectors = [&full](const Zonotope &Z) -> Zonotope {
+        // a generator broadcasts as a whole, so each keeps its identifier
+        return full ? priv_keep_ids(
+                          {Z.broadcast_elements(Z.c_, *full), Z.broadcast_elements(Z.G_, *full)}, Z)
                     : with_tensor_shape(Z, {});
     };
     // 2. the sum of the vectors
@@ -204,7 +207,8 @@ Zonotope Zonotope::plus(const Interval &I) const {
         return sum_of_tensors(I);
     }
     // 2. the interval as a zonotope: its center, and its radius as one generator per axis
-    return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
+    return priv_lead_ids(
+        {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)}, *this);
 }
 
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
@@ -221,7 +225,7 @@ Zonotope Zonotope::plus(const Tensor &v) const {
         return shifted_tensors(v);
     }
     // 2. zonotope: shifted center
-    return {c_ + v, G_, elem_rank_};
+    return priv_keep_ids({elem_rank_, c_ + v, G_}, *this);
 }
 
 } // namespace cora::sets

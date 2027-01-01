@@ -7,9 +7,9 @@
 //
 // See also: zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   28-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 #pragma once
@@ -25,12 +25,72 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace cora::sets {
+// Identifiers of the generators -------------------------------------------------------------------
+
+/// The access of the functions below to the identifiers of a zonotope.
+class ZonotopeIds {
+  public:
+    using Ptr = std::shared_ptr<const std::vector<int64_t>>;
+    static const Ptr &of(const Zonotope &Z) { return Z.id_; }
+    static void set(Zonotope &Z, Ptr id) { Z.id_ = std::move(id); }
+};
+
+/// An identifier per generator of a result, or none where the generator gets a new one.
+using IdList = std::vector<std::optional<int64_t>>;
+
+// Each returns R; all but set and fresh leave it alone without ids on the sets it was made of.
+
+/// The generators of R take the identifiers of the list; new ones where it has none, and from its
+/// second use on for a repeated one.
+Zonotope priv_set_ids(Zonotope R, const IdList &id);
+
+/// Every generator of R gets a new identifier: no factor of R is tied.
+Zonotope priv_fresh_ids(Zonotope R);
+
+/// R with new identifiers if `tied`: the result of a set with identifiers whose factors are lost.
+Zonotope priv_untied(Zonotope R, bool tied);
+
+/// The generators of R are those of Z, one to one, with the same factors.
+Zonotope priv_keep_ids(Zonotope R, const Zonotope &Z);
+
+/// The first generators of R are those of Z, in order and with the same factors; the others new.
+Zonotope priv_lead_ids(Zonotope R, const Zonotope &Z);
+
+/// The generators of R are those of Z1 (the same factors), then those of Z2 (new factors).
+Zonotope priv_joined_ids(Zonotope R, const Zonotope &Z1, const Zonotope &Z2);
+
+/// Generator k of R is generator source[k] of Z (the same factor); new where source[k] < 0 or
+/// past the end of source.
+Zonotope priv_source_ids(Zonotope R, const Zonotope &Z, const std::vector<int64_t> &source);
+
+/// The first q generators of R (default: all) are copies of generators of Z, each of another one,
+/// in any order; they keep its identifier, the others get new ones.
+Zonotope priv_copied_ids(Zonotope R, const Zonotope &Z, int64_t q = -1);
+
+/// The same for the generators k of R with copied[k].
+Zonotope priv_copied_ids(Zonotope R, const Zonotope &Z, const std::vector<char> &copied);
+
+/// Generator k < common of R is tied to generator k of Z1 and of Z2 if their identifiers agree;
+/// all others are new.
+Zonotope priv_paired_ids(Zonotope R, const Zonotope &Z1, const Zonotope &Z2, int64_t common);
+
+/// New identifiers for R if Z has identifiers and R has none (the result of an own method).
+Zonotope priv_require_ids(Zonotope R, const Zonotope &Z);
+
+/// Per row of A (h, n) whether it equals that row of B (h, n).
+std::vector<char> priv_same_rows(const Tensor &A, const Tensor &B);
+
+/// The zonotope of the kept generators of Z, then those of the box around the others.
+Zonotope priv_kept_and_box(const Zonotope &Z, const Tensor &kept, const Tensor &box);
+
+
 // Helpers -----------------------------------------------------------------------------------------
 
 /// The given generators of G along `axis`, in that order; none is allowed: the rows of
