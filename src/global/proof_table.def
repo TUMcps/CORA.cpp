@@ -9823,7 +9823,8 @@ PROOF_FILE(
     "hybridDynamics/location/guardIntersect")
 PROOF_FILE(
     "include/cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h",
-    "hybridDynamics/hybridAutomaton/identify")
+    "hybridDynamics/hybridAutomaton/identify hybridDynamics/hybridAutomaton/priv_identify_"
+    "decisionTreeLearning")
 PROOF_FILE(
     "include/cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h",
     "hybridDynamics/hybridAutomaton/reach")
@@ -9906,6 +9907,9 @@ PROOF_FILE(
 PROOF_FILE(
     "include/cora/dynamics/linear_sys/algorithms/standard.h",
     "coracpp/linearSys/reach_standard_sound")
+PROOF_FILE(
+    "include/cora/dynamics/linear_sys/algorithms/stl_kochdumper.h",
+    "contDynamics/linearSys/priv_verifySTL_kochdumper")
 PROOF_FILE(
     "include/cora/dynamics/linear_sys/algorithms/wrapping_free.h",
     "contDynamics/linearSys/priv_reach_wrappingfree")
@@ -10495,6 +10499,10 @@ PROOF_FILE(
     "hybridDynamics/hybridAutomaton/priv_identify_clustering hybridDynamics/hybridAutomaton/"
     "priv_identify_decisionTree2automaton")
 PROOF_FILE(
+    "src/dynamics/hybrid_automaton/private/priv_identify_tree.cpp",
+    "hybridDynamics/hybridAutomaton/priv_identify_decisionTree2automaton hybridDynamics/"
+    "hybridAutomaton/priv_identify_decisionTreeLearning")
+PROOF_FILE(
     "src/dynamics/hybrid_automaton/private/priv_reach_queue.cpp",
     "hybridDynamics/location/instantReset hybridDynamics/parallelHybridAutomaton/priv_"
     "checkLivelock")
@@ -10947,6 +10955,12 @@ PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_ra_zonotope.cpp",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_stl.h",
+    "contDynamics/linearSys/priv_verifySTL_kochdumper")
+PROOF_FILE(
+    "src/dynamics/linear_sys/private/priv_verify_stl_kochdumper.cpp",
+    "contDynamics/linearSys/priv_verifySTL_kochdumper")
+PROOF_FILE(
     "src/dynamics/linear_sys/private/priv_verify_substeps.cpp",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
 PROOF_FILE("src/dynamics/linear_sys/private/priv_verify_time.h", "coracpp/global/verify_time")
@@ -10975,7 +10989,7 @@ PROOF_FILE("src/dynamics/linear_sys/trajectory_error.cpp", "contDynamics/linearS
 PROOF_FILE(
     "src/dynamics/linear_sys/verify.cpp",
     "contDynamics/linearSys/priv_verifyRA_supportFunc contDynamics/linearSys/priv_verifyRA_"
-    "zonotope contDynamics/linearSys/verify")
+    "zonotope contDynamics/linearSys/priv_verifySTL_kochdumper contDynamics/linearSys/verify")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/algorithms/discrete_standard.cpp",
     "contDynamics/linearSysDT/post contDynamics/linearSysDT/reach")
@@ -11454,7 +11468,8 @@ PROOF_FILE(
     "hybridDynamics/parallelHybridAutomaton/ne")
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/location_product.cpp",
-    "hybridDynamics/parallelHybridAutomaton/locationProduct")
+    "hybridDynamics/parallelHybridAutomaton/locationProduct hybridDynamics/"
+    "parallelHybridAutomaton/priv_instantTransition")
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/merge_flows.cpp",
     "hybridDynamics/parallelHybridAutomaton/mergeFlows")
@@ -11463,7 +11478,8 @@ PROOF_FILE(
     "hybridDynamics/parallelHybridAutomaton/mergeInvariants")
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/merge_transition_sets.cpp",
-    "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets")
+    "hybridDynamics/parallelHybridAutomaton/mergeTransitionSets hybridDynamics/"
+    "parallelHybridAutomaton/priv_instantTransition")
 PROOF_FILE(
     "src/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.cpp",
     "hybridDynamics/parallelHybridAutomaton/parallelHybridAutomaton")
@@ -12111,6 +12127,9 @@ PROOF_FILE("src/sets/con_poly_zono/mink_diff.cpp", "contSet/conPolyZono/minkDiff
 PROOF_FILE("src/sets/con_poly_zono/origin.cpp", "contSet/conPolyZono/origin")
 PROOF_FILE("src/sets/con_poly_zono/plus.cpp", "contSet/conPolyZono/plus")
 PROOF_FILE("src/sets/con_poly_zono/polytope.cpp", "contSet/conPolyZono/polytope")
+PROOF_FILE(
+    "src/sets/con_poly_zono/private/priv_analytical_elimination.cpp",
+    "contSet/conPolyZono/priv_analyticalConstraintElimination")
 PROOF_FILE("src/sets/con_poly_zono/private/priv_compact_all.cpp", "contSet/conPolyZono/compact_")
 PROOF_FILE(
     "src/sets/con_poly_zono/private/priv_constrained_plane_pieces.cpp",
@@ -12181,6 +12200,9 @@ PROOF_FILE("src/sets/con_zonotope/origin.cpp", "contSet/conZonotope/origin")
 PROOF_FILE("src/sets/con_zonotope/plus.cpp", "contSet/conZonotope/plus")
 PROOF_FILE("src/sets/con_zonotope/poly_zonotope.cpp", "contSet/conZonotope/polyZonotope")
 PROOF_FILE("src/sets/con_zonotope/polytope.cpp", "contSet/conZonotope/polytope")
+PROOF_FILE(
+    "src/sets/con_zonotope/private/priv_containment_ah.cpp",
+    "contSet/conZonotope/priv_AHpolytope")
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_exact_factors.cpp",
     "contSet/conZonotope/contains_ contSet/conZonotope/isFullDim")
@@ -12319,7 +12341,9 @@ PROOF_FILE("src/sets/ellipsoid/is_bad_dir.cpp", "contSet/ellipsoid/isBadDir")
 PROOF_FILE("src/sets/ellipsoid/is_bigger.cpp", "contSet/ellipsoid/isBigger")
 PROOF_FILE("src/sets/ellipsoid/is_bounded.cpp", "contSet/ellipsoid/isBounded")
 PROOF_FILE("src/sets/ellipsoid/is_full_dim.cpp", "contSet/ellipsoid/isFullDim")
-PROOF_FILE("src/sets/ellipsoid/is_intersecting.cpp", "contSet/ellipsoid/isIntersecting_")
+PROOF_FILE(
+    "src/sets/ellipsoid/is_intersecting.cpp",
+    "contSet/ellipsoid/isIntersecting_ contSet/ellipsoid/priv_isIntersectingMixed")
 PROOF_FILE("src/sets/ellipsoid/isequal.cpp", "contSet/ellipsoid/isequal")
 PROOF_FILE("src/sets/ellipsoid/isnan.cpp", "contSet/ellipsoid/isnan")
 PROOF_FILE("src/sets/ellipsoid/level_set.cpp", "contSet/ellipsoid/levelSet")
@@ -12726,6 +12750,15 @@ PROOF_FILE(
 PROOF_FILE("src/sets/poly_zonotope/private/priv_image.h", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_image_proved.cpp", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_plane_pieces.cpp", "contSet/polyZonotope/polygon")
+PROOF_FILE(
+    "src/sets/poly_zonotope/private/priv_quadratic_bound.cpp",
+    "contSet/polyZonotope/supportFunc_")
+PROOF_FILE(
+    "src/sets/poly_zonotope/private/priv_restructure.cpp",
+    "contSet/polyZonotope/priv_restructureReduce contSet/polyZonotope/priv_restructureReduceDI "
+    "contSet/polyZonotope/priv_restructureReduceFull contSet/polyZonotope/priv_"
+    "restructureReducePart contSet/polyZonotope/priv_restructureZono")
+PROOF_FILE("src/sets/poly_zonotope/private/priv_restructure.h", "contSet/polyZonotope/restructure")
 PROOF_FILE("src/sets/poly_zonotope/project.cpp", "contSet/polyZonotope/project")
 PROOF_FILE("src/sets/poly_zonotope/quad_map.cpp", "contSet/polyZonotope/quadMap")
 PROOF_FILE("src/sets/poly_zonotope/rand_point.cpp", "contSet/polyZonotope/randPoint_")
@@ -12789,7 +12822,9 @@ PROOF_FILE("src/sets/polygon/triangulation.cpp", "contSet/polygon/triangulation"
 PROOF_FILE("src/sets/polygon/unite.cpp", "contSet/polygon/or")
 PROOF_FILE("src/sets/polygon/vertices.cpp", "contSet/polygon/vertices_")
 PROOF_FILE("src/sets/polygon/volume.cpp", "contSet/polygon/volume_")
-PROOF_FILE("src/sets/polytope/box.cpp", "contSet/polytope/box")
+PROOF_FILE(
+    "src/sets/polytope/box.cpp",
+    "contSet/polytope/box contSet/polytope/priv_box_H contSet/polytope/priv_box_V")
 PROOF_FILE(
     "src/sets/polytope/cart_prod.cpp",
     "contSet/polytope/cartProd_ contSet/polytope/priv_cartProd")
@@ -12824,7 +12859,9 @@ PROOF_FILE("src/sets/polytope/generate_random.cpp", "contSet/polytope/generateRa
 PROOF_FILE("src/sets/polytope/hausdorff_distance.cpp", "contSet/polytope/hausdorffDist")
 PROOF_FILE("src/sets/polytope/inf.cpp", "contSet/polytope/Inf")
 PROOF_FILE("src/sets/polytope/intersect.cpp", "contSet/polytope/and_")
-PROOF_FILE("src/sets/polytope/interval.cpp", "contSet/polytope/interval")
+PROOF_FILE(
+    "src/sets/polytope/interval.cpp",
+    "contSet/polytope/interval contSet/polytope/priv_box_H contSet/polytope/priv_box_V")
 PROOF_FILE("src/sets/polytope/interval_matrix.cpp", "others/matPolytope/intervalMatrix")
 PROOF_FILE("src/sets/polytope/is_bounded.cpp", "contSet/polytope/isBounded")
 PROOF_FILE(
@@ -13027,11 +13064,15 @@ PROOF_FILE("src/sets/taylm/get_syms.cpp", "contSet/taylm/getSyms")
 PROOF_FILE("src/sets/taylm/interval.cpp", "contSet/taylm/interval")
 PROOF_FILE("src/sets/taylm/log.cpp", "contSet/taylm/log")
 PROOF_FILE("src/sets/taylm/methods/taylm_interval.cpp", "contSet/taylm/interval")
+PROOF_FILE("src/sets/taylm/mrdivide.cpp", "contSet/taylm/mrdivide contSet/taylm/priv_minverse")
 PROOF_FILE(
     "src/sets/taylm/plus.cpp",
-    "contSet/taylm/minus contSet/taylm/plus contSet/taylm/uminus contSet/taylm/uplus")
+    "contSet/taylm/minus contSet/taylm/plus contSet/taylm/priv_compress contSet/taylm/priv_"
+    "mergeProperties contSet/taylm/uminus contSet/taylm/uplus")
 PROOF_FILE("src/sets/taylm/poly_zonotope.cpp", "contSet/taylm/polyZonotope")
-PROOF_FILE("src/sets/taylm/power.cpp", "contSet/taylm/mpower contSet/taylm/power")
+PROOF_FILE(
+    "src/sets/taylm/power.cpp",
+    "contSet/taylm/mpower contSet/taylm/power contSet/taylm/priv_inverse")
 PROOF_FILE("src/sets/taylm/private/priv_evaluate_range.cpp", "coracpp/taylm/evaluate_range")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bernstein.cpp", "contSet/taylm/optBernstein")
 PROOF_FILE("src/sets/taylm/private/priv_opt_bnb.cpp", "contSet/taylm/optBnb")
@@ -13039,7 +13080,9 @@ PROOF_FILE("src/sets/taylm/private/priv_opt_bnb_adv.cpp", "contSet/taylm/optBnbA
 PROOF_FILE("src/sets/taylm/private/priv_opt_lin_quad.cpp", "contSet/taylm/optLinQuad")
 PROOF_FILE("src/sets/taylm/private/priv_unit.cpp", "coracpp/taylm/embedded")
 PROOF_FILE("src/sets/taylm/prod.cpp", "contSet/taylm/prod")
-PROOF_FILE("src/sets/taylm/rdivide.cpp", "contSet/taylm/mrdivide contSet/taylm/rdivide")
+PROOF_FILE(
+    "src/sets/taylm/rdivide.cpp",
+    "contSet/taylm/mrdivide contSet/taylm/priv_inverse contSet/taylm/rdivide")
 PROOF_FILE("src/sets/taylm/reexpand.cpp", "contSet/taylm/reexpand")
 PROOF_FILE("src/sets/taylm/representsa.cpp", "contSet/taylm/representsa")
 PROOF_FILE("src/sets/taylm/sin.cpp", "contSet/taylm/sin")
@@ -13050,7 +13093,10 @@ PROOF_FILE("src/sets/taylm/support_function.cpp", "contSet/taylm/supportFunc_")
 PROOF_FILE("src/sets/taylm/tan.cpp", "contSet/taylm/tan")
 PROOF_FILE("src/sets/taylm/tanh.cpp", "contSet/taylm/tanh")
 PROOF_FILE("src/sets/taylm/taylm.cpp", "contSet/taylm/dim contSet/taylm/taylm")
-PROOF_FILE("src/sets/taylm/times.cpp", "contSet/taylm/mtimes contSet/taylm/times")
+PROOF_FILE(
+    "src/sets/taylm/times.cpp",
+    "contSet/taylm/mtimes contSet/taylm/priv_compress contSet/taylm/priv_mergeProperties "
+    "contSet/taylm/times")
 PROOF_FILE("src/sets/taylm/trace.cpp", "contSet/taylm/trace")
 PROOF_FILE("src/sets/taylm/vertices.cpp", "contSet/taylm/vertices_")
 PROOF_FILE("src/sets/zono_bundle/cart_prod.cpp", "contSet/zonoBundle/cartProd_")
@@ -13091,7 +13137,11 @@ PROOF_FILE("src/sets/zono_bundle/project.cpp", "contSet/zonoBundle/project")
 PROOF_FILE("src/sets/zono_bundle/quad_map.cpp", "contSet/zonoBundle/quadMap")
 PROOF_FILE("src/sets/zono_bundle/rand_point.cpp", "contSet/zonoBundle/randPoint_")
 PROOF_FILE("src/sets/zono_bundle/reduce.cpp", "contSet/zonoBundle/reduce")
-PROOF_FILE("src/sets/zono_bundle/reduce_combined.cpp", "contSet/zonoBundle/reduceCombined")
+PROOF_FILE(
+    "src/sets/zono_bundle/reduce_combined.cpp",
+    "contSet/zonoBundle/priv_generatorVolumeFilter contSet/zonoBundle/priv_lengthFilter "
+    "contSet/zonoBundle/priv_reduceMethC contSet/zonoBundle/priv_volumeFilter contSet/"
+    "zonoBundle/reduceCombined")
 PROOF_FILE("src/sets/zono_bundle/replace.cpp", "contSet/zonoBundle/replace")
 PROOF_FILE("src/sets/zono_bundle/representsa.cpp", "contSet/zonoBundle/representsa_")
 PROOF_FILE("src/sets/zono_bundle/shrink.cpp", "contSet/zonoBundle/shrink")
@@ -13192,7 +13242,15 @@ PROOF_FILE(
 PROOF_FILE("src/sets/zonotope/private/priv_check_strip.cpp", "contSet/zonotope/intersectStrip")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_sadraddini_tedrake.cpp",
-    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake")
+    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake contSet/zonotope/priv_"
+    "zonotopeContainment_SadraddiniTedrakeDual")
+PROOF_FILE(
+    "src/sets/zonotope/private/priv_containment_search.cpp",
+    "contSet/zonotope/priv_zonotopeContainment_DIRECTMaximization contSet/zonotope/priv_"
+    "zonotopeContainment_ellipsoidSampling contSet/zonotope/priv_zonotopeContainment_"
+    "ellipsoidSamplingDual contSet/zonotope/priv_zonotopeContainment_geneticMaximization "
+    "contSet/zonotope/priv_zonotopeContainment_zonoSampling contSet/zonotope/priv_"
+    "zonotopeContainment_zonoSamplingDual")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_containment_vertex_enumeration.cpp",
     "contSet/zonotope/priv_zonotopeContainment_vertexEnumeration")
@@ -13258,6 +13316,7 @@ PROOF_FILE(
     "contSet/zonotope/priv_reduceAdaptive contSet/zonotope/reduce")
 PROOF_FILE("src/sets/zonotope/reduce_cluster.cpp", "contSet/zonotope/priv_reduceCluster")
 PROOF_FILE("src/sets/zonotope/reduce_combastel.cpp", "contSet/zonotope/priv_reduceCombastel")
+PROOF_FILE("src/sets/zonotope/reduce_const_opt.cpp", "contSet/zonotope/priv_reduceConstOpt")
 PROOF_FILE("src/sets/zonotope/reduce_idx.cpp", "contSet/zonotope/priv_reduceIdx")
 PROOF_FILE(
     "src/sets/zonotope/reduce_meth_a.cpp",
@@ -13271,6 +13330,7 @@ PROOF_FILE(
     "src/sets/zonotope/reduce_pca.cpp",
     "contSet/zonotope/priv_reducePCA contSet/zonotope/reduce")
 PROOF_FILE("src/sets/zonotope/reduce_redistribute.cpp", "contSet/zonotope/priv_reduceRedistribute")
+PROOF_FILE("src/sets/zonotope/reduce_sadraddini.cpp", "contSet/zonotope/priv_reduceSadraddini")
 PROOF_FILE("src/sets/zonotope/reduce_scale.cpp", "contSet/zonotope/priv_reduceScale")
 PROOF_FILE(
     "src/sets/zonotope/reduce_scale_hausdorff.cpp",
@@ -13409,16 +13469,19 @@ PROOF_FILE(
     "specification/onlineReachSetAnalyzer/onlineReachSetAnalyzer")
 PROOF_FILE(
     "src/specification/point_segment_signal/all_true.cpp",
-    "specification/pointSegmentSignal/allTrue")
+    "specification/pointSegmentSignal/allTrue specification/pointSegmentSignal/priv_"
+    "relevantValueIdx")
 PROOF_FILE(
     "src/specification/point_segment_signal/and_.cpp",
     "specification/fourValuedSignal/and_ specification/kleeneSignal/and_")
 PROOF_FILE(
     "src/specification/point_segment_signal/any_true.cpp",
-    "specification/pointSegmentSignal/anyTrue")
+    "specification/pointSegmentSignal/anyTrue specification/pointSegmentSignal/priv_"
+    "relevantValueIdx")
 PROOF_FILE(
     "src/specification/point_segment_signal/at.cpp",
-    "specification/fourValuedSignal/at specification/kleeneSignal/at")
+    "specification/fourValuedSignal/at specification/kleeneSignal/at specification/"
+    "pointSegmentSignal/priv_atIdx")
 PROOF_FILE(
     "src/specification/point_segment_signal/combine.cpp",
     "specification/fourValuedSignal/combine specification/kleeneSignal/combine specification/"
@@ -13615,7 +13678,11 @@ PROOF_FILE(
     "specification/trajectoryAnalyzer/trajectoryAnalyzer")
 
 // the built-in algorithms: function, name, the rows of its header and source
-PROOF_ALGORITHM("HybridAutomaton.identify", "clustering", "hybridDynamics/hybridAutomaton/identify")
+PROOF_ALGORITHM(
+    "HybridAutomaton.identify",
+    "clustering",
+    "hybridDynamics/hybridAutomaton/identify hybridDynamics/hybridAutomaton/priv_identify_"
+    "decisionTreeLearning")
 PROOF_ALGORITHM("HybridAutomaton.reach", "standard", "hybridDynamics/hybridAutomaton/reach")
 PROOF_ALGORITHM(
     "LinParamSys.reach",
@@ -13699,6 +13766,10 @@ PROOF_ALGORITHM(
     "LinearSys.verify",
     "reach_avoid_zonotope",
     "contDynamics/linearSys/priv_verifyRA_zonotope")
+PROOF_ALGORITHM(
+    "LinearSys.verify",
+    "stl_kochdumper",
+    "contDynamics/linearSys/priv_verifySTL_kochdumper")
 PROOF_ALGORITHM(
     "LinearSysDT.conform",
     "white",
