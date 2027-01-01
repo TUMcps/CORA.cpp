@@ -2,12 +2,14 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   16-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/isIntersecting_.m
 // PROPERTY: contSet/@ellipsoid/isIntersecting_.m
+// CORA: contSet/@ellipsoid/private/priv_isIntersectingMixed.m
+// PROPERTY: contSet/@ellipsoid/private/priv_isIntersectingMixed.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -15,6 +17,7 @@
 #include "cora/global/rng.h" // IWYU pragma: keep
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -106,6 +109,10 @@ void other_sets_known(const std::string &b) {
     check(E.is_intersecting(PolyZonotope(Zn)) && !E.is_intersecting(PolyZonotope(Zf)) &&
               is_intersecting(E, PolyZonotope(Zn)),
           b + ": polynomial zonotope");
+    // without constraints: as the zonotope
+    check(E.is_intersecting(ConPolyZono(Zn)) && !E.is_intersecting(ConPolyZono(Zf)) &&
+              is_intersecting(E, ConPolyZono(Zn)) && is_intersecting(ConPolyZono(Zn), E),
+          b + ": constrained polynomial zonotope");
     // empty sets, a point ellipsoid
     const Ellipsoid point(vec({1.5, 1.5}), Tensor::zeros({2, 2}));
     check(!E.is_intersecting(Interval::empty(2)) && !E.is_intersecting(ConZonotope::empty(2)) &&
@@ -114,7 +121,8 @@ void other_sets_known(const std::string &b) {
     check(point.is_intersecting(near) && !point.is_intersecting(far) &&
               point.is_intersecting(ConZonotope(Zn)) &&
               point.is_intersecting(ZonoBundle(std::vector<Zonotope>{Zn})) &&
-              point.is_intersecting(PolyZonotope(Zn)) && !point.is_intersecting(PolyZonotope(Zf)),
+              point.is_intersecting(PolyZonotope(Zn)) && !point.is_intersecting(PolyZonotope(Zf)) &&
+              point.is_intersecting(ConPolyZono(Zn)) && !point.is_intersecting(ConPolyZono(Zf)),
           b + ": a point ellipsoid");
 }
 
@@ -139,7 +147,8 @@ void zonotope_sampling(const std::string &b) {
                 bool all_true = E.is_intersecting(Z) && E.is_intersecting(Z.interval()) &&
                                 E.is_intersecting(ConZonotope(Z)) &&
                                 E.is_intersecting(ZonoBundle(std::vector<Zonotope>{Z})) &&
-                                E.is_intersecting(PolyZonotope(Z)) && is_intersecting(Z, E);
+                                E.is_intersecting(PolyZonotope(Z)) &&
+                                E.is_intersecting(ConPolyZono(Z)) && is_intersecting(Z, E);
                 check(all_true, b + ": around a point of E, n = " + std::to_string(n));
                 met += all_true ? 1 : 0;
                 // a zonotope anywhere: sampled points in E force the answer true

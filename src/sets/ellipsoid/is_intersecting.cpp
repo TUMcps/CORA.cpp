@@ -7,12 +7,11 @@
 // there, and while the programs are checked (linprog_checked) false is proved if both have an
 // interior (priv_exact_meets). Not a batch. Data that is not finite is refused.
 //
-// A zonotope, an interval, a constrained zonotope, a zonotope bundle or a polynomial zonotope S has
-// no exact test (Error::no_exact_alg for "exact"). "approx" bounds the quadratic form
-// (x - q)' Q^-1 (x - q) over S by the interval enclosure of its quadratic map and answers true
-// if that range meets [0, 1]: false is certain, true says nothing. A degenerate ellipsoid is
-// first widened in its null directions to 2 tol(E) times its largest singular value. A point
-// ellipsoid meets S if S contains it (the enclosing zonotope for a polynomial zonotope).
+// A zonotope, an interval, a constrained (polynomial) zonotope, a bundle or a polynomial zonotope S
+// has no exact test (Error::no_exact_alg). "approx" bounds the quadratic form over S by the
+// interval enclosure of its quadratic map and answers true if that range meets [0, 1]: false is
+// certain, true says nothing. A degenerate ellipsoid is first widened in its null directions to
+// 2 tol(E) times its largest singular value. A point ellipsoid meets S if S contains it.
 //
 // Syntax:
 //           mask = E.is_intersecting(p);
@@ -25,6 +24,7 @@
 //           res = E.is_intersecting(C, method, tol);
 //           res = E.is_intersecting(B, method, tol);
 //           res = E.is_intersecting(pZ, method, tol);
+//           res = E.is_intersecting(cPZ, method, tol);
 //
 // Inputs:
 //           E - ellipsoid of dimension n, not a batch
@@ -35,6 +35,7 @@
 //           C - a constrained zonotope of dimension n
 //           B - a zonotope bundle of dimension n
 //           pZ - a polynomial zonotope of dimension n
+//           cPZ - a constrained polynomial zonotope of dimension n
 //           method - how the sets are compared (optional):
 //             "exact" (default)   decided as described
 //             "approx"            the same as "exact" for points and ellipsoids; for Z, I, C, B
@@ -51,11 +52,12 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       06-November-2026
-// Last update:   28-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
 // CORA: contSet/@ellipsoid/isIntersecting_.m
+// CORA: contSet/@ellipsoid/private/priv_isIntersectingMixed.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -65,6 +67,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
@@ -134,6 +137,9 @@ bool aux_has_point(const SetT &Z, const Tensor &q, double tol) {
     return Z.contains(q, "exact", tol).all();
 }
 bool aux_has_point(const PolyZonotope &Z, const Tensor &q, double tol) {
+    return Z.zonotope().contains(q, "exact", tol).all();
+}
+bool aux_has_point(const ConPolyZono &Z, const Tensor &q, double tol) {
     return Z.zonotope().contains(q, "exact", tol).all();
 }
 
@@ -305,6 +311,21 @@ bool Ellipsoid::is_intersecting(const ConZonotope &S, const std::string &method,
 }
 
 bool Ellipsoid::is_intersecting(const ZonoBundle &S, const std::string &method, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, S.dim(), tol_arg, Q_);
+    }
+
+    // 1. data that is not finite proves nothing
+    priv_check_data(*this);
+    priv_check_data(S);
+    // 2. the test of the zonotope kind
+    return aux_intersects_set(*this, S, method, tol_arg);
+}
+
+bool Ellipsoid::is_intersecting(const ConPolyZono &S, const std::string &method,
+                                Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

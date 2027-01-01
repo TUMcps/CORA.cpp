@@ -277,8 +277,11 @@ class ZonoBundle : public ContSet {
     ZonoBundle reduce(double order = 1, const std::string &method = "girard") const;
 
     /// One zonotope with n generators around the bundle: the parallelotope in the directions of the
-    /// n longest generators of all members (method "methC"). Not a batch.
-    Zonotope reduce_combined(const std::string &method = "methC") const;
+    /// n longest generators of all members (method "methC"), or in those of least volume among
+    /// the filtered ones ("volume"). Not a batch.
+    Zonotope reduce_combined(const std::string &method = "methC",
+                             std::optional<int> filter_length1 = std::nullopt,
+                             std::optional<int> filter_length2 = std::nullopt) const;
 
     /// The bundle with member `index` (0-based) replaced by Z.
     ZonoBundle replace(int64_t index, const Zonotope &Z) const;

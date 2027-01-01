@@ -4,12 +4,16 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
 // CORA: contSet/@polytope/box.m
 // PROPERTY: contSet/@polytope/box.m
+// CORA: contSet/@polytope/private/priv_box_H.m
+// PROPERTY: contSet/@polytope/private/priv_box_H.m
+// CORA: contSet/@polytope/private/priv_box_V.m
+// PROPERTY: contSet/@polytope/private/priv_box_V.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

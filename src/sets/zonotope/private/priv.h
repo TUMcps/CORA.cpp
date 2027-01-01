@@ -85,6 +85,15 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
 /// The zonotope of a point p (..., n, 1): center p and no generator.
 Zonotope priv_zonotope_of_point(const Tensor &p);
 
+
+// Searches ----------------------------------------------------------------------------------------
+
+/// Whether the zonotope contains the zonotope or ellipsoid S, by "sampling", "sampling:primal",
+/// "sampling:dual" or "opt": false is certain, true only says that no counterexample was found.
+bool priv_containment_search(const Zonotope &Z, const methods::ContainsOperand &S,
+                             const std::string &search, Rng &rng, std::optional<int64_t> max_eval,
+                             double tol);
+
 /// The zonotope of the interval I (finite, not empty, no batch) with the radius rounded up: it
 /// encloses I, which Interval::zonotope() can miss by a rounding.
 Zonotope priv_zonotope_around(const Interval &I);

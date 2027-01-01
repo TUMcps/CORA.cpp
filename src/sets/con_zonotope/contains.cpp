@@ -1,5 +1,6 @@
 // contains - whether a constrained zonotope contains points, a zonotope or an interval
 //
+// "approx" tests a set by a sufficient linear program [1]: a false says nothing.
 // A point p lies in the set if (p; b) lies in the zonotope with center (c; 0) and generators (G;
 // A), a linear program per point. A zonotope or an interval lies in it if its corners (the sign
 // combinations of its generators) do, which limits the generators to at most 12. An empty set
@@ -15,12 +16,14 @@
 //           mask = cz.contains(p, method, tol);
 //           res = cz.contains(S, method, tol);
 //           res = cz.contains(I, method, tol);
+//           res = cz.contains(cz2, method, tol);
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n
 //           p - points (..., N, n), or one point (n)
 //           S - zonotope of dimension n
 //           I - interval of dimension n
+//           cz2 - constrained zonotope of dimension n
 //           method - how containment is decided; optional, default "exact"; any string that
 //             cora::choices("ConZonotope.contains", "method") lists: the exact test and own ones
 //             (cora::help("register")). Other known names are Error::not_supported
@@ -43,7 +46,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 // Written:       04-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -126,11 +129,28 @@ void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::str
                                "not a batch")));
     }
     aux_check_method(method);
-    if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
+    if (method != "approx" && Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
         CORA_FAIL(Error::not_supported,
                   (std::string("a set of more than 12 generators has too many corners to "
                                "test one by one")));
     }
+}
+
+
+/// Raises if the sets differ in dimension, or one is a batch.
+void aux_check_con_zonotope(const ConZonotope &cz, const ConZonotope &S,
+                            const std::string &method) {
+    if (S.dim() != cz.dim()) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  ("the sets differ in dimension, " + std::to_string(cz.dim()) + " and " +
+                   std::to_string(S.dim())));
+    }
+    if (cz.c().ndim() != 1 || S.c().ndim() != 1) {
+        CORA_FAIL(Error::not_supported,
+                  (std::string("a linear program per set: it supports a single set, "
+                               "not a batch")));
+    }
+    aux_check_method(method);
 }
 
 
@@ -191,6 +211,16 @@ Tensor aux_flags_points(const ConZonotope &cz, const Tensor &P, double tol) {
         .tensor();
 }
 
+/// The flags of the points (..., n), of their batch shape; the test runs on columns (n, N).
+Mask aux_flags_rows(const ConZonotope &cz, const Tensor &p, double tol) {
+    Shape batch = p.shape();
+    batch.pop_back();
+    const int64_t n = cz.dim();
+    const Tensor flags =
+        aux_flags_points(cz, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
+    return Mask(flags.reshape(batch));
+}
+
 /// Whether the single constrained zonotope holds every point of P (n, N); no point at all is held.
 bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
     return Mask(aux_flags_points(cz, P, tol)).all();
@@ -225,29 +255,61 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor 
     aux_check_zonotope(self, I.zonotope(), method);
 }
 
+/// Whether the set holds S: true if S is empty, else by the linear program, or by the vertices.
+bool aux_contains_con_zonotope(const ConZonotope &cz, const ConZonotope &S, bool approx,
+                               double tol) {
+    if (priv_is_empty(priv_host_con_zonotope(S))) {
+        return true;
+    }
+    if (priv_is_empty(priv_host_con_zonotope(cz))) {
+        return false;
+    }
+    if (approx) {
+        return priv_containment_ah(cz, S, tol);
+    }
+    return aux_contains_points(cz, S.vertices().matrix_transpose(), tol);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+Mask priv_contains_approx(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. points as by the exact test
+    if (std::holds_alternative<const Tensor *>(S)) {
+        return priv_contains_by(cz, S, tol);
+    }
+    // 2. a constrained zonotope
+    if (const ConZonotope *const *other = std::get_if<const ConZonotope *>(&S)) {
+        return {aux_contains_con_zonotope(cz, **other, true, tol), cz.c()};
+    }
+    // 3. a zonotope or an interval as one without constraints
+    const Zonotope *const *other = std::get_if<const Zonotope *>(&S);
+    const Zonotope Z = other != nullptr ? **other : std::get<const Interval *>(S)->zonotope();
+    return {aux_contains_con_zonotope(cz, ConZonotope(Z.center(), Z.generators()), true, tol),
+            cz.c()};
+}
+
 Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol) {
     // check inputs
     InputChecks checks;
 
-    // 1. points (..., n), one flag each; the test runs on columns (n, N)
+    // 1. points (..., n), one flag each
     if (const Tensor *const *given = std::get_if<const Tensor *>(&S)) {
-        const Tensor &p = **given;
-        Shape batch = p.shape();
-        batch.pop_back();
-        const int64_t n = cz.dim();
-        const Tensor flags =
-            aux_flags_points(cz, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
-        return Mask(flags.reshape(batch));
+        return aux_flags_rows(cz, **given, tol);
     }
-    // 2. a zonotope; an interval is the zonotope of its axes
+    // 2. a constrained zonotope by its vertices
+    if (const ConZonotope *const *other = std::get_if<const ConZonotope *>(&S)) {
+        return {aux_contains_con_zonotope(cz, **other, false, tol), cz.c()};
+    }
+    // 3. a zonotope; an interval is the zonotope of its axes
     const Zonotope *const *other = std::get_if<const Zonotope *>(&S);
     const Zonotope Z = other != nullptr ? **other : std::get<const Interval *>(S)->zonotope();
-    // 3. a convex set holds a zonotope exactly if it holds its corners
+    // 4. a convex set holds a zonotope exactly if it holds its corners
     return {aux_contains_points(cz, Z.compact().corners().matrix_transpose(), tol), cz.c()};
 }
 
@@ -296,6 +358,22 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
         tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, I), tol_arg, {c_, generators()});
     // 2. by the method of that name, of the library or an own one
     return methods::con_zonotope_contains().call(method, *this, &I, tol);
+}
+
+bool ConZonotope::contains(const ConZonotope &S, const std::string &method, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        check_tol(tol_arg, c_.dtype());
+        aux_check_con_zonotope(*this, S, method);
+    }
+
+    // 1. the tolerance, of finite data only
+    const double tol =
+        tol_of_data(priv_finite_tol(tol_arg, c_.dtype(), *this, S), tol_arg, {c_, generators()});
+
+    // 2. by the method of that name, of the library or an own one
+    return methods::con_zonotope_contains().call(method, *this, &S, tol);
 }
 
 Mask ConZonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

@@ -101,6 +101,10 @@ Tensor priv_plus_zero(const Tensor &x);
 /// (priv_constrained_plane_pieces.cpp).
 std::vector<Tensor> priv_constrained_plane_pieces(const ConPolyZono &set);
 
+/// Sets whose union holds the set, with the factors fixed that a constraint row determines by
+/// itself (priv_analytical_elimination.cpp); none for a set shown to be empty.
+std::vector<ConPolyZono> priv_analytical_elimination(const ConPolyZono &set);
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

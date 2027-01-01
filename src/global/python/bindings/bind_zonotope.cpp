@@ -98,6 +98,9 @@ auto aux_constraints_satisfied(const Zonotope &Z, const py::object &C, const py:
 /// Zonotope `contains` for Python.
 py::object aux_contains(const Zonotope &Z, const py::object &S, const std::string &method,
                         Tol tol) {
+    if (py::isinstance<Ellipsoid>(S)) {
+        return py::bool_(Z.contains(py::cast<Ellipsoid>(S), method, tol));
+    }
     if (py::isinstance<Zonotope>(S)) {
         return py::bool_(Z.contains(py::cast<Zonotope>(S), method, tol));
     }
@@ -105,6 +108,15 @@ py::object aux_contains(const Zonotope &Z, const py::object &S, const std::strin
         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
     }
     return values(Z.contains(point_of(S, "the points"), method, tol));
+}
+
+/// Zonotope `contains` for Python, a search with its own random numbers.
+py::object aux_contains_rng(const Zonotope &Z, const py::object &S, const std::string &method,
+                            cora::Rng &rng, const std::optional<int64_t> &max_eval, Tol tol) {
+    if (py::isinstance<Ellipsoid>(S)) {
+        return py::bool_(Z.contains(py::cast<Ellipsoid>(S), method, rng, max_eval, tol));
+    }
+    return py::bool_(Z.contains(py::cast<Zonotope>(S), method, rng, max_eval, tol));
 }
 
 py::object aux_contains_by(const Zonotope &Z, const py::object &S, const py::function &method,
@@ -495,6 +507,9 @@ void bind_zonotope(py::module_ &m) {
              py::arg("tol") = py::none(), docs::Zonotope_contains_Tensor_string_Tol)
         .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
              py::arg("tol") = py::none(), docs::Zonotope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_rng, py::arg("S"), py::arg("method"), py::arg("rng"),
+             py::arg("max_eval") = py::none(), py::arg("tol") = py::none(),
+             docs::Zonotope_contains_Zonotope_string_Rng_optionalint64t_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Zonotope_convex_hull_Zonotope)
         .def(
             "corners", [](const Zonotope &Z) { return values(Z.corners()); },
@@ -588,6 +603,8 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_reduce_int)
         .def("reduce_combastel", &Zonotope::reduce_combastel, py::arg("order") = 1,
              docs::Zonotope_reduce_combastel)
+        .def("reduce_const_opt", &Zonotope::reduce_const_opt, py::arg("order") = 1,
+             docs::Zonotope_reduce_const_opt)
         .def("reduce_idx", &Zonotope::reduce_idx, py::arg("idx"), docs::Zonotope_reduce_idx)
         .def("reduce_meth_a", &Zonotope::reduce_meth_a, py::arg("order") = 1,
              docs::Zonotope_reduce_meth_a)
@@ -627,6 +644,8 @@ void bind_zonotope(py::module_ &m) {
         .def("reduce_adaptive_report", &Zonotope::reduce_adaptive_report, py::arg("diag_percent"),
              docs::Zonotope_reduce_adaptive_report)
         .def("reduce_pca", &Zonotope::reduce_pca, py::arg("order") = 1, docs::Zonotope_reduce_pca)
+        .def("reduce_sadraddini", &Zonotope::reduce_sadraddini, py::arg("order") = 1,
+             docs::Zonotope_reduce_sadraddini)
         .def("reduce_under_approx", &Zonotope::reduce_under_approx, py::arg("method"),
              py::arg("order"), docs::Zonotope_reduce_under_approx)
         .def("reduce_under_approx", &aux_reduce_under_by, py::arg("method"), py::arg("order"),

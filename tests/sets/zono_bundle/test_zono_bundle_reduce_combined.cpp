@@ -2,12 +2,20 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       24-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@zonoBundle/reduceCombined.m
 // PROPERTY: contSet/@zonoBundle/reduceCombined.m
+// CORA: contSet/@zonoBundle/private/priv_reduceMethC.m
+// PROPERTY: contSet/@zonoBundle/private/priv_reduceMethC.m
+// CORA: contSet/@zonoBundle/private/priv_lengthFilter.m
+// PROPERTY: contSet/@zonoBundle/private/priv_lengthFilter.m
+// CORA: contSet/@zonoBundle/private/priv_generatorVolumeFilter.m
+// PROPERTY: contSet/@zonoBundle/private/priv_generatorVolumeFilter.m
+// CORA: contSet/@zonoBundle/private/priv_volumeFilter.m
+// PROPERTY: contSet/@zonoBundle/private/priv_volumeFilter.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -54,6 +62,32 @@ void combined_property(const std::string &b) {
           b + ": a parallelotope that covers the bundle");
 }
 
+/// "volume": two parallelograms whose common part is thinner along a diagonal than along any long
+/// generator; random bundles are enclosed; the filters are checked.
+void combined_volume(const std::string &b) {
+    // the square [-1, 1]^2 and a thin strip along (1, 1): the strip's directions give less volume
+    const Zonotope square(Tensor::zeros({2}), Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2}));
+    const Zonotope strip(Tensor::zeros({2}), Tensor::from_data({3.0, 3.0, 0.1, -0.1}, {2, 2}));
+    const ZonoBundle both({square, strip});
+    const Zonotope Z = both.reduce_combined("volume");
+    check(Z.nr_generators() == 2 &&
+              Z.volume().item() <= both.reduce_combined().volume().item() + 1e-9,
+          b + ": volume is no larger than methC here");
+    Rng rng(71);
+    for (int trial = 0; trial < 4; ++trial) {
+        Tensor common;
+        const ZonoBundle bundle = test::random_zono_bundle(rng, 3, 2, 5, &common);
+        const Zonotope R = bundle.reduce_combined("volume", 6, 4);
+        const Tensor points = test::bundle_points(bundle, rng, 12, common);
+        check(R.nr_generators() == 3 &&
+                  R.contains(points, "exact", default_tol(DType::float64)).all(),
+              b + ": volume covers the bundle");
+    }
+    check(test::raises([&] { both.reduce_combined("volume", 1); }, Error::wrong_value) &&
+              test::raises([&] { both.reduce_combined("volume", 4, 0); }, Error::wrong_value),
+          b + ": the filter lengths");
+}
+
 } // namespace
 
 
@@ -63,6 +97,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         combined_known(b);
         combined_property(b);
+        combined_volume(b);
     });
     const ZonoBundle bundle = test::two_zonotopes();
     check(test::raises([&] { bundle.reduce_combined("girard"); }, Error::wrong_value),

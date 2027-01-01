@@ -51,7 +51,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -111,9 +111,9 @@ void aux_check_method(const std::string &name, double order) {
         CORA_FAIL(Error::wrong_value, "the method '" + name + "' has other arguments: use " +
                                           (name == "idx" ? "reduce_idx" : "reduce_meth_e"));
     }
-    if (name == "constOpt" || name == "sadraddini" || name == "adaptive-penven") {
-        CORA_FAIL(Error::not_supported, "the reduction method '" + name +
-                                            "' is not ported; use 'scale' or 'scaleHausdorff'");
+    if (name == "adaptive-penven") {
+        CORA_FAIL(Error::not_supported,
+                  "the reduction method 'adaptive-penven' has no algorithm; use 'adaptive'");
     }
     methods::zonotope_reduce().require(name);
     const bool whole = order >= 1 && order == std::floor(order) && order <= 1e9;

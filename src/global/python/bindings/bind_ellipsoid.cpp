@@ -404,6 +404,11 @@ void bind_ellipsoid(py::module_ &m) {
              py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
              docs::Ellipsoid_is_intersecting_ZonoBundle_string_Tol)
         .def("is_intersecting",
+             py::overload_cast<const ConPolyZono &, const std::string &, Tol>(
+                 &Ellipsoid::is_intersecting, py::const_),
+             py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::Ellipsoid_is_intersecting_ConPolyZono_string_Tol)
+        .def("is_intersecting",
              py::overload_cast<const PolyZonotope &, const std::string &, Tol>(
                  &Ellipsoid::is_intersecting, py::const_),
              py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),

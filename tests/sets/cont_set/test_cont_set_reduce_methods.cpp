@@ -126,7 +126,7 @@ void refused() {
     using test::raises;
     check(raises([&] { Z.reduce("idx", 1); }, Error::wrong_value, "reduce_idx"), "idx");
     check(raises([&] { Z.reduce("methE", 1); }, Error::wrong_value, "reduce_meth_e"), "methE");
-    for (const auto *name : {"constOpt", "sadraddini", "adaptive-penven"}) {
+    for (const auto *name : {"adaptive-penven"}) {
         check(raises([&] { Z.reduce(name, 1); }, Error::not_supported, name), name);
     }
     check(raises([&] { Z.reduce("other", 1); }, Error::wrong_value), "an unknown name");
