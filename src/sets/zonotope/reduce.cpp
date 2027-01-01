@@ -128,6 +128,7 @@ void aux_check_method(const std::string &name, double order) {
 
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): a hot path, the result is built where it is returned
 Zonotope Zonotope::reduce(int order) const {
     // check inputs
     InputChecks checks;
