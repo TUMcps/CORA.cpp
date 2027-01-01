@@ -45,6 +45,11 @@
 //                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
 //                                             polytopes too
+//             alg::StlKochdumper              for logic specifications (Specification::logic) over
+//                                             the outputs, linear comparisons; verified, or
+//                                             falsified with an initial state and an input, else
+//                                             neither after max_steps steps. Neither D, a
+//                                             disturbance, a noise nor a time window
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //
@@ -68,15 +73,16 @@
 //    [2] M. Wetzlinger et al. "Fully automated verification of linear systems using reachability
 //        analysis with support functions", HSCC 2023.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
 // CORA: contDynamics/@linearSys/verify.m
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+// CORA: contDynamics/@linearSys/private/priv_verifySTL_kochdumper.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -95,6 +101,7 @@
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
+#include "dynamics/linear_sys/private/priv_verify_stl.h"
 #include "global/format.h"
 
 #include <algorithm>
@@ -139,9 +146,8 @@ ReachProblem<> aux_with_input(const LinearSys &sys, ReachProblem<> problem) {
     return problem;
 }
 
-/// Raises if the problem and the specifications of LinearSys::verify are wrong.
-void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
-                       const std::vector<Specification> &specs) {
+/// Raises if the problem of LinearSys::verify is wrong.
+void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem) {
     // one system, one initial set and one input set of the right dimensions
     if (!(self.A().shape().size() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("takes a single system, not a batch"));
@@ -176,6 +182,12 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
         CORA_FAIL(Error::wrong_value,
                   std::string("a nonzero input set needs B; use LinearSys(A, B)"));
     }
+}
+
+/// Raises if the problem and the specifications of LinearSys::verify are wrong.
+void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
+                       const std::vector<Specification> &specs) {
+    aux_check_problem(self, problem);
     // the specifications: halfspace sets of the output dimension, none of them custom
     if (!(!specs.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("give at least one specification"));
@@ -242,9 +254,25 @@ std::vector<Specification> aux_windows(const std::vector<Specification> &specs, 
     return out;
 }
 
+/// Raises if the inputs of LinearSys::verify with "stl_kochdumper" are wrong (the specifications
+/// are checked by the algorithm).
+void aux_check_logic(const LinearSys &self, const ReachProblem<> &problem,
+                     const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
+    validate_options(alg, problem);
+    aux_check_problem(self, problem);
+    if (specs.empty()) {
+        CORA_FAIL(Error::wrong_value, std::string("give at least one specification"));
+    }
+}
+
 /// Raises if the inputs of LinearSys::verify are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
+    // temporal logic takes formulas, not the sets of the other algorithms
+    if (std::holds_alternative<alg::StlKochdumper>(alg)) {
+        aux_check_logic(self, problem, specs, alg);
+        return;
+    }
     validate_options(alg, problem);
     aux_check_problem(self, problem, specs);
     // the support function algorithm decides unsafe sets of one halfspace only
@@ -335,10 +363,15 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
     if (checks.on()) {
         aux_check_inputs(*this, aux_with_input(*this, problem), specs, alg);
     }
-    // 1. the problem with an input set, the specifications with their time windows
+    // 1. the problem with an input set; temporal logic has its own algorithm on its own sets
     const ReachProblem<> full = aux_with_input(*this, problem);
+    // 2. the formulas of temporal logic
+    if (const auto *stl = std::get_if<alg::StlKochdumper>(&alg)) {
+        return priv_verify_stl_kochdumper(*this, full, specs, *stl);
+    }
+    // 3. the specifications with their time windows
     const std::vector<Specification> timed = aux_windows(specs, problem.t_final, alg);
-    // 2. the verdict of the algorithm
+    // 4. the verdict of the algorithm
     return aux_decide(*this, full, timed,
                       [&](const LinearSys &sys, const ReachProblem<> &p,
                           const std::vector<Specification> &s) { return aux_run(sys, p, s, alg); });

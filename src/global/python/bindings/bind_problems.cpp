@@ -177,7 +177,10 @@ void bind_problems(py::module_ &m) {
         .def_property_readonly(
             "x0", [](const Falsification &f) { return values(f.x0.squeeze(-1)); },
             docs::Falsification_x0)
-        .def_readonly("time", &Falsification::time, docs::Falsification_time);
+        .def_readonly("time", &Falsification::time, docs::Falsification_time)
+        .def_property_readonly(
+            "input", [](const Falsification &f) { return optional_values(f.input); },
+            docs::Falsification_input);
 
     aux_bind_verify_result(m);
 }
