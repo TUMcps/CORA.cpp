@@ -26,13 +26,14 @@
 //
 // See also: simulate, reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linearSysDT/simulateConstrained.m
+// CORA: contDynamics/@contDynamics/private/priv_simulateConstrainedRandom.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -43,8 +44,11 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/dynamics/private/priv_simulate_random.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -225,6 +229,44 @@ LinearSysDT::simulate_constrained(const Tensor &x0, const std::vector<sets::Zono
     // 5. the run as a trajectory
     return Trajectory(Tensor::stack(run.us, 0), Tensor::stack(run.xs, 0), Tensor::stack(run.ys, 0),
                       {}, time_step());
+}
+
+Trajectory LinearSysDT::simulate_random(const ReachProblem<> &problem,
+                                        const std::vector<sets::Zonotope> &targets,
+                                        int64_t num_samples, Rng &rng, double frac_vert) const {
+    // 1. check the arguments
+    if (!problem.initial_set || !problem.input_set) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("the problem needs an initial_set and an input_set"));
+    }
+    if (num_samples < 1 || !(frac_vert >= 0 && frac_vert <= 1)) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("num_samples must be positive and frac_vert in [0, 1]"));
+    }
+    // 2. the start points: extreme ones first
+    const auto extreme = static_cast<int64_t>(std::ceil(double(num_samples) * frac_vert));
+    const sets::Set R0(*problem.initial_set);
+    std::vector<Tensor> x0;
+    if (extreme > 0) {
+        x0.push_back(priv::priv_set_points(R0, extreme, true, rng));
+    }
+    if (num_samples > extreme) {
+        x0.push_back(priv::priv_set_points(R0, num_samples - extreme, false, rng));
+    }
+    const Tensor starts = Tensor::concat(x0, 0);
+    // 3. one run per start point
+    std::vector<Tensor> u, x, y;
+    for (int64_t i = 0; i < num_samples; ++i) {
+        const Trajectory T = simulate_constrained(starts.slice(0, i, i + 1).squeeze(0), targets,
+                                                  *problem.input_set, problem.disturbance_set,
+                                                  problem.noise_set, rng);
+        u.push_back(*T.u());
+        x.push_back(*T.x());
+        y.push_back(*T.y());
+    }
+    // 4. the runs as one trajectory
+    return Trajectory(Tensor::concat(u, 0), Tensor::concat(x, 0), Tensor::concat(y, 0), {},
+                      time_step());
 }
 
 } // namespace cora::dynamics

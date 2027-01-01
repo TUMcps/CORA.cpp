@@ -4,9 +4,9 @@
 // the first lies in its target and every input in U, the outputs are those of the states. A
 // target out of reach, a system without B and sets of the wrong dimension are refused.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -22,6 +22,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -84,6 +85,31 @@ void runs_stay_in_the_targets() {
     }
 }
 
+/// simulate_random "constrained": several runs, each in the targets, from points of R0.
+void random_runs_stay_in_the_targets() {
+    const LinearSysDT sys = aux_system();
+    ReachProblem<> problem{.initial_set = aux_box(0.1, -0.1, 0.2),
+                           .input_set = aux_box(0.0, 0.0, 1.0)};
+    const std::vector<Zonotope> targets = {aux_box(0.5, 0.0, 0.3), aux_box(0.2, 0.3, 0.3)};
+    Rng rng(5);
+    const Trajectory T = sys.simulate_random(problem, targets, 5, rng);
+    const Tensor x = *T.x();
+    check(x.size(0) == 5 && x.size(2) == 3, "five runs of three states");
+    for (int64_t m = 0; m < 5; ++m) {
+        for (int64_t k = 0; k <= 2; ++k) {
+            const Tensor p = x.slice(0, m, m + 1).slice(2, k, k + 1).reshape({2});
+            const Zonotope &set = k == 0 ? *problem.initial_set : targets[std::size_t(k - 1)];
+            check(set.contains(p, "exact", 1e-9).all(), "the state in its set");
+        }
+    }
+    check(test::raises([&] { (void)sys.simulate_random(problem, targets, 0, rng); },
+                       Error::wrong_value),
+          "no samples");
+    check(test::raises([&] { (void)sys.simulate_random({}, targets, 2, rng); },
+                       Error::wrong_value),
+          "no sets");
+}
+
 /// A target out of reach, no B and sets of the wrong dimension are refused.
 void refusals() {
     const LinearSysDT sys = aux_system();
@@ -132,6 +158,7 @@ void refusals() {
 
 int main() {
     runs_stay_in_the_targets();
+    random_runs_stay_in_the_targets();
     refusals();
     return test::finish("linearSysDT simulate_constrained");
 }

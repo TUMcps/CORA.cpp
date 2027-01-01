@@ -362,6 +362,20 @@ auto aux_linear_sys_dt_simulate_constrained(const LinearSysDT &s, const py::obje
                                   noise_set, rng ? rng->get() : fresh);
 }
 
+/// LinearSysDT `simulate_random` "constrained" for Python: a fresh Rng(kSeed) without rng.
+auto aux_linear_sys_dt_simulate_random(const LinearSysDT &s, const Zonotope &initial_set,
+                                       const std::vector<Zonotope> &targets,
+                                       const Zonotope &input_set, int64_t num_samples,
+                                       const std::optional<Zonotope> &disturbance_set,
+                                       const std::optional<Zonotope> &noise_set, double frac_vert,
+                                       std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    cora::Rng fresh(cora::kSeed);
+    ReachProblem<> problem{.initial_set = initial_set, .input_set = input_set};
+    problem.disturbance_set = disturbance_set;
+    problem.noise_set = noise_set;
+    return s.simulate_random(problem, targets, num_samples, rng ? rng->get() : fresh, frac_vert);
+}
+
 } // namespace
 
 
@@ -544,6 +558,11 @@ void bind_conformance(py::module_ &m) {
              py::arg("targets"), py::arg("input_set"), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("rng") = py::none(),
              docs::LinearSysDT_simulate_constrained)
+        .def("simulate_random", &aux_linear_sys_dt_simulate_random, py::arg("initial_set"),
+             py::arg("targets"), py::arg("input_set"), py::arg("num_samples"),
+             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
+             py::arg("frac_vert") = 0.5, py::arg("rng") = py::none(),
+             docs::LinearSysDT_simulate_random)
         .def("falsify", &falsify_of<LinearSysDT>, py::arg("specs"), py::arg("initial_set"),
              py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
