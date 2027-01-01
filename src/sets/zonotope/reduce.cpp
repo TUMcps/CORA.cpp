@@ -146,10 +146,10 @@ Zonotope Zonotope::reduce(int order) const {
         if (const ReductionScope *scope = current_reduction_scope()) {
             return with_shape_of(priv_require_ids(scope->run(*this, order), *this), *this);
         }
-        // the order * n - n kept generators keep their identifiers, those of the box are new
-        return with_shape_of(
-            priv_copied_ids({c_, priv_girard_generators(G_, order * n - n)}, *this, order * n - n),
-            *this);
+        const Tensor G = priv_girard_generators(G_, order * n - n);
+        // with identifiers, the kept generators keep theirs and those of the box are new
+        return with_shape_of(id_ ? priv_copied_ids({c_, G}, *this, order * n - n) : Zonotope(c_, G),
+                             *this);
     }
     // 4. a matrix zonotope as its stacked matrices
     const Zonotope Z = stacked().reduce(order);

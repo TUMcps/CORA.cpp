@@ -821,8 +821,9 @@ class Zonotope : public ContSet {
     /// plus of a point to a set of tensors.
     Zonotope shifted_tensors(const Tensor &p) const;
 
-    // the rank comes first: Zonotope(c, G, {1}) is the one with identifiers
-    Zonotope(int64_t elem_rank, Tensor c, Tensor G);
+    // the rank comes first: Zonotope(c, G, {1}) is the one with identifiers; id: checked ones
+    Zonotope(int64_t elem_rank, Tensor c, Tensor G,
+             std::shared_ptr<const std::vector<int64_t>> id = nullptr);
     friend class ZonotopeIds;
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);

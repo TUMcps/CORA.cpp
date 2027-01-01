@@ -63,6 +63,9 @@ Zonotope priv_keep_ids(Zonotope R, const Zonotope &Z);
 /// The first generators of R are those of Z, in order and with the same factors; the others new.
 Zonotope priv_lead_ids(Zonotope R, const Zonotope &Z);
 
+/// The identifiers of the generators of Z1, then new ones for those of Z2 (a set of two with ids).
+ZonotopeIds::Ptr priv_joined_list(const Zonotope &Z1, const Zonotope &Z2);
+
 /// The generators of R are those of Z1 (the same factors), then those of Z2 (new factors).
 Zonotope priv_joined_ids(Zonotope R, const Zonotope &Z1, const Zonotope &Z2);
 

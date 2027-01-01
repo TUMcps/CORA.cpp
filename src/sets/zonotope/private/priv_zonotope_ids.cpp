@@ -12,6 +12,7 @@
 //           Zonotope S = priv_keep_ids(R, Z);
 //           Zonotope S = priv_lead_ids(R, Z);
 //           Zonotope S = priv_joined_ids(R, Z1, Z2);
+//           ZonotopeIds::Ptr id = priv_joined_list(Z1, Z2);
 //           Zonotope S = priv_source_ids(R, Z, source);
 //           Zonotope S = priv_copied_ids(R, Z, q);
 //           Zonotope S = priv_copied_ids(R, Z, copied);
@@ -38,6 +39,7 @@
 //
 // Outputs:
 //           S - R with its identifiers
+//           id - the identifiers of the generators of Z1 and Z2
 //           same - per row of A whether it equals that of B
 //
 // See also: priv.h, PolyZonotope::fresh_ids
@@ -229,6 +231,12 @@ Zonotope priv_lead_ids(Zonotope R, const Zonotope &Z) {
 Zonotope priv_joined_ids(Zonotope R, const Zonotope &Z1, const Zonotope &Z2) {
     // 1. the list of Z1, new ones for its missing entries and for all of Z2
     return Z1.has_ids() || Z2.has_ids() ? priv_set_ids(std::move(R), aux_list(Z1)) : R;
+}
+
+ZonotopeIds::Ptr priv_joined_list(const Zonotope &Z1, const Zonotope &Z2) {
+    // 1. the list of Z1, new ones for its missing entries and for all of Z2
+    const std::size_t h = std::size_t(Z1.nr_generators() + Z2.nr_generators());
+    return std::make_shared<const std::vector<int64_t>>(aux_filled(aux_list(Z1), h));
 }
 
 Zonotope priv_source_ids(Zonotope R, const Zonotope &Z, const std::vector<int64_t> &source) {

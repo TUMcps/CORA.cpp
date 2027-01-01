@@ -173,8 +173,10 @@ Zonotope Zonotope::tensor(const Tensor &C, const Tensor &G, const Shape &shape) 
     return with_tensor_shape(Zonotope(priv_flat(C, shape), priv_flat(G, shape)), shape);
 }
 
-Zonotope::Zonotope(int64_t elem_rank, Tensor c, Tensor G)
-    : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), elem_rank_(elem_rank) {
+Zonotope::Zonotope(int64_t elem_rank, Tensor c, Tensor G,
+                   std::shared_ptr<const std::vector<int64_t>> id)
+    : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), elem_rank_(elem_rank),
+      id_(std::move(id)) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

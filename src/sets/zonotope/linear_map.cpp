@@ -140,7 +140,7 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     // 4. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
     // 5. zonotope: the generators keep their identifiers
-    return priv_keep_ids({std::move(c), std::move(G)}, *this);
+    return {1, std::move(c), std::move(G), id_};
 }
 
 Zonotope Zonotope::matmul_right(const Tensor &M) const {
@@ -167,7 +167,7 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     // 4. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
     // 5. zonotope: the generators keep their identifiers
-    return priv_keep_ids({std::move(c), std::move(G)}, *this);
+    return {1, std::move(c), std::move(G), id_};
 }
 
 Zonotope Zonotope::linear_map(const Interval &I) const {

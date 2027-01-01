@@ -142,8 +142,9 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
         return G.shape() == s ? G : G.broadcast_to(s);
     };
     // 5. zonotope: the generators of both
-    return priv_joined_ids(
-        {elem_rank_, c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis))}, *this, Z2);
+    return {elem_rank_, c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)),
+            // with identifiers, the second set adds new factors
+            id_ || Z2.id_ ? priv_joined_list(*this, Z2) : nullptr};
 }
 
 Zonotope Zonotope::shifted_tensors(const Tensor &p) const {
