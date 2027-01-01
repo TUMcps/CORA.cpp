@@ -5,7 +5,7 @@
 // programs then move the template [1, Proposition 6]: G = G_red T, linearized about the last G_red
 // and T, while delta, how far G_red is from G T_1 with ||T_1||_inf <= 1, is minimized and each
 // entry moves at most a tenth of the largest generator. A last program scales the generators so
-// that the set is held again. A step that fails is not taken.
+// that the set is held again, up to the accuracy of the program. A step that fails is not taken.
 //
 // Syntax:
 //           Zred = Z.reduce_sadraddini();
