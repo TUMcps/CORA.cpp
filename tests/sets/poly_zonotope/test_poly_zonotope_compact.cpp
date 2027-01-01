@@ -86,7 +86,16 @@ int main() {
         }
     });
 
-    // a polynomial zonotope has the method "all" only
+    // "states" drops zero generators and unused factors and merges nothing; "exponentMatrix" merges
+    const PolyZonotope R(Tensor({0.0}), Tensor({{1.0}, {2.0}, {0.0}}), Tensor({{0.0}}),
+                         {{1, 0}, {1, 0}, {0, 1}}, {1, 2}, cora::sets::detail::Verbatim{});
+    const PolyZonotope states = R.compact("states");
+    check(states.num_dependent() == 2 && states.ids() == std::vector<int64_t>{1} &&
+              states.independent_generators().shape()[0] == 0,
+          "compact: states");
+    check(R.compact("exponentMatrix").num_dependent() == 1, "compact: exponentMatrix");
+
+    // no other method
     check(test::raises([&] { known().compact("fast"); }, Error::no_specific_alg),
           "compact: another method");
     ChecksScope off(false);

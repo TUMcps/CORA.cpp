@@ -91,6 +91,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -257,7 +258,8 @@ class PolyZonotope : public ContSet {
     PolyZonotope cart_prod(const PolyZonotope &S) const;
 
     /// The set without the constant and zero generators and the factors that no generator uses.
-    /// The only method is "all" (the default); tol is checked and unused.
+    /// Method "all" (the default) and "exponentMatrix" merge equal exponents too, "states" merges
+    /// nothing; tol is checked and unused.
     PolyZonotope compact(const std::optional<std::string> &method = std::nullopt,
                          Tol tol = std::nullopt) const;
 
@@ -490,6 +492,12 @@ class PolyZonotope : public ContSet {
     /// A polynomial zonotope that contains the set and has no independent generators: the
     /// independent part is boxed to one generator per coordinate, made dependent.
     PolyZonotope restructure() const;
+
+    /// The set restructured by a method, a family such as "reduce" followed by a method of
+    /// Zonotope::reduce ("reduceGirard"); order and gen_order bound the factors and generators
+    /// per dimension (restructure.cpp).
+    PolyZonotope restructure(const std::string &method, double order,
+                             double gen_order = std::numeric_limits<double>::infinity()) const;
 
     /// The set without the factors ids: the factors are fixed to 1 and equal generators merge. An
     /// identifier the set lacks is Error::wrong_value.

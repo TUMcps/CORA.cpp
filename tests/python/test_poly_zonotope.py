@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 # Written:       11-November-2026
-# Last update:   27-December-2026
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -46,6 +46,11 @@
 # CORA: contSet/@polyZonotope/resolve.m
 # CORA: contSet/@polyZonotope/subs.m
 # CORA: contSet/@polyZonotope/restructure.m
+# CORA: contSet/@polyZonotope/private/priv_restructureZono.m
+# CORA: contSet/@polyZonotope/private/priv_restructureReduce.m
+# CORA: contSet/@polyZonotope/private/priv_restructureReduceFull.m
+# CORA: contSet/@polyZonotope/private/priv_restructureReducePart.m
+# CORA: contSet/@polyZonotope/private/priv_restructureReduceDI.m
 # CORA: contSet/@polyZonotope/representsa_.m
 # CORA: contSet/@polyZonotope/matMap.m
 # CORA: contSet/@polyZonotope/polyMap.m
@@ -314,6 +319,34 @@ class Maps(unittest.TestCase):
         self.assertEqual(P.outer_approx(0.0, []).num_dependent, 2)
         with self.assertRaises(cora.errors.WrongValue):
             P.outer_approx(-1.0, [])
+    def test_quad_prog_and_compact_methods(self):
+        # 1 + x^2 over x in [-1, 1]
+        square = cora.sets.PolyZonotope(np.array([1.0]), np.array([[1.0]]), None, np.array([[2]]), [1])
+        self.assertAlmostEqual(float(square.support_function([1.0], "upper", "quadProg")), 2.0)
+        self.assertAlmostEqual(float(square.support_function([1.0], "lower", "quadProg")), 1.0)
+        P = known()
+        for method in ("all", "states", "exponentMatrix"):
+            self.assertEqual(P.compact(method).dim, 2)
+
+
+class Restructure(unittest.TestCase):
+    # restructure by a method: every family encloses the sampled points and keeps its orders
+    def test_families(self):
+        P = known()
+        x = P.rand_point(200, rng=cora.Rng(1))
+        for family in ("zonotope", "reduce", "reduceFull", "reducePart", "reduceDI"):
+            with self.subTest(family=family):
+                R = P.restructure(family + "Girard", 1)
+                self.assertTrue(np.all(R.zonotope().contains(x, "exact", 1e-8)))
+                if family in ("zonotope", "reduce", "reduceDI"):
+                    self.assertEqual(R.GI.shape[0], 0)
+        self.assertLessEqual(P.restructure("reduceDIPca", 2, 1).num_dependent, 2)
+
+    def test_errors(self):
+        P = known()
+        for args in (("foo", 2), ("reduce", 2), ("reduceGirard", 0.5), ("reduceFoo", 2)):
+            with self.subTest(args=args), self.assertRaises(cora.errors.WrongValue):
+                P.restructure(*args)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
