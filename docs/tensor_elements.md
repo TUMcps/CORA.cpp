@@ -4,7 +4,7 @@ A set of vectors can remember that its elements are tensors, such as images `(3,
 
 ```python
 import numpy as np
-from cora.sets import ConZonotope, Interval, Zonotope
+from cora.sets import ConZonotope, Interval, PolyZonotope, Zonotope
 ```
 
 ## An image with brightness and tint
@@ -26,7 +26,64 @@ assert X.rand_point(5).shape == (5, *shape)     # points have the shape, too
 darker = X + np.full((3, 1, 1), -0.1)           # one number per channel
 ```
 
-`Interval(inf, sup, elem_shape=...)` and `ConZonotope(c, G, A, b, elem_shape=...)` work the same way.
+`Interval(inf, sup, elem_shape=...)` and `ConZonotope(c, G, A, b, elem_shape=...)` work the same way, and so does `PolyZonotope(c, G, GI, E, id, elem_shape=...)` with the center `(elem...)` and the generators `(h, elem...)`.
+
+## Polynomial zonotopes
+
+A `PolyZonotope` keeps the shape in the same operations, and in `get_subset`, `subs`, `restructure` and `compact`. It has no storage of matrix sets: two axes are an ordinary shape here, unlike for `Zonotope` and `Interval`. An operation that does not know the shape computes on the vectors. Conversions from and to a shaped `Zonotope` or `Interval` keep the shape, and one of two axes becomes a matrix set.
+
+```python
+features = PolyZonotope(Interval(np.zeros((3, 2)), np.ones((3, 2)), elem_shape=(3, 2)))
+assert features.elem_shape == [3, 2] and features.G.shape == (6, 3, 2)
+assert features.sum(axis=1).elem_shape == [3]   # sum over an axis of the elements
+```
+
+### Products of two sets
+
+`P @ X` and `P * X` of two sets treat them as independent, as `+` does: the factors of the second set are new ones, also in `P @ P`. `P.exact_matmul(X)` and `P.exact_times(X)` keep the dependencies, as `exact_plus` does: an identifier is the same factor in both sets. `@` is NumPy's `matmul` of the elements (a set of vectors has the shape `(n,)`), `*` works entry by entry, and both broadcast. A `Zonotope` or an `Interval` on one side is converted. The independent generators enclose the products of two independent factors by new ones; `matrix_map` is the same product for matrices stored column by column.
+
+```python
+S = PolyZonotope(np.ones((2, 2)), np.ones((1, 2, 2)), None, [[1]], elem_shape=(2, 2))
+together = S.exact_times(-1.0 * S)   # x * (-x) with one x
+apart = S * (-1.0 * S)               # x * (-y)
+assert np.all(together.interval().sup - together.interval().inf <= apart.interval().sup - apart.interval().inf)
+```
+
+## A graph network with an uncertain graph
+
+Three nodes with two features, node 1 uncertain, a complete graph with self loops, and the edge 1-3 uncertain. The adjacency matrix is a set of one factor, +1 with the edge and -1 without it. The message passing `P = D^(-1/2) A D^(-1/2)` is a set, too, and the layers are `P X W`, all over the same factors.
+
+```python
+from cora.nn import InvSqrtRoot, NeuralNetwork, ReLU
+
+A = np.ones((3, 3))
+A[0, 2] = A[2, 0] = 0.5
+g = np.zeros((1, 3, 3))
+g[0, 0, 2] = g[0, 2, 0] = 0.5
+A = PolyZonotope(A, g, None, [[1]], elem_shape=(3, 3))
+edge = A.id[0]
+
+low, high = np.ones((3, 2)), np.ones((3, 2))
+low[0], high[0] = 0.9, 1.1
+nodes = PolyZonotope(Interval(low, high, elem_shape=(3, 2)))
+W1, W2 = np.array([[0.5, 0.2], [-0.3, 0.8]]), np.array([[1.0, -0.6], [0.4, 0.7]])
+
+d = A.sum(axis=1)                                          # the degrees
+options = {"poly_method": "regression", "add_approx_error_to_gi": False}
+s = NeuralNetwork([InvSqrtRoot(d.dim)]).evaluate(d, **options)  # 1 / sqrt(d)
+P = s.with_elem_shape((3, 1)).exact_times(A).exact_times(s.with_elem_shape((1, 3)))
+H = NeuralNetwork([ReLU(6)]).evaluate(P.exact_matmul(nodes) @ W1)
+Y = P.exact_matmul(H) @ W2
+assert Y.elem_shape == [3, 2]
+
+with_edge, without = Y.get_subset([edge], [1.0]), Y.get_subset([edge], [-1.0])
+assert np.all(with_edge.interval().sup <= Y.interval().sup + 1e-9)
+assert np.all(without.interval().inf >= Y.interval().inf - 1e-9)
+```
+
+`add_approx_error_to_gi=False` puts the errors of the inverse square root on new factors, which the products keep: the error of one degree is the same number wherever it appears. With independent generators, the default, the set is a little wider here and holds about a thousand generators instead of 168. The inverse square root is enclosed by a line (there is no polynomial of order 2), and `poly_method="regression"` gives a much tighter one than the default on this range. With these two options `Y` is the set of MATLAB CORA's `nnGCNLayer` with `invsqrt_order = 1`.
+
+`Y.get_subset([edge], [1.0])` encloses the network on the complete graph, `[-1.0]` on the graph without the edge. `P.matmul(nodes)` instead of `exact_matmul` would take the graph of each layer on its own and give a wider set. `reduce` keeps the shape and may remove factors.
 
 ## Valid pixels
 
@@ -85,7 +142,7 @@ assert (rng.normal(size=8) @ X).elem_shape == [3, 8]
 
 ## What keeps the shape
 
-Scaling, `times` with one factor per entry or per channel, shifts, the Minkowski sum, the reductions, `interval`, `ConZonotope.intersect` and the conversions between intervals, zonotopes and constrained zonotopes. The sum of two intervals of different shapes is the interval around the sum: an interval cannot tie the entries of a channel.
+Scaling, `times` with one factor per entry or per channel, shifts, the Minkowski sum, the reductions, `interval`, `ConZonotope.intersect`, the conversions between intervals, zonotopes, constrained and polynomial zonotopes, and `NeuralNetwork.evaluate` of a polynomial zonotope: a convolution network, or activations alone (`NeuralNetwork([ReLU(n)])`), which keep the shape and the identifiers of the set. The sum of two intervals of different shapes is the interval around the sum: an interval cannot tie the entries of a channel.
 
 ## Limits
 
