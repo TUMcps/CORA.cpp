@@ -8,6 +8,8 @@
 // sum_j |D_ij| <= s_i. Box generators of radius s would say the same, but a program with tiny
 // generators is ill-conditioned.
 //
+// The dual program ("approx:stDual") has the same optimum by duality: this one decides both.
+//
 // Syntax:
 //           double scaling = priv_containment_sadraddini_tedrake(inner, outer);
 //           double scaling = priv_containment_sadraddini_tedrake(inner, outer, slack);
@@ -30,11 +32,12 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   26-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
 // CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrakeDual.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

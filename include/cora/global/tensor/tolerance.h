@@ -165,6 +165,14 @@ class ToleranceScope {
 /// pivot size, a picture resolution), not tolerances that a user relaxes. Numeric literals of
 /// this kind live here, each with its meaning; library code has none of its own.
 namespace numerics {
+// Containment -------------------------------------------------------------------------------------
+
+/// contains by sampling or "opt": a point counts as outside only beyond this share of the size.
+inline constexpr double kSearchMargin = 1e-9;
+/// reduce "constOpt": the least relative gain of the volume that goes on.
+inline constexpr double kVolumeGain = 1e-6;
+
+
 // Ellipsoids --------------------------------------------------------------------------------------
 
 /// mink_diff: shape matrices whose difference is at most this share of them are nearly equal.

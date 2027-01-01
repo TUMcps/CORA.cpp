@@ -332,10 +332,8 @@ void checks_and_their_switch() {
           "contains: tol < 0");
     check(test::raises([&] { Z.contains(vec({0.0, 0.0}), "simplex"); }, Error::no_specific_alg),
           "contains: unknown method");
-    check(test::raises([&] { Z.contains(Z, "approx:stDual"); }, Error::not_supported),
-          "contains: approx:stDual");
-    check(test::raises([&] { Z.contains(Z, "sampling"); }, Error::not_supported),
-          "contains: sampling");
+    check(test::raises([&] { Z.contains(vec({0.0, 0.0}), "sampling"); }, Error::no_specific_alg),
+          "contains: sampling takes sets");
     check(test::raises([&] { Zonotope::stack({Z, Z}).contains(Z); }, Error::not_supported),
           "contains: a batch");
     const bool on = Z.contains(0.5 * Z);

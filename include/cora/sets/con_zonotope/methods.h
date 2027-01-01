@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: CORA chooses its methods by fixed strings.
@@ -34,7 +34,8 @@
 namespace cora::sets::methods {
 
 /// What ConZonotope::contains is asked about.
-using ConZonotopeOperand = std::variant<const Tensor *, const Zonotope *, const Interval *>;
+using ConZonotopeOperand =
+    std::variant<const Tensor *, const Zonotope *, const Interval *, const ConZonotope *>;
 
 /// The methods of ConZonotope::contains. Of an own one the number of flags and, where it says yes,
 /// the box are checked, not the answer itself.

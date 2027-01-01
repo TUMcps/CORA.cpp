@@ -323,6 +323,11 @@ class ConZonotope : public ContSet {
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
+    /// Whether the set contains the constrained zonotope S, by the method: "exact" tests its
+    /// vertices, "approx" is a sufficient linear program (polynomial).
+    bool contains(const ConZonotope &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
     /// The convex hull with a constrained zonotope, a zonotope, an interval or a point (n):
     /// exact. method "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper".
     ConZonotope convex_hull(const ConZonotope &S,

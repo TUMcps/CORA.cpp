@@ -266,6 +266,7 @@ void bind_zono_bundle(py::module_ &m) {
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ZonoBundle_reduce)
         .def("reduce_combined", &ZonoBundle::reduce_combined, py::arg("method") = "methC",
+             py::arg("filter_length1") = py::none(), py::arg("filter_length2") = py::none(),
              docs::ZonoBundle_reduce_combined)
         .def("shrink", &ZonoBundle::shrink, docs::ZonoBundle_shrink)
         .def("replace", &ZonoBundle::replace, py::arg("index"), py::arg("Z"),

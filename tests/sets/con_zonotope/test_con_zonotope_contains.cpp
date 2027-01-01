@@ -117,8 +117,7 @@ void checks_and_their_switch() {
           "contains: another dimension");
     check(test::raises([&] { A.contains(vec({0.0}), "nothing"); }, Error::no_specific_alg),
           "contains: an unknown method");
-    for (const char *method :
-         {"approx", "approx:st", "exact:polymax", "sampling", "sampling:dual"}) {
+    for (const char *method : {"approx:st", "exact:polymax", "sampling", "sampling:dual"}) {
         check(test::raises([&] { A.contains(vec({0.0}), method); }, Error::not_supported),
               std::string("contains: ") + method + " is not ported");
     }

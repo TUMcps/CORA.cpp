@@ -6,7 +6,7 @@ Python, on numpy and Eigen alone.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar, Mark Wetzlinger, Adrian Kulmburg,
@@ -205,8 +205,10 @@ class Containment(unittest.TestCase):
         self.assertTrue(np.all(Z.contains(cora.sets.Interval(np.array([-0.5, -0.5]), np.array([0.5, 0.5])))))
         self.assertFalse(np.all(Z.contains(cora.sets.Interval(np.array([-1.5, -1.5]), np.array([1.5, 1.5])))))
         self.assertTrue(np.all(cora.sets.contains(Z, small)))
-        with self.assertRaises(cora.errors.NotSupported):
-            Z.contains(Z, "approx:stDual")
+        self.assertTrue(Z.contains(Z, "approx:stDual"))
+        # a test of sets
+        with self.assertRaises(cora.errors.NoSpecificAlg):
+            Z.contains(np.array([0.0, 0.0]), "approx:stDual")
         # an unknown algorithm
         with self.assertRaises(cora.errors.NoSpecificAlg):
             Z.contains(np.array([0.0, 0.0]), "simplex")
