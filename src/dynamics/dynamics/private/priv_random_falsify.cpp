@@ -20,8 +20,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_falsify.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/falsify.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"

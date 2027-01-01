@@ -33,6 +33,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys/conform_rrt.h"
+#include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"

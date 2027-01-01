@@ -39,6 +39,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_projection.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -55,6 +56,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -76,6 +78,7 @@ struct Bounds {
 /// The values of the expressions over the box.
 Bounds aux_enclose(const std::vector<Expr> &exprs, const Bounds &z, const Tensor &like) {
     std::vector<Range> x;
+    x.reserve(std::size_t(z.lo.size()));
     for (Eigen::Index i = 0; i < z.lo.size(); ++i) {
         x.emplace_back(Tensor::like(like, {z.lo(i)}, {1}), Tensor::like(like, {z.hi(i)}, {1}));
     }

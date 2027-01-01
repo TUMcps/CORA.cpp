@@ -15,7 +15,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/conform_rrt.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
@@ -26,7 +30,8 @@
 #include "testing.h"
 
 #include <cmath>
-#include <cstdint>
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 

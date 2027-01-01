@@ -56,6 +56,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/random_falsify.h"
 #include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
 #include "cora/dynamics/dynamics/algorithms/random_rrt.h"
 #include "cora/dynamics/dynamics/algorithms/random_standard.h"

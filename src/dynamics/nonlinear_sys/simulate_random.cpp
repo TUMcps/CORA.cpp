@@ -61,6 +61,7 @@
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/falsify.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"

@@ -21,7 +21,9 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 
@@ -70,7 +72,7 @@ int priv_compass_search(std::vector<double> x, const std::vector<double> &lower,
                         int max_evaluations,
                         const std::function<bool(const std::vector<double> &)> &improves) {
     // 1. the moves within the box
-    return aux_search(x, lower, upper, step, least_step, max_evaluations, improves);
+    return aux_search(std::move(x), lower, upper, step, least_step, max_evaluations, improves);
 }
 
 } // namespace cora::dynamics

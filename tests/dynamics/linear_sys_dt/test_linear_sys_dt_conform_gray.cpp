@@ -14,6 +14,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys_dt/conform_gray.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
@@ -24,6 +26,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>

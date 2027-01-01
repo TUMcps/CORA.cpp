@@ -40,6 +40,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -449,7 +450,7 @@ Inputs aux_inputs(const NonlinearSys &sys, const ReachProblem<Polytope> &problem
 
 /// The system of the states and the input factors in the part `part` of the horizon.
 NonlinearSys aux_extended(const NonlinearSys &sys, const Inputs &u, int part) {
-    const std::vector<Expr> f = sys.expressions();
+    const std::vector<Expr> &f = sys.expressions();
     const Eigen::Index n = sys.dim();
     const Eigen::Index m = sys.input_dim();
     const Eigen::Index k = u.G.cols();

@@ -38,6 +38,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys_dt/conform_gray.h"
+#include "cora/dynamics/dynamics/algorithms/conform.h"
+#include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -52,7 +58,6 @@
 #include <limits>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -126,6 +131,7 @@ Tensor aux_nominal(const NonlinearSysDT &sys, const Tensor &x0, const std::optio
                         .with_output = true};
     if (u) {
         std::vector<Tensor> signal;
+        signal.reserve(std::size_t(u->size(0)));
         for (int64_t k = 0; k < u->size(0); ++k) {
             signal.push_back(u->slice(0, k, k + 1).squeeze(0));
         }

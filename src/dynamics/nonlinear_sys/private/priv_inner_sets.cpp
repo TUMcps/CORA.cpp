@@ -25,11 +25,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/nonlinear_sys/private/priv_inner_sets.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -140,7 +145,7 @@ NonlinearSys aux_sensitivity(const NonlinearSys &sys, bool zero_input) {
     // 1. the sizes and the derivatives of f by the states
     const int64_t n = sys.dim();
     const int64_t m = sys.input_dim();
-    const std::vector<Expr> f = sys.expressions();
+    const std::vector<Expr> &f = sys.expressions();
     std::vector<Expr> df;
     for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < n; ++j) {

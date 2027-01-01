@@ -144,7 +144,7 @@ Tensor aux_covariance(const Zonotope &Z, const char *what) {
         CORA_FAIL(Error::wrong_value,
                   std::string("the center of ") + what + " must be 0 for rauch_tung_striebel");
     }
-    const Tensor G = Z.generators();
+    const Tensor &G = Z.generators();
     return G.matrix_transpose().matmul(G) * (0.33 * 0.33);
 }
 
@@ -189,7 +189,7 @@ std::vector<sets::Set> aux_smooth(const ObserveData &d) {
     const Zonotope X0 = priv_observe_zonotope(d.X0, d.A, n, "X0");
     const Tensor At = d.A.matrix_transpose(), Ct = d.C.matrix_transpose();
     // 2. the Kalman filter: predicted xa with covariance M, estimate xe with covariance P
-    const Tensor G0 = X0.generators();
+    const Tensor &G0 = X0.generators();
     std::vector<Tensor> xa{X0.center()}, xe{X0.center()};
     std::vector<Tensor> M{Sw}, P{G0.matrix_transpose().matmul(G0) * (0.33 * 0.33)};
     for (std::size_t k = 1; k < d.y.size(); ++k) {
@@ -208,6 +208,7 @@ std::vector<sets::Set> aux_smooth(const ObserveData &d) {
     }
     // 4. the estimates as points
     std::vector<sets::Set> out;
+    out.reserve(xs.size());
     for (const Tensor &x : xs) {
         out.emplace_back(Zonotope(x, x.full_like({0, n}, 0.0)));
     }

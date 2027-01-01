@@ -15,6 +15,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/dynamics/algorithms/random_falsify.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
@@ -22,11 +24,13 @@
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -43,10 +47,9 @@ namespace {
 /// Checks the extremes of the last states of the runs against those of x' = -x + u.
 void aux_check_extremes(const Trajectory &T, const std::string &b) {
     const Tensor x = *T.x();
-    const std::vector<double> last =
-        x.slice(x.ndim() - 2, x.size(x.ndim() - 2) - 1, x.size(x.ndim() - 2))
-            .reshape(Shape{x.numel() / x.size(x.ndim() - 2)})
-            .data();
+    const int axis = int(x.ndim()) - 2;
+    const int64_t K = x.size(axis);
+    const std::vector<double> last = x.slice(axis, K - 1, K).reshape(Shape{x.numel() / K}).data();
     const double e = std::exp(-1.0);
     const double lo = 0.9 * e - 0.5 * (1 - e), hi = 1.1 * e + 0.5 * (1 - e);
     const double mn = *std::min_element(last.begin(), last.end()),

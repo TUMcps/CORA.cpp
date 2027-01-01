@@ -27,6 +27,7 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
@@ -36,6 +37,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <string>

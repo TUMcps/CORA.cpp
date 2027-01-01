@@ -46,7 +46,6 @@
 #include "cora/global/tensor/tolerance.h"
 #include "dynamics/linear_sys_dt/private/priv_compass_search.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
