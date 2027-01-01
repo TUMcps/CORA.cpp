@@ -340,8 +340,8 @@ void finite_cases() {
         c.big = 1;
         c.b.assign(c.b.size(), -100);
         for (const auto &[name, o] : aux_strategies()) {
-            // the bounding "zonotope" takes a chain of dense layers only
-            if (c.build && name == "zonotope") {
+            // the bounding "zonotope" takes a chain only
+            if (name == "zonotope" && !aux_network(c).is_chain()) {
                 continue;
             }
             const NnVerifyResult r = aux_network(c).verify(aux_property(c), kDecided, o);
