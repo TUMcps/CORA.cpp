@@ -79,6 +79,11 @@ jobs:
           # pull request run the affected ones
           tests=ALL
           if [ "$affected" = NONE ]; then tests=NONE; fi
+          # a list too long for one command line (32 KiB on Windows) is run in full
+          if [ "${#affected}" -gt 25000 ]; then
+            echo "the affected tests exceed a command line: all are run"
+            affected=ALL
+          fi
           echo "affected: $affected, selected: $tests"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           echo "affected=$affected" >> "$GITHUB_OUTPUT"
