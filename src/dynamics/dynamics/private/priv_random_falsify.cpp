@@ -6,7 +6,7 @@
 //
 // Syntax:
 //           Trajectory traj = priv_random_falsify(problem, alg, N, rng, outputs, falsifier,
-//                                                 simulate);
+//             simulate);
 //
 // See also: random_falsify.h
 
@@ -82,22 +82,20 @@ std::vector<std::vector<double>> aux_directions(int64_t q, const std::vector<int
     return dirs;
 }
 
-} // namespace
 
+// The runs ----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-Trajectory priv_random_falsify(const ReachProblem<sets::Set> &problem,
-                               const alg::RandomFalsify &alg, int64_t N, Rng &rng, int64_t outputs,
-                               const Falsifier &falsifier, const SimulatePiece &simulate) {
+/// The runs of priv_random_falsify.
+Trajectory aux_falsify_runs(const ReachProblem<sets::Set> &problem, const alg::RandomFalsify &alg,
+                            int64_t N, Rng &rng, int64_t outputs, const Falsifier &falsifier,
+                            const SimulatePiece &simulate) {
     // 1. the outputs of the directions
     std::vector<int64_t> dims = alg.dims;
     if (dims.empty()) {
         dims.resize(std::size_t(outputs));
         std::iota(dims.begin(), dims.end(), 0);
     }
-    if (!std::all_of(dims.begin(), dims.end(),
-                     [&](int64_t i) { return i >= 0 && i < outputs; })) {
+    if (!std::all_of(dims.begin(), dims.end(), [&](int64_t i) { return i >= 0 && i < outputs; })) {
         CORA_FAIL(Error::wrong_value,
                   "dims must be outputs of the system (0 to " + std::to_string(outputs - 1) + ")");
     }
@@ -137,6 +135,18 @@ Trajectory priv_random_falsify(const ReachProblem<sets::Set> &problem,
         inputs.assign(std::size_t(u.front().size(0)), std::nullopt);
     }
     return priv_join_pieces(start, inputs, problem.t_final, simulate);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Trajectory priv_random_falsify(const ReachProblem<sets::Set> &problem,
+                               const alg::RandomFalsify &alg, int64_t N, Rng &rng, int64_t outputs,
+                               const Falsifier &falsifier, const SimulatePiece &simulate) {
+    // 1. a falsification per direction, then the runs
+    return aux_falsify_runs(problem, alg, N, rng, outputs, falsifier, simulate);
 }
 
 } // namespace cora::dynamics::priv

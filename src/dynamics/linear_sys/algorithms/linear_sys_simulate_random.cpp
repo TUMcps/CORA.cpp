@@ -49,6 +49,7 @@ void register_linear_sys_simulate_random() {
     register_algorithm<alg::RandomStandard>(&LinearSys::simulate_random, "standard");
     register_algorithm<alg::RandomGaussian>(&LinearSys::simulate_random, "gaussian");
     register_algorithm<alg::RandomRrt>(&LinearSys::simulate_random, "rrt");
+    // 3. the extreme trajectories
     register_algorithm<alg::RandomFalsify>(&LinearSys::simulate_random, "falsify");
 }
 

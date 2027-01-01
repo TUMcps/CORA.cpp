@@ -58,6 +58,7 @@ namespace cora::dynamics::alg {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The branches ------------------------------------------------------------------------------------
 
 /// A set at a step time with the linearization error of the step before (n, 1).
 struct Branch {
@@ -93,6 +94,9 @@ int64_t aux_split_dimension(const NonlinearSys &sys, const Zonotope &R,
     }
     return best;
 }
+
+
+// The steps ---------------------------------------------------------------------------------------
 
 /// The steps of one step time: every branch steps, split where its error is too large.
 struct SplitStep {
@@ -131,25 +135,23 @@ struct SplitStep {
     }
 };
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-ReachSet<> LinearizationSplit::run(const NonlinearSys &sys, const ReachProblem<> &problem) const {
+/// The run of the algorithm.
+ReachSet<> aux_run(const LinearizationSplit &self, const NonlinearSys &sys,
+                   const ReachProblem<> &problem) {
     // 1. the bounds, one per state
-    if (std::ssize(max_error) != sys.dim() ||
-        !std::all_of(max_error.begin(), max_error.end(), [](double e) { return e > 0; })) {
-        CORA_FAIL(Error::wrong_value, "max_error must hold a positive bound per state (" +
+    if (std::ssize(self.max_error) != sys.dim() ||
+        !std::all_of(self.max_error.begin(), self.max_error.end(),
+                     [](double e) { return e > 0; })) {
+        CORA_FAIL(Error::wrong_value, "self.max_error must hold a positive bound per state (" +
                                           std::to_string(sys.dim()) + ")");
     }
-    const double dt = on_horizon(*this, problem.t_final).time_step;
+    const double dt = on_horizon(self, problem.t_final).time_step;
     const Linearization lin{.time_step = dt,
-                            .taylor_terms = taylor_terms,
-                            .zonotope_order = zonotope_order,
-                            .tensor_order = tensor_order,
-                            .error_order = error_order,
-                            .intermediate_order = intermediate_order};
+                            .taylor_terms = self.taylor_terms,
+                            .zonotope_order = self.zonotope_order,
+                            .tensor_order = self.tensor_order,
+                            .error_order = self.error_order,
+                            .intermediate_order = self.intermediate_order};
     // 2. the initial set
     const Zonotope &X0 = *problem.initial_set;
     ReachSet<> R;
@@ -160,7 +162,7 @@ ReachSet<> LinearizationSplit::run(const NonlinearSys &sys, const ReachProblem<>
     // 3. the steps, each over the sets of the step before
     const int steps = priv_num_steps(problem.t_final, dt);
     for (int k = 0; k < steps; ++k) {
-        SplitStep step{sys, problem.input_set, lin, max_error, max_sets, {}, {}, 0};
+        SplitStep step{sys, problem.input_set, lin, self.max_error, self.max_sets, {}, {}, 0};
         for (const Branch &branch : now) {
             step.run(branch);
         }
@@ -175,6 +177,16 @@ ReachSet<> LinearizationSplit::run(const NonlinearSys &sys, const ReachProblem<>
         now = std::move(step.next);
     }
     return R;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+ReachSet<> LinearizationSplit::run(const NonlinearSys &sys, const ReachProblem<> &problem) const {
+    // 1. the sets of the split steps
+    return aux_run(*this, sys, problem);
 }
 
 } // namespace cora::dynamics::alg

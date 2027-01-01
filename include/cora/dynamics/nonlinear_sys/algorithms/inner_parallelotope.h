@@ -1,4 +1,4 @@
-// inner_parallelotope - the algorithm "inner_parallelotope" of NonlinearSys::reach, an inner approximation
+// inner_parallelotope - the inner approximation "inner_parallelotope" of NonlinearSys::reach
 //
 // The outer approximation of the states of the center and of the sensitivity J = dx(t)/dx(0) of
 // all initial states (the system of x and J). By the mean value theorem x(t) = x_c(t) + J (x0 -
@@ -19,8 +19,6 @@
 //           tensor_order - linearization: 2 or 3; default: 2
 //           error_order - tensor_order 3: the order of the set the Hessian maps; default: 0
 //           intermediate_order - tensor_order 3: the order of the error set; default: 0
-//
-// Guarantee: inner
 //
 // See also: nonlinear_sys.h, inner_minkdiff.h
 //
@@ -58,9 +56,9 @@ namespace cora::dynamics::alg {
 /// The algorithm "inner_parallelotope": parallelotopes by the mean value theorem over the outer
 /// approximation of the sensitivity.
 struct InnerParallelotope {
-    double time_step = 0;       ///< the step size, required
-    int taylor_terms = 4;       ///< the order of the Taylor series of the outer approximation
-    int zonotope_order = 50;    ///< the order of the sets of the outer approximation
+    double time_step = 0;    ///< the step size, required
+    int taylor_terms = 4;    ///< the order of the Taylor series of the outer approximation
+    int zonotope_order = 50; ///< the order of the sets of the outer approximation
     /// The algorithm of the outer approximation: "linearization" or "polynomialization".
     std::string outer_alg = "linearization";
     int tensor_order = 2;       ///< linearization: the order of the remainder, 2 or 3
@@ -81,10 +79,12 @@ struct InnerParallelotope {
             field("time_step", &InnerParallelotope::time_step, options::time_step),
             field("taylor_terms", &InnerParallelotope::taylor_terms, options::taylor_terms),
             field("zonotope_order", &InnerParallelotope::zonotope_order, options::zonotope_order),
-            field("outer_alg", &InnerParallelotope::outer_alg, options::one_of("linearization|polynomialization")),
+            field("outer_alg", &InnerParallelotope::outer_alg,
+                  options::one_of("linearization|polynomialization")),
             field("tensor_order", &InnerParallelotope::tensor_order, options::tensor_order),
             field("error_order", &InnerParallelotope::error_order, options::error_order),
-            field("intermediate_order", &InnerParallelotope::intermediate_order, options::intermediate_order));
+            field("intermediate_order", &InnerParallelotope::intermediate_order,
+                  options::intermediate_order));
     }
 
     /// Raises if the horizon, the initial set or the input set do not fit the algorithm.

@@ -18,6 +18,8 @@
 #include "cora/dynamics/nonlinear_sys/conform_rrt.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -53,7 +55,9 @@ void the_input_set_grows_to_the_reference(const std::string &b) {
             x.push_back(w + (1 - w) * std::exp(-k * dt));
         }
     }
-    const Trajectory suite(std::nullopt, test::vec(x).reshape(Shape{1, 2, K, 1}), std::nullopt, {}, dt);
+    const Trajectory suite(std::nullopt, test::vec(x).reshape(Shape{1, 2, K, 1}), std::nullopt, {},
+                           dt);
+    // the input set of the model is too small
     const ReachProblem<> problem{.initial_set = Zonotope(test::vec({1.0}), Tensor({{0.01}})),
                                  .input_set = Zonotope(test::vec({0.0}), Tensor({{0.1}}))};
     const ConformCheck before = isconform_rrt(sys, suite, problem);
@@ -68,18 +72,38 @@ void the_input_set_grows_to_the_reference(const std::string &b) {
     check(isconform_rrt(sys, suite, r.sets).conform, b + ": then conformant");
     check(test::close(r.cost.item(), (U.sup() - U.inf()).item() - 0.2, 1e-9),
           b + ": the cost is the width added");
+    // the checks off give the same result
+    {
+        const ChecksScope off(false);
+        check(isconform_rrt(sys, suite, r.sets).conform, b + ": checks off");
+        check(
+            conform_rrt(sys, suite, problem, {.increment = {0.1}, .increment_index = {0}}).feasible,
+            b + ": checks off, conform");
+    }
+    // random inputs of [-0.5, 0.5] per realization: conformant after the enlargement
+    Rng rng(4);
+    std::vector<double> random;
+    for (const double w : rng.uniform(std::size_t{6}, -0.5, 0.5)) {
+        for (int k = 0; k < K; ++k) {
+            random.push_back(w + (1 - w) * std::exp(-k * dt));
+        }
+    }
+    const Trajectory draws(std::nullopt, test::vec(random).reshape(Shape{1, 6, K, 1}), std::nullopt,
+                           {}, dt);
+    const ConformResult grown =
+        conform_rrt(sys, draws, problem, {.increment = {0.1}, .increment_index = {0}});
+    check(grown.feasible && isconform_rrt(sys, draws, grown.sets).conform, b + ": random inputs");
+    // too few iterations and wrong options
     const ConformResult stopped = conform_rrt(
-        sys, suite, problem,
-        {.increment = {0.01}, .increment_index = {0}, .max_iterations = 2});
+        sys, suite, problem, {.increment = {0.01}, .increment_index = {0}, .max_iterations = 2});
     check(!stopped.feasible, b + ": too few iterations");
     check(test::raises([&] { conform_rrt(sys, suite, problem, {}); }, Error::wrong_value),
           b + ": conform needs an increment");
     check(test::raises(
               [&] {
-                  conform_rrt(sys, suite, problem,
-                              {.post_processing_order = 2,
-                               .increment = {0.1},
-                               .increment_index = {0}});
+                  conform_rrt(
+                      sys, suite, problem,
+                      {.post_processing_order = 2, .increment = {0.1}, .increment_index = {0}});
               },
               Error::wrong_value),
           b + ": conform needs order 1");
@@ -91,8 +115,7 @@ void the_input_set_grows_to_the_reference(const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend(
-        [](const std::string &b) { the_input_set_grows_to_the_reference(b); });
+    test::for_each_backend([](const std::string &b) { the_input_set_grows_to_the_reference(b); });
     return test::finish("nonlinear_sys conform_rrt");
 }
 

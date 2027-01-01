@@ -28,8 +28,6 @@
 //           scale_fac - the share of the largest proven box that is returned; default: 0, all of it
 //           inp_changes - the changes of the input over the horizon; default: 1
 //
-// Guarantee: inner
-//
 // See also: nonlinear_sys.h, inner_minkdiff.h
 //
 // References:
@@ -66,22 +64,22 @@ namespace cora::dynamics::alg {
 /// The algorithm "inner_scaling": the parts of the outer approximation that meet no image of a
 /// face of the initial set.
 struct InnerScaling {
-    double time_step = 0;       ///< the step size, required
-    int taylor_terms = 4;       ///< the order of the Taylor series of the outer approximation
-    int zonotope_order = 50;    ///< the order of the sets of the outer approximation
+    double time_step = 0;    ///< the step size, required
+    int taylor_terms = 4;    ///< the order of the Taylor series of the outer approximation
+    int zonotope_order = 50; ///< the order of the sets of the outer approximation
     /// The algorithm of the outer approximation: "linearization" or "polynomialization".
     std::string outer_alg = "linearization";
     int tensor_order = 2;       ///< linearization: the order of the remainder, 2 or 3
     int error_order = 0;        ///< tensor_order 3: the order of the set the Hessian maps
     int intermediate_order = 0; ///< tensor_order 3: the order of the error set
-    double time_step_inner = 0;  ///< the spacing of the inner sets; 0: at t_final only
+    double time_step_inner = 0; ///< the spacing of the inner sets; 0: at t_final only
     /// The contraction: "linearize", "forwardBackward", "polynomial", "interval" or "all".
     std::string contractor = "linearize";
-    int iterations = 2;    ///< the contractions of each part of the domain
-    int splits = 8;        ///< the depth of the splitting of the domain
-    int order_inner = 5;   ///< the dependent generators per state that stay
-    double scale_fac = 0;  ///< the share of the largest proven box; 0: all of it
-    int inp_changes = 1;   ///< the changes of the input over the horizon
+    int iterations = 2;   ///< the contractions of each part of the domain
+    int splits = 8;       ///< the depth of the splitting of the domain
+    int order_inner = 5;  ///< the dependent generators per state that stay
+    double scale_fac = 0; ///< the share of the largest proven box; 0: all of it
+    int inp_changes = 1;  ///< the changes of the input over the horizon
 
     /// The name of the algorithm, "inner_scaling".
     static constexpr const char *name = "inner_scaling";
@@ -97,12 +95,15 @@ struct InnerScaling {
             field("time_step", &InnerScaling::time_step, options::time_step),
             field("taylor_terms", &InnerScaling::taylor_terms, options::taylor_terms),
             field("zonotope_order", &InnerScaling::zonotope_order, options::zonotope_order),
-            field("outer_alg", &InnerScaling::outer_alg, options::one_of("linearization|polynomialization")),
+            field("outer_alg", &InnerScaling::outer_alg,
+                  options::one_of("linearization|polynomialization")),
             field("tensor_order", &InnerScaling::tensor_order, options::tensor_order),
             field("error_order", &InnerScaling::error_order, options::error_order),
-            field("intermediate_order", &InnerScaling::intermediate_order, options::intermediate_order),
+            field("intermediate_order", &InnerScaling::intermediate_order,
+                  options::intermediate_order),
             field("time_step_inner", &InnerScaling::time_step_inner, options::range(0.0, 1e300)),
-            field("contractor", &InnerScaling::contractor, options::one_of("linearize|forwardBackward|polynomial|interval|all")),
+            field("contractor", &InnerScaling::contractor,
+                  options::one_of("linearize|forwardBackward|polynomial|interval|all")),
             field("iterations", &InnerScaling::iterations, options::range(1.0, 1000.0)),
             field("splits", &InnerScaling::splits, options::range(0.0, 20.0)),
             field("order_inner", &InnerScaling::order_inner, options::range(1.0, 1000.0)),

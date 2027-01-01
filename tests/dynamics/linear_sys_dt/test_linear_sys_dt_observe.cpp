@@ -287,26 +287,24 @@ void smoother_estimates() {
     const Zonotope W(Tensor::zeros({2}), Tensor::zeros({1, 2}));
     const Zonotope V(Tensor::zeros({2}), Tensor::from_data({0.1, 0.0, 0.0, 0.1}, {2, 2}));
     Rng rng(13);
-    const Run run = aux_run(sys, X0, W, Zonotope(Tensor::zeros({2}), Tensor::zeros({1, 2})), 8, rng);
-    const ReachSet<Set> R =
-        sys.observe({X0, W, V, run.y, run.u}, alg::RauchTungStriebel{});
+    const Run run =
+        aux_run(sys, X0, W, Zonotope(Tensor::zeros({2}), Tensor::zeros({1, 2})), 8, rng);
+    const ReachSet<Set> R = sys.observe({X0, W, V, run.y, run.u}, alg::RauchTungStriebel{});
     check(R.time_point.size() == 8, "smoother: one point per measurement");
     for (std::size_t k = 0; k < run.x.size(); ++k) {
         check(test::close(R.time_point[k]->interval().inf(), run.x[k], 1e-9) &&
                   test::close(R.time_point[k]->interval().sup(), run.x[k], 1e-9),
               "smoother: the state without noise");
     }
-    // x+ = x + w, y = x + v, x(0) = 0 known, generators 3 / 0.99 (variance 1), y = (0, 2, 2):
-    // the filter gives 1 at k = 1, then 1 + 3/5 (P = 1/2, M = 3/2, K = 3/5); the smoother takes
-    // x(1) = 1 + (1/2)/(3/2) (1.6 - 1) = 1.2
+    // x+ = x + w, y = x + v, x(0) = 0, unit variances, y = (0, 2, 2): the smoother gives x(1) = 1.2
     const Tensor one = Tensor::from_data({1.0}, {1, 1});
     const LinearSysDT scalar(one, std::nullopt, std::nullopt, one, std::nullopt, std::nullopt,
                              std::nullopt, std::nullopt, 1.0);
     const Zonotope S(Tensor::zeros({1}), Tensor::from_data({1.0 / 0.33}, {1, 1}));
     const Zonotope origin(Tensor::zeros({1}), Tensor::zeros({1, 1}));
-    const ReachSet<Set> T = scalar.observe(
-        {origin, S, S, Tensor::from_data({0.0, 2.0, 2.0}, {3, 1}), std::nullopt},
-        alg::RauchTungStriebel{});
+    const ReachSet<Set> T =
+        scalar.observe({origin, S, S, Tensor::from_data({0.0, 2.0, 2.0}, {3, 1}), std::nullopt},
+                       alg::RauchTungStriebel{});
     check(test::close(T.time_point[1]->interval().sup(), Tensor({1.2}), 1e-9), "smoother: x(1)");
     check(test::close(T.time_point[2]->interval().sup(), Tensor({1.6}), 1e-9), "smoother: x(2)");
     // a center of W or V other than 0 is refused
@@ -333,15 +331,14 @@ void ropo_cuts_by_hand() {
     const ReachSet<Set> R = sys.observe({X0, origin, V, y, std::nullopt}, alg::Ropo{});
     const Set &S = R.time_point.back();
     // every corner of the intersection of the square and the strip is in it
-    for (const Tensor &x : {Tensor({1.0, -0.5}), Tensor({1.0, 0.5}), Tensor({-0.5, 1.0}),
-                            Tensor({0.5, 1.0})}) {
+    for (const Tensor &x :
+         {Tensor({1.0, -0.5}), Tensor({1.0, 0.5}), Tensor({-0.5, 1.0}), Tensor({0.5, 1.0})}) {
         check(S->contains(x, "exact", 1e-9).all(), "ropo: a corner of the intersection");
     }
     check(S->interval().sup().sum().item() < 2.0 + 2.5 - 0.4, "ropo: smaller than the square");
     const Zonotope silent(Tensor::zeros({1}), Tensor::zeros({1, 1}));
-    check(test::raises(
-              [&] { sys.observe({X0, origin, silent, y, std::nullopt}, alg::Ropo{}); },
-              Error::wrong_value),
+    check(test::raises([&] { sys.observe({X0, origin, silent, y, std::nullopt}, alg::Ropo{}); },
+                       Error::wrong_value),
           "ropo: no noise is refused");
 }
 

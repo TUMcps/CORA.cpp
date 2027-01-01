@@ -44,8 +44,9 @@ namespace {
 void aux_check_extremes(const Trajectory &T, const std::string &b) {
     const Tensor x = *T.x();
     const std::vector<double> last =
-        x.slice(x.ndim() - 2, x.size(x.ndim() - 2) - 1, x.size(x.ndim() - 2)).reshape(
-            Shape{x.numel() / x.size(x.ndim() - 2)}).data();
+        x.slice(x.ndim() - 2, x.size(x.ndim() - 2) - 1, x.size(x.ndim() - 2))
+            .reshape(Shape{x.numel() / x.size(x.ndim() - 2)})
+            .data();
     const double e = std::exp(-1.0);
     const double lo = 0.9 * e - 0.5 * (1 - e), hi = 1.1 * e + 0.5 * (1 - e);
     const double mn = *std::min_element(last.begin(), last.end()),
@@ -58,7 +59,9 @@ void the_runs_reach_the_extremes(const std::string &b) {
     const ReachProblem<Set> problem{.initial_set = X0, .input_set = U, .t_final = 1.0};
     const LinearSys linear(Tensor({{-1.0}}), Tensor({{1.0}}));
     Rng rng(1);
-    aux_check_extremes(linear.simulate_random(problem, alg::RandomFalsify{}, 4, rng), b + " linear");
+    aux_check_extremes(linear.simulate_random(problem, alg::RandomFalsify{}, 4, rng),
+                       b + " linear");
+    // the same system as a nonlinear one
     const NonlinearSys nonlinear(
         [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
             return std::vector<Expr>{-1 * x[0] + u[0]};

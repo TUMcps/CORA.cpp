@@ -19,11 +19,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/random_falsify.h"
-#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
 #include "cora/dynamics/dynamics/algorithms/random_rrt.h"
 #include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"

@@ -13,8 +13,8 @@
 //
 // Inputs:
 //           sys - a nonlinear system
-//           problem - initial_set (a parallelotope), input_set (a point or a parallelotope
-//             zonotope) and t_final
+//           problem - the initial_set (a parallelotope), the input_set (a point or a
+//             parallelotope zonotope) and t_final
 //
 // Outputs:
 //           R.time_point - the initial set and the inner sets every time_step_inner (polynomial
@@ -43,8 +43,8 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
-#include "cora/global/within_tol.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/within_tol.h"
 #include "cora/sets/con_poly_zono/methods.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/interval/interval.h"
@@ -87,26 +87,27 @@ struct Factors {
     Eigen::VectorXd lo, hi;
 };
 
-/// The generators of `pZ` as columns, rows of the exponents over `ids`, and those with a factor
+/// The generators of `pz` as columns, rows of the exponents over `ids`, and those with a factor
 /// outside `ids` apart.
-std::pair<Poly, std::vector<Eigen::Index>> aux_columns(const PolyZonotope &pZ,
+std::pair<Poly, std::vector<Eigen::Index>> aux_columns(const PolyZonotope &pz,
                                                        const std::vector<int64_t> &ids) {
-    const Eigen::Index n = pZ.center().size(0);
-    const Eigen::Index h = Eigen::Index(pZ.num_dependent());
-    Poly P{priv_matrix_of(pZ.center()), Eigen::MatrixXd(n, h), {}, Eigen::MatrixXd(n, 0)};
+    const Eigen::Index n = pz.center().size(0);
+    const Eigen::Index h = Eigen::Index(pz.num_dependent());
+    Poly P{priv_matrix_of(pz.center()), Eigen::MatrixXd(n, h), {}, Eigen::MatrixXd(n, 0)};
     if (h > 0) {
-        P.G = priv_matrix_of(pZ.generators()).transpose();
+        P.G = priv_matrix_of(pz.generators()).transpose();
     }
-    if (pZ.independent_generators().size(0) > 0) {
-        P.GI = priv_matrix_of(pZ.independent_generators()).transpose();
+    if (pz.independent_generators().size(0) > 0) {
+        P.GI = priv_matrix_of(pz.independent_generators()).transpose();
     }
     std::vector<Eigen::Index> foreign;
+    // the exponents over ids; a generator with another factor is kept apart
     for (Eigen::Index k = 0; k < h; ++k) {
         std::vector<int> row(ids.size(), 0);
         bool outside = false;
-        for (std::size_t f = 0; f < pZ.ids().size(); ++f) {
-            const int e = pZ.exponents()[std::size_t(k)][f];
-            const auto at = std::find(ids.begin(), ids.end(), pZ.ids()[f]);
+        for (std::size_t f = 0; f < pz.ids().size(); ++f) {
+            const int e = pz.exponents()[std::size_t(k)][f];
+            const auto at = std::find(ids.begin(), ids.end(), pz.ids()[f]);
             if (at != ids.end()) {
                 row[std::size_t(at - ids.begin())] = e;
             } else {
@@ -130,14 +131,13 @@ Eigen::MatrixXd aux_append(const Eigen::MatrixXd &A, const Eigen::MatrixXd &B) {
 
 /// P with the generators of factors that are not of the initial set enclosed by a zonotope, which
 /// joins the independent ones.
-Poly aux_initial_factors(const PolyZonotope &pZ, const std::vector<int64_t> &ids) {
-    const auto [P, foreign] = aux_columns(pZ, ids);
+Poly aux_initial_factors(const PolyZonotope &pz, const std::vector<int64_t> &ids) {
+    const auto [P, foreign] = aux_columns(pz, ids);
     if (foreign.empty()) {
         return P;
     }
     // the zonotope of the foreign generators: an even monomial reaches [0, 1]
-    Poly out{P.c, Eigen::MatrixXd(P.G.rows(), P.G.cols() - Eigen::Index(foreign.size())), {},
-             P.GI};
+    Poly out{P.c, Eigen::MatrixXd(P.G.rows(), P.G.cols() - Eigen::Index(foreign.size())), {}, P.GI};
     Eigen::MatrixXd Z(P.G.rows(), Eigen::Index(foreign.size()));
     Eigen::Index kept = 0;
     Eigen::Index moved = 0;
@@ -148,7 +148,7 @@ Poly aux_initial_factors(const PolyZonotope &pZ, const std::vector<int64_t> &ids
             continue;
         }
         bool even = true;
-        for (const int e : pZ.exponents()[std::size_t(k)]) {
+        for (const int e : pz.exponents()[std::size_t(k)]) {
             even = even && e % 2 == 0;
         }
         Z.col(moved++) = (even ? 0.5 : 1.0) * P.G.col(k);
@@ -215,7 +215,8 @@ struct Rows {
     Factors domain;
 };
 
-/// The rows of left - right = 0 over the factors of both: left's a (in its box) and b, then right's.
+/// The rows of left - right = 0 over the factors of both: left's a (in its box) and b, then
+/// right's.
 Rows aux_rows(const Poly &left, const Factors &left_box, const Poly &right,
               const Factors &right_box) {
     const Eigen::Index pl = left_box.lo.size();
@@ -264,8 +265,8 @@ bool aux_no_solution(const Contraction &c, Interval domain, int depth) {
         if (!cut) {
             return true;
         }
-        const bool same = cut->inf().data() == domain.inf().data() &&
-                          cut->sup().data() == domain.sup().data();
+        const bool same =
+            cut->inf().data() == domain.inf().data() && cut->sup().data() == domain.sup().data();
         domain = *cut;
         if (same) {
             break;
@@ -381,25 +382,25 @@ std::optional<Factors> aux_inner_factors(const Poly &R, const Prover &prover, do
 Set aux_inner_set(const Poly &R, const Factors &box, const std::vector<int64_t> &ids, int64_t n,
                   const Tensor &like) {
     const Eigen::MatrixXd G = R.G.topRows(n).transpose();
-    const PolyZonotope pZ(priv_tensor_of(like, R.c.head(n)).squeeze(-1), priv_tensor_of(like, G),
+    const PolyZonotope pz(priv_tensor_of(like, R.c.head(n)).squeeze(-1), priv_tensor_of(like, G),
                           priv_tensor_of(like, Eigen::MatrixXd(0, n)), R.E, ids);
     // the factors that the constructor kept, each on its side of the box
     std::vector<int64_t> kept;
     std::vector<double> lo;
     std::vector<double> hi;
     for (std::size_t f = 0; f < ids.size(); ++f) {
-        if (std::find(pZ.ids().begin(), pZ.ids().end(), ids[f]) != pZ.ids().end()) {
+        if (std::find(pz.ids().begin(), pz.ids().end(), ids[f]) != pz.ids().end()) {
             kept.push_back(ids[f]);
             lo.push_back(box.lo(Eigen::Index(f)));
             hi.push_back(box.hi(Eigen::Index(f)));
         }
     }
     if (kept.empty()) {
-        return pZ;
+        return pz;
     }
     const int64_t size = std::ssize(kept);
-    return pZ.get_subset(kept, Interval(Tensor::like(like, lo, {size}),
-                                        Tensor::like(like, hi, {size})));
+    return pz.get_subset(kept,
+                         Interval(Tensor::like(like, lo, {size}), Tensor::like(like, hi, {size})));
 }
 
 
@@ -471,8 +472,8 @@ NonlinearSys aux_extended(const NonlinearSys &sys, const Inputs &u, int part) {
 
 /// The polynomial sets at the step times of the outer approximation from X0.
 std::vector<PolyZonotope> aux_outer(const NonlinearSys &sys, const Inputs &u,
-                                    const ReachProblem<Polytope> &problem,
-                                    const PolyZonotope &X0, const InnerScaling &alg) {
+                                    const ReachProblem<Polytope> &problem, const PolyZonotope &X0,
+                                    const InnerScaling &alg) {
     const int steps = priv_num_steps(problem.t_final, alg.time_step);
     if (steps % u.parts != 0) {
         CORA_FAIL(Error::wrong_value, "the " + std::to_string(steps) +
@@ -523,26 +524,14 @@ int aux_spacing(double time_step_inner, double time_step, int steps) {
     return spacing;
 }
 
-} // namespace
 
+// The run -----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-void InnerScaling::check(const NonlinearSys &sys, const ReachProblem<Polytope> &problem) const {
-    // 1. the horizon holds a step
-    if (!(problem.t_final >= time_step)) {
-        CORA_FAIL(Error::wrong_value,
-                  "t_final must be at least one time_step, got " + std::to_string(problem.t_final));
-    }
-    // 2. the initial set is a parallelotope and the inputs fit
-    priv_parallelotope(*problem.initial_set, sys.dim());
-    sys.validate_inputs(problem.input_set);
-}
-
-ReachSet<Set> InnerScaling::run(const NonlinearSys &sys,
-                                const ReachProblem<Polytope> &problem) const {
+/// The run of the algorithm.
+ReachSet<Set> aux_run(const InnerScaling &self, const NonlinearSys &sys,
+                      const ReachProblem<Polytope> &problem) {
     // 1. the step whose steps reach t_final, the initial set and the inputs
-    const InnerScaling alg = on_horizon(*this, problem.t_final);
+    const InnerScaling alg = on_horizon(self, problem.t_final);
     const Parallelotope X = priv_parallelotope(*problem.initial_set, sys.dim());
     const Tensor like = problem.initial_set->constraints().b;
     const Inputs u = aux_inputs(sys, problem, alg.inp_changes);
@@ -572,6 +561,28 @@ ReachSet<Set> InnerScaling::run(const NonlinearSys &sys,
                                         priv_tensor_of(like, G.leftCols(sys.dim())));
     }
     return R;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+void InnerScaling::check(const NonlinearSys &sys, const ReachProblem<Polytope> &problem) const {
+    // 1. the horizon holds a step
+    if (!(problem.t_final >= time_step)) {
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be at least one time_step, got " + std::to_string(problem.t_final));
+    }
+    // 2. the initial set is a parallelotope and the inputs fit
+    priv_parallelotope(*problem.initial_set, sys.dim());
+    sys.validate_inputs(problem.input_set);
+}
+
+ReachSet<Set> InnerScaling::run(const NonlinearSys &sys,
+                                const ReachProblem<Polytope> &problem) const {
+    // 1. the inner and outer sets
+    return aux_run(*this, sys, problem);
 }
 
 } // namespace cora::dynamics::alg

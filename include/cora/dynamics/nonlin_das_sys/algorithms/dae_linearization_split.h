@@ -67,10 +67,12 @@ struct DaeLinearizationSplit {
         return std::make_tuple(
             field("time_step", &DaeLinearizationSplit::time_step, options::time_step),
             field("taylor_terms", &DaeLinearizationSplit::taylor_terms, options::taylor_terms),
-            field("zonotope_order", &DaeLinearizationSplit::zonotope_order, options::zonotope_order),
+            field("zonotope_order", &DaeLinearizationSplit::zonotope_order,
+                  options::zonotope_order),
             field("tensor_order", &DaeLinearizationSplit::tensor_order, options::tensor_order),
             field("error_order", &DaeLinearizationSplit::error_order, options::error_order),
-            field("intermediate_order", &DaeLinearizationSplit::intermediate_order, options::intermediate_order),
+            field("intermediate_order", &DaeLinearizationSplit::intermediate_order,
+                  options::intermediate_order),
             field("max_sets", &DaeLinearizationSplit::max_sets, options::range(1.0, 1e9)),
             field("max_error_x", &DaeLinearizationSplit::max_error_x),
             field("max_error_y", &DaeLinearizationSplit::max_error_y));

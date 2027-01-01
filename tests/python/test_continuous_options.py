@@ -1,5 +1,8 @@
-# test_continuous_options - set splitting, DAE tensor_order 3, conform_gray, conform_rrt and the
-# random simulations "falsify" and "constrained"
+"""test_continuous_options - splitting, conformance and random simulation options
+
+Set splitting, DAE tensor_order 3, conform_gray, conform_rrt and the random simulations
+"falsify" and "constrained".
+"""
 
 # Authors:       Claude Sonnet 5.6
 # Written:       01-January-2027
@@ -38,6 +41,7 @@ class ContinuousOptions(unittest.TestCase):
                                 time_step=0.05, max_error=[4e-3, 4e-3])
         self.assertGreater(len(R.time_point), 7)
 
+    # x' = y, 0 = y - x^2
     def test_dae_split_and_third_order(self):
         sys = cora.dynamics.NonlinDASys(lambda x, y, u: [y[0]],
                                         lambda x, y, u: [y[0] - x[0] * x[0]], 1, 0, 1)
@@ -45,6 +49,7 @@ class ContinuousOptions(unittest.TestCase):
         R = sys.reach(initial_set=X0, t_final=0.2, y0_guess=[1.0], alg="dae_linearization_split",
                       time_step=0.02, max_error_x=[2e-3])
         self.assertGreater(len(R.time_point), 11)
+        # the third derivatives enclose the state from 1.2
         third = sys.reach(initial_set=X0, t_final=0.2, y0_guess=[1.0], time_step=0.02,
                           tensor_order=3, error_order=10, intermediate_order=10)
         self.assertTrue(third.time_point[-1].contains(np.array([1.2 / (1 - 0.2 * 1.2)])))
@@ -55,6 +60,7 @@ class ContinuousOptions(unittest.TestCase):
         suite = cora.dynamics.Trajectory(u=np.ones((1, 5, 1)), x=x, y=x, time_step=1.0)
         X0 = cora.sets.Zonotope([0.0], [[0.1]])
         U = cora.sets.Zonotope([-1.0], [[0.1]])
+        # the centers move to the measured states
         p, result, evaluations = cora.dynamics.conform_gray(sys, suite, X0, U, 4.0, type="graySeq")
         self.assertEqual(len(p), 2)
         self.assertTrue(result.feasible)
@@ -67,6 +73,7 @@ class ContinuousOptions(unittest.TestCase):
         suite = cora.dynamics.Trajectory(x=x, time_step=0.1)
         X0 = cora.sets.Zonotope([1.0], [[0.01]])
         U = cora.sets.Zonotope([0.0], [[0.1]])
+        # the input set of the model is too small for the reference
         self.assertFalse(cora.dynamics.isconform_rrt(sys, suite, X0, U).conform)
         r = cora.dynamics.conform_rrt(sys, suite, X0, U, increment=[0.1], increment_index=[0])
         self.assertTrue(r.feasible)
@@ -89,3 +96,6 @@ class ContinuousOptions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ----------------------------------------  END OF CODE  ----------------------------------------- #

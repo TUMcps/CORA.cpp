@@ -43,6 +43,7 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The systems -------------------------------------------------------------------------------------
 
 /// The index of the row after i that is a negative multiple of row i, and the factor; -1 if none.
 std::pair<Eigen::Index, double> aux_opposite(const Eigen::MatrixXd &A, Eigen::Index i) {
@@ -110,40 +111,11 @@ std::vector<Expr> aux_field(const std::vector<Expr> &f, const std::vector<Expr> 
     return out;
 }
 
-} // namespace
 
+// The sets ----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-Eigen::MatrixXd priv_matrix_of(const Tensor &t) {
-    const int64_t rows = t.size(0);
-    const int64_t cols = t.shape().size() > 1 ? t.size(1) : 1;
-    const std::vector<double> data = t.data();
-    Eigen::MatrixXd M(rows, cols);
-    for (int64_t i = 0; i < rows; ++i) {
-        for (int64_t j = 0; j < cols; ++j) {
-            M(i, j) = data[std::size_t(i * cols + j)];
-        }
-    }
-    return M;
-}
-
-Tensor priv_tensor_of(const Tensor &like, const Eigen::MatrixXd &M) {
-    // row by row, the layout of a tensor
-    std::vector<double> data;
-    for (Eigen::Index i = 0; i < M.rows(); ++i) {
-        for (Eigen::Index j = 0; j < M.cols(); ++j) {
-            data.push_back(M(i, j));
-        }
-    }
-    return Tensor::like(like, data, {M.rows(), M.cols()});
-}
-
-Zonotope Parallelotope::zonotope(const Tensor &like) const {
-    return {priv_tensor_of(like, c).squeeze(-1), priv_tensor_of(like, G.transpose())};
-}
-
-Parallelotope priv_parallelotope(const Polytope &P, int64_t n) {
+/// The parallelotope of a polytope of dimension n.
+Parallelotope aux_parallelotope_of(const Polytope &P, int64_t n) {
     // 1. one polytope of the states, of 2n half-spaces
     const Polytope::Constraints con = P.constraints();
     if (!(P.dim() == n && con.A.shape().size() == 2 && con.Ae.size(0) == 0 &&
@@ -163,7 +135,8 @@ Parallelotope priv_parallelotope(const Polytope &P, int64_t n) {
     return {inverse * (0.5 * (s.lo + s.hi)), inverse * (0.5 * (s.hi - s.lo)).asDiagonal()};
 }
 
-NonlinearSys priv_sensitivity_system(const NonlinearSys &sys, bool zero_input) {
+/// The system of the states and their sensitivities.
+NonlinearSys aux_sensitivity(const NonlinearSys &sys, bool zero_input) {
     // 1. the sizes and the derivatives of f by the states
     const int64_t n = sys.dim();
     const int64_t m = sys.input_dim();
@@ -187,7 +160,8 @@ NonlinearSys priv_sensitivity_system(const NonlinearSys &sys, bool zero_input) {
             size, m};
 }
 
-std::optional<MidRad> priv_miranda_box(const MidRad &f0, const MidRad &J, bool distinct) {
+/// The box of factors of the Miranda test.
+std::optional<MidRad> aux_miranda(const MidRad &f0, const MidRad &J, bool distinct) {
     // 1. the least and the largest |df_i/da_j|
     const Eigen::Index n = J.mid.rows();
     const Eigen::MatrixXd mig = (J.mid.cwiseAbs() - J.rad).cwiseMax(0.0);
@@ -202,13 +176,68 @@ std::optional<MidRad> priv_miranda_box(const MidRad &f0, const MidRad &J, bool d
         const double joint = (mig.row(i) - others).maxCoeff(&j);
         // a component alone takes all factors
         const double half = (distinct ? joint : mig.row(i).sum()) - f0.rad(i, 0);
-        // 3. empty where no side has a width, or two components need one factor
+        // empty where no side has a width, or two components need one factor
         if (!(half > 0.0) || (distinct && !taken.insert(j).second)) {
             return std::nullopt;
         }
         B.rad(i, 0) = half;
     }
     return B;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Eigen::MatrixXd priv_matrix_of(const Tensor &t) {
+    // 1. the sizes and entries
+    const int64_t rows = t.size(0);
+    const int64_t cols = t.shape().size() > 1 ? t.size(1) : 1;
+    const std::vector<double> data = t.data();
+    // 2. row by row, the layout of a tensor
+    Eigen::MatrixXd M(rows, cols);
+    // 3. the entries
+    for (int64_t i = 0; i < rows; ++i) {
+        for (int64_t j = 0; j < cols; ++j) {
+            M(i, j) = data[std::size_t(i * cols + j)];
+        }
+    }
+    // 4. the matrix
+    return M;
+}
+
+Tensor priv_tensor_of(const Tensor &like, const Eigen::MatrixXd &M) {
+    // 1. row by row, the layout of a tensor
+    std::vector<double> data;
+    // 2. the entries
+    for (Eigen::Index i = 0; i < M.rows(); ++i) {
+        for (Eigen::Index j = 0; j < M.cols(); ++j) {
+            data.push_back(M(i, j));
+        }
+    }
+    // 3. the tensor
+    return Tensor::like(like, data, {M.rows(), M.cols()});
+}
+
+Zonotope Parallelotope::zonotope(const Tensor &like) const {
+    // 1. the center and one generator per row
+    return {priv_tensor_of(like, c).squeeze(-1), priv_tensor_of(like, G.transpose())};
+}
+
+Parallelotope priv_parallelotope(const Polytope &P, int64_t n) {
+    // 1. the slabs of the polytope
+    return aux_parallelotope_of(P, n);
+}
+
+NonlinearSys priv_sensitivity_system(const NonlinearSys &sys, bool zero_input) {
+    // 1. the system of (x, vec J)
+    return aux_sensitivity(sys, zero_input);
+}
+
+std::optional<MidRad> priv_miranda_box(const MidRad &f0, const MidRad &J, bool distinct) {
+    // 1. one factor per component
+    return aux_miranda(f0, J, distinct);
 }
 
 } // namespace cora::dynamics

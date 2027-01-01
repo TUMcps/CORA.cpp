@@ -15,8 +15,10 @@
 //           problem - initial_set (a parallelotope) and t_final
 //
 // Outputs:
-//           R.time_point, R.time_interval - the inner approximation (intervals or empty sets)
-//           R.outer_time_point, R.outer_time_interval - the outer approximation
+//           R.time_point - the inner approximation at the step times (intervals or empty sets)
+//           R.time_interval - the same over the steps
+//           R.outer_time_point - the outer approximation at the step times
+//           R.outer_time_interval - the same over the steps
 //
 // Guarantee: inner
 //
@@ -64,6 +66,7 @@ namespace cora::dynamics::alg {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The sets ----------------------------------------------------------------------------------------
 
 /// A box lo <= z <= hi.
 struct Bounds {
@@ -152,8 +155,8 @@ Lie aux_lie_with_derivatives(const std::vector<Expr> &F, int order) {
 
 /// A box with the derivative of the map from z to it, as bounds.
 struct Form {
-    Bounds value;                  ///< the value at the midpoint of z, plus the remainder
-    Eigen::MatrixXd D_lo, D_hi;    ///< the derivative over z
+    Bounds value;               ///< the value at the midpoint of z, plus the remainder
+    Eigen::MatrixXd D_lo, D_hi; ///< the derivative over z
 };
 
 /// [lo, hi] + p [t_lo, t_hi] for the interval p = [p_lo, p_hi], p_lo >= 0, of a power of the step.
@@ -248,29 +251,16 @@ std::pair<Bounds, Bounds> aux_starts(const Parallelotope &X) {
     return {Bounds{c - r, c + r}, Bounds{c, c}};
 }
 
-} // namespace
 
+// The run -----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+// The run of a step -------------------------------------------------------------------------------
 
-void InnerProjection::check(const NonlinearSys &sys, const ReachProblem<Polytope> &problem) const {
-    // 1. the horizon holds a step, and there is no input set
-    if (!(problem.t_final >= time_step)) {
-        CORA_FAIL(Error::wrong_value,
-                  "t_final must be at least one time_step, got " + std::to_string(problem.t_final));
-    }
-    if (problem.input_set) {
-        CORA_FAIL(Error::not_supported, "inner_projection takes no input_set: the "
-                                        "inputs are zero (inner_parallelotope takes inputs)");
-    }
-    // 2. the initial set is a parallelotope
-    priv_parallelotope(*problem.initial_set, sys.dim());
-}
-
-ReachSet<Set> InnerProjection::run(const NonlinearSys &sys,
-                                   const ReachProblem<Polytope> &problem) const {
+/// The run of the algorithm.
+ReachSet<Set> aux_run(const InnerProjection &self, const NonlinearSys &sys,
+                      const ReachProblem<Polytope> &problem) {
     // 1. the step whose steps reach t_final, and the initial parallelotope
-    const InnerProjection alg = on_horizon(*this, problem.t_final);
+    const InnerProjection alg = on_horizon(self, problem.t_final);
     const Parallelotope X = priv_parallelotope(*problem.initial_set, sys.dim());
     const Tensor like = problem.initial_set->constraints().b;
     // 2. the Lie derivatives of the system of (x, vec J)
@@ -289,14 +279,39 @@ ReachSet<Set> InnerProjection::run(const NonlinearSys &sys,
         const TaylorStep point = aux_step(lie, center, alg.time_step, like);
         R.time_interval.emplace_back(
             aux_inner_set(point.over, whole.over, X.G, !alg.projections, like));
-        R.time_point.emplace_back(
-            aux_inner_set(point.end, whole.end, X.G, !alg.projections, like));
+        R.time_point.emplace_back(aux_inner_set(point.end, whole.end, X.G, !alg.projections, like));
         R.outer_time_interval.push_back(aux_zonotope(whole.over, X.c.size(), like));
         R.outer_time_point.push_back(aux_zonotope(whole.end, X.c.size(), like));
         all = whole.end;
         center = point.end;
     }
     return R;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+void InnerProjection::check(const NonlinearSys &sys, const ReachProblem<Polytope> &problem) const {
+    // 1. the horizon holds a step, and there is no input set
+    if (!(problem.t_final >= time_step)) {
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be at least one time_step, got " + std::to_string(problem.t_final));
+    }
+    // 2. the inputs are zero
+    if (problem.input_set) {
+        CORA_FAIL(Error::not_supported, "inner_projection takes no input_set: the "
+                                        "inputs are zero (inner_parallelotope takes inputs)");
+    }
+    // 3. the initial set is a parallelotope
+    priv_parallelotope(*problem.initial_set, sys.dim());
+}
+
+ReachSet<Set> InnerProjection::run(const NonlinearSys &sys,
+                                   const ReachProblem<Polytope> &problem) const {
+    // 1. the inner and outer sets
+    return aux_run(*this, sys, problem);
 }
 
 } // namespace cora::dynamics::alg

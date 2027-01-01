@@ -12,9 +12,12 @@
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linearSysDT/simulateConstrained.m
 // PROPERTY: contDynamics/@linearSysDT/simulateConstrained.m
+// CORA: contDynamics/@contDynamics/private/priv_simulateConstrainedRandom.m
+// PROPERTY: contDynamics/@contDynamics/private/priv_simulateConstrainedRandom.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -22,7 +25,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "testing.h"
 
 #include <cstddef>
@@ -105,8 +107,7 @@ void random_runs_stay_in_the_targets() {
     check(test::raises([&] { (void)sys.simulate_random(problem, targets, 0, rng); },
                        Error::wrong_value),
           "no samples");
-    check(test::raises([&] { (void)sys.simulate_random({}, targets, 2, rng); },
-                       Error::wrong_value),
+    check(test::raises([&] { (void)sys.simulate_random({}, targets, 2, rng); }, Error::wrong_value),
           "no sets");
 }
 

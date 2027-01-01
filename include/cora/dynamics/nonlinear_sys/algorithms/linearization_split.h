@@ -18,6 +18,10 @@
 //           max_error - the largest linearization error per state (maxError), required
 //
 // See also: linearization.h
+//
+// References:
+//    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
+//        uncertain parameters using conservative linearization", CDC 2008.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
@@ -70,7 +74,8 @@ struct LinearizationSplit {
             field("zonotope_order", &LinearizationSplit::zonotope_order, options::zonotope_order),
             field("tensor_order", &LinearizationSplit::tensor_order, options::tensor_order),
             field("error_order", &LinearizationSplit::error_order, options::error_order),
-            field("intermediate_order", &LinearizationSplit::intermediate_order, options::intermediate_order),
+            field("intermediate_order", &LinearizationSplit::intermediate_order,
+                  options::intermediate_order),
             field("max_sets", &LinearizationSplit::max_sets, options::range(1.0, 1e9)),
             field("max_error", &LinearizationSplit::max_error));
     }

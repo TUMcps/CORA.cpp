@@ -10,10 +10,14 @@
 //           ConformResult r = conform_rrt(sys, suite, problem, options);
 //
 // Inputs:
-//           see conform_rrt.h
+//           sys - the abstract model
+//           suite - the reference states and inputs
+//           problem - initial_set and input_set
+//           options - the options of the reach and of the enlargement
 //
 // Outputs:
-//           see conform_rrt.h
+//           c - whether the states lie in their sets, the deviations and flags
+//           r - the problem with the enlarged input_set
 //
 // See also: conform_rrt.h
 
@@ -50,19 +54,25 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The sets ----------------------------------------------------------------------------------------
 
 /// The sizes of the suite: cases, realizations, sample times and states.
 struct Sizes {
     int64_t M, S, K, n;
 };
 
+/// The sizes of a suite with states (M, S, K, n).
+Sizes aux_sizes(const NonlinearSys &sys, const Trajectory &suite) {
+    return {suite.x()->size(0), suite.x()->size(1), suite.x()->size(2), sys.dim()};
+}
+
 /// Raises if the suite, the problem or the options do not fit the system.
-Sizes aux_check_inputs(const NonlinearSys &sys, const Trajectory &suite,
-                       const ReachProblem<> &problem, const ConformRrtOptions &o) {
+void aux_check_inputs(const NonlinearSys &sys, const Trajectory &suite,
+                      const ReachProblem<> &problem, const ConformRrtOptions &o) {
     if (!suite.x() || suite.x()->ndim() != 4 || suite.x()->size(3) != sys.dim()) {
         CORA_FAIL(Error::wrong_value, std::string("the suite needs states (M, S, K, n)"));
     }
-    const Sizes s{suite.x()->size(0), suite.x()->size(1), suite.x()->size(2), sys.dim()};
+    const Sizes s = aux_sizes(sys, suite);
     if (!problem.initial_set || s.K < 2 || !(suite.time_step() > 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("needs an initial_set, two sample times and a time_step"));
@@ -78,7 +88,6 @@ Sizes aux_check_inputs(const NonlinearSys &sys, const Trajectory &suite,
         CORA_FAIL(Error::wrong_value, std::string("time_step_divider, post_processing_order and "
                                                   "max_iterations must be at least 1"));
     }
-    return s;
 }
 
 /// The sets at the sample times of case m.
@@ -96,8 +105,7 @@ std::vector<Zonotope> aux_sets(const NonlinearSys &sys, const Trajectory &suite,
             U = *U + suite.u()->slice(0, m, m + 1).slice(1, k, k + 1).squeeze(0).squeeze(0);
         }
         for (int d = 0; d < o.time_step_divider; ++d) {
-            step = step ? sys.post(*step, U, lin)
-                        : sys.init_reach(*problem.initial_set, U, lin);
+            step = step ? sys.post(*step, U, lin) : sys.init_reach(*problem.initial_set, U, lin);
         }
         sets.push_back(step->time_point.reduce("girard", o.post_processing_order));
     }
@@ -132,8 +140,8 @@ Checked aux_check(const NonlinearSys &sys, const Trajectory &suite, const ReachP
             }
             // the sides of the box that the first escaping realization leaves
             const std::vector<double> inside = in.data();
-            const std::size_t j = std::size_t(
-                std::find(inside.begin(), inside.end(), 0.0) - inside.begin());
+            const std::size_t j =
+                std::size_t(std::find(inside.begin(), inside.end(), 0.0) - inside.begin());
             const Interval I = Z.interval();
             const std::vector<double> lo = I.inf().data(), hi = I.sup().data(), v = x.data();
             Escape e;
@@ -159,11 +167,11 @@ Checked aux_check(const NonlinearSys &sys, const Trajectory &suite, const ReachP
 /// Raises if the increments of conform do not fit.
 void aux_check_increments(const NonlinearSys &sys, const ConformRrtOptions &o) {
     const auto n = static_cast<std::size_t>(sys.dim());
-    const bool ok = o.increment.size() == n && o.increment_index.size() == n &&
-                    std::all_of(o.increment.begin(), o.increment.end(),
-                                [](double v) { return v > 0; }) &&
-                    std::all_of(o.increment_index.begin(), o.increment_index.end(),
-                                [&](int64_t i) { return i >= 0 && i < sys.input_dim(); });
+    const bool ok =
+        o.increment.size() == n && o.increment_index.size() == n &&
+        std::all_of(o.increment.begin(), o.increment.end(), [](double v) { return v > 0; }) &&
+        std::all_of(o.increment_index.begin(), o.increment_index.end(),
+                    [&](int64_t i) { return i >= 0 && i < sys.input_dim(); });
     if (!ok) {
         CORA_FAIL(Error::wrong_value, std::string("conform needs a positive increment and an "
                                                   "input index per state"));
@@ -174,23 +182,14 @@ void aux_check_increments(const NonlinearSys &sys, const ConformRrtOptions &o) {
     }
 }
 
-} // namespace
 
+// Conformance -------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-ConformCheck isconform_rrt(const NonlinearSys &sys, const Trajectory &suite,
-                           const ReachProblem<> &problem, const ConformRrtOptions &options) {
-    // 1. the sizes, then the check of every state
-    const Sizes s = aux_check_inputs(sys, suite, problem, options);
-    return aux_check(sys, suite, problem, options, s).check;
-}
-
-ConformResult conform_rrt(const NonlinearSys &sys, const Trajectory &suite,
-                          const ReachProblem<> &problem, const ConformRrtOptions &options) {
-    // 1. the sizes and the increments
-    const Sizes s = aux_check_inputs(sys, suite, problem, options);
-    aux_check_increments(sys, options);
+/// The loop of conform_rrt.
+ConformResult aux_enlarge_inputs(const NonlinearSys &sys, const Trajectory &suite,
+                                 const ReachProblem<> &problem, const ConformRrtOptions &options) {
+    // 1. the sizes
+    const Sizes s = aux_sizes(sys, suite);
     // 2. enlarge U until every state lies in its set
     ReachProblem<> out = problem;
     const auto m = static_cast<std::size_t>(sys.input_dim());
@@ -232,6 +231,37 @@ ConformResult conform_rrt(const NonlinearSys &sys, const Trajectory &suite,
     r.deviations = c.check.deviations;
     r.feasible = c.check.conform;
     return r;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+ConformCheck isconform_rrt(const NonlinearSys &sys, const Trajectory &suite,
+                           const ReachProblem<> &problem, const ConformRrtOptions &options) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(sys, suite, problem, options);
+    }
+
+    // 1. the check of every state
+    const Sizes s = aux_sizes(sys, suite);
+    return aux_check(sys, suite, problem, options, s).check;
+}
+
+ConformResult conform_rrt(const NonlinearSys &sys, const Trajectory &suite,
+                          const ReachProblem<> &problem, const ConformRrtOptions &options) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(sys, suite, problem, options);
+        aux_check_increments(sys, options);
+    }
+
+    // 1. enlarge U until the sets hold every state
+    return aux_enlarge_inputs(sys, suite, problem, options);
 }
 
 } // namespace cora::dynamics

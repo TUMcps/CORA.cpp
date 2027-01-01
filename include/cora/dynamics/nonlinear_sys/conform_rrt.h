@@ -57,11 +57,11 @@ namespace cora::dynamics {
 struct ConformRrtOptions {
     /// The reach of the sets; its time_step is the sample time over time_step_divider (unread).
     alg::Linearization reach{};
-    int time_step_divider = 1;   ///< the reachability steps per sample time
-    int post_processing_order = 1; ///< the sets at the sample times are reduced to this order
+    int time_step_divider = 1;       ///< the reachability steps per sample time
+    int post_processing_order = 1;   ///< the sets at the sample times are reduced to this order
     std::vector<double> increment{}; ///< conform: the enlargement per state dimension
     std::vector<int64_t> increment_index{}; ///< conform: the input that each state enlarges
-    int max_iterations = 100;    ///< conform: the most enlargements
+    int max_iterations = 100;               ///< conform: the most enlargements
 };
 
 /// Whether every reference state lies in the reachable set of its case and time.

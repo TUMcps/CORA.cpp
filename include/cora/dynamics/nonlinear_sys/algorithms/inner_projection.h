@@ -1,4 +1,4 @@
-// inner_projection - the algorithm "inner_projection" of NonlinearSys::reach, an inner approximation
+// inner_projection - the inner approximation "inner_projection" of NonlinearSys::reach
 //
 // Each step encloses the states and the sensitivity J = dx(t)/dx(0) of all initial states, and
 // the states of the center, by a Taylor series of the Lie derivatives with a Picard enclosure as
@@ -15,8 +15,6 @@
 //           time_step - the step size, required; positive and finite; default: 0
 //           taylor_order - the order of the Taylor series; >= 1; default: 3
 //           projections - true: the inner ranges of the single components; default: false
-//
-// Guarantee: inner
 //
 // See also: nonlinear_sys.h, inner_minkdiff.h
 //

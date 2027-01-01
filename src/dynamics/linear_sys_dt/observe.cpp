@@ -168,6 +168,7 @@ alg::LinearObserve aux_with_gain(const ObserveData &d, const alg::LinearObserve 
 std::vector<sets::Set> aux_estimates(const ObserveData &d, const alg::LinearObserve &alg) {
     return std::visit(
         [&](const auto &a) -> std::vector<sets::Set> {
+            // one function per family of observers
             using A = std::decay_t<decltype(a)>;
             if constexpr (std::is_same_v<A, alg::Ropo>) {
                 return priv_observe_ropo(d, a.reduction_technique);

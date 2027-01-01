@@ -271,9 +271,9 @@ void bind_algorithms(py::module_ &m) {
                       alg::LinearBackward, alg::LinearSimulate, alg::LinearVerify,
                       alg::DiscreteReach, alg::LinParamReach, alg::NonlinearReach,
                       std::variant<alg::InnerMinkdiff, alg::InnerScaling, alg::InnerProjection,
-                                       alg::InnerParallelotope>, alg::NonlinearSimulate, alg::DaeReach,
-                      alg::LinearSimulateRandom, alg::NonlinearSimulateRandom,
-                      alg::LinearIsconform>(algorithms);
+                                   alg::InnerParallelotope>,
+                      alg::NonlinearSimulate, alg::DaeReach, alg::LinearSimulateRandom,
+                      alg::NonlinearSimulateRandom, alg::LinearIsconform>(algorithms);
 
 
     // Option checks -------------------------------------------------------------------------------

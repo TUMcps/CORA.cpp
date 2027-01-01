@@ -6,15 +6,26 @@
 // and outputs. The last step is the synthesis at the best p.
 //
 // Syntax:
+//           ConformGrayResult r = conform_gray(sys, test_suite, problem);
+//           ConformGrayResult r = conform_gray(sys, test_suite, problem, options);
 //           ConformGrayResult r = conform_gray(sys, test_suite, problem, options, alg);
+//           ConformGrayResult r = conform_gray(nonlinear_sys, test_suite, problem, options, alg);
 //
 // Inputs:
-//           see conform_gray.h
+//           sys - the system whose parameters are the centers of its sets, a LinearSysDT
+//           test_suite - the test cases
+//           problem - the sets and t_final of conform
+//           options - optional; the type, the parameters and their bounds, default: graySim
+//           alg - optional; the conformance algorithm, default: alg::ConformWhite
+//           nonlinear_sys - a NonlinearSysDT in place of sys
 //
 // Outputs:
 //           r - the parameters, the conformant sets and the evaluations
 //
 // See also: conform_gray.h, conf_synth_gray.cpp
+//
+// References:
+//    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5), 2026.
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
@@ -51,6 +62,7 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The cost ----------------------------------------------------------------------------------------
 
 /// Raises if the options do not fit each other and the suite.
 void aux_check_inputs(const Trajectory &suite, const ReachProblem<> &problem,
@@ -68,8 +80,7 @@ void aux_check_inputs(const Trajectory &suite, const ReachProblem<> &problem,
         CORA_FAIL(Error::wrong_value, std::string("the test suite needs states and outputs"));
     }
     if (!(o.cp_lim > 0) || o.max_evaluations < 1) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("cp_lim and max_evaluations must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("cp_lim and max_evaluations must be positive"));
     }
 }
 
@@ -89,7 +100,8 @@ ReachProblem<> aux_set_centers(const std::vector<double> &p, const ReachProblem<
     const Zonotope &R0 = *problem.initial_set;
     const Tensor like = R0.center();
     const auto n = static_cast<std::ptrdiff_t>(like.size(0));
-    out.initial_set = Zonotope(Tensor::like(like, {p.begin(), p.begin() + n}, {n}), R0.generators());
+    out.initial_set =
+        Zonotope(Tensor::like(like, {p.begin(), p.begin() + n}, {n}), R0.generators());
     if (problem.input_set) {
         const auto m = static_cast<std::ptrdiff_t>(problem.input_set->dim());
         out.input_set = Zonotope(Tensor::like(like, {p.begin() + n, p.end()}, {m}),
@@ -99,17 +111,16 @@ ReachProblem<> aux_set_centers(const std::vector<double> &p, const ReachProblem<
 }
 
 /// The outputs (K, p) of the nominal run of test case m from the centers of the sets.
-Tensor aux_nominal(const LinearSysDT &sys, const Tensor &x0,
-                   const std::optional<Tensor> &u, int64_t K) {
-    const GeneralOutputModel G =
-        sys.general_output_model(K, x0.expand_dims(0), u ? std::optional(u->expand_dims(0))
-                                                         : std::nullopt);
+Tensor aux_nominal(const LinearSysDT &sys, const Tensor &x0, const std::optional<Tensor> &u,
+                   int64_t K) {
+    const GeneralOutputModel G = sys.general_output_model(
+        K, x0.expand_dims(0), u ? std::optional(u->expand_dims(0)) : std::nullopt);
     return G.y->squeeze(0);
 }
 
 /// The same for a nonlinear system, by simulation.
-Tensor aux_nominal(const NonlinearSysDT &sys, const Tensor &x0,
-                   const std::optional<Tensor> &u, int64_t K) {
+Tensor aux_nominal(const NonlinearSysDT &sys, const Tensor &x0, const std::optional<Tensor> &u,
+                   int64_t K) {
     SimulationProblem s{.initial_state = x0.expand_dims(0),
                         .t_final = double(K - 1) * sys.time_step(),
                         .with_output = true};
@@ -131,9 +142,9 @@ double aux_deviation(const Sys &sys, const Trajectory &suite, const ReachProblem
     const int64_t M = y.size(0), K = y.size(2);
     double cost = 0;
     for (int64_t m = 0; m < M; ++m) {
-        const Tensor x0 = x.slice(0, m, m + 1).slice(1, 0, 1).slice(2, 0, 1).squeeze(0).squeeze(0)
-                              .squeeze(0) +
-                          problem.initial_set->center();
+        const Tensor x0 =
+            x.slice(0, m, m + 1).slice(1, 0, 1).slice(2, 0, 1).squeeze(0).squeeze(0).squeeze(0) +
+            problem.initial_set->center();
         std::optional<Tensor> u;
         if (suite.u()) {
             u = suite.u()->slice(0, m, m + 1).squeeze(0);
@@ -143,14 +154,17 @@ double aux_deviation(const Sys &sys, const Trajectory &suite, const ReachProblem
             u = u ? *u + c : c.broadcast_to(Shape{K, c.size(1)});
         }
         // the deviations of every realization (S, K, p)
-        const Tensor e = y.slice(0, m, m + 1).squeeze(0) -
-                         aux_nominal(sys, x0, u, K).expand_dims(0);
+        const Tensor e =
+            y.slice(0, m, m + 1).squeeze(0) - aux_nominal(sys, x0, u, K).expand_dims(0);
         const Tensor per = squares ? e.multiply(e).sum(0).divide(e.full_like({}, double(e.size(0))))
                                    : e.abs().max(0);
         cost += (squares ? per.sqrt() : per).sum().item();
     }
     return cost;
 }
+
+
+// The search --------------------------------------------------------------------------------------
 
 /// The search over the parameters, then the synthesis at the best ones.
 template <class Sys>
@@ -192,9 +206,9 @@ ConformGrayResult aux_conform_gray(const Sys &sys, const Trajectory &suite,
         }
         return false;
     };
-    const int evaluations = priv_compass_search(p0, lower, upper, std::min(1.0, o.cp_lim),
-                                                numerics::kHorizonMatch / 8, o.max_evaluations,
-                                                improves);
+    const int evaluations =
+        priv_compass_search(p0, lower, upper, std::min(1.0, o.cp_lim), numerics::kHorizonMatch / 8,
+                            o.max_evaluations, improves);
     // 3. the sets at the best parameters
     return {best, sys.conform(suite, set_p(best, problem), alg), evaluations};
 }

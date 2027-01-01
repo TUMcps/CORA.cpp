@@ -43,7 +43,9 @@ struct Ropo {
     static constexpr const char *call = "alg::Ropo";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
-    static constexpr auto fields() { return std::make_tuple(field("reduction_technique", &Ropo::reduction_technique)); }
+    static constexpr auto fields() {
+        return std::make_tuple(field("reduction_technique", &Ropo::reduction_technique));
+    }
 };
 
 } // namespace cora::dynamics::alg

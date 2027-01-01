@@ -1,5 +1,6 @@
-// priv_inner_sets - what the inner approximations inner_scaling, inner_projection and
-// inner_parallelotope of a nonlinear system share
+// priv_inner_sets - what the inner approximations of a nonlinear system share
+//
+// For inner_scaling, inner_projection and inner_parallelotope.
 //
 // Syntax:
 //           Parallelotope X = priv_parallelotope(P, n);
@@ -67,18 +68,16 @@ ReachSet<sets::PolyZonotope> priv_outer_reach(const NonlinearSys &sys,
                                               const ReachProblem<sets::PolyZonotope> &problem,
                                               const Options &options) {
     if (options.outer_alg == "polynomialization") {
-        return sys.reach(problem,
-                         alg::Polynomialization{.time_step = options.time_step,
-                                                .taylor_terms = options.taylor_terms,
-                                                .zonotope_order = options.zonotope_order});
+        return sys.reach(problem, alg::Polynomialization{.time_step = options.time_step,
+                                                         .taylor_terms = options.taylor_terms,
+                                                         .zonotope_order = options.zonotope_order});
     }
-    return sys.reach(problem,
-                     alg::Linearization{.time_step = options.time_step,
-                                        .taylor_terms = options.taylor_terms,
-                                        .zonotope_order = options.zonotope_order,
-                                        .tensor_order = options.tensor_order,
-                                        .error_order = options.error_order,
-                                        .intermediate_order = options.intermediate_order});
+    return sys.reach(problem, alg::Linearization{.time_step = options.time_step,
+                                                 .taylor_terms = options.taylor_terms,
+                                                 .zonotope_order = options.zonotope_order,
+                                                 .tensor_order = options.tensor_order,
+                                                 .error_order = options.error_order,
+                                                 .intermediate_order = options.intermediate_order});
 }
 
 /// An Eigen matrix as a tensor made like `like`, shape (rows, cols).

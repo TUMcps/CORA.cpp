@@ -65,7 +65,6 @@
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/specification/specification.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
@@ -74,6 +73,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
+#include "cora/specification/specification.h"
 #include "dynamics/dynamics/private/priv_simulate_random.h"
 #include "dynamics/linear_sys/private/priv_canonical_problem.h"
 
@@ -173,6 +173,7 @@ Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
     const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, rng);
     return sys.simulate(sampled, alg::LinearSimulate{alg});
 }
+// the samplings take their runs piece by piece
 Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
                    const alg::RandomStandard &alg, int64_t num_samples, Rng &rng) {
     return priv::priv_random_standard(problem, alg, num_samples, rng,
@@ -183,6 +184,7 @@ Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
     return priv::priv_random_gaussian(problem, alg, num_samples, rng,
                                       aux_piece(sys, alg.time_step));
 }
+// a random tree over the reachable set
 Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
                    const alg::RandomRrt &alg, int64_t num_samples, Rng &rng) {
     return priv::priv_random_rrt(problem, alg, num_samples, rng, aux_piece(sys, alg.reach_step),
@@ -190,8 +192,8 @@ Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
 }
 Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
                    const alg::RandomFalsify &alg, int64_t num_samples, Rng &rng) {
-    const double step = alg.time_step > 0 ? alg.time_step
-                                          : problem.t_final / (10.0 * double(alg.nr_const_inp));
+    const double step =
+        alg.time_step > 0 ? alg.time_step : problem.t_final / (10.0 * double(alg.nr_const_inp));
     const priv::Falsifier falsifier = [&](const FalsifyProblem &search,
                                           const specification::Specification &spec) {
         return falsify(sys, search, {spec}, {.n_const_inp = alg.nr_const_inp}).run;

@@ -1,5 +1,4 @@
-// test_nonlinear_sys_reach_inner_sets - the algorithms "inner_scaling", "inner_projection" and
-// "inner_parallelotope" of NonlinearSys::reach
+// test_nonlinear_sys_reach_inner_sets - the inner approximations of NonlinearSys::reach
 //
 // Points of the inner sets that run backward in time into the initial set (a jet engine, a
 // brusselator, linear systems whose reachable set is known exactly), the inner sets in the outer
@@ -139,9 +138,7 @@ void points_run_backward_into_the_initial_set(const std::string &b) {
         check(R->outer_time_point.size() == R->time_point.size(), b + ": an outer set per set");
         const Set &last = R->time_point.back();
         Rng rng(7);
-        check(R->outer_time_point.back()
-                  .contains(last->rand_point(40, rng), "exact", 1e-9)
-                  .all(),
+        check(R->outer_time_point.back().contains(last->rand_point(40, rng), "exact", 1e-9).all(),
               b + ": inside the outer set");
     }
 }
@@ -173,8 +170,8 @@ void a_shear_takes_one_factor_per_component(const std::string &b) {
     const NonlinearSys sys = system_of(shear, 2);
     const Polytope X0 = box(Tensor({-0.1, -0.1}), Tensor({0.1, 0.1}));
     const ReachProblem<Polytope> problem{.initial_set = X0, .t_final = 1.0};
-    const ReachSet<Set> Q = sys.reach(
-        problem, alg::InnerParallelotope{.time_step = 0.01, .taylor_terms = 10});
+    const ReachSet<Set> Q =
+        sys.reach(problem, alg::InnerParallelotope{.time_step = 0.01, .taylor_terms = 10});
     const Set &last = Q.time_point.back();
     check(last->representsa("emptySet") || !last->contains(Tensor({19.9, -0.1})).all(),
           b + ": not the unreachable state");
@@ -284,25 +281,23 @@ void invalid_arguments_are_refused(const std::string &b) {
     const alg::InnerProjection proj{.time_step = 0.1};
     const alg::InnerScaling scale{.time_step = 0.1, .time_step_inner = 0.15};
     const Zonotope U(Tensor({0.0}), Tensor({{0.01}}));
-    check(test::raises(
-              [&] { sys.reach({.initial_set = flat, .t_final = 0.2}, proj); },
-              Error::not_supported),
+    // the sets that are no parallelotope of full dimension, then the other arguments
+    check(test::raises([&] { sys.reach({.initial_set = flat, .t_final = 0.2}, proj); },
+                       Error::not_supported),
           b + ": a flat set");
-    check(test::raises(
-              [&] { sys.reach({.initial_set = triangle, .t_final = 0.2}, proj); },
-              Error::not_supported),
+    check(test::raises([&] { sys.reach({.initial_set = triangle, .t_final = 0.2}, proj); },
+                       Error::not_supported),
           b + ": no parallelotope");
-    check(test::raises(
-              [&] {
-                  sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.2}, proj);
-              },
-              Error::not_supported),
-          b + ": inputs with projection");
-    check(test::raises(
-              [&] { sys.reach({.initial_set = X0, .t_final = 0.05}, proj); }, Error::wrong_value),
+    check(
+        test::raises([&] { sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.2}, proj); },
+                     Error::not_supported),
+        b + ": inputs with projection");
+    // wrong values
+    check(test::raises([&] { sys.reach({.initial_set = X0, .t_final = 0.05}, proj); },
+                       Error::wrong_value),
           b + ": a horizon below a step");
-    check(test::raises(
-              [&] { sys.reach({.initial_set = X0, .t_final = 0.2}, scale); }, Error::wrong_value),
+    check(test::raises([&] { sys.reach({.initial_set = X0, .t_final = 0.2}, scale); },
+                       Error::wrong_value),
           b + ": time_step_inner no multiple");
     check(test::raises(
               [&] {

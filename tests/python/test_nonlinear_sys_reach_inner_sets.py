@@ -1,5 +1,4 @@
-"""test_nonlinear_sys_reach_inner_sets - the algorithms inner_scaling, inner_projection and
-inner_parallelotope of NonlinearSys.reach in Python
+"""test_nonlinear_sys_reach_inner_sets - the inner approximations of NonlinearSys.reach
 
 States of the inner sets that run backward in time into the initial set, the exact range of a
 rotation, an input set, the outer sets beside the inner ones, one state, and the call forms:
@@ -30,6 +29,7 @@ from cora.dynamics import NonlinearSys, alg
 from cora.errors import NotSupported, WrongValue
 from cora.sets import Interval, Polytope, Zonotope
 
+
 NAMES = ["inner_scaling", "inner_projection", "inner_parallelotope"]
 
 
@@ -58,6 +58,7 @@ class ReachInnerSets(unittest.TestCase):
             R = aux_brusselator().reach(initial_set=X0, t_final=0.4, alg=name, time_step=0.05)
             self.assertFalse(R.time_point[-1].representsa("emptySet"), name)
             self.assertEqual(len(R.outer_time_point), len(R.time_point))
+            # points of the inner set, run backward, end in the initial set
             V = R.time_point[-1].rand_point(40, rng=cora.Rng(3))
             back = aux_brusselator(-1.0).simulate(initial_state=V, t_final=0.4, time_step=1e-3)
             end = np.asarray(back.points_at(back.num_steps - 1))
@@ -111,3 +112,6 @@ class ReachInnerSets(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ----------------------------------------  END OF CODE  ----------------------------------------- #

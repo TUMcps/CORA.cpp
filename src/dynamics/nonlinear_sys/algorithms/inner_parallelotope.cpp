@@ -14,8 +14,10 @@
 //           problem - initial_set (a parallelotope), input_set and t_final
 //
 // Outputs:
-//           R.time_point, R.time_interval - the inner approximation (zonotopes or empty sets)
-//           R.outer_time_point, R.outer_time_interval - the outer approximation
+//           R.time_point - the inner approximation at the step times (zonotopes or empty sets)
+//           R.time_interval - the same over the steps
+//           R.outer_time_point - the outer approximation at the step times
+//           R.outer_time_interval - the same over the steps
 //
 // Guarantee: inner
 //
@@ -59,6 +61,7 @@ namespace cora::dynamics::alg {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The sets ----------------------------------------------------------------------------------------
 
 /// The bounds of a zonotope as midpoints and radii (d, 1) each.
 MidRad aux_box(const Zonotope &Z) {
@@ -125,8 +128,8 @@ struct Reached {
 };
 
 /// The reach of sys from the zonotope Z0, on polynomial zonotopes for polynomialization.
-Reached aux_reach(const NonlinearSys &sys, const Zonotope &Z0, const ReachProblem<Polytope> &problem,
-                  const InnerParallelotope &alg) {
+Reached aux_reach(const NonlinearSys &sys, const Zonotope &Z0,
+                  const ReachProblem<Polytope> &problem, const InnerParallelotope &alg) {
     const ReachProblem<PolyZonotope> P{.initial_set = PolyZonotope(Z0),
                                        .input_set = problem.input_set,
                                        .t_final = problem.t_final};
@@ -143,8 +146,8 @@ Reached aux_reach(const NonlinearSys &sys, const Zonotope &Z0, const ReachProble
 
 /// The reach of the center states and of (x, vec J) from the parallelotope X.
 std::pair<Reached, Reached> aux_reaches(const NonlinearSys &sys, const Parallelotope &X,
-                                              const ReachProblem<Polytope> &problem,
-                                              const InnerParallelotope &alg) {
+                                        const ReachProblem<Polytope> &problem,
+                                        const InnerParallelotope &alg) {
     const Tensor like = problem.initial_set->constraints().b;
     const Eigen::Index n = X.c.size();
     // the center alone, and the box with J = I: the generators of x in the first coordinates
@@ -161,6 +164,36 @@ std::pair<Reached, Reached> aux_reaches(const NonlinearSys &sys, const Parallelo
     const NonlinearSys augmented = priv_sensitivity_system(sys, false);
     return {aux_reach(sys, centered, problem, alg),
             aux_reach(augmented, sensitivity, problem, alg)};
+}
+
+
+// The run -----------------------------------------------------------------------------------------
+
+/// The run of the algorithm.
+ReachSet<Set> aux_run(const InnerParallelotope &self, const NonlinearSys &sys,
+                      const ReachProblem<Polytope> &problem) {
+    // 1. the step whose steps reach t_final, and the initial parallelotope
+    const InnerParallelotope alg = on_horizon(self, problem.t_final);
+    const Parallelotope X = priv_parallelotope(*problem.initial_set, sys.dim());
+    const Tensor like = problem.initial_set->constraints().b;
+    // 2. the outer approximations of the center and of the sensitivity
+    const auto [center, sensitivity] = aux_reaches(sys, X, problem, alg);
+    // 3. the inner set of each step time and step, beside the outer set of the states
+    ReachSet<Set> R;
+    R.time_step = alg.time_step;
+    R.time_point.emplace_back(*problem.initial_set);
+    R.outer_time_point.push_back(X.zonotope(like));
+    for (std::size_t k = 1; k < center.time_point.size(); ++k) {
+        const MidRad J = aux_times_generators(aux_box(sensitivity.time_point[k]), X.G);
+        R.time_point.emplace_back(aux_inner_set(aux_box(center.time_point[k]), J, like));
+        R.outer_time_point.push_back(aux_states(sensitivity.time_point[k], sys.dim()));
+    }
+    for (std::size_t k = 0; k < center.time_interval.size(); ++k) {
+        const MidRad J = aux_times_generators(aux_box(sensitivity.time_interval[k]), X.G);
+        R.time_interval.emplace_back(aux_inner_set(aux_box(center.time_interval[k]), J, like));
+        R.outer_time_interval.push_back(aux_states(sensitivity.time_interval[k], sys.dim()));
+    }
+    return R;
 }
 
 } // namespace
@@ -182,28 +215,8 @@ void InnerParallelotope::check(const NonlinearSys &sys,
 
 ReachSet<Set> InnerParallelotope::run(const NonlinearSys &sys,
                                       const ReachProblem<Polytope> &problem) const {
-    // 1. the step whose steps reach t_final, and the initial parallelotope
-    const InnerParallelotope alg = on_horizon(*this, problem.t_final);
-    const Parallelotope X = priv_parallelotope(*problem.initial_set, sys.dim());
-    const Tensor like = problem.initial_set->constraints().b;
-    // 2. the outer approximations of the center and of the sensitivity
-    const auto [center, sensitivity] = aux_reaches(sys, X, problem, alg);
-    // 3. the inner set of each step time and step, beside the outer set of the states
-    ReachSet<Set> R;
-    R.time_step = alg.time_step;
-    R.time_point.emplace_back(*problem.initial_set);
-    R.outer_time_point.push_back(X.zonotope(like));
-    for (std::size_t k = 1; k < center.time_point.size(); ++k) {
-        const MidRad J = aux_times_generators(aux_box(sensitivity.time_point[k]), X.G);
-        R.time_point.emplace_back(aux_inner_set(aux_box(center.time_point[k]), J, like));
-        R.outer_time_point.push_back(aux_states(sensitivity.time_point[k], sys.dim()));
-    }
-    for (std::size_t k = 0; k < center.time_interval.size(); ++k) {
-        const MidRad J = aux_times_generators(aux_box(sensitivity.time_interval[k]), X.G);
-        R.time_interval.emplace_back(aux_inner_set(aux_box(center.time_interval[k]), J, like));
-        R.outer_time_interval.push_back(aux_states(sensitivity.time_interval[k], sys.dim()));
-    }
-    return R;
+    // 1. the inner and outer sets
+    return aux_run(*this, sys, problem);
 }
 
 } // namespace cora::dynamics::alg

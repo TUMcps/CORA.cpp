@@ -99,8 +99,9 @@ auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &k
         if (args.size() < 2 && !named.contains("alg")) {
             named["alg"] = "inner_minkdiff";
         }
-        return run_with_kwargs<ReachProblem<Polytope>, std::variant<alg::InnerMinkdiff, alg::InnerScaling, alg::InnerProjection,
-                                       alg::InnerParallelotope>>(
+        return run_with_kwargs<ReachProblem<Polytope>,
+                               std::variant<alg::InnerMinkdiff, alg::InnerScaling,
+                                            alg::InnerProjection, alg::InnerParallelotope>>(
             self, "reach", args, named, {}, [&](const ReachProblem<Polytope> &p, const auto &a) {
                 return py::cast(sys.reach(p, a));
             });

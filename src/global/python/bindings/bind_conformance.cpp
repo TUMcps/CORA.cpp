@@ -11,8 +11,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/linear_sys_dt/conform_gray.h"
-#include "cora/dynamics/nonlinear_sys/conform_rrt.h"
 #include "cora/dynamics/dynamics/algorithms/conform.h"
 #include "cora/dynamics/dynamics/algorithms/linear_identify.h"
 #include "cora/dynamics/dynamics/algorithms/set_operations.h"
@@ -26,6 +24,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
 #include "cora/dynamics/linear_sys_dt/conf_synth_gray.h"
+#include "cora/dynamics/linear_sys_dt/conform_gray.h"
+#include "cora/dynamics/nonlinear_sys/conform_rrt.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
@@ -239,8 +239,8 @@ auto aux_conform_gray(const Sys &sys, const Trajectory &test_suite, const Zonoto
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    ConformGrayOptions gray{.type = type, .p0 = p0, .cp_lim = cp_lim,
-                            .max_evaluations = max_evaluations};
+    ConformGrayOptions gray{
+        .type = type, .p0 = p0, .cp_lim = cp_lim, .max_evaluations = max_evaluations};
     if (!set_p.is_none()) {
         gray.set_p = [&set_p](const std::vector<double> &p, const ReachProblem<> &problem) {
             const py::tuple sets = set_p(p, problem.initial_set, problem.input_set);
@@ -252,8 +252,8 @@ auto aux_conform_gray(const Sys &sys, const Trajectory &test_suite, const Zonoto
     }
     const ConformGrayResult r = conform_gray(
         sys, test_suite,
-        reach_problem(initial_set, input_set, std::nullopt, std::nullopt, py::none(), t_final), gray,
-        step_algorithm<alg::Conform>(alg, options));
+        reach_problem(initial_set, input_set, std::nullopt, std::nullopt, py::none(), t_final),
+        gray, step_algorithm<alg::Conform>(alg, options));
     return py::make_tuple(r.p, r.result, r.evaluations);
 }
 
@@ -291,11 +291,10 @@ auto aux_conform_rrt(const NonlinearSys &sys, const Trajectory &test_suite,
     options.increment = increment;
     options.increment_index = increment_index;
     options.max_iterations = max_iterations;
-    return conform_rrt(
-        sys, test_suite,
-        reach_problem(initial_set, std::optional(input_set), std::nullopt, std::nullopt, py::none(),
-                      0.0),
-        options);
+    return conform_rrt(sys, test_suite,
+                       reach_problem(initial_set, std::optional(input_set), std::nullopt,
+                                     std::nullopt, py::none(), 0.0),
+                       options);
 }
 
 /// LinearSysDT `isconform` for Python.
@@ -589,12 +588,14 @@ void bind_conformance(py::module_ &m) {
           py::arg("initial_set"), py::arg("input_set") = py::none(), py::arg("t_final") = 0.0,
           py::arg("type") = "graySim", py::arg("p0") = py::none(), py::arg("set_p") = py::none(),
           py::arg("cp_lim") = std::numeric_limits<double>::infinity(),
-          py::arg("max_evaluations") = 1000, py::arg("alg") = "white", docs::conform_gray_LinearSysDT_Trajectory_ReachProblem_ConformGrayOptions_Conform);
+          py::arg("max_evaluations") = 1000, py::arg("alg") = "white",
+          docs::conform_gray_LinearSysDT_Trajectory_ReachProblem_ConformGrayOptions_Conform);
     m.def("conform_gray", &aux_conform_gray<NonlinearSysDT>, py::arg("sys"), py::arg("test_suite"),
           py::arg("initial_set"), py::arg("input_set") = py::none(), py::arg("t_final") = 0.0,
           py::arg("type") = "graySim", py::arg("p0") = py::none(), py::arg("set_p") = py::none(),
           py::arg("cp_lim") = std::numeric_limits<double>::infinity(),
-          py::arg("max_evaluations") = 1000, py::arg("alg") = "white", docs::conform_gray_NonlinearSysDT_Trajectory_ReachProblem_ConformGrayOptions_Conform);
+          py::arg("max_evaluations") = 1000, py::arg("alg") = "white",
+          docs::conform_gray_NonlinearSysDT_Trajectory_ReachProblem_ConformGrayOptions_Conform);
     m.def("isconform_rrt", &aux_isconform_rrt, py::arg("sys"), py::arg("test_suite"),
           py::arg("initial_set"), py::arg("input_set") = py::none(),
           py::arg("time_step_divider") = 1, py::arg("post_processing_order") = 1,

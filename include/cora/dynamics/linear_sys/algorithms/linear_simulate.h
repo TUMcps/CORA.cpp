@@ -32,7 +32,8 @@ using LinearSimulate = std::variant<Exact>;
 
 /// The algorithms of LinearSys::simulate_random: exact from uniform draws (the default), then the
 /// samplings standard, gaussian, rrt and falsify.
-using LinearSimulateRandom = std::variant<Exact, RandomStandard, RandomGaussian, RandomRrt, RandomFalsify>;
+using LinearSimulateRandom =
+    std::variant<Exact, RandomStandard, RandomGaussian, RandomRrt, RandomFalsify>;
 
 } // namespace cora::dynamics::alg
 

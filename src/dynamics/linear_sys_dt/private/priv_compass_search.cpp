@@ -26,12 +26,15 @@
 namespace cora::dynamics {
 
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-int priv_compass_search(std::vector<double> x, const std::vector<double> &lower,
-                        const std::vector<double> &upper, double step, double least_step,
-                        int max_evaluations,
-                        const std::function<bool(const std::vector<double> &)> &improves) {
+namespace {
+
+/// The search of priv_compass_search.
+int aux_search(std::vector<double> x, const std::vector<double> &lower,
+               const std::vector<double> &upper, double step, double least_step,
+               int max_evaluations,
+               const std::function<bool(const std::vector<double> &)> &improves) {
     // 1. the start
     improves(x);
     int evaluations = 1;
@@ -55,6 +58,19 @@ int priv_compass_search(std::vector<double> x, const std::vector<double> &lower,
         step = moved ? step : step / 2;
     }
     return evaluations;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int priv_compass_search(std::vector<double> x, const std::vector<double> &lower,
+                        const std::vector<double> &upper, double step, double least_step,
+                        int max_evaluations,
+                        const std::function<bool(const std::vector<double> &)> &improves) {
+    // 1. the moves within the box
+    return aux_search(x, lower, upper, step, least_step, max_evaluations, improves);
 }
 
 } // namespace cora::dynamics

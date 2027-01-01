@@ -62,10 +62,10 @@ namespace cora::dynamics::alg {
 /// takes the proven step of the nonlinear reach on x' = f - M g with what is left of y, bounded by
 /// Krawczyk's operator, as an input. The sets hold every solution of the branch of y0_guess.
 struct DaeLinearization {
-    double time_step = 0;    ///< the step size, required
-    int taylor_terms = 4;    ///< at least this order; raised until the remainder is small
-    int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
-    int tensor_order = 2;    ///< 2: the remainder by the Hessian; 3: by the third derivatives
+    double time_step = 0;       ///< the step size, required
+    int taylor_terms = 4;       ///< at least this order; raised until the remainder is small
+    int zonotope_order = 50;    ///< the sets are reduced to zonotope_order * n generators
+    int tensor_order = 2;       ///< 2: the remainder by the Hessian; 3: by the third derivatives
     int error_order = 0;        ///< tensor_order 3: the order of the set the Hessian maps
     int intermediate_order = 0; ///< tensor_order 3: the order of the error set
     std::vector<double> max_error_x{}; ///< the largest error per state (maxError_x); empty: Inf

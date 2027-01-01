@@ -56,10 +56,9 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
-#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/global/error.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -473,8 +472,8 @@ StateStep aux_states(const Pulled &f, const Vec &a, const std::optional<Zonotope
                                      .tensor_order = 3,
                                      .error_order = alg.error_order,
                                      .intermediate_order = alg.intermediate_order};
-        const NonlinearStep s = priv_lin_reach(aux_states_system(f), R,
-                                               priv_column(like, error), V, lin);
+        const NonlinearStep s =
+            priv_lin_reach(aux_states_system(f), R, priv_column(like, error), V, lin);
         return {s.time_interval, s.time_point, s.error.data()};
     }
     const Vec uc = V.center().data();

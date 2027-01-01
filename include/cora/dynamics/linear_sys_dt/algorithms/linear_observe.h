@@ -82,9 +82,9 @@
 namespace cora::dynamics::alg {
 
 /// The set-based observers of a linear discrete-time system; the first is the default.
-using LinearObserve = std::variant<FRadA, FRadB, FRadC, VolMinA, VolMinB, PRadA, PRadB, PRadC,
-                                   PRadD, PRadE, NomG, HinfG, CznA, CznB, EsoA, EsoB, EsoC, EsoD,
-                                   Ropo, RauchTungStriebel>;
+using LinearObserve =
+    std::variant<FRadA, FRadB, FRadC, VolMinA, VolMinB, PRadA, PRadB, PRadC, PRadD, PRadE, NomG,
+                 HinfG, CznA, CznB, EsoA, EsoB, EsoC, EsoD, Ropo, RauchTungStriebel>;
 
 } // namespace cora::dynamics::alg
 

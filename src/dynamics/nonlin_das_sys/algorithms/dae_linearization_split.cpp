@@ -60,6 +60,7 @@ namespace cora::dynamics::alg {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The splitting -----------------------------------------------------------------------------------
 
 /// A set at a step time: the step before it (none at the start) and the guess of y.
 struct Branch {
@@ -159,32 +160,21 @@ Branch aux_start(const NonlinDASys &sys, const ReachProblem<> &problem) {
     return {R0, y0, R0.center().expand_dims(-1).zeros_like(), y0.zeros_like(), std::nullopt};
 }
 
-} // namespace
 
+// The run -----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-void DaeLinearizationSplit::check(const NonlinDASys &sys, const ReachProblem<> & /*problem*/,
-                                  const DaeDecomposition *decomposition) const {
-    // 1. the bounds and no decomposition
-    if (decomposition != nullptr) {
-        CORA_FAIL(Error::not_supported, "dae_linearization_split takes no decomposition");
-    }
-    aux_check_bound(max_error_x, sys.dim(), "max_error_x");
-    aux_check_bound(max_error_y, sys.constraint_dim(), "max_error_y");
-}
-
-ReachSet<> DaeLinearizationSplit::run(const NonlinDASys &sys, const ReachProblem<> &problem,
-                                      const DaeDecomposition *decomposition) const {
-    check(sys, problem, decomposition);
+/// The run of the algorithm.
+ReachSet<> aux_run(const DaeLinearizationSplit &self, const NonlinDASys &sys,
+                   const ReachProblem<> &problem, const DaeDecomposition *decomposition) {
+    self.check(sys, problem, decomposition);
     // 1. the options of a single step on the horizon
-    const double dt = on_horizon(*this, problem.t_final, problem.t_start).time_step;
+    const double dt = on_horizon(self, problem.t_final, problem.t_start).time_step;
     const DaeLinearization alg{.time_step = dt,
-                               .taylor_terms = taylor_terms,
-                               .zonotope_order = zonotope_order,
-                               .tensor_order = tensor_order,
-                               .error_order = error_order,
-                               .intermediate_order = intermediate_order};
+                               .taylor_terms = self.taylor_terms,
+                               .zonotope_order = self.zonotope_order,
+                               .tensor_order = self.tensor_order,
+                               .error_order = self.error_order,
+                               .intermediate_order = self.intermediate_order};
     // 2. the initial set
     ReachSet<> R;
     R.time_step = dt;
@@ -194,7 +184,7 @@ ReachSet<> DaeLinearizationSplit::run(const NonlinDASys &sys, const ReachProblem
     // 3. the steps, each over the sets of the step before
     const int steps = priv_num_steps(problem.t_final - problem.t_start, dt);
     for (int k = 0; k < steps; ++k) {
-        SplitStep pass{sys, problem, alg, *this, k, {}, {}, 0};
+        SplitStep pass{sys, problem, alg, self, k, {}, {}, 0};
         for (const Branch &branch : now) {
             pass.run(branch);
         }
@@ -210,6 +200,28 @@ ReachSet<> DaeLinearizationSplit::run(const NonlinDASys &sys, const ReachProblem
         now = std::move(pass.next);
     }
     return R;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+void DaeLinearizationSplit::check(const NonlinDASys &sys, const ReachProblem<> & /*problem*/,
+                                  const DaeDecomposition *decomposition) const {
+    // 1. the bounds and no decomposition
+    if (decomposition != nullptr) {
+        CORA_FAIL(Error::not_supported, "dae_linearization_split takes no decomposition");
+    }
+    // 2. a bound per variable
+    aux_check_bound(max_error_x, sys.dim(), "max_error_x");
+    aux_check_bound(max_error_y, sys.constraint_dim(), "max_error_y");
+}
+
+ReachSet<> DaeLinearizationSplit::run(const NonlinDASys &sys, const ReachProblem<> &problem,
+                                      const DaeDecomposition *decomposition) const {
+    // 1. the sets of the split steps
+    return aux_run(*this, sys, problem, decomposition);
 }
 
 } // namespace cora::dynamics::alg

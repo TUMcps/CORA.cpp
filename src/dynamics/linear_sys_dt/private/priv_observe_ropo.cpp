@@ -55,6 +55,7 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The sets ----------------------------------------------------------------------------------------
 
 using sets::Zonotope;
 
@@ -89,8 +90,8 @@ Parallelotope aux_replace_facets(const Parallelotope &P, const Tensor &p, const 
     const Tensor center = P.center + t.multiply(shift);
     // t_i - (p t_i) t for the other edges, t for the one replaced
     const Tensor T = P.T - t.expand_dims(1).matmul(along.expand_dims(0));
-    const Tensor replaced = Tensor::concat(
-        {T.slice(1, 0, best), t.expand_dims(1), T.slice(1, best + 1, T.size(1))}, 1);
+    const Tensor replaced =
+        Tensor::concat({T.slice(1, 0, best), t.expand_dims(1), T.slice(1, best + 1, T.size(1))}, 1);
     return {center, replaced};
 }
 
@@ -140,19 +141,18 @@ std::pair<Tensor, Tensor> aux_box(const Zonotope &V) {
 /// The covariance G' G / 9 of the generators G (h, d) of a zonotope with the center 0.
 Tensor aux_covariance(const Zonotope &Z, const char *what) {
     if (!(Z.center().abs().max().item() == 0.0)) {
-        CORA_FAIL(Error::wrong_value, std::string("the center of ") + what +
-                                          " must be 0 for rauch_tung_striebel");
+        CORA_FAIL(Error::wrong_value,
+                  std::string("the center of ") + what + " must be 0 for rauch_tung_striebel");
     }
     const Tensor G = Z.generators();
     return G.matrix_transpose().matmul(G) * (0.33 * 0.33);
 }
 
-} // namespace
 
+// The observers -----------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-std::vector<sets::Set> priv_observe_ropo(const ObserveData &d, const std::string &technique) {
+/// The estimates of ropo.
+std::vector<sets::Set> aux_ropo(const ObserveData &d, const std::string &technique) {
     // 1. the sets as zonotopes, and the strips of the box of V
     const int64_t n = d.A.shape()[0], p = d.C.shape()[0];
     const Zonotope W = priv_observe_zonotope(d.W, d.A, n, "W");
@@ -180,7 +180,8 @@ std::vector<sets::Set> priv_observe_ropo(const ObserveData &d, const std::string
     return out;
 }
 
-std::vector<sets::Set> priv_observe_rauch_tung_striebel(const ObserveData &d) {
+/// The estimates of the smoother.
+std::vector<sets::Set> aux_smooth(const ObserveData &d) {
     // 1. the covariances and the first state
     const int64_t n = d.A.shape()[0], p = d.C.shape()[0];
     const Tensor Sw = aux_covariance(priv_observe_zonotope(d.W, d.A, n, "W"), "W");
@@ -211,6 +212,21 @@ std::vector<sets::Set> priv_observe_rauch_tung_striebel(const ObserveData &d) {
         out.emplace_back(Zonotope(x, x.full_like({0, n}, 0.0)));
     }
     return out;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::vector<sets::Set> priv_observe_ropo(const ObserveData &d, const std::string &technique) {
+    // 1. predict, reduce and cut per step
+    return aux_ropo(d, technique);
+}
+
+std::vector<sets::Set> priv_observe_rauch_tung_striebel(const ObserveData &d) {
+    // 1. the filter forward, then the pass backward
+    return aux_smooth(d);
 }
 
 } // namespace cora::dynamics
