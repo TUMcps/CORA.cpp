@@ -22,13 +22,14 @@
 //
 // See also: reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/outputSet.m
+// CORA: contDynamics/@linearSys/private/priv_outputSet_canonicalForm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

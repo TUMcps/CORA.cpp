@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -44,8 +44,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "dynamics/linear_sys_dt/private/priv_compass_search.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -97,12 +97,10 @@ struct Search {
     const alg::Conform &alg;
     std::optional<ConfSynthGray> best = std::nullopt;
     double least = std::numeric_limits<double>::infinity();
-    int evaluations = 0;
 
     /// Whether the point x lowers the least cost; a system without a synthesis costs infinity.
     bool evaluate(const std::vector<double> &x) {
         const std::vector<double> q = aux_parameters(p, x);
-        ++evaluations;
         try {
             LinearSysDT sys = sys_of_p(q);
             ConformResult r = sys.conform(suite, problem, alg);
@@ -119,28 +117,6 @@ struct Search {
         return false;
     }
 };
-
-/// Compass search: move along one parameter while the cost falls, else halve the step.
-void aux_search(Search &search, std::vector<double> x) {
-    search.evaluate(x);
-    for (double step = 0.25;
-         step > numerics::kHorizonMatch / 8 && search.evaluations < search.p.max_evaluations;) {
-        bool moved = false;
-        for (std::size_t i = 0; i < x.size() && !moved; ++i) {
-            for (const double s : {step, -step}) {
-                std::vector<double> y = x;
-                y[i] = std::min(1.0, std::max(0.0, y[i] + s));
-                if (y[i] != x[i] && search.evaluations < search.p.max_evaluations &&
-                    search.evaluate(y)) {
-                    x = std::move(y);
-                    moved = true;
-                    break;
-                }
-            }
-        }
-        step = moved ? step : step / 2;
-    }
-}
 
 /// The start of the free parameters, scaled to [0, 1].
 std::vector<double> aux_start(const GrayParameters &p) {
@@ -168,14 +144,17 @@ conf_synth_gray(const std::function<LinearSysDT(const std::vector<double> &)> &s
     }
     // 1. the search from the start, over the free parameters
     Search search{sys_of_p, test_suite, problem, p, alg};
-    aux_search(search, aux_start(p));
+    const std::vector<double> lower(p.free.size(), 0.0), upper(p.free.size(), 1.0);
+    const int evaluations = priv_compass_search(
+        aux_start(p), lower, upper, 0.25, numerics::kHorizonMatch / 8, p.max_evaluations,
+        [&](const std::vector<double> &x) { return search.evaluate(x); });
     // 2. some parameters must have a feasible synthesis
     if (!search.best) {
         CORA_FAIL(Error::solver_issue,
                   std::string("no parameters in the bounds have a feasible synthesis"));
     }
     // 3. the system of the least cost
-    search.best->evaluations = search.evaluations;
+    search.best->evaluations = evaluations;
     return *search.best;
 }
 

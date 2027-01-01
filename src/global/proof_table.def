@@ -9787,6 +9787,9 @@ PROOF_FILE(
     "include/cora/dynamics/dynamics/algorithms/nested.h",
     "contDynamics/nonlinearSys/priv_identifyNested")
 PROOF_FILE(
+    "include/cora/dynamics/dynamics/algorithms/random_falsify.h",
+    "contDynamics/contDynamics/priv_simulateFalsify")
+PROOF_FILE(
     "include/cora/dynamics/dynamics/algorithms/random_gaussian.h",
     "contDynamics/contDynamics/priv_simulateGaussian")
 PROOF_FILE(
@@ -9972,6 +9975,12 @@ PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h",
     "contDynamics/linearSysDT/priv_observe_PRadE")
 PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/algorithms/rauch_tung_striebel.h",
+    "contDynamics/linearSysDT/priv_observe_RauchTungStriebel")
+PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/algorithms/ropo.h",
+    "contDynamics/linearSysDT/priv_observe_ROPO")
+PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/algorithms/vol_min_a.h",
     "contDynamics/linearSysDT/priv_observe_volMinA")
 PROOF_FILE(
@@ -9980,6 +9989,9 @@ PROOF_FILE(
 PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/conf_synth_gray.h",
     "contDynamics/linearSysDT/confSynth_gray")
+PROOF_FILE(
+    "include/cora/dynamics/linear_sys_dt/conform_gray.h",
+    "contDynamics/contDynamics/priv_conform_gray")
 PROOF_FILE(
     "include/cora/dynamics/linear_sys_dt/linear_sys_dt.h",
     "contDynamics/linearSysDT/linearSysDT")
@@ -9997,6 +10009,9 @@ PROOF_FILE(
 PROOF_FILE(
     "include/cora/dynamics/nonlin_das_sys/algorithms/dae_linearization_adaptive.h",
     "contDynamics/nonlinDASys/reach_adaptive")
+PROOF_FILE(
+    "include/cora/dynamics/nonlin_das_sys/algorithms/dae_linearization_split.h",
+    "contDynamics/nonlinDASys/initReach contDynamics/nonlinDASys/priv_select")
 PROOF_FILE(
     "include/cora/dynamics/nonlin_das_sys/nonlin_das_sys.h",
     "contDynamics/nonlinDASys/nonlinDASys")
@@ -10017,6 +10032,16 @@ PROOF_FILE(
     "contDynamics/contDynamics/linReachInner contDynamics/nonlinearSys/priv_reachInnerMinkdiff "
     "contDynamics/nonlinearSys/reachInner")
 PROOF_FILE(
+    "include/cora/dynamics/nonlinear_sys/algorithms/inner_parallelotope.h",
+    "contDynamics/nonlinearSys/priv_reachInnerParallelotope contDynamics/nonlinearSys/"
+    "reachInner")
+PROOF_FILE(
+    "include/cora/dynamics/nonlinear_sys/algorithms/inner_projection.h",
+    "contDynamics/nonlinearSys/priv_reachInnerProjection contDynamics/nonlinearSys/reachInner")
+PROOF_FILE(
+    "include/cora/dynamics/nonlinear_sys/algorithms/inner_scaling.h",
+    "contDynamics/nonlinearSys/priv_reachInnerScaling contDynamics/nonlinearSys/reachInner")
+PROOF_FILE(
     "include/cora/dynamics/nonlinear_sys/algorithms/linearization.h",
     "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
     "nonlinearSys/post")
@@ -10024,12 +10049,19 @@ PROOF_FILE(
     "include/cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h",
     "contDynamics/nonlinearSys/reach_adaptive")
 PROOF_FILE(
+    "include/cora/dynamics/nonlinear_sys/algorithms/linearization_split.h",
+    "contDynamics/contDynamics/linReach contDynamics/contDynamics/priv_select contDynamics/"
+    "nonlinearSys/initReach")
+PROOF_FILE(
     "include/cora/dynamics/nonlinear_sys/algorithms/polynomialization.h",
     "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
     "nonlinearSys/post")
 PROOF_FILE(
     "include/cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h",
     "contDynamics/nonlinearSys/reach_adaptive")
+PROOF_FILE(
+    "include/cora/dynamics/nonlinear_sys/conform_rrt.h",
+    "contDynamics/contDynamics/priv_conform_RRT contDynamics/contDynamics/priv_isconform_RRT")
 PROOF_FILE(
     "include/cora/dynamics/nonlinear_sys/nonlinear_sys.h",
     "contDynamics/nonlinearSys/nonlinearSys")
@@ -10290,6 +10322,9 @@ PROOF_FILE(
 PROOF_FILE(
     "src/dynamics/dynamics/private/priv_linear_terms.cpp",
     "contDynamics/linearSys/linearSys contDynamics/linearSysDT/linearSysDT")
+PROOF_FILE(
+    "src/dynamics/dynamics/private/priv_random_falsify.cpp",
+    "contDynamics/contDynamics/priv_simulateFalsify")
 PROOF_FILE(
     "src/dynamics/dynamics/private/priv_random_gaussian.cpp",
     "contDynamics/contDynamics/priv_simulateGaussian")
@@ -10737,7 +10772,9 @@ PROOF_FILE("src/dynamics/linear_sys/mat_exp/zonotope/matrix_power.cpp", "others/
 PROOF_FILE("src/dynamics/linear_sys/mat_exp/zonotope/powers.cpp", "others/matZonotope/powers")
 PROOF_FILE("src/dynamics/linear_sys/nonlinear_sys.cpp", "contDynamics/linearSys/nonlinearSys")
 PROOF_FILE("src/dynamics/linear_sys/one_step.cpp", "contDynamics/linearSys/oneStep")
-PROOF_FILE("src/dynamics/linear_sys/output_set.cpp", "contDynamics/linearSys/outputSet")
+PROOF_FILE(
+    "src/dynamics/linear_sys/output_set.cpp",
+    "contDynamics/linearSys/outputSet contDynamics/linearSys/priv_outputSet_canonicalForm")
 PROOF_FILE(
     "src/dynamics/linear_sys/particular_solution_constant.cpp",
     "contDynamics/linearSys/particularSolution_constant")
@@ -10947,6 +10984,9 @@ PROOF_FILE(
     "contDynamics/linearSysDT/confSynth_gray")
 PROOF_FILE("src/dynamics/linear_sys_dt/conform.cpp", "contDynamics/contDynamics/conform")
 PROOF_FILE(
+    "src/dynamics/linear_sys_dt/conform_gray.cpp",
+    "contDynamics/contDynamics/priv_conform_gray")
+PROOF_FILE(
     "src/dynamics/linear_sys_dt/display.cpp",
     "contDynamics/linearSysDT/display contDynamics/linearSysDT/getPrintSystemInfo")
 PROOF_FILE(
@@ -11009,6 +11049,10 @@ PROOF_FILE(
     "src/dynamics/linear_sys_dt/private/priv_observe_interval.cpp",
     "contDynamics/linearSysDT/priv_observe_HinfG contDynamics/linearSysDT/priv_observe_interval")
 PROOF_FILE(
+    "src/dynamics/linear_sys_dt/private/priv_observe_ropo.cpp",
+    "contDynamics/linearSysDT/priv_observe_ROPO contDynamics/linearSysDT/priv_observe_"
+    "RauchTungStriebel")
+PROOF_FILE(
     "src/dynamics/linear_sys_dt/private/priv_observe_strip.cpp",
     "contDynamics/contDynamics/observe_stripBased contDynamics/contDynamics/priv_observe_"
     "intersectionMethod_I contDynamics/contDynamics/priv_observe_intersectionMethod_II "
@@ -11021,7 +11065,8 @@ PROOF_FILE("src/dynamics/linear_sys_dt/reach.cpp", "contDynamics/linearSysDT/rea
 PROOF_FILE("src/dynamics/linear_sys_dt/simulate.cpp", "contDynamics/linearSysDT/simulate")
 PROOF_FILE(
     "src/dynamics/linear_sys_dt/simulate_constrained.cpp",
-    "contDynamics/linearSysDT/simulateConstrained")
+    "contDynamics/contDynamics/priv_simulateConstrainedRandom contDynamics/linearSysDT/"
+    "simulateConstrained")
 PROOF_FILE("src/dynamics/markov_chain/basic.cpp", "others/markovchain/get")
 PROOF_FILE(
     "src/dynamics/markov_chain/build.cpp",
@@ -11130,6 +11175,9 @@ PROOF_FILE(
     "src/dynamics/nonlin_das_sys/algorithms/dae_linearization_adaptive.cpp",
     "contDynamics/nonlinDASys/linReach_adaptive contDynamics/nonlinDASys/priv_abstractionError_"
     "adaptive contDynamics/nonlinDASys/reach_adaptive")
+PROOF_FILE(
+    "src/dynamics/nonlin_das_sys/algorithms/dae_linearization_split.cpp",
+    "contDynamics/nonlinDASys/initReach contDynamics/nonlinDASys/priv_select")
 PROOF_FILE("src/dynamics/nonlin_das_sys/basic.cpp", "contDynamics/nonlinDASys/getfcn")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/consistent_initial_state.cpp",
@@ -11161,7 +11209,8 @@ PROOF_FILE("src/dynamics/nonlin_das_sys/output_set.cpp", "contDynamics/nonlinDAS
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/private/priv_dae_reach.cpp",
     "contDynamics/nonlinDASys/linReach contDynamics/nonlinDASys/priv_linError_mixed_noInt "
-    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp coracpp/nonlinDASys/reach")
+    "contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp contDynamics/nonlinDASys/priv_"
+    "linError_thirdOrder coracpp/nonlinDASys/reach")
 PROOF_FILE("src/dynamics/nonlin_das_sys/private/priv_dae_stacked.cpp", "coracpp/nonlinDASys/reach")
 PROOF_FILE(
     "src/dynamics/nonlin_das_sys/private/priv_newton_proved.cpp",
@@ -11210,6 +11259,15 @@ PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/inner_minkdiff.cpp",
     "contDynamics/nonlinearSys/priv_reachInnerMinkdiff contDynamics/nonlinearSys/reachInner")
 PROOF_FILE(
+    "src/dynamics/nonlinear_sys/algorithms/inner_parallelotope.cpp",
+    "contDynamics/nonlinearSys/priv_reachInnerParallelotope")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/algorithms/inner_projection.cpp",
+    "contDynamics/nonlinearSys/priv_reachInnerProjection")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/algorithms/inner_scaling.cpp",
+    "contDynamics/nonlinearSys/priv_reachInnerScaling")
+PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/linearization.cpp",
     "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
     "nonlinearSys/post")
@@ -11217,11 +11275,18 @@ PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/linearization_adaptive.cpp",
     "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
 PROOF_FILE(
+    "src/dynamics/nonlinear_sys/algorithms/linearization_split.cpp",
+    "contDynamics/contDynamics/linReach contDynamics/contDynamics/priv_select contDynamics/"
+    "nonlinearSys/initReach")
+PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/polynomialization.cpp",
     "contDynamics/nonlinearSys/initReach contDynamics/nonlinearSys/post")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.cpp",
     "contDynamics/nonlinearSys/reach_adaptive")
+PROOF_FILE(
+    "src/dynamics/nonlinear_sys/conform_rrt.cpp",
+    "contDynamics/contDynamics/priv_conform_RRT contDynamics/contDynamics/priv_isconform_RRT")
 PROOF_FILE(
     "src/dynamics/nonlinear_sys/display.cpp",
     "contDynamics/nonlinearSys/display contDynamics/nonlinearSys/getPrintSystemInfo")
@@ -13614,6 +13679,10 @@ PROOF_ALGORITHM("LinearSys.simulate", "exact", "contDynamics/linearSys/simulate"
 PROOF_ALGORITHM("LinearSys.simulate_random", "exact", "contDynamics/linearSys/simulate")
 PROOF_ALGORITHM(
     "LinearSys.simulate_random",
+    "falsify",
+    "contDynamics/contDynamics/priv_simulateFalsify")
+PROOF_ALGORITHM(
+    "LinearSys.simulate_random",
     "gaussian",
     "contDynamics/contDynamics/priv_simulateGaussian")
 PROOF_ALGORITHM("LinearSys.simulate_random", "rrt", "contDynamics/contDynamics/priv_simulateRRT")
@@ -13664,6 +13733,10 @@ PROOF_ALGORITHM(
     "dae_linearization_adaptive",
     "contDynamics/nonlinDASys/linReach_adaptive contDynamics/nonlinDASys/priv_abstractionError_"
     "adaptive contDynamics/nonlinDASys/reach_adaptive")
+PROOF_ALGORITHM(
+    "NonlinDASys.reach",
+    "dae_linearization_split",
+    "contDynamics/nonlinDASys/initReach contDynamics/nonlinDASys/priv_select")
 PROOF_ALGORITHM("NonlinDASys.simulate", "runge_kutta4", "contDynamics/nonlinearSys/simulate")
 PROOF_ALGORITHM(
     "NonlinParamSys.reach",
@@ -13717,6 +13790,19 @@ PROOF_ALGORITHM(
     "contDynamics/nonlinearSys/reachInner")
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
+    "inner_parallelotope",
+    "contDynamics/nonlinearSys/priv_reachInnerParallelotope contDynamics/nonlinearSys/"
+    "reachInner")
+PROOF_ALGORITHM(
+    "NonlinearSys.reach",
+    "inner_projection",
+    "contDynamics/nonlinearSys/priv_reachInnerProjection contDynamics/nonlinearSys/reachInner")
+PROOF_ALGORITHM(
+    "NonlinearSys.reach",
+    "inner_scaling",
+    "contDynamics/nonlinearSys/priv_reachInnerScaling contDynamics/nonlinearSys/reachInner")
+PROOF_ALGORITHM(
+    "NonlinearSys.reach",
     "linearization",
     "contDynamics/contDynamics/reach contDynamics/nonlinearSys/initReach contDynamics/"
     "nonlinearSys/post")
@@ -13724,6 +13810,11 @@ PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "linearization_adaptive",
     "contDynamics/nonlinearSys/initReach_adaptive contDynamics/nonlinearSys/reach_adaptive")
+PROOF_ALGORITHM(
+    "NonlinearSys.reach",
+    "linearization_split",
+    "contDynamics/contDynamics/linReach contDynamics/contDynamics/priv_select contDynamics/"
+    "nonlinearSys/initReach")
 PROOF_ALGORITHM(
     "NonlinearSys.reach",
     "polynomialization",
@@ -13734,6 +13825,10 @@ PROOF_ALGORITHM(
     "polynomialization_adaptive",
     "contDynamics/nonlinearSys/reach_adaptive")
 PROOF_ALGORITHM("NonlinearSys.simulate", "runge_kutta4", "contDynamics/nonlinearSys/simulate")
+PROOF_ALGORITHM(
+    "NonlinearSys.simulate_random",
+    "falsify",
+    "contDynamics/contDynamics/priv_simulateFalsify")
 PROOF_ALGORITHM(
     "NonlinearSys.simulate_random",
     "gaussian",

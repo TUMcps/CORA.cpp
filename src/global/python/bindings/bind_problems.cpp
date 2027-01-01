@@ -76,6 +76,10 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
                       "the linearization error of each time point (NonlinearSysDT); else empty")
         .def_readonly("algebraic", &ReachSet<S>::algebraic,
                       "the algebraic variables over each step (NonlinDASys); else empty")
+        .def_readonly("outer_time_point", &ReachSet<S>::outer_time_point,
+                      "the outer approximation at the step times beside an inner one; else empty")
+        .def_readonly("outer_time_interval", &ReachSet<S>::outer_time_interval,
+                      "the outer approximation over each step beside an inner one; else empty")
         .def_readonly("proven", &ReachSet<S>::proven, docs::ReachSet_proven)
         .def_readonly("trusted", &ReachSet<S>::trusted, docs::ReachSet_trusted)
         .def_readonly("completed", &ReachSet<S>::completed,

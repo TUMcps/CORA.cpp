@@ -40,6 +40,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_c.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_d.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/p_rad_e.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/rauch_tung_striebel.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/ropo.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_a.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/vol_min_b.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -80,6 +82,8 @@ void aux_register_others() {
     register_algorithm<alg::EsoB>(&LinearSysDT::observe, alg::EsoB::name);
     register_algorithm<alg::EsoC>(&LinearSysDT::observe, alg::EsoC::name);
     register_algorithm<alg::EsoD>(&LinearSysDT::observe, alg::EsoD::name);
+    register_algorithm<alg::Ropo>(&LinearSysDT::observe, alg::Ropo::name);
+    register_algorithm<alg::RauchTungStriebel>(&LinearSysDT::observe, alg::RauchTungStriebel::name);
 }
 
 } // namespace
