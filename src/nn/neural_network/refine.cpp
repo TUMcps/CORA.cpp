@@ -4,10 +4,11 @@
 // error. The type "all" raises every refinable neuron by one (to at most max_order); "layer" raises
 // the layer whose heuristic has the largest 2-norm, among the layers below max_order; "neuron"
 // raises the neurons whose heuristic exceeds gamma times the largest one, in the layer of that
-// neuron. The heuristics "sensitivity", "both" and "random" are not supported (a sensitivity of
-// every layer, and a random draw that cannot be repeated). order_pattern gives the orders of the
-// refinable layers' neurons, and without orders all 1; the orders are an argument, not a layer's
-// state. Raises Error::wrong_value if max_order is below 1.
+// neuron. The heuristic "sensitivity" is the 2-norm per neuron of the derivative of the outputs
+// with respect to the neuron's input at x, "both" multiplies it with the errors, "random" draws
+// from the seed. order_pattern gives the orders of the refinable layers' neurons, and without
+// orders all 1; the orders are an argument, not a layer's state. Raises Error::wrong_value if
+// max_order is below 1.
 //
 // Syntax:
 //           pattern = nn.order_pattern(orders);
@@ -33,9 +34,9 @@
 //    [1] T. Ladner, M. Althoff. "Automatic abstraction refinement in neural network verification
 //        using sensitivity analysis", HSCC 2023.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -47,10 +48,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/refine_options.h"
+#include "nn/neural_network/private/priv_layers.h"
 
 #include <algorithm>
 #include <cmath>
@@ -100,6 +103,36 @@ std::vector<std::vector<int>> aux_neuron_orders(const std::vector<Layer> &layers
             aux_expand(k < orders.size() ? orders[k] : std::vector<int>{}, layers[k].outputs()));
     }
     return out;
+}
+
+/// The heuristic of every layer by the chosen source: the errors as given, the norms of the
+/// sensitivities at x, their product, or uniform draws.
+std::vector<std::vector<double>> aux_source(const std::vector<std::vector<double>> &errors,
+                                            const std::vector<std::vector<double>> &norms,
+                                            const std::vector<std::vector<int>> &out,
+                                            const RefineOptions &options) {
+    std::vector<std::vector<double>> heu(out.size());
+    Rng rng(options.seed);
+    for (std::size_t k = 0; k < out.size(); ++k) {
+        heu[k] = k < errors.size() ? errors[k] : std::vector<double>{};
+        heu[k].resize(out[k].size(), 0.0);
+        if (options.heuristic == RefineHeuristic::sensitivity) {
+            heu[k] = norms[k];
+        } else if (options.heuristic == RefineHeuristic::both) {
+            for (std::size_t j = 0; j < heu[k].size(); ++j) {
+                heu[k][j] *= norms[k][j];
+            }
+        } else if (options.heuristic == RefineHeuristic::random) {
+            heu[k] = rng.uniform(heu[k].size(), 0.0, 1.0);
+        }
+    }
+    return heu;
+}
+
+/// Whether the heuristic reads the sensitivities.
+bool aux_needs_point(const RefineOptions &options) {
+    return options.heuristic == RefineHeuristic::sensitivity ||
+           options.heuristic == RefineHeuristic::both;
 }
 
 /// The heuristic of the neurons of the refinable layers; layer_bias counts earlier layers more.
@@ -199,7 +232,16 @@ std::vector<std::vector<int>> aux_refine_neurons(std::vector<std::vector<int>> o
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::refine are wrong.
-void aux_check_inputs(const RefineOptions &options) {
+void aux_check_inputs(const NeuralNetwork &nn, const RefineOptions &options) {
+    if (aux_needs_point(options)) {
+        if (!options.x.defined() || !(options.x.shape() == Shape{nn.input_dim()})) {
+            CORA_FAIL(Error::wrong_value, "'sensitivity' and 'both' need the point x (" +
+                                              std::to_string(nn.input_dim()) + ") in the options");
+        }
+        if (!(nn.is_dense() && nn.is_chain())) {
+            CORA_FAIL(Error::not_supported, "the sensitivity needs a chain of matrices");
+        }
+    }
     if (!(options.max_order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "max_order must be at least 1, got " + std::to_string(options.max_order));
@@ -259,16 +301,20 @@ NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(options);
+        aux_check_inputs(*this, options);
     }
 
     // 1. the orders of every neuron
     const std::vector<std::vector<int>> out = aux_neuron_orders(pairs_.layers, orders);
     // 2. the layers that can be refined
     const std::vector<int64_t> refinable = refinable_layers();
-    // 3. the heuristic of their neurons
-    const std::vector<std::vector<double>> heu =
-        aux_neuron_heuristic(pairs_.layers.size(), refinable, heuristic, out, options);
+    // 3. the heuristic of their neurons, from its source
+    const std::vector<std::vector<double>> norms =
+        aux_needs_point(options)
+            ? priv_neuron_sensitivity(pairs_.layers, pairs_.activations, options.x)
+            : std::vector<std::vector<double>>{};
+    const std::vector<std::vector<double>> heu = aux_neuron_heuristic(
+        pairs_.layers.size(), refinable, aux_source(heuristic, norms, out, options), out, options);
     // 4. the type of refinement: all neurons if the heuristic asks for it
     const RefineType type =
         options.heuristic == RefineHeuristic::all ? RefineType::all : options.type;

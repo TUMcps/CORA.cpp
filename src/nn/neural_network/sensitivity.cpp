@@ -21,9 +21,9 @@
 //    [1] J. M. Zurada, A. Malinowski, I. Cloete. "Sensitivity analysis for minimization of input
 //        data dimension for feedforward neural network", ISCAS 1994, vol. 6, pp. 447-450.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -84,10 +84,37 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
     }
 }
 
+/// The norm per neuron of the Jacobian to its input.
+std::vector<std::vector<double>> aux_neuron_norms(const std::vector<Layer> &layers,
+                                                  const std::vector<Activation> &activations,
+                                                  const Tensor &x) {
+    // from the output back: the Jacobian to the input of each activation, then through its weight
+    const std::vector<Tensor> slopes = aux_slopes(layers, activations, x);
+    std::vector<std::vector<double>> norms(layers.size());
+    Tensor J = x.eye_like(layers.back().outputs());
+    for (std::size_t k = layers.size(); k-- > 0;) {
+        J = J.multiply(slopes[k]);
+        norms[k] = J.square().sum(-2).sqrt().data();
+        J = J.matmul(layers[k].W);
+    }
+    return norms;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+std::vector<std::vector<double>> priv_neuron_sensitivity(const std::vector<Layer> &layers,
+                                                         const std::vector<Activation> &activations,
+                                                         const Tensor &x) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the norm per neuron of the Jacobian to its input
+    return aux_neuron_norms(layers, activations, x);
+}
+
 
 // The Jacobian ------------------------------------------------------------------------------------
 
