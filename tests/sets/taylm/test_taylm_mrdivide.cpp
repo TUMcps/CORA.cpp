@@ -14,6 +14,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 #include "taylm_testing.h"
@@ -72,6 +73,10 @@ void matrix_quotient() {
 
 int main() {
     matrix_quotient();
+    ChecksScope off(false);
+    const Taylm one = Taylm::constant(1.0, 1);
+    check(close(Taylm::mrdivide({{one}}, {{one.times(2.0)}})[0][0].bounds()[0], 0.5),
+          "mrdivide: valid with checks off");
     return test::finish("taylm mrdivide");
 }
 
