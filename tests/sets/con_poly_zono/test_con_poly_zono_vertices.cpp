@@ -6,12 +6,14 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@conPolyZono/supportFunc_.m
 // CORA: contSet/@conPolyZono/vertices_.m
+// CORA: contSet/@conPolyZono/private/priv_analyticalConstraintElimination.m
+// PROPERTY: contSet/@conPolyZono/private/priv_analyticalConstraintElimination.m
 // PROPERTY: contSet/@conPolyZono/supportFunc_.m
 // PROPERTY: contSet/@conPolyZono/vertices_.m
 
@@ -25,11 +27,14 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/con_poly_zono/private/priv.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -72,6 +77,75 @@ std::pair<ConPolyZono, std::vector<double>> aux_set(Rng &rng, const std::vector<
                         Tensor::from_data(A, {1, 2}), Tensor::from_data({b}, {1}), EC,
                         Tensor::zeros({0, 2}), {1, 2}),
             x0};
+}
+
+/// The set x = b_0 (1, 0) + b_1 (0, 1) + b_2 (1, 1) with one row a b^R = rhs.
+ConPolyZono aux_rowed(const Exponents &EC, const std::vector<double> &a, double rhs) {
+    const auto q = static_cast<int64_t>(EC.size());
+    return ConPolyZono(Tensor::from_data({0.0, 0.0}, {2}),
+                       Tensor::from_data({1.0, 0.0, 0.0, 1.0, 1.0, 1.0}, {3, 2}),
+                       {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, Tensor::from_data(a, {1, q}),
+                       Tensor::from_data({rhs}, {1}), EC, Tensor::zeros({0, 2}), {1, 2, 3});
+}
+
+/// The factors that a row determines: the number of pieces and of factors left, by hand.
+void eliminations() {
+    struct Case {
+        Exponents EC;
+        std::vector<double> a;
+        double rhs;
+        std::size_t pieces, factors;
+        const char *what;
+    };
+    // the rows, the pieces and the factors that stay, by hand
+    const Case cases[] = {
+        {{{0, 0, 1}}, {2.0}, 1.0, 1, 2, "a linear factor"},
+        {{{0, 0, 2}}, {1.0}, 0.25, 2, 2, "a square: two roots"},
+        {{{0, 0, 2}}, {1.0}, -0.25, 0, 0, "a negative square"},
+        {{{0, 0, 1}}, {1.0}, 2.0, 0, 0, "out of range"},
+        {{{1, 1, 0}}, {1.0}, -1.0, 2, 1, "a product of -1"},
+        {{{1, 1, 0}}, {1.0}, 0.5, 1, 3, "a product that stays"},
+        {{{2, 0, 0}, {0, 2, 0}}, {1.0, 3.0}, 0.0, 1, 1, "squares that sum to zero"},
+        {{{1, 0, 0}, {0, 1, 0}}, {1.0, -1.0}, 2.0, 1, 1, "the end of the range"},
+        {{{1, 0, 0}, {0, 1, 0}}, {1.0, 1.0}, 0.5, 1, 3, "a row that determines nothing"},
+    };
+    for (const Case &c : cases) {
+        const std::vector<ConPolyZono> pieces =
+            priv_analytical_elimination(aux_rowed(c.EC, c.a, c.rhs));
+        bool ok = pieces.size() == c.pieces;
+        for (const ConPolyZono &S : pieces) {
+            ok = ok && S.ids().size() == c.factors;
+        }
+        check(ok, std::string("elimination: ") + c.what);
+    }
+    // b_2 = 1/2: the outline is the square of half width 1 around (1/2, 1/2)
+    const Tensor V = aux_rowed({{0, 0, 1}}, {2.0}, 1.0).vertices();
+    check(test::close(V.min(0), test::vec({-0.5, -0.5}), 1e-12) &&
+              test::close(V.max(0), test::vec({1.5, 1.5}), 1e-12),
+          "elimination: the vertices");
+    // CORA fixes x1 = 0.5 here and loses the solution x1 = -1
+    const ConPolyZono quadratic(
+        Tensor::from_data({0.0, 0.0}, {2}), Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2}),
+        {{1, 0}, {0, 1}}, Tensor::from_data({0.5, 1.0}, {1, 2}), Tensor::from_data({0.5}, {1}),
+        {{1, 0}, {2, 0}}, Tensor::zeros({0, 2}), {1, 2});
+    const Tensor W = quadratic.vertices();
+    check(W.min(0).data()[0] <= -1.0 + 1e-9 && W.max(0).data()[0] >= 0.5 - 1e-9,
+          "elimination: both roots of a quadratic row stay");
+    check(aux_rowed({{0, 0, 1}}, {1.0}, 2.0).vertices().size(-2) == 0,
+          "elimination: an empty set has no vertices");
+}
+
+/// PROPERTY: a point of the set lies in the hull bounds of the vertices after the elimination.
+void eliminated_points(Rng &rng) {
+    for (int trial = 0; trial < 20; ++trial) {
+        std::vector<double> b(3);
+        rng.uniform(b.data(), 3, -1.0, 1.0);
+        const Tensor V = aux_rowed({{0, 0, 2}}, {1.0}, b[2] * b[2]).vertices();
+        const double x = b[0] + b[2], y = b[1] + b[2];
+        check(V.min(0).data()[0] <= x + 1e-9 && V.max(0).data()[0] >= x - 1e-9 &&
+                  V.min(0).data()[1] <= y + 1e-9 && V.max(0).data()[1] >= y - 1e-9,
+              "elimination: a sampled point");
+    }
 }
 
 } // namespace
@@ -124,6 +198,8 @@ int main() {
     const ConPolyZono S3(ConZonotope(Tensor({0.0, 0.0, 0.0}), Tensor::eye(3)));
     check(test::close(S3.vertices(), S3.zonotope().vertices(), 0),
           "vertices: the zonotope's in 3D");
+    eliminations();
+    eliminated_points(rng);
     return test::finish("con_poly_zono vertices");
 }
 

@@ -12,6 +12,8 @@
 
 // CORA authors: Johann Schoepfer, Niklas Kochdumper, Mark Wetzlinger, Maximilian Perschl
 // CORA: hybridDynamics/@parallelHybridAutomaton/reach.m
+// CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_instantTransition.m
+// PROPERTY: hybridDynamics/@parallelHybridAutomaton/private/priv_instantTransition.m
 // CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_checkLivelock.m
 // CORA: hybridDynamics/@location/instantReset.m
 // PROPERTY: hybridDynamics/@parallelHybridAutomaton/reach.m
@@ -133,6 +135,37 @@ void cora_instant_transitions() {
                      R2.branches[i].time_point.back()->interval().inf(), 1e-9);
     }
     check(same, "reach: CORA's unit test 02, instant transitions");
+}
+
+/// Instant transitions without label of two components fire together: the resets read the states
+/// before any of them, so x_a := x_b and x_b := x_a swap the states (one after the other they
+/// would end with both equal).
+void instant_jumps_together() {
+    const Tensor zero = Tensor::zeros({1, 1});
+    const auto component = [&](const std::string &name) {
+        const LinearSys still(zero, zero);
+        const LinearReset other(zero, test::m1(1), vec({0.0}));
+        const Polytope full = Polytope::inf(1);
+        return HybridAutomaton(name, {Location("a", full, {Transition(full, other, 1)}, still),
+                                      Location("b", full, {}, still)});
+    };
+    const ParallelHybridAutomaton P("swap", {component("A"), component("B")},
+                                    {{InputBind{1, 0}}, {InputBind{0, 0}}});
+    const HybridReachSet R =
+        P.reach({.initial_set = Zonotope(vec({1.0, 2.0}), Tensor::eye(2) * 0.1),
+                 .start_locations = {0, 0},
+                 .t_final = 1.0},
+                test::hybrid_alg());
+    // one jump swaps the states
+    const Interval end = R.branches.back().time_point.back()->interval();
+    check(R.branches.size() == 2 && R.branches.back().location == P.location_index({1, 1}),
+          "reach: both instant transitions in one jump");
+    check(close(end.inf(), vec({1.9, 0.9}), 1e-12) && close(end.sup(), vec({2.1, 1.1}), 1e-12),
+          "reach: the states are swapped");
+    const Location product = P.location_product({0, 0});
+    check(product.transitions().size() == 3 && product.transitions().front().is_instant() &&
+              product.transitions().front().target() == P.location_index({1, 1}),
+          "location_product: the joint jump first");
 }
 
 /// A problem without one initial set of the joint dimension, with a wrong input set, with two step
@@ -311,6 +344,7 @@ int main() {
     sets_hold_runs();
     refusals_and_final_locations();
     cora_instant_transitions();
+    instant_jumps_together();
     livelock_stops();
     random_cycles_of_jumps();
     halfspace_guard_refused();

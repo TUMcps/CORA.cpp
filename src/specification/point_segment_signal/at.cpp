@@ -24,6 +24,7 @@
 // CORA authors: Florian Lercher
 // CORA: specification/signals/kleeneSignal.m:at
 // CORA: specification/signals/fourValuedSignal.m:at
+// CORA: specification/signals/@pointSegmentSignal/private/priv_atIdx.m
 // CORALean: Specification/PointSegmentSignal/Operations/At.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

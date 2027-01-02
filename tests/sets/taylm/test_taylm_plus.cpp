@@ -1,8 +1,8 @@
 // test_taylm_plus - Taylm plus, minus, uminus: sums keep the dependency
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -10,6 +10,8 @@
 // CORA: contSet/@taylm/minus.m
 // CORA: contSet/@taylm/uminus.m
 // CORA: contSet/@taylm/uplus.m
+// CORA: contSet/@taylm/private/priv_compress.m
+// CORA: contSet/@taylm/private/priv_mergeProperties.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -53,6 +55,9 @@ int main() {
     check(test::raises([] { Taylm::constant(1.0, 1).minus(Taylm::constant(1.0, 2)); },
                        Error::dimension_mismatch),
           "minus: variables");
+    // operands of different orders: the larger one holds for the result
+    const Taylm low = Taylm::from_range(0, 1, 1, 2), high = Taylm::from_range(0, 1, 1, 5);
+    check(low.plus(high).max_order() == 5 && high.plus(low).max_order() == 5, "plus: larger order");
     ChecksScope off(false);
     check(close(Taylm::constant(1.0, 1).plus(Taylm::constant(2.0, 1)).bounds()[0], 3.0),
           "plus: valid with checks off");

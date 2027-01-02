@@ -3,9 +3,9 @@
 Transitions, simulate_random of hybrid automata and the Python side of the classes.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       17-December-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Johann Schoepfer, Niklas Kochdumper, Mark Wetzlinger, Maximilian Perschl
@@ -28,6 +28,7 @@ Transitions, simulate_random of hybrid automata and the Python side of the class
 # CORA: hybridDynamics/@parallelHybridAutomaton/mergeInvariants.m
 # CORA: hybridDynamics/@parallelHybridAutomaton/mergeTransitionSets.m
 # CORA: hybridDynamics/@parallelHybridAutomaton/reach.m
+# CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_instantTransition.m
 # CORA: hybridDynamics/@parallelHybridAutomaton/simulate.m
 # CORA: hybridDynamics/@parallelHybridAutomaton/simulateRandom.m
 # CORA: hybridDynamics/@hybridAutomaton/simulateRandom.m
@@ -137,6 +138,19 @@ class Resets(unittest.TestCase):
 class Parallel(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("eigen"))
+
+    def test_instant_transitions_jump_together(self):
+        # x_a := x_b and x_b := x_a without label and guard: both read the states before the jump
+        full, still = S.Polytope.inf(1), D.LinearSys(np.zeros((1, 1)), np.zeros((1, 1)))
+        other = D.LinearReset(np.zeros((1, 1)), np.ones((1, 1)), np.zeros(1))
+        part = [D.HybridAutomaton(n, [D.Location("a", full, [D.Transition(full, other, 1)], still),
+                                      D.Location("b", full, [], still)]) for n in ("A", "B")]
+        P = D.ParallelHybridAutomaton("swap", part, [[D.InputBind(1, 0)], [D.InputBind(0, 0)]])
+        R = P.reach(S.Zonotope(np.array([1.0, 2.0]), 0.1 * np.eye(2)), t_final=1.0, time_step=0.5,
+                    start_locations=[0, 0], guard_intersect="zono_girard")
+        self.assertEqual(len(R.branches), 2)
+        end = R.branches[-1].time_point[-1].interval()
+        np.testing.assert_allclose(end.inf, [1.9, 0.9])
 
     def test_product(self):
         P = thermostats()

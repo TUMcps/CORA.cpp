@@ -656,13 +656,17 @@ auto aux_hybrid_automaton_best_initial_location(const HybridAutomaton &HA, const
 
 /// HybridAutomaton `identify` for Python.
 auto aux_hybrid_automaton_identify(const Trajectory &T, int max_locations, double threshold,
-                                   double jump_factor, int window, int replicates, int seed) {
+                                   double jump_factor, int window, int replicates, int seed,
+                                   const std::string &surfaces, double min_gini, int depth) {
     return HybridAutomaton::identify(T, alg::HybridIdentify{.max_locations = max_locations,
                                                             .threshold = threshold,
                                                             .jump_factor = jump_factor,
                                                             .window = window,
                                                             .replicates = replicates,
-                                                            .seed = seed});
+                                                            .seed = seed,
+                                                            .surfaces = surfaces,
+                                                            .min_gini = min_gini,
+                                                            .depth = depth});
 }
 
 
@@ -886,7 +890,8 @@ void bind_hybrid(py::module_ &m) {
         .def_static("identify", &aux_hybrid_automaton_identify, py::arg("trajectories"),
                     py::arg("max_locations") = 10, py::arg("threshold") = 0.1,
                     py::arg("jump_factor") = 10.0, py::arg("window") = 0,
-                    py::arg("replicates") = 10, py::arg("seed") = 0,
+                    py::arg("replicates") = 10, py::arg("seed") = 0, py::arg("surfaces") = "exits",
+                    py::arg("min_gini") = 0.1, py::arg("depth") = 6,
                     docs::HybridAutomaton_identify_Trajectory_HybridIdentify)
         .def("simulate_random", &aux_hybrid_automaton_simulate_random, py::arg("initial_set"),
              py::arg("t_final"), py::arg("num_samples"), py::arg("rng"),

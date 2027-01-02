@@ -1,11 +1,13 @@
 // stl_expr_to_string - the text of an expression
 //
-// Variables by name, numbers as MATLAB's num2str writes them (integers plainly, else at least five
-// significant digits), sums and differences as "a + b" and "a - b", products as "a*b" and powers as
-// "a^k". A sum or difference is bracketed as the operand of a product, as the right operand of a
-// difference and as the base of a power, a product as the base of a power, and a negative number as
-// the right operand of a difference or product, so that the text reads as the expression is built
-// ("x1 - (x2 - x3)", "(x2 + x3)*x1"). MATLAB CORA writes none of these brackets.
+// Variables by name, integers plainly and other numbers with the fewest digits that read back as
+// the number (formulas are told apart by their texts, so 0.2000001 must not read as 0.2; MATLAB
+// CORA rounds to five digits), sums and differences as "a + b" and "a - b", products as "a*b" and
+// powers as "a^k". A sum or difference is bracketed as the operand of a product, as the right
+// operand of a difference and as the base of a power, a product as the base of a power, and a
+// negative number as the right operand of a difference or product, so that the text reads as the
+// expression is built ("x1 - (x2 - x3)", "(x2 + x3)*x1"). MATLAB CORA writes none of these
+// brackets.
 //
 // Syntax:
 //           text = e.to_string();
@@ -19,9 +21,9 @@
 //
 // See also: stl.h, to_string
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       24-November-2026
-// Last update:   08-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -31,7 +33,7 @@
 #include "cora/global/error.h"
 #include "cora/specification/stl.h"
 
-#include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -42,8 +44,8 @@ namespace cora::specification {
 
 namespace {
 
-/// MATLAB's num2str of a scalar: integers plainly, else at least 5 significant digits.
-std::string aux_num2str(double x) {
+/// The shortest text that reads back as the number: comparisons are told apart by their texts.
+std::string aux_number(double x) {
     if (std::isnan(x)) {
         return "NaN";
     }
@@ -55,10 +57,7 @@ std::string aux_num2str(double x) {
         std::snprintf(buf, sizeof buf, "%.0f", x == 0 ? 0.0 : x);
         return buf;
     }
-    const int digits =
-        std::min(16, std::max(static_cast<int>(std::floor(std::log10(std::fabs(x)))) + 5, 5));
-    std::snprintf(buf, sizeof buf, "%.*g", digits, x);
-    return buf;
+    return {buf, std::to_chars(buf, buf + sizeof buf, x).ptr};
 }
 
 /// The text of an operand, in brackets if `bracket` holds.
@@ -93,7 +92,7 @@ std::string StlExpr::to_string() const {
     case StlExprKind::variable:
         return name();
     case StlExprKind::number:
-        return aux_num2str(value());
+        return aux_number(value());
     case StlExprKind::add:
         return left().to_string() + " + " + right().to_string();
     case StlExprKind::sub:

@@ -93,8 +93,12 @@ struct Falsification {
     /// The initial state c + G b of the counterexample, rounded: in a box it lies in the set, in
     /// another zonotope it may lie ulps outside of it.
     Tensor x0;
-    /// The time at which the counterexample violates the specification.
+    /// The time at which the counterexample violates the specification; of "stl_kochdumper" the
+    /// end of the run that violates the formula.
     double time;
+    /// The input of the run, piecewise constant: one row (m) per step of VerifyResult::time_step
+    /// ("stl_kochdumper"); none: no input.
+    std::optional<Tensor> input = std::nullopt;
 };
 
 /// The loop of verify that decided.

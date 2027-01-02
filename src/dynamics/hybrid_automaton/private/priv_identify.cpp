@@ -852,6 +852,11 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
 
 // The Automaton -----------------------------------------------------------------------------------
 
+std::vector<int64_t> priv_filled_labels(const HybridData &d, const std::vector<int64_t> &labels) {
+    // 1. the nearest label of the run
+    return aux_filled(d, labels);
+}
+
 /// The automaton of the clusters: one location per cluster with its affine flow; an exit surface
 /// (a hyperplane) per observed switch or jump between two locations, which bounds the invariant of
 /// the source and is the guard; the reset the identity, or for a jump the affine map fit to it.

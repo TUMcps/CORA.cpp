@@ -4,9 +4,9 @@ Models of intervals and zonotopes, the arithmetic, the elementary functions, quo
 accessors and the bounding methods.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       11-November-2026
-# Last update:   15-December-2026
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -21,6 +21,10 @@ accessors and the bounding methods.
 # CORA: contSet/@taylm/mtimes.m
 # CORA: contSet/@taylm/power.m
 # CORA: contSet/@taylm/mpower.m
+# CORA: contSet/@taylm/private/priv_compress.m
+# CORA: contSet/@taylm/private/priv_mergeProperties.m
+# CORA: contSet/@taylm/private/priv_inverse.m
+# CORA: contSet/@taylm/private/priv_minverse.m
 # CORA: contSet/@taylm/interval.m
 # CORA: contSet/@taylm/sin.m
 # CORA: contSet/@taylm/cos.m
@@ -83,14 +87,22 @@ class Models(unittest.TestCase):
         self.assertLessEqual(sq.bounds()[0], 1.0 + 1e-12)
         self.assertEqual((x[0] ** 0).bounds(), (1.0, 1.0))
         self.assertEqual(x[0].interval().inf[0], 1.0)
+        # negative and half-integer powers, and the quotient of matrices
+        four = cora.sets.Taylm.constant(4.0, 2)
+        self.assertEqual((four ** -1).bounds(), (0.25, 0.25))
+        self.assertEqual(four.power(1.5).bounds(), (8.0, 8.0))
+        one, zero = cora.sets.Taylm.constant(1.0, 2), cora.sets.Taylm.constant(0.0, 2)
+        q = cora.sets.Taylm.mrdivide([[four, one]], [[one * 2.0, zero], [zero, four]])
+        self.assertAlmostEqual(q[0][0].bounds()[0], 2.0)
+        self.assertAlmostEqual(q[0][1].bounds()[1], 0.25)
 
     # an expression on models, and the errors
     def test_evaluate_and_errors(self):
         x, y = cora.tensor.Expr.var(0), cora.tensor.Expr.var(1)
         g = cora.sets.Taylm.evaluate((x - 1.0) ** 2 + y ** 2, models())
         self.assertGreaterEqual(g.bounds()[1], 8.0 - 1e-12)
-        with self.assertRaises(cora.errors.WrongValue):
-            models()[0].power(-1)
+        with self.assertRaises(cora.errors.NotSupported):
+            models()[0].power(0.25)
         with self.assertRaises(cora.errors.DimensionMismatch):
             models()[0].plus(cora.sets.Taylm.constant(1.0, 5))
 

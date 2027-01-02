@@ -16,6 +16,10 @@
 //           window - the points of a local model; 0: 2 (n + 1 + m) + 1; >= 0; default: 0
 //           replicates - the k-means replicates; >= 1; default: 10
 //           seed - the seed of k-means; default: 0
+//           surfaces - "exits" (default) or "decision_tree" [1, Sec. 3.2]
+//           min_gini - "decision_tree": the Gini index below which a node grows no further; in
+//             [0, 1]; default: 0.1
+//           depth - "decision_tree": the most hyperplanes above a leaf; >= 1; default: 6
 //
 // See also: hybrid_automaton.h, dmd.h
 //
@@ -25,13 +29,14 @@
 //    [2] D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
 //        pp. 1027-1035.
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@hybridAutomaton/identify.m
+// CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTreeLearning.m
 
 #pragma once
 
@@ -40,6 +45,7 @@
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
 
+#include <string>
 #include <tuple>
 
 namespace cora::dynamics::alg {
@@ -53,6 +59,11 @@ struct HybridIdentify {
     int window = 0;          ///< the points of a local model; 0: 2 (n + 1 + m) + 1
     int replicates = 10;     ///< the k-means replicates
     int seed = 0;            ///< the seed of k-means
+    /// "exits": a hyperplane per observed switch or jump out of a location; "decision_tree": a
+    /// tree of hyperplanes whose leaves are the locations.
+    std::string surfaces = "exits";
+    double min_gini = 0.1; ///< "decision_tree": a purer node grows no further
+    int depth = 6;         ///< "decision_tree": the most hyperplanes on the way to a leaf
 
     /// The name of the algorithm, "clustering".
     static constexpr const char *name = "clustering";
@@ -71,7 +82,9 @@ struct HybridIdentify {
                   options::at_least(1.0).but({.min_open = true})),
             field("window", &HybridIdentify::window, options::at_least(0)),
             field("replicates", &HybridIdentify::replicates, options::at_least(1)),
-            field("seed", &HybridIdentify::seed));
+            field("seed", &HybridIdentify::seed), field("surfaces", &HybridIdentify::surfaces),
+            field("min_gini", &HybridIdentify::min_gini, options::range(0.0, 1.0)),
+            field("depth", &HybridIdentify::depth, options::at_least(1)));
     }
 };
 

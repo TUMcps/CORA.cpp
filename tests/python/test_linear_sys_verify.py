@@ -3,13 +3,14 @@
 and Falsification (the algorithms themselves are tested in C++).
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       02-November-2026
-# Last update:   22-December-2026
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Tobias Ladner
 # CORA: contDynamics/@linearSys/verify.m
+# CORA: contDynamics/@linearSys/private/priv_verifySTL_kochdumper.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -93,6 +94,39 @@ class Verify(unittest.TestCase):
         # verify needs the specifications
         with self.assertRaisesRegex(ValueError, "specs"):
             self.sys.verify(**self.problem)
+
+
+class VerifyStl(unittest.TestCase):
+    # x' = u, x(0) = 0, |u| <= 1 up to t = 1, against temporal logic
+    def setUp(self):
+        self.sys = cora.dynamics.LinearSys(np.array([[0.0]]), np.array([[1.0]]))
+        self.problem = dict(initial_set=cora.sets.Zonotope(np.array([0.0]), np.zeros((0, 1))),
+                            input_set=cora.sets.Zonotope(np.array([0.0]), np.array([[1.0]])), t_final=1.0)
+        self.x = cora.specification.StlExpr.variables("x", 1)
+
+    def verify(self, phi, **options):
+        specs = [cora.specification.Specification.logic(phi)]
+        return self.sys.verify(**self.problem, specs=specs, alg="stl_kochdumper", **options)
+
+    def test_verified_and_falsified(self):
+        window = cora.specification.StlInterval(0, 1)
+        res = self.verify((self.x[0] < 1.5).globally(window))
+        self.assertTrue(res.verified)
+        self.assertIsNone(res.falsification)
+        res = self.verify((self.x[0] > 0.5).finally_(window))
+        self.assertFalse(res.verified)
+        # the run with the input stays below: one row per step
+        self.assertEqual(res.falsification.input.shape, (res.num_steps, 1))
+        self.assertLessEqual(np.cumsum(res.falsification.input[:, 0] * res.time_step).max(), 0.5)
+
+    def test_options_and_refusals(self):
+        window = cora.specification.StlInterval(0, 1)
+        res = self.verify((self.x[0] < 1.0).globally(window), max_steps=8)
+        self.assertFalse(res.verified)
+        self.assertIsNone(res.falsification)
+        with self.assertRaises(cora.errors.NotSupported):
+            windowed = (self.x[0] < 2.0).globally(window)
+            self.sys.verify(**self.problem, specs=[cora.specification.Specification.logic(windowed)])
 
 
 if __name__ == "__main__":

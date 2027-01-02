@@ -123,7 +123,7 @@ class MapsAndSums(unittest.TestCase):
         self.assertTrue(all(Z.generators.shape[0] <= 4 for Z in reduced.zonotopes))
         self.assertTrue(np.all(reduced.contains(x0)))
         with self.assertRaises(cora.errors.NotSupported):
-            big.reduce(1, "sadraddini")
+            big.reduce(1, "adaptive-penven")
         W = zonotope([3.0, 3.0], [[1.0, 1.0]])
         replaced = zB.replace(1, W)
         np.testing.assert_array_equal(replaced.zonotopes[1].center, [3.0, 3.0])
@@ -155,6 +155,7 @@ class Parallelotopes(unittest.TestCase):
             np.testing.assert_allclose(Z.interval().sup, [2.0, 1.0], atol=1e-12)
         with self.assertRaises(cora.errors.WrongValue):
             bundle.reduce_combined("girard")
+        self.assertEqual(bundle.reduce_combined("volume", 4, 3).generators.shape[0], 2)
 
 
 class QueriesAndSampling(unittest.TestCase):

@@ -168,6 +168,10 @@ void priv_check_handle_ids(const PolyZonotope &S, const std::vector<int64_t> &va
 double priv_support_bound(const PolyZonotope &S, const Tensor &d, const std::string &bound_method,
                           int splits = 8);
 
+/// An upper bound of max d'x over the set by a convex quadratic program of the quadratic terms
+/// (priv_quadratic_bound.cpp).
+double priv_quadratic_bound(const PolyZonotope &S, const Tensor &d);
+
 /// Raises Error::wrong_value unless the method is in the table of the upper bounds.
 void priv_check_bound_method(const std::string &method);
 

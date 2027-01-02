@@ -122,6 +122,9 @@ auto aux_con_intersect(const ConZonotope &Z, const ConZonotope &Z2, const py::ob
 /// ConZonotope `contains` for Python.
 py::object aux_contains(const ConZonotope &Z, const py::object &S, const std::string &method,
                         Tol tol) {
+    if (py::isinstance<ConZonotope>(S)) {
+        return py::bool_(Z.contains(py::cast<ConZonotope>(S), method, tol));
+    }
     if (py::isinstance<Zonotope>(S)) {
         return py::bool_(Z.contains(py::cast<Zonotope>(S), method, tol));
     }

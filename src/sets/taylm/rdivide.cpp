@@ -28,14 +28,15 @@
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Dmitry Grebenyuk
 // CORA: contSet/@taylm/rdivide.m
 // CORA: contSet/@taylm/mrdivide.m
+// CORA: contSet/@taylm/private/priv_inverse.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

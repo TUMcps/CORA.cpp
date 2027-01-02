@@ -72,6 +72,8 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/taylm/setName` | names the variable of a model: the variables of a Taylm are positions (`Expr::var(i)` in `get_syms`), not names |
 | `contSet/taylm/subsasgn` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
 | `contSet/taylm/subsref` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
+| `contSet/taylm/priv_hashFunction` | part of CORA's matrix of monomials (the degree as a first column, for sorting): the terms of a Taylm are a map from the exponents to the coefficients |
+| `contSet/taylm/priv_rescale_dim` | matches the variables of two models by their names and joins the exponent matrices: the variables of a Taylm are positions (see `setName`), and models over different numbers of variables are refused (`dimension_mismatch`); `from_zonotope_and_box` builds state and input over the same variables |
 | `contDynamics/linParamSys/preReach` | dead code: it calls `priv_mappingMatrix` without its third argument and always fails, and nothing calls it; `init_reach` computes the mappings of the step |
 | `contDynamics/linParamSys/postReach` | dead code: it reads what `preReach` stores, which always fails, and nothing calls it; `post` is the step |
 | `contSet/zoo/subsasgn` | MATLAB indexing into the `zoo` object array: a vector of zoos is a `std::vector<Zoo>` (a Python list) |
@@ -172,6 +174,8 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contDynamics/contDynamics/isequal` | the base method compares only the name and the numbers of states, inputs and outputs: each class of CORA.cpp compares all its fields (`LinearSys::isequal`) |
 | `contDynamics/contDynamics/symVariables` | builds the MATLAB symbolic vectors `x`, `u`, `y`, `o`, `p` of the Symbolic Math Toolbox: the variables of an `Expr` are positions (`Expr::var(i)`), with no names |
 | `contDynamics/contDynamics/priv_checkTensorRecomputation` | decides whether the generated MATLAB files of the derivatives in the models folder must be written again: CORA.cpp derives the expressions in memory and writes no files |
+| `contDynamics/nonlinDASys/priv_linError` | called nowhere: `linReach` of `nonlinDASys` takes `priv_linError_mixed_noInt` (its call is a comment) |
+| `contDynamics/contDynamics/priv_reportReachError` | MATLAB plumbing: prints a message and returns the sets computed so far; CORA.cpp raises `Error::reach_set_explosion`, and the steps of an algorithm (`alg.start`) give the sets before the step that fails |
 | `contDynamics/contDynamics/priv_linError` | called nowhere in CORA (dead code): the linearization error of `linReach` is `priv_abstrerr_lin` |
 | `contDynamics/linearSys/full` | a storage conversion: a LinearSys holds A dense or as a SparseMatrix from its construction (the constructor of the other form), and B and C are dense tensors, so no operation converts the matrices |
 | `contDynamics/linearSys/sparse` | a storage conversion: see `contDynamics/linearSys/full`; build the system from a SparseMatrix to get a sparse A |

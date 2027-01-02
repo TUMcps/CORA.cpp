@@ -20,12 +20,13 @@
 
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization_split.h"
 
 #include <variant>
 
 namespace cora::dynamics::alg {
 /// The algorithms of NonlinearSys::reach; the first is the default.
-using NonlinearReach = std::variant<Linearization, LinearizationAdaptive>;
+using NonlinearReach = std::variant<Linearization, LinearizationAdaptive, LinearizationSplit>;
 
 } // namespace cora::dynamics::alg
 

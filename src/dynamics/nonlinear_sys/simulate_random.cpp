@@ -42,9 +42,9 @@
 //
 // See also: simulate, ContSet::rand_point, random_standard.h, random_gaussian.h, random_rrt.h
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   10-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -54,11 +54,14 @@
 
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/dynamics/dynamics/algorithms/random_falsify.h"
 #include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
 #include "cora/dynamics/dynamics/algorithms/random_rrt.h"
 #include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/falsify.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
@@ -69,6 +72,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
+#include "cora/specification/specification.h"
 #include "dynamics/dynamics/private/priv_simulate_random.h"
 
 #include <cstdint>
@@ -186,6 +190,18 @@ Trajectory aux_run(const NonlinearSys &sys, const ReachProblem<sets::Set> &probl
                    const alg::RandomRrt &alg, int64_t num_samples, int64_t /*m*/, Rng &rng) {
     return priv::priv_random_rrt(problem, alg, num_samples, rng, aux_piece(sys, alg.reach_step),
                                  aux_reach(sys));
+}
+Trajectory aux_run(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomFalsify &alg, int64_t num_samples, int64_t /*m*/, Rng &rng) {
+    const double step =
+        alg.time_step > 0 ? alg.time_step : problem.t_final / (10.0 * double(alg.nr_const_inp));
+    const priv::Falsifier falsifier = [&](const FalsifyProblem &search,
+                                          const specification::Specification &spec) {
+        return falsify(sys, search, {spec}, {.n_const_inp = alg.nr_const_inp, .time_step = step})
+            .run;
+    };
+    return priv::priv_random_falsify(problem, alg, num_samples, rng, sys.output_dim(), falsifier,
+                                     aux_piece(sys, step));
 }
 
 } // namespace

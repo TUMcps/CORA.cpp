@@ -193,7 +193,7 @@ class ConZonotope(unittest.TestCase):
         # an unknown method, unsupported methods and a wrong dimension
         with self.assertRaises(cora.errors.NoSpecificAlg):
             S.contains(np.array([0.5, 0.5]), method="nothing")
-        for method in ("approx", "exact:polymax", "sampling"):
+        for method in ("approx:st", "exact:polymax", "sampling"):
             with self.assertRaises(cora.errors.NotSupported):
                 S.contains(np.array([0.5, 0.5]), method=method)
         with self.assertRaises(cora.errors.DimensionMismatch):
@@ -235,6 +235,15 @@ class ConZonotope(unittest.TestCase):
             cZ.intersect_strip(C, phi, y, "nothing")
         with self.assertRaises(cora.errors.DimensionMismatch):
             cZ.intersect_strip(np.array([[1.0]]), phi, y)
+
+    def test_contains_sets_by_approx(self):
+        # the cut set in the square, not the square in it
+        cz = cora.sets.ConZonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]],
+                                   np.array([[1.0, 1.0, 1.0]]), [0.0])
+        square = cora.sets.ConZonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 2.0]])
+        for method in ("exact", "approx"):
+            self.assertTrue(square.contains(cz, method))
+            self.assertFalse(cz.contains(square, method))
 
     def test_approximate_bounds(self):
         c = np.zeros((1, 2))
@@ -308,7 +317,7 @@ class ConZonotope(unittest.TestCase):
         np.testing.assert_array_equal(r.A, [[0.0, 3.0]])
         np.testing.assert_array_equal(many.reduce(1, "girard").generators, r.generators)
         with self.assertRaises(cora.errors.NotSupported):
-            many.reduce(1, "sadraddini")
+            many.reduce(1, "adaptive-penven")
         with self.assertRaises(cora.errors.WrongValue):
             many.reduce(0)
         # reduce keeps the dimension

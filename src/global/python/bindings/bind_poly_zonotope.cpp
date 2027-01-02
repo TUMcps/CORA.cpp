@@ -11,7 +11,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/methods.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
@@ -79,16 +78,6 @@ auto aux_E(const PolyZonotope &P) {
         }
     }
     return out;
-}
-
-/// PolyZonotope `compact` for Python.
-auto aux_compact(const PolyZonotope &P, const std::optional<std::string> &method, Tol) {
-    if (method && *method != "all") {
-        CORA_FAIL(Error::no_specific_alg, "a polynomial zonotope has the "
-                                          "method 'all' only, got '" +
-                                              *method + "'");
-    }
-    return P.compact();
 }
 
 /// PolyZonotope `cubic_map` for Python.
@@ -336,8 +325,8 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("approx_volume_ratio", &PolyZonotope::approx_volume_ratio,
              py::arg("method") = "interval", docs::PolyZonotope_approx_volume_ratio)
         .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::PolyZonotope_cart_prod_Zonotope)
-        .def("compact", &aux_compact, py::arg("method") = py::none(), py::arg("tol") = py::none(),
-             docs::PolyZonotope_compact)
+        .def("compact", &PolyZonotope::compact, py::arg("method") = py::none(),
+             py::arg("tol") = py::none(), docs::PolyZonotope_compact)
         .def("compact_gens", &PolyZonotope::compact_gens, docs::PolyZonotope_compact_gens)
         .def("convex_hull", py::overload_cast<>(&PolyZonotope::convex_hull, py::const_),
              docs::PolyZonotope_convex_hull_none)
@@ -424,7 +413,14 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("resolve", &aux_resolve, py::arg("x"), py::arg("id") = py::none(),
              docs::PolyZonotope_resolve)
         .def("restore_id", &PolyZonotope::restore_id, py::arg("id"), docs::PolyZonotope_restore_id)
-        .def("restructure", &PolyZonotope::restructure, docs::PolyZonotope_restructure)
+        .def("restructure", py::overload_cast<>(&PolyZonotope::restructure, py::const_),
+             docs::PolyZonotope_restructure_none)
+        .def("restructure",
+             py::overload_cast<const std::string &, double, double>(&PolyZonotope::restructure,
+                                                                    py::const_),
+             py::arg("method"), py::arg("order"),
+             py::arg("gen_order") = std::numeric_limits<double>::infinity(),
+             docs::PolyZonotope_restructure_string_double_double)
         .def("rm_id", &PolyZonotope::rm_id, py::arg("id"), docs::PolyZonotope_rm_id)
         .def("split", &aux_split, py::arg("dim") = py::none(), docs::PolyZonotope_split_int64t)
         .def("split_dep_factor", &PolyZonotope::split_dep_factor, py::arg("id"),

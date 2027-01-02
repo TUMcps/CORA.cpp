@@ -45,6 +45,7 @@
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@nonlinDASys/linReach.m
 // CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_thirdOrder.m
 // CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
 // CORA.cpp: coracpp/nonlinDASys/reach
 // CORALean: ContDynamics/NonlinDASys/Operations/LinReachLoopFloat.lean
@@ -55,8 +56,10 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -77,6 +80,7 @@
 #include <vector>
 
 using namespace cora::sets;
+using cora::tensor::Expr;
 
 namespace cora::dynamics {
 
@@ -413,6 +417,38 @@ void aux_check_limit(const Tensor &bound, const std::vector<double> &limit) {
 
 // The step ----------------------------------------------------------------------------------------
 
+/// The system x' = f(x, y, u) - M g(x, y, u), y = y* - S (x - x*) + w, with the inputs (w, u): the
+/// states of the pulled model as a nonlinear system, which has the third derivatives.
+NonlinearSys aux_states_system(const Pulled &f) {
+    const std::size_t n = f.n, p = f.p, m = f.m;
+    const std::vector<Expr> &F = f.sys->expressions();
+    // the field of the states from x and (w, u)
+    const auto field = [&](const std::vector<Expr> &x, const std::vector<Expr> &v) {
+        std::vector<Expr> values = x;
+        for (std::size_t i = 0; i < p; ++i) {
+            Expr y = Expr(f.zs[n + i]) + v[i];
+            for (std::size_t j = 0; j < n; ++j) {
+                // T holds -S below the states
+                y = y + Expr(f.T(n + i, j)) * (x[j] - Expr(f.zs[j]));
+            }
+            values.push_back(y);
+        }
+        values.insert(values.end(), v.begin() + std::ptrdiff_t(p), v.end());
+        const std::vector<Expr> full = tensor::substitute(F, values);
+        std::vector<Expr> out;
+        for (std::size_t i = 0; i < n; ++i) {
+            Expr row = full[i];
+            for (std::size_t j = 0; j < p; ++j) {
+                // L holds -M beside the unit rows of x
+                row = row + Expr(f.L(i, n + j)) * full[n + j];
+            }
+            out.push_back(row);
+        }
+        return out;
+    };
+    return {field, int64_t(n), int64_t(p + m)};
+}
+
 /// The sets of the step of the states alone and the accepted bound of their abstraction error.
 struct StateStep {
     Zonotope Rti, Rtp;
@@ -428,6 +464,18 @@ StateStep aux_states(const Pulled &f, const Vec &a, const std::optional<Zonotope
     const Box Wb{aux_negated(a), a};
     Zonotope Wz = priv_box_zonotope(like, Wb);
     const Zonotope V = U ? Wz.cart_prod(*U) : Wz;
+    // tensor_order 3: the step of the nonlinear system of the states, by its third derivatives
+    if (alg.tensor_order == 3) {
+        const alg::Linearization lin{.time_step = alg.time_step,
+                                     .taylor_terms = std::max(2, alg.taylor_terms),
+                                     .zonotope_order = alg.zonotope_order,
+                                     .tensor_order = 3,
+                                     .error_order = alg.error_order,
+                                     .intermediate_order = alg.intermediate_order};
+        const NonlinearStep s =
+            priv_lin_reach(aux_states_system(f), R, priv_column(like, error), V, lin);
+        return {s.time_interval, s.time_point, s.error.data()};
+    }
     const Vec uc = V.center().data();
     // the linearization at (x*, (0, u_c))
     const auto [Jx, Ju] = f.jacobians(Vec(uc.begin() + std::ptrdiff_t(p), uc.end()));

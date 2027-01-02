@@ -97,8 +97,14 @@ std::vector<Reduce::BuiltIn> aux_reductions() {
         {"valero", "fast; absorbs the shortest generators in independent ones",
          [](const Zonotope &Z, int order) { return Z.reduce_valero(order); }},
         // the ones that search or solve linear programs
+        {"constOpt",
+         "a parallelotope of small volume around the reduced generators; linear programs",
+         [](const Zonotope &Z, int order) { return Z.reduce_const_opt(order); }},
+        {"sadraddini", "linear programs that move the template of pca; slow",
+         [](const Zonotope &Z, int order) { return Z.reduce_sadraddini(order); }},
         {"scale", "tight; Girard's template scaled by a linear program",
          [](const Zonotope &Z, int order) { return Z.reduce_scale(order); }},
+        // the template for another objective, and the ones of least volume
         {"scaleHausdorff", "tight and slow; as scale, for the least Hausdorff distance",
          [](const Zonotope &Z, int order) { return Z.reduce_scale_hausdorff(order).first; }},
         {"methA", "tight; searches the parallelotope of least volume, up to 4 dimensions",

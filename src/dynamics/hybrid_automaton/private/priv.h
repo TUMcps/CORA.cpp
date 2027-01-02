@@ -111,6 +111,15 @@ struct HybridClusters {
 /// of clusters the least one whose error the next does not improve by more than `threshold`.
 HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdentify &alg);
 
+/// The labels (R K) of the clusters with the points without one given that of the nearest of their
+/// run.
+std::vector<int64_t> priv_filled_labels(const HybridData &d, const std::vector<int64_t> &labels);
+
+/// The automaton of a decision tree of hyperplanes over the clustered points
+/// (priv_identify_tree.cpp).
+HybridAutomaton priv_hybrid_tree_automaton(const HybridData &d, const HybridClusters &c,
+                                           const alg::HybridIdentify &alg);
+
 /// The automaton of the clusters: one location per cluster with its affine flow; an exit surface
 /// (a hyperplane) per observed switch or jump between two locations, which bounds the invariant of
 /// the source and is the guard; the reset the identity, or for a jump the affine map fit to it.

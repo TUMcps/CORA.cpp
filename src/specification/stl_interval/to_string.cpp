@@ -1,7 +1,8 @@
 // to_string - the text of a time interval
 //
 // The bounds in brackets, a square bracket for a closed end and a round one for an open end, as
-// "[0, 2)"; the empty interval is "{}". The operator << of a stream writes the same text.
+// "[0, 2)"; the empty interval is "{}". A bound has the fewest digits that read back as the
+// number. The operator << of a stream writes the same text.
 //
 // Syntax:
 //           text = I.to_string();
@@ -15,9 +16,9 @@
 //
 // See also: stl_interval.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -28,11 +29,22 @@
 #include "cora/global/settings.h"
 #include "cora/specification/stl_interval.h"
 
-#include <ostream>
-#include <sstream>
+#include <charconv>
 #include <string>
 
 namespace cora::specification {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The shortest text that reads back as the number: windows are told apart by their texts.
+std::string aux_number(double x) {
+    char buf[64];
+    return {buf, std::to_chars(buf, buf + sizeof buf, x).ptr};
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,12 +57,8 @@ std::string StlInterval::to_string() const {
     if (empty_) {
         return "{}";
     }
-    // 2. a stream
-    std::ostringstream os;
-    // 3. bounds with brackets for closed or open ends
-    os << (lc_ ? '[' : '(') << lower_ << ", " << upper_ << (rc_ ? ']' : ')');
-    // 4. the text
-    return os.str();
+    // 2. bounds with brackets for closed or open ends
+    return (lc_ ? "[" : "(") + aux_number(lower_) + ", " + aux_number(upper_) + (rc_ ? "]" : ")");
 }
 
 } // namespace cora::specification

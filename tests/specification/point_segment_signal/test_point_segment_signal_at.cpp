@@ -1,8 +1,8 @@
 // test_point_segment_signal_at - the value of a logic signal at a time
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -10,6 +10,8 @@
 // CORA: specification/signals/fourValuedSignal.m:at
 // PROPERTY: specification/signals/kleeneSignal.m:at
 // PROPERTY: specification/signals/fourValuedSignal.m:at
+// CORA: specification/signals/@pointSegmentSignal/private/priv_atIdx.m
+// PROPERTY: specification/signals/@pointSegmentSignal/private/priv_atIdx.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

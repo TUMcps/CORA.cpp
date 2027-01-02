@@ -26,6 +26,7 @@
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h"
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_support_function.h"
 #include "cora/dynamics/linear_sys/algorithms/reach_avoid_zonotope.h"
+#include "cora/dynamics/linear_sys/algorithms/stl_kochdumper.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/options_by_name.h"
 #include "cora/specification/specification.h"
@@ -47,6 +48,8 @@ void register_linear_sys_verify() {
     register_algorithm<alg::ReachAvoidZonotope>(&LinearSys::verify, "reach_avoid_zonotope");
     // 3. reach_avoid_krylov
     register_algorithm<alg::ReachAvoidKrylov>(&LinearSys::verify, "reach_avoid_krylov");
+    // 4. stl_kochdumper, for logic specifications
+    register_algorithm<alg::StlKochdumper>(&LinearSys::verify, "stl_kochdumper");
 }
 
 } // namespace cora::dynamics::detail

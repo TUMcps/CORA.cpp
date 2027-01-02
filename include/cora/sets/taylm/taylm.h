@@ -225,6 +225,11 @@ class Taylm {
     /// The natural logarithm, an enclosure; the range of the model is positive.
     Taylm log() const;
 
+    /// The quotient A B^-1 of the rows of a matrix of models by those of a square one over the
+    /// same variables (a 1 by 1 divisor divides every entry), an enclosure.
+    static std::vector<std::vector<Taylm>> mrdivide(const std::vector<std::vector<Taylm>> &A,
+                                                    const std::vector<std::vector<Taylm>> &B);
+
     /// The sum with a model of the same variables.
     Taylm plus(const Taylm &S) const;
 
@@ -240,8 +245,13 @@ class Taylm {
     /// The negated model.
     Taylm uminus() const;
 
-    /// The n-th power for an integer n >= 0, by repeated products.
+    /// The n-th power for an integer n, by repeated products; a negative one is that of 1 / T,
+    /// whose range excludes 0.
     Taylm power(int n) const;
+
+    /// The power of a multiple of 1/2: an integer as power(int), else that of sqrt(T) (the range
+    /// is positive); Error::not_supported for another exponent.
+    Taylm power(double exponent) const;
 
     /// The product of models of the same variables, from the first to the last.
     static Taylm prod(const std::vector<Taylm> &T);

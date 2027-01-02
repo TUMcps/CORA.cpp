@@ -21,6 +21,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_falsify.h"
 #include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
 #include "cora/dynamics/dynamics/algorithms/random_rrt.h"
 #include "cora/dynamics/dynamics/algorithms/random_standard.h"
@@ -49,6 +50,8 @@ void register_nonlinear_sys_simulate_random() {
     register_algorithm<alg::RandomStandard>(&NonlinearSys::simulate_random, "standard");
     register_algorithm<alg::RandomGaussian>(&NonlinearSys::simulate_random, "gaussian");
     register_algorithm<alg::RandomRrt>(&NonlinearSys::simulate_random, "rrt");
+    // 3. the extreme trajectories
+    register_algorithm<alg::RandomFalsify>(&NonlinearSys::simulate_random, "falsify");
 }
 
 } // namespace cora::dynamics::detail

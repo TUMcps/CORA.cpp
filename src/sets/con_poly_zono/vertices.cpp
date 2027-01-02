@@ -1,10 +1,12 @@
 // vertices - an outline around a constrained polynomial zonotope (an enclosure)
 //
-// In the plane the outer outline (priv_union_outline) of the union of the zonotopes of the pieces
-// of priv_constrained_plane_pieces: the set split four times along its longest generators, the
-// pieces that cannot hold dropped; counter-clockwise, non-convex where the set is, several regions
-// separated by a NaN row. In any other dimension the vertices of the zonotope zonotope(). The
-// points need not lie on the boundary, and a set whose pieces all drop gives none (p = 0).
+// In the plane the factors that a constraint determines are fixed first
+// (priv_analytical_elimination). Then the outer outline (priv_union_outline) of the union of the
+// zonotopes of the pieces of priv_constrained_plane_pieces: each set split four times along its
+// longest generators, the pieces that cannot hold dropped; counter-clockwise, non-convex where the
+// set is, several regions separated by a NaN row. In any other dimension the vertices of the
+// zonotope zonotope(). The points need not lie on the boundary, and a set whose pieces all drop
+// gives none (p = 0).
 //
 // Syntax:
 //           V = cPZ.vertices();
@@ -19,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   10-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -33,7 +35,25 @@
 #include "sets/con_poly_zono/private/priv.h"
 #include "sets/cont_set/private/priv_union_outline.h"
 
+#include <vector>
+
 namespace cora::sets {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The vertices of the pieces of every set that the determined factors leave.
+std::vector<Tensor> aux_pieces(const ConPolyZono &set) {
+    std::vector<Tensor> pieces;
+    for (const ConPolyZono &S : priv_analytical_elimination(set)) {
+        const std::vector<Tensor> of_set = priv_constrained_plane_pieces(S);
+        pieces.insert(pieces.end(), of_set.begin(), of_set.end());
+    }
+    return pieces;
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,8 +63,10 @@ Tensor ConPolyZono::vertices_impl() const {
     if (dim() != 2) {
         return zonotope().vertices();
     }
-    // 2. the outline of the zonotopes of the pieces, counter-clockwise
-    return priv_union_outline(priv_constrained_plane_pieces(*this), poly_.center());
+    // 2. the pieces of each set that the determined factors leave
+    const std::vector<Tensor> pieces = aux_pieces(*this);
+    // 3. their outline, counter-clockwise
+    return priv_union_outline(pieces, poly_.center());
 }
 
 } // namespace cora::sets

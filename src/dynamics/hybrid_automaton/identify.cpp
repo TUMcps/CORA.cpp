@@ -9,6 +9,9 @@
 // location and is the guard of the transition; a jump gets the affine reset fit to it, a switch the
 // identity.
 //
+// With alg.surfaces = "decision_tree" the state space is divided by a tree of hyperplanes instead
+// [1, Sec. 3.2], its leaves the locations (private/priv_identify_tree.cpp).
+//
 // Raises Error::wrong_value if the trajectories have no states or fewer than three time points, or
 // an option is out of range.
 //
@@ -35,9 +38,9 @@
 //    [1] N. Kochdumper et al. "Robust identification of hybrid automata from noisy data", HSCC
 //        2025.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -55,6 +58,7 @@
 #include "cora/global/error.h"
 
 #include <string>
+#include <type_traits>
 
 namespace cora::dynamics {
 
@@ -67,6 +71,12 @@ namespace {
 template <class Alg>
 void aux_check_inputs(const Trajectory &trajectories, const Alg &alg) {
     validate_options(alg);
+    if constexpr (std::is_same_v<Alg, alg::HybridIdentify>) {
+        if (!(alg.surfaces == "exits" || alg.surfaces == "decision_tree")) {
+            CORA_FAIL(Error::wrong_value,
+                      "surfaces must be 'exits' or 'decision_tree', got '" + alg.surfaces + "'");
+        }
+    }
     if (!(trajectories.x().has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("the trajectories need the states x"));
     }
@@ -93,7 +103,8 @@ HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
     // 2. the clusters of the local models
     const HybridClusters clusters = priv_hybrid_clusters(data, alg);
     // 3. the automaton of the clusters
-    return priv_hybrid_automaton(data, clusters);
+    return alg.surfaces == "decision_tree" ? priv_hybrid_tree_automaton(data, clusters, alg)
+                                           : priv_hybrid_automaton(data, clusters);
 }
 
 

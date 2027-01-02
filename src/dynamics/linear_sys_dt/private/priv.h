@@ -38,6 +38,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <vector>
 
 namespace cora::dynamics {
@@ -272,6 +273,12 @@ sets::Ellipsoid priv_observe_ellipsoid(const std::optional<sets::Set> &S, const 
 
 /// The estimates of the strip-based observers FRad-A, FRad-B, VolMin-B and PRad-A to PRad-D.
 std::vector<sets::Set> priv_observe_strip(const ObserveData &d, const alg::LinearObserve &alg);
+
+/// The estimates of ROPO, parallelotopes.
+std::vector<sets::Set> priv_observe_ropo(const ObserveData &d, const std::string &technique);
+
+/// The smoothed points of Rauch, Tung and Striebel.
+std::vector<sets::Set> priv_observe_rauch_tung_striebel(const ObserveData &d);
 
 /// The estimates of the observers without intersection: FRad-C, PRad-E and Nom-G.
 std::vector<sets::Set> priv_observe_intersection_free(const ObserveData &d,

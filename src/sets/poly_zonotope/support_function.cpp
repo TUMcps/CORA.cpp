@@ -32,9 +32,9 @@
 //
 // See also: zonotope, interval, ellipsoid
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -61,11 +61,14 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The upper bound of the method along one direction.
+/// The upper bound of the method along one direction; "quadProg" is the program of
+/// priv_quadratic_bound.
 std::function<double(const Tensor &)> aux_bound(const PolyZonotope &S, const std::string &method,
                                                 int splits) {
     return [&S, method, splits](const Tensor &d) {
-        return methods::poly_zonotope_support_function().call(method, S, d, splits);
+        return method == "quadProg"
+                   ? priv_quadratic_bound(S, d)
+                   : methods::poly_zonotope_support_function().call(method, S, d, splits);
     };
 }
 
@@ -76,12 +79,13 @@ std::function<double(const Tensor &)> aux_bound(const PolyZonotope &S, const std
 void aux_check_inputs(const PolyZonotope &S, const Tensor &d, const std::string &type,
                       const std::string &method, int splits) {
     priv_check_directions(d, S.dim(), type, splits);
-    if (method == "globOpt" || method == "quadProg") {
-        CORA_FAIL(Error::not_supported, "the method '" + method +
-                                            "' is not supported; use "
-                                            "'interval', 'split', 'bnb', 'bnbAdv' or 'bernstein'");
+    if (method == "globOpt") {
+        CORA_FAIL(Error::not_supported, "the method 'globOpt' is not supported; use 'interval', "
+                                        "'split', 'bnb', 'bnbAdv', 'bernstein' or 'quadProg'");
     }
-    priv_check_bound_method(method);
+    if (method != "quadProg") {
+        priv_check_bound_method(method);
+    }
 }
 
 } // namespace
@@ -112,6 +116,7 @@ Interval PolyZonotope::support_function_range(const Tensor &d, const std::string
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, d, "upper", method, splits);
+        priv_check_bound_method(method);
     }
 
     // 1. both ends by the method

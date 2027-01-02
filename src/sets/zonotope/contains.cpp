@@ -1,28 +1,37 @@
-// contains - whether a zonotope contains a zonotope, an interval, points or matrices
+// contains - whether a zonotope contains a zonotope, an interval, an ellipsoid, points or matrices
 //
-// Without a tolerance a true is a proof, decided exactly (priv_contains_facets): if every generator
-// of Z lies on one axis, by rows; else for "exact:polymax", and for "exact" where Z spans less than
-// 4 dimensions, by its facet normals; a flat Z holds what lies in its affine hull and facets there.
-// A given tol, "exact:venum", "exact" from dimension 4 on and "approx" (the sufficient test [1])
-// are decided in rounded arithmetic by priv_contains_rounded, outside the proof. Not for a batch.
-// A NaN, or an infinite entry other than the end of an interval, is Error::reach_set_explosion.
-// A point is held by the exact tests in the same cases; else by certificates and a linear program.
-// A given tol is a distance in the max norm (outside_reach): p or S is held if it lies that near Z
-// (corners of S, facets of the widened Z, or a slack of "approx"); then nothing is proven. Without
-// one a point left open needs a proof (the exact facets, else a witness in directed rounding), so a
-// boundary point of many facets can read as outside. A matrix zonotope holds stacked points.
+// Without a tolerance a true of the exact tests is a proof (priv_contains_facets): by rows if every
+// generator lies on one axis, else by the facet normals for "exact:polymax" and for "exact" below
+// 4 dimensions. A given tol (a distance in the max norm), "exact:venum", "exact" from dimension 4
+// on and "approx" [1] are decided in rounded arithmetic (priv_contains_rounded), outside the proof.
+// A point is held by the exact tests in the same cases, else by certificates and a linear program;
+// a boundary point of many facets can then read as outside. "sampling*" and "opt" search for a
+// counterexample [3,4]: a false is certain, a true is no proof. An ellipsoid is tested against the
+// facets in rounded arithmetic, or with "approx" by its box. Not for a batch; a NaN or an infinite
+// entry (but the end of an interval) is Error::reach_set_explosion. A matrix zonotope holds stacked
+// points.
 //
 // Syntax:
 //           res = Z.contains(p);
 //           res = Z.contains(p, method);
 //           res = Z.contains(p, method, tol);
+//           res = Z.contains(S);
+//           res = Z.contains(S, method);
 //           res = Z.contains(S, method, tol);
 //           res = Z.contains(I, method, tol);
+//           res = Z.contains(S, method, rng);
+//           res = Z.contains(S, method, rng, max_eval);
+//           res = Z.contains(S, method, rng, max_eval, tol);
+//           res = Z.contains(E, method, rng, max_eval, tol);
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           S - a zonotope of dimension n
 //           I - an interval of dimension n
+//           E - an ellipsoid of dimension n
+//           rng - the random numbers of the searches; optional, default a fresh Rng(kSeed)
+//           max_eval - the most samples of a search; optional, default max(500, 200 * generators
+//             of S), 200 for E
 //           p - points (..., n), one per row; for a matrix zonotope (r, c) or (N, r, c)
 //           method - how containment is decided; optional, default "exact"; any string that
 //             cora::choices("Zonotope.contains", "method") lists, with what each is good for: the
@@ -49,7 +58,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -59,11 +68,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
@@ -87,6 +99,11 @@ namespace cora::sets {
 
 namespace {
 // Sets --------------------------------------------------------------------------------------------
+
+/// Whether the method searches for a counterexample and draws random numbers.
+bool aux_is_search(const std::string &method) {
+    return method == "opt" || method.rfind("sampling", 0) == 0;
+}
 
 /// Whether the zonotope contains the zonotope S: at tol 0 by an exact test, where there is one.
 bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, ContainsRoute route, double tol) {
@@ -165,19 +182,14 @@ bool aux_contains_interval(const Zonotope &Z, const Interval &I, ContainsRoute r
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises for a method that is not known or not supported.
+/// Raises for a method that is not known.
 void aux_require(const std::string &method) {
-    const bool absent = method == "approx:stDual" || method == "opt" || method == "sampling" ||
-                        method == "sampling:primal" || method == "sampling:dual";
-    if (absent) {
-        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
-    }
     if (!methods::zonotope_contains().has(method)) {
         CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
     }
 }
 
-/// Raises for a batch, or for a method that is not known or not supported.
+/// Raises for a batch, or for a method that is not known.
 void aux_check_method(bool batch, const std::string &method) {
     if (batch) {
         CORA_FAIL(Error::not_supported, "a linear program per set: it supports a single "
@@ -185,6 +197,22 @@ void aux_check_method(bool batch, const std::string &method) {
     }
     aux_require(method);
 }
+
+/// Whether the zonotope contains the ellipsoid E: by the support of E along the facets of Z, or
+/// with "approx" by its interval.
+bool aux_contains_ellipsoid(const Zonotope &Z, const Ellipsoid &E, ContainsRoute route,
+                            double tol) {
+    if (E.is_empty()) {
+        return true;
+    }
+    if (route == ContainsRoute::approx) {
+        return aux_contains_interval(Z, E.interval(), route, tol);
+    }
+    return Z.polytope().contains(E, "exact", tol);
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::contains are wrong.
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
@@ -203,6 +231,24 @@ void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c,
     aux_check_method(c.ndim() != 1 || I.inf().ndim() != 1, method);
 }
 
+/// Raises if the inputs of Zonotope::contains are wrong.
+void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Ellipsoid &E,
+                      const std::string &method) {
+    check_tol(tol_arg, c.dtype());
+    if (self.elem_rank() != 1 || E.dim() != self.dim()) {
+        CORA_FAIL(Error::dimension_mismatch, "the ellipsoid must have dimension " +
+                                                 std::to_string(self.dim()) +
+                                                 " of a vector "
+                                                 "zonotope, got " +
+                                                 std::to_string(E.dim()));
+    }
+    aux_check_method(c.ndim() != 1 || E.q().ndim() != 1, method);
+    if (method == "approx:st" || method == "approx:stDual" || method == "exact:venum" ||
+        method == "opt") {
+        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
+    }
+}
+
 /// Raises if the zonotope or a point is not finite: a comparison with NaN would answer something.
 void aux_check_finite(const Zonotope &Z, const Tensor &p) {
     priv_check_finite(Z);
@@ -215,7 +261,9 @@ void aux_check_finite(const Zonotope &Z, const Tensor &p) {
 /// Raises for a batch, or for a method that points do not have.
 void aux_check_point_method(bool batch, const std::string &method) {
     aux_check_method(batch, method);
-    if (method == "approx:st") {
+    // the tests of sets
+    if (method == "approx:st" || method == "approx:stDual" || method == "opt" ||
+        method.rfind("sampling", 0) == 0) {
         CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
     }
 }
@@ -267,12 +315,16 @@ Mask priv_contains_by(const Zonotope &Z, const methods::ContainsOperand &S, Cont
     if (const Tensor *const *p = std::get_if<const Tensor *>(&S)) {
         return aux_contains_points(Z, **p, route, tol);
     }
-    // 2. a zonotope, or an interval
+    // 2. an ellipsoid
+    if (const Ellipsoid *const *E = std::get_if<const Ellipsoid *>(&S)) {
+        return {aux_contains_ellipsoid(Z, **E, route, tol), Z.center()};
+    }
+    // 3. a zonotope, or an interval
     const Zonotope *const *other = std::get_if<const Zonotope *>(&S);
     const bool held = other != nullptr
                           ? aux_contains_zonotope(Z, **other, route, tol)
                           : aux_contains_interval(Z, *std::get<const Interval *>(S), route, tol);
-    // 3. one flag
+    // 4. one flag
     return {held, Z.center()};
 }
 
@@ -310,6 +362,65 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
     // 4. containment, by the method of that name
     return methods::zonotope_contains().call(method, *this, &I, tol);
+}
+
+bool Zonotope::contains(const Ellipsoid &E, const std::string &method, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, E, method);
+    }
+
+    // 1. a NaN or an infinite entry has no answer
+    priv_check_finite(*this);
+    priv_check_finite(E);
+    // 2. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
+    // 3. containment, by the method of that name
+    return methods::zonotope_contains().call(method, *this, &E, tol);
+}
+
+bool Zonotope::contains(const Zonotope &S, const std::string &method, Rng &rng,
+                        std::optional<int64_t> max_eval, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, S, method);
+    }
+
+    // 1. a method that draws nothing
+    if (!aux_is_search(method)) {
+        return contains(S, method, tol_arg);
+    }
+    // 2. the operands, as above
+    priv_check_places(*this, S);
+    priv_check_finite(*this);
+    priv_check_finite(S);
+    // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
+    // 4. the search with these numbers
+    return priv_containment_search(*this, &S, method, rng, max_eval, tol);
+}
+
+bool Zonotope::contains(const Ellipsoid &E, const std::string &method, Rng &rng,
+                        std::optional<int64_t> max_eval, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, E, method);
+    }
+
+    // 1. a method that draws nothing
+    if (!aux_is_search(method)) {
+        return contains(E, method, tol_arg);
+    }
+    // 2. the operands, as above
+    priv_check_finite(*this);
+    priv_check_finite(E);
+    // 3. tolerance: exact unless the caller, or a ToleranceScope, gives one
+    const double tol = resolve_tol(tol_arg || current_tolerance() ? tol_arg : Tol(0.0), c_.dtype());
+    // 4. the search with these numbers
+    return priv_containment_search(*this, &E, method, rng, max_eval, tol);
 }
 
 Mask Zonotope::contains(const Tensor &points, const std::string &method, Tol tol_arg) const {

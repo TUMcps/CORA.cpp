@@ -145,8 +145,12 @@ void bind_taylm(py::module_ &m) {
         .def("__rsub__", [](const Taylm &a, double s) { return a.uminus().plus(s); })
         .def("uminus", &Taylm::uminus, docs::Taylm_uminus)
         .def("__neg__", [](const Taylm &a) { return -a; })
-        .def("power", &Taylm::power, py::arg("n"), docs::Taylm_power)
-        .def("__pow__", &Taylm::power, py::arg("n"))
+        .def("power", py::overload_cast<int>(&Taylm::power, py::const_), py::arg("n"),
+             docs::Taylm_power_int)
+        .def("power", py::overload_cast<double>(&Taylm::power, py::const_), py::arg("exponent"),
+             docs::Taylm_power_double)
+        .def("__pow__", py::overload_cast<int>(&Taylm::power, py::const_), py::arg("n"))
+        .def("__pow__", py::overload_cast<double>(&Taylm::power, py::const_), py::arg("exponent"))
         .def_static("prod", &Taylm::prod, py::arg("T"), docs::Taylm_prod)
         .def("rdivide", py::overload_cast<const Taylm &>(&Taylm::rdivide, py::const_), py::arg("S"),
              docs::Taylm_rdivide_Taylm)
@@ -176,7 +180,8 @@ void bind_taylm(py::module_ &m) {
         .def("__mul__", [](const Taylm &a, const Taylm &b) { return a * b; })
         .def("__mul__", [](const Taylm &a, double s) { return a.times(s); })
         .def("__rmul__", [](const Taylm &a, double s) { return a.times(s); })
-        .def_static("trace", &Taylm::trace, py::arg("A"), docs::Taylm_trace);
+        .def_static("trace", &Taylm::trace, py::arg("A"), docs::Taylm_trace)
+        .def_static("mrdivide", &Taylm::mrdivide, py::arg("A"), py::arg("B"), docs::Taylm_mrdivide);
 }
 
 // NOLINTEND(backend,clones)

@@ -2,6 +2,9 @@
 //
 // The location of the joint state: the merged invariant, the merged transitions (their targets
 // location indices) and the merged flow, named by the names of the locations of the components.
+// If two or more components have an instant transition without label (guard: the whole space),
+// their joint jump is the first transition: reach fires them together, from the states before any
+// of them, not one after the other.
 // reach and simulate build it when they first reach the tuple.
 //
 // Raises Error::not_supported for a linear parametric flow; Error::wrong_value for a location tuple
@@ -19,13 +22,14 @@
 //
 // See also: merge_flows, merge_invariants, merge_transition_sets
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Johann Schoepfer, Niklas Kochdumper
 // CORA: hybridDynamics/@parallelHybridAutomaton/locationProduct.m
+// CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_instantTransition.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,6 +42,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -75,7 +80,11 @@ Location ParallelHybridAutomaton::location_product(const std::vector<int64_t> &l
     Flow flow = merge_flows(locations);
     Region inv = merge_invariants(locations);
     std::vector<Transition> trans = merge_transition_sets(locations);
-    // 2. the location of the linear or nonlinear flow
+    // 2. the instant transitions of several components come first, as one jump
+    if (std::optional<Transition> joint = priv_instant_transition(*this, locations)) {
+        trans.insert(trans.begin(), std::move(*joint));
+    }
+    // 3. the location of the linear or nonlinear flow
     return std::visit(
         [&](auto &sys) {
             return Location(aux_name(*this, locations), std::move(inv), std::move(trans),
