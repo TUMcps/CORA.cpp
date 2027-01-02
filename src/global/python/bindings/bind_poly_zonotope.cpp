@@ -11,7 +11,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/methods.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
