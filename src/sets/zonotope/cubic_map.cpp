@@ -23,9 +23,9 @@
 //
 // See also: linear_map, plus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -238,9 +238,12 @@ Zonotope Zonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
     // 1. center and generators as one matrix
     const Tensor full = aux_full(*this);
     // 2. output i of the map for the matrices of row i
-    return aux_from_rows(T, ind, [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
-        return aux_single_row(full, Ti, k);
-    });
+    return priv_untied(
+        aux_from_rows(T, ind,
+                      [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
+                          return aux_single_row(full, Ti, k);
+                      }),
+        has_ids());
 }
 
 Zonotope Zonotope::cubic_map(const Zonotope &Z2, const Zonotope &Z3,
@@ -255,9 +258,12 @@ Zonotope Zonotope::cubic_map(const Zonotope &Z2, const Zonotope &Z3,
     // 1. center and generators of each zonotope as one matrix
     const std::array<Tensor, 3> fulls{aux_full(*this), aux_full(Z2), aux_full(Z3)};
     // 2. output i of the map for the matrices of row i
-    return aux_from_rows(T, ind, [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
-        return aux_mixed_row(fulls, Ti, k);
-    });
+    return priv_untied(
+        aux_from_rows(T, ind,
+                      [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
+                          return aux_mixed_row(fulls, Ti, k);
+                      }),
+        has_ids() || Z2.has_ids() || Z3.has_ids());
 }
 
 } // namespace cora::sets

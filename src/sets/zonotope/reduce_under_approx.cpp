@@ -66,6 +66,7 @@
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cmath>
 #include <string>
@@ -114,7 +115,7 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
         return Z;
     }
     // 3. the method of that name, of the library or an own one
-    return methods::zonotope_reduce_under_approx().call(method, Z, order);
+    return priv_require_ids(methods::zonotope_reduce_under_approx().call(method, Z, order), Z);
 }
 
 } // namespace cora::sets

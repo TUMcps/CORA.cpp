@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,6 +38,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -70,7 +71,10 @@ Zonotope aux_blocks(const Zonotope &Z1, const Zonotope &Z2) {
     // G1 with zeros to its right, zeros with G2 to their right, one above the other
     const Tensor top = Tensor::concat({G1, aux_zeros(G1, m1, n2)}, -1);
     const Tensor bottom = Tensor::concat({aux_zeros(G2, m2, n1), G2}, -1);
-    return {Tensor::concat({Z1.center(), Z2.center()}, -1), Tensor::concat({top, bottom}, -2)};
+    const Zonotope S{Tensor::concat({Z1.center(), Z2.center()}, -1),
+                     Tensor::concat({top, bottom}, -2)};
+    // the second set adds new factors
+    return priv_joined_ids(S, Z1, Z2);
 }
 
 
@@ -164,7 +168,9 @@ Zonotope Zonotope::cart_prod(const Tensor &p) const {
     // 1. dimension of the point
     const int64_t n2 = p.size(-1);
     // 2. product: the point has no generators, its entries of every generator are zero
-    return {Tensor::concat({c_, p}, -1), Tensor::concat({G_, aux_zeros(G_, G_.size(-2), n2)}, -1)};
+    return priv_keep_ids(
+        {Tensor::concat({c_, p}, -1), Tensor::concat({G_, aux_zeros(G_, G_.size(-2), n2)}, -1)},
+        *this);
 }
 
 Zonotope Zonotope::cart_prod(const Tensor &p, const Zonotope &Z) {
@@ -177,8 +183,10 @@ Zonotope Zonotope::cart_prod(const Tensor &p, const Zonotope &Z) {
     // 1. dimension of the point
     const int64_t n1 = p.size(-1);
     // 2. product: the point has no generators, its entries of every generator are zero
-    return {Tensor::concat({p, Z.center()}, -1),
-            Tensor::concat({aux_zeros(Z.generators(), Z.nr_generators(), n1), Z.generators()}, -1)};
+    return priv_keep_ids(
+        {Tensor::concat({p, Z.center()}, -1),
+         Tensor::concat({aux_zeros(Z.generators(), Z.nr_generators(), n1), Z.generators()}, -1)},
+        Z);
 }
 
 } // namespace cora::sets

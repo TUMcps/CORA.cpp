@@ -26,9 +26,9 @@
 //    [1] A.-K. Kopetzki, B. Schurmann, M. Althoff. "Methods for order reduction of zonotopes", CDC
 //        2017.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -189,8 +189,10 @@ Zonotope Zonotope::reduce_redistribute(int order) const {
     const std::vector<int64_t> removed =
         priv_smallest(G.detach().vector_norm(Tensor::Norm::two, -1).data(), count - n * order);
     // 4. the kept generators, enlarged by the removed ones
-    return {c_, aux_scaled_generators(G.take(priv_complement(count, removed), -2),
-                                      G.take(removed, -2))};
+    const Tensor kept = G.take(priv_complement(count, removed), -2);
+    const Zonotope S{c_, aux_scaled_generators(kept, G.take(removed, -2))};
+    // 5. a generator that did not grow keeps its factor
+    return id_ ? priv_copied_ids(S, *this, priv_same_rows(S.G_, kept)) : S;
 }
 
 } // namespace cora::sets

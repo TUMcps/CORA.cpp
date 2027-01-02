@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -49,6 +49,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -164,7 +165,9 @@ Zonotope Zonotope::reduce_const_opt(int order) const {
     // 4. the products of the rows must neither overflow nor vanish
     priv_check_products(reduced);
     // 5. the kept generators and the parallelotope around the others, as rows
-    return Zonotope(c_, Tensor::concat({kept, aux_parallelotope(reduced).matrix_transpose()}, -2));
+    return priv_copied_ids(
+        {c_, Tensor::concat({kept, aux_parallelotope(reduced).matrix_transpose()}, -2)}, *this,
+        kept.shape()[0]);
 }
 
 } // namespace cora::sets

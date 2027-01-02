@@ -10,6 +10,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 
@@ -51,6 +52,19 @@ Shape Zonotope::elem_shape() const {
 
 /// The shape of the batch of sets, () for one set.
 Shape Zonotope::batch_shape() const { return aux_axes(c_.shape(), 0, c_.ndim() - elem_rank_); }
+
+
+// ===========================================  ids  ========================================== //
+// Authors:       Claude Sonnet 5.6
+// Written:       01-January-2027
+// Last update:   ---
+// Reviewed:      ---
+
+// the identifiers of the generators, empty without
+const std::vector<int64_t> &Zonotope::ids() const noexcept {
+    static const std::vector<int64_t> none;
+    return id_ ? *id_ : none;
+}
 
 
 // ========================================  dim_impl  ======================================== //

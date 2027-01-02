@@ -24,9 +24,9 @@
 //    [2] A.-K. Kopetzki, B. Schurmann, M. Althoff. "Methods for order reduction of zonotopes", CDC
 //        2017.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -87,7 +87,8 @@ Zonotope Zonotope::reduce_combastel(int order) const {
     // 4. the box around the picked ones, one axis generator per dimension
     const Tensor box = G.take(picked, -2).abs_sum_rows().diag();
     // 5. the generators that stay, then the box
-    return {c_, priv_stack_rows(G.take(priv_complement(count, picked), -2), box)};
+    return priv_copied_ids({c_, priv_stack_rows(G.take(priv_complement(count, picked), -2), box)},
+                           *this, count - int64_t(picked.size()));
 }
 
 } // namespace cora::sets

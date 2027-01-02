@@ -30,9 +30,9 @@
 //    [1] A. Alanwar, J. J. Rath, H. Said, M. Althoff. "Distributed set-based observers using
 //        diffusion strategies", Journal of the Franklin Institute, 2023.
 
-// Authors:       Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
@@ -167,8 +167,9 @@ Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) cons
         aux_check_inputs(*this, Z2, method);
     }
 
-    // 1. intersection by the method
-    return methods::zonotope_intersect().call(method, *this, Z2);
+    // 1. intersection by the method; its generators are new factors
+    return priv_untied(methods::zonotope_intersect().call(method, *this, Z2),
+                       has_ids() || Z2.has_ids());
 }
 
 Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const {
@@ -180,7 +181,7 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
 
     // 1. the interval as a zonotope is intersected with this one by the method
     const Zonotope Z2 = I.zonotope();
-    return methods::zonotope_intersect().call(method, *this, Z2);
+    return priv_untied(methods::zonotope_intersect().call(method, *this, Z2), has_ids());
 }
 
 } // namespace cora::sets

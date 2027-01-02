@@ -11,9 +11,9 @@
 //
 // See also: matmul, Zonotope::matrix
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -24,6 +24,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -55,7 +56,7 @@ Zonotope Zonotope::transpose() const {
     }
 
     // 1. transposed center and generators
-    return matrix(c_.matrix_transpose(), G_.matrix_transpose());
+    return priv_keep_ids(matrix(c_.matrix_transpose(), G_.matrix_transpose()), *this);
 }
 
 } // namespace cora::sets

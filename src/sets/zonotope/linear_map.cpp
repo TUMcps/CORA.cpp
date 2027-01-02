@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -39,6 +39,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
 #include "sets/cont_set/private/priv_shaped_product.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -55,7 +56,7 @@ namespace {
 Zonotope aux_shaped(const Zonotope &Z, const Tensor &M, bool right) {
     const auto [c, shape] = priv_shaped_product(Z, M, Z.center(), false, right);
     const Tensor G = priv_shaped_product(Z, M, Z.generators(), true, right).first;
-    return with_tensor_shape(Zonotope(c, G), shape);
+    return priv_keep_ids(with_tensor_shape(Zonotope(c, G), shape), Z);
 }
 
 
@@ -130,7 +131,7 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
 
     // 2. matrix zonotope: M X for every matrix X, the plain products, the batch dims of M broadcast
     if (elem_rank_ == 2) {
-        return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
+        return priv_keep_ids({2, M.matmul(c_), M.expand_dims(-3).matmul(G_)}, *this);
     }
     // 3. tensors: M X for every element X, as NumPy's matmul
     if (tensor_elements()) {
@@ -138,8 +139,8 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     }
     // 4. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
-    // 5. zonotope
-    return {std::move(c), std::move(G)};
+    // 5. zonotope: the generators keep their identifiers
+    return {1, std::move(c), std::move(G), id_};
 }
 
 Zonotope Zonotope::matmul_right(const Tensor &M) const {
@@ -157,7 +158,7 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
 
     // 2. matrix zonotope: X M for every matrix X
     if (elem_rank_ == 2) {
-        return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
+        return priv_keep_ids({2, c_.matmul(M), G_.matmul(M.expand_dims(-3))}, *this);
     }
     // 3. tensors: X M for every element X
     if (tensor_elements()) {
@@ -165,8 +166,8 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     }
     // 4. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
-    // 5. zonotope
-    return {std::move(c), std::move(G)};
+    // 5. zonotope: the generators keep their identifiers
+    return {1, std::move(c), std::move(G), id_};
 }
 
 Zonotope Zonotope::linear_map(const Interval &I) const {
@@ -178,8 +179,8 @@ Zonotope Zonotope::linear_map(const Interval &I) const {
 
     // 1. the center matrix maps Z; the radius adds one axis-aligned generator per dimension
     auto [c, G] = Tensor::zonotope_interval_map(I.inf(), I.sup(), c_, G_);
-    // 2. zonotope
-    return {std::move(c), std::move(G)};
+    // 2. zonotope: the first generators keep their identifiers, those of the box are new
+    return priv_lead_ids({std::move(c), std::move(G)}, *this);
 }
 
 Set Zonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
@@ -197,7 +198,7 @@ Set Zonotope::times_impl(const Tensor &factor) const {
     const Tensor c = c_.multiply(factor);
     const Tensor G = G_.multiply(factor.ndim() > 1 ? factor.expand_dims(-2) : factor);
     // 4. the set
-    return with_shape_of(Zonotope(c, G, elem_rank_), *this);
+    return with_shape_of(priv_keep_ids({elem_rank_, c, G}, *this), *this);
 }
 
 Set Zonotope::enlarge_impl(const Tensor &factor) const {

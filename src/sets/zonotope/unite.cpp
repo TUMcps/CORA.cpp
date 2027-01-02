@@ -64,6 +64,7 @@
 #include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -189,8 +190,10 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
     if (all.size() == 1) {
         return Z;
     }
-    // the method of that name, of the library or an own one
-    return methods::zonotope_unite().call(method, all, order);
+    // the method of that name, of the library or an own one; its generators are new factors
+    const bool tied =
+        std::any_of(all.begin(), all.end(), [](const Zonotope &S) { return S.has_ids(); });
+    return priv_untied(methods::zonotope_unite().call(method, all, order), tied);
 }
 
 /// The sets that the union is proved to hold; none while the programs are not checked.

@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -45,14 +45,22 @@ using namespace cora::sets;
 namespace {
 
 /// A Zonotope from Python arguments.
-auto aux_from_center_generators(const Array &c, const Array &G, const ElemShape &elem_shape) {
+auto aux_from_center_generators(const Array &c, const Array &G, const ElemShape &elem_shape,
+                                const std::optional<std::vector<int64_t>> &id) {
     if (elem_shape) {
-        return Zonotope::tensor(given(tensor_of(c, "the center"), "the center"),
-                                given(tensor_of(G, "the generators"), "the generators"),
-                                *elem_shape);
+        const Tensor center = given(tensor_of(c, "the center"), "the center");
+        const Tensor generators = given(tensor_of(G, "the generators"), "the generators");
+        return id ? Zonotope::tensor(center, generators, *elem_shape, *id)
+                  : Zonotope::tensor(center, generators, *elem_shape);
     }
-    return Zonotope(given(point_of(c, "the center"), "the center"),
-                    given(tensor_of(G, "the generators"), "the generators"));
+    const Tensor center = given(point_of(c, "the center"), "the center");
+    const Tensor generators = given(tensor_of(G, "the generators"), "the generators");
+    return id ? Zonotope(center, generators, *id) : Zonotope(center, generators);
+}
+
+/// Zonotope `ids` for Python: None without identifiers.
+std::optional<std::vector<int64_t>> aux_ids(const Zonotope &Z) {
+    return Z.has_ids() ? std::optional(Z.ids()) : std::nullopt;
 }
 
 /// Zonotope `matrix` for Python.
@@ -461,7 +469,8 @@ void bind_zonotope(py::module_ &m) {
         .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Zonotope_Zonotope_ZonoBundle)
         .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Zonotope_Zonotope_PolyZonotope)
         .def(py::init(&aux_from_center_generators), py::arg("center"), py::arg("generators"),
-             py::arg("elem_shape") = py::none(), docs::Zonotope_Zonotope_Tensor_Tensor)
+             py::arg("elem_shape") = py::none(), py::arg("id") = py::none(),
+             docs::Zonotope_Zonotope_Tensor_Tensor_vectorint64t)
         .def_static("matrix", &aux_matrix, py::arg("center"), py::arg("generators"),
                     docs::Zonotope_matrix);
 
@@ -474,6 +483,8 @@ void bind_zonotope(py::module_ &m) {
         .def_property_readonly(
             "generators", [](const Zonotope &Z) { return matrix(Z.shaped(Z.generators())); },
             docs::Zonotope_generators)
+        .def_property_readonly("id", &aux_ids, docs::Zonotope_ids)
+        .def_property_readonly("ids", &aux_ids, docs::Zonotope_ids)
         .def_property_readonly(
             "elem_rank", [](const Zonotope &Z) { return aux_elem_shape(Z).size(); },
             docs::Zonotope_elem_rank)

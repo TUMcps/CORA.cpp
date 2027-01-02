@@ -21,9 +21,9 @@
 //
 // See also: linear_combination, convex_hull
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,6 +38,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/cont_set/private/priv_noops.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -104,7 +105,8 @@ Zonotope Zonotope::enclose(const Zonotope &Z2) const {
         parts.push_back(longer.slice(-2, common, total));
     }
     // 9. zonotope: center in the middle
-    return {(c_ + Z2.center()) / 2.0, Tensor::concat(parts, -2)};
+    return priv_paired_ids({(c_ + Z2.center()) / 2.0, Tensor::concat(parts, -2)}, *this, Z2,
+                           common);
 }
 
 Zonotope Zonotope::enclose(const Tensor &M, const Zonotope &Zplus) const {

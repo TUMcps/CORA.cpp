@@ -40,9 +40,9 @@
 //
 // References: none (no paper confirmed for this method)
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Ngoc Toan Nguyen, Sebastian Sigl
@@ -200,6 +200,9 @@ Matrix aux_host(const Tensor &G) {
 
 /// How many generators go for m generators of dimension n and the order to reach: one by default.
 int64_t aux_step_count(int64_t m, int64_t n, std::optional<double> order) {
+    if (m == 0) { // nothing to remove
+        return 0;
+    }
     if (order && *order < double(m - 1) / double(n)) {
         return std::lround(double(m) - *order * double(n));
     }
@@ -321,6 +324,34 @@ Tensor aux_remove(const Tensor &G, const Step &step) {
 }
 
 
+// Steps of the reduction --------------------------------------------------------------------------
+
+/// The generators after `steps` removals, and per generator the one of `start` it still is, -1
+/// for a rescaled one.
+std::pair<Tensor, std::vector<int64_t>> aux_greedy(const Tensor &start, int64_t steps,
+                                                   const std::string &method, int64_t n) {
+    Tensor G = start;
+    std::vector<int64_t> source(static_cast<std::size_t>(start.size(-2)));
+    std::iota(source.begin(), source.end(), int64_t(0));
+    for (int64_t s = 0; s < steps; ++s) {
+        // the best step among the candidates
+        const Step step =
+            aux_best_step(aux_host(G), aux_candidates(G, method), method, default_tol(G.dtype()));
+        if (step.removed < 0) {
+            CORA_FAIL(Error::degenerate_set,
+                      "no " + std::to_string(n) + " independent generators to rescale");
+        }
+        // the generator is removed, a rescaled one is a new factor
+        G = aux_remove(G, step);
+        for (std::size_t j = 0; j < source.size(); ++j) {
+            source[j] = step.adjust[j] != 1.0 ? -1 : source[j];
+        }
+        source.erase(source.begin() + std::ptrdiff_t(step.removed));
+    }
+    return {G, source};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::reduce_min_sub are wrong.
@@ -362,22 +393,10 @@ std::pair<Zonotope, std::optional<double>> Zonotope::reduce_min_sub(const std::s
 
     // 1. how many generators go: one, or down to the order
     const int64_t steps = aux_step_count(nr_generators(), dim(), order);
-    // 2. the generators, each step removes the best one and rescales n others
-    Tensor G = G_;
-    // 3. the steps
-    for (int64_t s = 0; s < steps; ++s) {
-        // 3.a the best step among the candidates
-        const Step step =
-            aux_best_step(aux_host(G), aux_candidates(G, method), method, default_tol(G.dtype()));
-        if (step.removed < 0) {
-            CORA_FAIL(Error::degenerate_set,
-                      "no " + std::to_string(dim()) + " independent generators to rescale");
-        }
-        // 3.b the generator is removed
-        G = aux_remove(G, step);
-    }
-    // 4. the zonotope, and its volume where asked
-    const Zonotope Zred(c_, G);
+    // 2. the generators, each step removes the best one and rescales others
+    const auto [G, source] = aux_greedy(G_, steps, method, dim());
+    // 3. the zonotope, and its volume where asked
+    const Zonotope Zred = priv_source_ids({c_, G}, *this, source);
     const bool with_volume = compose_volume || method == "minVolume" || method == "shortestGenVol";
     return {Zred, with_volume ? std::optional<double>(Zred.volume().item()) : std::nullopt};
 }

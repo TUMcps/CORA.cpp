@@ -27,9 +27,9 @@
 //    [1] C. E. Valero, M. Ceberio, D. Gonzalez-Arribas. "On minimal volume zonotope order
 //        reduction", Automatica 2021.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Carlos Valero
@@ -182,7 +182,7 @@ std::pair<Run, double> aux_best_run(const Tensor &G) {
 
 /// The generators of the result: the chosen ones widened by the shortest others absorbed in them,
 /// then the remaining others.
-Tensor aux_absorb(const Tensor &G, const Run &best, int order) {
+Tensor aux_absorb(const Tensor &G, const Run &best, int order, std::vector<char> &copied) {
     // 1. the others, the shortest first
     const int64_t n = G.shape()[1], m = G.shape()[0];
     const Tensor Rest = G.take(best.rest, -2);
@@ -199,7 +199,12 @@ Tensor aux_absorb(const Tensor &G, const Run &best, int order) {
                                              .solve(Rest.take(taken, -2).matrix_transpose())
                                              .abs()
                                              .sum(-1, true);
-    // 4. the chosen generators widened, then the others
+    // 4. copies: a chosen generator that absorbed nothing, and the others
+    for (const double part : share.detach().data()) {
+        copied.push_back(char(part == 0.0));
+    }
+    copied.resize(std::size_t(n) + kept.size(), 1);
+    // 5. the chosen generators widened, then the others
     return priv_stack_rows(P.multiply(share.reshape({n, 1}) + 1.0), Rest.take(kept, -2));
 }
 
@@ -243,7 +248,9 @@ Zonotope Zonotope::reduce_valero(int order) const {
         return reduce(order);
     }
     // 5. the shortest others are absorbed in the chosen generators
-    return {c_, aux_absorb(G, best, order)};
+    std::vector<char> copied;
+    const Zonotope S{c_, aux_absorb(G, best, order, copied)};
+    return priv_copied_ids(S, *this, copied);
 }
 
 } // namespace cora::sets

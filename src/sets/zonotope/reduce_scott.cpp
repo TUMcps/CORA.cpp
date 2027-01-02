@@ -25,9 +25,9 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -166,7 +166,8 @@ std::vector<std::vector<double>> aux_columns(const Tensor &G) {
 
 /// The generators (one per row) after `removed` removals: the independent generators T widened by
 /// the cheapest of the others R (in the coordinates of T), then T R.
-Tensor aux_remove_cheapest(const Tensor &G, const Pivots &pivots, int64_t removed) {
+Tensor aux_remove_cheapest(const Tensor &G, const Pivots &pivots, int64_t removed,
+                           std::vector<int64_t> &source) {
     // 1. T: n independent generators, R: the others in their coordinates, columns
     const int64_t n = G.shape()[1];
     const Tensor Gc = G.matrix_transpose();
@@ -179,6 +180,14 @@ Tensor aux_remove_cheapest(const Tensor &G, const Pivots &pivots, int64_t remove
         const int64_t j = aux_cheapest(R);
         const Tensor widen = R.slice(-1, j, j + 1).abs() + 1.0;
         T = T.multiply(widen.matrix_transpose());
+        // widened generators are new factors, the removed one leaves the list
+        const std::vector<double> factor = widen.detach().data();
+        for (int64_t i = 0; i < n; ++i) {
+            if (factor[std::size_t(i)] != 1.0) {
+                source[std::size_t(i)] = -1;
+            }
+        }
+        source.erase(source.begin() + std::ptrdiff_t(n + j));
         R = R.take(priv_complement(R.shape()[1], {j}), -1).divide(widen);
     }
     // 3. the generators [T, T R], one per row
@@ -224,8 +233,10 @@ Zonotope Zonotope::reduce_scott(int order) const {
     if (!pivots.full_rank) {
         return reduce_combastel(order);
     }
-    // 5. the cheapest generators are removed, the others widened
-    return {c_, aux_remove_cheapest(G_, pivots, removed)};
+    // 5. the cheapest are removed, the others widened; source: which of G_ each one still is
+    std::vector<int64_t> source = pivots.columns;
+    const Zonotope S{c_, aux_remove_cheapest(G_, pivots, removed, source)};
+    return priv_source_ids(S, *this, source);
 }
 
 } // namespace cora::sets

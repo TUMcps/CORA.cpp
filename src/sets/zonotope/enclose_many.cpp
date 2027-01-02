@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,7 +34,9 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -139,8 +141,10 @@ std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &
         hull =
             hull ? Interval(hull->inf().minimum(box.inf()), hull->sup().maximum(box.sup())) : box;
     }
-    // 5. zonotope: the box rotated back, and the frame
-    return {hull->zonotope().linear_map(frame.rotation), rotation_inverse};
+    // 5. zonotope: the box rotated back, new factors, and the frame
+    const bool tied =
+        std::any_of(Zs.begin(), Zs.end(), [](const Zonotope &Z) { return Z.has_ids(); });
+    return {priv_untied(hull->zonotope().linear_map(frame.rotation), tied), rotation_inverse};
 }
 
 } // namespace cora::sets

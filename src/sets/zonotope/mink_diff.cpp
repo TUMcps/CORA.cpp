@@ -639,7 +639,7 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method; checked: an inner one is proved
-    return aux_by_name(*this, subtrahend, method);
+    return priv_untied(aux_by_name(*this, subtrahend, method), has_ids() || subtrahend.has_ids());
 }
 
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
@@ -650,7 +650,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     }
 
     // 1. difference by the method, the interval as a zonotope
-    return aux_by_name(*this, aux_subtrahend_of_box(subtrahend), method);
+    return priv_untied(aux_by_name(*this, aux_subtrahend_of_box(subtrahend), method), has_ids());
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &point, const std::string &method) const {

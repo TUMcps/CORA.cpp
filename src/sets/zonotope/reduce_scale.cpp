@@ -30,9 +30,9 @@
 //    [2] L. Luetzow et al. "Underapproximative methods for order reduction of zonotopes", IEEE
 //        Control Systems Letters, 2025.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -89,7 +89,7 @@ Zonotope Zonotope::reduce_scale(int order) const {
     // 3. the template scaled (checked: proved to contain the zonotope), else the template
     const std::optional<std::pair<Zonotope, double>> scaled =
         priv_scaled_template(*this, girard, false);
-    return scaled ? scaled->first : girard;
+    return scaled ? priv_untied(scaled->first, has_ids()) : girard;
 }
 
 } // namespace cora::sets

@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -43,6 +43,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -90,9 +91,12 @@ Zonotope aux_compact_zeros(const Zonotope &Z, double tol) {
 /// Merges the generators that are parallel to a longer one: the columns by ascending length, each
 /// kept one absorbs those parallel to it (those antiparallel with a minus), by tensor operations; G
 /// is (n, m).
-Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
+Tensor aux_delete_aligned(const Tensor &G_rows, double tol, std::vector<char> *copied = nullptr) {
     const Tensor G0 = aux_nonzero_filter(G_rows, tol).matrix_transpose();
     if (G0.shape()[0] == 1) {
+        if (copied != nullptr) {
+            *copied = {char(G0.shape().back() == 1)};
+        }
         return G0.abs_sum();
     }
     const int64_t m = G0.shape().back();
@@ -112,6 +116,7 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
     const Tensor anti = within_tol(dots, dots.full_like(dots.shape(), -1.0), tol);
 
     Tensor keep = G.ones_like({1, m});
+    std::vector<char> alone(copied != nullptr ? std::size_t(m) : 0, 1);
     for (int64_t i = 0; i < m; ++i) {
         const Tensor p = parallel.slice(0, i, i + 1), a = anti.slice(0, i, i + 1);
         const Tensor own = keep.slice(1, i, i + 1);
@@ -125,8 +130,28 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
         G = Tensor::where(merge.multiply(at_i), merged, G);
         const Tensor absorbed = p.multiply(at_i.negative() + 1.0).maximum(a);
         keep = Tensor::where(merge, keep.multiply(absorbed.negative() + 1.0), keep);
+        if (copied != nullptr && merge.sum().item() != 0) {
+            alone[std::size_t(i)] = 0;
+        }
     }
-    return priv_select_generators(G, keep.nonzero(), -1);
+    const std::vector<int64_t> left = keep.nonzero();
+    if (copied != nullptr) {
+        for (const int64_t j : left) {
+            copied->push_back(alone[std::size_t(j)]);
+        }
+    }
+    return priv_select_generators(G, left, -1);
+}
+
+
+// Identifiers -------------------------------------------------------------------------------------
+
+/// The zonotope with merged parallel generators; those that absorbed none keep their identifier.
+Zonotope aux_compact_all(const Zonotope &Z, double tol) {
+    std::vector<char> copied;
+    std::vector<char> *const alone = Z.has_ids() ? &copied : nullptr;
+    const Tensor G = aux_delete_aligned(Z.generators(), tol, alone).matrix_transpose();
+    return priv_copied_ids({Z.center(), G}, Z, copied);
 }
 
 
@@ -169,10 +194,10 @@ Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol
     }
     // 4. zeros: drop the zero generators
     if (method == "zeros") {
-        return with_shape_of(aux_compact_zeros(*this, tol), *this);
+        return with_shape_of(priv_copied_ids(aux_compact_zeros(*this, tol), *this), *this);
     }
-    // 5. all: merge parallel generators, on columns
-    return with_shape_of(Zonotope(c_, aux_delete_aligned(G_, tol).matrix_transpose()), *this);
+    // 5. all: merge parallel generators, on columns; the merged ones are new factors
+    return with_shape_of(aux_compact_all(*this, tol), *this);
 }
 
 std::optional<std::vector<std::string>> Zonotope::compact_methods_impl() const {

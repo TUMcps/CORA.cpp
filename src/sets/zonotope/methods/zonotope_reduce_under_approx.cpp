@@ -36,8 +36,10 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <numeric>
 #include <string>
 #include <utility>
 #include <vector>
@@ -93,7 +95,7 @@ Tensor aux_closeness(const Tensor &G) {
 /// Yang and Ozay's reduction: the generators of the closest pair are replaced by their sum or their
 /// difference, whichever is longer in the dual basis of the others, until at most order * n are
 /// left.
-Tensor aux_yang(Tensor G, double order) {
+Tensor aux_yang(Tensor G, double order, std::vector<int64_t> &source) {
     const int64_t n = G.shape()[0];
     while (double(G.shape().back()) > order * double(n)) {
         const int64_t m = G.shape().back();
@@ -109,6 +111,7 @@ Tensor aux_yang(Tensor G, double order) {
                 return g.vector_norm(Tensor::Norm::two, 0).item();
             };
             G = size(sum) >= size(difference) ? sum : difference;
+            source = {-1};
             continue;
         }
         // |(g_i + g_j)' G_r'| / |(g_i - g_j)' G_r'| with G_r = G' (G G')^-1 = pinv(G)
@@ -118,6 +121,9 @@ Tensor aux_yang(Tensor G, double order) {
         };
         const double up = length(sum), down = length(difference);
         G = Tensor::concat({rest, up / down >= 1 ? sum : difference}, -1);
+        source.erase(source.begin() + std::ptrdiff_t(j));
+        source.erase(source.begin() + std::ptrdiff_t(i));
+        source.push_back(-1);
     }
     return G;
 }
@@ -153,9 +159,11 @@ Zonotope aux_raghuraman(const Zonotope &Z, double order) {
     const int64_t kept = int64_t(std::floor(order * double(Z.dim())));
     aux_check_kept(kept, 1, order, "");
     const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
-    return Zonotope(Z.center(),
-                    (Z.generators().matrix_transpose().matmul(aux_raghuraman_pattern(big, small)))
-                        .matrix_transpose());
+    // every generator takes part of the short ones: new factors
+    return priv_untied(
+        {Z.center(), (Z.generators().matrix_transpose().matmul(aux_raghuraman_pattern(big, small)))
+                         .matrix_transpose()},
+        Z.has_ids());
 }
 
 /// The reduction of Kochdumper: the shortest generators, signed by their first coordinate, become
@@ -165,8 +173,10 @@ Zonotope aux_kochdumper(const Zonotope &Z, double order) {
     aux_check_kept(kept, 0, order, " for the sum");
     const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
     const Tensor merged = small.multiply(small.slice(-2, 0, 1).sign()).sum(-1, true);
-    return Zonotope(Z.center(),
-                    (kept == 0 ? merged : Tensor::concat({big, merged}, -1)).matrix_transpose());
+    const Zonotope R(Z.center(),
+                     (kept == 0 ? merged : Tensor::concat({big, merged}, -1)).matrix_transpose());
+    // the long generators stay, by length, the sum is a new one
+    return priv_copied_ids(R, Z, kept);
 }
 
 
@@ -176,8 +186,11 @@ using Under = Methods<Zonotope(const Zonotope &, double)>;
 
 /// Yang and Ozay's reduction as a zonotope.
 Zonotope aux_yang_of(const Zonotope &Z, double order) {
-    return Zonotope(Z.center(),
-                    (aux_yang(Z.generators().matrix_transpose(), order)).matrix_transpose());
+    // the generator of Z behind each one left, -1 for a merged pair
+    std::vector<int64_t> source(static_cast<std::size_t>(Z.nr_generators()));
+    std::iota(source.begin(), source.end(), int64_t(0));
+    const Tensor merged = aux_yang(Z.generators().matrix_transpose(), order, source);
+    return priv_source_ids({Z.center(), merged.matrix_transpose()}, Z, source);
 }
 
 /// Raises if the result of the own method `name` is no smaller zonotope inside the box of Z.

@@ -23,9 +23,9 @@
 //
 // See also: linear_map, matmul_right, mat_exp::matrix_power
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -38,6 +38,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
+#include "sets/zonotope/private/priv.h"
 #include "sets/zonotope/private/priv_stacking.h"
 
 #include <cstdint>
@@ -126,8 +127,9 @@ Zonotope Zonotope::matmul(const Zonotope &B) const {
     }
 
     // 1. product with matrices, or with vectors
-    return B.elem_rank() == 2 ? aux_of_matrices(c_, G_, B.center(), B.generators())
-                              : aux_of_vectors(c_, G_, B.center(), B.generators());
+    return priv_untied(B.elem_rank() == 2 ? aux_of_matrices(c_, G_, B.center(), B.generators())
+                                          : aux_of_vectors(c_, G_, B.center(), B.generators()),
+                       has_ids() || B.has_ids());
 }
 
 } // namespace cora::sets
