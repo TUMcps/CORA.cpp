@@ -2,9 +2,9 @@
 //
 // generators
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -17,6 +17,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -72,6 +73,24 @@ void raghuraman_by_hand(const std::string &b) {
         b + ": an orthogonal small generator is dropped");
 }
 
+/// The box methods by hand: of six generators in the plane the two with the largest |g|_1 - |g|_inf
+/// stay at order 2, (3, 3) and (2, 2); the four axis generators of length 1 are a box themselves.
+void box_methods_by_hand(const std::string &b) {
+    const Zonotope Z(
+        vec({0.0, 0.0}),
+        Tensor({{3.0, 3.0}, {1.0, 0.0}, {0.0, 1.0}, {2.0, 2.0}, {1.0, 0.0}, {0.0, 1.0}}));
+    for (const char *name : {"boxLP", "linProg", "boxCone", "boxWetzlinger", "wetzlinger"}) {
+        const Zonotope R = Z.reduce_under_approx(name, 2);
+        const Interval box = R.interval();
+        check(R.nr_generators() == 4 && close(box.sup(), std::vector<double>{7, 7}, 1e-6),
+              b + ": " + name + ": the box of the four short generators is kept whole");
+    }
+    // one cluster per direction: (1, 1), (1, 0) and (0, 1), each the sum of its two
+    const Zonotope C = Z.reduce_under_approx("cluster", 1.5);
+    check(C.nr_generators() == 3 && close(C.interval().sup(), std::vector<double>{7, 7}, 1e-12),
+          b + ": cluster adds parallel generators");
+}
+
 /// Few enough generators: the zonotope without its zero generators.
 void nothing_to_reduce(const std::string &b) {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 0.0}, {2.0, 1.0}}));
@@ -86,7 +105,8 @@ void nothing_to_reduce(const std::string &b) {
 /// contains with tol 1e-10), for random zonotopes and orders.
 void result_is_inside(const std::string &b) {
     cora::Rng rng(121);
-    for (const char *name : {"yang", "raghuraman", "kochdumper"}) {
+    for (const char *name : {"yang", "raghuraman", "kochdumper", "scale", "boxLP", "boxCone",
+                             "boxWetzlinger", "cluster", "sadraddini"}) {
         for (const auto &[n, m, order] : {std::tuple{2, 8, 1.0}, {3, 9, 2.0}, {2, 12, 2.5}}) {
             const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
             const Zonotope R = Z.reduce_under_approx(name, order);
@@ -102,11 +122,10 @@ void result_is_inside(const std::string &b) {
 /// the result is the same.
 void checks_and_their_switch() {
     const Zonotope Z = example();
-    for (const char *name : {"sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp",
-                             "cluster", "linProg", "wetzlinger"}) {
-        check(test::raises([&] { Z.reduce_under_approx(name, 1); }, Error::not_supported),
-              std::string("reduce_under_approx: ") + name);
-    }
+    check(test::raises([&] { Z.reduce_under_approx("nlp", 1); }, Error::not_supported),
+          "reduce_under_approx: nlp");
+    check(test::raises([&] { Z.reduce_under_approx("boxLP", 0.5); }, Error::wrong_value),
+          "an order that leaves no box");
     check(test::raises([&] { Z.reduce_under_approx("boxNLP", 1); }, Error::wrong_value),
           "an unknown method");
     check(test::raises([&] { Z.reduce_under_approx("yang", 0); }, Error::wrong_value), "order 0");
@@ -132,6 +151,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         kochdumper_by_hand(b);
+        box_methods_by_hand(b);
         raghuraman_by_hand(b);
         nothing_to_reduce(b);
         result_is_inside(b);

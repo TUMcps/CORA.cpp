@@ -4,9 +4,9 @@
 // orders by one: all refinable neurons, the layer of the largest norm, or the neurons above gamma
 // times the largest heuristic in its layer, up to max_order. A property test on the choices.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   18-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -95,6 +95,26 @@ void refine_raises_the_orders_of_the_heuristic(const std::string &b) {
           b + ": layer_bias favours earlier layers");
 }
 
+/// "sensitivity", "both" and "random": a network whose second neuron does not reach the output.
+void the_other_heuristics(const std::string &b) {
+    const NeuralNetwork nn({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, 0.0})},
+                            ReLU(),
+                            {Tensor({{2.0, 0.0}}), Tensor({0.0})}});
+    const Tensor x({1.0, 1.0});
+    const auto sensitive = nn.refine(
+        {}, {}, {.type = RefineType::neuron, .heuristic = RefineHeuristic::sensitivity, .x = x});
+    check(sensitive[0] == std::vector<int>({2, 1}), b + ": only the neuron the output reads");
+    const auto both = nn.refine(
+        {}, {{0.0, 5.0}}, {.type = RefineType::neuron, .heuristic = RefineHeuristic::both, .x = x});
+    check(both[0] == std::vector<int>({1, 1}), b + ": error times sensitivity is 0");
+    const RefineOptions draw{
+        .type = RefineType::neuron, .heuristic = RefineHeuristic::random, .seed = 3};
+    check(nn.refine({}, {}, draw) == nn.refine({}, {}, draw), b + ": a seed repeats the draw");
+    check(test::raises([&] { (void)nn.refine({}, {}, {.heuristic = RefineHeuristic::both}); },
+                       Error::wrong_value),
+          b + ": 'both' needs x");
+}
+
 /// A max_order below 1 is refused.
 /// The pattern holds the refinable layers' orders; without orders it is the reset (all 1).
 void order_pattern_of_the_refinable_layers(const std::string &b) {
@@ -136,6 +156,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         refine_raises_the_orders_of_the_heuristic(b);
+        the_other_heuristics(b);
         order_pattern_of_the_refinable_layers(b);
         wrong_arguments_are_described(b);
     });

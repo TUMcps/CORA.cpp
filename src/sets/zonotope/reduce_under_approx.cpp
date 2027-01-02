@@ -4,8 +4,10 @@
 // the coordinates of the others, until at most order * n are left. "raghuraman": each of the
 // shortest generators is added with a sign to the big one it is most aligned with; a small
 // generator orthogonal to all big ones is dropped. "kochdumper": the shortest generators with their
-// signs aligned to the first coordinate become one generator. Z without its zero generators is the
-// result if it has few enough.
+// signs aligned to the first coordinate become one generator. "scale", "boxLP", "boxCone",
+// "boxWetzlinger", "cluster" and "sadraddini" solve a program or cluster (priv_under_approx). Z
+// without its zero generators is the result if it has few enough. There is no "nlp": it needs a
+// solver of nonlinear programs.
 //
 // Syntax:
 //           Zred = Z.reduce_under_approx(method, order);
@@ -16,15 +18,13 @@
 //             "yang"          the closest pair becomes its sum or difference
 //             "raghuraman"    each short generator joins the big one it is most aligned with
 //             "kochdumper"    the shortest generators become one; "sum" is its old name
-//             "sadraddini"    Error::not_supported
-//             "scale"         Error::not_supported
-//             "boxLP"         Error::not_supported
-//             "boxCone"       Error::not_supported
-//             "boxWetzlinger" Error::not_supported
+//             "sadraddini"    optimized generators [1]
+//             "scale"         the "constOpt" reduction shrunk until it lies inside [6, 7]
+//             "boxLP"         the smallest generators become a box inside them; "linProg"
+//             "boxCone"       that box of largest volume [3, 7]
+//             "boxWetzlinger" that box from the enclosing one [2]; "wetzlinger"
+//             "cluster"       the generators of a cluster of directions become one
 //             "nlp"           Error::not_supported
-//             "cluster"       Error::not_supported
-//             "linProg"       Error::not_supported
-//             "wetzlinger"    Error::not_supported
 //           order - generators per dimension, at least 1 / n
 //
 // Outputs:
@@ -49,9 +49,9 @@
 //    [7] L. Luetzow, N. Kochdumper, M. Althoff. "Underapproximative methods for the order
 //        reduction of zonotopes", IEEE Control Systems Letters 9, 2025.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -77,25 +77,13 @@ namespace cora::sets {
 namespace {
 // The methods -------------------------------------------------------------------------------------
 
-/// The names of the methods that are not supported.
-bool aux_unsupported(const std::string &method) {
-    for (const char *name : {"sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp",
-                             "cluster", "linProg", "wetzlinger"}) {
-        if (method == name) {
-            return true;
-        }
-    }
-    return false;
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the method is unknown or unsupported, the order is not positive, or the set is a
 /// batch.
 void aux_check_inputs(const std::string &method, double order, const Tensor &c) {
-    // a method of CORA, then one this port has; an order; a single zonotope
-    if (aux_unsupported(method)) {
+    // a method with a nonlinear program; a known one; an order; a single zonotope
+    if (method == "nlp") {
         CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
     methods::zonotope_reduce_under_approx().require(method);

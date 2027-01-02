@@ -1,9 +1,8 @@
-"""test_polytope - the Polytope class in Python: constructors, queries and set operations
-"""
+"""test_polytope - the Polytope class in Python: constructors, queries and set operations"""
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       04-November-2026
-# Last update:   19-November-2026
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Mark Wetzlinger, Viktor Kotsev, Niklas Kochdumper, Tobias Ladner, Adrian Kulmburg,
@@ -90,6 +89,7 @@ class Polytope(unittest.TestCase):
         box = square_vertices().interval()
         np.testing.assert_allclose(box.inf, [0.0, 0.0])
         np.testing.assert_allclose(box.sup, [1.0, 1.0])
+        # the triangle
         T = triangle()
         np.testing.assert_allclose(T.interval().sup, [2.0, 2.0], atol=1e-9)
         np.testing.assert_allclose(T.box().b, [2.0, 2.0, 0.0, 0.0], atol=1e-9)
@@ -100,8 +100,10 @@ class Polytope(unittest.TestCase):
             T.center_by("mean")
 
     def test_compact(self):
-        P = cora.sets.Polytope(np.array([[1.0, 0.0], [2.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0],
-                                    [1.0, 1.0]]), np.array([1.0, 4.0, 1.0, 0.0, 0.0, 5.0]))
+        P = cora.sets.Polytope(
+            np.array([[1.0, 0.0], [2.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0], [1.0, 1.0]]),
+            np.array([1.0, 4.0, 1.0, 0.0, 0.0, 5.0]),
+        )
         self.assertEqual(P.compact().A.shape[0], 4)
         self.assertEqual(P.compact("aligned").A.shape[0], 5)
         self.assertEqual(P.compact("zeros").A.shape[0], 6)
@@ -143,9 +145,8 @@ class Polytope(unittest.TestCase):
         self.assertTrue(np.all(H.contains(cora.sets.Interval(np.array([0.2, 0.2]), np.array([0.8, 0.8])))))
         self.assertFalse(np.all(H.contains(cora.sets.Interval(np.array([0.5, 0.5]), np.array([1.5, 1.0])))))
         self.assertTrue(np.all(H.contains(cora.sets.Zonotope(np.array([0.5, 0.5]), 0.2 * EYE))))
-        self.assertTrue(
-            np.all(H.contains(cora.sets.Polytope(np.array([[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]]))))
-        )
+        triangle = cora.sets.Polytope(np.array([[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]]))
+        self.assertTrue(np.all(H.contains(triangle)))
         self.assertTrue(np.all(H.contains(point(1.0 + 1e-6, 0.5), "exact", 1e-5)))
         with self.assertRaises(cora.errors.NoSpecificAlg):
             H.contains(point(0.5, 0.5), "nope")
@@ -175,6 +176,9 @@ class Polytope(unittest.TestCase):
         self.assertEqual(hull.V.shape, (4, 2))
         self.assertTrue(np.all(hull.contains(point(1.5, 0.5))))
         self.assertEqual(V1.enclose(V2).V.shape, (4, 2))
+        # the second form: the hull of V1 and M V1 + V2
+        H = V1.enclose(np.eye(2), V2)
+        self.assertTrue(H.contains(V1))
         # convex hull
         self.assertEqual(V1.convex_hull(np.array([2.0, 0.5])).V.shape, (5, 2))
         self.assertEqual(V1.convex_hull(cora.sets.Polytope.empty(2)).V.shape, (4, 2))
@@ -202,9 +206,8 @@ class Polytope(unittest.TestCase):
         S = cora.sets.intersect(square_halfspaces(), square_halfspaces())
         self.assertIsInstance(S, cora.sets.Polytope)
         self.assertIsInstance(cora.sets.convex_hull(square_vertices(), square_vertices()), cora.sets.Polytope)
-        self.assertIsInstance(
-            cora.sets.cart_prod(square_halfspaces(), square_halfspaces()), cora.sets.Polytope
-        )
+        product = cora.sets.cart_prod(square_halfspaces(), square_halfspaces())
+        self.assertIsInstance(product, cora.sets.Polytope)
         self.assertTrue(np.all(cora.sets.contains(square_halfspaces(), square_vertices())))
         with cora.checks(False):
             self.assertEqual(square_vertices().interval().sup.shape, (2,))

@@ -21,8 +21,9 @@
 //             "alamo-FRad"          [3], first strip only
 //             "bravo"               [5], first strip only
 //             "wang-FRad"           [4], with the observer aux
-//             "svd"                 Error::not_supported
-//             "radius"              Error::not_supported
+//             "svd"                 the gain of least sum of singular values [2], by a semidefinite
+//                                   program
+//             "radius"              the gain of least ball_radius [2], by semidefinite programs
 //             "alamo-volume"        [3], the gain of least volume bound (a linear program over
 //                                   the n- and (n-1)-subsets of the generators), first strip only
 //           lambda - a given gain (n, k), used as it is
@@ -46,9 +47,9 @@
 //    [5] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -158,14 +159,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &phi, 
                       const std::string &method) {
     priv_check_strip(self.dim(), C, phi, y);
     // the methods, and which of them are supported
-    const bool known = methods::zonotope_intersect_strip().has(method) || method == "svd" ||
-                       method == "radius" || method == "wang-FRad";
+    const bool known = methods::zonotope_intersect_strip().has(method) || method == "wang-FRad";
     if (!(known)) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
-    }
-    if (!(method != "svd" && method != "radius")) {
-        CORA_FAIL(Error::not_supported,
-                  "the method '" + method + "' needs an unconstrained optimizer");
     }
     if (!(method != "wang-FRad")) {
         CORA_FAIL(Error::wrong_value,
@@ -221,7 +217,8 @@ Zonotope priv_strip_by(const Zonotope &Z, const Tensor &C, const Tensor &phi, co
     // 2. the gains run on columns (k, 1)
     const Tensor phi_c = phi.expand_dims(-1);
     // 3. zonotope: intersected with the strip by the gain of the method
-    const Tensor lambda = method == "normGen"        ? priv_gain_norm_gen(Z, C, phi_c)
+    const Tensor lambda = method == "svd" || method == "radius" ? priv_gain_sdp(Z, C, phi_c, method)
+                          : method == "normGen"                 ? priv_gain_norm_gen(Z, C, phi_c)
                           : method == "alamo-volume" ? priv_gain_alamo_volume(Z, C, phi_c)
                                                      : aux_gain_alamo_frad(Z, C, phi_c);
     return aux_from_lambda(Z, phi_c, C, y.expand_dims(-1), lambda);

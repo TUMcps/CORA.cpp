@@ -1,8 +1,8 @@
 // test_stl_model_check_reach_set - whether a reachable set satisfies a formula, by three methods
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl, Florian Lercher
@@ -48,7 +48,7 @@ using test::check;
 
 namespace {
 
-const std::vector<std::string> kMethods = {"rtl", "signals", "incremental"};
+const std::vector<std::string> kMethods = {"rtl", "signals", "incremental", "sampledTime"};
 
 /// CORA's rotation x' = (-x2, x1) from the point (0, -1), steps of 0.5 up to t_final.
 ReachSet<> rotation(double t_final) {

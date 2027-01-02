@@ -141,6 +141,9 @@ struct Lie {
     std::vector<std::vector<Expr>> L, DL;
 };
 
+
+// The Taylor step ---------------------------------------------------------------------------------
+
 /// The Lie derivatives of F with their derivatives by z.
 Lie aux_lie_with_derivatives(const std::vector<Expr> &F, int order) {
     Lie lie{aux_lie(F, order), {}};

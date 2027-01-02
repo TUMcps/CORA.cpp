@@ -5,11 +5,13 @@
 // both are aligned); "outer" contains the difference. "inner:conZonotope" computes the difference
 // exactly as a constrained zonotope, the intersection of Z - c2 shifted by g and by -g for every
 // generator g of S in turn [2], and encloses a box of factors from inside; the number of factors
-// doubles with every generator of S. In two dimensions every method takes the exact one. There is
-// no least squares method on the facets: its result is not inner (docs/cora-differences.md). An
-// interval is enclosed by a zonotope. A difference that is empty raises Error::empty_set, and so
-// does a minuend that is not full-dimensional. The linear programs have no gradient:
-// Error::not_supported where one is asked for. Not a batch.
+// doubles with every generator of S. "inner:RaghuramanKoeln" solves one linear program for the
+// scaled generators of both [2]; "outer:scaling" (S a box) scales the dimensions of Z. In two
+// dimensions every method takes the exact one. There is no least squares method on the facets: its
+// result is not inner (docs/cora-differences.md). A minuend that is not full-dimensional is
+// subtracted in the coordinates of its span. A subtrahend of another class is enclosed by a
+// zonotope (inner methods and "exact" only). An empty difference raises Error::empty_set. The
+// linear programs have no gradient: Error::not_supported where one is asked for. Not a batch.
 //
 // Syntax:
 //           Zres = Z.mink_diff(S);
@@ -28,8 +30,8 @@
 //             "outer"                    a zonotope that contains the difference
 //             "outer:coarse"             a coarser outer enclosure
 //             "inner:conZonotope"        inside the exact difference as a constrained zonotope [2]
-//             "inner:RaghuramanKoeln"    Error::not_supported
-//             "outer:scaling"            Error::not_supported
+//             "inner:RaghuramanKoeln"    inside the difference, one program for both sets'
+//             generators "outer:scaling"            contains the difference; S a box (an interval)
 //
 // Outputs:
 //           Zres - the zonotope with center c - c2 and the generators of Z scaled; of
@@ -44,7 +46,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -58,10 +60,16 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/blocks.h"
@@ -69,6 +77,7 @@
 #include "sets/con_zonotope/private/priv_held.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -284,13 +293,153 @@ Zonotope aux_mink_diff_con_zonotope(const Zonotope &minuend, const Zonotope &sub
 }
 
 
+// Scaled generators -------------------------------------------------------------------------------
+
+/// The inner approximation of Raghuraman and Koeln [2]: factors phi of the generators of both with
+/// [G diag(phi1), Gs diag(phi2), Gs] = Gm Gamma, Gm beta the shift and rows of |[Gamma beta]| of
+/// sum at most 1; the sum of phi is maximal.
+Zonotope aux_mink_diff_raghuraman(const Zonotope &minuend, const Zonotope &subtrahend) {
+    if (minuend.center().requires_grad() || minuend.generators().requires_grad() ||
+        subtrahend.center().requires_grad() || subtrahend.generators().requires_grad()) {
+        CORA_FAIL(Error::not_supported,
+                  "the linear program of this method has no gradient; detach the sets");
+    }
+    const Tensor &Gm = minuend.generators(), &Gs = subtrahend.generators();
+    const std::vector<double> gm = Gm.data(), gs = Gs.data();
+    const int64_t n = minuend.dim(), nm = Gm.shape()[0], ns = Gs.shape()[0], p = nm + ns;
+    // the columns of Gamma: one per factor phi, the generators of S, and the shift beta
+    const int64_t K = p + ns + 1, n_gamma = nm * K;
+    const int64_t nv = p + 2 * n_gamma;
+    const auto entry = [&](int64_t j, int64_t i) {
+        return j < nm ? gm[std::size_t(j * n + i)] : gs[std::size_t((j - nm) * n + i)];
+    };
+
+    LinProg lp;
+    lp.n = int(nv);
+    lp.f.assign(std::size_t(nv), 0.0);
+    std::fill_n(lp.f.begin(), p, -1.0);
+    // Gm Gamma(:,k) equals a generator times its factor, or the generator of the subtrahend
+    for (int64_t k = 0; k < p + ns; ++k) {
+        for (int64_t i = 0; i < n; ++i) {
+            std::vector<double> row(std::size_t(nv), 0.0);
+            for (int64_t j = 0; j < nm; ++j) {
+                row[std::size_t(p + j * K + k)] = entry(j, i);
+            }
+            if (k < p) {
+                row[std::size_t(k)] = -entry(k, i);
+            }
+            lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
+            lp.beq.push_back(k < p ? 0.0 : entry(nm + (k - p), i));
+        }
+    }
+    // |Gamma| <= U, and each row of U sums to at most 1
+    const auto bound = [&](const std::vector<std::pair<int64_t, double>> &terms, double b) {
+        std::vector<double> row(std::size_t(nv), 0.0);
+        for (const auto &[index, value] : terms) {
+            row[std::size_t(index)] = value;
+        }
+        lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
+        lp.bineq.push_back(b);
+    };
+    for (int64_t e = 0; e < n_gamma; ++e) {
+        bound({{p + e, 1.0}, {p + n_gamma + e, -1.0}}, 0.0);
+        bound({{p + e, -1.0}, {p + n_gamma + e, -1.0}}, 0.0);
+    }
+    for (int64_t j = 0; j < nm; ++j) {
+        std::vector<std::pair<int64_t, double>> terms;
+        terms.reserve(std::size_t(K));
+        for (int64_t k = 0; k < K; ++k) {
+            terms.emplace_back(p + n_gamma + j * K + k, 1.0);
+        }
+        bound(terms, 1.0);
+    }
+    const LinProgResult r = linprog(linprog_scale_rows(lp), false);
+    if (r.status != LinProgResult::Status::optimal) {
+        aux_empty("the inner approximation does not exist");
+    }
+
+    // center c - c2 - Gm beta, and the generators of both scaled by phi
+    std::vector<double> shift(std::size_t(n), 0.0), generators;
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < nm; ++j) {
+            shift[std::size_t(i)] += entry(j, i) * r.x[std::size_t(p + j * K + K - 1)];
+        }
+    }
+    int64_t kept = 0;
+    for (int64_t k = 0; k < p; ++k) {
+        std::vector<double> g(std::size_t(n), 0.0);
+        for (int64_t i = 0; i < n; ++i) {
+            g[std::size_t(i)] = entry(k, i) * r.x[std::size_t(k)];
+        }
+        if (std::any_of(g.begin(), g.end(), [](double x) { return x != 0.0; })) {
+            generators.insert(generators.end(), g.begin(), g.end());
+            ++kept;
+        }
+    }
+    const Tensor c = minuend.center() - subtrahend.center();
+    return Zonotope(c - Tensor::like(c, shift, {n}), Tensor::like(Gm, generators, {kept, n}));
+}
+
+/// The outer approximation for a box as subtrahend: each dimension of the minuend scaled by one
+/// minus the ratio of the radii.
+Zonotope aux_mink_diff_scaling(const Zonotope &minuend, const Zonotope &subtrahend) {
+    if (!priv_is_box(subtrahend, machine_eps(subtrahend.center().dtype()))) {
+        CORA_FAIL(Error::wrong_value,
+                  "the subtrahend must be an interval with the method 'outer:scaling'");
+    }
+    const Tensor radius = minuend.generators().matrix_transpose().abs().sum(-1);
+    const Tensor half = subtrahend.generators().matrix_transpose().abs().sum(-1);
+    const Tensor scale = 1.0 - half.divide(radius);
+    if (scale.min().item() < -resolve_tol(std::nullopt, scale.dtype())) {
+        aux_empty("the difference is empty");
+    }
+    const Tensor factor = scale.maximum(scale.zeros_like());
+    return Zonotope(minuend.center() - subtrahend.center(), minuend.generators().multiply(factor));
+}
+
+/// aux_mink_diff, which the difference of a flat minuend takes in the span.
+using Algorithm = Zonotope (*)(const Zonotope &, const Zonotope &, const std::string &);
+
+/// A minuend that is not full-dimensional: the difference in the coordinates of its span, where it
+/// is full-dimensional; empty if the subtrahend leaves the span.
+Zonotope aux_mink_diff_flat(const Zonotope &minuend, const Zonotope &subtrahend,
+                            const std::string &method, double tol, Algorithm difference) {
+    const Tensor G = minuend.generators().matrix_transpose(), &Gs = subtrahend.generators();
+    const Tensor c = minuend.center() - subtrahend.center();
+    if (G.requires_grad() || Gs.requires_grad()) {
+        CORA_FAIL(Error::not_supported,
+                  "the span of a flat minuend has no gradient; detach the sets");
+    }
+    const int64_t r =
+        G.shape()[1] == 0 ? 0 : priv_zonotope_relative_rank(minuend.generators(), tol);
+    // an orthonormal basis (n, r) of the span of the minuend
+    const Tensor B = r == 0 ? G.slice(-1, 0, 0) : G.svd()[0].slice(-1, 0, r);
+    const Tensor inside = Gs.matmul(B);
+    const double scale = std::max(G.shape()[1] == 0 ? 0.0 : G.abs().max().item(), 1.0);
+    if ((Gs - inside.matmul(B.matrix_transpose())).abs().max().item() > tol * scale) {
+        aux_empty("the subtrahend does not lie in a translate of the flat minuend, so the "
+                  "difference is empty");
+    }
+    // a point minus a point
+    if (r == 0) {
+        return Zonotope(c, G.matrix_transpose().slice(0, 0, 0));
+    }
+    const Tensor zero = Tensor::like(B, std::vector<double>(std::size_t(r), 0.0), {r});
+    // two dimensions take the exact algorithm, also in a span of one
+    const std::string used = minuend.dim() == 2 && method != "outer:scaling" ? "exact" : method;
+    const Zonotope D =
+        difference(Zonotope(zero, minuend.generators().matmul(B)), Zonotope(zero, inside), used);
+    return Zonotope(c + B.matmul(D.center().expand_dims(-1)).squeeze(-1),
+                    D.generators().matmul(B.matrix_transpose()));
+}
+
+
 // The options -------------------------------------------------------------------------------------
 
 /// Raises if the method is refused: a method that is not in the list.
 void aux_check_inputs(const std::string &method) {
-    // the methods of the table, and the ones that are refused with their own error
-    if (methods::zonotope_mink_diff().has(method) || method == "outer:scaling" ||
-        method == "inner:RaghuramanKoeln") {
+    // the methods of the table of the library and the own ones
+    if (methods::zonotope_mink_diff().has(method)) {
         return;
     }
     CORA_FAIL(Error::wrong_value,
@@ -305,21 +454,20 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
     if (subtrahend.nr_generators() == 0) {
         return minuend - subtrahend.center();
     }
-    if (!priv_zonotope_full_dim_tolerance(minuend.generators(),
-                                          resolve_tol(std::nullopt, minuend.center().dtype()))) {
-        if (priv_zonotope_full_dim_tolerance(
-                subtrahend.generators(), resolve_tol(std::nullopt, subtrahend.center().dtype()))) {
-            aux_empty("the difference of a flat set and a full-dimensional one is empty");
-        }
-        CORA_FAIL(Error::not_supported, "a minuend that is not full-dimensional is not supported");
+    const double tol = resolve_tol(std::nullopt, minuend.center().dtype());
+    if (!priv_zonotope_full_dim_tolerance(minuend.generators(), tol)) {
+        return aux_mink_diff_flat(minuend, subtrahend, method, tol, &aux_mink_diff);
     }
     // two dimensions always take the exact algorithm
     const std::string used = minuend.dim() == 2 ? "exact" : method;
     if (used == "inner:conZonotope") {
         return aux_mink_diff_con_zonotope(minuend, subtrahend);
     }
-    if (used == "inner:RaghuramanKoeln" || used == "outer:scaling") {
-        CORA_FAIL(Error::not_supported, "the method '" + used + "' is not supported");
+    if (used == "inner:RaghuramanKoeln") {
+        return aux_mink_diff_raghuraman(minuend, subtrahend);
+    }
+    if (used == "outer:scaling") {
+        return aux_mink_diff_scaling(minuend, subtrahend);
     }
     if (used != "exact") {
         return aux_mink_diff_zono(minuend, subtrahend, used);
@@ -362,6 +510,52 @@ Zonotope aux_by_name(const Zonotope &minuend, const Zonotope &subtrahend,
     // a name that is refused raises in the method of the library
     return table.has(method) ? table.call(method, minuend, subtrahend)
                              : aux_checked(minuend, subtrahend, method);
+}
+
+
+// Other classes -----------------------------------------------------------------------------------
+
+/// A zonotope that contains a set of another class, for an inner difference only: a difference of
+/// the larger set lies in that of the set.
+Zonotope aux_enclosing(const ContSet &S2, const std::string &method) {
+    if (method.rfind("outer", 0) == 0) {
+        CORA_FAIL(Error::not_supported,
+                  "the method '" + method + "' takes a zonotope or an interval: enclosing a " +
+                      S2.class_name() + " would lose points of the difference");
+    }
+    // the zonotope enclosure of the class of S2
+    std::optional<Zonotope> Z;
+    // the classes with a zonotope enclosure
+    switch (S2.class_id()) {
+    case ClassId::capsule:
+        Z = static_cast<const Capsule &>(S2).zonotope();
+        break;
+    case ClassId::con_poly_zono:
+        Z = static_cast<const ConPolyZono &>(S2).zonotope();
+        break;
+    case ClassId::con_zonotope:
+        Z = static_cast<const ConZonotope &>(S2).zonotope();
+        break;
+    case ClassId::ellipsoid:
+        Z = static_cast<const Ellipsoid &>(S2).zonotope();
+        break;
+    // the polynomial, polytopic and bundle classes
+    case ClassId::poly_zonotope:
+        Z = static_cast<const PolyZonotope &>(S2).zonotope();
+        break;
+    case ClassId::polytope:
+        Z = static_cast<const Polytope &>(S2).zonotope();
+        break;
+    case ClassId::zono_bundle:
+        Z = static_cast<const ZonoBundle &>(S2).zonotope();
+        break;
+    // no other class is a subtrahend
+    default:
+        CORA_FAIL(Error::noops, "mink_diff is not implemented for Zonotope and " + S2.class_name());
+    }
+    // the enclosure is announced
+    warn(Warning::approximation, "the subtrahend is not a zonotope; enclosing it with one");
+    return *Z;
 }
 
 /// The subtrahend as a zonotope, warning when an interval has to be enclosed.
@@ -484,8 +678,8 @@ Set Zonotope::mink_diff_impl(const ContSet &S2, const std::optional<std::string>
     if (S2.class_id() == ClassId::interval) {
         return mink_diff(static_cast<const Interval &>(S2), method);
     }
-    // 4. other classes are not handled
-    CORA_FAIL(Error::noops, "mink_diff is not implemented for Zonotope and " + S2.class_name());
+    // 4. another class, enclosed by a zonotope
+    return mink_diff(aux_enclosing(S2, method), method);
 }
 
 } // namespace cora::sets

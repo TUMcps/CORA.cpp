@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -92,7 +92,8 @@ void refusals() {
     const ConZonotope cz = cut_set();
     const ConZonotope line(vec({0.0}), Tensor({{1.0}}));
     check(test::raises([&] { cz.contains(line); }, Error::dimension_mismatch), "another dimension");
-    check(test::raises([&] { cz.contains(cz, "approx:st"); }, Error::not_supported), "approx:st");
+    check(test::raises([&] { cz.contains(vec({0.0, 0.0}), "approx:st"); }, Error::no_specific_alg),
+          "approx:st for points");
     ChecksScope off(false);
     check(cz.contains(cz, "approx", 1e-9), "with the checks off");
 }

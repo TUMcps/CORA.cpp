@@ -1,9 +1,8 @@
-"""test_polygon_operations - mink_diff, compact, lift and project_high_dim of a polygon in Python
-"""
+"""test_polygon_operations - mink_diff, compact, lift and project_high_dim of a polygon in Python"""
 
 # Authors:       Claude Sonnet 5.6
 # Written:       27-December-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -30,6 +29,8 @@ class PolygonOperations(unittest.TestCase):
         self.assertTrue(same(square.project_high_dim(2, [0, 1]), square))
         with self.assertRaises(cora.errors.WrongValue):
             square.compact("zeros")
+        # a negative distance shrinks
+        self.assertAlmostEqual(square.expand_boundaries(-1).volume(), 4.0)
 
 
 def same(P, Q):

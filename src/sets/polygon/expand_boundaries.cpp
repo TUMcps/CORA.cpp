@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -36,7 +36,6 @@
 
 #include <cmath>
 #include <numbers>
-#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -65,9 +64,8 @@ CORA_FROM_NUMBERS Polygon aux_disc(const Tensor &like, double d) {
 
 /// Raises if the inputs of Polygon::expand_boundaries are wrong.
 void aux_check_inputs(double d) {
-    if (!(d >= 0.0)) {
-        CORA_FAIL(Error::not_supported,
-                  "shrinking a polygon (d = " + std::to_string(d) + ") is not available");
+    if (!std::isfinite(d)) {
+        CORA_FAIL(Error::wrong_value, "the distance must be finite");
     }
 }
 
@@ -88,7 +86,11 @@ Polygon Polygon::expand_boundaries(double d) const {
         return *this;
     }
     // 2. the sum with the circumscribed polygon of the disc
-    return plus(aux_disc(like_, d));
+    if (d > 0.0) {
+        return plus(aux_disc(like_, d));
+    }
+    // 3. shrinking: the points whose disc stays inside, as the difference with that polygon
+    return mink_diff(aux_disc(like_, -d));
 }
 
 } // namespace cora::sets

@@ -1,9 +1,8 @@
-"""test_interval_functions - sin, sinh, sign, round, power, rdivide and prod of an interval in Python.
-"""
+"""test_interval_functions - sin, sinh, sign, round, power, rdivide and prod of an interval in Python."""
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       03-November-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Dmitry Grebenyuk, Tobias Ladner, Sebastian Mair, Mark Wetzlinger, Matthias Althoff
@@ -41,26 +40,28 @@ class Functions(unittest.TestCase):
         R = box([-3.0, 1.0, 0.0, -2.0], [2.0, 3.0, 2.0, 0.0]).sign()
         self.assertEqual(R.inf.tolist(), [-1.0, 1.0, 0.0, -1.0])
         self.assertEqual(R.sup.tolist(), [1.0, 1.0, 1.0, 0.0])
+        # round to integers, decimals and significant digits
         T = box([-2.5, 0.5, 1.234], [-1.5, 2.5, 2.347]).round()
         self.assertEqual(T.inf.tolist(), [-3.0, 1.0, 1.0])
         self.assertEqual(T.sup.tolist(), [-2.0, 3.0, 2.0])
         np.testing.assert_allclose(box([1.234], [2.347]).round(2).sup, [2.35])
         with self.assertRaises(cora.errors.WrongValue):
             box([1.0], [2.0]).round(-1)
-        with self.assertRaises(cora.errors.NotSupported):
-            box([1.0], [2.0]).round(1, "significant")
+        with self.assertRaises(cora.errors.WrongValue):
+            box([1.0], [2.0]).round(0, "significant")
+        np.testing.assert_allclose(box([1234.5], [1234.5]).round(2, "significant").sup, [1200])
 
     def test_power(self):
         I = box([-2.0, 1.0, -3.0], [3.0, 2.0, -1.0])
         np.testing.assert_allclose(I.power(2).inf, [0.0, 1.0, 1.0])
-        np.testing.assert_allclose((I ** 3).sup, [27.0, 8.0, -1.0])
+        np.testing.assert_allclose((I**3).sup, [27.0, 8.0, -1.0])
         np.testing.assert_allclose(box([2.0], [4.0]).power(-1).inf, [0.25])
         np.testing.assert_allclose(box([4.0], [9.0]).power(0.5).sup, [3.0])
         np.testing.assert_allclose(box([2.0, -3.0], [3.0, 2.0]).power(np.array([2.0, 3.0])).inf, [4.0, -27.0])
         E = box([1.0], [3.0])
         np.testing.assert_allclose(cora.sets.Interval.power_of(np.array([2.0]), E).sup, [8.0])
         # powers
-        np.testing.assert_allclose((2.0 ** E).sup, [8.0])
+        np.testing.assert_allclose((2.0**E).sup, [8.0])
         np.testing.assert_allclose(box([2.0], [3.0]).power(box([1.0], [2.0])).sup, [9.0])
         with self.assertRaises(cora.errors.OutOfDomain):
             box([-1.0], [4.0]).power(0.5)
@@ -88,8 +89,9 @@ class Functions(unittest.TestCase):
     def test_prod(self):
         v = box([-3.0, 1.0, 0.5], [2.0, 3.0, 5.0])
         self.assertEqual(v.prod().inf.tolist(), [-45.0])
-        M = cora.sets.Interval.matrix(np.array([[1.0, -1.0], [2.0, 4.0], [3.0, 1.0]]),
-                                 np.array([[2.0, 1.0], [3.0, 4.0], [5.0, 2.0]]))
+        M = cora.sets.Interval.matrix(
+            np.array([[1.0, -1.0], [2.0, 4.0], [3.0, 1.0]]), np.array([[2.0, 1.0], [3.0, 4.0], [5.0, 2.0]])
+        )
         np.testing.assert_allclose(M.prod(1).sup, [[30.0, 8.0]])
         np.testing.assert_allclose(M.prod(dim=2).sup, [[2.0], [12.0], [10.0]])
         with self.assertRaises(cora.errors.WrongValue):

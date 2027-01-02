@@ -433,7 +433,11 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("polynomial_map", &aux_polynomial_map, py::arg("coeff"), py::arg("E"),
              docs::PolyZonotope_polynomial_map)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::PolyZonotope_quad_map)
-        .def("reduce", &PolyZonotope::reduce, py::arg("order") = 1, docs::PolyZonotope_reduce)
+        .def("reduce", py::overload_cast<int>(&PolyZonotope::reduce, py::const_),
+             py::arg("order") = 1, docs::PolyZonotope_reduce_int)
+        .def("reduce",
+             py::overload_cast<const std::string &, double>(&PolyZonotope::reduce, py::const_),
+             py::arg("method"), py::arg("order") = 1, docs::PolyZonotope_reduce_string_double)
         .def("relax_exponents", &PolyZonotope::relax_exponents, py::arg("eta") = 1,
              docs::PolyZonotope_relax_exponents)
         .def("relax_exponents_graph", &aux_relax_exponents_graph, py::arg("eta") = 1,

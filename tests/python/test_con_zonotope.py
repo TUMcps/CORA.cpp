@@ -1,9 +1,8 @@
-"""test_con_zonotope - the ConZonotope class in Python: constructors, queries and set operations
-"""
+"""test_con_zonotope - the ConZonotope class in Python: constructors, queries and set operations"""
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 # Written:       04-November-2026
-# Last update:   08-December-2026
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Lukas Koller, Adrian Kulmburg, Mark Wetzlinger,
@@ -115,8 +114,9 @@ class ConZonotope(unittest.TestCase):
             S.is_full_dim(-1.0)
 
     def test_compact(self):
-        cZ = con_zonotope([1.0, 2.0], [[1.0, 0.0], [0.0, 0.0], [2.0, 3.0]],
-                          [[0.0, 0.0, 0.0], [1.0, 0.0, 1.0]], [0.0, 1.0])
+        cZ = con_zonotope(
+            [1.0, 2.0], [[1.0, 0.0], [0.0, 0.0], [2.0, 3.0]], [[0.0, 0.0, 0.0], [1.0, 0.0, 1.0]], [0.0, 1.0]
+        )
         for method in ("zeros", "all"):
             c = cZ.compact(method)
             np.testing.assert_array_equal(c.generators, [[1.0, 0.0], [2.0, 3.0]])
@@ -143,9 +143,8 @@ class ConZonotope(unittest.TestCase):
         np.testing.assert_allclose(R.interval().inf, [1.0], atol=1e-9)
         np.testing.assert_allclose(R.interval().sup, [2.0], atol=1e-9)
         self.assertIsInstance(a & b, cora.sets.ConZonotope)
-        self.assertTrue(
-            is_empty_box(a.intersect(cora.sets.Interval(np.array([5.0]), np.array([6.0]))).interval())
-        )
+        far = cora.sets.Interval(np.array([5.0]), np.array([6.0]))
+        self.assertTrue(is_empty_box(a.intersect(far).interval()))
         C = a.con_intersect(b, np.array([[2.0]]))
         np.testing.assert_allclose(C.interval().inf, [0.5], atol=1e-9)
         np.testing.assert_allclose(C.interval().sup, [1.5], atol=1e-9)
@@ -183,9 +182,8 @@ class ConZonotope(unittest.TestCase):
         self.assertTrue(np.all(S.contains(np.array([0.5, 0.5]))))
         self.assertTrue(np.all(S.contains(np.array([[0.5, 0.5], [1.0, 0.0]]))))
         self.assertFalse(np.all(S.contains(np.array([0.5, 0.6]))))
-        self.assertTrue(
-            np.all(S.contains(cora.sets.Zonotope(np.array([0.5, 0.5]), np.array([[0.25, -0.25]]))))
-        )
+        inner = cora.sets.Zonotope(np.array([0.5, 0.5]), np.array([[0.25, -0.25]]))
+        self.assertTrue(np.all(S.contains(inner)))
         self.assertFalse(np.all(S.contains(cora.sets.Interval(np.array([0.0, 0.0]), np.array([1.0, 1.0])))))
         self.assertTrue(np.array([0.5, 0.5]) in S)
         self.assertTrue(np.all(S.contains(np.array([0.5, 0.5 + 1e-9]), tol=1e-6)))
@@ -193,11 +191,24 @@ class ConZonotope(unittest.TestCase):
         # an unknown method, unsupported methods and a wrong dimension
         with self.assertRaises(cora.errors.NoSpecificAlg):
             S.contains(np.array([0.5, 0.5]), method="nothing")
-        for method in ("approx:st", "exact:polymax", "sampling"):
-            with self.assertRaises(cora.errors.NotSupported):
+        for method in ("approx:st", "sampling"):
+            with self.assertRaises(cora.errors.NoSpecificAlg):
                 S.contains(np.array([0.5, 0.5]), method=method)
         with self.assertRaises(cora.errors.DimensionMismatch):
             S.contains(np.array([[1.0, 2.0, 3.0]]))
+
+    def test_contains_other_methods_and_classes(self):
+        small = cora.sets.ConZonotope(np.zeros(2), 2 * np.eye(2))
+        large = cora.sets.ConZonotope(np.zeros(2), 3 * np.eye(2))
+        self.assertTrue(small.contains(cora.sets.Ellipsoid(np.zeros(2), 3.9 * np.eye(2))))
+        self.assertFalse(small.contains(cora.sets.Ellipsoid(np.zeros(2), 4.1 * np.eye(2))))
+        P = cora.sets.Polytope(np.vstack([np.eye(2), -np.eye(2)]), np.ones(4))
+        self.assertTrue(small.contains(P) and small.contains(P, "approx"))
+        self.assertTrue(large.contains(small, "exact:polymax"))
+        # the searches for a point outside
+        for method in ("sampling", "sampling:dual"):
+            self.assertTrue(large.contains(small, method))
+            self.assertFalse(small.contains(large, method, cora.Rng(7), 20))
 
     def test_cubic_map(self):
         T = [[np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 2))]]
@@ -229,8 +240,8 @@ class ConZonotope(unittest.TestCase):
         observer = {"E": np.eye(2), "F": np.ones((1, 1)), "A": np.eye(2), "C": np.array([[1.0, 0.0]])}
         self.assertEqual(cZ.intersect_strip(C, phi, y, observer).dim, 2)
         self.assertEqual(cZ.intersect_strip(C, phi, y, "bravo").A.shape[0], 0)
-        with self.assertRaises(cora.errors.NotSupported):
-            cZ.intersect_strip(C, phi, y, "svd")
+        for method in ("svd", "radius"):
+            self.assertTrue(np.all(cZ.intersect_strip(C, phi, y, method).contains(np.array([0.5, 0.9]))))
         with self.assertRaises(cora.errors.WrongValue):
             cZ.intersect_strip(C, phi, y, "nothing")
         with self.assertRaises(cora.errors.DimensionMismatch):
@@ -238,8 +249,8 @@ class ConZonotope(unittest.TestCase):
 
     def test_contains_sets_by_approx(self):
         # the cut set in the square, not the square in it
-        cz = cora.sets.ConZonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]],
-                                   np.array([[1.0, 1.0, 1.0]]), [0.0])
+        G = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+        cz = cora.sets.ConZonotope([0.0, 0.0], G, np.array([[1.0, 1.0, 1.0]]), [0.0])
         square = cora.sets.ConZonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 2.0]])
         for method in ("exact", "approx"):
             self.assertTrue(square.contains(cz, method))
@@ -259,8 +270,8 @@ class ConZonotope(unittest.TestCase):
         np.testing.assert_allclose(e[0], l, atol=1e-9)
         wide = cora.sets.ConZonotope.approximate_bounds(c, G, A, b, dr=np.full((1, 2), 0.25))
         np.testing.assert_allclose(wide[0], [[-1.25, -1.25]], atol=1e-12)
-        with self.assertRaises(cora.errors.NotSupported):
-            cora.sets.ConZonotope.approximate_bounds(c, G, A, b, method="dual-iter")
+        d = cora.sets.ConZonotope.approximate_bounds(c, G, A, b, method="dual-iter", dual_max_iter=50)
+        self.assertTrue(np.all(d[1] <= u + 1e-12) and np.all(d[1] >= e[1] - 1e-9))
         with self.assertRaises(cora.errors.WrongFieldValue):
             cora.sets.ConZonotope.approximate_bounds(c, G, A, b, method="nothing")
 
@@ -434,6 +445,7 @@ class ConZonotope(unittest.TestCase):
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def con_zonotope(c, G, A=None, b=None):
     A = None if A is None else np.array(A, dtype=float)

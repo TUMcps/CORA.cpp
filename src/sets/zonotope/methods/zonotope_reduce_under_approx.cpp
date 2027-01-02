@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -208,13 +208,26 @@ Under &aux_table() {
          "  @cora.register(Zonotope.reduce_under_approx, \"first\", guarantee=\"inner\")\n"
          "  def first(Z, order): return cora.sets.Zonotope(Z.center, Z.generators[:1])",
          "  cora::sets::methods::zonotope_reduce_under_approx().add(\"name\", f);"},
+        // the entries: the name, what cora.help says of it, and the method
         {{"yang", "merges the closest pair of generators one step at a time; tight and slow",
           aux_yang_of},
          {"raghuraman", "the longest generators stay and the others are merged into them; fast",
           aux_raghuraman},
          {"kochdumper", "the shortest generators become one; the fastest and the loosest",
           aux_kochdumper},
-         {"sum", "the same as kochdumper", aux_kochdumper}},
+         {"sum", "the same as kochdumper", aux_kochdumper},
+         // the methods by scaling, boxes, clusters and programs
+         {"scale", "the constOpt reduction, shrunk until it lies inside", priv_under_scale},
+         {"boxLP", "the smallest generators become the largest box inside them", priv_under_box_lp},
+         {"linProg", "the same as boxLP", priv_under_box_lp},
+         {"boxCone", "the same with the box of largest volume, by a semidefinite program",
+          priv_under_box_cone},
+         {"boxWetzlinger", "the same with the box shrunk by a bound of its distance",
+          priv_under_box_wetzlinger},
+         {"wetzlinger", "the same as boxWetzlinger", priv_under_box_wetzlinger},
+         {"cluster", "one generator per cluster of directions", priv_under_cluster},
+         {"sadraddini", "optimized generators, alternating linear programs; slow",
+          priv_under_sadraddini}},
         aux_check_under);
 }
 

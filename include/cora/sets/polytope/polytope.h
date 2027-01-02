@@ -365,8 +365,7 @@ class Polytope : public ContSet {
     /// The convex hull of this set and P2.
     Polytope enclose(const Polytope &P2) const;
 
-    /// The hull of P and M P + Pplus needs the image and the sum of
-    /// polytopes: Error::not_supported until they are ported.
+    /// The convex hull of the polytope and its image M P + Pplus.
     Polytope enclose(const Tensor &M, const Polytope &Pplus) const;
 
     /// The convex hull of the points (N, n), one per row, as a vertex polytope of the extreme ones

@@ -276,6 +276,12 @@ class Zonotope : public ContSet {
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
+    /// Whether the zonotope contains the set S of another class (a polytope, constrained zonotope,
+    /// capsule, zonotope bundle, ...), by its facets: "exact", "exact:venum" or "exact:polymax",
+    /// as Polytope::contains; no proof.
+    bool contains(const ContSet &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
     /// Whether the zonotope contains the ellipsoid E, by "exact" (facets, rounded, no proof),
     /// "approx" (its box) or a sampling method, where only a false is certain.
     bool contains(const Ellipsoid &E, const std::string &method = "exact",
@@ -464,8 +470,8 @@ class Zonotope : public ContSet {
     Zonotope matmul(const Zonotope &B) const;
 
     /// The Minkowski difference with a zonotope, an interval or a point, by scaling the generators:
-    /// "inner" (default), "exact" (two dimensions, or aligned generators), "outer", "outer:coarse"
-    /// or "inner:conZonotope"; an empty result is an error (no empty zonotope). Not a batch.
+    /// "inner" (default), "exact" (2-D or aligned), "outer", "outer:coarse", "inner:conZonotope",
+    /// "inner:RaghuramanKoeln" or "outer:scaling"; an empty result is an error. Not a batch.
     using ContSet::mink_diff;
 
     /// The Minkowski difference with a zonotope, by the method.
@@ -614,8 +620,8 @@ class Zonotope : public ContSet {
     /// into n independent ones. Not a batch.
     Zonotope reduce_scott(int order = 1) const;
 
-    /// A zonotope inside this one with at most order * n generators, method "yang", "raghuraman" or
-    /// "kochdumper". Not a batch.
+    /// A zonotope inside this one with at most order * n generators, method "yang", "raghuraman",
+    /// "kochdumper", "scale", "boxLP", "boxCone", "boxWetzlinger", "cluster" or "sadraddini".
     Zonotope reduce_under_approx(const std::string &method, double order) const;
 
     /// The reduction by the method of Valero et al.: the shortest generators are absorbed in n

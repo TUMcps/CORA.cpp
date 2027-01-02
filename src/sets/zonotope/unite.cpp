@@ -1,11 +1,11 @@
 // unite - a zonotope that contains the union of zonotopes
 //
 // "linprog" encloses the sets pairwise, then rescales the generators and moves the center, by a
-// linear program, to the least that still covers every set along its facet normals. "iterative" is
-// the pairwise enclosure alone. "parallelotope" is the box around all of them in the
-// frame of the principal axes of their generators. With an order the pairwise enclosure is reduced
-// to it, by Method C for order 1 and by "pca" above; "parallelotope" has order 1 anyway. Not a
-// batch.
+// linear program, to the least that still covers every set along its facet normals. "tedrake"
+// scales them by the containment conditions of Sadraddini and Tedrake instead. "iterative" is the
+// pairwise enclosure alone. "parallelotope" is the box around all of them in the frame of the
+// principal axes of their generators. With an order the pairwise enclosure is reduced to it, by
+// Method C for order 1 and by "pca" above; "parallelotope" has order 1 anyway. Not a batch.
 //
 // Syntax:
 //           Zu = Z.unite({Z2, Z3});
@@ -25,7 +25,7 @@
 //             "linprog" (default)   the pairwise enclosure, tightened by a linear program
 //             "iterative"           the pairwise enclosure
 //             "parallelotope"       the box in the frame of the principal axes
-//             "tedrake"             Error::not_supported
+//             "tedrake"             the pairwise enclosure, tightened by containment conditions
 //             "althoff"             Error::not_supported
 //           order - the order to reduce to, a positive integer; optional, default none
 //
@@ -42,7 +42,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      01-December-2026 (Tobias Ladner)
 //                08-December-2026 (Tobias Ladner)
 
@@ -136,12 +136,12 @@ Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
 void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const Interval *box,
                       const std::string &method, std::optional<int> order) {
     // the method and its options first, then the operands
-    if (!(methods::zonotope_unite().has(method) || method == "tedrake" || method == "althoff")) {
+    if (!(methods::zonotope_unite().has(method) || method == "althoff")) {
         CORA_FAIL(Error::wrong_value, "the method must be linprog, tedrake, iterative, althoff or "
                                       "parallelotope, got '" +
                                           method + "'");
     }
-    if (!(method != "tedrake" && method != "althoff")) {
+    if (!(method != "althoff")) {
         CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
     if (order && *order < 1) {
@@ -232,7 +232,8 @@ Zonotope priv_unite_by(const std::vector<Zonotope> &all, const std::string &meth
     // 1. the enclosure by the method
     const Zonotope R = method == "iterative"       ? aux_iterative(all, order)
                        : method == "parallelotope" ? aux_parallelotope(all)
-                                                   : aux_linprog(all, order);
+                       : method == "tedrake" ? priv_union_tedrake(aux_iterative(all, order), all)
+                                             : aux_linprog(all, order);
     // 2. checked: it is proved to hold every set
     return priv_proved_to_hold(R, aux_held(all));
 }

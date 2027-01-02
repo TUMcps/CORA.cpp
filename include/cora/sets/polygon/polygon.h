@@ -127,8 +127,8 @@ class Polygon : public ContSet {
     /// The polygon of the convex hull of the points (N, 2), one per row: one piece.
     static Polygon enclose_points(const Tensor &points);
 
-    /// A polygon enlarged by d >= 0: every piece summed with the 32-gon circumscribing the disc of
-    /// radius d; the result holds all points within d. A negative d is Error::not_supported.
+    /// A polygon enlarged by d: summed with the 32-gon circumscribing the disc of radius d (holds
+    /// all points within d). A negative d shrinks: the points whose 32-gon of radius -d stays in.
     Polygon expand_boundaries(double d) const;
 
     /// A random convex polygon: the hull of nr_points (at least 3, default 100) random points.

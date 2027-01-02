@@ -7,9 +7,9 @@ poly_method, that a limit on the generators keeps the enclosure, and that refine
 its heuristic names.
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 # Written:       13-November-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Tobias Ladner, Niklas Kochdumper
@@ -42,16 +42,21 @@ class OrderK(unittest.TestCase):
     def test_order_1_is_the_line_bit_for_bit(self):
         # a network of two layers on a zonotope as polynomial zonotope
         rng = np.random.default_rng(1)
-        net = cora.nn.NeuralNetwork([(rng.normal(size=(4, 2)), rng.normal(size=4)), cora.nn.Tanh(),
-                                     (rng.normal(size=(1, 4)), rng.normal(size=1)), cora.nn.Sigmoid()])
+        net = cora.nn.NeuralNetwork(
+            [
+                (rng.normal(size=(4, 2)), rng.normal(size=4)),
+                cora.nn.Tanh(),
+                (rng.normal(size=(1, 4)), rng.normal(size=1)),
+                cora.nn.Sigmoid(),
+            ]
+        )
         X = cora.sets.PolyZonotope(cora.sets.Zonotope(np.array([0.1, -0.2]), 0.3 * np.eye(2)))
         for in_gi in (True, False):
             line = net.evaluate(X, add_approx_error_to_gi=in_gi)
             poly = net.evaluate(X, add_approx_error_to_gi=in_gi, num_generators=1000000)
             np.testing.assert_array_equal(line.c, poly.c)
             # the order of the generators is the constructor's: compare the columns sorted
-            pairs = ((line.GI.T, poly.GI.T),
-                     (np.vstack([line.G.T, line.E]), np.vstack([poly.G.T, poly.E])))
+            pairs = ((line.GI.T, poly.GI.T), (np.vstack([line.G.T, line.E]), np.vstack([poly.G.T, poly.E])))
             for a, b in pairs:
                 np.testing.assert_array_equal(a[:, np.lexsort(a[::-1])], b[:, np.lexsort(b[::-1])])
 
@@ -65,8 +70,13 @@ class OrderK(unittest.TestCase):
 
     def test_sets_with_even_exponents_and_independent_generators_hold(self):
         # x = 0.2 + a^2 + 0.5 a b - 0.4 b^3 + 0.8 t: CORA's square of such a set misses its top
-        X = cora.sets.PolyZonotope(np.array([0.2]), np.array([[1.0], [0.5], [-0.4]]), np.array([[0.8]]),
-                              np.array([[2, 1, 0], [0, 1, 3]]), [1, 2])
+        X = cora.sets.PolyZonotope(
+            np.array([0.2]),
+            np.array([[1.0], [0.5], [-0.4]]),
+            np.array([[0.8]]),
+            np.array([[2, 1, 0], [0, 1, 3]]),
+            [1, 2],
+        )
         # every activation at the orders 2 to 4
         for activation in (Sigmoid(), Tanh(), ReLU()):
             for order in (2, 3, 4):
@@ -77,10 +87,16 @@ class OrderK(unittest.TestCase):
     def test_a_limit_on_the_generators_keeps_the_enclosure(self):
         # a network of two layers on a set with one independent generator
         rng = np.random.default_rng(2)
-        net = cora.nn.NeuralNetwork([(rng.normal(size=(5, 3)), rng.normal(size=5)), cora.nn.Tanh(),
-                                     (rng.normal(size=(2, 5)), rng.normal(size=2))])
-        X = cora.sets.PolyZonotope(np.zeros(3), 0.3 * np.eye(3), 0.05 * np.ones((1, 3)),
-                              np.eye(3, dtype=int), [1, 2, 3])
+        net = cora.nn.NeuralNetwork(
+            [
+                (rng.normal(size=(5, 3)), rng.normal(size=5)),
+                cora.nn.Tanh(),
+                (rng.normal(size=(2, 5)), rng.normal(size=2)),
+            ]
+        )
+        X = cora.sets.PolyZonotope(
+            np.zeros(3), 0.3 * np.eye(3), 0.05 * np.ones((1, 3)), np.eye(3, dtype=int), [1, 2, 3]
+        )
         # the same order with and without the limit
         full = net.evaluate(X, orders=[2], poly_method="regression")
         cut = net.evaluate(X, orders=[2], num_generators=6, poly_method="regression")
@@ -90,12 +106,17 @@ class OrderK(unittest.TestCase):
 
 class Refine(unittest.TestCase):
     def network(self):
-        return cora.nn.NeuralNetwork([(np.array([[1.0, -1.0], [2.0, 1.0]]), np.array([0.0, 0.1])),
-                                      cora.nn.ReLU(),
-                                      (np.array([[1.0, 0.5], [-0.5, 1.0]]), np.array([0.0, 0.0])),
-                                      cora.nn.Tanh(),
-                                      (np.array([[1.0, 1.0]]), np.array([0.0]))])
+        return cora.nn.NeuralNetwork(
+            [
+                (np.array([[1.0, -1.0], [2.0, 1.0]]), np.array([0.0, 0.1])),
+                cora.nn.ReLU(),
+                (np.array([[1.0, 0.5], [-0.5, 1.0]]), np.array([0.0, 0.0])),
+                cora.nn.Tanh(),
+                (np.array([[1.0, 1.0]]), np.array([0.0])),
+            ]
+        )
 
+    # the layers that refine reads
     def test_refinable_layers_and_errors(self):
         net = self.network()
         self.assertEqual(list(net.refinable_layers()), [0, 1])
@@ -126,9 +147,18 @@ class Refine(unittest.TestCase):
             net.evaluate(interval_set(-1.0, 1.0), orders=[2])
         with self.assertRaises(ValueError):
             net.refine([], [[1.0]], type="foo")
+        # "sensitivity" and "random" need no errors
+        x = np.zeros(1)
+        layers = len(net.refine([], [], heuristic_name="random"))
+        self.assertEqual(len(net.refine([], [], heuristic_name="sensitivity", x=x)), layers)
+        draw = net.refine([], [], heuristic_name="random", seed=3)
+        self.assertEqual(draw, net.refine([], [], heuristic_name="random", seed=3))
+        with self.assertRaises(cora.errors.WrongValue):
+            net.refine([], [], heuristic_name="both")
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def neuron(activation):
     """A network of one neuron a(x), the activation a layer object."""
@@ -137,8 +167,8 @@ def neuron(activation):
 
 def interval_set(lo, hi):
     """x = c + g alpha over alpha in [-1, 1]."""
-    return cora.sets.PolyZonotope(np.array([(lo + hi) / 2]), np.array([[(hi - lo) / 2]]), None,
-                             np.array([[1]]), [1])
+    center, radius = np.array([(lo + hi) / 2]), np.array([[(hi - lo) / 2]])
+    return cora.sets.PolyZonotope(center, radius, None, np.array([[1]]), [1])
 
 
 def outside(net, X, Y, n=300):

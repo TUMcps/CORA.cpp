@@ -1,5 +1,4 @@
-"""test_poly_zonotope - the PolyZonotope class in Python: constructors, queries and set operations.
-"""
+"""test_poly_zonotope - the PolyZonotope class in Python: constructors, queries and set operations."""
 
 # Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6, Claude Opus 5.6
 # Written:       11-November-2026
@@ -156,19 +155,25 @@ class Operations(unittest.TestCase):
         R = P.reduce(1)
         self.assertEqual(R.G.shape[0], 0)
         self.assertEqual(R.GI.shape[0], 2)
+        # by a method of the zonotope reduction
+        self.assertEqual(P.reduce("pca", 1).G.shape[0], 0)
+        with self.assertRaises(cora.errors.NotSupported):
+            P.reduce("approxdep_girard", 2)
         Q = P.quad_map([np.array([[0.0, 1.0], [0.0, 0.0]])])
         self.assertEqual(Q.dim, 1)
         self.assertEqual(P.compact().dim, 2)
 
     # c = 1, 2 a + 3 a^2 halved along a: 2.75 + 2.5 b + 0.75 b^2 and 0.75 - 0.5 b + 0.75 b^2
     def test_split(self):
-        P = cora.sets.PolyZonotope(np.array([1.0]), np.array([[2.0], [3.0]]), np.zeros((0, 1)),
-                              np.array([[1, 2]]), [1])
+        G, GI = np.array([[2.0], [3.0]]), np.zeros((0, 1))
+        P = cora.sets.PolyZonotope(np.array([1.0]), G, GI, np.array([[1, 2]]), [1])
         P1, P2 = P.split_dep_factor(1)
+
         # the column order is CORA's hash order, so compare the terms by exponent
         def terms(Q):
             e, g = np.asarray(Q.E).ravel().tolist(), np.asarray(Q.G).ravel().tolist()
             return sorted(zip(e, g, strict=True))
+
         np.testing.assert_allclose(np.asarray(P1.c).ravel(), [2.75])
         self.assertEqual(terms(P1), [(1, 2.5), (2, 0.75)])
         np.testing.assert_allclose(np.asarray(P2.c).ravel(), [0.75])
@@ -246,8 +251,9 @@ class Substitution(unittest.TestCase):
         P = known()
         S = P.resolve(np.array([0.5]), [2])
         self.assertEqual(list(S.id), [1])
-        in_ = cora.sets.PolyZonotope(np.array([0.5]), np.array([[2.0], [0.5]]), np.zeros((0, 1)),
-                                np.array([[1, 2]]), [7])
+        in_ = cora.sets.PolyZonotope(
+            np.array([0.5]), np.array([[2.0], [0.5]]), np.zeros((0, 1)), np.array([[1, 2]]), [7]
+        )
         # the substitution
         T = P.subs(in_, [2])
         self.assertEqual(sorted(T.id), [1, 7])
@@ -319,6 +325,7 @@ class Maps(unittest.TestCase):
         self.assertEqual(P.outer_approx(0.0, []).num_dependent, 2)
         with self.assertRaises(cora.errors.WrongValue):
             P.outer_approx(-1.0, [])
+
     def test_quad_prog_and_compact_methods(self):
         # 1 + x^2 over x in [-1, 1]
         square = cora.sets.PolyZonotope(np.array([1.0]), np.array([[1.0]]), None, np.array([[2]]), [1])
@@ -350,6 +357,7 @@ class Restructure(unittest.TestCase):
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def known():
     """(1, 0) + a (1, 1) + a b (0, 2) + (0, 1) t on the factors a (id 1) and b (id 2)."""

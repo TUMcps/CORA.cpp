@@ -220,6 +220,18 @@ void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &
 /// ConZonotope::contains by the exact test, after its checks (contains.cpp).
 Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol);
 
+/// Upper bounds (B, n, 1) of g'x over {|x|_inf <= 1, A x <= b} for the rows g of G (B, n, q) by
+/// the dual variables (priv_dual_bounds.cpp).
+Tensor priv_dual_support(const Tensor &A, const Tensor &b, const Tensor &G, int max_iter,
+                         double step);
+
+/// ConZonotope::contains of "exact:polymax": against the halfspaces of the set.
+Mask priv_contains_polymax(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol);
+
+/// ConZonotope::contains of "sampling:primal" and "sampling:dual", with a fresh Rng.
+Mask priv_contains_sampled(const ConZonotope &cz, const methods::ConZonotopeOperand &S,
+                           const std::string &method, double tol);
+
 /// Whether `inner` lies in `outer`, both with a point: true if the linear program of Sadraddini and
 /// Tedrake on their AH-polytopes finds slacks of at most tol; sufficient, not necessary.
 bool priv_containment_ah(const ConZonotope &outer, const ConZonotope &inner, double tol);

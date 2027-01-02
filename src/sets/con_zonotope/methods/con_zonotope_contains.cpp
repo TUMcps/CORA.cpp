@@ -54,6 +54,22 @@ Mask aux_approx(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) 
     return priv_contains_approx(cz, S, tol);
 }
 
+/// The test against the halfspaces of the set.
+Mask aux_polymax(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) {
+    return priv_contains_polymax(cz, S, tol);
+}
+
+/// "approx" for a set; points have no "approx:st".
+Mask aux_approx_st(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) {
+    return priv_contains_approx(cz, S, tol);
+}
+
+/// The search for a counterexample among the samples of the name.
+template <int Kind>
+Mask aux_sampling(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) {
+    return priv_contains_sampled(cz, S, Kind == 0 ? "sampling:primal" : "sampling:dual", tol);
+}
+
 /// Raises if the own method `name` returned no answer that fits the call.
 void aux_check(const std::string &name, const Mask &flags, const ConZonotope &cz,
                const ConZonotopeOperand &S, const double &tol) {
@@ -82,7 +98,13 @@ Contains &aux_table() {
         {{"exact", "linear programs; a set by its corners, up to 12 generators", aux_exact},
          {"exact:venum", "the same as exact", aux_exact},
          {"approx", "a sufficient linear program for a set, polynomial; may say no wrongly",
-          aux_approx}},
+          aux_approx},
+         {"approx:st", "the same for a zonotope or a constrained zonotope", aux_approx_st},
+         {"exact:polymax", "the support of the inner set along the facets of the set", aux_polymax},
+         {"sampling", "boundary points of a constrained zonotope: only a no is certain",
+          aux_sampling<0>},
+         {"sampling:primal", "the same as sampling", aux_sampling<0>},
+         {"sampling:dual", "supports along facet normals: only a no is certain", aux_sampling<1>}},
         aux_check);
 }
 
