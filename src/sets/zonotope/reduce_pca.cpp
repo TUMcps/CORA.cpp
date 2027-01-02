@@ -124,11 +124,11 @@ Zonotope Zonotope::reduce_pca(int order) const {
     // 6. the half-widths along the axes
     const std::optional<Tensor> widths = aux_half_widths(G, U);
     // 7. the kept generators and U diag(box) as rows diag(box) U'; poor axes leave the set as is
-    return widths
-               ? priv_copied_ids(
-                     {c_, Tensor::concat({kept, widths->diag().matmul(U.matrix_transpose())}, -2)},
-                     *this, kept.size(0))
-               : *this;
+    return widths ? priv_copied_ids(
+                        Zonotope(c_, Tensor::concat(
+                                         {kept, widths->diag().matmul(U.matrix_transpose())}, -2)),
+                        *this, kept.size(0))
+                  : *this;
 }
 
 } // namespace cora::sets
