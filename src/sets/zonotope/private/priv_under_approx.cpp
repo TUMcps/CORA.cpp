@@ -328,6 +328,7 @@ std::optional<Matrix> aux_fixed_generators(const Matrix &G, const Matrix &Gred) 
             p.add(terms, by_delta ? 0.0 : 1.0, false);
         }
     };
+    // row sums: of U1 and U2 at most 1, of V at most delta
     rows(U1, m, r, false);
     rows(U2, r, m, false);
     rows(V, n, m, true);
