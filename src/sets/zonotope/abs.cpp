@@ -29,7 +29,6 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
-#include <utility>
 
 namespace cora::sets {
 

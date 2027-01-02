@@ -30,6 +30,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>

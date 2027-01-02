@@ -26,8 +26,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -141,7 +143,7 @@ void construction(const std::string &b) {
           b + ": all different");
     const Zonotope point(c, Tensor::zeros({0, 2}), std::vector<int64_t>{});
     check(point.has_ids() && point.ids().empty(), b + ": no generators");
-    const Zonotope copy = Z;
+    const Zonotope copy = Z; // NOLINT(performance-unnecessary-copy-initialization): the test
     check(copy.ids() == Z.ids(), b + ": a copy");
     const std::string code = print(Z, Format::python);
     check(code.find("id=[41, 7]") != std::string::npos, b + ": printed code");

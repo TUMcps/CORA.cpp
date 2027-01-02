@@ -85,8 +85,8 @@ struct Rows {
           h_r(std::size_t(R.nr_generators())), h_z(std::size_t(Z.nr_generators())),
           n(std::size_t(R.dim())) {
         const Shape shape = Z.batch_shape();
-        for (int64_t i = 0; i < shape.size(); ++i) {
-            batch *= std::size_t(shape[i]);
+        for (const int64_t size : shape) {
+            batch *= std::size_t(size);
         }
     }
 

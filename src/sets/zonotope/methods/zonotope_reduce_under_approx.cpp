@@ -36,6 +36,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <numeric>
