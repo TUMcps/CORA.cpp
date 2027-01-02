@@ -347,6 +347,7 @@ Zonotope aux_mink_diff_raghuraman(const Zonotope &minuend, const Zonotope &subtr
     }
     for (int64_t j = 0; j < nm; ++j) {
         std::vector<std::pair<int64_t, double>> terms;
+        terms.reserve(std::size_t(K));
         for (int64_t k = 0; k < K; ++k) {
             terms.emplace_back(p + n_gamma + j * K + k, 1.0);
         }
@@ -403,7 +404,7 @@ using Algorithm = Zonotope (*)(const Zonotope &, const Zonotope &, const std::st
 /// is full-dimensional; empty if the subtrahend leaves the span.
 Zonotope aux_mink_diff_flat(const Zonotope &minuend, const Zonotope &subtrahend,
                             const std::string &method, double tol, Algorithm difference) {
-    const Tensor G = minuend.generators().matrix_transpose(), Gs = subtrahend.generators();
+    const Tensor G = minuend.generators().matrix_transpose(), &Gs = subtrahend.generators();
     const Tensor c = minuend.center() - subtrahend.center();
     if (G.requires_grad() || Gs.requires_grad()) {
         CORA_FAIL(Error::not_supported,

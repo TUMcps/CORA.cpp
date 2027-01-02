@@ -67,6 +67,7 @@ double aux_bound(const ConPolyZono &line, const std::vector<double> &l, double s
     Exponents E = line.exponents();
     E.insert(E.end(), line.constraint_exponents().begin(), line.constraint_exponents().end());
     std::vector<double> G;
+    G.reserve(g.size() + q);
     for (const double v : g) {
         G.push_back(sign * v);
     }
@@ -195,6 +196,7 @@ double aux_upper(const ConPolyZono &line, double sign) {
     const std::vector<double> dual = aux_multipliers(line, sign);
     if (dual.size() == none.size()) {
         std::vector<double> negated;
+        negated.reserve(dual.size());
         for (const double v : dual) {
             negated.push_back(-v);
         }

@@ -36,7 +36,6 @@
 
 #include <cmath>
 #include <numbers>
-#include <string>
 #include <vector>
 
 namespace cora::sets {

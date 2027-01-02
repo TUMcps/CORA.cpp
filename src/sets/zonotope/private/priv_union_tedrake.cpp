@@ -40,7 +40,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -87,11 +86,14 @@ LinProg aux_program(const std::vector<double> &Y, int n, int ny,
             for (int i = 0; i < n; ++i) {
                 Row row;
                 for (int k = 0; k < ny; ++k) {
-                    row.emplace_back(gamma(k, j), Y[std::size_t(i * ny + k)]);
+                    row.emplace_back(gamma(k, j),
+                                     Y[(std::size_t(i) * std::size_t(ny)) + std::size_t(k)]);
                 }
                 // the generators are rows (q, n)
                 aux_append(lp.Aeq, lp.beq, row,
-                           j < q ? X[std::size_t(j * n + i)] : x[std::size_t(i)], lp.n);
+                           j < q ? X[(std::size_t(j) * std::size_t(n)) + std::size_t(i)]
+                                 : x[std::size_t(i)],
+                           lp.n);
             }
         }
         for (int k = 0; k < ny; ++k) {

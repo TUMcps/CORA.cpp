@@ -159,6 +159,7 @@ std::optional<std::vector<double>> aux_scales(const Matrix &Gx, const Matrix &Gy
     p.absolute(T, U, ny * nx);
     for (int64_t j = 0; j < ny; ++j) {
         std::vector<std::pair<int64_t, double>> terms;
+        terms.reserve(std::size_t(nx));
         for (int64_t i = 0; i < nx; ++i) {
             terms.emplace_back(U + j * nx + i, 1.0);
         }
@@ -295,6 +296,7 @@ std::optional<Matrix> aux_fixed_generators(const Matrix &G, const Matrix &Gred) 
     for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < r; ++j) { // G T1 = Gred
             std::vector<std::pair<int64_t, double>> terms;
+            terms.reserve(std::size_t(m));
             for (int64_t k = 0; k < m; ++k) {
                 terms.emplace_back(T1 + k * r + j, G(i, k));
             }
@@ -316,6 +318,7 @@ std::optional<Matrix> aux_fixed_generators(const Matrix &G, const Matrix &Gred) 
     const auto rows = [&](int64_t first, int64_t count, int64_t width, bool by_delta) {
         for (int64_t i = 0; i < count; ++i) {
             std::vector<std::pair<int64_t, double>> terms;
+            terms.reserve(std::size_t(width));
             for (int64_t j = 0; j < width; ++j) {
                 terms.emplace_back(first + i * width + j, 1.0);
             }
@@ -369,6 +372,7 @@ std::optional<Matrix> aux_fixed_map(const Matrix &G, const Matrix &T2) {
     p.absolute(R, V, n * m);
     for (int64_t k = 0; k < m; ++k) {
         std::vector<std::pair<int64_t, double>> terms;
+        terms.reserve(std::size_t(r));
         for (int64_t j = 0; j < r; ++j) {
             terms.emplace_back(U1 + k * r + j, 1.0);
         }
@@ -449,6 +453,7 @@ Zonotope aux_by_box_cone(const Zonotope &Z, double order) {
     p.absolute(T, U, m * n);
     for (int64_t j = 0; j < m; ++j) {
         std::vector<std::pair<int64_t, double>> terms;
+        terms.reserve(std::size_t(n));
         for (int64_t i = 0; i < n; ++i) {
             terms.emplace_back(U + j * n + i, 1.0);
         }

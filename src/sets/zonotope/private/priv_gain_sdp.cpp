@@ -42,8 +42,10 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -81,6 +83,7 @@ Tensor aux_gain_lengths(const Tensor &G, const Tensor &C, const Tensor &phi) {
     SemidefVariables v(G, n * p + q);
     const Tensor L = v.matrix(n, p), H = aux_generators(v, L, G, C, phi), t = v.matrix(q, 1);
     std::vector<SemidefBlock> blocks;
+    blocks.reserve(std::size_t(q));
     for (int64_t j = 0; j < q; ++j) {
         blocks.push_back(
             {aux_cone(t.slice(-2, j, j + 1), H.slice(-1, j, j + 1), G.eye_like(n)), 0.0});
