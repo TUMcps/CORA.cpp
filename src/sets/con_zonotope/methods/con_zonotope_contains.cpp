@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -33,6 +33,7 @@
 #include "sets/cont_set/private/priv_check_flags.h"
 
 #include <string>
+#include <variant>
 
 namespace cora::sets::methods {
 
@@ -48,11 +49,25 @@ Mask aux_exact(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) {
     return priv_contains_by(cz, S, tol);
 }
 
+/// A sufficient linear program for a set; points as "exact".
+Mask aux_approx(const ConZonotope &cz, const ConZonotopeOperand &S, double tol) {
+    return priv_contains_approx(cz, S, tol);
+}
+
 /// Raises if the own method `name` returned no answer that fits the call.
 void aux_check(const std::string &name, const Mask &flags, const ConZonotope &cz,
                const ConZonotopeOperand &S, const double &tol) {
     // the box of the set without its constraints
-    priv_check_operand_flags(name, flags, S, Zonotope(cz.c(), cz.generators()).interval(), tol);
+    const Interval box = Zonotope(cz.c(), cz.generators()).interval();
+    if (const ConZonotope *const *other = std::get_if<const ConZonotope *>(&S)) {
+        priv_check_flags(name, flags, (*other)->interval(), box.inf(), box.sup(), tol);
+    } else if (const Tensor *const *p = std::get_if<const Tensor *>(&S)) {
+        priv_check_operand_flags(name, flags, *p, box, tol);
+    } else if (const Zonotope *const *Z = std::get_if<const Zonotope *>(&S)) {
+        priv_check_operand_flags(name, flags, *Z, box, tol);
+    } else {
+        priv_check_operand_flags(name, flags, std::get<const Interval *>(S), box, tol);
+    }
 }
 
 /// The table with the methods of the library, the default first.
@@ -65,7 +80,9 @@ Contains &aux_table() {
          "  def same(cz, S): return cz.contains(S, \"exact\")",
          "  cora::sets::methods::con_zonotope_contains().add(\"name\", f);"},
         {{"exact", "linear programs; a set by its corners, up to 12 generators", aux_exact},
-         {"exact:venum", "the same as exact", aux_exact}},
+         {"exact:venum", "the same as exact", aux_exact},
+         {"approx", "a sufficient linear program for a set, polynomial; may say no wrongly",
+          aux_approx}},
         aux_check);
 }
 

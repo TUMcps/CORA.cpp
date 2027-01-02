@@ -80,6 +80,7 @@ bool aux_encloses(const PolyZonotope &P, const PolyZonotope &R, Rng &rng, int nu
             alpha[id] = s % 2 == 0 ? rng.uniform(-1, 1) : (rng.uniform(0, 1) < 0.5 ? -1.0 : 1.0);
         }
         std::vector<double> beta;
+        beta.reserve(std::size_t(q));
         for (int64_t k = 0; k < q; ++k) {
             beta.push_back(s % 2 == 0 ? rng.uniform(-1, 1) : 1.0);
         }
@@ -96,14 +97,17 @@ bool aux_encloses(const PolyZonotope &P, const PolyZonotope &R, Rng &rng, int nu
 /// A random set of n dimensions with p factors, h dependent and q independent generators.
 PolyZonotope aux_random(Rng &rng, int64_t n, int64_t p, int64_t h, int64_t q) {
     Exponents E;
+    E.reserve(std::size_t(h));
     for (int64_t j = 0; j < h; ++j) {
         std::vector<int> e;
+        e.reserve(std::size_t(p));
         for (int64_t i = 0; i < p; ++i) {
             e.push_back(int(rng.uniform(0, 3)));
         }
         E.push_back(e);
     }
     std::vector<int64_t> id;
+    id.reserve(std::size_t(p));
     for (int64_t i = 0; i < p; ++i) {
         id.push_back(i + 1);
     }

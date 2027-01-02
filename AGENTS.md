@@ -19,7 +19,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ## Rules
 
-1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 60 exact, 144 outer, 1 inner.
+1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 60 exact, 147 outer, 1 inner.
    **A guarantee is not a proof.** It is the docstring's claim; the `proof` field of a page says what is proven: its `status` (`proven`, `conditional`, `unproven`, `none`), the reason, the `limits` of a proven result (outside them nothing is proven), the CORALean theorems and commit, per row and per variant (algorithm, `method` or `type` value). `cora.proofs("proven", "Zonotope", "outer")` (C++: `cora::proofs`) lists operations by status, class and guarantee, as does the MCP tool `search` with `proof`. What the statuses mean: `help_json()["proof"]`. A reach set says for its own run: `R.proven`; a warning names the reason if not.
 2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinProbSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.reach_backward`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.isconform`, `LinearSysDT.observe`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinParamSys.reach`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
 
@@ -102,6 +102,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `CznB`: CZN-B [2]: all strips at once by the Kalman-like gain of the generators of the prediction.
 - `DaeLinearization`: The algorithm "lin" of a differential-algebraic system [Althoff, Krogh, TAC 2014]: each step takes the proven step of the nonlinear reach on x' = f - M g with what is left of y, bounded by Krawczyk's operator, as an input.
 - `DaeLinearizationAdaptive`: The linearization of a differential-algebraic system with a step size tuned per step.
+- `DaeLinearizationSplit`: The algorithm "dae_linearization" with sets split where an error is too large.
 - `Decomposition`: The linear algorithm "decomp": as fromStart, but the state is split into the blocks of `partition` (0-based [first, last] pairs that cover 0..n-1 in order), and each block is propagated on its own.
 - `DiscreteLinearization`: The algorithm "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step linearizes at the center of the set and bounds the linearization error by the Lagrange remainder of tensor_order; the step is the system's sampling time.
 - `DiscreteStandard`: The linear discrete-time algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced to zonotope_order * n generators (Girard) after every step.
@@ -120,12 +121,16 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `HybridStandard`: The reach of a hybrid automaton with the algorithm "standard": in each location the algorithm of its flow until the sets leave the invariant, then one jump per hit guard.
 - `Inner`: The linear algorithm "inner": the sets at the step times are inside the reachable set, each step mapped by e^{A dt}, added to the constant-input solution and reduced from inside.
 - `InnerMinkdiff`: The algorithm "inner_minkdiff": each step is the Minkowski difference of the solution of the linearized system and that of the linearization error, so that its states stay reachable.
+- `InnerParallelotope`: The algorithm "inner_parallelotope": parallelotopes by the mean value theorem over the outer approximation of the sensitivity.
+- `InnerProjection`: The algorithm "inner_projection": boxes of the states by the mean value theorem over the sensitivity of a Taylor integration.
+- `InnerScaling`: The algorithm "inner_scaling": the parts of the outer approximation that meet no image of a face of the initial set.
 - `IsconformBruteForce`: The conformance check by the reachable output sets of every test case.
 - `IsconformDyn`: The conformance check by the closed-form output sets.
 - `Krylov`: The linear algorithm "krylov": every vector of the initial set and every column of B in its own Krylov subspace, restarted in windows where the error bound would exceed krylov_error; every step of reachKrylovSoundFloat of CORALean, rounded to nearest.
 - `LinParamStandard`: The reach of a linear parametric system: the exponential of the matrix set to intermediate_terms as a matrix zonotope and to taylor_terms as interval matrices, then step by step.
 - `Linearization`: The algorithm "lin": each step linearizes at the center of the set (moved half a step along the flow) and bounds the linearization error by the Lagrange remainder of the Taylor expansion of order tensor_order over the reachable set of the step, enlarged until it holds.
 - `LinearizationAdaptive`: The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3) and horizon are tuned from the abstraction error.
+- `LinearizationSplit`: The algorithm "linearization" with sets split where the linearization error is too large.
 - `Nested`: The identification "nested": for every state, each of 36 templates op(g1(a1'v), g2(a2'v)) with v = [x; u; 1], g in {z, 1/z, sin z, cos z} and op in {+, *} (and g1(a1'v) alone), fit by Levenberg-Marquardt from a = 1; the template of least squared error.
 - `NomG`: Nom-G [1]: the Luenberger recursion of the zonotope with the gain L (n, p).
 - `PRadA`: PRad-A [1]: the strips one by one, strip i by column i of the gain (n, p).
@@ -137,16 +142,20 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Polynomialization`: The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: the static linearization error (the Hessian at the expansion point) stays a polynomial in the factors of the start set, the dynamic error is enclosed.
 - `PolynomializationAdaptive`: The algorithm "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes: step size and horizon are tuned from the abstraction error, the tensor order is 3.
 - `ProbStandard`: The steps of a linear system with white noise: those of the means and the covariance.
+- `RandomFalsify`: The trajectories that take the outputs farthest in given directions.
 - `RandomGaussian`: The trajectories from normal draws inside the initial and the input set.
 - `RandomRrt`: The trajectories of a rapidly-exploring random tree in the reachable set.
 - `RandomStandard`: The trajectories from extreme and inner start points and piecewise-constant inputs.
+- `RauchTungStriebel`: The smoother "rauch_tung_striebel": the classical estimates, points and no enclosure.
 - `ReachAvoidKrylov`: The Krylov support function algorithm for high-dimensional systems (ARCH-COMP26 AFF RND04-06): the support function of the reachable output set along the specification directions, from the Krylov subspace of each direction under A', with the step halved until every halfspace holds.
 - `ReachAvoidSupportFunction`: The verification algorithm "reachavoid:supportFunc": the support function of the affine solution along the specification directions, with an adaptive step size; tunes itself.
 - `ReachAvoidZonotope`: The verification algorithm "reachavoid:zonotope": adaptive zonotope reachable sets with a bound on their error, refined until the outer and inner approximations decide; tunes itself.
+- `Ropo`: The observer "ropo": parallelotopes cut by the measurement strips, one after the other.
 - `RungeKutta4`: The classical Runge-Kutta method with steps of at most max_step, sampled every time_step or, at 0, at every step.
 - `SimulationFit`: The identification "opt": the coefficients ([A c B] or of the templates) of the least squared error of the simulated trajectories, by Levenberg-Marquardt with exact Jacobians from the fit of Dmd.
 - `Sparse`: The identification "sparse", SINDy [5]: the support of the coefficients by sequentially thresholded least squares (|c| < threshold dropped, the rest refit), then the rank of the dynamic mode decomposition on that support whose simulation fits best.
 - `Standard`: The linear algorithm "standard": the sets of every step are enclosed and propagated.
+- `StlKochdumper`: The verification algorithm "stl:kochdumper" of signal temporal logic: refines the time step until reachable sets show the formula or a falsifying initial state and input are found.
 - `VolMinA`: VolMin-A [2]: the strips one by one, the gain of least volume bound of Alamo et al.
 - `VolMinB`: VolMin-B [2]: the strips one by one, the least volume of Bravo et al.
 - `WrappingFree`: The linear algorithm "wrapping-free": the first step is enclosed once and mapped forward.

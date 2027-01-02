@@ -44,7 +44,6 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
@@ -56,9 +55,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
-#include <memory>
 #include <numeric>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>

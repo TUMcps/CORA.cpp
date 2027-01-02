@@ -38,6 +38,9 @@ gains are those of a Riccati iteration of the test, or those the observers compu
 # CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_B.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_C.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_ESO_D.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_ROPO.m
+# CORA: contDynamics/@linearSysDT/private/priv_observe_RauchTungStriebel.m
+# PROPERTY: contDynamics/@linearSysDT/private/priv_observe_ROPO.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_gain_HinfG.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_gain_NomG.m
 # CORA: contDynamics/@linearSysDT/private/priv_observe_gain_PRadA.m
@@ -68,7 +71,7 @@ class Observe(unittest.TestCase):
                      ("prad_a", {"gain": lam}), ("prad_b", {"gain": lam}),
                      ("prad_c", {"gain": lam}), ("prad_d", {"gain": lam}),
                      ("prad_e", {"gain": L}), ("nom_g", {"gain": L, "zonotope_order": 3}),
-                     ("hinf_g", {"gain": L}), ("czn_a", {}), ("czn_b", {})]
+                     ("hinf_g", {"gain": L}), ("czn_a", {}), ("czn_b", {}), ("ropo", {})]
         # and with the gains they compute
         observers += [(f"prad_{x}", {}) for x in "abcde"] + [("nom_g", {}), ("hinf_g", {})]
         for name, options in observers:
@@ -77,6 +80,16 @@ class Observe(unittest.TestCase):
             self.assertEqual(len(R.time_point), 10)
             for i, S in enumerate(R.time_point):
                 self.assertTrue(np.all(S.contains(x[i], tol=1e-8)), f"{name} at {i}")
+
+    # the smoother returns one point per measurement
+    def test_smoother_gives_points(self):
+        sys = cora.dynamics.LinearSysDT(np.eye(1), C=np.eye(1), time_step=1.0)
+        S = cora.sets.Zonotope(np.zeros(1), np.array([[1 / 0.33]]))
+        origin = cora.sets.Zonotope(np.zeros(1), np.zeros((1, 1)))
+        y = np.array([[0.0], [2.0], [2.0]])
+        R = sys.observe(origin, y, disturbance_set=S, noise_set=S, alg="rauch_tung_striebel")
+        points = [float(np.squeeze(Z.center)) for Z in R.time_point]
+        np.testing.assert_allclose(points, [0.0, 1.2, 1.6], atol=1e-9)
 
     # the ellipsoidal observers enclose the states of a run
     def test_ellipsoids_enclose_the_state(self):

@@ -80,6 +80,11 @@ struct ReachSet {
     std::vector<sets::Zonotope> error = {};
     /// The algebraic variables over each step (differential-algebraic systems), as time_interval.
     std::vector<sets::Zonotope> algebraic = {};
+    /// The outer approximation beside an inner one (inner_scaling, inner_projection and
+    /// inner_parallelotope): the sets at the step times of time_point; else empty.
+    std::vector<sets::Zonotope> outer_time_point = {};
+    /// The outer approximation over each step, where the inner algorithm computes one.
+    std::vector<sets::Zonotope> outer_time_interval = {};
     /// Whether the steps are proven to hold every state, up to the run's rounding to nearest (about
     /// 1e-12 of the set); false without a proof, or for data that the proven steps cannot read.
     bool proven = false;

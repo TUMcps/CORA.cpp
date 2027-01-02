@@ -60,6 +60,7 @@ answer into a proof; `tests/global/test_linear_program_sites.py` keeps the list 
 | `dynamics/linear_sys_dt/private/priv_conform_white.cpp` | the conformant sets of least cost | up to the solver's tolerance; `priv_conform_proved` proves the conformance |
 | `dynamics/linear_sys_dt/simulate_constrained.cpp` | factors of one simulated trajectory | a simulation, no enclosure |
 | `sets/con_zonotope/interval_cert.cpp` | multipliers of the bounds | every choice of multipliers gives a sound bound |
+| `sets/con_zonotope/private/priv_containment_ah.cpp` | the matrices that show a containment | `contains` by "approx" answers up to its tolerance on every backend |
 | `sets/con_zonotope/private/priv_exact_factors.cpp` | factors of a point | repaired and checked in exact arithmetic |
 | `sets/con_zonotope/private/priv_held.cpp` | a map between the factors of two sets | the containment is proved from it in exact arithmetic |
 | `sets/con_zonotope/private/priv_walk_points.cpp` | the boundary along a random direction | samples, up to the solver's tolerance |
@@ -74,3 +75,4 @@ answer into a proof; `tests/global/test_linear_program_sites.py` keeps the list 
 | `sets/zonotope/private/priv_containment_sadraddini_tedrake.cpp` | the least scaling that contains a set | `contains` answers up to its tolerance on every backend |
 | `sets/zonotope/private/priv_gain_alamo_volume.cpp` | the gain of an observer | the enclosure holds for every gain |
 | `sets/zonotope/private/priv_scale_lp.cpp` | the scales of a template | enlarged until the containment is proved with directed rounding, where the check is on |
+| `sets/zonotope/reduce_sadraddini.cpp` | a template of generators | it is scaled by `priv_scale_lp` afterwards |

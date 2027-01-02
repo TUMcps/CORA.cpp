@@ -185,6 +185,13 @@ class LinearSysDT : public DiscDynamics {
                                     const sets::Zonotope &U, const std::optional<sets::Zonotope> &W,
                                     const std::optional<sets::Zonotope> &V, Rng &rng) const;
 
+    /// simulate_random "constrained": num_samples runs of simulate_constrained into `targets`, from
+    /// ceil(num_samples frac_vert) extreme and otherwise inner points of problem.initial_set, with
+    /// problem.input_set, disturbance_set and noise_set.
+    Trajectory simulate_random(const ReachProblem<> &problem,
+                               const std::vector<sets::Zonotope> &targets, int64_t num_samples,
+                               Rng &rng, double frac_vert = 0.5) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 

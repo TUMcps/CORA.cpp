@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 90 instances, 2246 of 2360 rows (95.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 90 instances, 2246 of 2384 rows (94.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,10 +22,10 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | certified | of it `rounded` | proven, not run | open miss | property | ported | untested | todo | suggestions | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AFF | 51 | 8266 | 8079 | 8027 | 42 | 34 | 111 | 0 | 0 | 0 | 508 | 426 |
-| NLN | 12 | 8432 | 8235 | 8217 | 14 | 44 | 139 | 0 | 0 | 0 | 232 | 486 |
+| AFF | 51 | 8264 | 8017 | 7965 | 40 | 34 | 173 | 0 | 0 | 0 | 508 | 426 |
+| NLN | 12 | 8424 | 7784 | 7766 | 13 | 44 | 583 | 0 | 0 | 0 | 232 | 486 |
 | AINNCS | 27 | 4174 | 4128 | 4128 | 5 | 15 | 26 | 0 | 0 | 0 | 266 | 449 |
-| VNN-COMP | 79 | 5729 | 5334 | 5019 | 30 | 0 | 365 | 0 | 0 | 0 | 519 | 127 |
+| VNN-COMP | 79 | 5729 | 5334 | 5019 | 30 | 0 | 365 | 0 | 0 | 0 | 519 | 124 |
 
 ### Lines that are not counted, by kind
 
@@ -34,7 +34,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 | AFF | 0 | 113 | 221 | 264 | 592 | 157 | 87 | 71 | 1254 | 0 | 91 | 0 |
 | NLN | 0 | 151 | 221 | 253 | 578 | 184 | 87 | 71 | 1376 | 0 | 31 | 0 |
 | AINNCS | 0 | 87 | 224 | 93 | 577 | 118 | 92 | 72 | 1268 | 0 | 72 | 0 |
-| VNN-COMP | 4274 | 55 | 277 | 385 | 504 | 46 | 431 | 28 | 743 | 27 | 17 | 217 |
+| VNN-COMP | 4266 | 55 | 277 | 385 | 504 | 46 | 431 | 28 | 743 | 27 | 17 | 215 |
 
 The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
@@ -63,12 +63,12 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | BRKNC01-sampled | 48 | 45 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 17/18 |
 | BRKNP01 | 80 | 77 | 3 | 0 | 0 | 0 | 0 | 29 | 12 | 37/39 |
 | BRKNP01-sampled | 60 | 57 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 29/30 |
-| CBC01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| CBC02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| CBC03 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| CBF01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| CBF02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| CBF03 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| CBC01 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| CBC02 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| CBC03 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| CBF01 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| CBF02 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| CBF03 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
 | CVDP23 | 115 | 110 | 5 | 0 | 0 | 0 | 0 | 28 | 14 | 70/73 |
 | CartPole-reach | 96 | 93 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 50/51 |
 | CartPole-reach-report | 101 | 98 | 3 | 0 | 0 | 0 | 0 | 34 | 10 | 56/57 |
@@ -85,19 +85,19 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | Double_Pendulum-more-robust | 89 | 87 | 2 | 0 | 0 | 0 | 0 | 34 | 11 | 43/44 |
 | GRBX01 | 65 | 61 | 4 | 0 | 0 | 0 | 0 | 28 | 13 | 22/24 |
 | GRBX02 | 59 | 55 | 4 | 0 | 0 | 0 | 0 | 27 | 12 | 18/20 |
-| HEAT01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| HEAT02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
+| HEAT01 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| HEAT02 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
 | HEAT03 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 5 | 13/14 |
 | HEAT04 | 37 | 35 | 2 | 0 | 0 | 0 | 0 | 21 | 4 | 11/12 |
-| ISSC01_ISS02 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| ISSC01_ISU02 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
-| ISSF01_ISS01 | 38 | 36 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 8/9 |
-| ISSF01_ISU01 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
+| ISSC01_ISS02 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| ISSC01_ISU02 | 40 | 37 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 9/11 |
+| ISSF01_ISS01 | 39 | 36 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 8/10 |
+| ISSF01_ISU01 | 40 | 37 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 9/11 |
 | LALO20_W001 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
 | LALO20_W005 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
 | LALO20_W01 | 61 | 59 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 30/31 |
 | LOVO25 | 117 | 114 | 3 | 0 | 0 | 0 | 0 | 32 | 15 | 68/70 |
-| LOVO25-script | 138 | 132 | 6 | 0 | 0 | 0 | 0 | 34 | 16 | 84/88 |
+| LOVO25-script | 141 | 132 | 9 | 0 | 0 | 0 | 0 | 34 | 16 | 84/91 |
 | NAV-robust | 93 | 90 | 3 | 0 | 0 | 0 | 0 | 36 | 12 | 44/45 |
 | NAV-standard | 99 | 96 | 3 | 0 | 0 | 0 | 0 | 36 | 12 | 50/51 |
 | PLAA01_BND42 | 59 | 56 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 28/29 |
@@ -106,14 +106,14 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | PLAD01_BND42 | 45 | 42 | 3 | 0 | 0 | 0 | 0 | 24 | 6 | 14/15 |
 | PLAN01 | 50 | 47 | 3 | 0 | 0 | 0 | 0 | 24 | 5 | 20/21 |
 | QUAD-reach | 103 | 100 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 57/58 |
-| RAND01 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
-| RAND02 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 10/11 |
-| RND01 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
-| RND02 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 10/11 |
-| RND03 | 39 | 37 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 9/10 |
-| RND04 | 41 | 39 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 11/12 |
-| RND05 | 40 | 38 | 2 | 0 | 0 | 0 | 0 | 21 | 8 | 10/11 |
-| RND06 | 36 | 34 | 2 | 0 | 0 | 0 | 0 | 21 | 6 | 8/9 |
+| RAND01 | 40 | 37 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 9/11 |
+| RAND02 | 41 | 38 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 10/12 |
+| RND01 | 40 | 37 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 9/11 |
+| RND02 | 41 | 38 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 10/12 |
+| RND03 | 40 | 37 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 9/11 |
+| RND04 | 42 | 39 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 11/13 |
+| RND05 | 41 | 38 | 3 | 0 | 0 | 0 | 0 | 21 | 8 | 10/12 |
+| RND06 | 37 | 34 | 3 | 0 | 0 | 0 | 0 | 21 | 6 | 8/10 |
 | ROBE25_1 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
 | ROBE25_2 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
 | ROBE25_3 | 52 | 50 | 2 | 0 | 0 | 0 | 0 | 24 | 7 | 20/21 |
@@ -134,7 +134,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | TORA-reach-tanh | 93 | 90 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 47/48 |
 | TORA-remain | 94 | 91 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 48/49 |
 | TRAF22 | 61 | 58 | 3 | 0 | 0 | 0 | 0 | 27 | 5 | 28/29 |
-| TSPS25 | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 24 | 8 | 28/30 |
+| TSPS25 | 63 | 59 | 4 | 0 | 0 | 0 | 0 | 24 | 8 | 28/31 |
 | Unicycle-reach | 83 | 80 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 37/38 |
 | Unicycle-reach-disturbance | 83 | 80 | 3 | 0 | 0 | 0 | 0 | 34 | 11 | 37/38 |
 | VCAS-middle-19.5 | 56 | 54 | 2 | 0 | 0 | 0 | 0 | 24 | 6 | 25/26 |
@@ -155,8 +155,13 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/contSet/polygon` | property | proved | 85 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01, BRKNP01-sampled, CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Docking-constraint-polygon, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT01, HEAT02, HEAT03, HEAT04, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, RND06, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
 | `hybridDynamics/location/reach` | property | float | 25 | BRKNC01, BRKNP01, CVDP23, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, GRBX01, GRBX02, LOVO25, LOVO25-script, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02 |
 | `others/matZonotope/plot` | property | out-of-scope | 23 | BRKDC01, BRKNC01, BRKNC01-sampled, BRKNP01-sampled, GRBX01, GRBX02, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRU01, SRU02, TRAF22 |
+| `contDynamics/linearSys/priv_verifySTL_kochdumper` | property | - | 20 | CBC01, CBC02, CBC03, CBF01, CBF02, CBF03, HEAT01, HEAT02, ISSC01_ISS02, ISSC01_ISU02, ISSF01_ISS01, ISSF01_ISU01, RAND01, RAND02, RND01, RND02, RND03, RND04, RND05, RND06 |
+| `contDynamics/nonlinDASys/priv_linError_thirdOrder` | property | - | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
 | `contSet/polytope/priv_feasiblePoint` | property | - | 1 | CVDP23 |
+| `contSet/taylm/priv_compress` | property | - | 1 | LOVO25-script |
+| `contSet/taylm/priv_inverse` | property | - | 1 | LOVO25-script |
+| `contSet/taylm/priv_mergeProperties` | property | - | 1 | LOVO25-script |
 | `contSet/zonotope/priv_evaluateRotations` | property | - | 1 | LOVO25-script |
 | `contSet/zonotope/priv_kmeansFilter` | property | - | 1 | LOVO25-script |
 
@@ -541,39 +546,39 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CBC01: 8/9</summary>
+<details><summary>CBC01: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>CBC02: 8/9</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBC03: 8/9</summary>
+<details><summary>CBC02: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>CBF01: 8/9</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBF02: 8/9</summary>
+<details><summary>CBC03: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>CBF03: 8/9</summary>
+<details><summary>CBF01: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+
+</details>
+
+<details><summary>CBF02: 8/10</summary>
+
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+
+</details>
+
+<details><summary>CBF03: 8/10</summary>
+
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
@@ -673,15 +678,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>HEAT01: 8/9</summary>
+<details><summary>HEAT01: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>HEAT02: 8/9</summary>
+<details><summary>HEAT02: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
@@ -697,27 +702,27 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>ISSC01_ISS02: 8/9</summary>
+<details><summary>ISSC01_ISS02: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>ISSC01_ISU02: 9/10</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>ISSF01_ISS01: 8/9</summary>
+<details><summary>ISSC01_ISU02: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>ISSF01_ISU01: 9/10</summary>
+<details><summary>ISSF01_ISS01: 8/10</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+
+</details>
+
+<details><summary>ISSF01_ISU01: 9/11</summary>
+
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
@@ -745,9 +750,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>LOVO25-script: 84/88</summary>
+<details><summary>LOVO25-script: 84/91</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/taylm/dim` (property), `contSet/zonotope/priv_evaluateRotations` (property), `contSet/zonotope/priv_kmeansFilter` (property), `hybridDynamics/location/reach` (property)
+`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property), `contSet/taylm/dim` (property), `contSet/taylm/priv_compress` (property), `contSet/taylm/priv_inverse` (property), `contSet/taylm/priv_mergeProperties` (property), `contSet/zonotope/priv_evaluateRotations` (property), `contSet/zonotope/priv_kmeansFilter` (property), `hybridDynamics/location/reach` (property)
 
 </details>
 
@@ -799,51 +804,51 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>RAND01: 9/10</summary>
+<details><summary>RAND01: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>RAND02: 10/11</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND01: 9/10</summary>
+<details><summary>RAND02: 10/12</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>RND02: 10/11</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND03: 9/10</summary>
+<details><summary>RND01: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
-
-</details>
-
-<details><summary>RND04: 11/12</summary>
-
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND05: 10/11</summary>
+<details><summary>RND02: 10/12</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
-<details><summary>RND06: 8/9</summary>
+<details><summary>RND03: 9/11</summary>
 
-`contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+
+</details>
+
+<details><summary>RND04: 11/13</summary>
+
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+
+</details>
+
+<details><summary>RND05: 10/12</summary>
+
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+
+</details>
+
+<details><summary>RND06: 8/10</summary>
+
+`contDynamics/linearSys/priv_verifySTL_kochdumper` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 
@@ -967,9 +972,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>TSPS25: 28/30</summary>
+<details><summary>TSPS25: 28/31</summary>
 
-`contDynamics/nonlinDASys/priv_linearize` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
+`contDynamics/nonlinDASys/priv_linError_thirdOrder` (property), `contDynamics/nonlinDASys/priv_linearize` (property), `contSet/contSet/contSet` (property), `contSet/contSet/polygon` (property)
 
 </details>
 

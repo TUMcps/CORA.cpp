@@ -265,13 +265,13 @@ void wrong_arguments_are_described(const std::string &b) {
               },
               Error::wrong_value),
           b + ": time step 0");
-    // only the second order is ported
+    // the third order needs its two orders
     check(test::raises(
               [&] {
                   sys.reach({.initial_set = X0, .t_final = 1.0, .y0_guess = y_guess},
                             alg::DaeLinearization{.time_step = 0.01, .tensor_order = 3});
               },
-              Error::not_supported),
+              Error::wrong_value),
           b + ": tensor order 3");
     check(test::raises(
               [&] {

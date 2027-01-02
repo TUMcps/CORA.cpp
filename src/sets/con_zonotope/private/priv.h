@@ -220,6 +220,13 @@ void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &
 /// ConZonotope::contains by the exact test, after its checks (contains.cpp).
 Mask priv_contains_by(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol);
 
+/// Whether `inner` lies in `outer`, both with a point: true if the linear program of Sadraddini and
+/// Tedrake on their AH-polytopes finds slacks of at most tol; sufficient, not necessary.
+bool priv_containment_ah(const ConZonotope &outer, const ConZonotope &inner, double tol);
+
+/// ConZonotope::contains of a set by "approx" (contains.cpp).
+Mask priv_contains_approx(const ConZonotope &cz, const methods::ConZonotopeOperand &S, double tol);
+
 /// ConZonotope::zonotope of a set with constraints and points, by the null space or the reduction.
 Zonotope priv_zonotope_by(const ConZonotope &cz, bool null_space);
 

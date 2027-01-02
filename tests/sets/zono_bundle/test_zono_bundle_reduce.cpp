@@ -56,7 +56,7 @@ int main() {
     test::for_each_backend(reduce_property);
     const ZonoBundle zono_bundle = test::two_zonotopes();
     check(test::raises([&] { zono_bundle.reduce(0); }, Error::wrong_value), "reduce: the order 0");
-    check(test::raises([&] { zono_bundle.reduce(1, "sadraddini"); }, Error::not_supported),
+    check(test::raises([&] { zono_bundle.reduce(1, "adaptive-penven"); }, Error::not_supported),
           "reduce: another method");
     ChecksScope off(false);
     check(zono_bundle.reduce(1).parallel_sets() == 2, "reduce: the same with the checks off");

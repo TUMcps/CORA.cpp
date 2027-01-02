@@ -24,6 +24,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/poly_zonotope/private/priv_restructure.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"

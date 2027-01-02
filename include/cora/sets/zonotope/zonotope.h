@@ -262,9 +262,9 @@ class Zonotope : public ContSet {
     /// and d (..., k). For a batch, whether it holds for every member.
     bool constraints_satisfied(const Tensor &C, const Tensor &d) const;
 
-    /// Whether the zonotope contains points (..., n) (a mask), a zonotope or an interval, by
-    /// "exact", "exact:venum", "approx" or "approx:st"; not a batch. With a tolerance the answer is
-    /// numerical and not proven; without one a boundary point of many facets can read as outside.
+    /// Whether the zonotope contains points (..., n) (a mask), a zonotope or an interval, by the
+    /// method; not a batch. Without a tolerance a true of "exact" is a proof; for sets "sampling",
+    /// "sampling:primal", "sampling:dual" and "opt" search, where only a false is certain.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -275,6 +275,20 @@ class Zonotope : public ContSet {
     /// Whether the zonotope contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope contains the ellipsoid E, by "exact" (facets, rounded, no proof),
+    /// "approx" (its box) or a sampling method, where only a false is certain.
+    bool contains(const Ellipsoid &E, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope contains S, a search ("sampling*", "opt") drawing from rng up to
+    /// max_eval samples; only a false is certain.
+    bool contains(const Zonotope &S, const std::string &method, Rng &rng,
+                  std::optional<int64_t> max_eval = std::nullopt, Tol tol = std::nullopt) const;
+
+    /// The same for an ellipsoid E ("sampling*").
+    bool contains(const Ellipsoid &E, const std::string &method, Rng &rng,
+                  std::optional<int64_t> max_eval = std::nullopt, Tol tol = std::nullopt) const;
 
     /// A zonotope that encloses the convex hull of the zonotope and a zonotope, an interval or a
     /// point.
@@ -540,6 +554,10 @@ class Zonotope : public ContSet {
     /// The reduction by Combastel's method: the shortest generators become a box.
     Zonotope reduce_combastel(int order = 1) const;
 
+    /// The reduced generators become a parallelotope of small volume around them, optimized by one
+    /// linear program per row of its inverse. Not a batch.
+    Zonotope reduce_const_opt(int order = 1) const;
+
     /// The generators with the 0-based indices idx are replaced by their box. Not a batch.
     Zonotope reduce_idx(const std::vector<int64_t> &idx) const;
 
@@ -579,6 +597,10 @@ class Zonotope : public ContSet {
     /// The kept generators grown by the removed ones, which are distributed over frames of n kept
     /// generators. Not a batch.
     Zonotope reduce_redistribute(int order = 1) const;
+
+    /// The reduction by principal axes improved by linear programs after Sadraddini and Tedrake.
+    /// Not a batch.
+    Zonotope reduce_sadraddini(int order = 1) const;
 
     /// Girard's template scaled by the factors of least total length that still enclose the
     /// zonotope (a linear program), enlarged by about 1e-12 if linprog_checked. Not a batch.

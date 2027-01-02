@@ -18,11 +18,13 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
 // CORA: contSet/@polytope/interval.m
+// CORA: contSet/@polytope/private/priv_box_H.m
+// CORA: contSet/@polytope/private/priv_box_V.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

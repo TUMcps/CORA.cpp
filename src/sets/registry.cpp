@@ -743,6 +743,10 @@ constexpr Table aux_build() {
                        ZonoBundle, PolyZonotope>(t, [](const Ellipsoid &E, const auto &S, Tol tol) {
         return E.is_intersecting(S, "approx", tol);
     });
+    aux_add_predicate<BinaryOp::is_intersecting, ConPolyZono, Ellipsoid>(
+        t, [](const ConPolyZono &P, const Ellipsoid &E, Tol tol) {
+            return E.is_intersecting(P, "approx", tol);
+        });
     aux_add_predicate<BinaryOp::isequal, Ellipsoid, Ellipsoid>(
         t, [](const Ellipsoid &A, const Ellipsoid &B, Tol tol) { return A.isequal(B, tol); });
     aux_add_predicate<BinaryOp::isequal, Interval, Interval>(

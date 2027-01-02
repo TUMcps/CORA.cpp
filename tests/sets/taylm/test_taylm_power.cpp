@@ -13,11 +13,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/sets/taylm/taylm.h"
 #include "taylm_testing.h"
 #include "testing.h"
 
+#include <cmath>
 #include <string>
 #include <vector>
 

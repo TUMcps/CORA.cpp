@@ -215,8 +215,8 @@ const alg::DaeLinearization &aux_fixed_step(const alg::DaeReach &alg) {
     const auto *fixed = std::get_if<alg::DaeLinearization>(&alg);
     if (fixed == nullptr) {
         CORA_FAIL(Error::not_supported,
-                  std::string("a single step needs dae_linearization; "
-                              "dae_linearization_adaptive chooses its step sizes in reach"));
+                  std::string("a single step needs dae_linearization; the other algorithms "
+                              "choose their step sizes or sets in reach"));
     }
     return *fixed;
 }
@@ -246,6 +246,7 @@ void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
 
 
 // ===========================================  MAIN  =========================================== //
+
 
 // The steps ---------------------------------------------------------------------------------------
 

@@ -24,6 +24,8 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
 #include "cora/dynamics/linear_sys_dt/conf_synth_gray.h"
+#include "cora/dynamics/linear_sys_dt/conform_gray.h"
+#include "cora/dynamics/nonlinear_sys/conform_rrt.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
@@ -35,6 +37,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -225,6 +228,75 @@ auto aux_conf_synth_gray(const py::function &sys_of_p, const Trajectory &test_su
     return py::make_tuple(r.p, r.sys, r.result, r.evaluations);
 }
 
+/// `conform_gray` for Python: set_p(p, initial_set, input_set) returns the two sets of p.
+template <class Sys>
+auto aux_conform_gray(const Sys &sys, const Trajectory &test_suite, const Zonotope &initial_set,
+                      const std::optional<Zonotope> &input_set, double t_final,
+                      const std::string &type, const std::optional<std::vector<double>> &p0,
+                      const py::object &set_p, double cp_lim, int max_evaluations,
+                      const std::string &alg, const py::kwargs &kwargs) {
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    ConformGrayOptions gray{
+        .type = type, .p0 = p0, .cp_lim = cp_lim, .max_evaluations = max_evaluations};
+    if (!set_p.is_none()) {
+        gray.set_p = [&set_p](const std::vector<double> &p, const ReachProblem<> &problem) {
+            const py::tuple sets = set_p(p, problem.initial_set, problem.input_set);
+            ReachProblem<> out = problem;
+            out.initial_set = sets[0].cast<Zonotope>();
+            out.input_set = sets[1].cast<std::optional<Zonotope>>();
+            return out;
+        };
+    }
+    const ConformGrayResult r = conform_gray(
+        sys, test_suite,
+        reach_problem(initial_set, input_set, std::nullopt, std::nullopt, py::none(), t_final),
+        gray, step_algorithm<alg::Conform>(alg, options));
+    return py::make_tuple(r.p, r.result, r.evaluations);
+}
+
+/// The options of isconform_rrt and conform_rrt of the keywords.
+ConformRrtOptions aux_rrt_options(int taylor_terms, int zonotope_order, int tensor_order,
+                                  int time_step_divider, int post_processing_order) {
+    return {.reach = {.taylor_terms = taylor_terms,
+                      .zonotope_order = zonotope_order,
+                      .tensor_order = tensor_order},
+            .time_step_divider = time_step_divider,
+            .post_processing_order = post_processing_order};
+}
+
+/// `isconform_rrt` for Python.
+auto aux_isconform_rrt(const NonlinearSys &sys, const Trajectory &test_suite,
+                       const Zonotope &initial_set, const std::optional<Zonotope> &input_set,
+                       int time_step_divider, int post_processing_order, int taylor_terms,
+                       int zonotope_order, int tensor_order) {
+    return isconform_rrt(
+        sys, test_suite,
+        reach_problem(initial_set, input_set, std::nullopt, std::nullopt, py::none(), 0.0),
+        aux_rrt_options(taylor_terms, zonotope_order, tensor_order, time_step_divider,
+                        post_processing_order));
+}
+
+/// `conform_rrt` for Python.
+auto aux_conform_rrt(const NonlinearSys &sys, const Trajectory &test_suite,
+                     const Zonotope &initial_set, const Zonotope &input_set,
+                     const std::vector<double> &increment,
+                     const std::vector<int64_t> &increment_index, int max_iterations,
+                     int time_step_divider, int taylor_terms, int zonotope_order,
+                     int tensor_order) {
+    ConformRrtOptions options =
+        aux_rrt_options(taylor_terms, zonotope_order, tensor_order, time_step_divider, 1);
+    options.increment = increment;
+    options.increment_index = increment_index;
+    options.max_iterations = max_iterations;
+    return conform_rrt(sys, test_suite,
+                       reach_problem(initial_set, std::optional(input_set), std::nullopt,
+                                     std::nullopt, py::none(), 0.0),
+                       options);
+}
+
 /// LinearSysDT `isconform` for Python.
 auto aux_linear_sys_dt_isconform(const LinearSysDT &s, const Trajectory &test_suite,
                                  const Zonotope &initial_set,
@@ -287,6 +359,20 @@ auto aux_linear_sys_dt_simulate_constrained(const LinearSysDT &s, const py::obje
     cora::Rng fresh(cora::kSeed);
     return s.simulate_constrained(point_of(x0, "x0"), targets, input_set, disturbance_set,
                                   noise_set, rng ? rng->get() : fresh);
+}
+
+/// LinearSysDT `simulate_random` "constrained" for Python: a fresh Rng(kSeed) without rng.
+auto aux_linear_sys_dt_simulate_random(const LinearSysDT &s, const Zonotope &initial_set,
+                                       const std::vector<Zonotope> &targets,
+                                       const Zonotope &input_set, int64_t num_samples,
+                                       const std::optional<Zonotope> &disturbance_set,
+                                       const std::optional<Zonotope> &noise_set, double frac_vert,
+                                       std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    cora::Rng fresh(cora::kSeed);
+    ReachProblem<> problem{.initial_set = initial_set, .input_set = input_set};
+    problem.disturbance_set = disturbance_set;
+    problem.noise_set = noise_set;
+    return s.simulate_random(problem, targets, num_samples, rng ? rng->get() : fresh, frac_vert);
 }
 
 } // namespace
@@ -471,6 +557,11 @@ void bind_conformance(py::module_ &m) {
              py::arg("targets"), py::arg("input_set"), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("rng") = py::none(),
              docs::LinearSysDT_simulate_constrained)
+        .def("simulate_random", &aux_linear_sys_dt_simulate_random, py::arg("initial_set"),
+             py::arg("targets"), py::arg("input_set"), py::arg("num_samples"),
+             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
+             py::arg("frac_vert") = 0.5, py::arg("rng") = py::none(),
+             docs::LinearSysDT_simulate_random)
         .def("falsify", &falsify_of<LinearSysDT>, py::arg("specs"), py::arg("initial_set"),
              py::arg("t_final"), py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
@@ -492,6 +583,29 @@ void bind_conformance(py::module_ &m) {
           py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
           py::arg("noise_set") = py::none(), py::arg("t_final") = 0.0,
           py::arg("max_evaluations") = 1000, py::arg("alg") = "white", docs::conf_synth_gray);
+
+    m.def("conform_gray", &aux_conform_gray<LinearSysDT>, py::arg("sys"), py::arg("test_suite"),
+          py::arg("initial_set"), py::arg("input_set") = py::none(), py::arg("t_final") = 0.0,
+          py::arg("type") = "graySim", py::arg("p0") = py::none(), py::arg("set_p") = py::none(),
+          py::arg("cp_lim") = std::numeric_limits<double>::infinity(),
+          py::arg("max_evaluations") = 1000, py::arg("alg") = "white",
+          docs::conform_gray_LinearSysDT_Trajectory_ReachProblem_ConformGrayOptions_Conform);
+    m.def("conform_gray", &aux_conform_gray<NonlinearSysDT>, py::arg("sys"), py::arg("test_suite"),
+          py::arg("initial_set"), py::arg("input_set") = py::none(), py::arg("t_final") = 0.0,
+          py::arg("type") = "graySim", py::arg("p0") = py::none(), py::arg("set_p") = py::none(),
+          py::arg("cp_lim") = std::numeric_limits<double>::infinity(),
+          py::arg("max_evaluations") = 1000, py::arg("alg") = "white",
+          docs::conform_gray_NonlinearSysDT_Trajectory_ReachProblem_ConformGrayOptions_Conform);
+    m.def("isconform_rrt", &aux_isconform_rrt, py::arg("sys"), py::arg("test_suite"),
+          py::arg("initial_set"), py::arg("input_set") = py::none(),
+          py::arg("time_step_divider") = 1, py::arg("post_processing_order") = 1,
+          py::arg("taylor_terms") = 4, py::arg("zonotope_order") = 50, py::arg("tensor_order") = 2,
+          docs::isconform_rrt);
+    m.def("conform_rrt", &aux_conform_rrt, py::arg("sys"), py::arg("test_suite"),
+          py::arg("initial_set"), py::arg("input_set"), py::arg("increment"),
+          py::arg("increment_index"), py::arg("max_iterations") = 100,
+          py::arg("time_step_divider") = 1, py::arg("taylor_terms") = 4,
+          py::arg("zonotope_order") = 50, py::arg("tensor_order") = 2, docs::conform_rrt);
 
     m.def(
         "create_test_suite", &aux_create_test_suite, py::arg("sys"), py::arg("initial_set"),

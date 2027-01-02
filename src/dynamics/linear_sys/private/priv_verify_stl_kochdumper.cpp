@@ -28,6 +28,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/stl_kochdumper.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_verify_stl.h"
 
 #include "cora/global/error.h"
@@ -46,6 +50,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <string>

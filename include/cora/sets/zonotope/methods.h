@@ -67,7 +67,8 @@ bool reduce_takes_fraction(const std::string &name);
 Methods<Zonotope(const Zonotope &Z, double order)> &zonotope_reduce_under_approx();
 
 /// What Zonotope::contains is asked about.
-using ContainsOperand = std::variant<const Tensor *, const Zonotope *, const Interval *>;
+using ContainsOperand =
+    std::variant<const Tensor *, const Zonotope *, const Interval *, const Ellipsoid *>;
 
 /// The methods of Zonotope::contains. Of an own one the number of flags and, where it says yes, the
 /// box are checked, not the answer itself.

@@ -44,7 +44,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Victor Gassmann, Matthias Althoff
@@ -351,6 +351,11 @@ class Ellipsoid : public ContSet {
 
     /// Whether the ellipsoid may meet the zonotope bundle S, by the method, as for a zonotope.
     bool is_intersecting(const ZonoBundle &S, const std::string &method = "approx",
+                         Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid may meet the constrained polynomial zonotope S, by the method, as for
+    /// a zonotope.
+    bool is_intersecting(const ConPolyZono &S, const std::string &method = "approx",
                          Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoid may meet the polynomial zonotope S, by the method, as for a
