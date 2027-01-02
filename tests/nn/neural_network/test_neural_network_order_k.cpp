@@ -135,7 +135,8 @@ void a_relu_of_order_2_is_the_hand_computed_polynomial(const std::string &b) {
 }
 
 /// Order 1 through the neuron-wise path (a limit on the generators that is never reached) is the
-/// vectorised line of the other path, bit for bit, for the errors as generators and as factors.
+/// vectorised line of the other path, bit for bit, for the errors as generators and as factors. The
+/// factors of the errors have new identifiers in every call.
 void order_1_is_the_line_bit_for_bit(const std::string &b) {
     // a network of two layers on a zonotope as polynomial zonotope
     Rng rng(4);
@@ -155,7 +156,8 @@ void order_1_is_the_line_bit_for_bit(const std::string &b) {
                                                       .num_generators = 1000000});
             check(test::close(line.center(), poly.center(), 0) &&
                       aux_by_exponent(line) == aux_by_exponent(poly) &&
-                      aux_independent(line) == aux_independent(poly) && line.ids() == poly.ids(),
+                      aux_independent(line) == aux_independent(poly) &&
+                      line.ids().size() == poly.ids().size(),
                   b + ": order 1 equals the line (" + (in_gi ? "generators" : "factors") + ")");
         }
     }

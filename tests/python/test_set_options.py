@@ -105,8 +105,7 @@ class SetOptions(unittest.TestCase):
             np.testing.assert_allclose(S.interval(method).inf, [5.5])
             self.assertAlmostEqual(float(S.support_function([1.0], "lower", method)), 5.5)
             np.testing.assert_allclose(S.support_function_range([1.0], method).sup, [5.5])
-        with self.assertRaisesRegex(Exception, "quadProg"):
-            S.interval("quadProg")
+        np.testing.assert_allclose(S.interval("quadProg").sup, [5.5], atol=1e-6)
         square = PolyZonotope([0.0], [[1.0]], None, [[2]])
         self.assertAlmostEqual(float(square.support_function([1.0], "upper", "split", splits=4)), 1.0)
 

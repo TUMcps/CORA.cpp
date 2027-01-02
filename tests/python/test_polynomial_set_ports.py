@@ -73,12 +73,11 @@ class Polygons(unittest.TestCase):
             np.array([[0.0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]])
         )
         self.assertEqual(eight.remove_collinear_points().vertices().shape[0], 4)
-        # the square expanded by 1 holds the points within 1; shrinking is not available
+        # the square expanded by 1 holds the points within 1
         big = self.square.expand_boundaries(1.0)
         self.assertTrue(np.all(big.contains(np.array([1.9, 0.5]))))
-        # shrinking needs the difference of non-convex regions
-        with self.assertRaises(cora.errors.NotSupported):
-            self.square.expand_boundaries(-1.0)
+        # shrunk by a quarter of its width on every side
+        self.assertAlmostEqual(self.square.expand_boundaries(-0.25).volume(), 0.25)
 
 
 class Others(unittest.TestCase):
