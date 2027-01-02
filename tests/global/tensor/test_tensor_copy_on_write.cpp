@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-January-2027
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -31,6 +31,11 @@ std::atomic<long long> aux_allocations{0};
 } // namespace
 
 // Every tensor's memory and every shared state comes from here: count them.
+// GCC warns of free where it inlines only the delete; the new uses malloc.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#endif
 void *operator new(std::size_t n) {
     ++aux_allocations;
     if (void *p = std::malloc(n == 0 ? 1 : n)) {
@@ -40,6 +45,9 @@ void *operator new(std::size_t n) {
 }
 void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, std::size_t) noexcept { std::free(p); }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 using namespace cora;
 using namespace cora::sets;
