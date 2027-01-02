@@ -55,8 +55,7 @@ namespace {
 /// The generators [(I - L C) G, L diag(phi)] (n, q) of the result as an affine matrix of the gain.
 Tensor aux_generators(const SemidefVariables &v, const Tensor &L, const Tensor &G, const Tensor &C,
                       const Tensor &phi) {
-    return Tensor::concat({v.constant(G) - L.matmul(C.matmul(G)), L.matmul(phi.diag())},
-                          -1);
+    return Tensor::concat({v.constant(G) - L.matmul(C.matmul(G)), L.matmul(phi.diag())}, -1);
 }
 
 /// [[t I, h], [h', t]], psd exactly if |h|_2 <= t.
@@ -121,8 +120,7 @@ Tensor aux_gain(const Zonotope &Z, const Tensor &C, const Tensor &phi, const std
     // 3. the radius: the better of the gains of its two bounds
     const Tensor lengths = aux_gain_lengths(G, C, phi), box = aux_gain_box(G, C, phi);
     const auto radius = [&](const Tensor &L) {
-        const Tensor H =
-            Tensor::concat({G - L.matmul(C.matmul(G)), L.matmul(phi.diag())}, -1);
+        const Tensor H = Tensor::concat({G - L.matmul(C.matmul(G)), L.matmul(phi.diag())}, -1);
         return Zonotope(Z.center(), H.matrix_transpose()).ball_radius().item();
     };
     return radius(lengths) <= radius(box) ? lengths : box;
