@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -63,6 +63,10 @@ Table &aux_table() {
         {{"linprog", "the pairwise enclosure tightened by a linear program; the tightest",
           [](const std::vector<Zonotope> &all, std::optional<int> order) {
               return priv_unite_by(all, "linprog", order);
+          }},
+         {"tedrake", "the pairwise enclosure tightened by the containment conditions of [1]",
+          [](const std::vector<Zonotope> &all, std::optional<int> order) {
+              return priv_unite_by(all, "tedrake", order);
           }},
          {"iterative", "the pairwise enclosure; fast",
           [](const std::vector<Zonotope> &all, std::optional<int> order) {

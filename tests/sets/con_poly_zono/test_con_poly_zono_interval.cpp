@@ -1,8 +1,8 @@
 // test_con_poly_zono_interval - the interval by every method, the zonotope and the polynomial part
 
-// Authors:       Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       25-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -77,11 +77,14 @@ void empty_and_unconstrained() {
     check(!none.interval().is_empty(), "interval() ignores the constraint");
 }
 
-/// CORA's 'quadProg' is refused by name, another method is wrong.
+/// "quadProg": the point of the constrained set up to the program's accuracy, and an interval that
+/// holds the points; another method is wrong.
 void refusals() {
-    check(
-        test::raises([] { (void)known().interval("quadProg"); }, Error::not_supported, "quadProg"),
-        "quadProg");
+    const ConPolyZono half(vec({5.0}), Tensor({{1.0}}), {{1}}, Tensor({{1.0}}), vec({0.5}), {{1}},
+                           Tensor::zeros({0, 1}), {1});
+    const Interval point = half.interval("quadProg");
+    check(point.contains(vec({5.5}), 1e-6).all() && point.sup().item() - point.inf().item() < 1e-5,
+          "quadProg: a point");
     check(test::raises([] { (void)known().interval("box"); }, Error::wrong_value), "unknown");
 }
 

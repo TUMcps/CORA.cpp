@@ -114,7 +114,7 @@ class ReachInner(unittest.TestCase):
         sys = cora.dynamics.LinearSys(A5, np.eye(5))
         X0 = cora.sets.Zonotope(np.ones(5), 0.1 * np.eye(5))
         with self.assertRaises(cora.errors.WrongValue):
-            sys.reach(X0, time_step=0.1, t_final=1.0, alg="inner", reduction_technique="boxLP")
+            sys.reach(X0, time_step=0.1, t_final=1.0, alg="inner", reduction_technique="nlp")
 
     def test_an_own_technique(self):
         @cora.register(cora.sets.Zonotope.reduce_under_approx, "inner_first", guarantee="inner", replace=True)

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -56,7 +56,7 @@ Bound::BuiltIn aux_bound(const std::string &name, const std::string &description
 void aux_check_bound(const std::string &name, const double &bound, const PolyZonotope &S,
                      const Tensor &d, const int & /*splits*/) {
     // the point of the set at the factors 0, along the direction
-    const PolyZonotope line = S.linear_map(d.reshape({1, S.dim()}));
+    const PolyZonotope line = priv_vectors(S).linear_map(d.reshape({1, S.dim()}));
     const std::vector<double> G = line.generators().data();
     double value = line.center().data()[0];
     for (std::size_t j = 0; j < line.exponents().size(); ++j) {

@@ -28,9 +28,9 @@
 //    [1] A.-K. Kopetzki, B. Schurmann, M. Althoff. "Methods for order reduction of zonotopes", CDC
 //        2017.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Anna Kopetzki
@@ -140,7 +140,7 @@ Zonotope Zonotope::reduce_cluster(int order, int option) const {
         return reduce(order);
     }
     // 5. the picked generators in the box of those directions, after the ones that stay
-    return {c_, priv_stack_rows(unreduced, priv_box_in_directions(P, picked))};
+    return priv_kept_and_box(*this, unreduced, priv_box_in_directions(P, picked));
 }
 
 } // namespace cora::sets

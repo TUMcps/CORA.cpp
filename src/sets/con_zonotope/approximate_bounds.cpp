@@ -31,8 +31,11 @@
 //             bounds are computed (optional):
 //               "fourier-motzkin" (default)   tightening passes over the rows
 //               "exact"                       a linear program per bound
-//               "dual-iter"                   Error::not_supported
+//               "dual-iter"                   the box of "fourier-motzkin", tightened by the
+//                                             dual variables of the rows (priv_dual_bounds)
 //             max_iter - number of passes, nonnegative; default 4
+//             dual_max_iter - steps of "dual-iter", nonnegative; default 0 (the multipliers 0)
+//             dual_step_size - its largest step size, positive; default 1
 //             batch_union - the union rows become batch members (true, default) or are looped over
 //             order - the order of the sums of a pass:
 //               "cora" (default)    as the MATLAB implementation
@@ -48,9 +51,9 @@
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   21-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -188,15 +191,19 @@ Bounds aux_bound(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
     if (options.method == "exact") {
         return aux_exact(c, G, A, b, dr);
     }
-    if (options.method != "fourier-motzkin") {
-        CORA_FAIL(Error::not_supported, "the method '" + options.method +
-                                            "' is not supported; use 'fourier-motzkin' or 'exact'");
-    }
     const auto [bl, bu] = aux_fourier_motzkin(A, b, options.max_iter, options.order);
     // the box of the factors, mapped by G: center and radius
     const Tensor center = c + G.matmul((bu + bl) * 0.5);
     const Tensor radius = dr + G.abs().matmul((bu - bl) * 0.5);
-    return {center - radius, center + radius, bl, bu};
+    if (options.method != "dual-iter") {
+        return {center - radius, center + radius, bl, bu};
+    }
+    // "dual-iter": the better of that box and of the bounds of the dual variables
+    const auto dual = [&](const Tensor &rows) {
+        return priv_dual_support(A, b, rows, options.dual_max_iter, options.dual_step_size);
+    };
+    return {(center - radius).maximum(c - dual(G.negative()) - dr),
+            (center + radius).minimum(c + dual(G) + dr), bl, bu};
 }
 
 
@@ -341,15 +348,14 @@ void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const T
                       "' is unknown; use 'fourier-motzkin', 'dual-iter' or 'exact'");
     }
 
-    if (!(options.method != "dual-iter")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("the method 'dual-iter' (a quasi-Newton iteration "
-                              "on the dual) is not ported"));
-    }
-
     if (!(options.order == "cora" || options.order == "coralean")) {
         CORA_FAIL(Error::wrong_field_value,
                   "the order '" + options.order + "' is unknown; use 'cora' or 'coralean'");
+    }
+
+    if (!(options.dual_max_iter >= 0 && options.dual_step_size > 0)) {
+        CORA_FAIL(Error::wrong_value,
+                  std::string("dual_max_iter must be nonnegative and dual_step_size positive"));
     }
 
     if (!(options.max_iter >= 0)) {

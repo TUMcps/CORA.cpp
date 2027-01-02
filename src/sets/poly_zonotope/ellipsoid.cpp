@@ -27,9 +27,9 @@
 //
 // See also: zonotope, quad_map, Ellipsoid
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -74,7 +74,8 @@ Ellipsoid PolyZonotope::ellipsoid(const std::string &method) const {
     // 1. the principal axes of all generators
     const Tensor B = priv_principal_axes(Tensor::concat({G_, GI_}, -2));
     // 2. the center, the shape and its pseudo-inverse from the interval enclosure in the axes
-    const EllipsoidFrame F = priv_ellipsoid_frame(B, linear_map(B.matrix_transpose()).interval());
+    const EllipsoidFrame F =
+        priv_ellipsoid_frame(B, priv_vectors(*this).linear_map(B.matrix_transpose()).interval());
     // 3. an upper bound of the quadratic form of the shifted set
     const PolyZonotope S = plus(-F.q).quad_map({F.Q0_pinv});
     const double r =

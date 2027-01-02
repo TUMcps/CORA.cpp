@@ -56,6 +56,12 @@ struct PrivDerivative {
     Tensor value, derivative;
 };
 
+/// Per layer the 2-norm, per neuron, of the derivative of the outputs with respect to the input of
+/// the layer's activation at the point x (in) (sensitivity.cpp).
+std::vector<std::vector<double>> priv_neuron_sensitivity(const std::vector<Layer> &layers,
+                                                         const std::vector<Activation> &activations,
+                                                         const Tensor &x);
+
 /// The image of the interval [l, u] under the activation (an interval function of each neuron).
 std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, const Tensor &u);
 

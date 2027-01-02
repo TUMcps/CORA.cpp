@@ -1,8 +1,8 @@
 // test_zonotope_contains - zonotope contains: a point, a zonotope or an interval in a zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -22,8 +22,12 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/empty_set/empty_set.h"
+#include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
@@ -527,6 +531,22 @@ void not_finite(const std::string &b) {
     }
 }
 
+/// The sets of other classes: by the facets of the zonotope.
+void other_classes(const std::string &b) {
+    const Zonotope Z(test::vec({0.0, 0.0}), Tensor({{2.0, 0.0}, {0.0, 2.0}}));
+    const Polytope inner(Tensor({{1.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
+                         test::vec({1.0, 0.0, 0.0}));
+    const Polytope outer(Tensor({{1.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
+                         test::vec({3.0, 0.0, 0.0}));
+    check(Z.contains(inner) && !Z.contains(outer), b + ": a triangle");
+    check(Z.contains(ConZonotope(Zonotope(test::vec({1.0, 1.0}), Tensor({{1.0, 0.0}})))),
+          b + ": a constrained zonotope");
+    check(Z.contains(Capsule(test::vec({0.0, 0.0}), test::vec({0.5, 0.0}), 0.5)) &&
+              !Z.contains(Capsule(test::vec({1.0, 0.0}), test::vec({0.5, 0.0}), 1.0)),
+          b + ": a capsule");
+    check(Z.contains(EmptySet(2)) && !Z.contains(Fullspace(2)), b + ": empty and everything");
+}
+
 } // namespace
 
 
@@ -545,6 +565,7 @@ int main() {
         points_in_a_diamond(b);
         special_zonotopes(b);
         sets_in_the_diamond(b);
+        other_classes(b);
         scaled_copies(b);
         facets_in_space(b);
         polymax_agrees_with_venum(b);

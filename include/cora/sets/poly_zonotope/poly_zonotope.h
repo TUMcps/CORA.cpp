@@ -51,9 +51,9 @@
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
 //        reachability analysis", IEEE TAC, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   01-January-2027
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -90,6 +90,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -159,6 +160,10 @@ class PolyZonotope : public ContSet {
     /// generators stay, dependent and independent.
     PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id,
                  detail::Verbatim);
+
+    /// The set with elements of the shape (elem...): c (elem...), G (h, elem...), GI (q, elem...).
+    static PolyZonotope tensor(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
+                               std::vector<int64_t> id, const Shape &shape);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -411,6 +416,23 @@ class PolyZonotope : public ContSet {
     /// times the interval enclosure of the set is added as independent generators.
     PolyZonotope linear_map(const Interval &M) const;
 
+    /// X M of the elements X, as NumPy's matmul; for vectors the map of the points x to x M.
+    PolyZonotope matmul_right(const Tensor &M) const;
+
+    /// NumPy's matmul of the elements of this set and of S, the two sets independent.
+    PolyZonotope matmul(const ContSet &S) const;
+
+    /// The matmul of the elements with equal identifiers as the same factor.
+    PolyZonotope exact_matmul(const ContSet &S) const;
+
+    using ContSet::times;
+
+    /// The product of the elements of this set and of S entry by entry, the two sets independent.
+    PolyZonotope times(const ContSet &S) const;
+
+    /// The entrywise product with equal identifiers as the same factor.
+    PolyZonotope exact_times(const ContSet &S) const;
+
     /// The product of two matrix-valued sets, this one n x k and S k x m, each stored column by
     /// column: exact over the shared factors; products of independent factors are new generators.
     PolyZonotope matrix_map(const PolyZonotope &S, int64_t n, int64_t k, int64_t m) const;
@@ -458,6 +480,9 @@ class PolyZonotope : public ContSet {
     /// A polynomial zonotope of at most order * n generators that contains this one: the longest
     /// generators stay, the others become a zonotope of order 1 that joins the independent part.
     PolyZonotope reduce(int order = 1) const;
+
+    /// The same with a method of Zonotope::reduce for the boxed generators.
+    PolyZonotope reduce(const std::string &method, double order = 1) const;
 
     /// A set that contains this one with fewer distinct monomials: generators merge into others
     /// that differ in one factor, with the error as independent generators; exponents below eta
@@ -533,6 +558,12 @@ class PolyZonotope : public ContSet {
     /// centers add, the generators join over the union of the identifiers.
     PolyZonotope sum(const std::vector<PolyZonotope> &list) const;
 
+    /// The sum of the entries of the elements along the axis, which is gone.
+    template <std::integral I>
+    PolyZonotope sum(I axis) const {
+        return sum_axis(static_cast<int64_t>(axis));
+    }
+
     using ContSet::support_function;
     /// The largest ("upper") or least ("lower") value of d'x over the set for directions d (...,
     /// n), bounded by the method "interval" (the zonotope, as support_function(d)), "split" (in
@@ -554,6 +585,9 @@ class PolyZonotope : public ContSet {
     Set reduce_impl(int order) const override;
     Set translate_impl(const Tensor &v) const override;
     Set linear_map_impl(const Tensor &M) const override;
+    Set times_impl(const Tensor &factor) const override;
+    Set uminus_impl() const override;
+    Set vectors_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
     Tensor volume_impl(const std::string &method, int order) const override;
@@ -572,6 +606,19 @@ class PolyZonotope : public ContSet {
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+
+
+  private:
+    // Private -------------------------------------------------------------------------------------
+
+    /// sum(axis) of the elements.
+    PolyZonotope sum_axis(int64_t axis) const;
+
+    /// plus of two sets of which one holds tensors.
+    PolyZonotope sum_of_tensors(const PolyZonotope &S) const;
+
+    /// The set with the elements broadcast to the shape, as vectors.
+    PolyZonotope broadcasted(const Shape &full) const;
 };
 
 } // namespace cora::sets

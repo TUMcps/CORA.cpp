@@ -30,9 +30,9 @@
 //
 // See also: polytope, ellipsoid, Taylm::interval
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -63,7 +63,9 @@ namespace {
 // Methods -----------------------------------------------------------------------------------------
 
 /// The largest value of the interval enclosure of a one-dimensional set.
-double aux_interval_bound(const PolyZonotope &S) { return S.interval().sup().data()[0]; }
+double aux_interval_bound(const PolyZonotope &S) {
+    return priv_zonotope(S).interval().sup().data()[0];
+}
 
 /// The value of a one-dimensional set at the factors 0: a point of the set.
 double aux_point(const PolyZonotope &S) {
@@ -130,7 +132,7 @@ double aux_taylm_bound(const PolyZonotope &S, const std::string &bound_method) {
 double priv_support_bound(const PolyZonotope &S, const Tensor &d, const std::string &bound_method,
                           int splits) {
     // 1. the set along the direction, one-dimensional
-    const PolyZonotope S1 = S.linear_map(d.reshape({1, S.dim()}));
+    const PolyZonotope S1 = priv_vectors(S).linear_map(d.reshape({1, S.dim()}));
     // 2. the interval enclosure
     if (bound_method == "interval") {
         return aux_interval_bound(S1);

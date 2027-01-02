@@ -2,9 +2,9 @@
 //
 // strips
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   17-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -140,14 +140,34 @@ void strip_volume_optimum() {
           "intersect_strip: 'alamo-volume' of a batch");
 }
 
-/// The refusals of CORA's unsupported methods and wrong inputs, and the call with the checks off.
+/// "svd" and "radius": the gain of least size is at least as good as that of every other method,
+/// and the result still holds the intersection.
+void strip_optimal_gains() {
+    const Strip s;
+    const auto nuclear = [](const Zonotope &Z) { return Z.generators().svd()[1].sum().item(); };
+    for (const char *method : {"svd", "radius"}) {
+        const Zonotope R = s.Z.intersect_strip(s.C, s.phi, s.y, method);
+        for (const char *other : {"normGen", "alamo-FRad"}) {
+            const Zonotope O = s.Z.intersect_strip(s.C, s.phi, s.y, other);
+            const bool better = std::string(method) == "svd"
+                                    ? nuclear(R) <= nuclear(O) + 1e-5
+                                    : R.ball_radius().item() <= O.ball_radius().item() + 1e-5;
+            check(better, std::string("intersect_strip: ") + method + " beats " + other);
+        }
+        cora::Rng rng(5);
+        const Tensor P = s.Z.rand_point(400, "standard", rng);
+        // a point is in the strips if it is in every one
+        const Tensor rows = (P.matmul(s.C.matrix_transpose()) - s.y).abs().less_equal(s.phi);
+        const Tensor inside = (rows.sum(-1) + (1.0 - double(s.C.shape()[0]))).maximum(0.0);
+        const Tensor kept = R.contains(P, "exact", 1e-8).tensor();
+        check(inside.sum().item() > 0 && (kept - inside).min().item() >= 0,
+              std::string("intersect_strip: ") + method + " holds the points of the strip");
+    }
+}
+
+/// Wrong inputs, and the call with the checks off.
 void strip_refuses() {
     const Strip s;
-    for (const char *method : {"svd", "radius"}) {
-        check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, method); },
-                           Error::not_supported),
-              std::string("intersect_strip: ") + method);
-    }
     check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, "other"); }, Error::wrong_value),
           "intersect_strip: unknown method");
     check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, "wang-FRad"); },
@@ -189,6 +209,7 @@ void strip_refuses() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         strip_known(b);
+        strip_optimal_gains();
         strip_encloses_the_intersection(b);
     });
     strip_refuses();

@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -1015,29 +1015,40 @@ void bind_neural_network(py::module_ &m) {
             "refine",
             [](const NeuralNetwork &nn, const py::object &orders,
                const std::vector<std::vector<double>> &heuristic, int max_order,
-               const std::string &type, const std::string &heuristic_name, double gamma) {
+               const std::string &type, const std::string &heuristic_name, double gamma,
+               const py::object &x, uint64_t seed) {
                 // the type and the heuristic by name
-                RefineOptions options{.max_order = max_order, .gamma = gamma};
+                RefineOptions options{.max_order = max_order, .gamma = gamma, .seed = seed};
+                if (!x.is_none()) {
+                    options.x = point_of(x, "x");
+                }
                 if (type != "all" && type != "layer" && type != "neuron") {
                     CORA_FAIL(Error::wrong_value, "type must be 'all', 'layer' or 'neuron'");
                 }
                 options.type = type == "all"     ? RefineType::all
                                : type == "layer" ? RefineType::layer
                                                  : RefineType::neuron;
-                if (heuristic_name != "approx_error" && heuristic_name != "layer_bias" &&
-                    heuristic_name != "all") {
-                    CORA_FAIL(Error::wrong_value,
-                              "heuristic must be 'approx_error', 'layer_bias' or 'all'");
-                }
+                const std::pair<const char *, RefineHeuristic> names[] = {
+                    {"approx_error", RefineHeuristic::approx_error},
+                    {"layer_bias", RefineHeuristic::layer_bias},
+                    {"all", RefineHeuristic::all},
+                    {"sensitivity", RefineHeuristic::sensitivity},
+                    {"both", RefineHeuristic::both},
+                    {"random", RefineHeuristic::random}};
                 // the heuristic by name
-                options.heuristic = heuristic_name == "approx_error" ? RefineHeuristic::approx_error
-                                    : heuristic_name == "layer_bias" ? RefineHeuristic::layer_bias
-                                                                     : RefineHeuristic::all;
+                const auto *const named =
+                    std::find_if(std::begin(names), std::end(names),
+                                 [&](const auto &entry) { return heuristic_name == entry.first; });
+                if (named == std::end(names)) {
+                    CORA_FAIL(Error::wrong_value, "heuristic must be 'approx_error', 'layer_bias', "
+                                                  "'all', 'sensitivity', 'both' or 'random'");
+                }
+                options.heuristic = named->second;
                 return nn.refine(nn_orders_of(orders), heuristic, options);
             },
             py::arg("orders"), py::arg("heuristic"), py::arg("max_order") = 5,
             py::arg("type") = "layer", py::arg("heuristic_name") = "approx_error",
-            py::arg("gamma") = 0.1, docs::refine);
+            py::arg("gamma") = 0.1, py::arg("x") = py::none(), py::arg("seed") = 0, docs::refine);
 
     // the neural network controlled system: reach, simulate and verify with keyword options
     py::class_<NeurNetContrSys, Dynamics>(m, "NeurNetContrSys", docs::NeurNetContrSys)

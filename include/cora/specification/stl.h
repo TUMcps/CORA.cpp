@@ -516,8 +516,8 @@ class Stl {
                                                     const std::string &val = "any") const;
 
     /// Whether the reachable set satisfies the formula: method "rtl" (Roehm et al., the default),
-    /// "signals" (three-valued signals) or "incremental" (four-valued, online); false if it is
-    /// not shown.
+    /// "signals" (three-valued signals), "incremental" (four-valued, online) or "sampledTime"
+    /// (predicates decided per step); false if it is not shown.
     template <class S>
     bool model_check_reach_set(const dynamics::ReachSet<S> &R,
                                const std::string &method = "rtl") const;

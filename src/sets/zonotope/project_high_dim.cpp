@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -31,6 +31,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -104,7 +105,7 @@ Zonotope Zonotope::project_high_dim(int64_t N, const std::vector<int64_t> &dims)
     }
 
     // 1. zonotope: center and generators embedded in N dimensions
-    return {aux_embed(c_, N, dims), aux_embed(G_, N, dims)};
+    return priv_keep_ids({aux_embed(c_, N, dims), aux_embed(G_, N, dims)}, *this);
 }
 
 } // namespace cora::sets

@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   21-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -40,6 +40,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "sets/poly_zonotope/private/priv.h"
@@ -162,7 +163,8 @@ void aux_box(State &s, std::size_t at, const Tensor &c, const Tensor &r) {
 
 /// The set of the new generators: equal exponents merged, constants in the center.
 PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
-    return priv_merged_set(set.center(), s.G, set.independent_generators(), s.E, set.ids());
+    return with_shape_of(
+        priv_merged_set(set.center(), s.G, set.independent_generators(), s.E, set.ids()), set);
 }
 
 

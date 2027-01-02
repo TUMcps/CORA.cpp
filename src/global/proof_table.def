@@ -12135,6 +12135,9 @@ PROOF_FILE(
     "src/sets/con_poly_zono/private/priv_constrained_plane_pieces.cpp",
     "contSet/conPolyZono/vertices_")
 PROOF_FILE("src/sets/con_poly_zono/private/priv_rand_factors.cpp", "contSet/conPolyZono/randPoint_")
+PROOF_FILE(
+    "src/sets/con_poly_zono/private/priv_range_quadprog.cpp",
+    "contSet/conPolyZono/supportFunc_")
 PROOF_FILE("src/sets/con_poly_zono/quad_map.cpp", "contSet/conPolyZono/quadMap")
 PROOF_FILE("src/sets/con_poly_zono/rand_point.cpp", "contSet/conPolyZono/randPoint_")
 PROOF_FILE("src/sets/con_poly_zono/reduce.cpp", "contSet/conPolyZono/reduce")
@@ -12203,6 +12206,9 @@ PROOF_FILE("src/sets/con_zonotope/polytope.cpp", "contSet/conZonotope/polytope")
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_containment_ah.cpp",
     "contSet/conZonotope/priv_AHpolytope")
+PROOF_FILE(
+    "src/sets/con_zonotope/private/priv_dual_bounds.cpp",
+    "contSet/conZonotope/approximateBoundsWithGPU")
 PROOF_FILE(
     "src/sets/con_zonotope/private/priv_exact_factors.cpp",
     "contSet/conZonotope/contains_ contSet/conZonotope/isFullDim")
@@ -12722,6 +12728,7 @@ PROOF_FILE("src/sets/poly_zonotope/level_set.cpp", "contSet/polyZonotope/levelSe
 PROOF_FILE("src/sets/poly_zonotope/lift.cpp", "contSet/contSet/lift contSet/polyZonotope/lift_")
 PROOF_FILE("src/sets/poly_zonotope/linear_combination.cpp", "contSet/polyZonotope/linComb")
 PROOF_FILE("src/sets/poly_zonotope/linear_map.cpp", "contSet/polyZonotope/mtimes")
+PROOF_FILE("src/sets/poly_zonotope/matmul.cpp", "contSet/polyZonotope/matMap")
 PROOF_FILE("src/sets/poly_zonotope/matrix_map.cpp", "contSet/polyZonotope/matMap")
 PROOF_FILE(
     "src/sets/poly_zonotope/methods/poly_zonotope_support_function.cpp",
@@ -12749,6 +12756,7 @@ PROOF_FILE(
     "contSet/polyZonotope/containsPointSet contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_image.h", "contSet/polyZonotope/contains_")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_image_proved.cpp", "contSet/polyZonotope/contains_")
+PROOF_FILE("src/sets/poly_zonotope/private/priv_pair_product.cpp", "contSet/polyZonotope/matMap")
 PROOF_FILE("src/sets/poly_zonotope/private/priv_plane_pieces.cpp", "contSet/polyZonotope/polygon")
 PROOF_FILE(
     "src/sets/poly_zonotope/private/priv_quadratic_bound.cpp",
@@ -13267,6 +13275,7 @@ PROOF_FILE(
     "src/sets/zonotope/private/priv_gain_alamo_volume.cpp",
     "contSet/zonotope/intersectStrip")
 PROOF_FILE("src/sets/zonotope/private/priv_gain_norm_gen.cpp", "contSet/zonotope/intersectStrip")
+PROOF_FILE("src/sets/zonotope/private/priv_gain_sdp.cpp", "contSet/zonotope/intersectStrip")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_girard_generators.cpp",
     "contSet/zonotope/priv_reduceGirard")
@@ -13286,7 +13295,9 @@ PROOF_FILE(
     "contSet/zonotope/priv_reduceScale contSet/zonotope/priv_reduceScaleHausdorff")
 PROOF_FILE("src/sets/zonotope/private/priv_separates.cpp", "coracpp/zonotope/separates")
 PROOF_FILE("src/sets/zonotope/private/priv_split_generator.cpp", "contSet/zonotope/split")
+PROOF_FILE("src/sets/zonotope/private/priv_under_approx.cpp", "contSet/zonotope/reduceUnderApprox")
 PROOF_FILE("src/sets/zonotope/private/priv_union_linprog.cpp", "contSet/zonotope/or")
+PROOF_FILE("src/sets/zonotope/private/priv_union_tedrake.cpp", "contSet/zonotope/or")
 PROOF_FILE(
     "src/sets/zonotope/private/priv_volume_filter.cpp",
     "contSet/zonotope/priv_generatorVolumeFilter contSet/zonotope/priv_lengthFilter contSet/"
@@ -13297,6 +13308,7 @@ PROOF_FILE("src/sets/zonotope/private/priv_zonotope_halfspaces.cpp", "contSet/zo
 PROOF_FILE(
     "src/sets/zonotope/private/priv_zonotope_halfspaces_flat.cpp",
     "coracpp/zonotope/flat_halfspaces")
+PROOF_FILE("src/sets/zonotope/private/priv_zonotope_ids.cpp", "coracpp/polyZonotope/ids")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_norm.cpp", "contSet/zonotope/zonotopeNorm")
 PROOF_FILE("src/sets/zonotope/private/priv_zonotope_of_point.cpp", "contSet/zonotope/zonotope")
 PROOF_FILE("src/sets/zonotope/project.cpp", "contSet/zonotope/project others/matZonotope/plot")

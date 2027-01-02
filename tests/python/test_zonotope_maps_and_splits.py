@@ -4,9 +4,9 @@ quad_map, split, split_first_gen, split_longest_gen, reduce_under_approx and uni
 quad_map of Interval, in Python, on numpy and Eigen alone.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       03-November-2026
-# Last update:   ---
+# Last update:   01-January-2027
 # Reviewed:      ---
 
 # CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -130,8 +130,8 @@ class QuadMap(unittest.TestCase):
         R = Z1.quad_map(self.Q)
         np.testing.assert_allclose(R.center, [102.5, -16.25])
         # quadratic maps
-        np.testing.assert_allclose(R.generators,
-                                   [[27.5, -5.75], [35, -9.5], [95, -14], [110, -26], [125, -32]])
+        expected = [[27.5, -5.75], [35, -9.5], [95, -14], [110, -26], [125, -32]]
+        np.testing.assert_allclose(R.generators, expected)
         M = Z1.quad_map(Z2, self.Q)
         np.testing.assert_allclose(M.center, [-43, 3])
         np.testing.assert_allclose(M.generators[:4], [[-51, 8.5], [-59, 14], [-4, -2], [-8, 6]])
@@ -195,20 +195,29 @@ class Splits(unittest.TestCase):
         lower, upper = Z.split_first_gen()
         np.testing.assert_allclose((lower.center, upper.center), ([1, -0.5], [1, 2.5]))
         np.testing.assert_allclose(upper.generators, [[1, 0], [0.1, 0.1], [0, 1.5]])
+        # the longest generator
         first, second = Z.split_longest_gen()
         np.testing.assert_allclose((first.center, second.center), ([1, 2.5], [1, -0.5]))
 
     def test_errors(self):
         Z = example()
         parallel = (np.array([1.0, 2.0]), np.array([2.0, 4.0]))
-        for call in (lambda: Z.split(2), lambda: Z.split(0, 0), lambda: Z.split(5, 1),
-                     lambda: Z.split(np.zeros(2)), lambda: Z.split(*parallel)):
+        for call in (
+            lambda: Z.split(2),
+            lambda: Z.split(0, 0),
+            lambda: Z.split(5, 1),
+            lambda: Z.split(np.zeros(2)),
+            lambda: Z.split(*parallel),
+        ):
             with self.assertRaises(cora.errors.WrongValue):
                 call()
         # a batch is refused
         batch = cora.sets.Zonotope.stack([Z, Z])
-        for call in (lambda: batch.split(np.ones(2)), lambda: batch.split_first_gen(),
-                     lambda: batch.split_longest_gen()):
+        for call in (
+            lambda: batch.split(np.ones(2)),
+            lambda: batch.split_first_gen(),
+            lambda: batch.split_longest_gen(),
+        ):
             with self.assertRaises(cora.errors.NotSupported):
                 call()
 
@@ -225,15 +234,21 @@ class ReduceUnderApprox(unittest.TestCase):
             np.testing.assert_allclose(self.Z.reduce_under_approx(name, 1).generators, [[3, 2], [12, -2]])
         np.testing.assert_allclose(self.Z.reduce_under_approx("raghuraman", 1).generators, [[2, 4], [5, 0]])
 
+    def test_the_methods_with_programs(self):
+        # every result lies inside with at most order * n generators
+        for name in ("scale", "boxLP", "boxCone", "boxWetzlinger", "cluster", "sadraddini"):
+            R = self.Z.reduce_under_approx(name, 2)
+            self.assertLessEqual(R.generators.shape[0], 4, name)
+            self.assertTrue(self.Z.contains(R, "exact", 1e-8), name)
+
     def test_nothing_to_reduce(self):
         # the under-approximation
         Z = zonotope([0, 0], [[1, 0], [0, 0], [2, 1]])
         np.testing.assert_array_equal(Z.reduce_under_approx("yang", 1).generators, [[1, 0], [2, 1]])
 
     def test_errors(self):
-        for name in ("sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp", "cluster"):
-            with self.assertRaises(cora.errors.NotSupported):
-                self.Z.reduce_under_approx(name, 1)
+        with self.assertRaises(cora.errors.NotSupported):
+            self.Z.reduce_under_approx("nlp", 1)
         for name, order in (("boxNLP", 1), ("yang", 0), ("kochdumper", 0.4)):
             with self.assertRaises(cora.errors.WrongValue):
                 self.Z.reduce_under_approx(name, order)
@@ -246,7 +261,7 @@ class Unite(unittest.TestCase):
 
     def test_two_boxes(self):
         A, B = self.box(0, 1, 0, 1), self.box(2, 3, 0, 1)
-        for method in ("linprog", "iterative", "parallelotope"):
+        for method in ("linprog", "tedrake", "iterative", "parallelotope"):
             U = A.unite(B, method)
             hull = U.interval()
             np.testing.assert_allclose((hull.inf, hull.sup), ([0, 0], [3, 1]), atol=1e-9)
@@ -265,7 +280,7 @@ class Unite(unittest.TestCase):
 
     def test_errors(self):
         A, B = self.box(0, 1, 0, 1), self.box(2, 3, 0, 1)
-        for method in ("tedrake", "althoff"):
+        for method in ("althoff",):
             with self.assertRaises(cora.errors.NotSupported):
                 A.unite(B, method)
         with self.assertRaises(cora.errors.WrongValue):
@@ -275,6 +290,7 @@ class Unite(unittest.TestCase):
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
+
 
 def example():
     """CORA's example of split: the center (-4, 1) and three generators."""

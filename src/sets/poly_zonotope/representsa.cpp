@@ -45,9 +45,9 @@
 //
 // See also: is_full_dim, compact
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   13-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -59,6 +59,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -124,7 +126,8 @@ std::optional<bool> aux_decide(const PolyZonotope &S, const PolyZonotope &P,
     const int64_t n = P.dim();
     const bool point = P.num_dependent() == 0 && P.independent_generators().shape()[0] == 0;
     if (type == "origin") {
-        return (point && P.center().abs().max().item() <= tol) || P.interval().norm().item() <= tol;
+        return (point && P.center().abs().max().item() <= tol) ||
+               priv_zonotope(P).interval().norm().item() <= tol;
     }
     if (type == "point") {
         // the set as it is: every generator entry zero up to tol
@@ -144,10 +147,10 @@ std::optional<bool> aux_decide(const PolyZonotope &S, const PolyZonotope &P,
         return n == 1 || aux_is_zonotope(P);
     }
     if (type == "interval") {
-        return n == 1 || (aux_is_zonotope(P) && P.zonotope().representsa("interval", tol));
+        return n == 1 || (aux_is_zonotope(P) && priv_zonotope(P).representsa("interval", tol));
     }
     if (type == "parallelotope") {
-        return n == 1 || (P.num_dependent() == 0 && P.zonotope().representsa(type, tol));
+        return n == 1 || (P.num_dependent() == 0 && priv_zonotope(P).representsa(type, tol));
     }
     if (type == "conZonotope" || type == "polytope" || type == "zonoBundle") {
         // the vertex and cone test is not available

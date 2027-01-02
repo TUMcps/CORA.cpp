@@ -17,9 +17,9 @@
 //
 // See also: compact
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       12-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the merge of CORALean's PolyZonotope.compactGens, which keeps every column.
@@ -29,6 +29,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "sets/poly_zonotope/private/priv.h"
 
@@ -110,9 +111,10 @@ PolyZonotope PolyZonotope::compact_gens() const {
     // 4. the sums of the equal columns
     Merged merged = aux_merge_classes(G_.data(), dim(), E_, rep, kept);
     // 5. the set with the merged generators
-    return {c_,  Tensor::like(G_, merged.columns, {int64_t(kept.size()), dim()}),
-            GI_, std::move(merged.E),
-            id_, detail::Verbatim{}};
+    PolyZonotope out(c_, Tensor::like(G_, merged.columns, {int64_t(kept.size()), dim()}), GI_,
+                     std::move(merged.E), id_, detail::Verbatim{});
+    // 6. with the shape of the elements
+    return with_shape_of(std::move(out), *this);
 }
 
 } // namespace cora::sets

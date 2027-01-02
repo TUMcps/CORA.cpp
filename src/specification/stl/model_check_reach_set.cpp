@@ -1,7 +1,6 @@
 // model_check_reach_set - whether a reachable set satisfies a formula
 //
-// Three methods decide it, each sound: true means that every trajectory in the reachable set
-// satisfies the formula, false that this is not shown.
+// Four methods, each sound: true means that every trajectory in the set satisfies the formula.
 //   "rtl"         the formula of reachset temporal logic (Roehm et al. [1], Thm. 1): sets that
 //                 miss the unsafe sets of each step; one branch with a uniform step, linear
 //                 comparisons
@@ -9,9 +8,10 @@
 //                 evaluated as Kleene signals; any number of branches, any comparison
 //   "incremental" the online analyzer of four-valued signals (Lercher and Althoff [2]), which
 //                 can stop early; one branch
-// The second form takes the branches of a hybrid automaton (ReachSet::parent). Raises
-// Error::wrong_value for an unknown method, and Error::not_supported for several branches with a
-// method other than "signals". A set with NaN that the formula reads is Error::reach_set_explosion.
+//   "sampledTime" the formula in sampled time ([1], Lemma 4 and Table 1), each predicate decided
+//                 per step time and step; one branch with a uniform step, linear comparisons
+// The second form takes the branches of a hybrid automaton; several need "signals"
+// (Error::not_supported). Error::wrong_value for an unknown method; NaN: reach_set_explosion.
 //
 // Syntax:
 //           res = phi.model_check_reach_set(R);
@@ -20,8 +20,8 @@
 // Inputs:
 //           phi - a formula
 //           R - a reachable set, or the branches of one
-//           method - "rtl" (default for one set), "signals" (default for branches) or
-//             "incremental"
+//           method - "rtl" (default for one set), "signals" (default for branches),
+//             "incremental" or "sampledTime"
 //
 // Outputs:
 //           res - whether the reachable set is shown to satisfy phi
@@ -33,9 +33,9 @@
 //    [2] F. Lercher and M. Althoff. "Using Four-Valued Signal Temporal Logic for Incremental
 //        Verification of Hybrid Systems", CAV 2024.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl, Florian Lercher
@@ -69,9 +69,11 @@ namespace {
 
 /// Raises for an unknown method, or several branches with a method that needs one.
 void aux_check_inputs(const std::string &method, std::size_t branches) {
-    if (!(method == "rtl" || method == "signals" || method == "incremental")) {
+    if (!(method == "rtl" || method == "signals" || method == "incremental" ||
+          method == "sampledTime")) {
         CORA_FAIL(Error::wrong_value,
-                  "the method must be rtl, signals or incremental, got '" + method + "'");
+                  "the method must be rtl, signals, incremental or sampledTime, got '" + method +
+                      "'");
     }
     if (!(method == "signals" || branches == 1)) {
         CORA_FAIL(Error::not_supported, "the method " + method + " checks one branch, got " +
@@ -96,7 +98,11 @@ bool Stl::model_check_reach_set(const ReachSet<S> &R, const std::string &method)
     if (method == "signals") {
         return priv_model_check_signals(*this, std::vector<ReachSet<S>>{R});
     }
-    // 2. the incremental analyzer, or the formula of reachset temporal logic
+    // 2. the formula in sampled time
+    if (method == "sampledTime") {
+        return priv_model_check_sampled_time(*this, R);
+    }
+    // 3. the incremental analyzer, or the formula of reachset temporal logic
     return method == "incremental" ? priv_model_check_incremental(*this, R)
                                    : priv_model_check_rtl(*this, R);
 }

@@ -22,9 +22,9 @@
 //
 // See also: split_longest_gen, zonotope, vertices
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -37,6 +37,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
+
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -109,7 +111,7 @@ double PolyZonotope::hausdorff_distance(const Tensor &points, int64_t splits) co
     double largest = 0.0;
     // 2. the vertices of the zonotope of every part, and their distance to the cloud
     for (const PolyZonotope &part : aux_parts(*this, splits)) {
-        const Tensor V = part.zonotope().vertices();
+        const Tensor V = priv_zonotope(part).vertices();
         for (int64_t i = 0; i < V.size(0); ++i) {
             largest = std::max(largest, aux_nearest(points, V.slice(0, i, i + 1).reshape({dim()})));
         }

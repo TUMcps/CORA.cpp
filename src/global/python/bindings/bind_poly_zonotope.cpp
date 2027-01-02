@@ -2,9 +2,9 @@
 //
 // See also: bindings/bindings.h, bindings.cpp
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -48,11 +48,25 @@ using namespace cora::sets;
 
 namespace {
 
+/// The generators of elements of the shape of the center; none for None.
+Tensor aux_shaped_rows(const py::object &G, const Tensor &c, const char *name) {
+    if (!G.is_none()) {
+        return given(tensor_of(G, name), name);
+    }
+    Shape none{0};
+    for (const int64_t size : c.shape()) {
+        none.push_back(size);
+    }
+    return c.zeros_like(none);
+}
+
 /// A PolyZonotope from Python arguments.
 auto aux_from_generators(const py::object &c, const py::object &G, const py::object &GI,
-                         const py::object &E, const py::object &id) {
-    const Tensor center = given(point_of(c, "the center"), "the center");
-    const Tensor dependent = given(generators_from_python(G, center, "G"), "G");
+                         const py::object &E, const py::object &id, const ElemShape &elem_shape) {
+    const Tensor center =
+        given(elem_shape ? tensor_of(c, "the center") : point_of(c, "the center"), "the center");
+    const Tensor dependent = elem_shape ? aux_shaped_rows(G, center, "G")
+                                        : given(generators_from_python(G, center, "G"), "G");
     const auto h = std::size_t(dependent.shape()[0]);
     // the exponents, and new identifiers unless they are given
     Exponents exps = exponents_from_python(E, h);
@@ -62,6 +76,10 @@ auto aux_from_generators(const py::object &c, const py::object &G, const py::obj
         ids = PolyZonotope::fresh_ids(int64_t(p));
     } else {
         ids = py::cast<std::vector<int64_t>>(id);
+    }
+    if (elem_shape) {
+        return PolyZonotope::tensor(center, dependent, aux_shaped_rows(GI, center, "GI"),
+                                    std::move(exps), std::move(ids), *elem_shape);
     }
     return PolyZonotope(center, dependent, given(generators_from_python(GI, center, "GI"), "GI"),
                         std::move(exps), std::move(ids));
@@ -209,6 +227,17 @@ auto aux_resolve(const PolyZonotope &P, const py::object &x,
     return P.resolve(tensor_of(x, "x"), ids);
 }
 
+/// PolyZonotope `times` for Python: the product with a set, else the factors of ContSet.
+py::object aux_times(const PolyZonotope &P, const py::object &factor) {
+    if (py::isinstance<ContSet>(factor)) {
+        return py::cast(P.times(py::cast<const ContSet &>(factor)));
+    }
+    if (is_number(factor)) {
+        return object_of(P.ContSet::times(py::cast<double>(factor)));
+    }
+    return object_of(P.ContSet::times(point_of(factor, "the factor")));
+}
+
 /// PolyZonotope `sum` for Python.
 auto aux_sum(const PolyZonotope &P, const std::vector<PolyZonotope> &list) { return P.sum(list); }
 
@@ -267,28 +296,31 @@ void bind_poly_zonotope(py::module_ &m) {
              docs::PolyZonotope_PolyZonotope_vectorTaylm)
         .def(py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
              py::arg("GI") = py::none(), py::arg("E") = py::none(), py::arg("id") = py::none(),
+             py::arg("elem_shape") = py::none(),
              docs::PolyZonotope_PolyZonotope_Tensor_Tensor_Tensor_Exponents_vectorint64t);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
     cls.def_property_readonly(
-           "c", [](const PolyZonotope &P) { return matrix(P.center()); }, "The center c (n)")
+           "c", [](const PolyZonotope &P) { return matrix(P.shaped(P.center())); },
+           "The center c (n)")
         .def_property_readonly(
-            "center", [](const PolyZonotope &P) { return matrix(P.center()); },
+            "center", [](const PolyZonotope &P) { return matrix(P.shaped(P.center())); },
             docs::PolyZonotope_center)
         .def_property_readonly(
-            "G", [](const PolyZonotope &P) { return matrix(P.generators()); },
+            "G", [](const PolyZonotope &P) { return matrix(P.shaped(P.generators())); },
             "The dependent generators G (h, n), one per row")
         .def_property_readonly(
-            "generators", [](const PolyZonotope &P) { return matrix(P.generators()); },
+            "generators", [](const PolyZonotope &P) { return matrix(P.shaped(P.generators())); },
             docs::PolyZonotope_generators)
         .def_property_readonly(
-            "GI", [](const PolyZonotope &P) { return matrix(P.independent_generators()); },
+            "GI",
+            [](const PolyZonotope &P) { return matrix(P.shaped(P.independent_generators())); },
             "The independent generators GI (q, n), one per row")
         .def_property_readonly(
             "independent_generators",
-            [](const PolyZonotope &P) { return matrix(P.independent_generators()); },
+            [](const PolyZonotope &P) { return matrix(P.shaped(P.independent_generators())); },
             docs::PolyZonotope_independent_generators)
         .def_property_readonly(
             "exponents", [](const py::object &P) -> py::object { return P.attr("E"); },
@@ -401,7 +433,11 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("polynomial_map", &aux_polynomial_map, py::arg("coeff"), py::arg("E"),
              docs::PolyZonotope_polynomial_map)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::PolyZonotope_quad_map)
-        .def("reduce", &PolyZonotope::reduce, py::arg("order") = 1, docs::PolyZonotope_reduce)
+        .def("reduce", py::overload_cast<int>(&PolyZonotope::reduce, py::const_),
+             py::arg("order") = 1, docs::PolyZonotope_reduce_int)
+        .def("reduce",
+             py::overload_cast<const std::string &, double>(&PolyZonotope::reduce, py::const_),
+             py::arg("method"), py::arg("order") = 1, docs::PolyZonotope_reduce_string_double)
         .def("relax_exponents", &PolyZonotope::relax_exponents, py::arg("eta") = 1,
              docs::PolyZonotope_relax_exponents)
         .def("relax_exponents_graph", &aux_relax_exponents_graph, py::arg("eta") = 1,
@@ -432,7 +468,18 @@ void bind_poly_zonotope(py::module_ &m) {
         .def_static("stack", &PolyZonotope::stack, py::arg("sets"), docs::PolyZonotope_stack)
         .def("subs", &PolyZonotope::subs, py::arg("pZin"), py::arg("id") = py::none(),
              docs::PolyZonotope_subs)
-        .def("sum", &aux_sum, py::arg("list"), docs::PolyZonotope_sum)
+        .def("sum", &aux_sum, py::arg("list"), docs::PolyZonotope_sum_vectorPolyZonotope)
+        .def(
+            "sum", [](const PolyZonotope &P, int64_t axis) { return P.sum(axis); }, py::arg("axis"),
+            docs::PolyZonotope_sum_I)
+        .def("with_elem_shape", &elem_shaped<PolyZonotope>, py::arg("shape"),
+             docs::with_tensor_shape)
+        .def("matmul", &PolyZonotope::matmul, py::arg("S"), docs::PolyZonotope_matmul)
+        .def("exact_matmul", &PolyZonotope::exact_matmul, py::arg("S"),
+             docs::PolyZonotope_exact_matmul)
+        .def("times", &aux_times, py::arg("factor"), docs::PolyZonotope_times)
+        .def("exact_times", &PolyZonotope::exact_times, py::arg("S"),
+             docs::PolyZonotope_exact_times)
         .def("support_function", &aux_support_function, py::arg("d"), py::arg("type") = "upper",
              py::arg("method") = py::none(), py::arg("splits") = 8,
              docs::PolyZonotope_support_function)

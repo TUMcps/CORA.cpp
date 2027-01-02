@@ -80,8 +80,11 @@ std::optional<Zonotope> priv_contracted_zonotope(const ConPolyZono &S, const std
 Interval priv_direction_range(const ConPolyZono &S, const Tensor &d, const std::string &method,
                               int splits);
 
-/// Raises unless the method of the interval or of the support function is known: "quadProg" is
-/// Error::not_supported, any other Error::wrong_value.
+/// "quadProg" of priv_direction_range: the range of the line (priv_range_quadprog.cpp).
+Interval priv_range_quadprog(const ConPolyZono &line);
+
+/// Raises Error::wrong_value unless the method of the interval or of the support function is
+/// known.
 void priv_check_range_method(const std::string &method, bool known);
 
 /// Raises Error::wrong_value unless method is "all", "extend" or "linearize" and contraction

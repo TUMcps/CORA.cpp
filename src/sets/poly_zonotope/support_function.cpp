@@ -95,7 +95,7 @@ void aux_check_inputs(const PolyZonotope &S, const Tensor &d, const std::string 
 
 Tensor PolyZonotope::support_function_impl(const Tensor &d) const {
     // 1. via the zonotope
-    return zonotope().support_function(d);
+    return priv_zonotope(*this).support_function(d);
 }
 
 Tensor PolyZonotope::support_function(const Tensor &d, const std::string &type,

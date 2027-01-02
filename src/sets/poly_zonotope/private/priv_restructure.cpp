@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -28,6 +28,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/methods.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/poly_zonotope/private/priv.h"
@@ -140,7 +141,7 @@ Zonotope aux_zonotope_of(const PolyZonotope &S, const Index &cols, const Tensor 
     const PolyZonotope part(S.center().zeros_like(), priv_rows(S.generators(), cols), GI,
                             aux_exponents(S.exponents(), cols, aux_range(int64_t(S.ids().size()))),
                             S.ids(), detail::Verbatim{});
-    return part.zonotope();
+    return priv_zonotope(part);
 }
 
 /// The radius per coordinate of the box of Z.
@@ -151,7 +152,7 @@ std::vector<double> aux_radius(const Zonotope &Z) {
 
 /// A hundredth of the radius of the box of the set, what the volumes are compared with.
 std::vector<double> aux_reference(const PolyZonotope &S) {
-    std::vector<double> r = aux_radius(S.zonotope());
+    std::vector<double> r = aux_radius(priv_zonotope(S));
     for (double &x : r) {
         x /= 100;
     }
@@ -383,7 +384,7 @@ PolyZonotope aux_without_factors(const PolyZonotope &S, const std::string &name,
 
 PolyZonotope priv_restructure_zono(const PolyZonotope &S, const std::string &name, double order) {
     // 1. the reduced zonotope enclosure
-    const Zonotope Z = aux_reduced(S.zonotope(), name, order);
+    const Zonotope Z = aux_reduced(priv_zonotope(S), name, order);
     // 2. every generator on a new factor
     return aux_joined(S, Z.center(), aux_none(S), {}, {}, Z.generators(), aux_none(S));
 }

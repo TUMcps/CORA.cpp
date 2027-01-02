@@ -18,9 +18,9 @@
 //
 // See also: project
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -34,6 +34,7 @@
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cstdint>
 #include <string>
@@ -69,7 +70,7 @@ Zonotope Zonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // 1. where the lifted dimensions come from (fails checks on or off)
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
     // 2. zonotope: the old dimensions placed, the new ones zero
-    return {c_.take(plan.source, -1), G_.take(plan.source, -1)};
+    return priv_keep_ids({c_.take(plan.source, -1), G_.take(plan.source, -1)}, *this);
 }
 
 Set Zonotope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const { return lift(N, proj); }

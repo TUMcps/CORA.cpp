@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -70,6 +70,29 @@ bool aux_has_elements(const T &A) {
                                 " by a number only; use M @ S (or S @ M) for a linear map");
 }
 
+/// The product of a PolyZonotope with another set o: A @ o or A * o, the converted o on the left if
+/// reflected; nothing for another o.
+std::optional<py::object> aux_set_product(const PolyZonotope &A, const py::object &o, bool matmul,
+                                          bool reflected) {
+    if (!(py::isinstance<PolyZonotope>(o) || py::isinstance<Zonotope>(o) ||
+          py::isinstance<Interval>(o))) {
+        return std::nullopt;
+    }
+    const auto product = [matmul](const PolyZonotope &X, const ContSet &Y) {
+        return py::cast(matmul ? X.matmul(Y) : X.times(Y));
+    };
+    if (!reflected) {
+        return product(A, py::cast<const ContSet &>(o));
+    }
+    if (py::isinstance<Zonotope>(o)) {
+        return product(PolyZonotope(py::cast<const Zonotope &>(o)), A);
+    }
+    if (py::isinstance<Interval>(o)) {
+        return product(PolyZonotope(py::cast<const Interval &>(o)), A);
+    }
+    return product(py::cast<const PolyZonotope &>(o), A);
+}
+
 /// The products of a set class: M @ S maps (map(S, M)), S @ M maps the points x to x M (M' x),
 /// and * scales by a number from either side; * with an array or a set is refused, naming @. A
 /// 1-D array v is the row (1, n) from either side, as NumPy's v @ x and x @ v.
@@ -81,6 +104,11 @@ void bind_products(const py::object &cls, const char *name, Map map, Scale scale
     set("__rmatmul__", [map](const T &A, const py::object &o) -> py::object {
         if (const std::optional<Tensor> M = as_tensor(o)) {
             return map(A, M->ndim() == 1 && !aux_has_elements(A) ? M->expand_dims(-2) : *M);
+        }
+        if constexpr (std::is_same_v<T, PolyZonotope>) {
+            if (const std::optional<py::object> S = aux_set_product(A, o, true, true)) {
+                return *S;
+            }
         }
         return not_implemented();
     });
@@ -94,20 +122,37 @@ void bind_products(const py::object &cls, const char *name, Map map, Scale scale
             }
             return map(A, M->ndim() == 1 ? M->expand_dims(-2) : M->matrix_transpose());
         }
+        if constexpr (std::is_same_v<T, PolyZonotope>) {
+            if (const std::optional<py::object> S = aux_set_product(A, o, true, false)) {
+                return *S;
+            }
+        }
         return not_implemented();
     });
     // a number from either side; an array or a set is a mistake for @
-    const auto product = [scale, name](const T &A, const py::object &o) -> py::object {
+    const auto product = [scale, name](const T &A, const py::object &o,
+                                       [[maybe_unused]] bool reflected) -> py::object {
+        // a polynomial zonotope takes the product of the two sets
+        if constexpr (std::is_same_v<T, Zonotope> || std::is_same_v<T, Interval>) {
+            if (py::isinstance<PolyZonotope>(o)) {
+                return not_implemented();
+            }
+        }
         if (is_number(o)) {
             return scale(A, py::cast<double>(o));
+        }
+        if constexpr (std::is_same_v<T, PolyZonotope>) {
+            if (const std::optional<py::object> S = aux_set_product(A, o, false, reflected)) {
+                return *S;
+            }
         }
         if (as_tensor(o) || py::isinstance<ContSet>(o)) {
             aux_star_refused(name);
         }
         return not_implemented();
     };
-    set("__mul__", product);
-    set("__rmul__", product);
+    set("__mul__", [product](const T &A, const py::object &o) { return product(A, o, false); });
+    set("__rmul__", [product](const T &A, const py::object &o) { return product(A, o, true); });
 }
 
 /// A set scaled by a number in its own class (ContSet::times).

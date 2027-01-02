@@ -1,8 +1,8 @@
 // test_con_zonotope_contains - ConZonotope::contains: points, zonotopes and intervals in the set
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
@@ -16,12 +16,20 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/empty_set/empty_set.h"
+#include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -105,6 +113,48 @@ void contains_property(const std::string &b) {
     }
 }
 
+/// "exact:polymax", the other classes, and "sampling": never a wrong no.
+void contains_other_methods_and_classes(const std::string &b) {
+    // the square [-2, 2]^2 as a constrained zonotope, and the square [-3, 3]^2
+    const ConZonotope small(vec({0.0, 0.0}), Tensor({{2.0, 0.0}, {0.0, 2.0}}));
+    const ConZonotope large(vec({0.0, 0.0}), Tensor({{3.0, 0.0}, {0.0, 3.0}}));
+    check(small.contains(vec({1.5, -2.0}), "exact:polymax") &&
+              !small.contains(vec({2.5, 0.0}), "exact:polymax"),
+          b + ": polymax for points");
+    const Zonotope z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.5, 0.5}}));
+    check(large.contains(z, "exact:polymax") && large.contains(z, "approx:st") &&
+              !ConZonotope(z).contains(large, "exact:polymax"),
+          b + ": polymax and approx:st for sets");
+    // an ellipsoid and a capsule by the halfspaces, a polytope and a bundle by their vertices
+    const Ellipsoid ball(vec({0.0, 0.0}), Tensor::eye(2) * 3.9);
+    check(small.contains(ball) && !small.contains(Ellipsoid(vec({0.0, 0.0}), Tensor::eye(2) * 4.1)),
+          b + ": an ellipsoid");
+    check(small.contains(Capsule(vec({0.0, 0.0}), vec({1.0, 0.0}), 0.5)) &&
+              !small.contains(Capsule(vec({0.0, 0.0}), vec({1.0, 0.0}), 1.5)),
+          b + ": a capsule");
+    check(small.contains(ball, "approx"), b + ": an ellipsoid by its box");
+    const Polytope box(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
+                       vec({1.0, 1.0, 1.0, 1.0}));
+    check(small.contains(box) && small.contains(box, "approx") &&
+              small.contains(ZonoBundle(std::vector<Zonotope>{z}), "exact"),
+          b + ": a polytope and a zonotope bundle");
+    check(small.contains(EmptySet(2)) && !small.contains(Fullspace(2)), b + ": empty and R^n");
+    check(test::raises([&] { small.contains(ball, "exact:venum"); }, Error::no_specific_alg),
+          b + ": no vertices of an ellipsoid");
+    // sampling: a set that is inside is never refuted, one that sticks out is found
+    for (const char *method : {"sampling", "sampling:primal", "sampling:dual"}) {
+        check(large.contains(small, method), b + ": " + method + " holds what is inside");
+        check(!small.contains(large, method), b + ": " + method + " finds what sticks out");
+        cora::Rng rng(7);
+        check(large.contains(small, method, rng, 20) && !small.contains(large, method, rng, 20),
+              b + ": " + method + " with given numbers");
+    }
+    check(
+        test::raises([&] { large.contains(Zonotope(vec({0.0, 0.0}), Tensor::eye(2)), "sampling"); },
+                     Error::no_specific_alg),
+        b + ": sampling takes a constrained zonotope");
+}
+
 /// A batch, a wrong shape, an unknown or unported method are refused; the same valid call with the
 /// checks off.
 void checks_and_their_switch() {
@@ -117,9 +167,9 @@ void checks_and_their_switch() {
           "contains: another dimension");
     check(test::raises([&] { A.contains(vec({0.0}), "nothing"); }, Error::no_specific_alg),
           "contains: an unknown method");
-    for (const char *method : {"approx:st", "exact:polymax", "sampling", "sampling:dual"}) {
-        check(test::raises([&] { A.contains(vec({0.0}), method); }, Error::not_supported),
-              std::string("contains: ") + method + " is not ported");
+    for (const char *method : {"approx:st", "sampling", "sampling:dual"}) {
+        check(test::raises([&] { A.contains(vec({0.0}), method); }, Error::no_specific_alg),
+              std::string("contains: ") + method + " does not take points");
     }
     check(test::raises([&] { A.contains(vec({0.0}), "exact", -1.0); }, Error::wrong_value),
           "contains: tol < 0");
@@ -148,6 +198,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         contains_known(b);
         contains_property(b);
+        contains_other_methods_and_classes(b);
     });
     checks_and_their_switch();
     return test::finish("con_zonotope contains");

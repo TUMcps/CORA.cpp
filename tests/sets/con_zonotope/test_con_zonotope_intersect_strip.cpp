@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -117,8 +117,12 @@ void checks_and_their_switch() {
           "intersect_strip: the gain is (n, k)");
     check(test::raises([&] { cz.intersect_strip(C, phi, y, "nothing"); }, Error::wrong_value),
           "intersect_strip: an unknown method");
-    check(test::raises([&] { cz.intersect_strip(C, phi, y, "svd"); }, Error::not_supported),
-          "intersect_strip: svd needs an optimizer");
+    // the gains by programs
+    for (const char *method : {"svd", "radius"}) {
+        const ConZonotope R = cz.intersect_strip(C, phi, y, method);
+        check(R.contains(vec({0.5, 0.9})) && R.contains(vec({0.4, -1.0})),
+              std::string("intersect_strip: ") + method + " holds the points of the strip");
+    }
     check(test::raises([&] { cz.intersect_strip(C, phi, y, "wang-FRad"); }, Error::wrong_value),
           "intersect_strip: wang-FRad needs an observer");
     check(test::raises(

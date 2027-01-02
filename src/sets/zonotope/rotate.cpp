@@ -16,9 +16,9 @@
 //
 // See also: linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -30,6 +30,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cmath>
 #include <cstdint>
@@ -91,7 +92,9 @@ Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const 
     // 2. rotation matrix
     const Tensor R = Tensor::like(c_, {cosine, -sine, sine, cosine}, {2, 2});
     // 3. zonotope: center and generators rotated in the plane of the dimensions
-    return {aux_rotate_rows(c_.expand_dims(-2), R, dims).squeeze(-2), aux_rotate_rows(G_, R, dims)};
+    return priv_keep_ids(
+        {aux_rotate_rows(c_.expand_dims(-2), R, dims).squeeze(-2), aux_rotate_rows(G_, R, dims)},
+        *this);
 }
 
 } // namespace cora::sets

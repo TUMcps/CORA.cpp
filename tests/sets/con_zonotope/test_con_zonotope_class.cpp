@@ -173,8 +173,6 @@ void operations_refuse() {
         {"zonotope of a batch", [&] { B.zonotope(); }, batch, "ConZonotope.zonotope"},
         {"intersect of a batch with a polytope", [&] { B.intersect(P); }, batch,
          "ConZonotope.intersect"},
-        {"bounds by dual-iter", [&] { bounds(options("dual-iter", "cora", 4)); }, batch,
-         "ConZonotope.approximate_bounds"},
         // bounds in an unknown order, and the cases below it
         {"bounds in an unknown order", [&] { bounds(options("exact", "mine", 4)); },
          Error::wrong_field_value, "ConZonotope.approximate_bounds"},

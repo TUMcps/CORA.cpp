@@ -1,8 +1,8 @@
 // test_zonotope_mink_diff - zonotope mink_diff: the Minkowski difference by scaling the generators
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   27-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -16,7 +16,10 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -150,10 +153,13 @@ void by_constrained_zonotope(const std::string &b) {
 void mink_diff_refuses() {
     const Zonotope cube(vec({0.0, 0.0, 0.0}), Tensor::eye(3));
     const Zonotope small(vec({0.0, 0.0, 0.0}), Tensor::eye(3) * 0.5);
-    for (const char *method : {"inner:RaghuramanKoeln", "outer:scaling"}) {
-        check(test::raises([&] { cube.mink_diff(small, method); }, Error::not_supported),
-              std::string("mink_diff: ") + method);
-    }
+    check(test::raises(
+              [&] {
+                  cube.mink_diff(Zonotope(vec({0.0, 0.0, 0.0}), Tensor({{0.5, 0.5, 0.0}})),
+                                 "outer:scaling");
+              },
+              Error::wrong_value),
+          "mink_diff: outer:scaling takes a box");
     // no least squares method, and no method of another name
     check(test::raises([&] { cube.mink_diff(small, "approx"); }, Error::wrong_value),
           "mink_diff: CORA's approx is not inner and not ported");
@@ -166,8 +172,8 @@ void mink_diff_refuses() {
         "mink_diff: a batch");
     const Zonotope flat(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     check(test::raises([&] { flat.mink_diff(Zonotope(vec({0.0, 0.0}), Tensor({{0.1, -0.1}}))); },
-                       Error::not_supported),
-          "mink_diff: a flat minuend");
+                       Error::empty_set),
+          "mink_diff: a subtrahend that leaves the line of a flat minuend");
     check(test::raises([&] { flat.mink_diff(square(1.0)); }, Error::empty_set),
           "mink_diff: flat less full is empty");
     // a subtrahend too large
@@ -191,6 +197,45 @@ void mink_diff_of_a_box(const std::string &b) {
           b + ": [-2, 2]^2 less [-0.5, 0.5]^2");
 }
 
+/// The two further methods, a flat minuend and subtrahends of other classes.
+void mink_diff_further(const std::string &b) {
+    const Zonotope cube(vec({0.0, 0.0, 0.0}), Tensor::eye(3));
+    const Zonotope small(vec({0.0, 0.0, 0.0}), Tensor::eye(3) * 0.5);
+    // Raghuraman and Koeln: the box of half the width
+    const Interval half = cube.mink_diff(small, "inner:RaghuramanKoeln").interval();
+    check(close(half.sup(), std::vector<double>{0.5, 0.5, 0.5}, 1e-9) &&
+              close(half.inf(), std::vector<double>{-0.5, -0.5, -0.5}, 1e-9),
+          b + ": inner:RaghuramanKoeln of two cubes");
+    // outer:scaling subtracts the center of the box too
+    const Interval box(vec({1.0, 0.0, 0.0}), vec({1.5, 0.5, 0.5}));
+    const Zonotope D = cube.mink_diff(box, "outer:scaling");
+    check(close(D.center(), std::vector<double>{-1.25, -0.25, -0.25}, 1e-12) &&
+              close(D.generators(), (Tensor::eye(3) * 0.75).data(), 1e-12),
+          b + ": outer:scaling of a box off the origin");
+    check(
+        test::raises(
+            [&] { cube.mink_diff(Interval(vec({-1.5, 0, 0}), vec({1.5, 0, 0})), "outer:scaling"); },
+            Error::empty_set),
+        b + ": outer:scaling of a box too wide");
+    // a flat minuend: the difference in its plane, translated
+    const Zonotope M(vec({1.0, 2.0, 7.0}), Tensor({{2.0, 0.0, 2.0}, {0.0, 2.0, 2.0}}));
+    const Zonotope S(vec({0.0, 0.0, 1.0}), Tensor({{0.5, 0.0, 0.5}, {0.0, 0.5, 0.5}}));
+    const Zonotope F = M.mink_diff(S, "exact");
+    const Interval range = F.interval();
+    check(close(F.center(), std::vector<double>{1.0, 2.0, 6.0}, 1e-9) &&
+              close(range.sup(), std::vector<double>{2.5, 3.5, 9.0}, 1e-9),
+          b + ": a flat minuend in 3-D");
+    // another class is enclosed, for an inner method only
+    const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
+                     vec({0.5, 0.5, 0.5, 0.5}));
+    const ContSet &other = P;
+    const Set R = square(2.0).mink_diff(other, "inner");
+    check(close(R.as<Zonotope>().interval().sup(), std::vector<double>{1.5, 1.5}, 1e-9),
+          b + ": a polytope as subtrahend");
+    check(test::raises([&] { (void)square(2.0).mink_diff(other, "outer"); }, Error::not_supported),
+          b + ": no outer difference of an enclosed polytope");
+}
+
 } // namespace
 
 
@@ -203,6 +248,7 @@ int main() {
         mink_diff_counterexamples(b);
         mink_diff_property(b);
         mink_diff_of_a_box(b);
+        mink_diff_further(b);
         by_constrained_zonotope(b);
     });
     mink_diff_refuses();

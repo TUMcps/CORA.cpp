@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -45,14 +45,22 @@ using namespace cora::sets;
 namespace {
 
 /// A Zonotope from Python arguments.
-auto aux_from_center_generators(const Array &c, const Array &G, const ElemShape &elem_shape) {
+auto aux_from_center_generators(const Array &c, const Array &G, const ElemShape &elem_shape,
+                                const std::optional<std::vector<int64_t>> &id) {
     if (elem_shape) {
-        return Zonotope::tensor(given(tensor_of(c, "the center"), "the center"),
-                                given(tensor_of(G, "the generators"), "the generators"),
-                                *elem_shape);
+        const Tensor center = given(tensor_of(c, "the center"), "the center");
+        const Tensor generators = given(tensor_of(G, "the generators"), "the generators");
+        return id ? Zonotope::tensor(center, generators, *elem_shape, *id)
+                  : Zonotope::tensor(center, generators, *elem_shape);
     }
-    return Zonotope(given(point_of(c, "the center"), "the center"),
-                    given(tensor_of(G, "the generators"), "the generators"));
+    const Tensor center = given(point_of(c, "the center"), "the center");
+    const Tensor generators = given(tensor_of(G, "the generators"), "the generators");
+    return id ? Zonotope(center, generators, *id) : Zonotope(center, generators);
+}
+
+/// Zonotope `ids` for Python: None without identifiers.
+std::optional<std::vector<int64_t>> aux_ids(const Zonotope &Z) {
+    return Z.has_ids() ? std::optional(Z.ids()) : std::nullopt;
 }
 
 /// Zonotope `matrix` for Python.
@@ -106,6 +114,9 @@ py::object aux_contains(const Zonotope &Z, const py::object &S, const std::strin
     }
     if (py::isinstance<Interval>(S)) {
         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
+    }
+    if (py::isinstance<ContSet>(S)) {
+        return py::bool_(Z.contains(py::cast<const ContSet &>(S), method, tol));
     }
     return values(Z.contains(point_of(S, "the points"), method, tol));
 }
@@ -275,17 +286,22 @@ auto aux_split_bundle(const Zonotope &Z, const py::object &dir) {
 }
 
 /// Zonotope `mink_diff` for Python.
-auto aux_mink_diff(const Zonotope &Z, const py::object &S2,
-                   const std::optional<std::string> &method) {
+py::object aux_mink_diff(const Zonotope &Z, const py::object &S2,
+                         const std::optional<std::string> &method) {
     // no method: "inner" (CORA's default "approx" is not inner)
     const std::string mode = method.value_or("inner");
     if (py::isinstance<Zonotope>(S2)) {
-        return Z.mink_diff(py::cast<Zonotope>(S2), mode);
+        return py::cast(Z.mink_diff(py::cast<Zonotope>(S2), mode));
     }
     if (py::isinstance<Interval>(S2)) {
-        return Z.mink_diff(py::cast<Interval>(S2), mode);
+        return py::cast(Z.mink_diff(py::cast<Interval>(S2), mode));
     }
-    return Z.mink_diff(point_of(S2, "the point"), mode);
+    // a set of another class is enclosed by a zonotope, for an inner method
+    if (py::isinstance<ContSet>(S2)) {
+        const ContSet &other = py::cast<const ContSet &>(S2);
+        return object_of(Z.mink_diff(other, mode));
+    }
+    return py::cast(Z.mink_diff(point_of(S2, "the point"), mode));
 }
 
 /// Zonotope `minnorm` for Python.
@@ -389,7 +405,7 @@ Zonotope aux_reduce_under_by(const Zonotope &Z, const py::function &method, doub
 
 py::object aux_mink_diff_by(const Zonotope &Z, const py::object &S2, const py::function &method) {
     const auto given = given_method(sets::methods::zonotope_mink_diff(), method);
-    return py::cast(aux_mink_diff(Z, S2, std::string(kGiven)));
+    return aux_mink_diff(Z, S2, std::string(kGiven));
 }
 
 py::object aux_unite_by(const Zonotope &Z, const py::object &S, const py::function &method,
@@ -453,7 +469,8 @@ void bind_zonotope(py::module_ &m) {
         .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Zonotope_Zonotope_ZonoBundle)
         .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Zonotope_Zonotope_PolyZonotope)
         .def(py::init(&aux_from_center_generators), py::arg("center"), py::arg("generators"),
-             py::arg("elem_shape") = py::none(), docs::Zonotope_Zonotope_Tensor_Tensor)
+             py::arg("elem_shape") = py::none(), py::arg("id") = py::none(),
+             docs::Zonotope_Zonotope_Tensor_Tensor_vectorint64t)
         .def_static("matrix", &aux_matrix, py::arg("center"), py::arg("generators"),
                     docs::Zonotope_matrix);
 
@@ -466,6 +483,8 @@ void bind_zonotope(py::module_ &m) {
         .def_property_readonly(
             "generators", [](const Zonotope &Z) { return matrix(Z.shaped(Z.generators())); },
             docs::Zonotope_generators)
+        .def_property_readonly("id", &aux_ids, docs::Zonotope_ids)
+        .def_property_readonly("ids", &aux_ids, docs::Zonotope_ids)
         .def_property_readonly(
             "elem_rank", [](const Zonotope &Z) { return aux_elem_shape(Z).size(); },
             docs::Zonotope_elem_rank)

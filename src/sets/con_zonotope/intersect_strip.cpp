@@ -23,7 +23,7 @@
 //             "alamo-FRad"          for one strip (k = 1), else Error::special_error
 //             "bravo"               for a single set, not a batch: Error::not_supported
 //             "wang-FRad"           needs the observer: Error::wrong_value, pass aux
-//             "svd", "radius"       Error::not_supported (they need an optimizer)
+//             "svd", "radius"       the gain of least size, by a semidefinite program
 //           lambda - the gain (n, k)
 //           aux - the matrices E, F, A, C of the observer (StripObserver)
 //
@@ -39,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   22-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -89,16 +89,11 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
 /// Why the method is refused for the strips, if it is: an unknown one, one that needs an optimizer
 /// or an observer, one for a single strip, or 'bravo' for a batch.
 void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string &method) {
-    const bool known = methods::con_zonotope_intersect_strip().has(method) || method == "svd" ||
-                       method == "radius" || method == "wang-FRad";
+    const bool known = methods::con_zonotope_intersect_strip().has(method) || method == "wang-FRad";
     if (!known) {
         CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     // the methods that need more than the set
-    if (method == "svd" || method == "radius") {
-        CORA_FAIL(Error::not_supported,
-                  ("the method '" + method + "' needs an unconstrained optimizer"));
-    }
     if (method == "wang-FRad") {
         CORA_FAIL(Error::wrong_value,
                   (std::string("the method 'wang-FRad' needs the matrices E, F, A, C of the "

@@ -37,7 +37,7 @@
 //
 // See also: reduce, no_indep
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
 // Last update:   01-January-2027
 // Reviewed:      ---
@@ -50,6 +50,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/methods.h"
 #include "sets/poly_zonotope/private/priv.h"
@@ -145,12 +146,11 @@ PolyZonotope PolyZonotope::restructure() const {
     // 4. one unit exponent column per new factor
     Exponents E = priv_padded_exponents(E_, id_.size(), k);
     // 5. the boxes as diagonal generators, then the zero columns of the empty error box
-    return {c_,
-            Tensor::concat({G_, radius.expand_dims(-1).diag(), c_.zeros_like({n, n})}, -2),
-            GI_.zeros_like({0, n}),
-            std::move(E),
-            std::move(id),
-            detail::Verbatim{}};
+    PolyZonotope out(c_,
+                     Tensor::concat({G_, radius.expand_dims(-1).diag(), c_.zeros_like({n, n})}, -2),
+                     GI_.zeros_like({0, n}), std::move(E), std::move(id), detail::Verbatim{});
+    // 6. with the shape of the elements
+    return with_shape_of(std::move(out), *this);
 }
 
 PolyZonotope PolyZonotope::restructure(const std::string &method, double order,
@@ -162,7 +162,7 @@ PolyZonotope PolyZonotope::restructure(const std::string &method, double order,
     }
 
     // 1. the restructuring of the family of the method
-    return aux_restructure(*this, method, order, gen_order);
+    return with_shape_of(aux_restructure(*this, method, order, gen_order), *this);
 }
 
 } // namespace cora::sets

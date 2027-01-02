@@ -27,9 +27,9 @@
 //
 // See also: split_longest_gen, zonotope, contains
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -45,6 +45,8 @@
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/poly_zonotope/private/priv_image.h"
+
+#include "sets/poly_zonotope/private/priv.h"
 
 #include <utility>
 #include <vector>
@@ -103,7 +105,8 @@ bool PolyZonotope::contains_point_set(const Tensor &points, int splits, int orde
     Tensor inside = points.zeros_like({points.shape()[0]});
     // 3. which points lie in the reduced zonotope of some piece
     for (const PolyZonotope &P : pieces) {
-        inside = inside.maximum(P.zonotope().reduce(order).contains(points, "exact", tol).tensor());
+        inside =
+            inside.maximum(priv_zonotope(P).reduce(order).contains(points, "exact", tol).tensor());
     }
     // 4. every point in some enclosure
     return Mask(inside).all();

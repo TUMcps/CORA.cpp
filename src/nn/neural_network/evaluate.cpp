@@ -10,6 +10,9 @@
 // (RegressionError::bracket). The radius is a new independent generator per neuron. Points, errors
 // as new factors and layers of order above 1 are in files of private/: no proof covers them.
 //
+// A polynomial zonotope of tensors keeps its shape through activations alone, and gets that of a
+// last convolution; new factors of the errors have new identifiers, which no other set has (#436).
+//
 // Syntax:
 //           y = nn.evaluate(x);
 //           Y = nn.evaluate(X);
@@ -50,7 +53,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
@@ -484,6 +487,43 @@ void aux_check_options(const NnOptions &options) {
     }
 }
 
+/// The shape of the elements of the outputs over X: that of a last convolution, and that of X for
+/// activations that act entry by entry; empty for vectors.
+Shape aux_output_shape(const std::vector<AnyLayer> &given, const Layer &last,
+                       const PolyZonotope &X) {
+    // a set of vectors stays one
+    if (!X.tensor_elements()) {
+        return {};
+    }
+    if (const Shape out = last.shape(true); out.size() > 1) {
+        return out;
+    }
+    const auto entrywise = [](const AnyLayer &a) {
+        return !a.is_linear() && !a.has_steps() && a.activation() != Activation::product &&
+               a.activation() != Activation::group_sort;
+    };
+    return std::all_of(given.begin(), given.end(), entrywise) ? X.tensor_shape() : Shape();
+}
+
+/// The pairs P with new identifiers for the factors that the input set has not: the layers number
+/// them after its own, which may be those of another set (#436).
+PolyZonotope aux_new_factors(const PolyZonotope &P, const std::vector<int64_t> &known) {
+    std::vector<int64_t> ids = P.ids();
+    const auto added = [&known](int64_t id) {
+        return std::find(known.begin(), known.end(), id) == known.end();
+    };
+    const std::vector<int64_t> fresh =
+        PolyZonotope::fresh_ids(std::count_if(ids.begin(), ids.end(), added));
+    auto next = fresh.begin();
+    for (int64_t &id : ids) {
+        if (added(id)) {
+            id = *next++;
+        }
+    }
+    return {P.center(),    P.generators(), P.independent_generators(),
+            P.exponents(), std::move(ids), sets::detail::Verbatim{}};
+}
+
 /// The set of the pairs (x, N(x)) of X, collecting the errors of the activations if asked.
 PolyZonotope aux_evaluate(const std::vector<Layer> &layers,
                           const std::vector<Activation> &activations, const PolyZonotope &X,
@@ -548,6 +588,7 @@ void aux_check_inputs(const NeuralNetwork &self, const PolyZonotope &X) {
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
+    priv_check_elements(X, self.input_shape());
 }
 
 /// Raises if the inputs of NeuralNetwork::approx_errors are wrong.
@@ -843,7 +884,9 @@ PolyZonotope NeuralNetwork::evaluate_with_input(const PolyZonotope &X,
     // 1. the options are valid, and the layers run on the set
     aux_check_options(options);
     // 2. the layers on the set
-    return aux_evaluate(pairs_.layers, pairs_.activations, X, options, nullptr);
+    const PolyZonotope pairs = aux_evaluate(pairs_.layers, pairs_.activations, X, options, nullptr);
+    // 3. the factors of the errors are no other set's
+    return aux_new_factors(pairs, X.ids());
 }
 
 std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope &X,
@@ -867,14 +910,20 @@ std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope
 PolyZonotope NeuralNetwork::evaluate(const PolyZonotope &X, const NnOptions &options) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, X);
+    }
 
     // 1. the pairs of the inputs and outputs
     const PolyZonotope joint = evaluate_with_input(X, options);
     // 2. the dimensions of the pairs
     const int64_t n = input_dim(), m = output_dim();
     // 3. the output rows of the pairs
-    return {joint.center().slice(0, n, n + m), joint.generators().slice(-1, n, n + m),
-            joint.independent_generators().slice(-1, n, n + m), joint.exponents(), joint.ids()};
+    PolyZonotope Y(joint.center().slice(0, n, n + m), joint.generators().slice(-1, n, n + m),
+                   joint.independent_generators().slice(-1, n, n + m), joint.exponents(),
+                   joint.ids());
+    // 4. with the shape of the elements
+    return with_tensor_shape(std::move(Y), aux_output_shape(layers_, pairs_.layers.back(), X));
 }
 
 } // namespace cora::nn

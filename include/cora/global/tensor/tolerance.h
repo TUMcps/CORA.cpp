@@ -434,6 +434,14 @@ inline constexpr double kFractionConverged = 1e-15;
 /// A value this close to a half is a rounding tie, rounded down (eq_point_set: collar counts).
 inline constexpr double kRoundingTie = 1e-9;
 
+
+// Dual bounds of constrained boxes ----------------------------------------------------------------
+
+/// The weight of |l|^2 / 2 that regularizes the multipliers l (CORA: mu = 1e-5).
+inline constexpr double kDualRegular = 1e-5;
+/// The smallest smoothing of |x| by sqrt(x^2 + eps^2) in the iteration (CORA: 1e-6).
+inline constexpr double kDualSmoothing = 1e-6;
+
 } // namespace numerics
 
 // NOLINTEND(tolerance)

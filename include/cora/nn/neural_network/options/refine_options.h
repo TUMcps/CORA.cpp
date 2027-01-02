@@ -23,9 +23,9 @@
 //    [1] T. Ladner, M. Althoff. "Automatic abstraction refinement in neural network verification
 //        using sensitivity analysis", HSCC 2023.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       11-December-2026
-// Last update:   11-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -34,6 +34,10 @@
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
 
 namespace cora::nn {
 /// What refine raises: all neurons, the layer of the largest heuristic, or the neurons of
@@ -48,7 +52,7 @@ enum class RefineType {
 };
 
 /// The heuristic of refine: the approximation errors, those divided by the (1-based) index of the
-/// refinable layer, or none (every neuron counts, with type all).
+/// refinable layer, the norms of the sensitivities at x, errors times these, draws, or none.
 enum class RefineHeuristic {
     /// Pick by the approximation error.
     approx_error,
@@ -56,6 +60,12 @@ enum class RefineHeuristic {
     layer_bias,
     /// Pick all.
     all,
+    /// Pick by the norm of the sensitivity of the outputs to the neurons' inputs at x.
+    sensitivity,
+    /// Pick by the approximation error times that norm.
+    both,
+    /// Pick by a uniform draw from the seed.
+    random,
 };
 
 /// How refine raises the orders.
@@ -68,6 +78,10 @@ struct RefineOptions {
     RefineHeuristic heuristic = RefineHeuristic::approx_error;
     /// The factor gamma of the refinement.
     double gamma = 0.1;
+    /// The point of "sensitivity" and "both" (in).
+    Tensor x{};
+    /// The seed of "random".
+    uint64_t seed = 0;
 };
 
 } // namespace cora::nn

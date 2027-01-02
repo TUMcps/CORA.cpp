@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       01-January-2027
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -243,7 +243,7 @@ Zonotope Zonotope::reduce_sadraddini(int order) const {
     // 3. the moved template, scaled around the set (proved where programs are checked)
     if (const auto moved =
             priv_scaled_template(*this, {c_, aux_moved(G_, pca.generators())}, false)) {
-        return moved->first;
+        return priv_untied(moved->first, has_ids());
     }
     // 4. the reduction by principal axes where that fails
     return pca;

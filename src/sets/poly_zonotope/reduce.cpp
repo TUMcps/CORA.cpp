@@ -2,19 +2,22 @@
 //
 // If the dependent and independent generators together number more than order * n, the order * n -
 // n longest stay, where a dependent generator whose exponents are all even counts at half its
-// length. The others are enclosed by a zonotope that is reduced to order 1 (n box generators); its
-// center joins the center and its generators the independent generators. The factors that no
-// generator uses any more go. The reduction does not take the method "adaptive"
-// (docs/cora-differences.md).
+// length. The others are enclosed by a zonotope reduced to order 1 (by "girard" or the method
+// given); its center joins the center and its generators the independent ones. Factors that no
+// generator uses go. "adaptive" and the "approxdep_" variants, which drop the independent
+// generators, are refused.
 //
 // Syntax:
 //           S = pZ.reduce();
 //           S = pZ.reduce(order);
+//           S = pZ.reduce(method);
+//           S = pZ.reduce(method, order);
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
-//           order - the zonotope order, at least 1 (Error::wrong_value otherwise); optional,
-//             default 1
+//           method - a method of Zonotope::reduce, any string that cora::choices lists
+//           order - the zonotope order, at least 1 without a method (Error::wrong_value
+//             otherwise); optional, default 1
 //
 // Outputs:
 //           S - a polynomial zonotope that contains the set, with at most order * n generators
@@ -23,9 +26,9 @@
 //
 // See also: outer_approx, zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -35,12 +38,15 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/format.h"
 #include "sets/poly_zonotope/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
@@ -119,14 +125,14 @@ Exponents aux_exponents_of(const Exponents &E, const std::vector<int64_t> &colum
 
 /// The set with too many generators: the shortest ones enclosed by a zonotope of order 1, whose
 /// center and generators join.
-PolyZonotope aux_box_shortest(const PolyZonotope &S, int order) {
-    const int64_t n = S.dim(), h = S.num_dependent(), q = S.independent_generators().shape()[0];
+PolyZonotope aux_box_shortest(const PolyZonotope &S, const std::string &method, std::size_t keep) {
+    const int64_t h = S.num_dependent(), q = S.independent_generators().shape()[0];
     const Tensor &G = S.generators(), &GI = S.independent_generators();
-    const Split sp = aux_split(aux_lengths(S), h, q, std::size_t(n * order - n));
+    const Split sp = aux_split(aux_lengths(S), h, q, keep);
     const PolyZonotope rest(S.center().zeros_like(), priv_rows(G, sp.boxed_dep),
                             priv_rows(GI, sp.boxed_ind),
                             aux_exponents_of(S.exponents(), sp.boxed_dep), S.ids());
-    const Zonotope box = rest.zonotope().reduce(1);
+    const Zonotope box = rest.zonotope().reduce(method, 1.0);
     return PolyZonotope(S.center() + box.center(), priv_rows(G, sp.kept_dep),
                         Tensor::concat({priv_rows(GI, sp.kept_ind), box.generators()}, -2),
                         aux_exponents_of(S.exponents(), sp.kept_dep), S.ids());
@@ -142,6 +148,33 @@ void aux_check_inputs(int order) {
     }
 }
 
+/// Raises if the inputs of PolyZonotope::reduce with a method are wrong.
+void aux_check_inputs(const std::string &method, double order) {
+    if (method.rfind("approxdep_", 0) == 0) {
+        CORA_FAIL(Error::not_supported,
+                  "'" + method +
+                      "' drops the independent generators, so its result does not "
+                      "contain the set");
+    }
+    if (method == "adaptive") {
+        CORA_FAIL(Error::not_supported, "'adaptive' is the reduction of the reachability "
+                                        "algorithm alg::PolynomializationAdaptive only");
+    }
+    if (!(std::isfinite(order) && order >= 0)) {
+        CORA_FAIL(Error::wrong_value,
+                  "the order must be a finite number that is not negative, got " +
+                      format_number(order));
+    }
+}
+
+/// The set without the factors that no generator uses.
+PolyZonotope aux_used_factors(const PolyZonotope &S) {
+    Exponents E = S.exponents();
+    std::vector<int64_t> id = S.ids();
+    priv_drop_unused_ids(E, id);
+    return {S.center(), S.generators(), S.independent_generators(), std::move(E), std::move(id)};
+}
+
 } // namespace
 
 
@@ -154,20 +187,33 @@ PolyZonotope PolyZonotope::reduce(int order) const {
         aux_check_inputs(order);
     }
 
-    // 1. too many generators: the shortest ones are enclosed by a zonotope
+    // 1. too many generators: the shortest ones are enclosed by a box, Girard's zonotope
     const int64_t m = num_dependent() + GI_.shape()[0];
-    // 2. the box of the shortest generators if too many
-    const PolyZonotope out = m > dim() * order ? aux_box_shortest(*this, order) : *this;
-
+    // 2. the order * n - n longest stay
+    const PolyZonotope out =
+        m > dim() * order ? aux_box_shortest(*this, "girard", std::size_t(dim() * order - dim()))
+                          : *this;
     // 3. the factors that no generator uses go
-    Exponents E = out.exponents();
-    // 4. identifiers
-    std::vector<int64_t> id = out.ids();
-    // 5. drop the unused identifiers
-    priv_drop_unused_ids(E, id);
-    // 6. the reduced set
-    return {out.center(), out.generators(), out.independent_generators(), std::move(E),
-            std::move(id)};
+    return with_shape_of(aux_used_factors(out), *this);
+}
+
+PolyZonotope PolyZonotope::reduce(const std::string &method, double order) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(method, order);
+    }
+
+    // 1. too many generators: the shortest ones are enclosed by a zonotope of the method
+    const double target = double(dim()) * order;
+    const auto m = double(num_dependent() + GI_.shape()[0]);
+    const PolyZonotope out =
+        m > target
+            ? aux_box_shortest(*this, method,
+                               std::size_t(std::max(0.0, std::floor(target - double(dim())))))
+            : *this;
+    // 2. the factors that no generator uses go
+    return with_shape_of(aux_used_factors(out), *this);
 }
 
 Set PolyZonotope::reduce_impl(int order) const { return reduce(order); }

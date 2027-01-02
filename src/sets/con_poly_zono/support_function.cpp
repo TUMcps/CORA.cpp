@@ -20,6 +20,7 @@
 //             "conZonotope"   linear programs over the constrained zonotope around it
 //             "interval"      its zonotope on the factor domain that the constraints leave
 //             "split"         the largest "interval" of its pieces after `splits` halvings
+//             "quadProg"      a convex quadratic program, the constraints by multipliers
 //           splits - the halvings of "split", a nonnegative integer; optional, default 8
 //
 // Outputs:
@@ -30,9 +31,9 @@
 //
 // See also: interval, ContSet::support_function
 
-// Authors:       Claude Opus 5.6
+// Authors:       Claude Opus 5.6, Claude Sonnet 5.6
 // Written:       27-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper

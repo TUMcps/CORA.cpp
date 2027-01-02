@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       01-October-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -91,8 +91,10 @@ auto aux_from_constraints(const py::object &c, const py::object &G, const py::ob
 auto aux_approximate_bounds(const py::object &c, const py::object &G, const py::object &A,
                             const py::object &b, const py::object &dr, int num_union_const,
                             const std::string &method, int max_iter, bool batch_union,
-                            const std::string &order) {
+                            const std::string &order, int dual_max_iter, double dual_step_size) {
     ConZonotope::BoundsOptions options;
+    options.dual_max_iter = dual_max_iter;
+    options.dual_step_size = dual_step_size;
     options.method = method;
     options.order = order;
     options.max_iter = max_iter;
@@ -131,7 +133,18 @@ py::object aux_contains(const ConZonotope &Z, const py::object &S, const std::st
     if (py::isinstance<Interval>(S)) {
         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
     }
+    // a set of another class
+    if (py::isinstance<ContSet>(S)) {
+        const ContSet &other = py::cast<const ContSet &>(S);
+        return py::bool_(Z.contains(other, method, tol));
+    }
     return values(Z.contains(point_of(S, "the points"), method, tol));
+}
+
+/// ConZonotope `contains` for Python, a search with its own random numbers.
+py::object aux_contains_rng(const ConZonotope &Z, const py::object &S, const std::string &method,
+                            cora::Rng &rng, const std::optional<int64_t> &max_eval, Tol tol) {
+    return py::bool_(Z.contains(py::cast<ConZonotope>(S), method, rng, max_eval, tol));
 }
 
 py::object aux_contains_by(const ConZonotope &Z, const py::object &S, const py::function &method,
@@ -368,7 +381,8 @@ void bind_con_zonotope(py::module_ &m) {
                    py::arg("A"), py::arg("b"), py::arg("dr") = py::none(),
                    py::arg("num_union_const") = 1, py::arg("method") = "fourier-motzkin",
                    py::arg("max_iter") = 4, py::arg("batch_union") = true,
-                   py::arg("order") = "cora", docs::ConZonotope_approximate_bounds)
+                   py::arg("order") = "cora", py::arg("dual_max_iter") = 0,
+                   py::arg("dual_step_size") = 1.0, docs::ConZonotope_approximate_bounds)
         .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ConZonotope_cart_prod_ConZonotope)
         .def("compact", &ConZonotope::compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::ConZonotope_compact)
@@ -378,6 +392,9 @@ void bind_con_zonotope(py::module_ &m) {
              py::arg("tol") = py::none(), docs::ConZonotope_contains_Tensor_string_Tol)
         .def("contains", &aux_contains_by, py::arg("S"), py::arg("method"),
              py::arg("tol") = py::none(), docs::ConZonotope_contains_Tensor_string_Tol)
+        .def("contains", &aux_contains_rng, py::arg("S"), py::arg("method"), py::arg("rng"),
+             py::arg("max_eval") = py::none(), py::arg("tol") = py::none(),
+             docs::ConZonotope_contains_ConZonotope_string_Rng_optionalint64t_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), py::arg("method") = "exact:Raghuraman",
              docs::ConZonotope_convex_hull_ConZonotope_string)
         .def("cubic_map", &aux_cubic_map, py::arg("T"), py::arg("ind") = py::none(),

@@ -141,7 +141,7 @@ void outputs_and_checks(const std::string &b) {
     check(test::raises(
               [&] {
                   sys.reach({.initial_set = X0, .t_final = 1.0},
-                            alg::Inner{.time_step = 0.5, .reduction_technique = "boxLP"});
+                            alg::Inner{.time_step = 0.5, .reduction_technique = "nlp"});
               },
               Error::wrong_value),
           b + ": a technique that is not offered");

@@ -1,7 +1,9 @@
 // hausdorff_distance_to_box - a bound on the Hausdorff distance between a zonotope and its box
 //
 // "exact" is the largest gap between the support functions of the box and of Z over about 10000
-// directions of a sphere grid, the other values are bounds [1, 2, 3].
+// directions of a sphere grid, the other values are bounds [1, 2, 3]. "ell" splits the generators
+// into groups of n independent ones, each a parallelotope with a box inside its ball, and adds the
+// distances of the groups and the box radius of the generators left.
 //
 // Syntax:
 //           dH = Z.hausdorff_distance_to_box();
@@ -14,7 +16,7 @@
 //             "naive"     the 2-norm of the radius of the box (the default above)
 //             "wgreedy"   a bound from the generators
 //             "wopt"      a bound from the generators
-//             "ell"       Error::not_supported
+//             "ell"       a bound from parallelotopes of n generators (one zonotope)
 //
 // Outputs:
 //           dH - the distance (...); the 2-norm for "naive", "wgreedy" and "wopt"
@@ -31,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       03-November-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -44,12 +46,16 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -132,10 +138,77 @@ Tensor aux_wopt(const Tensor &G) {
 }
 
 
+/// The columns of G (n, m) in groups of n linearly independent ones, each group the first such in
+/// order, and the columns that are left.
+std::pair<std::vector<std::vector<int64_t>>, std::vector<int64_t>> aux_groups(const Tensor &G) {
+    const int64_t n = G.shape()[0], m = G.shape()[1];
+    const std::vector<double> g = G.data();
+    const double tol = double(std::max(n, m)) * machine_eps(G.dtype());
+    std::vector<int64_t> rest(static_cast<std::size_t>(m), 0);
+    std::iota(rest.begin(), rest.end(), int64_t{0});
+    std::vector<std::vector<int64_t>> groups;
+    while (int64_t(rest.size()) >= n) {
+        std::vector<int64_t> group, others;
+        std::vector<std::vector<double>> basis;
+        for (const int64_t j : rest) {
+            std::vector<double> v(static_cast<std::size_t>(n), 0.0);
+            double length = 0, left = 0;
+            for (int64_t i = 0; i < n; ++i) {
+                v[std::size_t(i)] = g[std::size_t(i * m + j)];
+                length = std::hypot(length, v[std::size_t(i)]);
+            }
+            for (const std::vector<double> &q : basis) { // what the chosen columns do not span
+                const double along = std::inner_product(q.begin(), q.end(), v.begin(), 0.0);
+                for (int64_t i = 0; i < n; ++i) {
+                    v[std::size_t(i)] -= along * q[std::size_t(i)];
+                }
+            }
+            for (const double x : v) {
+                left = std::hypot(left, x);
+            }
+            if (int64_t(group.size()) < n && left > tol * length) {
+                for (double &x : v) {
+                    x /= left;
+                }
+                basis.push_back(v);
+                group.push_back(j);
+            } else {
+                others.push_back(j);
+            }
+        }
+        if (int64_t(group.size()) < n) {
+            break;
+        }
+        groups.push_back(group);
+        rest = others;
+    }
+    return {groups, rest};
+}
+
+/// A sum of bounds: of each group of n independent generators the distance from its box to the
+/// box inside the ball that the parallelotope holds, and the box radius of the generators left.
+Tensor aux_ell(const Tensor &G) {
+    const int64_t n = G.shape()[0];
+    const auto [groups, rest] = aux_groups(G.detach());
+    const auto radius = [&](const std::vector<int64_t> &columns) {
+        return priv_select_generators(G, columns, -1).abs().sum(-1, true);
+    };
+    const auto length = [](const Tensor &v) { return v.vector_norm(Tensor::Norm::two, -2, true); };
+    Tensor total = length(radius(rest));
+    for (const std::vector<int64_t> &group : groups) {
+        // the ball of the parallelotope P: the least distance 1 / |row of P^-1| to a facet
+        const Tensor rows = priv_select_generators(G, group, -1).inv();
+        const Tensor ball = 1.0 / rows.square().sum(-1, true).sqrt().max(-2, true);
+        total = total + length(radius(group) - ball * (1.0 / std::sqrt(double(n))));
+    }
+    return total;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::hausdorff_distance_to_box are wrong.
-void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
+void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n, bool batch) {
     const std::string method = chosen.value_or(n <= 3 ? "exact" : "naive");
     if (!(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
           method == "wopt")) {
@@ -143,15 +216,31 @@ void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
                                       "'ell', 'wgreedy' or 'wopt', got '" +
                                           method + "'");
     }
-    if (!(method != "ell")) {
-        CORA_FAIL(Error::not_supported, std::string("method 'ell' (a row reduced echelon form "
-                                                    "for the parallelepipeds) is not supported"));
+    if (method == "ell" && batch) {
+        CORA_FAIL(Error::not_supported, "method 'ell' takes a single zonotope, not a batch");
     }
 }
 
 /// The bound of the method wgreedy or wopt.
 Tensor aux_from_lengths(const Tensor &G, const std::string &method) {
     return method == "wgreedy" ? aux_wgreedy(G) : aux_wopt(G);
+}
+
+/// The methods on the generators as columns (..., n, m): "exact", "ell", "wgreedy" and "wopt", the
+/// result (..., 1, 1) as (...).
+Tensor aux_by_columns(const Tensor &G, const std::string &method) {
+    if (method == "exact") {
+        return aux_exact(G).squeeze(-1).squeeze(-1);
+    }
+    if (method == "ell") {
+        return aux_ell(G).squeeze(-1).squeeze(-1);
+    }
+    if (method == "wgreedy" || method == "wopt") {
+        return aux_from_lengths(G, method).squeeze(-1).squeeze(-1);
+    }
+    // no other method is known (reached with the checks off)
+    CORA_FAIL(Error::wrong_value,
+              "the method '" + method + "' is not one of exact, naive, ell, wgreedy, wopt");
 }
 
 } // namespace
@@ -163,7 +252,7 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(chosen, dim());
+        aux_check_inputs(chosen, dim(), G_.ndim() != 2 && elem_rank_ != 2);
     }
 
     // 1. a matrix zonotope by the entries of its matrices
@@ -173,21 +262,12 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
 
     // 2. method: given, or the exact one in low dimension
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
-    // 3. exact: on the generators as columns, (..., 1, 1) as (...)
-    if (method == "exact") {
-        return aux_exact(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
-    }
-    // 4. naive: the box's ball radius
+    // 3. naive: the box's ball radius
     if (method == "naive") {
         return interval().half_width().vector_norm(Tensor::Norm::two, -1);
     }
-    // 5. wgreedy and wopt: on the generators as columns
-    if (method == "wgreedy" || method == "wopt") {
-        return aux_from_lengths(G_.matrix_transpose(), method).squeeze(-1).squeeze(-1);
-    }
-    // 6. no other method is known (reached with the checks off)
-    CORA_FAIL(Error::wrong_value,
-              "the method '" + method + "' is not one of exact, naive, wgreedy, wopt");
+    // 4. the others, on the generators as columns
+    return aux_by_columns(G_.matrix_transpose(), method);
 }
 
 } // namespace cora::sets

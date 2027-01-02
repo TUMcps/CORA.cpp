@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       16-December-2026
-// Last update:   31-December-2026
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -80,7 +80,8 @@ Zonotope Zonotope::reduce_idx(const std::vector<int64_t> &idx) const {
     const Tensor box = G_.take(idx, -2).abs_sum_rows().diag();
     // 3. the other generators stay in their order, then the box
     const Tensor kept = G_.take(priv_complement(G_.shape()[0], idx), -2);
-    return with_shape_of(Zonotope(c_, priv_stack_rows(kept, box)), *this);
+    return with_shape_of(priv_copied_ids({c_, priv_stack_rows(kept, box)}, *this, kept.shape()[0]),
+                         *this);
 }
 
 } // namespace cora::sets

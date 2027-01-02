@@ -1,8 +1,8 @@
 // test_con_zonotope_approximate_bounds - ConZonotope::approximate_bounds: bounds of a batch
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -19,6 +19,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <optional>
 #include <string>
@@ -111,6 +112,46 @@ void bounds_property(const std::string &b) {
     }
 }
 
+/// Standard normal entries of the shape.
+Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape) {
+    int64_t count = 1;
+    for (const int64_t s : shape) {
+        count *= s;
+    }
+    std::vector<double> v(static_cast<std::size_t>(count), 0.0);
+    rng.normal(v.data(), v.size(), 1.0);
+    return Tensor::from_data(v, shape);
+}
+
+/// "dual-iter": x1 + x2 <= 0 on the square bounds x1 + x2 by 0, which the factor box misses, and on
+/// random sets it is never looser than "fourier-motzkin" and holds the exact interval (PROPERTY).
+void dual_iteration(const std::string &b) {
+    const Tensor c = Tensor::zeros({1, 1}), G = Tensor::from_data({1, 1}, {1, 2, 1});
+    const Tensor A = Tensor::from_data({1, 1}, {1, 1, 2}), rhs = Tensor::from_data({0}, {1, 1});
+    Options dual, exact;
+    dual.method = "dual-iter";
+    dual.dual_max_iter = 60;
+    exact.method = "exact";
+    const ConZonotope::Bounds d =
+        ConZonotope::approximate_bounds(c, G, A, rhs, std::nullopt, 1, dual);
+    check(close(d.u, {0.0}, 1e-3) && close(d.l, {-2.0}, 1e-12), b + ": dual-iter bounds x1 + x2");
+    // random constrained zonotopes against both other methods
+    Rng rng(31);
+    for (int k = 0; k < 3; ++k) {
+        const Tensor ct = aux_draw(rng, {3, 2}), Gt = aux_draw(rng, {3, 5, 2}),
+                     At = aux_draw(rng, {3, 2, 5}), bt = aux_draw(rng, {3, 2}).abs();
+        const auto fm = ConZonotope::approximate_bounds(ct, Gt, At, bt);
+        const auto di = ConZonotope::approximate_bounds(ct, Gt, At, bt, std::nullopt, 1, dual);
+        const auto ex = ConZonotope::approximate_bounds(ct, Gt, At, bt, std::nullopt, 1, exact);
+        check(di.l.greater_equal(fm.l - 1e-12).min().item() == 1.0 &&
+                  di.u.less_equal(fm.u + 1e-12).min().item() == 1.0,
+              b + ": dual-iter is no looser than fourier-motzkin");
+        check(di.l.less_equal(ex.l + 1e-9).min().item() == 1.0 &&
+                  di.u.greater_equal(ex.u - 1e-9).min().item() == 1.0,
+              b + ": dual-iter holds the exact interval");
+    }
+}
+
 /// Wrong shapes, rows and methods are refused; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Tensor c = Tensor::zeros({1, 2}), G = Tensor::from_data({1, 0, 0, 1}, {1, 2, 2});
@@ -125,16 +166,17 @@ void checks_and_their_switch() {
     check(test::raises([&] { ConZonotope::approximate_bounds(c, G, A, rhs, std::nullopt, 2); },
                        Error::wrong_value),
           "approximate_bounds: more union rows than rows");
+    // the options
     Options bad;
     bad.method = "nothing";
     check(test::raises([&] { ConZonotope::approximate_bounds(c, G, A, rhs, std::nullopt, 1, bad); },
                        Error::wrong_field_value),
           "approximate_bounds: an unknown method");
     bad.method = "dual-iter";
-    // an unported method
+    bad.dual_max_iter = -1;
     check(test::raises([&] { ConZonotope::approximate_bounds(c, G, A, rhs, std::nullopt, 1, bad); },
-                       Error::not_supported),
-          "approximate_bounds: dual-iter is not ported");
+                       Error::wrong_value),
+          "approximate_bounds: a negative number of steps");
     const Tensor on = ConZonotope::approximate_bounds(c, G, A, rhs).l;
     ChecksScope off(false);
     check(close(ConZonotope::approximate_bounds(c, G, A, rhs).l, on, 0),
@@ -150,6 +192,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         bounds_known(b);
         bounds_property(b);
+        dual_iteration(b);
     });
     checks_and_their_switch();
     return test::finish("con_zonotope approximate_bounds");

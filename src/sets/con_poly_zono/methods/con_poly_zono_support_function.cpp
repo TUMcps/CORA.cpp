@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.6
 // Written:       30-December-2026
-// Last update:   ---
+// Last update:   01-January-2027
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -67,7 +67,8 @@ Range &aux_table() {
         {aux_range("conZonotope", "the constrained zonotope on the contracted domain; a linear "
                                   "program, tighter than interval"),
          aux_range("interval", "the box of the zonotope on the contracted domain; fast and loose"),
-         aux_range("split", "the set halved `splits` times; the tightest for many splits, slow")},
+         aux_range("split", "the set halved `splits` times; the tightest for many splits, slow"),
+         aux_range("quadProg", "a convex quadratic program, the constraints by multipliers")},
         aux_check_range);
 }
 
